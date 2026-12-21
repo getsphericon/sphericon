@@ -3,7 +3,7 @@
 require "microsoft_kiota_abstractions"
 require_relative "../../models/models"
 require_relative "./regenerate_secret/regenerate_secret_request_builder"
-require_relative "./test/test_request_builder"
+require_relative "./test_deliveries/test_deliveries_request_builder"
 
 module Sphericon
   module Generated
@@ -16,9 +16,9 @@ module Sphericon
             Sphericon::Generated::Webhooks::Item::RegenerateSecret::RegenerateSecretRequestBuilder.new(@path_parameters, @request_adapter)
           end
 
-          # The test property
-          def test
-            Sphericon::Generated::Webhooks::Item::Test::TestRequestBuilder.new(@path_parameters, @request_adapter)
+          # The testDeliveries property
+          def test_deliveries
+            Sphericon::Generated::Webhooks::Item::TestDeliveries::TestDeliveriesRequestBuilder.new(@path_parameters, @request_adapter)
           end
 
           # Instantiates a new WithWebhookItemRequestBuilder and sets the default values.

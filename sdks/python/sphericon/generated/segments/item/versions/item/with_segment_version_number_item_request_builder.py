@@ -14,65 +14,65 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 from warnings import warn
 
 if TYPE_CHECKING:
-    from ....models.connection_check import ConnectionCheck
-    from ....models.problem_details import ProblemDetails
+    from .....models.problem_details import ProblemDetails
+    from .....models.segment_version_resource import SegmentVersionResource
 
-class CheckRequestBuilder(BaseRequestBuilder):
+class WithSegmentVersionNumberItemRequestBuilder(BaseRequestBuilder):
     """
-    Builds and executes requests for operations under /connections/{connectionId}/check
+    Builds and executes requests for operations under /segments/{segmentId}/versions/{segmentVersionNumber}
     """
     def __init__(self,request_adapter: RequestAdapter, path_parameters: Union[str, dict[str, Any]]) -> None:
         """
-        Instantiates a new CheckRequestBuilder and sets the default values.
+        Instantiates a new WithSegmentVersionNumberItemRequestBuilder and sets the default values.
         param path_parameters: The raw url or the url-template parameters for the request.
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/connections/{connectionId}/check", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/segments/{segmentId}/versions/{segmentVersionNumber}", path_parameters)
     
-    async def post(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[ConnectionCheck]:
+    async def get(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[SegmentVersionResource]:
         """
-        Test saved account access without sending a message or changing settings.
+        Read one version of a segment by its number. A version of another workspace's segment is not found. Needs the segments:read scope.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: Optional[ConnectionCheck]
+        Returns: Optional[SegmentVersionResource]
         """
-        request_info = self.to_post_request_information(
+        request_info = self.to_get_request_information(
             request_configuration
         )
-        from ....models.problem_details import ProblemDetails
+        from .....models.problem_details import ProblemDetails
 
         error_mapping: dict[str, type[ParsableFactory]] = {
             "XXX": ProblemDetails,
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        from ....models.connection_check import ConnectionCheck
+        from .....models.segment_version_resource import SegmentVersionResource
 
-        return await self.request_adapter.send_async(request_info, ConnectionCheck, error_mapping)
+        return await self.request_adapter.send_async(request_info, SegmentVersionResource, error_mapping)
     
-    def to_post_request_information(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
+    def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Test saved account access without sending a message or changing settings.
+        Read one version of a segment by its number. A version of another workspace's segment is not found. Needs the segments:read scope.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
-        request_info = RequestInformation(Method.POST, self.url_template, self.path_parameters)
+        request_info = RequestInformation(Method.GET, self.url_template, self.path_parameters)
         request_info.configure(request_configuration)
         request_info.headers.try_add("Accept", "application/json")
         return request_info
     
-    def with_url(self,raw_url: str) -> CheckRequestBuilder:
+    def with_url(self,raw_url: str) -> WithSegmentVersionNumberItemRequestBuilder:
         """
         Returns a request builder with the provided arbitrary URL. Using this method means any other path or query parameters are ignored.
         param raw_url: The raw URL to use for the request builder.
-        Returns: CheckRequestBuilder
+        Returns: WithSegmentVersionNumberItemRequestBuilder
         """
         if raw_url is None:
             raise TypeError("raw_url cannot be null.")
-        return CheckRequestBuilder(self.request_adapter, raw_url)
+        return WithSegmentVersionNumberItemRequestBuilder(self.request_adapter, raw_url)
     
     @dataclass
-    class CheckRequestBuilderPostRequestConfiguration(RequestConfiguration[QueryParameters]):
+    class WithSegmentVersionNumberItemRequestBuilderGetRequestConfiguration(RequestConfiguration[QueryParameters]):
         """
         Configuration for the request such as headers, query parameters, and middleware options.
         """

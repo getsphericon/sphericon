@@ -11,7 +11,7 @@ import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
 import com.sphericon.generated.models.ProblemDetails;
 import com.sphericon.generated.models.SegmentVersionList;
-import com.sphericon.generated.segments.item.versions.item.WithNumberItemRequestBuilder;
+import com.sphericon.generated.segments.item.versions.item.WithSegmentVersionNumberItemRequestBuilder;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
@@ -23,15 +23,15 @@ import java.util.Objects;
 public class VersionsRequestBuilder extends BaseRequestBuilder {
     /**
      * Gets an item from the com.sphericon.generated.segments.item.versions.item collection
-     * @param number The version&apos;s number within the segment
-     * @return a {@link WithNumberItemRequestBuilder}
+     * @param segmentVersionNumber The version&apos;s number within the segment
+     * @return a {@link WithSegmentVersionNumberItemRequestBuilder}
      */
     @jakarta.annotation.Nonnull
-    public WithNumberItemRequestBuilder byNumber(@jakarta.annotation.Nonnull final Integer number) {
-        Objects.requireNonNull(number);
+    public WithSegmentVersionNumberItemRequestBuilder bySegmentVersionNumber(@jakarta.annotation.Nonnull final Integer segmentVersionNumber) {
+        Objects.requireNonNull(segmentVersionNumber);
         final HashMap<String, Object> urlTplParams = new HashMap<String, Object>(this.pathParameters);
-        urlTplParams.put("number", number);
-        return new WithNumberItemRequestBuilder(urlTplParams, requestAdapter);
+        urlTplParams.put("segmentVersionNumber", segmentVersionNumber);
+        return new WithSegmentVersionNumberItemRequestBuilder(urlTplParams, requestAdapter);
     }
     /**
      * Instantiates a new {@link VersionsRequestBuilder} and sets the default values.

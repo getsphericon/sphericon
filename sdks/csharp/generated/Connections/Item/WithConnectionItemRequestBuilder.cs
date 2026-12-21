@@ -4,7 +4,7 @@ using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
 using Sphericon.Generated.Connections.Item.Authorization;
-using Sphericon.Generated.Connections.Item.Check;
+using Sphericon.Generated.Connections.Item.Checks;
 using Sphericon.Generated.Connections.Item.CustomerImport;
 using Sphericon.Generated.Connections.Item.Dependencies;
 using Sphericon.Generated.Connections.Item.EventImport;
@@ -33,10 +33,10 @@ namespace Sphericon.Generated.Connections.Item
         {
             get => new global::Sphericon.Generated.Connections.Item.Authorization.AuthorizationRequestBuilder(PathParameters, RequestAdapter);
         }
-        /// <summary>The check property</summary>
-        public global::Sphericon.Generated.Connections.Item.Check.CheckRequestBuilder Check
+        /// <summary>The checks property</summary>
+        public global::Sphericon.Generated.Connections.Item.Checks.ChecksRequestBuilder Checks
         {
-            get => new global::Sphericon.Generated.Connections.Item.Check.CheckRequestBuilder(PathParameters, RequestAdapter);
+            get => new global::Sphericon.Generated.Connections.Item.Checks.ChecksRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The customerImport property</summary>
         public global::Sphericon.Generated.Connections.Item.CustomerImport.CustomerImportRequestBuilder CustomerImport

@@ -16,7 +16,7 @@ from warnings import warn
 if TYPE_CHECKING:
     from ....models.problem_details import ProblemDetails
     from ....models.segment_version_list import SegmentVersionList
-    from .item.with_number_item_request_builder import WithNumberItemRequestBuilder
+    from .item.with_segment_version_number_item_request_builder import WithSegmentVersionNumberItemRequestBuilder
 
 class VersionsRequestBuilder(BaseRequestBuilder):
     """
@@ -31,19 +31,19 @@ class VersionsRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/segments/{segmentId}/versions{?cursor,limit}", path_parameters)
     
-    def by_number(self,number: int) -> WithNumberItemRequestBuilder:
+    def by_segment_version_number(self,segment_version_number: int) -> WithSegmentVersionNumberItemRequestBuilder:
         """
         Gets an item from the sphericon.generated.segments.item.versions.item collection
-        param number: The version's number within the segment
-        Returns: WithNumberItemRequestBuilder
+        param segment_version_number: The version's number within the segment
+        Returns: WithSegmentVersionNumberItemRequestBuilder
         """
-        if number is None:
-            raise TypeError("number cannot be null.")
-        from .item.with_number_item_request_builder import WithNumberItemRequestBuilder
+        if segment_version_number is None:
+            raise TypeError("segment_version_number cannot be null.")
+        from .item.with_segment_version_number_item_request_builder import WithSegmentVersionNumberItemRequestBuilder
 
         url_tpl_params = get_path_parameters(self.path_parameters)
-        url_tpl_params["number"] = number
-        return WithNumberItemRequestBuilder(self.request_adapter, url_tpl_params)
+        url_tpl_params["segmentVersionNumber"] = segment_version_number
+        return WithSegmentVersionNumberItemRequestBuilder(self.request_adapter, url_tpl_params)
     
     async def get(self,request_configuration: Optional[RequestConfiguration[VersionsRequestBuilderGetQueryParameters]] = None) -> Optional[SegmentVersionList]:
         """

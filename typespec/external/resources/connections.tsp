@@ -109,11 +109,11 @@ namespace Connections {
 
   /** Test saved account access without sending a message or changing settings. */
   @post
-  @action("check")
+  @action("checks")
   @autoRoute
   @requiresScopes(#[ApiTokenScope.integrationsWrite])
   @effect(Effect.read)
-  op check(...ResourceParameters<ConnectionResource>):
+  op createCheck(...ResourceParameters<ConnectionResource>):
     | RateLimited<ConnectionCheck>
     | ApiProblem;
 

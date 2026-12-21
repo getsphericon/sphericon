@@ -108705,7 +108705,7 @@
 		},
 		{
 			"id": 963,
-			"name": "connectionsCheckResponse",
+			"name": "connectionsCreateCheckResponse",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
@@ -108715,13 +108715,13 @@
 					{
 						"type": "reference",
 						"target": 957,
-						"name": "connectionsCheckResponseSuccess",
+						"name": "connectionsCreateCheckResponseSuccess",
 						"package": "@sphericon/node"
 					},
 					{
 						"type": "reference",
 						"target": 960,
-						"name": "connectionsCheckResponseError",
+						"name": "connectionsCreateCheckResponseError",
 						"package": "@sphericon/node"
 					}
 				]
@@ -108729,7 +108729,7 @@
 		},
 		{
 			"id": 949,
-			"name": "connectionsCheckResponse200",
+			"name": "connectionsCreateCheckResponse200",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
@@ -108771,7 +108771,7 @@
 		},
 		{
 			"id": 953,
-			"name": "connectionsCheckResponseDefault",
+			"name": "connectionsCreateCheckResponseDefault",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
@@ -108831,7 +108831,7 @@
 		},
 		{
 			"id": 960,
-			"name": "connectionsCheckResponseError",
+			"name": "connectionsCreateCheckResponseError",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
@@ -108841,7 +108841,7 @@
 					{
 						"type": "reference",
 						"target": 953,
-						"name": "connectionsCheckResponseDefault",
+						"name": "connectionsCreateCheckResponseDefault",
 						"package": "@sphericon/node"
 					},
 					{
@@ -108886,7 +108886,7 @@
 		},
 		{
 			"id": 957,
-			"name": "connectionsCheckResponseSuccess",
+			"name": "connectionsCreateCheckResponseSuccess",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
@@ -108896,7 +108896,7 @@
 					{
 						"type": "reference",
 						"target": 949,
-						"name": "connectionsCheckResponse200",
+						"name": "connectionsCreateCheckResponse200",
 						"package": "@sphericon/node"
 					},
 					{
@@ -166027,6 +166027,306 @@
 			}
 		},
 		{
+			"id": 11533,
+			"name": "WebhooksCreateTestDeliveryHeaders",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"children": [
+				{
+					"id": 11535,
+					"name": "Idempotency-Key",
+					"variant": "declaration",
+					"kind": 1024,
+					"flags": {
+						"isOptional": true
+					},
+					"comment": {
+						"summary": [
+							{
+								"kind": "text",
+								"text": "A client-chosen unique value, such as a UUID. A longer or an empty key is refused with "
+							},
+							{
+								"kind": "code",
+								"text": "`400`"
+							}
+						],
+						"blockTags": [
+							{
+								"tag": "@minLength",
+								"content": [
+									{
+										"kind": "text",
+										"text": "1"
+									}
+								]
+							},
+							{
+								"tag": "@maxLength",
+								"content": [
+									{
+										"kind": "text",
+										"text": "255"
+									}
+								]
+							}
+						]
+					},
+					"type": {
+						"type": "reference",
+						"target": 11144,
+						"name": "IdempotencyKeyHeaderParameter",
+						"package": "@sphericon/node"
+					}
+				}
+			],
+			"groups": [
+				{
+					"title": "Properties",
+					"children": [
+						11535
+					]
+				}
+			]
+		},
+		{
+			"id": 4035,
+			"name": "webhooksCreateTestDeliveryResponse",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"type": {
+				"type": "union",
+				"types": [
+					{
+						"type": "reference",
+						"target": 4029,
+						"name": "webhooksCreateTestDeliveryResponseSuccess",
+						"package": "@sphericon/node"
+					},
+					{
+						"type": "reference",
+						"target": 4032,
+						"name": "webhooksCreateTestDeliveryResponseError",
+						"package": "@sphericon/node"
+					}
+				]
+			}
+		},
+		{
+			"id": 4021,
+			"name": "webhooksCreateTestDeliveryResponse200",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"children": [
+				{
+					"id": 4023,
+					"name": "data",
+					"variant": "declaration",
+					"kind": 1024,
+					"flags": {},
+					"type": {
+						"type": "reference",
+						"target": 11115,
+						"name": "WebhookTestResult",
+						"package": "@sphericon/node"
+					}
+				},
+				{
+					"id": 4024,
+					"name": "status",
+					"variant": "declaration",
+					"kind": 1024,
+					"flags": {},
+					"type": {
+						"type": "literal",
+						"value": 200
+					}
+				}
+			],
+			"groups": [
+				{
+					"title": "Properties",
+					"children": [
+						4023,
+						4024
+					]
+				}
+			]
+		},
+		{
+			"id": 4025,
+			"name": "webhooksCreateTestDeliveryResponseDefault",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"children": [
+				{
+					"id": 4027,
+					"name": "data",
+					"variant": "declaration",
+					"kind": 1024,
+					"flags": {},
+					"type": {
+						"type": "reference",
+						"target": 7587,
+						"name": "ProblemDetails",
+						"package": "@sphericon/node"
+					}
+				},
+				{
+					"id": 4028,
+					"name": "status",
+					"variant": "declaration",
+					"kind": 1024,
+					"flags": {},
+					"type": {
+						"type": "reference",
+						"target": {
+							"packageName": "typescript",
+							"packagePath": "lib/lib.es5.d.ts",
+							"qualifiedName": "Exclude"
+						},
+						"typeArguments": [
+							{
+								"type": "reference",
+								"target": 6,
+								"name": "HTTPStatusCodes",
+								"package": "@sphericon/node"
+							},
+							{
+								"type": "literal",
+								"value": 200
+							}
+						],
+						"name": "Exclude",
+						"package": "typescript"
+					}
+				}
+			],
+			"groups": [
+				{
+					"title": "Properties",
+					"children": [
+						4027,
+						4028
+					]
+				}
+			]
+		},
+		{
+			"id": 4032,
+			"name": "webhooksCreateTestDeliveryResponseError",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"type": {
+				"type": "intersection",
+				"types": [
+					{
+						"type": "reference",
+						"target": 4025,
+						"name": "webhooksCreateTestDeliveryResponseDefault",
+						"package": "@sphericon/node"
+					},
+					{
+						"type": "reflection",
+						"declaration": {
+							"id": 4033,
+							"name": "__type",
+							"variant": "declaration",
+							"kind": 65536,
+							"flags": {},
+							"children": [
+								{
+									"id": 4034,
+									"name": "headers",
+									"variant": "declaration",
+									"kind": 1024,
+									"flags": {},
+									"type": {
+										"type": "reference",
+										"target": {
+											"packageName": "typescript",
+											"packagePath": "lib/lib.dom.d.ts",
+											"qualifiedName": "Headers"
+										},
+										"name": "Headers",
+										"package": "typescript"
+									}
+								}
+							],
+							"groups": [
+								{
+									"title": "Properties",
+									"children": [
+										4034
+									]
+								}
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": 4029,
+			"name": "webhooksCreateTestDeliveryResponseSuccess",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"type": {
+				"type": "intersection",
+				"types": [
+					{
+						"type": "reference",
+						"target": 4021,
+						"name": "webhooksCreateTestDeliveryResponse200",
+						"package": "@sphericon/node"
+					},
+					{
+						"type": "reflection",
+						"declaration": {
+							"id": 4030,
+							"name": "__type",
+							"variant": "declaration",
+							"kind": 65536,
+							"flags": {},
+							"children": [
+								{
+									"id": 4031,
+									"name": "headers",
+									"variant": "declaration",
+									"kind": 1024,
+									"flags": {},
+									"type": {
+										"type": "reference",
+										"target": {
+											"packageName": "typescript",
+											"packagePath": "lib/lib.dom.d.ts",
+											"qualifiedName": "Headers"
+										},
+										"name": "Headers",
+										"package": "typescript"
+									}
+								}
+							],
+							"groups": [
+								{
+									"title": "Properties",
+									"children": [
+										4031
+									]
+								}
+							]
+						}
+					}
+				]
+			}
+		},
+		{
 			"id": 3990,
 			"name": "webhooksDeleteResponse",
 			"variant": "declaration",
@@ -167112,306 +167412,6 @@
 									"title": "Properties",
 									"children": [
 										4008
-									]
-								}
-							]
-						}
-					}
-				]
-			}
-		},
-		{
-			"id": 11533,
-			"name": "WebhooksTestHeaders",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"children": [
-				{
-					"id": 11535,
-					"name": "Idempotency-Key",
-					"variant": "declaration",
-					"kind": 1024,
-					"flags": {
-						"isOptional": true
-					},
-					"comment": {
-						"summary": [
-							{
-								"kind": "text",
-								"text": "A client-chosen unique value, such as a UUID. A longer or an empty key is refused with "
-							},
-							{
-								"kind": "code",
-								"text": "`400`"
-							}
-						],
-						"blockTags": [
-							{
-								"tag": "@minLength",
-								"content": [
-									{
-										"kind": "text",
-										"text": "1"
-									}
-								]
-							},
-							{
-								"tag": "@maxLength",
-								"content": [
-									{
-										"kind": "text",
-										"text": "255"
-									}
-								]
-							}
-						]
-					},
-					"type": {
-						"type": "reference",
-						"target": 11144,
-						"name": "IdempotencyKeyHeaderParameter",
-						"package": "@sphericon/node"
-					}
-				}
-			],
-			"groups": [
-				{
-					"title": "Properties",
-					"children": [
-						11535
-					]
-				}
-			]
-		},
-		{
-			"id": 4035,
-			"name": "webhooksTestResponse",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"type": {
-				"type": "union",
-				"types": [
-					{
-						"type": "reference",
-						"target": 4029,
-						"name": "webhooksTestResponseSuccess",
-						"package": "@sphericon/node"
-					},
-					{
-						"type": "reference",
-						"target": 4032,
-						"name": "webhooksTestResponseError",
-						"package": "@sphericon/node"
-					}
-				]
-			}
-		},
-		{
-			"id": 4021,
-			"name": "webhooksTestResponse200",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"children": [
-				{
-					"id": 4023,
-					"name": "data",
-					"variant": "declaration",
-					"kind": 1024,
-					"flags": {},
-					"type": {
-						"type": "reference",
-						"target": 11115,
-						"name": "WebhookTestResult",
-						"package": "@sphericon/node"
-					}
-				},
-				{
-					"id": 4024,
-					"name": "status",
-					"variant": "declaration",
-					"kind": 1024,
-					"flags": {},
-					"type": {
-						"type": "literal",
-						"value": 200
-					}
-				}
-			],
-			"groups": [
-				{
-					"title": "Properties",
-					"children": [
-						4023,
-						4024
-					]
-				}
-			]
-		},
-		{
-			"id": 4025,
-			"name": "webhooksTestResponseDefault",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"children": [
-				{
-					"id": 4027,
-					"name": "data",
-					"variant": "declaration",
-					"kind": 1024,
-					"flags": {},
-					"type": {
-						"type": "reference",
-						"target": 7587,
-						"name": "ProblemDetails",
-						"package": "@sphericon/node"
-					}
-				},
-				{
-					"id": 4028,
-					"name": "status",
-					"variant": "declaration",
-					"kind": 1024,
-					"flags": {},
-					"type": {
-						"type": "reference",
-						"target": {
-							"packageName": "typescript",
-							"packagePath": "lib/lib.es5.d.ts",
-							"qualifiedName": "Exclude"
-						},
-						"typeArguments": [
-							{
-								"type": "reference",
-								"target": 6,
-								"name": "HTTPStatusCodes",
-								"package": "@sphericon/node"
-							},
-							{
-								"type": "literal",
-								"value": 200
-							}
-						],
-						"name": "Exclude",
-						"package": "typescript"
-					}
-				}
-			],
-			"groups": [
-				{
-					"title": "Properties",
-					"children": [
-						4027,
-						4028
-					]
-				}
-			]
-		},
-		{
-			"id": 4032,
-			"name": "webhooksTestResponseError",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"type": {
-				"type": "intersection",
-				"types": [
-					{
-						"type": "reference",
-						"target": 4025,
-						"name": "webhooksTestResponseDefault",
-						"package": "@sphericon/node"
-					},
-					{
-						"type": "reflection",
-						"declaration": {
-							"id": 4033,
-							"name": "__type",
-							"variant": "declaration",
-							"kind": 65536,
-							"flags": {},
-							"children": [
-								{
-									"id": 4034,
-									"name": "headers",
-									"variant": "declaration",
-									"kind": 1024,
-									"flags": {},
-									"type": {
-										"type": "reference",
-										"target": {
-											"packageName": "typescript",
-											"packagePath": "lib/lib.dom.d.ts",
-											"qualifiedName": "Headers"
-										},
-										"name": "Headers",
-										"package": "typescript"
-									}
-								}
-							],
-							"groups": [
-								{
-									"title": "Properties",
-									"children": [
-										4034
-									]
-								}
-							]
-						}
-					}
-				]
-			}
-		},
-		{
-			"id": 4029,
-			"name": "webhooksTestResponseSuccess",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"type": {
-				"type": "intersection",
-				"types": [
-					{
-						"type": "reference",
-						"target": 4021,
-						"name": "webhooksTestResponse200",
-						"package": "@sphericon/node"
-					},
-					{
-						"type": "reflection",
-						"declaration": {
-							"id": 4030,
-							"name": "__type",
-							"variant": "declaration",
-							"kind": 65536,
-							"flags": {},
-							"children": [
-								{
-									"id": 4031,
-									"name": "headers",
-									"variant": "declaration",
-									"kind": 1024,
-									"flags": {},
-									"type": {
-										"type": "reference",
-										"target": {
-											"packageName": "typescript",
-											"packagePath": "lib/lib.dom.d.ts",
-											"qualifiedName": "Headers"
-										},
-										"name": "Headers",
-										"package": "typescript"
-									}
-								}
-							],
-							"groups": [
-								{
-									"title": "Properties",
-									"children": [
-										4031
 									]
 								}
 							]
@@ -206546,80 +206546,6 @@
 			]
 		},
 		{
-			"id": 967,
-			"name": "connectionsCheck",
-			"variant": "declaration",
-			"kind": 64,
-			"flags": {},
-			"signatures": [
-				{
-					"id": 968,
-					"name": "connectionsCheck",
-					"variant": "signature",
-					"kind": 4096,
-					"flags": {},
-					"comment": {
-						"summary": [
-							{
-								"kind": "text",
-								"text": "Test saved account access without sending a message or changing settings."
-							}
-						]
-					},
-					"parameters": [
-						{
-							"id": 969,
-							"name": "connectionId",
-							"variant": "param",
-							"kind": 32768,
-							"flags": {},
-							"type": {
-								"type": "intrinsic",
-								"name": "string"
-							}
-						},
-						{
-							"id": 970,
-							"name": "options",
-							"variant": "param",
-							"kind": 32768,
-							"flags": {
-								"isOptional": true
-							},
-							"type": {
-								"type": "reference",
-								"target": {
-									"packageName": "typescript",
-									"packagePath": "lib/lib.dom.d.ts",
-									"qualifiedName": "RequestInit"
-								},
-								"name": "RequestInit",
-								"package": "typescript"
-							}
-						}
-					],
-					"type": {
-						"type": "reference",
-						"target": {
-							"packageName": "typescript",
-							"packagePath": "lib/lib.es5.d.ts",
-							"qualifiedName": "Promise"
-						},
-						"typeArguments": [
-							{
-								"type": "reference",
-								"target": 963,
-								"name": "connectionsCheckResponse",
-								"package": "@sphericon/node"
-							}
-						],
-						"name": "Promise",
-						"package": "typescript"
-					}
-				}
-			]
-		},
-		{
 			"id": 855,
 			"name": "connectionsCreate",
 			"variant": "declaration",
@@ -206725,6 +206651,80 @@
 								"type": "reference",
 								"target": 852,
 								"name": "connectionsCreateResponse",
+								"package": "@sphericon/node"
+							}
+						],
+						"name": "Promise",
+						"package": "typescript"
+					}
+				}
+			]
+		},
+		{
+			"id": 967,
+			"name": "connectionsCreateCheck",
+			"variant": "declaration",
+			"kind": 64,
+			"flags": {},
+			"signatures": [
+				{
+					"id": 968,
+					"name": "connectionsCreateCheck",
+					"variant": "signature",
+					"kind": 4096,
+					"flags": {},
+					"comment": {
+						"summary": [
+							{
+								"kind": "text",
+								"text": "Test saved account access without sending a message or changing settings."
+							}
+						]
+					},
+					"parameters": [
+						{
+							"id": 969,
+							"name": "connectionId",
+							"variant": "param",
+							"kind": 32768,
+							"flags": {},
+							"type": {
+								"type": "intrinsic",
+								"name": "string"
+							}
+						},
+						{
+							"id": 970,
+							"name": "options",
+							"variant": "param",
+							"kind": 32768,
+							"flags": {
+								"isOptional": true
+							},
+							"type": {
+								"type": "reference",
+								"target": {
+									"packageName": "typescript",
+									"packagePath": "lib/lib.dom.d.ts",
+									"qualifiedName": "RequestInit"
+								},
+								"name": "RequestInit",
+								"package": "typescript"
+							}
+						}
+					],
+					"type": {
+						"type": "reference",
+						"target": {
+							"packageName": "typescript",
+							"packagePath": "lib/lib.es5.d.ts",
+							"qualifiedName": "Promise"
+						},
+						"typeArguments": [
+							{
+								"type": "reference",
+								"target": 963,
+								"name": "connectionsCreateCheckResponse",
 								"package": "@sphericon/node"
 							}
 						],
@@ -212702,14 +212702,14 @@
 		},
 		{
 			"id": 964,
-			"name": "getConnectionsCheckUrl",
+			"name": "getConnectionsCreateCheckUrl",
 			"variant": "declaration",
 			"kind": 64,
 			"flags": {},
 			"signatures": [
 				{
 					"id": 965,
-					"name": "getConnectionsCheckUrl",
+					"name": "getConnectionsCreateCheckUrl",
 					"variant": "signature",
 					"kind": 4096,
 					"flags": {},
@@ -215477,7 +215477,7 @@
 						},
 						{
 							"id": 2897,
-							"name": "number",
+							"name": "segmentVersionNumber",
 							"variant": "param",
 							"kind": 32768,
 							"flags": {},
@@ -217105,6 +217105,39 @@
 			]
 		},
 		{
+			"id": 4036,
+			"name": "getWebhooksCreateTestDeliveryUrl",
+			"variant": "declaration",
+			"kind": 64,
+			"flags": {},
+			"signatures": [
+				{
+					"id": 4037,
+					"name": "getWebhooksCreateTestDeliveryUrl",
+					"variant": "signature",
+					"kind": 4096,
+					"flags": {},
+					"parameters": [
+						{
+							"id": 4038,
+							"name": "webhookId",
+							"variant": "param",
+							"kind": 32768,
+							"flags": {},
+							"type": {
+								"type": "intrinsic",
+								"name": "string"
+							}
+						}
+					],
+					"type": {
+						"type": "intrinsic",
+						"name": "string"
+					}
+				}
+			]
+		},
+		{
 			"id": 3923,
 			"name": "getWebhooksCreateUrl",
 			"variant": "declaration",
@@ -217243,39 +217276,6 @@
 					"parameters": [
 						{
 							"id": 4015,
-							"name": "webhookId",
-							"variant": "param",
-							"kind": 32768,
-							"flags": {},
-							"type": {
-								"type": "intrinsic",
-								"name": "string"
-							}
-						}
-					],
-					"type": {
-						"type": "intrinsic",
-						"name": "string"
-					}
-				}
-			]
-		},
-		{
-			"id": 4036,
-			"name": "getWebhooksTestUrl",
-			"variant": "declaration",
-			"kind": 64,
-			"flags": {},
-			"signatures": [
-				{
-					"id": 4037,
-					"name": "getWebhooksTestUrl",
-					"variant": "signature",
-					"kind": 4096,
-					"flags": {},
-					"parameters": [
-						{
-							"id": 4038,
 							"name": "webhookId",
 							"variant": "param",
 							"kind": 32768,
@@ -220132,7 +220132,7 @@
 						},
 						{
 							"id": 2901,
-							"name": "number",
+							"name": "segmentVersionNumber",
 							"variant": "param",
 							"kind": 32768,
 							"flags": {},
@@ -224901,6 +224901,108 @@
 			]
 		},
 		{
+			"id": 4039,
+			"name": "webhooksCreateTestDelivery",
+			"variant": "declaration",
+			"kind": 64,
+			"flags": {},
+			"signatures": [
+				{
+					"id": 4040,
+					"name": "webhooksCreateTestDelivery",
+					"variant": "signature",
+					"kind": 4096,
+					"flags": {},
+					"comment": {
+						"summary": [
+							{
+								"kind": "text",
+								"text": "Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer. Does not change the endpoint's failure state. Needs the webhooks:test scope."
+							}
+						]
+					},
+					"parameters": [
+						{
+							"id": 4041,
+							"name": "webhookId",
+							"variant": "param",
+							"kind": 32768,
+							"flags": {},
+							"type": {
+								"type": "intrinsic",
+								"name": "string"
+							}
+						},
+						{
+							"id": 4042,
+							"name": "testWebhookInput",
+							"variant": "param",
+							"kind": 32768,
+							"flags": {},
+							"type": {
+								"type": "reference",
+								"target": 10894,
+								"name": "TestWebhookInput",
+								"package": "@sphericon/node"
+							}
+						},
+						{
+							"id": 4043,
+							"name": "headers",
+							"variant": "param",
+							"kind": 32768,
+							"flags": {
+								"isOptional": true
+							},
+							"type": {
+								"type": "reference",
+								"target": 11533,
+								"name": "WebhooksCreateTestDeliveryHeaders",
+								"package": "@sphericon/node"
+							}
+						},
+						{
+							"id": 4044,
+							"name": "options",
+							"variant": "param",
+							"kind": 32768,
+							"flags": {
+								"isOptional": true
+							},
+							"type": {
+								"type": "reference",
+								"target": {
+									"packageName": "typescript",
+									"packagePath": "lib/lib.dom.d.ts",
+									"qualifiedName": "RequestInit"
+								},
+								"name": "RequestInit",
+								"package": "typescript"
+							}
+						}
+					],
+					"type": {
+						"type": "reference",
+						"target": {
+							"packageName": "typescript",
+							"packagePath": "lib/lib.es5.d.ts",
+							"qualifiedName": "Promise"
+						},
+						"typeArguments": [
+							{
+								"type": "reference",
+								"target": 4035,
+								"name": "webhooksCreateTestDeliveryResponse",
+								"package": "@sphericon/node"
+							}
+						],
+						"name": "Promise",
+						"package": "typescript"
+					}
+				}
+			]
+		},
+		{
 			"id": 3994,
 			"name": "webhooksDelete",
 			"variant": "declaration",
@@ -225214,108 +225316,6 @@
 								"type": "reference",
 								"target": 4012,
 								"name": "webhooksRegenerateSecretResponse",
-								"package": "@sphericon/node"
-							}
-						],
-						"name": "Promise",
-						"package": "typescript"
-					}
-				}
-			]
-		},
-		{
-			"id": 4039,
-			"name": "webhooksTest",
-			"variant": "declaration",
-			"kind": 64,
-			"flags": {},
-			"signatures": [
-				{
-					"id": 4040,
-					"name": "webhooksTest",
-					"variant": "signature",
-					"kind": 4096,
-					"flags": {},
-					"comment": {
-						"summary": [
-							{
-								"kind": "text",
-								"text": "Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer. Does not change the endpoint's failure state. Needs the webhooks:test scope."
-							}
-						]
-					},
-					"parameters": [
-						{
-							"id": 4041,
-							"name": "webhookId",
-							"variant": "param",
-							"kind": 32768,
-							"flags": {},
-							"type": {
-								"type": "intrinsic",
-								"name": "string"
-							}
-						},
-						{
-							"id": 4042,
-							"name": "testWebhookInput",
-							"variant": "param",
-							"kind": 32768,
-							"flags": {},
-							"type": {
-								"type": "reference",
-								"target": 10894,
-								"name": "TestWebhookInput",
-								"package": "@sphericon/node"
-							}
-						},
-						{
-							"id": 4043,
-							"name": "headers",
-							"variant": "param",
-							"kind": 32768,
-							"flags": {
-								"isOptional": true
-							},
-							"type": {
-								"type": "reference",
-								"target": 11533,
-								"name": "WebhooksTestHeaders",
-								"package": "@sphericon/node"
-							}
-						},
-						{
-							"id": 4044,
-							"name": "options",
-							"variant": "param",
-							"kind": 32768,
-							"flags": {
-								"isOptional": true
-							},
-							"type": {
-								"type": "reference",
-								"target": {
-									"packageName": "typescript",
-									"packagePath": "lib/lib.dom.d.ts",
-									"qualifiedName": "RequestInit"
-								},
-								"name": "RequestInit",
-								"package": "typescript"
-							}
-						}
-					],
-					"type": {
-						"type": "reference",
-						"target": {
-							"packageName": "typescript",
-							"packagePath": "lib/lib.es5.d.ts",
-							"qualifiedName": "Promise"
-						},
-						"typeArguments": [
-							{
-								"type": "reference",
-								"target": 4035,
-								"name": "webhooksTestResponse",
 								"package": "@sphericon/node"
 							}
 						],
@@ -227925,6 +227925,12 @@
 				3912,
 				3919,
 				3916,
+				11533,
+				4035,
+				4021,
+				4025,
+				4032,
+				4029,
 				3990,
 				3976,
 				3980,
@@ -227947,12 +227953,6 @@
 				4002,
 				4009,
 				4006,
-				11533,
-				4035,
-				4021,
-				4025,
-				4032,
-				4029,
 				11527,
 				3966,
 				3952,
@@ -228500,8 +228500,8 @@
 				812,
 				790,
 				2423,
-				967,
 				855,
+				967,
 				1039,
 				923,
 				945,
@@ -228726,12 +228726,12 @@
 				3855,
 				3833,
 				3877,
+				4036,
 				3923,
 				3991,
 				3945,
 				3901,
 				4013,
-				4036,
 				3967,
 				4080,
 				4060,
@@ -228819,11 +228819,11 @@
 				3836,
 				3881,
 				3925,
+				4039,
 				3994,
 				3948,
 				3904,
 				4016,
-				4039,
 				3970,
 				4082,
 				4062,
@@ -233161,7 +233161,7 @@
 		"949": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "connectionsCheckResponse200"
+			"qualifiedName": "connectionsCreateCheckResponse200"
 		},
 		"951": {
 			"packageName": "@sphericon/node",
@@ -233176,7 +233176,7 @@
 		"953": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "connectionsCheckResponseDefault"
+			"qualifiedName": "connectionsCreateCheckResponseDefault"
 		},
 		"955": {
 			"packageName": "@sphericon/node",
@@ -233191,7 +233191,7 @@
 		"957": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "connectionsCheckResponseSuccess"
+			"qualifiedName": "connectionsCreateCheckResponseSuccess"
 		},
 		"958": {
 			"packageName": "@sphericon/node",
@@ -233206,7 +233206,7 @@
 		"960": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "connectionsCheckResponseError"
+			"qualifiedName": "connectionsCreateCheckResponseError"
 		},
 		"961": {
 			"packageName": "@sphericon/node",
@@ -233221,17 +233221,17 @@
 		"963": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "connectionsCheckResponse"
+			"qualifiedName": "connectionsCreateCheckResponse"
 		},
 		"964": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "getConnectionsCheckUrl"
+			"qualifiedName": "getConnectionsCreateCheckUrl"
 		},
 		"965": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "getConnectionsCheckUrl"
+			"qualifiedName": "getConnectionsCreateCheckUrl"
 		},
 		"966": {
 			"packageName": "@sphericon/node",
@@ -233241,12 +233241,12 @@
 		"967": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "connectionsCheck"
+			"qualifiedName": "connectionsCreateCheck"
 		},
 		"968": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "connectionsCheck"
+			"qualifiedName": "connectionsCreateCheck"
 		},
 		"969": {
 			"packageName": "@sphericon/node",
@@ -242041,7 +242041,7 @@
 		"2897": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "number"
+			"qualifiedName": "segmentVersionNumber"
 		},
 		"2898": {
 			"packageName": "@sphericon/node",
@@ -242061,7 +242061,7 @@
 		"2901": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "number"
+			"qualifiedName": "segmentVersionNumber"
 		},
 		"2902": {
 			"packageName": "@sphericon/node",
@@ -247161,7 +247161,7 @@
 		"4021": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "webhooksTestResponse200"
+			"qualifiedName": "webhooksCreateTestDeliveryResponse200"
 		},
 		"4023": {
 			"packageName": "@sphericon/node",
@@ -247176,7 +247176,7 @@
 		"4025": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "webhooksTestResponseDefault"
+			"qualifiedName": "webhooksCreateTestDeliveryResponseDefault"
 		},
 		"4027": {
 			"packageName": "@sphericon/node",
@@ -247191,7 +247191,7 @@
 		"4029": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "webhooksTestResponseSuccess"
+			"qualifiedName": "webhooksCreateTestDeliveryResponseSuccess"
 		},
 		"4030": {
 			"packageName": "@sphericon/node",
@@ -247206,7 +247206,7 @@
 		"4032": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "webhooksTestResponseError"
+			"qualifiedName": "webhooksCreateTestDeliveryResponseError"
 		},
 		"4033": {
 			"packageName": "@sphericon/node",
@@ -247221,17 +247221,17 @@
 		"4035": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "webhooksTestResponse"
+			"qualifiedName": "webhooksCreateTestDeliveryResponse"
 		},
 		"4036": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "getWebhooksTestUrl"
+			"qualifiedName": "getWebhooksCreateTestDeliveryUrl"
 		},
 		"4037": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "getWebhooksTestUrl"
+			"qualifiedName": "getWebhooksCreateTestDeliveryUrl"
 		},
 		"4038": {
 			"packageName": "@sphericon/node",
@@ -247241,12 +247241,12 @@
 		"4039": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "webhooksTest"
+			"qualifiedName": "webhooksCreateTestDelivery"
 		},
 		"4040": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "webhooksTest"
+			"qualifiedName": "webhooksCreateTestDelivery"
 		},
 		"4041": {
 			"packageName": "@sphericon/node",
@@ -284041,7 +284041,7 @@
 		"11533": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "WebhooksTestHeaders"
+			"qualifiedName": "WebhooksCreateTestDeliveryHeaders"
 		},
 		"11535": {
 			"packageName": "@sphericon/node",

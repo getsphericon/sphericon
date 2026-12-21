@@ -151,15 +151,16 @@ namespace SegmentVersions {
 
   /** Read one version of a segment by its number. A version of another workspace's segment is not found. Needs the segments:read scope. */
   @get
-  // `{number}` is a version number of its Segment, not a resource id with a `@key`.
-  @route("/segments/{segmentId}/versions/{number}")
+  // `{segmentVersionNumber}` is a version number of its Segment, not a resource id with a `@key`: the
+  // one exception to `{<singular>Id}`, an ordinal that orders the children of one parent (ADR 0344).
+  @route("/segments/{segmentId}/versions/{segmentVersionNumber}")
   @requiresScopes(#[ApiTokenScope.segmentsRead])
   op get(
     /** The id of the segment the version belongs to */
     @path segmentId: EntityId,
 
     /** The version's number within the segment */
-    @path number: VersionNumber,
+    @path segmentVersionNumber: VersionNumber,
   ): RateLimited<SegmentVersionResource> | ApiProblem;
 }
 

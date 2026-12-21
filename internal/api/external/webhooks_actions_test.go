@@ -47,21 +47,21 @@ func TestExternalWebhookTestSendReportsTheReceiversAnswer(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithWebhookReceiver(rcv.URL))
 	before, err := env.Unscoped.WebhookEndpoint.Query().Where(webhookendpoint.ID(fixtures.WebhookCodebasicsFailingID)).WithHealth().Only(ctx)
 	require.NoError(t, err)
-	params := externalapi.WebhooksTestParams{WebhookID: entityIDString(fixtures.WebhookCodebasicsFailingID)}
+	params := externalapi.WebhooksCreateTestDeliveryParams{WebhookID: entityIDString(fixtures.WebhookCodebasicsFailingID)}
 	input := &externalapi.TestWebhookInput{EventType: testhelper.ExternalSystemWebhook(systemevent.ContactCreated)}
 
-	_, err = env.ExternalScoped(t, apitokens.ScopeWebhooksWrite).WebhooksTest(ctx, input, params)
+	_, err = env.ExternalScoped(t, apitokens.ScopeWebhooksWrite).WebhooksCreateTestDelivery(ctx, input, params)
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 
 	c := env.ExternalScoped(t, apitokens.ScopeWebhooksTest)
-	res, err := c.WebhooksTest(ctx, input, params)
+	res, err := c.WebhooksCreateTestDelivery(ctx, input, params)
 	require.NoError(t, err)
 	ok := res
 	assert.True(t, ok.Delivered)
 	assert.Equal(t, int32(http.StatusAccepted), ok.Status.Value)
 
 	status = http.StatusServiceUnavailable
-	res, err = c.WebhooksTest(ctx, input, params)
+	res, err = c.WebhooksCreateTestDelivery(ctx, input, params)
 	require.NoError(t, err)
 	failed := res
 	assert.False(t, failed.Delivered)
@@ -72,7 +72,7 @@ func TestExternalWebhookTestSendReportsTheReceiversAnswer(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, before.Edges.Health.ConsecutiveFailures, after.Edges.Health.ConsecutiveFailures, "a test never touches the failure state")
 
-	_, err = c.WebhooksTest(ctx, &externalapi.TestWebhookInput{EventType: testhelper.ExternalCustomerWebhook(" ")}, params)
+	_, err = c.WebhooksCreateTestDelivery(ctx, &externalapi.TestWebhookInput{EventType: testhelper.ExternalCustomerWebhook(" ")}, params)
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 }
 
@@ -84,7 +84,7 @@ func TestExternalWebhookActionsAreAuditedAsTheAPIToken(t *testing.T) {
 
 	_, err := c.WebhooksRegenerateSecret(ctx, externalapi.WebhooksRegenerateSecretParams{WebhookID: id})
 	require.NoError(t, err)
-	_, err = c.WebhooksTest(ctx, &externalapi.TestWebhookInput{EventType: testhelper.ExternalSystemWebhook(systemevent.ContactCreated)}, externalapi.WebhooksTestParams{WebhookID: id})
+	_, err = c.WebhooksCreateTestDelivery(ctx, &externalapi.TestWebhookInput{EventType: testhelper.ExternalSystemWebhook(systemevent.ContactCreated)}, externalapi.WebhooksCreateTestDeliveryParams{WebhookID: id})
 	require.NoError(t, err)
 
 	actions := map[string]*events.AuditEntry{}
@@ -123,7 +123,7 @@ func TestSuppressionWebhookSubscriptionAndSampleRequireSuppressionAuthority(t *t
 	require.Equal(t, endpoint.ETag, unchanged.ETag)
 
 	tester := env.ExternalScoped(t, apitokens.ScopeWebhooksTest)
-	_, err = tester.WebhooksTest(ctx, &externalapi.TestWebhookInput{EventType: selection},
-		externalapi.WebhooksTestParams{WebhookID: endpoint.Response.ID})
+	_, err = tester.WebhooksCreateTestDelivery(ctx, &externalapi.TestWebhookInput{EventType: selection},
+		externalapi.WebhooksCreateTestDeliveryParams{WebhookID: endpoint.Response.ID})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 }

@@ -422,15 +422,6 @@ func (UnimplementedHandler) ConnectionsCatalog(ctx context.Context) (r *Provider
 	return r, ht.ErrNotImplemented
 }
 
-// ConnectionsCheck implements Connections_check operation.
-//
-// Test saved account access without sending a message or changing settings.
-//
-// POST /connections/{connectionId}/check
-func (UnimplementedHandler) ConnectionsCheck(ctx context.Context, params ConnectionsCheckParams) (r *ConnectionCheck, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // ConnectionsCreate implements Connections_create operation.
 //
 // Save an account's authorization and its first sender in one write. The credentials are checked with
@@ -442,6 +433,15 @@ func (UnimplementedHandler) ConnectionsCheck(ctx context.Context, params Connect
 //
 // POST /connections
 func (UnimplementedHandler) ConnectionsCreate(ctx context.Context, req *CreateConnectionInput, params ConnectionsCreateParams) (r *ConnectionResourceHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ConnectionsCreateCheck implements Connections_createCheck operation.
+//
+// Test saved account access without sending a message or changing settings.
+//
+// POST /connections/{connectionId}/checks
+func (UnimplementedHandler) ConnectionsCreateCheck(ctx context.Context, params ConnectionsCreateCheckParams) (r *ConnectionCheck, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1275,7 +1275,7 @@ func (UnimplementedHandler) SegmentUsesList(ctx context.Context, params SegmentU
 // Read one version of a segment by its number. A version of another workspace's segment is not found.
 // Needs the segments:read scope.
 //
-// GET /segments/{segmentId}/versions/{number}
+// GET /segments/{segmentId}/versions/{segmentVersionNumber}
 func (UnimplementedHandler) SegmentVersionsGet(ctx context.Context, params SegmentVersionsGetParams) (r *SegmentVersionResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1816,6 +1816,16 @@ func (UnimplementedHandler) WebhooksCreate(ctx context.Context, req *CreateWebho
 	return r, ht.ErrNotImplemented
 }
 
+// WebhooksCreateTestDelivery implements Webhooks_createTestDelivery operation.
+//
+// Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer.
+// Does not change the endpoint's failure state. Needs the webhooks:test scope.
+//
+// POST /webhooks/{webhookId}/test-deliveries
+func (UnimplementedHandler) WebhooksCreateTestDelivery(ctx context.Context, req *TestWebhookInput, params WebhooksCreateTestDeliveryParams) (r *WebhookTestResult, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // WebhooksDelete implements Webhooks_delete operation.
 //
 // Delete a resource.
@@ -1850,16 +1860,6 @@ func (UnimplementedHandler) WebhooksList(ctx context.Context, params WebhooksLis
 //
 // POST /webhooks/{webhookId}/regenerate-secret
 func (UnimplementedHandler) WebhooksRegenerateSecret(ctx context.Context, params WebhooksRegenerateSecretParams) (r *WebhooksGetOKHeaders, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// WebhooksTest implements Webhooks_test operation.
-//
-// Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer.
-// Does not change the endpoint's failure state. Needs the webhooks:test scope.
-//
-// POST /webhooks/{webhookId}/test
-func (UnimplementedHandler) WebhooksTest(ctx context.Context, req *TestWebhookInput, params WebhooksTestParams) (r *WebhookTestResult, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

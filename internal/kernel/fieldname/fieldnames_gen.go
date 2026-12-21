@@ -374,6 +374,7 @@ const (
 	SegmentID                                     = "segmentId"
 	SegmentObservation                            = "segmentObservation"
 	SegmentVersion                                = "segmentVersion"
+	SegmentVersionNumber                          = "segmentVersionNumber"
 	Selection                                     = "selection"
 	SendCap                                       = "sendCap"
 	SendState                                     = "sendState"

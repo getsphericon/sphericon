@@ -64,6 +64,6 @@ var idempotent = map[externalapi.OperationName]struct{}{
 	externalapi.UnsubscribeLiftsCreateOperation:           {},
 	externalapi.UnsubscribesCreateOperation:               {},
 	externalapi.WebhooksCreateOperation:                   {},
+	externalapi.WebhooksCreateTestDeliveryOperation:       {},
 	externalapi.WebhooksRegenerateSecretOperation:         {},
-	externalapi.WebhooksTestOperation:                     {},
 }

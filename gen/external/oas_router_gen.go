@@ -105,11 +105,11 @@ var (
 	rn48AllowedHeaders = map[string]string{
 		"GET": "Authorization",
 	}
-	rn53AllowedHeaders = map[string]string{
+	rn50AllowedHeaders = map[string]string{
 		"GET":  "Authorization",
 		"POST": "Authorization,Content-Type,Idempotency-Key",
 	}
-	rn51AllowedHeaders = map[string]string{
+	rn52AllowedHeaders = map[string]string{
 		"DELETE": "Authorization",
 		"GET":    "Authorization",
 		"PATCH":  "Authorization,Content-Type",
@@ -117,7 +117,7 @@ var (
 	rn57AllowedHeaders = map[string]string{
 		"DELETE": "Authorization",
 	}
-	rn52AllowedHeaders = map[string]string{
+	rn53AllowedHeaders = map[string]string{
 		"POST": "Authorization",
 	}
 	rn59AllowedHeaders = map[string]string{
@@ -452,10 +452,10 @@ var (
 		"GET":    "Authorization",
 		"PATCH":  "Authorization,Content-Type,If-Match",
 	}
-	rn205AllowedHeaders = map[string]string{
+	rn207AllowedHeaders = map[string]string{
 		"POST": "Authorization,Idempotency-Key",
 	}
-	rn207AllowedHeaders = map[string]string{
+	rn205AllowedHeaders = map[string]string{
 		"POST": "Authorization,Content-Type,Idempotency-Key",
 	}
 	rn210AllowedHeaders = map[string]string{
@@ -1551,7 +1551,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "GET,POST",
-									allowedHeaders: rn53AllowedHeaders,
+									allowedHeaders: rn50AllowedHeaders,
 									acceptPost:     "application/json",
 									acceptPatch:    "",
 								})
@@ -1594,7 +1594,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "DELETE,GET,PATCH",
-										allowedHeaders: rn51AllowedHeaders,
+										allowedHeaders: rn52AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "application/merge-patch+json",
 									})
@@ -1654,9 +1654,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										break
 									}
 									switch elem[0] {
-									case 'h': // Prefix: "heck"
+									case 'h': // Prefix: "hecks"
 
-										if l := len("heck"); len(elem) >= l && elem[0:l] == "heck" {
+										if l := len("hecks"); len(elem) >= l && elem[0:l] == "hecks" {
 											elem = elem[l:]
 										} else {
 											break
@@ -1666,13 +1666,13 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											// Leaf node.
 											switch r.Method {
 											case "POST":
-												s.handleConnectionsCheckRequest([1]string{
+												s.handleConnectionsCreateCheckRequest([1]string{
 													args[0],
 												}, elemIsEscaped, w, r)
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "POST",
-													allowedHeaders: rn52AllowedHeaders,
+													allowedHeaders: rn53AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -3972,7 +3972,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											break
 										}
 
-										// Param: "number"
+										// Param: "segmentVersionNumber"
 										// Leaf parameter, slashes are prohibited
 										idx := strings.IndexByte(elem, '/')
 										if idx >= 0 {
@@ -5095,7 +5095,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "POST",
-											allowedHeaders: rn205AllowedHeaders,
+											allowedHeaders: rn207AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})
@@ -5104,9 +5104,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									return
 								}
 
-							case 't': // Prefix: "test"
+							case 't': // Prefix: "test-deliveries"
 
-								if l := len("test"); len(elem) >= l && elem[0:l] == "test" {
+								if l := len("test-deliveries"); len(elem) >= l && elem[0:l] == "test-deliveries" {
 									elem = elem[l:]
 								} else {
 									break
@@ -5116,13 +5116,13 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									// Leaf node.
 									switch r.Method {
 									case "POST":
-										s.handleWebhooksTestRequest([1]string{
+										s.handleWebhooksCreateTestDeliveryRequest([1]string{
 											args[0],
 										}, elemIsEscaped, w, r)
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "POST",
-											allowedHeaders: rn207AllowedHeaders,
+											allowedHeaders: rn205AllowedHeaders,
 											acceptPost:     "application/json",
 											acceptPatch:    "",
 										})
@@ -6470,9 +6470,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										break
 									}
 									switch elem[0] {
-									case 'h': // Prefix: "heck"
+									case 'h': // Prefix: "hecks"
 
-										if l := len("heck"); len(elem) >= l && elem[0:l] == "heck" {
+										if l := len("hecks"); len(elem) >= l && elem[0:l] == "hecks" {
 											elem = elem[l:]
 										} else {
 											break
@@ -6482,11 +6482,11 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 											// Leaf node.
 											switch method {
 											case "POST":
-												r.name = ConnectionsCheckOperation
+												r.name = ConnectionsCreateCheckOperation
 												r.summary = ""
-												r.operationID = "Connections_check"
+												r.operationID = "Connections_createCheck"
 												r.operationGroup = ""
-												r.pathPattern = "/connections/{connectionId}/check"
+												r.pathPattern = "/connections/{connectionId}/checks"
 												r.args = args
 												r.count = 1
 												return r, true
@@ -8784,7 +8784,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 											break
 										}
 
-										// Param: "number"
+										// Param: "segmentVersionNumber"
 										// Leaf parameter, slashes are prohibited
 										idx := strings.IndexByte(elem, '/')
 										if idx >= 0 {
@@ -8801,7 +8801,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 												r.summary = ""
 												r.operationID = "SegmentVersions_get"
 												r.operationGroup = ""
-												r.pathPattern = "/segments/{segmentId}/versions/{number}"
+												r.pathPattern = "/segments/{segmentId}/versions/{segmentVersionNumber}"
 												r.args = args
 												r.count = 2
 												return r, true
@@ -9988,9 +9988,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									}
 								}
 
-							case 't': // Prefix: "test"
+							case 't': // Prefix: "test-deliveries"
 
-								if l := len("test"); len(elem) >= l && elem[0:l] == "test" {
+								if l := len("test-deliveries"); len(elem) >= l && elem[0:l] == "test-deliveries" {
 									elem = elem[l:]
 								} else {
 									break
@@ -10000,11 +10000,11 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									// Leaf node.
 									switch method {
 									case "POST":
-										r.name = WebhooksTestOperation
+										r.name = WebhooksCreateTestDeliveryOperation
 										r.summary = ""
-										r.operationID = "Webhooks_test"
+										r.operationID = "Webhooks_createTestDelivery"
 										r.operationGroup = ""
-										r.pathPattern = "/webhooks/{webhookId}/test"
+										r.pathPattern = "/webhooks/{webhookId}/test-deliveries"
 										r.args = args
 										r.count = 1
 										return r, true

@@ -14,65 +14,73 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 from warnings import warn
 
 if TYPE_CHECKING:
-    from .....models.problem_details import ProblemDetails
-    from .....models.segment_version_resource import SegmentVersionResource
+    from ....models.problem_details import ProblemDetails
+    from ....models.test_webhook_input import TestWebhookInput
+    from ....models.webhook_test_result import WebhookTestResult
 
-class WithNumberItemRequestBuilder(BaseRequestBuilder):
+class TestDeliveriesRequestBuilder(BaseRequestBuilder):
     """
-    Builds and executes requests for operations under /segments/{segmentId}/versions/{number}
+    Builds and executes requests for operations under /webhooks/{webhookId}/test-deliveries
     """
     def __init__(self,request_adapter: RequestAdapter, path_parameters: Union[str, dict[str, Any]]) -> None:
         """
-        Instantiates a new WithNumberItemRequestBuilder and sets the default values.
+        Instantiates a new TestDeliveriesRequestBuilder and sets the default values.
         param path_parameters: The raw url or the url-template parameters for the request.
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/segments/{segmentId}/versions/{number}", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/webhooks/{webhookId}/test-deliveries", path_parameters)
     
-    async def get(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[SegmentVersionResource]:
+    async def post(self,body: TestWebhookInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[WebhookTestResult]:
         """
-        Read one version of a segment by its number. A version of another workspace's segment is not found. Needs the segments:read scope.
+        Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer. Does not change the endpoint's failure state. Needs the webhooks:test scope.
+        param body: Request body for sending a sample event to a webhook endpoint
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: Optional[SegmentVersionResource]
+        Returns: Optional[WebhookTestResult]
         """
-        request_info = self.to_get_request_information(
-            request_configuration
+        if body is None:
+            raise TypeError("body cannot be null.")
+        request_info = self.to_post_request_information(
+            body, request_configuration
         )
-        from .....models.problem_details import ProblemDetails
+        from ....models.problem_details import ProblemDetails
 
         error_mapping: dict[str, type[ParsableFactory]] = {
             "XXX": ProblemDetails,
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        from .....models.segment_version_resource import SegmentVersionResource
+        from ....models.webhook_test_result import WebhookTestResult
 
-        return await self.request_adapter.send_async(request_info, SegmentVersionResource, error_mapping)
+        return await self.request_adapter.send_async(request_info, WebhookTestResult, error_mapping)
     
-    def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
+    def to_post_request_information(self,body: TestWebhookInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Read one version of a segment by its number. A version of another workspace's segment is not found. Needs the segments:read scope.
+        Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer. Does not change the endpoint's failure state. Needs the webhooks:test scope.
+        param body: Request body for sending a sample event to a webhook endpoint
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
-        request_info = RequestInformation(Method.GET, self.url_template, self.path_parameters)
+        if body is None:
+            raise TypeError("body cannot be null.")
+        request_info = RequestInformation(Method.POST, self.url_template, self.path_parameters)
         request_info.configure(request_configuration)
         request_info.headers.try_add("Accept", "application/json")
+        request_info.set_content_from_parsable(self.request_adapter, "application/json", body)
         return request_info
     
-    def with_url(self,raw_url: str) -> WithNumberItemRequestBuilder:
+    def with_url(self,raw_url: str) -> TestDeliveriesRequestBuilder:
         """
         Returns a request builder with the provided arbitrary URL. Using this method means any other path or query parameters are ignored.
         param raw_url: The raw URL to use for the request builder.
-        Returns: WithNumberItemRequestBuilder
+        Returns: TestDeliveriesRequestBuilder
         """
         if raw_url is None:
             raise TypeError("raw_url cannot be null.")
-        return WithNumberItemRequestBuilder(self.request_adapter, raw_url)
+        return TestDeliveriesRequestBuilder(self.request_adapter, raw_url)
     
     @dataclass
-    class WithNumberItemRequestBuilderGetRequestConfiguration(RequestConfiguration[QueryParameters]):
+    class TestDeliveriesRequestBuilderPostRequestConfiguration(RequestConfiguration[QueryParameters]):
         """
         Configuration for the request such as headers, query parameters, and middleware options.
         """

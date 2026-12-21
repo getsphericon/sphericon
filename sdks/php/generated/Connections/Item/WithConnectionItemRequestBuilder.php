@@ -9,7 +9,7 @@ use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\Connections\Item\Authorization\AuthorizationRequestBuilder;
-use Sphericon\Generated\Connections\Item\Check\CheckRequestBuilder;
+use Sphericon\Generated\Connections\Item\Checks\ChecksRequestBuilder;
 use Sphericon\Generated\Connections\Item\CustomerImport\CustomerImportRequestBuilder;
 use Sphericon\Generated\Connections\Item\Dependencies\DependenciesRequestBuilder;
 use Sphericon\Generated\Connections\Item\EventImport\EventImportRequestBuilder;
@@ -36,10 +36,10 @@ class WithConnectionItemRequestBuilder extends BaseRequestBuilder
     }
     
     /**
-     * The check property
+     * The checks property
     */
-    public function check(): CheckRequestBuilder {
-        return new CheckRequestBuilder($this->pathParameters, $this->requestAdapter);
+    public function checks(): ChecksRequestBuilder {
+        return new ChecksRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**

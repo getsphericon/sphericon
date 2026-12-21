@@ -5,7 +5,7 @@ using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
 using Sphericon.Generated.Models;
 using Sphericon.Generated.Webhooks.Item.RegenerateSecret;
-using Sphericon.Generated.Webhooks.Item.Test;
+using Sphericon.Generated.Webhooks.Item.TestDeliveries;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
@@ -24,10 +24,10 @@ namespace Sphericon.Generated.Webhooks.Item
         {
             get => new global::Sphericon.Generated.Webhooks.Item.RegenerateSecret.RegenerateSecretRequestBuilder(PathParameters, RequestAdapter);
         }
-        /// <summary>The test property</summary>
-        public global::Sphericon.Generated.Webhooks.Item.Test.TestRequestBuilder Test
+        /// <summary>The testDeliveries property</summary>
+        public global::Sphericon.Generated.Webhooks.Item.TestDeliveries.TestDeliveriesRequestBuilder TestDeliveries
         {
-            get => new global::Sphericon.Generated.Webhooks.Item.Test.TestRequestBuilder(PathParameters, RequestAdapter);
+            get => new global::Sphericon.Generated.Webhooks.Item.TestDeliveries.TestDeliveriesRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Webhooks.Item.WithWebhookItemRequestBuilder"/> and sets the default values.
