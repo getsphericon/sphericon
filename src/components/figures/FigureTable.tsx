@@ -1,13 +1,14 @@
-import { Progress, Table, Text, VisuallyHidden } from '@mantine/core'
+import { Progress, Stat, Table, Text, VisuallyHidden } from '@mantine/core'
 import { isValidElement } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { OpenCount, OpenRate } from '../../generated/site-orval/models.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
+import type { Change } from '../../utils/change.ts'
 import { OpenFigure } from '../openFigure/OpenFigure.tsx'
 import { OpenFigureBar } from '../openFigure/OpenFigureBar.tsx'
-import { Change } from './Change.tsx'
+import { ChangeDiff } from './ChangeDiff.tsx'
 
 export interface FigureRow {
   label: string
@@ -26,7 +27,7 @@ export interface FigureRow {
   neutral?: boolean
   // The period before and the change since, read while the table has a period before.
   previous?: ReactNode
-  change?: string | null
+  change?: Change | null
   details?: ReactNode
   // A row that breaks down the one above it.
   nested?: boolean
@@ -152,11 +153,13 @@ export function FigureTable({
                       </Text>
                     </Table.Td>
                     <Table.Td ta="right">
-                      <Change
-                        change={row.change ?? null}
-                        adverse={row.adverse ?? false}
-                        neutral={row.neutral ?? false}
-                      />
+                      <Stat size="xs" display="inline-flex">
+                        <ChangeDiff
+                          change={row.change ?? null}
+                          adverse={row.adverse ?? false}
+                          neutral={row.neutral ?? false}
+                        />
+                      </Stat>
                     </Table.Td>
                   </>
                 )}

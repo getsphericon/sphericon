@@ -27,3 +27,28 @@ export function formatChange(current: number, previous: number, locale: string):
   const change = changeFrom(current, previous)
   return change === null ? null : formatPercent(change, locale, 'exceptZero')
 }
+
+// A change a figure shows as a Mantine `Stat.Diff`: the number it decides its direction by, and
+// what the number is. `value` is rounded to what the display shows (a share to two decimals of a
+// percent, points to one), so a change that reads as 0 is announced as none, not as a rise.
+export interface Change {
+  value: number
+  // A rate's change is in percentage points, a count's or an amount's a share of the earlier one.
+  points: boolean
+}
+
+function roundTo(value: number, digits: number): number {
+  const rounded = Math.round(value * 10 ** digits) / 10 ** digits
+  return rounded === 0 ? 0 : rounded
+}
+
+// The change from the previous period as a share, or null when it has no share.
+export function shareChange(current: number, previous: number): Change | null {
+  const share = changeFrom(current, previous)
+  return share === null ? null : { value: roundTo(share, 4), points: false }
+}
+
+// The change of a 0–1 rate in percentage points.
+export function pointsChange(current: number, previous: number): Change {
+  return { value: roundTo((current - previous) * 100, 1), points: true }
+}

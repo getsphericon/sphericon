@@ -216,9 +216,10 @@ test('shows the opens, the clicks and the clicked links of the automation', asyn
   await screen.getByRole('tab', { name: 'Engagement · all time' }).click()
   await expect.element(screen.getByRole('heading', { name: 'Email', exact: true })).toBeVisible()
   await expect.element(screen.getByRole('heading', { name: 'Telegram', exact: true })).toBeVisible()
-  // The opens and the machine opens are both low-confidence figures: this is the opens'.
-  const opens = screen.getByRole('paragraph').filter({ hasText: /^12 Low confidence$/ })
-  await expect.element(opens.getByText('Low confidence', { exact: true })).toBeVisible()
+  // The opens and the machine opens (a line of the same card) are both low-confidence figures:
+  // the first badge is the opens'.
+  const opens = screen.getByRole('article', { name: /^Opens$/ })
+  await expect.element(opens.getByText('Low confidence', { exact: true }).first()).toBeVisible()
   await expect.element(screen.getByText('Opens', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('12', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Machine opens')).toBeVisible()
@@ -934,45 +935,56 @@ test('shows what the enrollments did in the period against the period before', a
   const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
 
   // The key figures: an outcome's share is over the 4 enrollments that ended, its change in points.
+  // Each change names its direction in text ("increase", "decrease", "no change"), not by colour alone.
   await expect
     .element(screen.getByRole('article', { name: 'Entered' }))
-    .toMatchTextContent(/^Entered\+33\.33%44 contacts · 62 refused$/)
+    .toMatchTextContent(/^Entered\+33\.33% increase44 contacts · 62 refused$/)
   await expect
     .element(screen.getByRole('article', { name: 'Goal conversion' }))
-    .toMatchTextContent(/^Goal conversion-8\.3 pp25%1 of 4 ended$/)
+    .toMatchTextContent(/^Goal conversion-8\.3 pp decrease25%1 of 4 ended$/)
   await expect
     .element(screen.getByRole('article', { name: 'Exited or failed' }))
-    .toMatchTextContent(/^Exited or failed\+16\.7 pp50%2 of 4 ended$/)
+    .toMatchTextContent(/^Exited or failed\+16\.7 pp increase50%2 of 4 ended$/)
   await expect
     .element(screen.getByRole('article', { name: 'Revenue in the period' }))
-    .toMatchTextContent(/^Revenue in the period\+40%\$35\.001 order$/)
+    .toMatchTextContent(/^Revenue in the period\+40% increase\$35\.001 order$/)
 
   // Every figure in the table, against the 30 days before.
   await expect.element(screen.getByText('Previous 30 days', { exact: true })).toBeVisible()
   const row = (name: string | RegExp) => screen.getByRole('row', { name })
-  await expect.element(row('Entered 4 3 +33.33%')).toBeVisible()
-  await expect.element(row('Contacts 4 2 +100%')).toBeVisible()
+  await expect.element(row('Entered 4 3 +33.33% increase')).toBeVisible()
+  await expect.element(row('Contacts 4 2 +100% increase')).toBeVisible()
   await expect
     .element(
-      row('Refused at entry See the refused entries 62 93.94% of entry attempts 30 +106.67%'),
+      row(
+        'Refused at entry See the refused entries 62 93.94% of entry attempts 30 +106.67% increase',
+      ),
     )
     .toBeVisible()
-  await expect.element(row('Skipped: a cycle 6 3 +100%')).toBeVisible()
-  await expect.element(row('Skipped: an enrollment was active 2 1 +100%')).toBeVisible()
-  await expect.element(row('Skipped: enrolled before 7 5 +40%')).toBeVisible()
-  await expect.element(row('Skipped: within the cooldown 10 4 +150%')).toBeVisible()
-  await expect.element(row('Skipped: no enrollment key 12 8 +50%')).toBeVisible()
-  await expect.element(row('Skipped: too many enrollments of one contact 3 1 +200%')).toBeVisible()
-  await expect.element(row('Skipped: reached more than 24 hours late 9 2 +350%')).toBeVisible()
+  await expect.element(row('Skipped: a cycle 6 3 +100% increase')).toBeVisible()
+  await expect.element(row('Skipped: an enrollment was active 2 1 +100% increase')).toBeVisible()
+  await expect.element(row('Skipped: enrolled before 7 5 +40% increase')).toBeVisible()
+  await expect.element(row('Skipped: within the cooldown 10 4 +150% increase')).toBeVisible()
+  await expect.element(row('Skipped: no enrollment key 12 8 +50% increase')).toBeVisible()
   await expect
-    .element(row('Skipped: the date was set by an agent that may not send 13 6 +116.67%'))
+    .element(row('Skipped: too many enrollments of one contact 3 1 +200% increase'))
     .toBeVisible()
-  await expect.element(row('Reached goal 1 25% of those that ended 1 · 33.33% 0%')).toBeVisible()
-  await expect.element(row('Exited 1 25% of those that ended 1 · 33.33% 0%')).toBeVisible()
+  await expect
+    .element(row('Skipped: reached more than 24 hours late 9 2 +350% increase'))
+    .toBeVisible()
+  await expect
+    .element(row('Skipped: the date was set by an agent that may not send 13 6 +116.67% increase'))
+    .toBeVisible()
+  await expect
+    .element(row('Reached goal 1 25% of those that ended 1 · 33.33% 0% no change'))
+    .toBeVisible()
+  await expect
+    .element(row('Exited 1 25% of those that ended 1 · 33.33% 0% no change'))
+    .toBeVisible()
   // None failed before, so the change has no share.
   await expect.element(row('Failed 1 25% of those that ended 0 · 0%')).toBeVisible()
-  await expect.element(row('Average duration 23h 37m 16h +47.66%')).toBeVisible()
-  await expect.element(row('Revenue in the period $35.00 $25.00 +40%')).toBeVisible()
+  await expect.element(row('Average duration 23h 37m 16h +47.66% increase')).toBeVisible()
+  await expect.element(row('Revenue in the period $35.00 $25.00 +40% increase')).toBeVisible()
   // Both periods are still accruing: the current one, and the one before beside it.
   await expect
     .element(row(/^Revenue per recipient by messages sent in the period/))
@@ -999,17 +1011,19 @@ test('the period picked shows the results of that period', async () => {
     getSiteEnrollmentsListMockHandler(page([])),
   )
   const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
-  await expect.element(screen.getByRole('row', { name: 'Entered 4 3 +33.33%' })).toBeVisible()
+  await expect
+    .element(screen.getByRole('row', { name: 'Entered 4 3 +33.33% increase' }))
+    .toBeVisible()
 
   await screen.getByText('7 days', { exact: true }).click()
 
-  await expect.element(screen.getByRole('row', { name: 'Entered 9 6 +50%' })).toBeVisible()
+  await expect.element(screen.getByRole('row', { name: 'Entered 9 6 +50% increase' })).toBeVisible()
   await expect.element(screen.getByText('Previous 7 days', { exact: true })).toBeVisible()
   await expect
     .element(screen.getByText('03/11/2026 – 03/17/2026, against the 7 days before'))
     .toBeVisible()
   await expect
-    .element(screen.getByRole('row', { name: 'Entered 4 3 +33.33%' }))
+    .element(screen.getByRole('row', { name: 'Entered 4 3 +33.33% increase' }))
     .not.toBeInTheDocument()
 })
 

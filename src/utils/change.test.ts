@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { changeFrom, formatChange, formatPointChange } from './change.ts'
+import { changeFrom, formatChange, formatPointChange, pointsChange, shareChange } from './change.ts'
 
 test('a change is a share of the previous period', () => {
   const grew = changeFrom(6, 4)
@@ -52,4 +52,20 @@ test('a rate changes by the points between the two rates, not by a share of the 
   expect(fromNone).toBe('+5')
   expect(flat).toBe('0')
   expect(fraction).toBe('+0.6')
+})
+
+test('a change shown as a Stat.Diff keeps its sign and is rounded to what is displayed', () => {
+  const up = shareChange(6, 4)
+  const flat = shareChange(4, 4)
+  const tiny = shareChange(100001, 100000)
+  const fromNone = shareChange(4, 0)
+  const points = pointsChange(0.3, 0.2)
+  const tinyPoints = pointsChange(0.40004, 0.4)
+
+  expect(up).toEqual({ value: 0.5, points: false })
+  expect(flat).toEqual({ value: 0, points: false })
+  expect(tiny).toEqual({ value: 0, points: false })
+  expect(fromNone).toBeNull()
+  expect(points).toEqual({ value: 10, points: true })
+  expect(tinyPoints).toEqual({ value: 0, points: true })
 })
