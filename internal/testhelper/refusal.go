@@ -36,7 +36,7 @@ func refusal[P any, E statusProblem[P]](tb testing.TB, err error, status int, ms
 	return refused.GetResponse()
 }
 
-// SiteRefusal is the problem a /site call was refused with, checked to have come with status.
+// SiteRefusal reads the console validation result and checks the HTTP status.
 func SiteRefusal(tb testing.TB, err error, status int, msgAndArgs ...any) siteapi.SiteError {
 	tb.Helper()
 	return refusal[siteapi.SiteError, *siteapi.SiteErrorStatusCodeWithHeaders](tb, err, status, msgAndArgs...)
