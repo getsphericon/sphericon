@@ -35899,6 +35899,8 @@ func (s *IntegrationKeyRotationHeaders) SetResponse(val IntegrationKeyRotation) 
 	s.Response = val
 }
 
+func (*IntegrationKeyRotationHeaders) integrationKeyRotationsCreateRes() {}
+
 // A page of the Workspace's Integrations. Newest first with the id as the tiebreaker (ADR 0222); it
 // counts no total: follow `nextCursor` until it is null.
 // Ref: #/components/schemas/IntegrationList
@@ -36415,9 +36417,8 @@ func (s *IntegrationsGetOKHeaders) SetResponse(val IntegrationResource) {
 	s.Response = val
 }
 
-func (*IntegrationsGetOKHeaders) integrationsGetRes()           {}
-func (*IntegrationsGetOKHeaders) integrationsRegenerateKeyRes() {}
-func (*IntegrationsGetOKHeaders) integrationsUpdateRes()        {}
+func (*IntegrationsGetOKHeaders) integrationsGetRes()    {}
+func (*IntegrationsGetOKHeaders) integrationsUpdateRes() {}
 
 type IntegrationsUpdatePreconditionFailed ProblemDetailsHeaders
 
@@ -55502,11 +55503,11 @@ func (*ProblemDetailsStatusCodeWithHeaders) eventsCreateRes()                   
 func (*ProblemDetailsStatusCodeWithHeaders) firingPreviewsCreateRes()                   {}
 func (*ProblemDetailsStatusCodeWithHeaders) hTTPStepPreviewsCreateRes()                 {}
 func (*ProblemDetailsStatusCodeWithHeaders) initialTokensCreateRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) integrationKeyRotationsCreateRes()          {}
 func (*ProblemDetailsStatusCodeWithHeaders) integrationsCreateRes()                     {}
 func (*ProblemDetailsStatusCodeWithHeaders) integrationsDeleteRes()                     {}
 func (*ProblemDetailsStatusCodeWithHeaders) integrationsGetRes()                        {}
 func (*ProblemDetailsStatusCodeWithHeaders) integrationsListRes()                       {}
-func (*ProblemDetailsStatusCodeWithHeaders) integrationsRegenerateKeyRes()              {}
 func (*ProblemDetailsStatusCodeWithHeaders) integrationsUpdateRes()                     {}
 func (*ProblemDetailsStatusCodeWithHeaders) meGetRes()                                  {}
 func (*ProblemDetailsStatusCodeWithHeaders) messagesGetRes()                            {}

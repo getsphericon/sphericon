@@ -385,6 +385,10 @@ type InitialTokensCreateRes interface {
 	initialTokensCreateRes()
 }
 
+type IntegrationKeyRotationsCreateRes interface {
+	integrationKeyRotationsCreateRes()
+}
+
 type IntegrationsCreateRes interface {
 	integrationsCreateRes()
 }
@@ -399,10 +403,6 @@ type IntegrationsGetRes interface {
 
 type IntegrationsListRes interface {
 	integrationsListRes()
-}
-
-type IntegrationsRegenerateKeyRes interface {
-	integrationsRegenerateKeyRes()
 }
 
 type IntegrationsUpdateRes interface {
