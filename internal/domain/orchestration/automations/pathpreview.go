@@ -11,7 +11,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/arrival"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -239,7 +238,7 @@ func (m *Module) previewStep(ctx context.Context, s *ent.Scoped, walk *previewWa
 		if err != nil {
 			return out, err
 		}
-		req := stepRequest(walk.automation, walk.run, walk.version, walk.kept, st.ID, st.Integration(), walk.contact, content, outboundmessages.Waited{})
+		req := (messageStep{automation: walk.automation, run: walk.run, version: walk.version, step: st, contact: walk.contact}).request(walk.kept, content, outboundmessages.Waited{})
 		message, err := m.out.PreviewAutomationStep(ctx, s, outboundmessages.PreviewAutomationStepInput{
 			Request: req, At: walk.at, OptOuts: walk.optOuts, Counts: walk.counts,
 		})
@@ -259,7 +258,7 @@ func (m *Module) previewStep(ctx context.Context, s *ent.Scoped, walk *previewWa
 		walk.optOuts = append(walk.optOuts, ruleaction.OptOutMember(p))
 	case automationstep.SetField:
 		out.Field = &p.Field
-		out.FieldValue, out.EffectReason, err = m.previewField(ctx, s, p, walk)
+		out.FieldValue, out.EffectReason, err = m.checks.previewField(ctx, s, p, walk)
 		if err != nil {
 			return out, err
 		}
@@ -274,9 +273,7 @@ func (m *Module) previewStep(ctx context.Context, s *ent.Scoped, walk *previewWa
 			out.EntryVerdict = new(EntrySkipped)
 		}
 	case automationstep.Notify:
-		notify, err := m.notify.PreviewStep(ctx, s, walk.contact, notifies.StepNotify{
-			MembershipIDs: p.MembershipIDs, Text: p.Text, Variables: enrollmentVariables(walk.run, walk.kept),
-		})
+		notify, err := m.checks.previewNotify(ctx, s, walk, p)
 		if err != nil {
 			return out, err
 		}
@@ -315,7 +312,7 @@ func (walk *previewWalk) assumeWait(stepID automationstep.ID, wait automationste
 	}
 }
 
-func (m *Module) previewField(ctx context.Context, s *ent.Scoped, p automationstep.SetField, walk *previewWalk) (fieldValue map[string]any, skip *automationstep.SkipReason, err error) {
+func (m *DefinitionChecks) previewField(ctx context.Context, s *ent.Scoped, p automationstep.SetField, walk *previewWalk) (fieldValue map[string]any, skip *automationstep.SkipReason, err error) {
 	props := walk.run.EventProperties
 	switch p.Value.Source {
 	case conditiontree.SourceHttp:

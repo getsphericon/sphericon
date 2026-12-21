@@ -54,7 +54,7 @@ func CheckNewCustomFieldKey(key string, taken bool) error {
 // create (ADR 0022) in the transaction s is bound to. Its key is checked as CheckNewCustomFieldKey
 // checks it, its name by the name rule, and a key the Workspace has a field of already, even one
 // declared a moment before, is ErrCustomFieldKeyTaken: nothing is retyped.
-func (m *Module) CreateCustomFieldIn(ctx context.Context, s *ent.Scoped, in NewCustomField) (*ent.CustomField, error) {
+func (m *Intake) CreateCustomFieldIn(ctx context.Context, s *ent.Scoped, in NewCustomField) (*ent.CustomField, error) {
 	in.Key = NewCustomFieldKey(in.Key)
 	if err := CheckNewCustomFieldKey(in.Key, false); err != nil {
 		return nil, err
@@ -79,5 +79,5 @@ func (m *Module) CreateCustomFieldIn(ctx context.Context, s *ent.Scoped, in NewC
 	if !inserted {
 		return nil, CheckNewCustomFieldKey(in.Key, true)
 	}
-	return m.CustomFieldByKey(ctx, s, in.Key)
+	return m.people.CustomFieldByKey(ctx, s, in.Key)
 }

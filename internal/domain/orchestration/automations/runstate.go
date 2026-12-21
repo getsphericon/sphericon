@@ -145,12 +145,17 @@ var endingEvents = map[trigger]string{
 	triggerReachGoal: systemevent.AutomationGoalReached,
 }
 
+type runTransition struct {
+	runID   int64
+	trigger trigger
+}
+
 // move fires t on one Enrollment, making the move out of `active` a conditional update that
 // ends it at endedAt: the time of the Event that decided the end when an Event did (an exit or
 // goal Event), else the caller's clock. The end is recorded as its System event through pub, in
 // the transaction of the move, so it is published iff this writer made the move.
-func move(ctx context.Context, s *ent.Scoped, pub events.Publisher, runID int64, t trigger, endedAt time.Time, extra func(*ent.AutomationRunScopedUpdate)) error {
-	end, err := moved(ctx, s, runID, t, endedAt, extra)
+func (t runTransition) move(ctx context.Context, s *ent.Scoped, pub events.Publisher, endedAt time.Time, extra func(*ent.AutomationRunScopedUpdate)) error {
+	end, err := moved(ctx, s, t.runID, t.trigger, endedAt, extra)
 	if err != nil {
 		return err
 	}
@@ -359,7 +364,7 @@ func deferRun(ctx context.Context, s *ent.Scoped, runID int64, step automationst
 // a job delivered twice completes it once. lifecycle.ErrInvalidTransition when it is no longer
 // active (an exit won) or no longer on at, which the step executor treats as a finished step.
 func completeRun(ctx context.Context, s *ent.Scoped, pub events.Publisher, runID int64, at automationstep.ID, now time.Time) error {
-	return move(ctx, s, pub, runID, triggerComplete, now, func(u *ent.AutomationRunScopedUpdate) {
+	return (runTransition{runID: runID, trigger: triggerComplete}).move(ctx, s, pub, now, func(u *ent.AutomationRunScopedUpdate) {
 		if at.IsZero() {
 			u.Where(automationrun.CurrentStepIDIsNil())
 			return
@@ -373,7 +378,7 @@ func failRun(ctx context.Context, s *ent.Scoped, pub events.Publisher, runID int
 	if f.Kind == "" {
 		f.Kind = runstate.FailureKindExecution
 	}
-	return move(ctx, s, pub, runID, triggerFail, now, func(u *ent.AutomationRunScopedUpdate) {
+	return (runTransition{runID: runID, trigger: triggerFail}).move(ctx, s, pub, now, func(u *ent.AutomationRunScopedUpdate) {
 		u.SetFailureKind(f.Kind)
 		if f.Status != 0 {
 			u.SetFailureStatus(f.Status)

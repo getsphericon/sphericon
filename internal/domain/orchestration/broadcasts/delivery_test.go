@@ -13,15 +13,17 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
+	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
-	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
+	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
-	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
+	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
+	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -152,7 +154,14 @@ func newDeliveryWith(t *testing.T, now func() time.Time, workspaceID, broadcastI
 	}
 	box := &mailbox{from: from}
 	res := &provider{sender: box}
-	out := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), res, messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, cfg, now)
+	out := outboundmessages.New(
+		outboundmessages.NewRouting(res, nil, nil, testhelper.Module[*integrations.Module](env), testhelper.Module[*sendingdomains.Module](env), testhelper.Module[*integrations.Standing](env)),
+		outboundmessages.NewLinks(messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), testhelper.Module[*trackingdomains.Module](env), testhelper.Module[*integrations.StartLinks](env)),
+		outboundmessages.NewClaims(env.Bus, testhelper.Module[*frequencycap.Module](env), testhelper.Module[*providerlimit.Module](env), cfg, now),
+		testhelper.Module[*outboundmessages.Recipients](env),
+		outboundmessages.NewTestDelivery(nil, nil, nil, testhelper.Module[*users.Module](env), now),
+		testhelper.Module[*outboundmessages.WorkspacePolicy](env),
+	)
 	sched := jobs.RecipientQueue{Client: testhelper.RiverClientOn(t, env.SQLDB)}
 	return &delivery{
 		now: now, t: t, env: env, box: box, res: res,
@@ -172,7 +181,7 @@ func newFrozenDelivery(t *testing.T) *delivery {
 
 // broadcasts is the Broadcasts module over the delivery's Outbound send, whose clock it reads.
 func (d *delivery) broadcasts() *broadcasts.Module {
-	return broadcasts.New(d.env.Bus, d.out, linkclick.New(), testhelper.Module[*providerlimit.Module](d.env), testhelper.Module[*knownhosts.Module](d.env), testhelper.Module[*orders.Revenues](d.env), testhelper.Module[*reputation.Module](d.env), d.now)
+	return broadcasts.New(d.env.Bus, d.out, testhelper.Module[*providerlimit.Module](d.env), testhelper.Module[*knownhosts.Module](d.env), testhelper.Module[*reputation.Module](d.env), d.now)
 }
 
 // detail is the sending Broadcast's figures and progress at now on the clock of the delivery's

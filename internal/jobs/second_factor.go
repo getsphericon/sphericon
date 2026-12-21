@@ -25,12 +25,12 @@ func (RemindSecondFactorArgs) Kind() string { return "second_factor_remind" }
 type RemindSecondFactorWorker struct {
 	river.WorkerDefaults[RemindSecondFactorArgs]
 
-	factors *secondfactors.Module
+	factors *secondfactors.WorkspaceFactors
 	ent     *ent.Unscoped
 }
 
 // NewRemindSecondFactorWorker builds the reminder sweep of the Second factors module, on its clock.
-func NewRemindSecondFactorWorker(factors *secondfactors.Module, unscoped *ent.Unscoped) *RemindSecondFactorWorker {
+func NewRemindSecondFactorWorker(factors *secondfactors.WorkspaceFactors, unscoped *ent.Unscoped) *RemindSecondFactorWorker {
 	return &RemindSecondFactorWorker{factors: factors, ent: unscoped}
 }
 

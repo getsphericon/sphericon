@@ -63,7 +63,7 @@ func TestAnExpiredLicenseKeyBootsAsTheCore(t *testing.T) {
 	_, err := john.SiteAuditList(t.Context(), siteapi.SiteAuditListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	testhelper.SiteRefusal(t, err, http.StatusPaymentRequired, "the Audit log is dark without its feature")
 	// test writes: building the report reads the Instance's state row through Ensure, which inserts it when absent (the fixtures hold it, so nothing is written); the report is what the test reads
-	report, err := testhelper.Module[*instancestates.Module](env).TelemetryReport(t.Context())
+	report, err := testhelper.Module[*instancestates.Telemetry](env).TelemetryReport(t.Context())
 	require.NoError(t, err)
 
 	assert.Equal(t, telemetryapi.TelemetryEditionCore, report.Edition, "a lapsed key reports the core")

@@ -28,7 +28,7 @@ var helloDoc = json.RawMessage(`[{"type":"paragraph","content":[{"type":"text","
 // page, and of the one read.
 func TestViewsCarryTheFigures(t *testing.T) {
 	env := testhelper.Setup(t)
-	v := broadcasts.NewViews(testhelper.Module[*broadcasts.Module](env))
+	v := testhelper.Module[*broadcasts.Views](env)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 
@@ -49,7 +49,7 @@ func TestViewsCarryTheFigures(t *testing.T) {
 // ADR 0216).
 func TestViewsCreateReadReturnsTheWarningsOfTheRender(t *testing.T) {
 	env := testhelper.Setup(t)
-	v := broadcasts.NewViews(testhelper.Module[*broadcasts.Module](env))
+	v := testhelper.Module[*broadcasts.Views](env)
 	name, subject, from := "Warned", "Hi", "a@"+fixtures.SendingDomainVerifiedDomain
 	doc := json.RawMessage(`[{"type":"paragraph","content":[{"type":"text","text":"Fr\u200bee gift","styles":{}}]}]`)
 
@@ -66,7 +66,7 @@ func TestViewsCreateReadReturnsTheWarningsOfTheRender(t *testing.T) {
 // (ADR 0218). Relay's draft is set in Georgia and holds a hidden character in its text.
 func TestViewsReadLintsTheStoredBody(t *testing.T) {
 	env := testhelper.Setup(t)
-	v := broadcasts.NewViews(testhelper.Module[*broadcasts.Module](env))
+	v := testhelper.Module[*broadcasts.Views](env)
 	ctx := t.Context()
 
 	got, err := v.GetOn(ctx, env.DB.Scoped(fixtures.BcRelayID), broadcasts.OnChannel{Channel: channels.Email, ID: fixtures.BroadcastBcRelayDraftLintID})
@@ -79,7 +79,7 @@ func TestViewsReadLintsTheStoredBody(t *testing.T) {
 // Integration's; a no-reply address is a warning and an address that only looks like one is not.
 func TestViewsWarnOnANoReplySender(t *testing.T) {
 	env := testhelper.Setup(t)
-	v := broadcasts.NewViews(testhelper.Module[*broadcasts.Module](env))
+	v := testhelper.Module[*broadcasts.Views](env)
 	s := env.DB.Scoped(fixtures.AcmeID)
 	senderFindings := func(t *testing.T, from *string) []string {
 		t.Helper()
@@ -109,7 +109,7 @@ func TestViewsWarnOnANoReplySender(t *testing.T) {
 // address) is no sender to warn about.
 func TestViewsReadNoSenderFromATestInbox(t *testing.T) {
 	env := testhelper.Setup(t)
-	v := broadcasts.NewViews(testhelper.Module[*broadcasts.Module](env))
+	v := testhelper.Module[*broadcasts.Views](env)
 	name, subject := "Inbox", "Hi"
 	inbox := int64(fixtures.IntegrationGlobexInboxID)
 
@@ -126,7 +126,7 @@ func TestViewsReadNoSenderFromATestInbox(t *testing.T) {
 // figures: no stats, revenue or Mailbox provider split.
 func TestViewsReadOfADraftReadsNoFigures(t *testing.T) {
 	env := testhelper.Setup(t)
-	v := broadcasts.NewViews(testhelper.Module[*broadcasts.Module](env))
+	v := testhelper.Module[*broadcasts.Views](env)
 	s := env.DB.Scoped(fixtures.BcRelayID)
 	var mu sync.Mutex
 	var read []string

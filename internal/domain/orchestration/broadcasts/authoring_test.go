@@ -177,7 +177,7 @@ func TestSetSegment(t *testing.T) {
 
 func TestReport(t *testing.T) {
 	env := testhelper.Setup(t)
-	m := testhelper.Module[*broadcasts.Module](env)
+	m := testhelper.Module[*broadcasts.Views](env)
 	ctx := t.Context()
 
 	// The figures are the rows': 11 recipients of the sent Broadcast, all sent, 5 opened and 2

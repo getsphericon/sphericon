@@ -27,6 +27,17 @@ type ProfileChange struct {
 	CurrentPassword string
 }
 
+// Profile edits the User's profile and proves their identity for sensitive changes.
+type Profile struct {
+	users  *Module
+	prover *login.Module[*ent.User]
+}
+
+// NewProfile builds the profile and identity proof operations over the Users' Login throttle.
+func NewProfile(users *Module, prover *login.Module[*ent.User]) *Profile {
+	return &Profile{users: users, prover: prover}
+}
+
 // provePassword proves that password is u's current one the way a login does (ADR 0025): the
 // login module's one prove path (login.Module.ProvePassword), its throttle first, the decoy hash, a
 // failure counted on the Login budget. It returns nil when the password is the account's and its
@@ -34,7 +45,7 @@ type ProfileChange struct {
 // right password). The login module is built over the Login throttle, which this module does not
 // hold, so the composition root hands it to New. Every step that asks for the current password
 // takes it (ProveIdentity, ChangeProfile, Requests.EmailChange).
-func (a *Module) provePassword(ctx context.Context, u *ent.User, password string) error {
+func (a *Profile) provePassword(ctx context.Context, u *ent.User, password string) error {
 	return a.prover.ProvePassword(ctx, login.ProvePasswordInput{Address: u.Email.String(), PasswordHash: u.PasswordHash, Password: password})
 }
 
@@ -111,11 +122,11 @@ func (p IdentityProof) StandingOf(u *ent.User, now time.Time) (passwordSet, proo
 // on the module's clock), carried by the session; there is nothing to guess, so nothing is counted, and without
 // one the step is refused with ErrIdentityProofRequired. A step proves before its transaction,
 // so a refused proof is counted whatever the step would have decided.
-func (a *Module) ProveIdentity(ctx context.Context, u *ent.User, proof IdentityProof) error {
+func (a *Profile) ProveIdentity(ctx context.Context, u *ent.User, proof IdentityProof) error {
 	if u.PasswordHash != "" {
 		return a.provePassword(ctx, u, proof.Password)
 	}
-	if proof.FreshAt(a.now()) {
+	if proof.FreshAt(a.users.now()) {
 		return nil
 	}
 	return ErrIdentityProofRequired
@@ -154,7 +165,7 @@ type ProfileChanged struct {
 // refused field is a *validation.FieldsError, and the proof's refusal (a wrong current password,
 // a running throttle delay) comes back as it is. Nothing is written unless every rule holds; a
 // change that asks for nothing writes nothing and returns u.
-func (a *Module) ChangeProfile(ctx context.Context, u *ent.User, c ProfileChange) (ProfileChanged, error) {
+func (a *Profile) ChangeProfile(ctx context.Context, u *ent.User, c ProfileChange) (ProfileChanged, error) {
 	timezone, hasTimezone := c.Timezone.Get()
 	regionalFormat, hasRegionalFormat := c.RegionalFormat.Get()
 	newPassword, hasNewPassword := c.NewPassword.Get()
@@ -189,7 +200,7 @@ func (a *Module) ChangeProfile(ctx context.Context, u *ent.User, c ProfileChange
 		if err := a.provePassword(ctx, u, c.CurrentPassword); err != nil {
 			return ProfileChanged{}, err
 		}
-		h, err := a.passwords.Hash(newPassword)
+		h, err := a.users.passwords.Hash(newPassword)
 		if err != nil {
 			return ProfileChanged{}, err
 		}
@@ -198,7 +209,7 @@ func (a *Module) ChangeProfile(ctx context.Context, u *ent.User, c ProfileChange
 	if w == (profileWrite{}) {
 		return ProfileChanged{User: u}, nil
 	}
-	saved, err := a.updateProfile(ctx, u, w)
+	saved, err := a.users.updateProfile(ctx, u, w)
 	if err != nil {
 		return ProfileChanged{}, err
 	}

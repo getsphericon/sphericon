@@ -5,7 +5,9 @@ import (
 	"fmt"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
+	"github.com/getsphericon/sphericon/internal/domain/sending/preferenceactions"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
@@ -35,7 +37,7 @@ type PreferenceResult struct {
 
 // ApplyPreference simulates any action on an inert link and otherwise applies it to the verified
 // link's Destination.
-func (u *UseCase) ApplyPreference(ctx context.Context, s *ent.Scoped, link messagetoken.UnsubLink, change PreferenceChange) (PreferenceResult, error) {
+func (u *PreferencePage) ApplyPreference(ctx context.Context, s *ent.Scoped, link messagetoken.UnsubLink, change PreferenceChange) (PreferenceResult, error) {
 	if link.Inert {
 		return PreferenceResult{Test: true}, nil
 	}
@@ -45,14 +47,22 @@ func (u *UseCase) ApplyPreference(ctx context.Context, s *ent.Scoped, link messa
 		err = u.optOutPreference(ctx, s, link, change.Source)
 	case PreferenceReturn:
 		err = u.returnPreference(ctx, s, link, change.Source)
-	case PreferenceRequestFreshLink:
-		err = u.requestFreshLink(ctx, s, link)
-	case PreferenceRequestConfirmation:
-		err = u.requestReturnConfirmation(ctx, s, link)
+	case PreferenceRequestFreshLink, PreferenceRequestConfirmation, PreferenceGrantTracking:
+		target, proof, verifyErr := u.verifyPreference(ctx, s, link)
+		if verifyErr != nil {
+			return PreferenceResult{}, verifyErr
+		}
+		in := preferenceactions.LinkInput{Link: link, Target: target, Proof: proof}
+		if change.Action == PreferenceGrantTracking {
+			err = u.actions.RecordTracking(ctx, s, in, true)
+			break
+		}
+		if liveErr := workspaces.NewErasures().RequirePreferenceWorkspace(ctx, s); liveErr != nil {
+			return PreferenceResult{}, liveErr
+		}
+		err = u.actions.Request(ctx, s, in, change.Action == PreferenceRequestConfirmation)
 	case PreferenceRefuseTracking:
-		err = u.refuseTracking(ctx, s, link)
-	case PreferenceGrantTracking:
-		err = u.grantTracking(ctx, s, link)
+		err = u.actions.RecordTracking(ctx, s, preferenceactions.LinkInput{Target: link.Target()}, false)
 	default:
 		err = fmt.Errorf("unknown preference action %d", change.Action)
 	}

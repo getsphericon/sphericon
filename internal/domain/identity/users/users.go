@@ -31,12 +31,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
-	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
-	"github.com/getsphericon/sphericon/internal/domain/identity/joindomains"
-	"github.com/getsphericon/sphericon/internal/domain/identity/joinlinks"
-	"github.com/getsphericon/sphericon/internal/domain/identity/login"
-	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
-	"github.com/getsphericon/sphericon/internal/domain/identity/signupswitch"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
@@ -60,36 +54,15 @@ type Module struct {
 	// consents answers a form's answers against the Sign-up items in effect (Check) and writes the
 	// records of a User's answers in the transaction that writes the User (Write).
 	consents *consentrecords.Module
-	// prover proves a User's current password the way a login does (provePassword).
-	prover *login.Module[*ent.User]
-	mods   Modules
+	Joining  *Joining
 	// now is the Instance clock an address is verified and proven by, and a Sign-up ages by.
 	now func() time.Time
 }
 
-// Modules are the modules a User's own steps write the rows of other modules through: the
-// Memberships an accepted Invitation and a domain join make, the Invitation an acceptance marks
-// accepted, the verified Join domain a domain join reads and the sign-up switch.
-type Modules struct {
-	Memberships *memberships.Module
-	Invitations *invitations.Module
-	JoinDomains *joindomains.Module
-	// JoinLinks is the Join link a sign-up from it joins by and its lookup by token (ADR 0317).
-	JoinLinks *joinlinks.Module
-	// SignUp is the sign-up switch a provider sign-in reads, on the transaction it decides or
-	// creates in, when it would create a User (ADR 0237).
-	SignUp *signupswitch.Module
-}
-
-// New builds Module over the ent client; the bus opens the transactions that span several writes
-// and publishes in the transaction of a client an operation is given (events.Bus.PublishIn),
-// passwords hashes the passwords a User sets, consents answers the Sign-up items an account set up
-// from an Invitation is asked (ADR 0062), and prover is the login module over the Users' Login
-// throttle, whose prove path proves a User's current password the way a login does (ADR 0025).
-// mods are the modules it writes Memberships and Invitations through (Modules). now is the Instance
-// clock.
-func New(client *ent.Client, bus *events.Bus, passwords *credentials.Hasher, consents *consentrecords.Module, prover *login.Module[*ent.User], mods Modules, now func() time.Time) *Module {
-	return &Module{ent: client, bus: bus, passwords: passwords, consents: consents, prover: prover, mods: mods, now: now}
+// New builds the User store over the raw client, the bus for its transactions and events,
+// the password hasher, the Sign-up consent records and the Workspace joins an address can earn.
+func New(client *ent.Client, bus *events.Bus, passwords *credentials.Hasher, consents *consentrecords.Module, joins *Joining, now func() time.Time) *Module {
+	return &Module{ent: client, bus: bus, passwords: passwords, consents: consents, Joining: joins, now: now}
 }
 
 // ErrMalformedRegionalFormat refuses a Regional format that is not a well-formed BCP 47 tag.
@@ -548,7 +521,7 @@ func (a *Module) ResetVerifiedPasswordIn(ctx context.Context, tx *ent.Client, li
 		return Reset{}, err
 	}
 	if firstProof {
-		if _, err := a.ApplyDomainJoinIn(ctx, tx, saved); err != nil {
+		if _, err := a.Joining.ApplyDomainJoinIn(ctx, tx, saved); err != nil {
 			return Reset{}, err
 		}
 	}
@@ -655,15 +628,15 @@ func (a *Module) RecordActionOnUser(ctx context.Context, tx *ent.Client, in Acti
 	if err := u.Membership.Query().Where(membership.UserID(in.User.ID)).Select(membership.FieldWorkspaceID).Scan(ctx, &ids); err != nil {
 		return err
 	}
-	return a.recordActionOnUserIn(ctx, tx, in, ids...)
+	return recordActionOnUserIn(ctx, a.bus, tx, in, ids...)
 }
 
 // recordActionOnUserIn publishes in into the logs of the given Workspaces only, in the bus
 // transaction tx is bound to.
-func (a *Module) recordActionOnUserIn(ctx context.Context, tx events.InTx, in ActionOnUser, workspaceIDs ...int64) error {
+func recordActionOnUserIn(ctx context.Context, bus *events.Bus, tx events.InTx, in ActionOnUser, workspaceIDs ...int64) error {
 	id := strconv.FormatInt(in.User.ID, 10)
 	for _, ws := range workspaceIDs {
-		if err := a.bus.RecordAuditIn(ctx, tx, &events.AuditEntry{
+		if err := bus.RecordAuditIn(ctx, tx, &events.AuditEntry{
 			WorkspaceID: ws,
 			Actor:       in.Actor,
 			Action:      in.Action,
@@ -720,7 +693,7 @@ func (a *Module) ChangeEmail(ctx context.Context, before *ent.User, typed string
 		if u, err = tx.User.Get(ctx, id); err != nil {
 			return err
 		}
-		if _, err = a.ApplyDomainJoinIn(ctx, tx, u); err != nil {
+		if _, err = a.Joining.ApplyDomainJoinIn(ctx, tx, u); err != nil {
 			return err
 		}
 		change := &identityevents.EmailChanged{UserID: id, Email: held.Email.String(), NewEmail: u.Email.String()}

@@ -230,8 +230,8 @@ type Earned struct {
 }
 
 // earned reads what the Broadcast id earned, over the tracked messages its Stats st count.
-func (m *Module) earned(ctx context.Context, s *ent.Scoped, id int64, st Stats) (Earned, error) {
-	revenue, err := m.revenues.CreditedToBroadcasts(ctx, s, id)
+func (v *Views) earned(ctx context.Context, s *ent.Scoped, id int64, st Stats) (Earned, error) {
+	revenue, err := v.revenues.CreditedToBroadcasts(ctx, s, id)
 	if err != nil {
 		return Earned{}, err
 	}
@@ -241,8 +241,8 @@ func (m *Module) earned(ctx context.Context, s *ent.Scoped, id int64, st Stats) 
 
 // earnedNothing is earned for a Broadcast that has no credited Orders yet, a draft: no Movement
 // is read, only the Reporting currency its empty figures are in.
-func (m *Module) earnedNothing(ctx context.Context, s *ent.Scoped, id int64) (Earned, error) {
-	revenue, err := m.revenues.CreditedToBroadcasts(ctx, s)
+func (v *Views) earnedNothing(ctx context.Context, s *ent.Scoped, id int64) (Earned, error) {
+	revenue, err := v.revenues.CreditedToBroadcasts(ctx, s)
 	if err != nil {
 		return Earned{}, err
 	}

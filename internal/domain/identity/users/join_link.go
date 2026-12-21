@@ -26,8 +26,8 @@ var ErrAccessRemoved = validation.Denied("users: access to the workspace was rem
 // joinlinks.ErrJoinLinkNotFound when the link admits nobody (unknown, revoked, replaced, expired, or
 // of a Workspace suspended or in its deletion window), ErrAccessRemoved for a Deactivated member;
 // an existing member is a no-op.
-func (a *Module) JoinByLink(ctx context.Context, token string, u *ent.User) (*ent.Workspace, error) {
-	link, err := a.mods.JoinLinks.Standing(ctx, token)
+func (a *Joining) JoinByLink(ctx context.Context, token string, u *ent.User) (*ent.Workspace, error) {
+	link, err := a.links.Standing(ctx, token)
 	if err != nil {
 		return nil, err
 	}
@@ -35,7 +35,7 @@ func (a *Module) JoinByLink(ctx context.Context, token string, u *ent.User) (*en
 }
 
 // JoinByLinkID is JoinByLink for the Join link with id, found already, in a transaction of its own.
-func (a *Module) JoinByLinkID(ctx context.Context, u *ent.User, linkID int64) (*ent.Workspace, error) {
+func (a *Joining) JoinByLinkID(ctx context.Context, u *ent.User, linkID int64) (*ent.Workspace, error) {
 	var ws *ent.Workspace
 	err := a.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
 		var err error
@@ -53,13 +53,13 @@ func (a *Module) JoinByLinkID(ctx context.Context, u *ent.User, linkID int64) (*
 // the User as the actor and the link's creator in the diff. It proves no address and is no Domain
 // join step (ADR 0158). It returns the Workspace; an existing member joins nothing and nothing is
 // recorded.
-func (a *Module) JoinByLinkIn(ctx context.Context, tx *ent.Client, u *ent.User, linkID int64) (*ent.Workspace, error) {
+func (a *Joining) JoinByLinkIn(ctx context.Context, tx *ent.Client, u *ent.User, linkID int64) (*ent.Workspace, error) {
 	unscoped, err := a.bus.UnscopedIn(tx)
 	if err != nil {
 		return nil, err
 	}
 	// The owner refuses a link that has ended or whose Workspace admits nobody.
-	link, err := a.mods.JoinLinks.StandingByID(ctx, unscoped, linkID)
+	link, err := a.links.StandingByID(ctx, unscoped, linkID)
 	if err != nil {
 		return nil, err
 	}
@@ -87,7 +87,7 @@ func (a *Module) JoinByLinkIn(ctx context.Context, tx *ent.Client, u *ent.User, 
 		return ws, nil
 	}
 
-	inserted, err := a.mods.Memberships.AddByLinkIn(ctx, ts, u.ID)
+	inserted, err := a.members.AddByLinkIn(ctx, ts, u.ID)
 	if err != nil {
 		return nil, err
 	}
@@ -108,7 +108,7 @@ func (a *Module) JoinByLinkIn(ctx context.Context, tx *ent.Client, u *ent.User, 
 		joinlink.FieldNotifyCreator: events.Became(link.NotifyCreator),
 	}
 	actor := events.SessionActor(u.ID, u.Name)
-	if err := a.recordActionOnUserIn(ctx, tx, ActionOnUser{Actor: actor, User: u, Action: events.ActionMembershipLinkJoin, Diff: diff}, ws.ID); err != nil {
+	if err := recordActionOnUserIn(ctx, a.bus, tx, ActionOnUser{Actor: actor, User: u, Action: events.ActionMembershipLinkJoin, Diff: diff}, ws.ID); err != nil {
 		return nil, err
 	}
 	return ws, nil
@@ -120,7 +120,7 @@ func (a *Module) JoinByLinkIn(ctx context.Context, tx *ent.Client, u *ent.User, 
 // admits nobody and is joinlinks.ErrJoinLinkNotFound: whether the verification then stands is the
 // caller's to decide by the Instance's sign-up switch (a link is what opened a closed one). The
 // marker is cleared.
-func (a *Module) ApplyPendingLinkIn(ctx context.Context, tx *ent.Client, u *ent.User) (*ent.Workspace, error) {
+func (a *Joining) ApplyPendingLinkIn(ctx context.Context, tx *ent.Client, u *ent.User) (*ent.Workspace, error) {
 	held, err := tx.User.Query().Where(user.ID(u.ID)).Only(ctx)
 	if err != nil {
 		return nil, err

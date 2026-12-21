@@ -10,8 +10,6 @@ import (
 
 	"github.com/samber/lo"
 
-	providerexec "github.com/getsphericon/integrations"
-
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
@@ -72,27 +70,25 @@ type Result struct {
 	Reason  string
 }
 
-// Module receives the messages of the Event sources.
-type Module struct {
+// Messages applies normalized Event source messages.
+type Messages struct {
 	contacts  *contacts.Module
 	recording *eventrecording.Module
 	visitors  *visitors.Module
 	sources   *eventsources.Module
 	bus       *events.Bus
-	normalize providerexec.EventSourceNormalizer
-	now       func() time.Time
 }
 
-// New builds the module over the Contacts, the Event recording and the Visitors, in the
+// NewMessages builds the message intake over the Contacts, the Event recording and the Visitors, in the
 // transaction the bus opens; sources keeps when each Event source last delivered.
-func New(bus *events.Bus, people *contacts.Module, recording *eventrecording.Module, visits *visitors.Module, sources *eventsources.Module, normalizer providerexec.EventSourceNormalizer, now func() time.Time) *Module {
-	return &Module{bus: bus, contacts: people, recording: recording, visitors: visits, sources: sources, normalize: normalizer, now: now}
+func NewMessages(bus *events.Bus, people *contacts.Module, recording *eventrecording.Module, visits *visitors.Module, sources *eventsources.Module) *Messages {
+	return &Messages{bus: bus, contacts: people, recording: recording, visitors: visits, sources: sources}
 }
 
 // receive applies the normalized operation and validates it against app rules.
 // Every message is counted as it is read, and as stored or refused where that happens (ADR 0260), under
 // the platform of the Event source; an ignored one is received and neither.
-func (u *Module) receive(ctx context.Context, s *ent.Scoped, in Input) (Result, error) {
+func (u *Messages) receive(ctx context.Context, s *ent.Scoped, in Input) (Result, error) {
 	var res Result
 	err := eventintake.Intake(ctx, intakemetrics.SourceEntry(intakemetrics.Platform(in.Platform)), 1, func(ctx context.Context) error {
 		if in.Message.Kind == Ignore {
@@ -119,15 +115,15 @@ func (u *Module) receive(ctx context.Context, s *ent.Scoped, in Input) (Result, 
 	return res, err
 }
 
-// CountUnreadable counts a request of an Event source whose body could not be read as a message:
+// countUnreadable counts a request of an Event source whose body could not be read as a message:
 // received, and refused as invalid. The request has no message to receive.
-func (*Module) CountUnreadable(ctx context.Context, platform eventsources.Platform) {
+func (*Messages) countUnreadable(ctx context.Context, platform eventsources.Platform) {
 	eventintake.Unread(ctx, intakemetrics.SourceEntry(intakemetrics.Platform(platform)), 1)
 }
 
 // track records the Event on the Contact the userId names or on the Event source's
 // Visitor when the message supplies an anonymousId alone.
-func (u *Module) track(ctx context.Context, s *ent.Scoped, in Input) (Result, error) {
+func (u *Messages) track(ctx context.Context, s *ent.Scoped, in Input) (Result, error) {
 	m := in.Message
 	if m.Action == "" {
 		return Result{}, eventintake.Reject("a track needs the name of its event")
@@ -155,7 +151,7 @@ func (u *Module) track(ctx context.Context, s *ent.Scoped, in Input) (Result, er
 
 // recordAnonymous records the Event of a message with an anonymousId alone on the Event source's
 // Visitor of that id.
-func (u *Module) recordAnonymous(ctx context.Context, s *ent.Scoped, in Input) (Result, error) {
+func (u *Messages) recordAnonymous(ctx context.Context, s *ent.Scoped, in Input) (Result, error) {
 	m := in.Message
 	err := u.recording.RecordAnonymous(ctx, s, u.sourceDelivery(in), eventrecording.AnonymousInput{
 		VisitorID:     m.AnonymousID,
@@ -170,7 +166,7 @@ func (u *Module) recordAnonymous(ctx context.Context, s *ent.Scoped, in Input) (
 	return Result{Outcome: Stored}, nil
 }
 
-func (u *Module) sourceDelivery(in Input) eventrecording.SourceDelivery {
+func (u *Messages) sourceDelivery(in Input) eventrecording.SourceDelivery {
 	return eventrecording.SourceDelivery{
 		Input: in.SourceInput,
 		Admit: func(ctx context.Context, s *ent.Scoped) error {
@@ -181,7 +177,7 @@ func (u *Module) sourceDelivery(in Input) eventrecording.SourceDelivery {
 }
 
 // checkAdmission checks an item that has no live write transaction of its own.
-func (u *Module) checkAdmission(ctx context.Context, s *ent.Scoped, in Input) error {
+func (u *Messages) checkAdmission(ctx context.Context, s *ent.Scoped, in Input) error {
 	return u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		return u.sourceDelivery(in).Admit(ctx, ts)
 	})

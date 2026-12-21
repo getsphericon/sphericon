@@ -10,7 +10,7 @@ import (
 )
 
 // sampleDelivery records adapter outcomes without resolving identity or applying any live operation.
-func (*Module) sampleDelivery(ctx context.Context, s *ent.Scoped, d delivery) error {
+func (*Messages) sampleDelivery(ctx context.Context, s *ent.Scoped, d delivery) error {
 	parsedOrIgnored := false
 	for item, decodeErr := range d.Items {
 		d.Attempt.Call = item.Call

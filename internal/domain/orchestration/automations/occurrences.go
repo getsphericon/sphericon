@@ -151,7 +151,7 @@ func (m *StepExecution) DecideOccurrences(ctx context.Context, s *ent.Scoped, au
 			return err
 		}
 	}
-	err = moveCursor(ctx, s, cur.ID, cursorTick, positionOf(cur), cursorPosition(cur.SpanStartedAt, now), observed{workspaceZone: ws.Timezone, contactsSeen: seen})
+	err = moveCursor(ctx, s, cur, cursorTick, cursorPosition(cur.SpanStartedAt, now), observed{workspaceZone: ws.Timezone, contactsSeen: seen})
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {
 		return nil // a Publish reset the cursor meanwhile: it stands where the Publish put it
 	}
@@ -286,7 +286,7 @@ func (m *StepExecution) decideOccurrence(ctx context.Context, s *ent.Scoped, c o
 	occurrence := c.date.Occurrence(c.year)
 	o := origin{Cause: byOccurrence{occurrence: occurrence}}
 	_, err := m.start(ctx, s, func(ts *ent.Scoped, pub events.Publisher) (entered, error) {
-		return m.enroll(ctx, ts, pub, c.automationID, c.contactID, o, func(a *ent.Automation, held *ent.Contact, o *origin) (bool, error) {
+		return (entryAttempt{steps: m, automationID: c.automationID, contactID: c.contactID}).enroll(ctx, ts, pub, o, func(a *ent.Automation, held *ent.Contact, o *origin) (bool, error) {
 			live := a.LiveVersion()
 			if !active(a) || live.ID != c.versionID {
 				return false, nil

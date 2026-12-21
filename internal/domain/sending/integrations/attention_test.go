@@ -17,7 +17,7 @@ import (
 func limitSpent(t *testing.T, env *testhelper.TestEnv, id int64) bool {
 	t.Helper()
 	limits := env.DB.Scoped(fixtures.DomLimitsID)
-	spent, err := testhelper.Module[*integrations.Module](env).OverProviderLimit(t.Context(), limits)
+	spent, err := testhelper.Module[*integrations.Attention](env).OverProviderLimit(t.Context(), limits)
 	require.NoError(t, err)
 	connectionID := *env.Unscoped.Integration.GetX(t.Context(), id).ConnectionID
 	return slices.ContainsFunc(spent, func(c *ent.Connection) bool { return c.ID == connectionID })

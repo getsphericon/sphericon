@@ -112,6 +112,12 @@ func table(b *ent.Broadcast, c change, storage lifecycle.Storage[sendstate.State
 	return m
 }
 
+type versionPin struct {
+	segments  *segments.Module
+	broadcast *ent.Broadcast
+	trigger   trigger
+}
+
 // pinVersion writes the pin of the Segment's version that a move needs (ADR 0316): leaving draft
 // arms the Broadcast and pins the Segment's latest version, returning to draft drops the pin, a
 // Schedule or a Send of a scheduled Broadcast adopts the Segment's then latest version (story 13),
@@ -119,22 +125,22 @@ func table(b *ent.Broadcast, c change, storage lifecycle.Storage[sendstate.State
 // (ErrAudienceNotChosen, ADR 0202). An archived
 // Segment takes no part in new work (ADR 0100), so arming a draft that still names one is
 // ErrSegmentArchived, naming it.
-func pinVersion(ctx context.Context, segs *segments.Module, s *ent.Scoped, b *ent.Broadcast, c change, from, to sendstate.State, u *ent.BroadcastScopedUpdate) error {
+func (p versionPin) pinVersion(ctx context.Context, s *ent.Scoped, from, to sendstate.State, u *ent.BroadcastScopedUpdate) error {
 	if to == sendstate.Draft {
 		u.ClearSegmentVersion()
 		return nil
 	}
-	adopts := from == sendstate.Scheduled && (c.trigger == triggerSchedule || c.trigger == triggerSend)
+	adopts := from == sendstate.Scheduled && (p.trigger == triggerSchedule || p.trigger == triggerSend)
 	if from != sendstate.Draft && !adopts {
 		return nil
 	}
 	// The write also matches the Segment read here, so a draft re-targeted meanwhile loses the race
 	// instead of pinning one Segment's version under another's id.
-	seg, err := keptAudience(ctx, segs, s, b)
+	seg, err := keptAudience(ctx, p.segments, s, p.broadcast)
 	if err != nil {
 		return err
 	}
-	u.Where(broadcast.SegmentID(*b.SegmentID)).SetSegmentVersion(seg.Version)
+	u.Where(broadcast.SegmentID(*p.broadcast.SegmentID)).SetSegmentVersion(seg.Version)
 	return nil
 }
 
@@ -195,7 +201,8 @@ func (newTable tableOf) fire(ctx context.Context, s *ent.Scoped, id int64, c cha
 			if set != nil {
 				set(u)
 			}
-			if err := pinVersion(ctx, newTable.segments, s, b, c, from, to, u); err != nil {
+			pin := versionPin{segments: newTable.segments, broadcast: b, trigger: c.trigger}
+			if err := pin.pinVersion(ctx, s, from, to, u); err != nil {
 				return false, err
 			}
 			n, err := u.Save(ctx)

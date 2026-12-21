@@ -2,16 +2,11 @@ package signup_test
 
 import (
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
-	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signup"
-	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -22,8 +17,7 @@ import (
 func TestVerifyEmailLandsOnlyOnAnUnverifiedUser(t *testing.T) {
 	env := testhelper.Setup(t)
 	acc := testhelper.Module[*users.Module](env)
-	creation := signup.New(env.Bus, acc, nil, nil, testhelper.Passwords(), testhelper.Module[*memberships.Module](env),
-		testhelper.Module[*suspension.DefaultSendCap](env), testhelper.Module[*apitokens.Module](env), testhelper.Module[*secondfactors.Module](env), signup.SignUpConfig{}, signup.SignInConfig{}, time.Now)
+	creation := testhelper.Module[*signup.Verification](env)
 
 	_, err := creation.VerifyEmail(t.Context(), signup.VerifyEmailInput{UserID: fixtures.FreshUnverifiedUserID, PasswordHash: new("hash-one")})
 	require.NoError(t, err)

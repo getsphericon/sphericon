@@ -10,8 +10,8 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/identity/botcheck"
+	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joinlinks"
-	"github.com/getsphericon/sphericon/internal/domain/identity/signupswitch"
 	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/consentanswers"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -19,12 +19,34 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/throttle"
 	"github.com/getsphericon/sphericon/internal/kernel/addresscheck"
+	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/consentdecision"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
+
+// Registration handles password Sign-up with or without email verification.
+type Registration struct {
+	bus        *events.Bus
+	users      *users.Module
+	consents   *consentrecords.Module
+	passwords  *credentials.Hasher
+	enrollment *Enrollment
+	signUp     SignUpConfig
+	// The race test replaces this lookup to replay a lookup that misses before the winning write.
+	lookup func(context.Context, emailaddress.Address) (*ent.User, bool, error)
+}
+
+// NewRegistration builds password Sign-up.
+func NewRegistration(bus *events.Bus, accounts *users.Module, consents *consentrecords.Module,
+	passwords *credentials.Hasher, enrollment *Enrollment, cfg SignUpConfig,
+) *Registration {
+	m := &Registration{bus: bus, users: accounts, consents: consents, passwords: passwords, enrollment: enrollment, signUp: cfg}
+	m.lookup = m.lookupUser
+	return m
+}
 
 // ErrSignupClosed is a password Sign-up on an Instance whose sign-up is closed (ADR 0237). It is
 // decided before the form or the address is read, so every address gets the same answer (ADR
@@ -77,8 +99,6 @@ type SignUpConfig struct {
 	Budget Budget
 	// RequireVerification is the email verification gate (ADR 0030): on in the saas Mode.
 	RequireVerification bool
-	// SurveyDue reports whether a new User owes the Sign-up survey (ADR 0055).
-	SurveyDue func() bool
 	// Mail is the DNS the address check reads an address's domain from (ADR 0117); nil leaves
 	// every domain's verdict unknown, so only a disposable address is refused.
 	Mail addresscheck.Resolver
@@ -86,8 +106,6 @@ type SignUpConfig struct {
 	// with. Without one a request of a link still goes out as an event, and the operator is
 	// alerted (ADR 0229).
 	SystemSender bool
-	// Switch is the sign-up switch (ADR 0237), asked on the transaction that creates the User.
-	Switch *signupswitch.Module
 	// BotCheck checks the token of the bot-check widget (ADR 0237); nil, or a Guard that is off,
 	// checks nothing.
 	BotCheck *botcheck.Guard
@@ -124,7 +142,7 @@ type SignUpConfig struct {
 //  5. with verification off there is no mail to tell the owner, so a Taken address is the
 //     answer (the one exception, ADR 0031), and the User is Verified at once with its first
 //     Workspace.
-func (m *Module) SignUp(ctx context.Context, in SignUpInput) (SignUpResult, error) {
+func (m *Registration) SignUp(ctx context.Context, in SignUpInput) (SignUpResult, error) {
 	cfg := m.signUp
 	// A Join link is an Owner's allowance that opens a closed sign-up (ADR 0317): it is read here
 	// and again in the transaction that creates the User. A link that admits nobody is refused
@@ -152,7 +170,7 @@ func (m *Module) SignUp(ctx context.Context, in SignUpInput) (SignUpResult, erro
 		return SignUpResult{}, err
 	}
 	if !cfg.RequireVerification {
-		return m.signUpVerified(ctx, users.NewUser{Name: name, Email: email, SurveyDue: m.surveyDue() && joinLinkID == nil, Consents: consents, JoinLinkID: joinLinkID}, in.Password)
+		return m.signUpVerified(ctx, users.NewUser{Name: name, Email: email, SurveyDue: m.enrollment.surveyDue() && joinLinkID == nil, Consents: consents, JoinLinkID: joinLinkID}, in.Password)
 	}
 
 	schedule, err := cfg.Budget.TakeVerification(ctx, email.String())
@@ -165,7 +183,7 @@ func (m *Module) SignUp(ctx context.Context, in SignUpInput) (SignUpResult, erro
 	if err != nil {
 		return SignUpResult{}, err
 	}
-	usr, err := m.signUpUser(ctx, users.NewUser{Name: name, Email: email, PasswordHash: hash, SurveyDue: m.surveyDue() && joinLinkID == nil, Consents: consents, JoinLinkID: joinLinkID})
+	usr, err := m.signUpUser(ctx, users.NewUser{Name: name, Email: email, PasswordHash: hash, SurveyDue: m.enrollment.surveyDue() && joinLinkID == nil, Consents: consents, JoinLinkID: joinLinkID})
 	if err != nil {
 		return SignUpResult{}, err
 	}
@@ -192,26 +210,12 @@ func (m *Module) SignUp(ctx context.Context, in SignUpInput) (SignUpResult, erro
 	return SignUpResult{Browser: browser, Verification: schedule}, nil
 }
 
-// requireOpen is ErrSignupClosed unless sign-up is open (signupswitch.Module.OpenIn), read on tx.
-// The password Sign-up asks it twice: first before the form and the address are read, so every
-// address gets the same answer, then in the transaction that creates the User (ADR 0237).
-func (m *Module) requireOpen(ctx context.Context, tx *ent.Client) error {
-	open, err := m.signUp.Switch.OpenIn(ctx, tx)
-	if err != nil {
-		return err
-	}
-	if !open {
-		return ErrSignupClosed
-	}
-	return nil
-}
-
 // requireOpenOrLink is requireOpen, which a Join link the Sign-up came from overrides (ADR 0317): the
 // link was read before, and is read again in tx, so one that ended since is refused here with
 // joinlinks.ErrJoinLinkNotFound, as it would be at the start of the Sign-up.
-func (m *Module) requireOpenOrLink(ctx context.Context, tx *ent.Client, n users.NewUser) error {
+func (m *Registration) requireOpenOrLink(ctx context.Context, tx *ent.Client, n users.NewUser) error {
 	if n.JoinLinkID == nil {
-		return m.requireOpen(ctx, tx)
+		return m.enrollment.requireOpen(ctx, tx)
 	}
 	unscoped, err := m.bus.UnscopedIn(tx)
 	if err != nil {
@@ -223,9 +227,9 @@ func (m *Module) requireOpenOrLink(ctx context.Context, tx *ent.Client, n users.
 
 // requireOpenFirst is requireOpen as the first step of a Sign-up, in a transaction of its own: a
 // read that decides nothing but the refusal, which the creating transaction confirms.
-func (m *Module) requireOpenFirst(ctx context.Context) error {
+func (m *Registration) requireOpenFirst(ctx context.Context) error {
 	return m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
-		return m.requireOpen(ctx, tx)
+		return m.enrollment.requireOpen(ctx, tx)
 	})
 }
 
@@ -233,7 +237,7 @@ func (m *Module) requireOpenFirst(ctx context.Context) error {
 // domain whose verdict is no mail are refused on the email. An unknown verdict (a DNS timeout) is
 // accepted, and so is a role address. It is a step of its own, before the mail budget is taken;
 // a Sign-in provider sign-up, whose address the provider proved, never calls it.
-func (m *Module) checkAddress(ctx context.Context, email emailaddress.Address) error {
+func (m *Registration) checkAddress(ctx context.Context, email emailaddress.Address) error {
 	if slices.Contains(addresscheck.Flags(email.String()), addresscheck.Disposable) {
 		return ErrEmailDisposable
 	}
@@ -244,14 +248,8 @@ func (m *Module) checkAddress(ctx context.Context, email emailaddress.Address) e
 	return nil
 }
 
-// surveyDue reports whether a new User owes the Sign-up survey (SignUpConfig.SurveyDue); a
-// config without the check owes none.
-func (m *Module) surveyDue() bool {
-	return m.signUp.SurveyDue != nil && m.signUp.SurveyDue()
-}
-
 // lookupUser finds the User that holds an address, whatever its case; ok is false when none.
-func (m *Module) lookupUser(ctx context.Context, email emailaddress.Address) (*ent.User, bool, error) {
+func (m *Registration) lookupUser(ctx context.Context, email emailaddress.Address) (*ent.User, bool, error) {
 	usr, err := m.users.UserByEmail(ctx, email)
 	if ent.IsNotFound(err) {
 		return nil, false, nil
@@ -262,7 +260,7 @@ func (m *Module) lookupUser(ctx context.Context, email emailaddress.Address) (*e
 // signUpUser is the User a Sign-up with verification required ends on: a new Unverified User, or
 // the one that holds the address with the password replaced while it is Unverified. Every path
 // writes once, so the work does not say which one it took.
-func (m *Module) signUpUser(ctx context.Context, n users.NewUser) (*ent.User, error) {
+func (m *Registration) signUpUser(ctx context.Context, n users.NewUser) (*ent.User, error) {
 	email := n.Email
 	usr, found, err := m.lookup(ctx, email)
 	if err != nil {
@@ -288,7 +286,7 @@ func (m *Module) signUpUser(ctx context.Context, n users.NewUser) (*ent.User, er
 
 // createUnverified creates the Unverified User of a new address, asking the switch once more in
 // the transaction that creates it (ADR 0237): a sign-up closed since the first question refuses it.
-func (m *Module) createUnverified(ctx context.Context, n users.NewUser) (*ent.User, error) {
+func (m *Registration) createUnverified(ctx context.Context, n users.NewUser) (*ent.User, error) {
 	var created *ent.User
 	err := m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
 		if err := m.requireOpenOrLink(ctx, tx, n); err != nil {
@@ -307,7 +305,7 @@ func (m *Module) createUnverified(ctx context.Context, n users.NewUser) (*ent.Us
 // User signs in next. An address that belongs to a User is users.ErrEmailTaken, and nothing is
 // created: with no mail to tell the owner, the Taken address is the answer (ADR 0031's one
 // exception).
-func (m *Module) signUpVerified(ctx context.Context, n users.NewUser, password string) (SignUpResult, error) {
+func (m *Registration) signUpVerified(ctx context.Context, n users.NewUser, password string) (SignUpResult, error) {
 	hash, err := m.passwords.Hash(password)
 	if err != nil {
 		return SignUpResult{}, err
@@ -324,4 +322,35 @@ func (m *Module) signUpVerified(ctx context.Context, n users.NewUser, password s
 func newBrowser() (value, hash string) {
 	value = rand.Text()
 	return value, users.BrowserHash(value)
+}
+
+// SignUpVerified is a Sign-up on an install that does not require email verification (ADR
+// 0030): in one transaction it creates a User that is Verified at once with its password and the
+// Consent records of its answers (ADR 0062), and the first Workspace (users.FirstWorkspaceName),
+// exactly as VerifyEmail does. A taken address is users.ErrEmailTaken. SurveyDue marks the User as
+// owing the Sign-up survey. A closed sign-up is ErrSignupClosed, nothing created. The Sign-up is complete, so it publishes identityevents.UserSignedUp, which
+// welcomes the User (ADR 0105).
+func (m *Registration) SignUpVerified(ctx context.Context, n users.NewUser) (*ent.User, error) {
+	// Verification is off: the address is recorded as verified, never proven, so nothing joins.
+	created, _, err := m.enrollment.verified(ctx, func(tx *ent.Client, pub events.Publisher) (*ent.User, *Joined, error) {
+		// A Sign-up asks the switch in the transaction that creates the User (ADR 0237).
+		if err := m.requireOpenOrLink(ctx, tx, n); err != nil {
+			return nil, nil, err
+		}
+		usr, err := m.users.CreateVerifiedIn(ctx, tx, n)
+		if err != nil {
+			return nil, nil, err
+		}
+		// A Sign-up from a Join link joins its Workspace at once with verification off (ADR 0317).
+		byLink, err := m.enrollment.applyPendingLink(ctx, tx, usr)
+		if err != nil {
+			return nil, nil, err
+		}
+		var joined *Joined
+		if byLink != nil {
+			joined = &Joined{Workspace: byLink, ByLink: true}
+		}
+		return usr, joined, pub.Publish(ctx, signUpCompleted(usr))
+	})
+	return created, err
 }

@@ -18,9 +18,10 @@ func TestAReportIsDeletedOnlyOnceItsDownloadIsDelivered(t *testing.T) {
 	ctx := t.Context()
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	imports := testhelper.Module[*contactimports.Module](env)
-	link, err := imports.ReportLink(ctx, acme, fixtures.ContactImportAcmeDoneID, "a-session")
+	reports := testhelper.Module[*contactimports.Reports](env)
+	link, err := reports.ReportLink(ctx, acme, fixtures.ContactImportAcmeDoneID, "a-session")
 	require.NoError(t, err)
-	d, err := imports.Report(ctx, acme, contactimports.ReportInput{ImportID: fixtures.ContactImportAcmeDoneID, Token: link.Token, Session: "a-session"})
+	d, err := reports.Report(ctx, acme, contactimports.ReportInput{ImportID: fixtures.ContactImportAcmeDoneID, Token: link.Token, Session: "a-session"})
 	require.NoError(t, err)
 
 	var chunks int

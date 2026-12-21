@@ -42,8 +42,13 @@ type Report struct {
 	Daily  []ReportDay
 }
 
-// recordFiguresIn increments the non-personal bucket in the transaction of the accepted interaction.
-func recordFiguresIn(ctx context.Context, s *ent.Scoped, form, version int64, device onsiteformdef.FigureDevice, at time.Time, figures Figures) error {
+type figureBucket struct {
+	form, version int64
+	device        onsiteformdef.FigureDevice
+}
+
+// recordIn increments the non-personal bucket in the transaction of the accepted interaction.
+func (b figureBucket) recordIn(ctx context.Context, s *ent.Scoped, at time.Time, figures Figures) error {
 	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return err
@@ -53,7 +58,7 @@ func recordFiguresIn(ctx context.Context, s *ent.Scoped, form, version int64, de
 		return err
 	}
 	return s.OnsiteFormDailyFigures().Create().
-		SetOnsiteFormID(form).SetVersionID(version).SetDevice(device).SetDay(at.In(loc).Format(reportday.Format)).
+		SetOnsiteFormID(b.form).SetVersionID(b.version).SetDevice(b.device).SetDay(at.In(loc).Format(reportday.Format)).
 		SetViews(figures.Views).SetCloses(figures.Closes).SetClicks(figures.Clicks).
 		SetSubmits(figures.Submits).SetNewContacts(figures.NewContacts).SetEmailConfirmations(figures.EmailConfirmations).
 		OnConflictColumns(onsiteformdailyfigures.FieldWorkspaceID, onsiteformdailyfigures.FieldOnsiteFormID,
@@ -154,7 +159,7 @@ func ConfirmationReportSubscriber(bus *events.Bus) events.Subscriber {
 				return err
 			}
 			// The Confirmation counts on the day, version and device of the filling it confirms (ADR 0326).
-			return recordFiguresIn(ctx, s, form.ID, form.VersionID, deviceOf(form.Device), time.Unix(form.FilledAt, 0),
+			return (figureBucket{form: form.ID, version: form.VersionID, device: deviceOf(form.Device)}).recordIn(ctx, s, time.Unix(form.FilledAt, 0),
 				Figures{EmailConfirmations: 1})
 		},
 	}

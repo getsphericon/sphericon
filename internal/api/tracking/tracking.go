@@ -35,6 +35,7 @@ import (
 	"net/url"
 
 	"github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/engagement"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
@@ -57,7 +58,8 @@ type Deps struct {
 	Engagement *engagement.Recorder
 	// Unsubscribe reads the preference, unsubscribe and confirmation links, and performs the one-click
 	// opt-out.
-	Unsubscribe *unsubscriberecording.UseCase
+	Unsubscribe *unsubscriberecording.Link
+	Workspaces  *workspaces.Module
 	// Limiter is the per-IP tracking guard (ADR 0025).
 	Limiter *ratelimit.Limiter
 	// AppURL is the Instance's own address, where the SPA's confirmation pages are.
@@ -131,7 +133,7 @@ func New(d Deps) http.Handler {
 	mux.HandleFunc(paths.UnsubscribeEndpoint.Pattern(http.MethodPost), func(w http.ResponseWriter, r *http.Request) {
 		// The target of the mailbox provider's one-click POST (List-Unsubscribe=One-Click body); the
 		// confirm page's button performs the opt-out through the site API instead. No page is returned.
-		err := d.Unsubscribe.UnsubscribeOneClick(r.Context(), r.PathValue("token"), auth.HostWorkspace(r.Context()))
+		err := d.Unsubscribe.UnsubscribeOneClick(r.Context(), unsubscriberecording.HostedLink{Token: r.PathValue("token"), HostWorkspaceID: auth.HostWorkspace(r.Context())}, d.Workspaces.LinkScope)
 		switch {
 		case errors.Is(err, unsubscriberecording.ErrLinkInvalid):
 			http.Error(w, "invalid token", http.StatusBadRequest)

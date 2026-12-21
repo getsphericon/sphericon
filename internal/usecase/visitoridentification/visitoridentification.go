@@ -10,7 +10,6 @@ package visitoridentification
 import (
 	"context"
 	"errors"
-	"time"
 
 	agents "github.com/monperrus/crawler-user-agents"
 	"github.com/samber/lo"
@@ -62,25 +61,45 @@ type StartLinkInput struct {
 	IdentityToken string
 }
 
-// UseCase identifies Visitors. Every call receives the Workspace-scoped client (ADR 0017) built by
-// the entry point; the use case opens the transaction the modules it calls join.
+// UseCase identifies Visitors. Calls use the Workspace-scoped client supplied by the entry point.
 type UseCase struct {
-	bus          *events.Bus
+	bus      *events.Bus
+	contacts *contacts.Module
+	visitors *visitors.Module
+	tokens   *identitytokens.Module
+	owners   *bindings.Owners
+}
+
+// New builds Identify over the Contact, Visitor and Identity token owners. The bus opens the
+// transaction that binds the Visitor and hands its Bindings to a proven Contact.
+func New(bus *events.Bus, people *contacts.Module, visits *visitors.Module, tokens *identitytokens.Module, owners *bindings.Owners) *UseCase {
+	return &UseCase{bus: bus, contacts: people, visitors: visits, tokens: tokens, owners: owners}
+}
+
+// LinkIdentity binds a Visitor through the identity token carried by a tracked link.
+type LinkIdentity struct {
+	bus      *events.Bus
+	contacts *contacts.Module
+	visitors *visitors.Module
+	links    *messagetoken.Tracker
+}
+
+// NewLinkIdentity builds the binding operation over the tracker that verifies its token.
+func NewLinkIdentity(bus *events.Bus, people *contacts.Module, visits *visitors.Module, links *messagetoken.Tracker) *LinkIdentity {
+	return &LinkIdentity{bus: bus, contacts: people, visitors: visits, links: links}
+}
+
+// StartLinks issues a Telegram start link for a Visitor or its proven Contact.
+type StartLinks struct {
 	contacts     *contacts.Module
 	visitors     *visitors.Module
 	tokens       *identitytokens.Module
-	integrations *integrations.Module
-	owners       *bindings.Owners
-	links        *messagetoken.Tracker
-	now          func() time.Time
+	integrations *integrations.StartLinks
 }
 
-// New builds the Identify use case; people resolves and upserts the Contact, visits sees and binds
-// the Visitor, tokens checks an Identity token, integrations issues start links, owners hands a
-// Visitor's Bindings on every Channel over to the Contact, links verifies a Link identity token, and
-// now is the Instance clock a hand-over is dated by.
-func New(bus *events.Bus, people *contacts.Module, visits *visitors.Module, tokens *identitytokens.Module, bots *integrations.Module, owners *bindings.Owners, links *messagetoken.Tracker, now func() time.Time) *UseCase {
-	return &UseCase{bus: bus, contacts: people, visitors: visits, tokens: tokens, integrations: bots, owners: owners, links: links, now: now}
+// NewStartLinks builds link issuance over the Contact, Visitor and Identity token owners.
+func NewStartLinks(people *contacts.Module, visits *visitors.Module, tokens *identitytokens.Module, bots *integrations.StartLinks) *StartLinks {
+	return &StartLinks{contacts: people, visitors: visits, tokens: tokens, integrations: bots}
 }
 
 // ErrKeyMismatch refuses a proven identify that sends a key other than the one its token proves.
@@ -174,7 +193,7 @@ func (u *UseCase) identify(ctx context.Context, s *ent.Scoped, input Input) erro
 // exp, of another Workspace, signed with another key), a Contact that is gone, and a request whose
 // User-Agent names a known crawler bind nothing and are no error: the caller answers alike whatever
 // the token binds, so a token cannot be probed.
-func (u *UseCase) BindLinkIdentity(ctx context.Context, s *ent.Scoped, in LinkIdentityInput) error {
+func (u *LinkIdentity) BindLinkIdentity(ctx context.Context, s *ent.Scoped, in LinkIdentityInput) error {
 	// The device is refused before the token is read, so a refusal says nothing of the token.
 	visitorID, err := visitors.VisitorID(in.VisitorID)
 	if err != nil {
@@ -201,7 +220,7 @@ func (u *UseCase) BindLinkIdentity(ctx context.Context, s *ent.Scoped, in LinkId
 }
 
 // linkIdentityOf is what a Link identity token names; ok is false for one that does not stand.
-func (u *UseCase) linkIdentityOf(token string) (id messagetoken.LinkIdentity, ok bool) {
+func (u *LinkIdentity) linkIdentityOf(token string) (id messagetoken.LinkIdentity, ok bool) {
 	id, err := u.links.DecodeLinkIdentity(token)
 	return id, err == nil
 }
@@ -221,7 +240,7 @@ func checkBounds(input Input) error {
 // verifies and a Contact its keys find, the link is that Contact's; otherwise it is the Visitor's,
 // whose chat reaches no Contact until a proven Identify hands it over (ADR 0171). A token that does
 // not verify refuses the call.
-func (u *UseCase) StartLink(ctx context.Context, s *ent.Scoped, input StartLinkInput) (integrations.StartLink, error) {
+func (u *StartLinks) StartLink(ctx context.Context, s *ent.Scoped, input StartLinkInput) (integrations.StartLink, error) {
 	if input.IdentityToken != "" {
 		p, err := u.tokens.Verify(ctx, s, input.IdentityToken)
 		if err != nil {

@@ -13,7 +13,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/passkey"
-	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/passkeys"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
@@ -100,8 +99,8 @@ func newRace(t *testing.T) race {
 	party, err := passkeys.NewRelyingParty("https://app.example", "passkeys-test-ceremony-secret")
 	require.NoError(t, err)
 	identity := testhelper.Module[*users.Module](env)
-	keys := passkeys.New(env.DB, env.Bus, identity, party, time.Now)
-	factors := secondfactors.New(env.DB, env.Bus, env.Cipher, identity, keys, testhelper.Module[*memberships.Module](env), time.Now)
+	keys := passkeys.New(env.DB, env.Bus, identity, testhelper.Module[*users.Profile](env), party, time.Now)
+	factors := secondfactors.New(env.DB, env.Bus, env.Cipher, testhelper.Module[*users.Module](env), keys, time.Now)
 	return race{env: env, db: env.SQLDB, client: env.DB, bus: env.Bus, keys: keys, factors: factors}
 }
 

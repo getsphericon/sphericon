@@ -9,7 +9,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -33,15 +32,7 @@ var _ messaging.DefaultFromer = (*configuredFrom)(nil)
 
 // withSenders is newModule with the Integrations' senders built by ss.
 func withSenders(env *testhelper.TestEnv, ss senders) *outboundmessages.Module {
-	return outboundmessages.New(
-		env.Bus,
-		testhelper.Module[*holds.Holds](env),
-		ss,
-		messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env),
-		outboundmessages.Deps{},
-		outboundmessages.Config{},
-		time.Now,
-	)
+	return emailModule(env, ss, messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), outboundmessages.Config{}, time.Now)
 }
 
 // The From the email lint reads as a message's sender (ADR 0188): the message's own, else the

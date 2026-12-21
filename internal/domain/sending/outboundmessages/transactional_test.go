@@ -10,7 +10,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
-	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -124,7 +123,7 @@ func TestSendTransactionalOfAnOperationWhoseClaimIsLiveIsInUse(t *testing.T) {
 	var retryErr error
 	s := &reentrantSender{EmailSender: env.CustomerMail}
 	s.onSend = func() { _, retryErr = m.SendTransactional(ctx, acme, req) }
-	m = outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: s}, messagetoken.New(env.Cipher, "s", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
+	m = emailModule(env, senders{sender: s}, messagetoken.New(env.Cipher, "s", "http://local", time.Now), outboundmessages.Config{}, time.Now)
 
 	_, err := m.SendTransactional(ctx, acme, req)
 

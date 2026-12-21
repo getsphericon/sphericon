@@ -16,7 +16,7 @@ func (h *Handlers) SiteConnectionsGetOrderImport(ctx context.Context, params sit
 }
 
 func (h *Handlers) SiteConnectionsRunOrderImport(ctx context.Context, params siteapi.SiteConnectionsRunOrderImportParams) (*siteapi.OrderImportProgress, error) {
-	progress, err := h.Connections.RunOrderImport(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionID))
+	progress, err := h.StoreOrderSync.RunOrderImport(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionID))
 	if err != nil {
 		return nil, err
 	}

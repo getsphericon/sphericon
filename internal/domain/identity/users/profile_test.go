@@ -25,9 +25,10 @@ import (
 )
 
 type profileRig struct {
-	env  *testhelper.TestEnv
-	acc  *users.Module
-	john *ent.User
+	env     *testhelper.TestEnv
+	acc     *users.Module
+	profile *users.Profile
+	john    *ent.User
 	// now is the Instance's clock.
 	now func() time.Time
 }
@@ -60,7 +61,7 @@ func profileRigOver(t *testing.T, env *testhelper.TestEnv, now func() time.Time)
 	acc := testhelper.Module[*users.Module](env)
 	john, err := acc.User(t.Context(), fixtures.OwnerJohnID)
 	require.NoError(t, err)
-	return profileRig{env: env, acc: acc, john: john, now: now}
+	return profileRig{env: env, acc: acc, profile: testhelper.Module[*users.Profile](env), john: john, now: now}
 }
 
 // throttled asserts that err is the refusal of a proof while the Login throttle's delay runs.
@@ -88,7 +89,7 @@ func refusedFields(t *testing.T, err error) map[string][]string {
 func TestAProfileNameIsStoredTrimmed(t *testing.T) {
 	r := newProfileRig(t)
 
-	changed, err := r.acc.ChangeProfile(t.Context(), r.john, users.ProfileChange{Name: patch.Set("  Johnny  ")})
+	changed, err := r.profile.ChangeProfile(t.Context(), r.john, users.ProfileChange{Name: patch.Set("  Johnny  ")})
 
 	require.NoError(t, err)
 	stored := r.stored(t)
@@ -99,7 +100,7 @@ func TestAProfileNameIsStoredTrimmed(t *testing.T) {
 func TestABlankProfileNameIsRefused(t *testing.T) {
 	r := newProfileRig(t)
 
-	_, err := r.acc.ChangeProfile(t.Context(), r.john, users.ProfileChange{Name: patch.Set("   ")})
+	_, err := r.profile.ChangeProfile(t.Context(), r.john, users.ProfileChange{Name: patch.Set("   ")})
 
 	fields := refusedFields(t, err)
 	assert.Equal(t, map[string][]string{"name": {i18n.T(i18n.ErrorsNameRequired, nil)}}, fields)
@@ -112,7 +113,7 @@ func TestABlankProfileNameIsRefused(t *testing.T) {
 func TestANewPasswordOutsideTheRuleIsRefusedBeforeAnyProof(t *testing.T) {
 	r := newThrottledProfileRig(t)
 
-	_, err := r.acc.ChangeProfile(t.Context(), r.john,
+	_, err := r.profile.ChangeProfile(t.Context(), r.john,
 		users.ProfileChange{NewPassword: patch.Set("short"), CurrentPassword: fixtures.OwnerJohnPassword})
 
 	refused := slices.Sorted(maps.Keys(refusedFields(t, err)))
@@ -124,7 +125,7 @@ func TestANewPasswordOutsideTheRuleIsRefusedBeforeAnyProof(t *testing.T) {
 func TestANewPasswordNeedsTheCurrentOne(t *testing.T) {
 	r := newProfileRig(t)
 
-	_, err := r.acc.ChangeProfile(t.Context(), r.john, users.ProfileChange{NewPassword: patch.Set("newsecret123")})
+	_, err := r.profile.ChangeProfile(t.Context(), r.john, users.ProfileChange{NewPassword: patch.Set("newsecret123")})
 
 	fields := refusedFields(t, err)
 	assert.Equal(t, map[string][]string{"currentPassword": {i18n.T(i18n.ErrorsCurrentPasswordRequired, nil)}}, fields)
@@ -135,7 +136,7 @@ func TestANewPasswordNeedsTheCurrentOne(t *testing.T) {
 func TestAWrongCurrentPasswordRefusesTheChangeAndKeepsTheName(t *testing.T) {
 	r := newProfileRig(t)
 
-	_, err := r.acc.ChangeProfile(t.Context(), r.john,
+	_, err := r.profile.ChangeProfile(t.Context(), r.john,
 		users.ProfileChange{Name: patch.Set("Mallory"), NewPassword: patch.Set("newsecret123"), CurrentPassword: "wrong"})
 
 	require.ErrorIs(t, err, login.ErrPasswordIncorrect)
@@ -149,7 +150,7 @@ func TestAWrongCurrentPasswordRefusesTheChangeAndKeepsTheName(t *testing.T) {
 func TestAThrottledProofRefusesEvenTheRightPassword(t *testing.T) {
 	r := newThrottledProfileRig(t)
 
-	_, err := r.acc.ChangeProfile(t.Context(), r.john,
+	_, err := r.profile.ChangeProfile(t.Context(), r.john,
 		users.ProfileChange{NewPassword: patch.Set("newsecret123"), CurrentPassword: fixtures.OwnerJohnPassword})
 
 	throttled(t, err)
@@ -161,7 +162,7 @@ func TestAThrottledProofRefusesEvenTheRightPassword(t *testing.T) {
 func TestAProvenPasswordChangeEndsEverySession(t *testing.T) {
 	r := newProfileRig(t)
 
-	changed, err := r.acc.ChangeProfile(t.Context(), r.john,
+	changed, err := r.profile.ChangeProfile(t.Context(), r.john,
 		users.ProfileChange{NewPassword: patch.Set("newsecret123"), CurrentPassword: fixtures.OwnerJohnPassword})
 
 	require.NoError(t, err)
@@ -175,7 +176,7 @@ func TestAProvenPasswordChangeEndsEverySession(t *testing.T) {
 func TestAProfileChangeAskingForNothingWritesNothing(t *testing.T) {
 	r := newThrottledProfileRig(t)
 
-	changed, err := r.acc.ChangeProfile(t.Context(), r.john, users.ProfileChange{CurrentPassword: "ignored"})
+	changed, err := r.profile.ChangeProfile(t.Context(), r.john, users.ProfileChange{CurrentPassword: "ignored"})
 
 	require.NoError(t, err)
 	assert.False(t, changed.PasswordChanged)
@@ -186,8 +187,8 @@ func TestAProfileChangeAskingForNothingWritesNothing(t *testing.T) {
 func TestAUserWithAPasswordProvesTheirIdentityWithIt(t *testing.T) {
 	r := newProfileRig(t)
 
-	right := r.acc.ProveIdentity(t.Context(), r.john, users.IdentityProof{Password: fixtures.OwnerJohnPassword})
-	wrong := r.acc.ProveIdentity(t.Context(), r.john, users.IdentityProof{Password: "wrong", ProviderLoginAt: time.Now()})
+	right := r.profile.ProveIdentity(t.Context(), r.john, users.IdentityProof{Password: fixtures.OwnerJohnPassword})
+	wrong := r.profile.ProveIdentity(t.Context(), r.john, users.IdentityProof{Password: "wrong", ProviderLoginAt: time.Now()})
 
 	require.NoError(t, right)
 	require.ErrorIs(t, wrong, login.ErrPasswordIncorrect, "a fresh session proof never stands in for a password the User has")
@@ -200,8 +201,8 @@ func TestAUserWithNoPasswordProvesTheirIdentityWithAFreshSessionProof(t *testing
 	pia, err := r.acc.User(t.Context(), fixtures.ProviderOnlyPiaID)
 	require.NoError(t, err)
 
-	fresh := r.acc.ProveIdentity(t.Context(), pia, users.IdentityProof{PasskeyCheckAt: r.now()})
-	stale := r.acc.ProveIdentity(t.Context(), pia, users.IdentityProof{Password: "anything"})
+	fresh := r.profile.ProveIdentity(t.Context(), pia, users.IdentityProof{PasskeyCheckAt: r.now()})
+	stale := r.profile.ProveIdentity(t.Context(), pia, users.IdentityProof{Password: "anything"})
 
 	require.NoError(t, fresh)
 	require.ErrorIs(t, stale, users.ErrIdentityProofRequired)

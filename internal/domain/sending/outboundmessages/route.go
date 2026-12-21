@@ -85,6 +85,10 @@ func (m *Module) route(ctx context.Context, s *ent.Scoped, ch channels.Channel, 
 	if err != nil {
 		return Route{}, err
 	}
+	return m.resolve(ctx, s, ch, integrationID, lock, part)
+}
+
+func (m *Routing) resolve(ctx context.Context, s *ent.Scoped, ch channels.Channel, integrationID *int64, lock bool, part channel) (Route, error) {
 	routes := integrations.NewRoutes()
 	selectRoute := routes.ForSend
 	if lock {
@@ -104,7 +108,7 @@ func (m *Module) route(ctx context.Context, s *ent.Scoped, ch channels.Channel, 
 		r.Hold = hold
 		return r, nil
 	}
-	adapter, err := part.adapter(ctx, s, integ)
+	adapter, err := part.adapter(ctx, s, m, integ)
 	if errors.Is(err, messaging.ErrNoConnection) {
 		// A fault, not a Built-in provider's sender: no account to send through (ADR 0327). It is an
 		// ErrUnusableConfig too, so it is told apart first.

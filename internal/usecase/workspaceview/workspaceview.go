@@ -139,7 +139,7 @@ type UseCase struct {
 	workspaces      *workspaces.Module
 	memberships     *memberships.Module
 	defaultSendCap  *suspension.DefaultSendCap
-	instance        *instancestates.Module
+	instance        *instancestates.Activity
 	secondFactors   *secondfactors.Module
 	holds           *holds.Holds
 	outbound        *outboundmessages.Module
@@ -158,7 +158,7 @@ type Modules struct {
 	Workspaces      *workspaces.Module
 	Memberships     *memberships.Module
 	DefaultSendCap  *suspension.DefaultSendCap
-	Instance        *instancestates.Module
+	Instance        *instancestates.Activity
 	SecondFactors   *secondfactors.Module
 	Holds           *holds.Holds
 	Outbound        *outboundmessages.Module

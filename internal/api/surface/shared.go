@@ -63,6 +63,7 @@ type Shared struct {
 	CustomerImport  *customerimport.UseCase
 	OrderHooks      *callbackinterpretation.OrderHooks
 	Connections     *connections.Module
+	StoreOrderSync  *connections.OrderSync
 	ProviderCatalog *providercatalog.Module
 	AppURL          origin.Origin
 
@@ -106,7 +107,7 @@ type Shared struct {
 	// CustomFieldRetyping is the use case behind editing a Custom field (ADR 0102).
 	CustomFieldRetyping *customfieldretyping.UseCase
 	// Unsubscribe records an opt-out (a use case, ADR 0102).
-	Unsubscribe *unsubscriberecording.UseCase
+	Unsubscribe *unsubscriberecording.Hand
 	// Suppressions holds the Workspace's Suppressions.
 	Suppressions *suppressions.Module
 	// Confirmations records and reads the consent a Contact gave.
@@ -132,6 +133,7 @@ type Shared struct {
 	// IntegrationDeletion and SendingDomainDeletion the use cases behind deleting an Integration or
 	// a Sending domain (ADR 0102).
 	Integrations        *integrations.Module
+	StartLinks          *integrations.StartLinks
 	IntegrationDeletion *integrationdeletion.UseCase
 	// SenderAttention reads and writes senders and accounts with the setup attention the Workspace decides.
 	SenderAttention       *senderattention.UseCase
@@ -139,10 +141,11 @@ type Shared struct {
 	SendingDomainDeletion *sendingdomaindeletion.UseCase
 	TrackingDomains       *trackingdomains.Module
 	// CapturedMessages is the store of what the Workspace's Test inbox kept.
-	CapturedMessages *capturedmessages.Module
-	Automations      *automations.Module
-	Rules            *rules.Module
-	Broadcasts       *broadcasts.Module
+	CapturedMessages  *capturedmessages.Module
+	Automations       *automations.Module
+	AutomationReports *automations.Reports
+	Rules             *rules.Module
+	Broadcasts        *broadcasts.Module
 	// BroadcastViews answers a Broadcast with its figures: the summary both surfaces share (ADR 0210).
 	BroadcastViews *broadcasts.Views
 }

@@ -127,18 +127,20 @@ func (w *SendNoticeWorker) Work(ctx context.Context, job *river.Job[SendNoticeAr
 			slog.Int64("job_id", job.ID), slog.Int("attempt", job.Attempt))
 		return river.JobCancel(errors.New("send notice: the person may ask for another link"))
 	}
-	return sendNotice(ctx, w.sender, job.JobRow, job.Args.To, job.Args.Subject, job.Args.Text, !job.Args.RetryUntil.IsZero())
+	message := messaging.EmailMessage{To: job.Args.To, Subject: job.Args.Subject, Text: job.Args.Text}
+	return sendNotice(ctx, w.sender, job.JobRow, message, !job.Args.RetryUntil.IsZero())
 }
 
 // sendNotice retries temporary failures. A permanent refusal or an unconfirmed
 // send ends the job. If the sender is misconfigured, a verification Notice
 // alerts the operator.
-func sendNotice(ctx context.Context, sender messaging.EmailSender, job *rivertype.JobRow, to, subject, text string, verification bool) error {
+func sendNotice(ctx context.Context, sender messaging.EmailSender, job *rivertype.JobRow, email messaging.EmailMessage, verification bool) error {
 	var err error
 	if sender == nil {
 		err = fmt.Errorf("send notice: no system email sender configured: %w", messaging.ErrSenderConfiguration)
 	} else {
-		_, err = sender.Send(ctx, messaging.EmailMessage{Unsigned: true, To: to, Subject: subject, Text: text})
+		email.Unsigned = true
+		_, err = sender.Send(ctx, email)
 	}
 	if err == nil {
 		return nil
@@ -199,5 +201,6 @@ func NewSendNotifyNoticeWorker(sender messaging.EmailSender) *SendNotifyNoticeWo
 }
 
 func (w *SendNotifyNoticeWorker) Work(ctx context.Context, job *river.Job[SendNotifyNoticeArgs]) error {
-	return sendNotice(ctx, w.sender, job.JobRow, job.Args.To, job.Args.Subject, job.Args.Text, false)
+	message := messaging.EmailMessage{To: job.Args.To, Subject: job.Args.Subject, Text: job.Args.Text}
+	return sendNotice(ctx, w.sender, job.JobRow, message, false)
 }

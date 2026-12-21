@@ -204,7 +204,7 @@ func TestSiteAuthRejectsEveryUnusableCredential(t *testing.T) {
 		assert.Nil(t, auth.GetSiteAuth(ctx), name)
 	}
 
-	_, err = auth.NewSiteSecurityHandler(cfg.JWTSecret, users.New(testhelper.ClosedClient(t), env.Bus, testhelper.Passwords(), testhelper.ConsentRecords(env.DB, env.Bus), nil, testhelper.UsersModules(env), time.Now), time.Now).Authenticate(t.Context(), good)
+	_, err = auth.NewSiteSecurityHandler(cfg.JWTSecret, users.New(testhelper.ClosedClient(t), env.Bus, testhelper.Passwords(), testhelper.ConsentRecords(env.DB, env.Bus), testhelper.Module[*users.Joining](env), time.Now), time.Now).Authenticate(t.Context(), good)
 	require.Error(t, err)
 	require.NotErrorIs(t, err, auth.ErrUnauthorized)
 }

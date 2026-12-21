@@ -17,13 +17,13 @@ type RunRuleHTTPWorker struct {
 	hookRetries[rules.HTTPArgs]
 
 	ent *ent.Unscoped
-	mod *rules.Module
+	mod *rules.HTTPExecution
 }
 
 // NewRunRuleHTTPWorker builds the worker that runs a Firing's HTTP Action through the Rules
 // module, which holds the protected HTTP client and the Instance clock, spreading its retries by
 // jitter.
-func NewRunRuleHTTPWorker(unscoped *ent.Unscoped, mod *rules.Module, jitter webhook.HookJitter) *RunRuleHTTPWorker {
+func NewRunRuleHTTPWorker(unscoped *ent.Unscoped, mod *rules.HTTPExecution, jitter webhook.HookJitter) *RunRuleHTTPWorker {
 	return &RunRuleHTTPWorker{jitter: jitter, ent: unscoped, mod: mod}
 }
 

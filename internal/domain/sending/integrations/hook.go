@@ -201,39 +201,46 @@ func secretFieldOf(takes []providercatalog.InboundAdapter) (string, error) {
 	return "", nil
 }
 
-// hookAction is what a hook call asks the Provider to do with the URL.
-type hookAction = integrationv1.HookAction
+// hookCall holds the inputs for one provider hook operation.
+type hookCall struct {
+	module                   *Module
+	sender                   hooked
+	credentials, values      map[string]string
+	action                   integrationv1.HookAction
+	key, previousKey, secret string
+	discardPending           bool
+}
 
-// call asks the Provider to register or release the hook URL of key for a sender with these values
+// run asks the Provider to register or release the hook URL of key for a sender with these values
 // on the account of these credentials. A refusal of a registration is a refusal of the write.
-func (h hooked) call(ctx context.Context, m *Module, creds, values map[string]string, action hookAction, key, previousKey, secret string, discard bool) error {
+func (c hookCall) run(ctx context.Context) error {
 	ctx, cancel := context.WithTimeout(ctx, hookTimeout)
 	defer cancel()
 	req := &integrationv1.ConfigureHookRequest{
-		ProviderId: string(h.provider), SettingsVersion: h.use.Setup.Version, Credentials: creds, Settings: values,
-		Capability: h.capability, Action: action, Url: m.hookURL(key), Secret: secret, DiscardPending: discard,
+		ProviderId: string(c.sender.provider), SettingsVersion: c.sender.use.Setup.Version, Credentials: c.credentials, Settings: c.values,
+		Capability: c.sender.capability, Action: c.action, Url: c.module.hookURL(c.key), Secret: c.secret, DiscardPending: c.discardPending,
 	}
-	if previousKey != "" {
-		req.PreviousUrl = m.hookURL(previousKey)
+	if c.previousKey != "" {
+		req.PreviousUrl = c.module.hookURL(c.previousKey)
 	}
-	reply, err := m.hooks.ConfigureHook(ctx, req)
+	reply, err := c.module.hooks.ConfigureHook(ctx, req)
 	if err != nil || reply == nil || reply.GetIssue() == integrationv1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE {
-		status := m.inspectHook(ctx, req)
-		if action == integrationv1.HookAction_HOOK_ACTION_REGISTER && (status == HookOwned || previousKey == "") {
+		status := c.module.inspectHook(ctx, req)
+		if c.action == integrationv1.HookAction_HOOK_ACTION_REGISTER && (status == HookOwned || c.previousKey == "") {
 			// Keep the sender and its hook URL so the Member can check or repair uncertain setup.
 			return nil
 		}
-		if action == integrationv1.HookAction_HOOK_ACTION_RELEASE && (status == HookFree || status == HookHeld) {
+		if c.action == integrationv1.HookAction_HOOK_ACTION_RELEASE && (status == HookFree || status == HookHeld) {
 			return nil
 		}
-		return h.refusal(integrationv1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE, 0)
+		return c.sender.refusal(integrationv1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE, 0)
 	}
 	issue := reply.GetIssue()
 	if issue != integrationv1.CheckIssue_CHECK_ISSUE_UNSPECIFIED && issue != integrationv1.CheckIssue_CHECK_ISSUE_UNSUPPORTED {
-		return h.refusal(issue, reply.GetErrorCode())
+		return c.sender.refusal(issue, reply.GetErrorCode())
 	}
-	if previousKey != "" && !reply.GetRegistered() {
-		return h.refusal(integrationv1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED, reply.GetErrorCode())
+	if c.previousKey != "" && !reply.GetRegistered() {
+		return c.sender.refusal(integrationv1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED, reply.GetErrorCode())
 	}
 	return nil
 }
@@ -287,7 +294,12 @@ func (h hooked) connect(ctx context.Context, m *Module, s *ent.Scoped, c connect
 		return nil, nil, err
 	}
 	secret := c.settings.Values[h.secret]
-	if err := h.call(ctx, m, account.SendCredentials(), stored.Values, integrationv1.HookAction_HOOK_ACTION_REGISTER, *c.key, previousKey, secret, previousKey == ""); err != nil {
+	call := hookCall{
+		module: m, sender: h, credentials: account.SendCredentials(), values: stored.Values,
+		action: integrationv1.HookAction_HOOK_ACTION_REGISTER, key: *c.key,
+		previousKey: previousKey, secret: secret, discardPending: previousKey == "",
+	}
+	if err := call.run(ctx); err != nil {
 		return nil, nil, err
 	}
 	return c.plaintext, func() { h.releaseKey(ctx, m, account.SendCredentials(), stored.Values, *c.key) }, nil
@@ -315,7 +327,11 @@ func (h hooked) previousHookKey(ctx context.Context, s *ent.Scoped, accountID in
 // blocks the write that let the sender go.
 func (h hooked) releaseKey(ctx context.Context, m *Module, creds, values map[string]string, key string) {
 	ctx = context.WithoutCancel(ctx)
-	if err := h.call(ctx, m, creds, values, integrationv1.HookAction_HOOK_ACTION_RELEASE, key, "", "", false); err != nil {
+	call := hookCall{
+		module: m, sender: h, credentials: creds, values: values,
+		action: integrationv1.HookAction_HOOK_ACTION_RELEASE, key: key,
+	}
+	if err := call.run(ctx); err != nil {
 		slog.WarnContext(ctx, "release the sender's hook failed", "provider", h.provider, "err", err)
 	}
 }
@@ -367,7 +383,11 @@ func (h hooked) reconnect(ctx context.Context, m *Module, s *ent.Scoped, row *en
 	if err != nil {
 		return err
 	}
-	return h.call(ctx, m, account.SendCredentials(), values, integrationv1.HookAction_HOOK_ACTION_REGISTER, row.IngestKey, "", secret, false)
+	call := hookCall{
+		module: m, sender: h, credentials: account.SendCredentials(), values: values,
+		action: integrationv1.HookAction_HOOK_ACTION_REGISTER, key: row.IngestKey, secret: secret,
+	}
+	return call.run(ctx)
 }
 
 func cmpSealed(sealed *string, stored string) string {
@@ -382,7 +402,7 @@ func (m *Module) hookSecret(row *ent.Integration, field string) (string, error) 
 	if field == "" {
 		return "", nil
 	}
-	settings, err := m.InboundSettings(row)
+	settings, err := inboundSettings(m.cipher, row)
 	if err != nil {
 		return "", err
 	}
@@ -407,7 +427,11 @@ func (h hooked) repoint(ctx context.Context, m *Module, s *ent.Scoped, row *ent.
 	if err != nil {
 		return nil, err
 	}
-	return nil, h.call(ctx, m, account.SendCredentials(), values, integrationv1.HookAction_HOOK_ACTION_REGISTER, key, row.IngestKey, secret, false)
+	call := hookCall{
+		module: m, sender: h, credentials: account.SendCredentials(), values: values,
+		action: integrationv1.HookAction_HOOK_ACTION_REGISTER, key: key, previousKey: row.IngestKey, secret: secret,
+	}
+	return nil, call.run(ctx)
 }
 
 // release lets the Provider go of the hook of a sender that is no longer kept or enabled.

@@ -9,14 +9,12 @@ import (
 	"strconv"
 	"time"
 
-	providerexec "github.com/getsphericon/integrations"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
@@ -55,12 +53,10 @@ type Module struct {
 	bus     *events.Bus
 	now     func() time.Time
 	// recording takes the orders the import reads, and executor reads them from the store.
-	recording *eventrecording.Module
-	executor  providerexec.Executor
 }
 
-func New(cipher *secrets.Cipher, catalog *providercatalog.Module, bus *events.Bus, now func() time.Time, appURL origin.Origin, recording *eventrecording.Module, executor providerexec.Executor) *Module {
-	return &Module{appURL: appURL, cipher: cipher, catalog: catalog, bus: bus, now: now, recording: recording, executor: executor}
+func New(cipher *secrets.Cipher, catalog *providercatalog.Module, bus *events.Bus, now func() time.Time, appURL origin.Origin) *Module {
+	return &Module{appURL: appURL, cipher: cipher, catalog: catalog, bus: bus, now: now}
 }
 
 type CreateInput struct {

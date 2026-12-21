@@ -52,7 +52,7 @@ func (o *Owners) HandOver(ctx context.Context, s *ent.Scoped, vis *ent.Visitor, 
 			return fmt.Errorf("hand over binding %d: %w", b.ID, err)
 		}
 		dedup := fmt.Sprintf("%s:binding:%d:contact:%d/bound", b.Channel, b.ID, to.ID)
-		if err := publishChange(ctx, o.bus, s, action, to, b.IntegrationID, dedup); err != nil {
+		if err := o.bus.PublishIn(ctx, s, bindingChange(s, action, to, b.IntegrationID, dedup)); err != nil {
 			return err
 		}
 	}

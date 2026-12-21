@@ -44,7 +44,7 @@ func olgaResets() memberships.Caller {
 func resetReese(t *testing.T, env *testhelper.TestEnv, caller memberships.Caller) error {
 	t.Helper()
 	// test writes: Reset is the operation under test: every caller asserts the refusal or the state it leaves
-	return testhelper.Module[*secondfactors.Module](env).Reset(t.Context(), env.DB.Scoped(fixtures.OllivandersID), fixtures.OllivandersReeseMembershipID, caller)
+	return testhelper.Module[*secondfactors.WorkspaceFactors](env).Reset(t.Context(), env.DB.Scoped(fixtures.OllivandersID), fixtures.OllivandersReeseMembershipID, caller)
 }
 
 // resetEntries are the `user.second_factor_reset` Audit entries, oldest Workspace first.
@@ -66,7 +66,7 @@ func TestResetOfTheCallersOwnSecondFactorIsRefused(t *testing.T) {
 	ctx := t.Context()
 	sam := memberships.Caller{Actor: events.Actor{Kind: events.ActorUser, ID: "9"}, Membership: &ent.Membership{Role: memberrole.Owner, Edges: ent.MembershipEdges{User: &ent.User{ID: fixtures.SecondFactorSamID}}}}
 
-	err := testhelper.Module[*secondfactors.Module](env).Reset(ctx, env.DB.Scoped(fixtures.GlobexID), fixtures.GlobexSamMembershipID, sam)
+	err := testhelper.Module[*secondfactors.WorkspaceFactors](env).Reset(ctx, env.DB.Scoped(fixtures.GlobexID), fixtures.GlobexSamMembershipID, sam)
 
 	require.ErrorIs(t, err, memberships.ErrResetOwnSecondFactor)
 	st, err := testhelper.Module[*secondfactors.Module](env).Status(ctx, fixtures.SecondFactorSamID)
@@ -149,7 +149,7 @@ func TestResetIsRefusedWhenTheCallerIsNoMemberOfAnotherWorkspaceOfTheMember(t *t
 	ctx := t.Context()
 	before := env.DB.User.GetX(ctx, fixtures.SecondFactorSamID)
 
-	err := testhelper.Module[*secondfactors.Module](env).Reset(ctx, env.DB.Scoped(fixtures.GlobexID), fixtures.GlobexSamMembershipID, janeResets(events.Actor{Kind: events.ActorUser, ID: "2"}))
+	err := testhelper.Module[*secondfactors.WorkspaceFactors](env).Reset(ctx, env.DB.Scoped(fixtures.GlobexID), fixtures.GlobexSamMembershipID, janeResets(events.Actor{Kind: events.ActorUser, ID: "2"}))
 
 	require.ErrorIs(t, err, memberships.ErrSecondFactorResetElsewhere, "Sam also belongs to Umbrella, where Jane is no member")
 	st, err := testhelper.Module[*secondfactors.Module](env).Status(ctx, fixtures.SecondFactorSamID)
@@ -168,7 +168,7 @@ func TestResetIsRefusedWhenTheCallerIsAPlainMemberOfAnotherWorkspaceOfTheMember(
 	env, _ := setup(t)
 	abe := memberships.Caller{Actor: events.Actor{Kind: events.ActorUser, ID: "abe"}, Membership: &ent.Membership{Role: memberrole.Admin, Edges: ent.MembershipEdges{User: &ent.User{ID: fixtures.DemotedAbeID}}}}
 
-	err := testhelper.Module[*secondfactors.Module](env).Reset(t.Context(), env.DB.Scoped(fixtures.DomDemotedAbeHereID), fixtures.DemotedReeseHereMembershipID, abe)
+	err := testhelper.Module[*secondfactors.WorkspaceFactors](env).Reset(t.Context(), env.DB.Scoped(fixtures.DomDemotedAbeHereID), fixtures.DemotedReeseHereMembershipID, abe)
 
 	require.ErrorIs(t, err, memberships.ErrSecondFactorResetElsewhere)
 	st, err := testhelper.Module[*secondfactors.Module](env).Status(t.Context(), fixtures.DemotedReeseID)
@@ -182,7 +182,7 @@ func TestResetIsRefusedWhenTheMemberIsAnOwnerOfAnotherWorkspaceTheCallerOnlyAdmi
 	env, _ := setup(t)
 	abe := memberships.Caller{Actor: events.Actor{Kind: events.ActorUser, ID: "abe"}, Membership: &ent.Membership{Role: memberrole.Admin, Edges: ent.MembershipEdges{User: &ent.User{ID: fixtures.OwnedAbeID}}}}
 
-	err := testhelper.Module[*secondfactors.Module](env).Reset(t.Context(), env.DB.Scoped(fixtures.DomOwnedReeseHereID), fixtures.OwnedReeseHereMembershipID, abe)
+	err := testhelper.Module[*secondfactors.WorkspaceFactors](env).Reset(t.Context(), env.DB.Scoped(fixtures.DomOwnedReeseHereID), fixtures.OwnedReeseHereMembershipID, abe)
 
 	require.ErrorIs(t, err, memberships.ErrSecondFactorResetElsewhere)
 	st, err := testhelper.Module[*secondfactors.Module](env).Status(t.Context(), fixtures.OwnedReeseID)
@@ -196,7 +196,7 @@ func TestResetWithoutASecondFactorChangesNothing(t *testing.T) {
 	before, err := env.DB.User.Get(ctx, fixtures.OwnerJohnID)
 	require.NoError(t, err)
 
-	err = testhelper.Module[*secondfactors.Module](env).Reset(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.AcmeOwnerMembershipID, janeResets(events.Actor{Kind: events.ActorUser, ID: "2"}))
+	err = testhelper.Module[*secondfactors.WorkspaceFactors](env).Reset(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.AcmeOwnerMembershipID, janeResets(events.Actor{Kind: events.ActorUser, ID: "2"}))
 	require.ErrorIs(t, err, secondfactors.ErrNothingToReset)
 
 	after, err := env.DB.User.Get(ctx, fixtures.OwnerJohnID)
@@ -265,7 +265,7 @@ func TestStaffResetOfTextThatIsNoAddressFindsNoUser(t *testing.T) {
 
 func TestLifecycleResetCancelsPendingEnrollment(t *testing.T) {
 	env, _ := setup(t)
-	_, err := testhelper.Module[*secondfactors.Module](env).StartEnrollment(t.Context(), env.DB.User.GetX(t.Context(), fixtures.OwnerJohnID), users.IdentityProof{Password: fixtures.OwnerJohnPassword})
+	_, err := testhelper.Module[*secondfactors.SelfService](env).StartEnrollment(t.Context(), env.DB.User.GetX(t.Context(), fixtures.OwnerJohnID), users.IdentityProof{Password: fixtures.OwnerJohnPassword})
 	require.NoError(t, err)
 	before, err := env.DB.User.Get(t.Context(), fixtures.OwnerJohnID)
 	require.NoError(t, err)
@@ -284,31 +284,31 @@ func TestLifecycleResetCancelsPendingEnrollment(t *testing.T) {
 
 func TestLifecycleResetNeverReusesAnEnrollmentIdentity(t *testing.T) {
 	env, c := setup(t)
-	first, err := testhelper.Module[*secondfactors.Module](env).StartEnrollment(t.Context(), env.DB.User.GetX(t.Context(), fixtures.OwnerJohnID), users.IdentityProof{Password: fixtures.OwnerJohnPassword})
+	first, err := testhelper.Module[*secondfactors.SelfService](env).StartEnrollment(t.Context(), env.DB.User.GetX(t.Context(), fixtures.OwnerJohnID), users.IdentityProof{Password: fixtures.OwnerJohnPassword})
 	require.NoError(t, err)
 	err = testhelper.Module[*secondfactors.Module](env).ResetByStaff(t.Context(), fixtures.OwnerJohnEmail)
 	require.NoError(t, err)
-	second, err := testhelper.Module[*secondfactors.Module](env).StartEnrollment(t.Context(), env.DB.User.GetX(t.Context(), fixtures.OwnerJohnID), users.IdentityProof{Password: fixtures.OwnerJohnPassword})
+	second, err := testhelper.Module[*secondfactors.SelfService](env).StartEnrollment(t.Context(), env.DB.User.GetX(t.Context(), fixtures.OwnerJohnID), users.IdentityProof{Password: fixtures.OwnerJohnPassword})
 	require.NoError(t, err)
 	assert.Greater(t, second.ID, first.ID)
 	code, err := totp.GenerateCode(second.Secret, c.Now())
 	require.NoError(t, err)
 
-	_, err = testhelper.Module[*secondfactors.Module](env).ConfirmEnrollment(t.Context(), env.DB.User.GetX(t.Context(), fixtures.OwnerJohnID), secondfactors.ConfirmInput{EnrollmentID: first.ID, Code: code, Proof: users.IdentityProof{Password: fixtures.OwnerJohnPassword}})
+	_, err = testhelper.Module[*secondfactors.SelfService](env).ConfirmEnrollment(t.Context(), env.DB.User.GetX(t.Context(), fixtures.OwnerJohnID), secondfactors.ConfirmInput{EnrollmentID: first.ID, Code: code, Proof: users.IdentityProof{Password: fixtures.OwnerJohnPassword}})
 
 	require.ErrorIs(t, err, secondfactors.ErrEnrollmentChanged)
 }
 
 func TestLifecycleConfirmationCannotUndoAReset(t *testing.T) {
 	r := newFactorRace(t)
-	first, err := r.factors.StartEnrollment(t.Context(), r.client.User.GetX(t.Context(), fixtures.OwnerJohnID), users.IdentityProof{Password: fixtures.OwnerJohnPassword})
+	first, err := r.self.StartEnrollment(t.Context(), r.client.User.GetX(t.Context(), fixtures.OwnerJohnID), users.IdentityProof{Password: fixtures.OwnerJohnPassword})
 	require.NoError(t, err)
 	ready, release := r.pause(t, endsSessions)
 	code, err := totp.GenerateCode(first.Secret, r.now)
 	require.NoError(t, err)
 	result := make(chan error, 1)
 	go func() {
-		_, err := r.factors.ConfirmEnrollment(t.Context(), r.client.User.GetX(t.Context(), fixtures.OwnerJohnID), secondfactors.ConfirmInput{EnrollmentID: first.ID, Code: code, Proof: users.IdentityProof{Password: fixtures.OwnerJohnPassword}})
+		_, err := r.self.ConfirmEnrollment(t.Context(), r.client.User.GetX(t.Context(), fixtures.OwnerJohnID), secondfactors.ConfirmInput{EnrollmentID: first.ID, Code: code, Proof: users.IdentityProof{Password: fixtures.OwnerJohnPassword}})
 		result <- err
 	}()
 	testhelper.Receive(t, ready, "confirmation checked the secret before reset")
@@ -331,7 +331,7 @@ func TestLifecycleRegenerationCannotRecreateCodesAfterReset(t *testing.T) {
 	ready, release := r.pause(t, endsSessions)
 	result := make(chan error, 1)
 	go func() {
-		_, err := r.factors.RegenerateRecoveryCodes(t.Context(), r.client.User.GetX(t.Context(), fixtures.SecondFactorSamID), users.IdentityProof{Password: fixtures.SecondFactorSamPassword})
+		_, err := r.self.RegenerateRecoveryCodes(t.Context(), r.client.User.GetX(t.Context(), fixtures.SecondFactorSamID), users.IdentityProof{Password: fixtures.SecondFactorSamPassword})
 		result <- err
 	}()
 	testhelper.Receive(t, ready, "regeneration checked the active factor")
