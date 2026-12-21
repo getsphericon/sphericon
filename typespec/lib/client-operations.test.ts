@@ -49,7 +49,7 @@ await test('the generated Site clients and Orval handlers cover their respective
   const operations = contractOperations('site')
 
   const orvalRoot = 'src/generated/site-orval'
-  const orvalFiles = readdirSync(orvalRoot, { recursive: true })
+  const orvalFiles = readdirSync(orvalRoot, { recursive: true, encoding: 'utf8' })
     .filter((path) => path.endsWith('.ts'))
     .map((path) => join(orvalRoot, path))
 
