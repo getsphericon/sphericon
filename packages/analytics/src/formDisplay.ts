@@ -14,7 +14,7 @@ import type {
   FormEntryCampaign,
   FormResponseContext,
   PublishedForm,
-  SiteOnsiteFormUrlRule,
+  SiteOnsiteFormURLRule,
 } from './generated/forms/models.ts'
 
 export type PublicForm = PublishedForm
@@ -30,7 +30,7 @@ export interface FormPage {
   visit?: Visit
 }
 
-function matchesURL(rule: SiteOnsiteFormUrlRule, url = location.href): boolean {
+function matchesURL(rule: SiteOnsiteFormURLRule, url = location.href): boolean {
   switch (rule.operator) {
     case 'equals':
       return url === rule.value

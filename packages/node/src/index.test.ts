@@ -44,17 +44,25 @@ test('conditional writes send If-Match and preserve the returned ETag', async ()
   expect(response.headers.get('ETag')).toBe('"3"')
 })
 
-test('HTTP refusals expose the status and parsed Problem Details', async () => {
+test('HTTP refusals preserve Problem Details, the API version and the retry delay', async () => {
   configure({ baseUrl: 'https://api.example.test', token: 'secret' })
-  const problem = { status: 401, title: 'Unauthorized' }
+  const problem = { status: 429, title: 'Too many requests' }
   vi.stubGlobal('fetch', async () =>
     Promise.resolve(
       Response.json(problem, {
-        status: 401,
-        headers: { 'Content-Type': 'application/problem+json' },
+        status: 429,
+        headers: {
+          'Content-Type': 'application/problem+json',
+          'Sphericon-Version': '2026-12-10',
+          'Retry-After': '15',
+        },
       }),
     ),
   )
 
-  await expect(authMeGet()).rejects.toMatchObject({ status: 401, info: problem })
+  const result = await authMeGet()
+  expect(result.status).toBe(429)
+  expect(result.data).toEqual(problem)
+  expect(result.headers.get('Sphericon-Version')).toBe('2026-12-10')
+  expect(result.headers.get('Retry-After')).toBe('15')
 })

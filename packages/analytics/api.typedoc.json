@@ -1617,7 +1617,7 @@
 	},
 	"files": {
 		"entries": {
-			"1": "packages/analytics/src/index.ts"
+			"1": "src/index.ts"
 		},
 		"reflections": {
 			"1": 0

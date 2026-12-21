@@ -20,7 +20,12 @@ export const BACKEND_SDKS: BackendSdk[] = [
 
 configure({ baseUrl: '${apiUrl}', token: process.env.SPHERICON_API_TOKEN! })
 
-await eventsCreate({ events: [{ subjectId: 'test-user', action: 'setup.test' }] })`,
+const { status } = await eventsCreate({
+  events: [{ subjectId: 'test-user', action: 'setup.test' }],
+})
+if (status >= 400) {
+  throw new Error('Event creation failed with status ' + status)
+}`,
   },
   {
     id: 'go',
