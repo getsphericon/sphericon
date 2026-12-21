@@ -20,8 +20,8 @@ import (
 // the Broadcast with its content, and the Segment, Schedule, Unschedule, Cancel, the review and
 // archiving work on a Broadcast of every Channel alike.
 
-// channelDrafts are one draft of Acme on each Channel, ready to go out.
-var channelDrafts = []externalapi.EntityID{entityIDString(fixtures.BroadcastDraftID), entityIDString(fixtures.BroadcastTelegramDraftID), entityIDString(fixtures.BroadcastSmsDraftID)}
+// summaryChannelDrafts are one draft of Acme on each Channel, ready to go out.
+var summaryChannelDrafts = []externalapi.EntityID{entityIDString(fixtures.BroadcastDraftID), entityIDString(fixtures.BroadcastTelegramDraftID), entityIDString(fixtures.BroadcastSmsDraftID)}
 
 func TestExternalBroadcastListNamesTheChannelWithoutContentAndTheReadHasIt(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -31,8 +31,8 @@ func TestExternalBroadcastListNamesTheChannelWithoutContentAndTheReadHasIt(t *te
 	require.NoError(t, err)
 	inList := lo.KeyBy(listed.Items, func(b externalapi.BroadcastSummary) externalapi.EntityID { return b.ID })
 
-	seen := make([]externalapi.BroadcastChannel, 0, len(channelDrafts))
-	for _, id := range channelDrafts {
+	seen := make([]externalapi.BroadcastChannel, 0, len(summaryChannelDrafts))
+	for _, id := range summaryChannelDrafts {
 		listedOne, ok := inList[id]
 		require.True(t, ok, "broadcast %d is listed", id)
 
@@ -59,7 +59,7 @@ func TestExternalSharedOperationsWorkOnEveryChannel(t *testing.T) {
 	ctx := t.Context()
 	c := env.ExternalScoped(t, append(authorScopes, apitokens.ScopeBroadcastsSend)...)
 
-	for _, id := range channelDrafts {
+	for _, id := range summaryChannelDrafts {
 		read, err := c.BroadcastsGet(ctx, externalapi.BroadcastsGetParams{BroadcastID: id})
 		require.NoError(t, err, "read %d", id)
 		targeted, err := c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentID: entityIDString(fixtures.SegmentAllContactsAcmeID)},
