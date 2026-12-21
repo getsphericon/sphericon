@@ -5,6 +5,9 @@ status: accepted
 # A domain operation has the call contract of a use case
 
 > Extends [[0104-a-use-case-has-one-call-contract]] to the domain modules.
+>
+> **Amended by [[0337-a-long-operation-keeps-its-state-in-a-per-call-type-and-a-constructor-is-split-by-role]]:**
+> every function, unexported ones and constructors included, has a parameter limit.
 
 ## Context
 
