@@ -459,7 +459,7 @@ func TestMCPListToolsPageByCursor(t *testing.T) {
 		apitokens.ScopeTemplatesRead, apitokens.ScopeSegmentsRead, apitokens.ScopeWebhooksRead, apitokens.ScopeContactsRead))
 	tools := listedTools(t, s)
 
-	for _, name := range []string{"automations_list", "broadcasts_list", "templates_list", "segments_list", "webhooks_list"} {
+	for _, name := range []string{"automations_list", "broadcasts_list", "webhooks_list"} {
 		t.Run(name, func(t *testing.T) {
 			raw, err := json.Marshal(tools[name].InputSchema)
 			require.NoError(t, err)
@@ -498,10 +498,23 @@ func TestMCPListToolsPageByCursor(t *testing.T) {
 // tool takes no cursor or limit.
 func TestMCPListToolsPageByNumber(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeContactsRead))
+	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeContactsRead, apitokens.ScopeSegmentsRead,
+		apitokens.ScopeTemplatesRead, apitokens.ScopeTopicsRead, apitokens.ScopeCapturedMessagesRead))
 	tools := listedTools(t, s)
 
-	for _, name := range []string{"tags_list"} {
+	for _, name := range []string{"segment_versions_list", "captured_messages_list"} {
+		// The Acme fixtures hold one Captured message and the versions need a Segment: the schema is checked.
+		t.Run(name+" schema", func(t *testing.T) {
+			raw, err := json.Marshal(tools[name].InputSchema)
+			require.NoError(t, err)
+			properties := string(raw)
+			assert.Contains(t, properties, `"page"`)
+			assert.Contains(t, properties, `"pageSize"`)
+			assert.NotContains(t, properties, `"cursor"`)
+			assert.NotContains(t, properties, `"limit"`)
+		})
+	}
+	for _, name := range []string{"tags_list", "segments_list", "templates_list", "topics_list"} {
 		assertListToolPagesByNumber(t, s, tools, name, nil)
 	}
 

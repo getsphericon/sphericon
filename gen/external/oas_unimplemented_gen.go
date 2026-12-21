@@ -355,7 +355,7 @@ func (UnimplementedHandler) CapturedMessagesGet(ctx context.Context, params Capt
 // List the Captured messages, newest first, without their content (read one for it).
 //
 // GET /captured-messages
-func (UnimplementedHandler) CapturedMessagesList(ctx context.Context, params CapturedMessagesListParams) (r *CapturedMessageList, _ error) {
+func (UnimplementedHandler) CapturedMessagesList(ctx context.Context, params CapturedMessagesListParams) (r *CapturedMessagePage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1270,7 +1270,7 @@ func (UnimplementedHandler) SegmentVersionsGet(ctx context.Context, params Segme
 // 0316). Needs the segments:read scope.
 //
 // GET /segments/{segmentId}/versions
-func (UnimplementedHandler) SegmentVersionsList(ctx context.Context, params SegmentVersionsListParams) (r *SegmentVersionList, _ error) {
+func (UnimplementedHandler) SegmentVersionsList(ctx context.Context, params SegmentVersionsListParams) (r *SegmentVersionPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1307,7 +1307,7 @@ func (UnimplementedHandler) SegmentsGet(ctx context.Context, params SegmentsGetP
 // List resources, a page at a time.
 //
 // GET /segments
-func (UnimplementedHandler) SegmentsList(ctx context.Context, params SegmentsListParams) (r *SegmentList, _ error) {
+func (UnimplementedHandler) SegmentsList(ctx context.Context, params SegmentsListParams) (r *SegmentPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1568,7 +1568,7 @@ func (UnimplementedHandler) TemplatesGet(ctx context.Context, params TemplatesGe
 // List resources, a page at a time.
 //
 // GET /templates
-func (UnimplementedHandler) TemplatesList(ctx context.Context, params TemplatesListParams) (r *TemplateList, _ error) {
+func (UnimplementedHandler) TemplatesList(ctx context.Context, params TemplatesListParams) (r *TemplatePage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1652,7 +1652,7 @@ func (UnimplementedHandler) TopicsGet(ctx context.Context, params TopicsGetParam
 // List resources, a page at a time.
 //
 // GET /topics
-func (UnimplementedHandler) TopicsList(ctx context.Context, params TopicsListParams) (r *TopicList, _ error) {
+func (UnimplementedHandler) TopicsList(ctx context.Context, params TopicsListParams) (r *TopicPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

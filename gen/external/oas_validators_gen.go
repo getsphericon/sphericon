@@ -7202,7 +7202,7 @@ func (s CallbackSetup) Validate() error {
 	}
 }
 
-func (s *CapturedMessageList) Validate() error {
+func (s *CapturedMessagePage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -26373,7 +26373,7 @@ func (s SegmentConditionNodeSum) Validate() error {
 	}
 }
 
-func (s *SegmentList) Validate() error {
+func (s *SegmentPage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -26790,7 +26790,7 @@ func (s *SegmentUseList) Validate() error {
 	return nil
 }
 
-func (s *SegmentVersionList) Validate() error {
+func (s *SegmentVersionPage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -30694,7 +30694,7 @@ func (s TelegramStepType) Validate() error {
 	}
 }
 
-func (s *TemplateList) Validate() error {
+func (s *TemplatePage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -31067,7 +31067,7 @@ func (s TextTestKind) Validate() error {
 	}
 }
 
-func (s *TopicList) Validate() error {
+func (s *TopicPage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}

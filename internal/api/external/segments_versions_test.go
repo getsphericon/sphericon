@@ -24,7 +24,7 @@ func extVersionNumbers(items []externalapi.SegmentVersionResource) []externalapi
 }
 
 // /api makes a version for each save that changes the Condition, lists the versions newest first by
-// cursor and reads one by number; a rename makes none and still moves the Revision, and an edit on a
+// page number (ADR 0342) and reads one by number; a rename makes none and still moves the Revision, and an edit on a
 // stale Revision is refused as before (ADR 0316).
 func TestExternalSegmentVersions(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -45,9 +45,9 @@ func TestExternalSegmentVersions(t *testing.T) {
 	_, stale := c.SegmentsUpdate(ctx, &externalapi.UpdateSegmentInput{Name: externalapi.NewOptName("Stale")},
 		externalapi.SegmentsUpdateParams{SegmentID: segment.ID, IfMatch: testhelper.ETag(int64(segment.Revision))})
 
-	list, err := c.SegmentVersionsList(ctx, externalapi.SegmentVersionsListParams{SegmentID: segment.ID, Limit: externalapi.NewOptInt32(1)})
+	list, err := c.SegmentVersionsList(ctx, externalapi.SegmentVersionsListParams{SegmentID: segment.ID, PageSize: externalapi.NewOptInt32(1)})
 	require.NoError(t, err)
-	next, err := c.SegmentVersionsList(ctx, externalapi.SegmentVersionsListParams{SegmentID: segment.ID, Limit: externalapi.NewOptInt32(1), Cursor: externalapi.NewOptString(list.NextCursor.Value)})
+	next, err := c.SegmentVersionsList(ctx, externalapi.SegmentVersionsListParams{SegmentID: segment.ID, PageSize: externalapi.NewOptInt32(1), Page: externalapi.NewOptInt32(2)})
 	require.NoError(t, err)
 	one, err := c.SegmentVersionsGet(ctx, externalapi.SegmentVersionsGetParams{SegmentID: segment.ID, Number: 1})
 	require.NoError(t, err)
@@ -59,6 +59,8 @@ func TestExternalSegmentVersions(t *testing.T) {
 	testhelper.ExternalRefusal(t, stale, http.StatusPreconditionFailed)
 	assert.Equal(t, []externalapi.VersionNumber{2}, extVersionNumbers(list.Items))
 	assert.Equal(t, []externalapi.VersionNumber{1}, extVersionNumbers(next.Items))
+	assert.Equal(t, int32(2), list.TotalItems, "the totals count every version")
+	assert.Equal(t, int32(2), list.TotalPages)
 	want1 := testhelper.Document(t, segment.Condition)
 	got1 := testhelper.Document(t, one.Condition)
 	assert.JSONEq(t, want1, got1)

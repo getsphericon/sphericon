@@ -260,7 +260,7 @@ type Handler interface {
 	// List the Captured messages, newest first, without their content (read one for it).
 	//
 	// GET /captured-messages
-	CapturedMessagesList(ctx context.Context, params CapturedMessagesListParams) (*CapturedMessageList, error)
+	CapturedMessagesList(ctx context.Context, params CapturedMessagesListParams) (*CapturedMessagePage, error)
 	// ConfirmationRequestsCreate implements ConfirmationRequests_create operation.
 	//
 	// Ask for a double opt-in confirmation email to the contact's email address (ADR 0013): it is sent by
@@ -914,7 +914,7 @@ type Handler interface {
 	// 0316). Needs the segments:read scope.
 	//
 	// GET /segments/{segmentId}/versions
-	SegmentVersionsList(ctx context.Context, params SegmentVersionsListParams) (*SegmentVersionList, error)
+	SegmentVersionsList(ctx context.Context, params SegmentVersionsListParams) (*SegmentVersionPage, error)
 	// SegmentsArchive implements Segments_archive operation.
 	//
 	// Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused
@@ -939,7 +939,7 @@ type Handler interface {
 	// List resources, a page at a time.
 	//
 	// GET /segments
-	SegmentsList(ctx context.Context, params SegmentsListParams) (*SegmentList, error)
+	SegmentsList(ctx context.Context, params SegmentsListParams) (*SegmentPage, error)
 	// SegmentsPreview implements Segments_preview operation.
 	//
 	// Count the contacts matching an unsaved Condition, or all contacts without one. With a `channel` it
@@ -1119,7 +1119,7 @@ type Handler interface {
 	// List resources, a page at a time.
 	//
 	// GET /templates
-	TemplatesList(ctx context.Context, params TemplatesListParams) (*TemplateList, error)
+	TemplatesList(ctx context.Context, params TemplatesListParams) (*TemplatePage, error)
 	// TemplatesUpdate implements Templates_update operation.
 	//
 	// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
@@ -1176,7 +1176,7 @@ type Handler interface {
 	// List resources, a page at a time.
 	//
 	// GET /topics
-	TopicsList(ctx context.Context, params TopicsListParams) (*TopicList, error)
+	TopicsList(ctx context.Context, params TopicsListParams) (*TopicPage, error)
 	// TopicsUnarchive implements Topics_unarchive operation.
 	//
 	// Restore an archived resource.

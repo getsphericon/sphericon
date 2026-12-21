@@ -50,7 +50,7 @@ import type {
   BroadcastsSetSegmentHeaders,
   BroadcastsUnarchiveHeaders,
   BroadcastsUnscheduleHeaders,
-  CapturedMessageList,
+  CapturedMessagePage,
   CapturedMessageResource,
   CapturedMessagesListParams,
   ConfirmationPage,
@@ -175,10 +175,10 @@ import type {
   RulesRevertHeaders,
   RulesUpdateHeaders,
   ScheduleBroadcastInput,
-  SegmentList,
+  SegmentPage,
   SegmentResource,
   SegmentUseList,
-  SegmentVersionList,
+  SegmentVersionPage,
   SegmentVersionResource,
   SegmentVersionsListParams,
   SegmentsArchiveHeaders,
@@ -219,7 +219,7 @@ import type {
   TelegramBroadcastsUpdateHeaders,
   TelegramStartLinkResource,
   TelegramStartLinksIssueHeaders,
-  TemplateList,
+  TemplatePage,
   TemplateResource,
   TemplatesCreateHeaders,
   TemplatesListParams,
@@ -230,7 +230,7 @@ import type {
   TestWebhookInput,
   TokensCreateHeaders,
   TokensListParams,
-  TopicList,
+  TopicPage,
   TopicResource,
   TopicsArchiveHeaders,
   TopicsCreateHeaders,
@@ -1827,7 +1827,7 @@ export const broadcastsUnschedule = async (broadcastId: string,
 
 
 export type capturedMessagesListResponse200 = {
-  data: CapturedMessageList
+  data: CapturedMessagePage
   status: 200
 }
 
@@ -6401,7 +6401,7 @@ export const rulesReview = async (ruleId: string, options?: RequestInit): Promis
 
 
 export type segmentsListResponse200 = {
-  data: SegmentList
+  data: SegmentPage
   status: 200
 }
 
@@ -6814,7 +6814,7 @@ export const segmentUsesList = async (segmentId: string, options?: RequestInit):
 
 
 export type segmentVersionsListResponse200 = {
-  data: SegmentVersionList
+  data: SegmentVersionPage
   status: 200
 }
 
@@ -7917,7 +7917,7 @@ export const telegramBroadcastsUpdate = async (broadcastId: string,
 
 
 export type templatesListResponse200 = {
-  data: TemplateList
+  data: TemplatePage
   status: 200
 }
 
@@ -8394,7 +8394,7 @@ export const tokensDelete = async (tokenId: EntityId, options?: RequestInit): Pr
 
 
 export type topicsListResponse200 = {
-  data: TopicList
+  data: TopicPage
   status: 200
 }
 
