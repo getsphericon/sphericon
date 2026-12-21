@@ -3,8 +3,6 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 
-import { orvalSiteTags } from '../../orval-tags.ts'
-
 interface Operation {
   operationId?: string
   tags?: string[]
@@ -41,11 +39,7 @@ function expectOperations(actual: string[], operations: Operation[]) {
 
 const sdkOperation = /^[ \t]*export const (\w+) =/gm
 
-function isOrval(operation: Operation) {
-  return operation.tags?.some((tag) => orvalSiteTags.includes(tag)) === true
-}
-
-await test('the generated Site clients and Orval handlers cover their respective operations once', () => {
+await test('the generated Site client and handlers each cover every operation once', () => {
   const operations = contractOperations('site')
 
   const orvalRoot = 'src/generated/site-orval'
@@ -53,19 +47,10 @@ await test('the generated Site clients and Orval handlers cover their respective
     .filter((path) => path.endsWith('.ts'))
     .map((path) => join(orvalRoot, path))
 
-  const heyOperations = operations.filter((operation) => !isOrval(operation))
-  expectOperations(exportedNames(['src/generated/site/sdk.gen.ts'], sdkOperation), heyOperations)
-  expectOperations(
-    exportedNames(['src/generated/site/msw.gen.ts'], /^export function handle(\w+)\(/gm),
-    heyOperations,
-  )
-  expectOperations(
-    exportedNames(orvalFiles, /^[ \t]*export const (\w+) = async /gm),
-    operations.filter((operation) => isOrval(operation)),
-  )
+  expectOperations(exportedNames(orvalFiles, /^[ \t]*export const (\w+) = async /gm), operations)
   expectOperations(
     exportedNames(orvalFiles, /^[ \t]*export const get(\w+)MockHandler =/gm),
-    operations.filter((operation) => isOrval(operation)),
+    operations,
   )
 })
 
