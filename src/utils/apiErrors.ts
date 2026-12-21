@@ -3,12 +3,9 @@ import { z } from 'zod'
 import { SiteErrorCode } from '../generated/site/types.gen.ts'
 import type { SiteReviewRefusal, SiteError } from '../generated/site/types.gen.ts'
 import { zSiteError } from '../generated/site/zod.gen.ts'
-import type { ProblemDetails as StaffProblem } from '../generated/staff/types.gen.ts'
 import { zProblemDetails } from '../generated/staff/zod.gen.ts'
 
 // The Site clients keep the HTTP status alongside the parsed body.
-export type ApiErrorLike = SiteError | StaffProblem
-
 const zSiteFailure = zSiteError.extend({ status: z.number().optional() })
 
 export function getSiteError(error: unknown) {
