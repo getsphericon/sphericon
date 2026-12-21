@@ -233,21 +233,21 @@ namespace Connections {
   ): NoContentRateLimited | ApiProblem;
 }
 
-model ConnectionFirstSenderGenericConfig is OmitProperties<
+model FirstSenderGenericConfig is OmitProperties<
   GenericConfigInput,
   "connectionId"
 >;
 
 /** A sender whose Connection is the one being created with it. */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
-union ConnectionFirstSenderConfigInput {
-  generic: ConnectionFirstSenderGenericConfig,
+union FirstSenderConfigInput {
+  generic: FirstSenderGenericConfig,
 }
 
 /** The first sender of a new account: a sender whose Connection is the account the request creates. */
-model ConnectionFirstSenderInput {
+model FirstSenderInput {
   ...OmitProperties<CreateIntegrationInput, "config" | "inbound">;
-  config: ConnectionFirstSenderConfigInput;
+  config: FirstSenderConfigInput;
 }
 
 /** Authorize a Provider account and save its first sender in one write. Later senders of the account are added with `POST /integrations`. */
@@ -267,5 +267,5 @@ model ConnectionFirstSenderInput {
 })
 model CreateConnectionInput {
   ...AuthorizeConnectionInput;
-  sender?: ConnectionFirstSenderInput;
+  sender?: FirstSenderInput;
 }

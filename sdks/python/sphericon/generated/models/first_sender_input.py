@@ -6,12 +6,12 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
-    from .connection_first_sender_config_input import ConnectionFirstSenderConfigInput
+    from .first_sender_config_input import FirstSenderConfigInput
     from .max_per_day import MaxPerDay
     from .max_per_second import MaxPerSecond
 
 @dataclass
-class ConnectionFirstSenderInput(BackedModel, Parsable):
+class FirstSenderInput(BackedModel, Parsable):
     """
     The first sender of a new account: a sender whose Connection is the account the request creates.
     """
@@ -19,7 +19,7 @@ class ConnectionFirstSenderInput(BackedModel, Parsable):
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
     # A sender whose Connection is the one being created with it.
-    config: Optional[ConnectionFirstSenderConfigInput] = None
+    config: Optional[FirstSenderConfigInput] = None
     # The enabled property
     enabled: Optional[bool] = None
     # Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Built-in provider's sender such as the Test inbox
@@ -32,31 +32,31 @@ class ConnectionFirstSenderInput(BackedModel, Parsable):
     name: Optional[str] = None
     
     @staticmethod
-    def create_from_discriminator_value(parse_node: ParseNode) -> ConnectionFirstSenderInput:
+    def create_from_discriminator_value(parse_node: ParseNode) -> FirstSenderInput:
         """
         Creates a new instance of the appropriate class based on discriminator value
         param parse_node: The parse node to use to read the discriminator value and create the object
-        Returns: ConnectionFirstSenderInput
+        Returns: FirstSenderInput
         """
         if parse_node is None:
             raise TypeError("parse_node cannot be null.")
-        return ConnectionFirstSenderInput()
+        return FirstSenderInput()
     
     def get_field_deserializers(self,) -> dict[str, Callable[[ParseNode], None]]:
         """
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
-        from .connection_first_sender_config_input import ConnectionFirstSenderConfigInput
+        from .first_sender_config_input import FirstSenderConfigInput
         from .max_per_day import MaxPerDay
         from .max_per_second import MaxPerSecond
 
-        from .connection_first_sender_config_input import ConnectionFirstSenderConfigInput
+        from .first_sender_config_input import FirstSenderConfigInput
         from .max_per_day import MaxPerDay
         from .max_per_second import MaxPerSecond
 
         fields: dict[str, Callable[[Any], None]] = {
-            "config": lambda n : setattr(self, 'config', n.get_object_value(ConnectionFirstSenderConfigInput)),
+            "config": lambda n : setattr(self, 'config', n.get_object_value(FirstSenderConfigInput)),
             "enabled": lambda n : setattr(self, 'enabled', n.get_bool_value()),
             "isDefault": lambda n : setattr(self, 'is_default', n.get_bool_value()),
             "maxPerDay": lambda n : setattr(self, 'max_per_day', n.get_object_value(MaxPerDay)),

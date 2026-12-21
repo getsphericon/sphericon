@@ -13,7 +13,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 /**
  * A sender whose Connection is the one being created with it.
 */
-class ConnectionFirstSenderConfigInput implements AdditionalDataHolder, BackedModel, Parsable 
+class FirstSenderConfigInput implements AdditionalDataHolder, BackedModel, Parsable 
 {
     /**
      * @var BackingStore $backingStore Stores model information.
@@ -21,7 +21,7 @@ class ConnectionFirstSenderConfigInput implements AdditionalDataHolder, BackedMo
     private BackingStore $backingStore;
     
     /**
-     * Instantiates a new ConnectionFirstSenderConfigInput and sets the default values.
+     * Instantiates a new FirstSenderConfigInput and sets the default values.
     */
     public function __construct() {
         $this->backingStore = BackingStoreFactorySingleton::getInstance()->createBackingStore();
@@ -31,10 +31,10 @@ class ConnectionFirstSenderConfigInput implements AdditionalDataHolder, BackedMo
     /**
      * Creates a new instance of the appropriate class based on discriminator value
      * @param ParseNode $parseNode The parse node to use to read the discriminator value and create the object
-     * @return ConnectionFirstSenderConfigInput
+     * @return FirstSenderConfigInput
     */
-    public static function createFromDiscriminatorValue(ParseNode $parseNode): ConnectionFirstSenderConfigInput {
-        return new ConnectionFirstSenderConfigInput();
+    public static function createFromDiscriminatorValue(ParseNode $parseNode): FirstSenderConfigInput {
+        return new FirstSenderConfigInput();
     }
 
     /**
@@ -78,7 +78,7 @@ class ConnectionFirstSenderConfigInput implements AdditionalDataHolder, BackedMo
         $o = $this;
         return  [
             'channel' => fn(ParseNode $n) => $o->setChannel($n->getEnumValue(IntegrationChannel::class)),
-            'kind' => fn(ParseNode $n) => $o->setKind($n->getEnumValue(ConnectionFirstSenderConfigInput_kind::class)),
+            'kind' => fn(ParseNode $n) => $o->setKind($n->getEnumValue(FirstSenderConfigInput_kind::class)),
             'providerId' => fn(ParseNode $n) => $o->setProviderId($n->getStringValue()),
             'values' => fn(ParseNode $n) => $o->setValues($n->getObjectValue([SenderValues::class, 'createFromDiscriminatorValue'])),
         ];
@@ -86,11 +86,11 @@ class ConnectionFirstSenderConfigInput implements AdditionalDataHolder, BackedMo
 
     /**
      * Gets the kind property value. The kind property
-     * @return ConnectionFirstSenderConfigInput_kind|null
+     * @return FirstSenderConfigInput_kind|null
     */
-    public function getKind(): ?ConnectionFirstSenderConfigInput_kind {
+    public function getKind(): ?FirstSenderConfigInput_kind {
         $val = $this->getBackingStore()->get('kind');
-        if (is_null($val) || $val instanceof ConnectionFirstSenderConfigInput_kind) {
+        if (is_null($val) || $val instanceof FirstSenderConfigInput_kind) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'kind'");
@@ -158,9 +158,9 @@ class ConnectionFirstSenderConfigInput implements AdditionalDataHolder, BackedMo
 
     /**
      * Sets the kind property value. The kind property
-     * @param ConnectionFirstSenderConfigInput_kind|null $value Value to set for the kind property.
+     * @param FirstSenderConfigInput_kind|null $value Value to set for the kind property.
     */
-    public function setKind(?ConnectionFirstSenderConfigInput_kind $value): void {
+    public function setKind(?FirstSenderConfigInput_kind $value): void {
         $this->getBackingStore()->set('kind', $value);
     }
 

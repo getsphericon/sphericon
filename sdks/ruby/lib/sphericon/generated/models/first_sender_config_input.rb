@@ -6,7 +6,7 @@ module Sphericon
   module Generated
     module Models
       # A sender whose Connection is the one being created with it.
-      class ConnectionFirstSenderConfigInput
+      class FirstSenderConfigInput
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
         include MicrosoftKiotaAbstractions::AdditionalDataHolder
@@ -59,7 +59,7 @@ module Sphericon
           @backing_store.set("values", value)
         end
 
-        # Instantiates a new ConnectionFirstSenderConfigInput and sets the default values.
+        # Instantiates a new FirstSenderConfigInput and sets the default values.
         # @return a void
         def initialize
           @backing_store = MicrosoftKiotaAbstractions::BackingStoreFactorySingleton.instance.create_backing_store
@@ -68,11 +68,11 @@ module Sphericon
 
         # Creates a new instance of the appropriate class based on discriminator value
         # @param parse_node The parse node to use to read the discriminator value and create the object
-        # @return a connection_first_sender_config_input
+        # @return a first_sender_config_input
         def self.create_from_discriminator_value(parse_node)
           raise StandardError, "parse_node cannot be null" if parse_node.nil?
 
-          ConnectionFirstSenderConfigInput.new
+          FirstSenderConfigInput.new
         end
 
         # The deserialization information for the current model
@@ -80,7 +80,7 @@ module Sphericon
         def get_field_deserializers
           {
             "channel" => ->(n) { @backing_store.set("channel", n.get_enum_value(Sphericon::Generated::Models::IntegrationChannel)) },
-            "kind" => ->(n) { @backing_store.set("kind", n.get_enum_value(Sphericon::Generated::Models::ConnectionFirstSenderConfigInputKind)) },
+            "kind" => ->(n) { @backing_store.set("kind", n.get_enum_value(Sphericon::Generated::Models::FirstSenderConfigInputKind)) },
             "providerId" => ->(n) { @backing_store.set("providerId", n.get_string_value) },
             "values" => ->(n) { @backing_store.set("values", n.get_object_value(->(pn) { Sphericon::Generated::Models::SenderValues.create_from_discriminator_value(pn) })) }
           }

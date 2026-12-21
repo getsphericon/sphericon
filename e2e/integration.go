@@ -20,12 +20,12 @@ func (w *Workspace) CreateMailpitIntegration() {
 		Authorization: externalapi.ConnectionSettings{
 			"host": w.env.mailpit.SMTPHost, "port": strconv.Itoa(w.env.mailpit.SMTPPort),
 		},
-		Sender: externalapi.NewOptConnectionFirstSenderInput(externalapi.ConnectionFirstSenderInput{
+		Sender: externalapi.NewOptFirstSenderInput(externalapi.FirstSenderInput{
 			Name:      "mailpit",
 			IsDefault: externalapi.NewOptBool(true),
-			Config: externalapi.ConnectionFirstSenderConfigInput{OneOf: externalapi.NewConnectionFirstSenderGenericConfigConnectionFirstSenderConfigInputSum(
-				externalapi.ConnectionFirstSenderGenericConfig{
-					Kind: externalapi.ConnectionFirstSenderGenericConfigKindGeneric, ProviderId: "smtp", Channel: externalapi.IntegrationChannelEmail,
+			Config: externalapi.FirstSenderConfigInput{OneOf: externalapi.NewFirstSenderGenericConfigFirstSenderConfigInputSum(
+				externalapi.FirstSenderGenericConfig{
+					Kind: externalapi.FirstSenderGenericConfigKindGeneric, ProviderId: "smtp", Channel: externalapi.IntegrationChannelEmail,
 					Values: externalapi.SenderValues{"from": w.FromEmail, "fromName": w.FromName},
 				},
 			)},

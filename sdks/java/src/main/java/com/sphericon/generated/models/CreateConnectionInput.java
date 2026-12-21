@@ -61,7 +61,7 @@ public class CreateConnectionInput implements BackedModel, Parsable {
         deserializerMap.put("authorization", (n) -> { this.setAuthorization(n.getObjectValue(ConnectionSettings::createFromDiscriminatorValue)); });
         deserializerMap.put("name", (n) -> { this.setName(n.getStringValue()); });
         deserializerMap.put("providerId", (n) -> { this.setProviderId(n.getStringValue()); });
-        deserializerMap.put("sender", (n) -> { this.setSender(n.getObjectValue(ConnectionFirstSenderInput::createFromDiscriminatorValue)); });
+        deserializerMap.put("sender", (n) -> { this.setSender(n.getObjectValue(FirstSenderInput::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
     /**
@@ -82,10 +82,10 @@ public class CreateConnectionInput implements BackedModel, Parsable {
     }
     /**
      * Gets the sender property value. The first sender of a new account: a sender whose Connection is the account the request creates.
-     * @return a {@link ConnectionFirstSenderInput}
+     * @return a {@link FirstSenderInput}
      */
     @jakarta.annotation.Nullable
-    public ConnectionFirstSenderInput getSender() {
+    public FirstSenderInput getSender() {
         return this.backingStore.get("sender");
     }
     /**
@@ -132,7 +132,7 @@ public class CreateConnectionInput implements BackedModel, Parsable {
      * Sets the sender property value. The first sender of a new account: a sender whose Connection is the account the request creates.
      * @param value Value to set for the sender property.
      */
-    public void setSender(@jakarta.annotation.Nullable final ConnectionFirstSenderInput value) {
+    public void setSender(@jakarta.annotation.Nullable final FirstSenderInput value) {
         this.backingStore.set("sender", value);
     }
 }

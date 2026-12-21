@@ -18213,226 +18213,6 @@ func (s *ConnectionFeatureCheck) SetHookState(val OptConnectionHookState) {
 	s.HookState = val
 }
 
-// A sender whose Connection is the one being created with it.
-// Ref: #/components/schemas/ConnectionFirstSenderConfigInput
-type ConnectionFirstSenderConfigInput struct {
-	OneOf ConnectionFirstSenderConfigInputSum
-}
-
-// GetOneOf returns the value of OneOf.
-func (s *ConnectionFirstSenderConfigInput) GetOneOf() ConnectionFirstSenderConfigInputSum {
-	return s.OneOf
-}
-
-// SetOneOf sets the value of OneOf.
-func (s *ConnectionFirstSenderConfigInput) SetOneOf(val ConnectionFirstSenderConfigInputSum) {
-	s.OneOf = val
-}
-
-// ConnectionFirstSenderConfigInputSum represents sum type.
-type ConnectionFirstSenderConfigInputSum struct {
-	// Type selects the active sum variant, switch on this field.
-	Type                               ConnectionFirstSenderConfigInputSumType
-	ConnectionFirstSenderGenericConfig ConnectionFirstSenderGenericConfig
-}
-
-// ConnectionFirstSenderConfigInputSumType is oneOf type of ConnectionFirstSenderConfigInputSum.
-type ConnectionFirstSenderConfigInputSumType string
-
-// Possible values for ConnectionFirstSenderConfigInputSumType.
-const (
-	ConnectionFirstSenderGenericConfigConnectionFirstSenderConfigInputSum ConnectionFirstSenderConfigInputSumType = "generic"
-)
-
-// IsConnectionFirstSenderGenericConfig reports whether ConnectionFirstSenderConfigInputSum is ConnectionFirstSenderGenericConfig.
-func (s ConnectionFirstSenderConfigInputSum) IsConnectionFirstSenderGenericConfig() bool {
-	return s.Type == ConnectionFirstSenderGenericConfigConnectionFirstSenderConfigInputSum
-}
-
-// SetConnectionFirstSenderGenericConfig sets ConnectionFirstSenderConfigInputSum to ConnectionFirstSenderGenericConfig.
-func (s *ConnectionFirstSenderConfigInputSum) SetConnectionFirstSenderGenericConfig(v ConnectionFirstSenderGenericConfig) {
-	s.Type = ConnectionFirstSenderGenericConfigConnectionFirstSenderConfigInputSum
-	s.ConnectionFirstSenderGenericConfig = v
-}
-
-// GetConnectionFirstSenderGenericConfig returns ConnectionFirstSenderGenericConfig and true boolean if ConnectionFirstSenderConfigInputSum is ConnectionFirstSenderGenericConfig.
-func (s ConnectionFirstSenderConfigInputSum) GetConnectionFirstSenderGenericConfig() (v ConnectionFirstSenderGenericConfig, ok bool) {
-	if !s.IsConnectionFirstSenderGenericConfig() {
-		return v, false
-	}
-	return s.ConnectionFirstSenderGenericConfig, true
-}
-
-// NewConnectionFirstSenderGenericConfigConnectionFirstSenderConfigInputSum returns new ConnectionFirstSenderConfigInputSum from ConnectionFirstSenderGenericConfig.
-func NewConnectionFirstSenderGenericConfigConnectionFirstSenderConfigInputSum(v ConnectionFirstSenderGenericConfig) ConnectionFirstSenderConfigInputSum {
-	var s ConnectionFirstSenderConfigInputSum
-	s.SetConnectionFirstSenderGenericConfig(v)
-	return s
-}
-
-// The template for omitting properties.
-// Ref: #/components/schemas/ConnectionFirstSenderGenericConfig
-type ConnectionFirstSenderGenericConfig struct {
-	Kind ConnectionFirstSenderGenericConfigKind `json:"kind"`
-	// The Provider's id, as the provider catalog names it.
-	ProviderId string `json:"providerId"`
-	// The Channel the sender sends on.
-	Channel IntegrationChannel `json:"channel"`
-	// The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A
-	// refused value is reported at `config.values.<property>`.
-	Values SenderValues `json:"values"`
-}
-
-// GetKind returns the value of Kind.
-func (s *ConnectionFirstSenderGenericConfig) GetKind() ConnectionFirstSenderGenericConfigKind {
-	return s.Kind
-}
-
-// GetProviderId returns the value of ProviderId.
-func (s *ConnectionFirstSenderGenericConfig) GetProviderId() string {
-	return s.ProviderId
-}
-
-// GetChannel returns the value of Channel.
-func (s *ConnectionFirstSenderGenericConfig) GetChannel() IntegrationChannel {
-	return s.Channel
-}
-
-// GetValues returns the value of Values.
-func (s *ConnectionFirstSenderGenericConfig) GetValues() SenderValues {
-	return s.Values
-}
-
-// SetKind sets the value of Kind.
-func (s *ConnectionFirstSenderGenericConfig) SetKind(val ConnectionFirstSenderGenericConfigKind) {
-	s.Kind = val
-}
-
-// SetProviderId sets the value of ProviderId.
-func (s *ConnectionFirstSenderGenericConfig) SetProviderId(val string) {
-	s.ProviderId = val
-}
-
-// SetChannel sets the value of Channel.
-func (s *ConnectionFirstSenderGenericConfig) SetChannel(val IntegrationChannel) {
-	s.Channel = val
-}
-
-// SetValues sets the value of Values.
-func (s *ConnectionFirstSenderGenericConfig) SetValues(val SenderValues) {
-	s.Values = val
-}
-
-type ConnectionFirstSenderGenericConfigKind string
-
-const (
-	ConnectionFirstSenderGenericConfigKindGeneric ConnectionFirstSenderGenericConfigKind = "generic"
-)
-
-// AllValues returns all ConnectionFirstSenderGenericConfigKind values.
-func (ConnectionFirstSenderGenericConfigKind) AllValues() []ConnectionFirstSenderGenericConfigKind {
-	return []ConnectionFirstSenderGenericConfigKind{
-		ConnectionFirstSenderGenericConfigKindGeneric,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s ConnectionFirstSenderGenericConfigKind) MarshalText() ([]byte, error) {
-	switch s {
-	case ConnectionFirstSenderGenericConfigKindGeneric:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ConnectionFirstSenderGenericConfigKind) UnmarshalText(data []byte) error {
-	switch ConnectionFirstSenderGenericConfigKind(data) {
-	case ConnectionFirstSenderGenericConfigKindGeneric:
-		*s = ConnectionFirstSenderGenericConfigKindGeneric
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// The first sender of a new account: a sender whose Connection is the account the request creates.
-// Ref: #/components/schemas/ConnectionFirstSenderInput
-type ConnectionFirstSenderInput struct {
-	// Blank names it after where it sends from: its host, its region or endpoint, its bot or its sender.
-	Name    Name    `json:"name"`
-	Enabled OptBool `json:"enabled"`
-	// Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever
-	// this says, except a Built-in provider's sender such as the Test inbox.
-	IsDefault OptBool `json:"isDefault"`
-	// Provider limit: most messages per second (1 to 10 000); omit or null for no limit.
-	MaxPerSecond OptNilMaxPerSecond `json:"maxPerSecond"`
-	// Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit.
-	MaxPerDay OptNilMaxPerDay                  `json:"maxPerDay"`
-	Config    ConnectionFirstSenderConfigInput `json:"config"`
-}
-
-// GetName returns the value of Name.
-func (s *ConnectionFirstSenderInput) GetName() Name {
-	return s.Name
-}
-
-// GetEnabled returns the value of Enabled.
-func (s *ConnectionFirstSenderInput) GetEnabled() OptBool {
-	return s.Enabled
-}
-
-// GetIsDefault returns the value of IsDefault.
-func (s *ConnectionFirstSenderInput) GetIsDefault() OptBool {
-	return s.IsDefault
-}
-
-// GetMaxPerSecond returns the value of MaxPerSecond.
-func (s *ConnectionFirstSenderInput) GetMaxPerSecond() OptNilMaxPerSecond {
-	return s.MaxPerSecond
-}
-
-// GetMaxPerDay returns the value of MaxPerDay.
-func (s *ConnectionFirstSenderInput) GetMaxPerDay() OptNilMaxPerDay {
-	return s.MaxPerDay
-}
-
-// GetConfig returns the value of Config.
-func (s *ConnectionFirstSenderInput) GetConfig() ConnectionFirstSenderConfigInput {
-	return s.Config
-}
-
-// SetName sets the value of Name.
-func (s *ConnectionFirstSenderInput) SetName(val Name) {
-	s.Name = val
-}
-
-// SetEnabled sets the value of Enabled.
-func (s *ConnectionFirstSenderInput) SetEnabled(val OptBool) {
-	s.Enabled = val
-}
-
-// SetIsDefault sets the value of IsDefault.
-func (s *ConnectionFirstSenderInput) SetIsDefault(val OptBool) {
-	s.IsDefault = val
-}
-
-// SetMaxPerSecond sets the value of MaxPerSecond.
-func (s *ConnectionFirstSenderInput) SetMaxPerSecond(val OptNilMaxPerSecond) {
-	s.MaxPerSecond = val
-}
-
-// SetMaxPerDay sets the value of MaxPerDay.
-func (s *ConnectionFirstSenderInput) SetMaxPerDay(val OptNilMaxPerDay) {
-	s.MaxPerDay = val
-}
-
-// SetConfig sets the value of Config.
-func (s *ConnectionFirstSenderInput) SetConfig(val ConnectionFirstSenderConfigInput) {
-	s.Config = val
-}
-
 // Whether the provider's delivery callbacks are set up to reach the app.
 // Ref: #/components/schemas/ConnectionHookState
 type ConnectionHookState string
@@ -23447,10 +23227,10 @@ func (s *CreateConfirmationInput) SetOccurredAt(val OptNilTimestamp) {
 // are added with `POST /integrations`.
 // Ref: #/components/schemas/CreateConnectionInput
 type CreateConnectionInput struct {
-	Name          Name                          `json:"name"`
-	ProviderId    string                        `json:"providerId"`
-	Authorization ConnectionSettings            `json:"authorization"`
-	Sender        OptConnectionFirstSenderInput `json:"sender"`
+	Name          Name                `json:"name"`
+	ProviderId    string              `json:"providerId"`
+	Authorization ConnectionSettings  `json:"authorization"`
+	Sender        OptFirstSenderInput `json:"sender"`
 }
 
 // GetName returns the value of Name.
@@ -23469,7 +23249,7 @@ func (s *CreateConnectionInput) GetAuthorization() ConnectionSettings {
 }
 
 // GetSender returns the value of Sender.
-func (s *CreateConnectionInput) GetSender() OptConnectionFirstSenderInput {
+func (s *CreateConnectionInput) GetSender() OptFirstSenderInput {
 	return s.Sender
 }
 
@@ -23489,7 +23269,7 @@ func (s *CreateConnectionInput) SetAuthorization(val ConnectionSettings) {
 }
 
 // SetSender sets the value of Sender.
-func (s *CreateConnectionInput) SetSender(val OptConnectionFirstSenderInput) {
+func (s *CreateConnectionInput) SetSender(val OptFirstSenderInput) {
 	s.Sender = val
 }
 
@@ -33311,6 +33091,226 @@ func (s *FilterPropertyLeafKind) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// A sender whose Connection is the one being created with it.
+// Ref: #/components/schemas/FirstSenderConfigInput
+type FirstSenderConfigInput struct {
+	OneOf FirstSenderConfigInputSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *FirstSenderConfigInput) GetOneOf() FirstSenderConfigInputSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *FirstSenderConfigInput) SetOneOf(val FirstSenderConfigInputSum) {
+	s.OneOf = val
+}
+
+// FirstSenderConfigInputSum represents sum type.
+type FirstSenderConfigInputSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                     FirstSenderConfigInputSumType
+	FirstSenderGenericConfig FirstSenderGenericConfig
+}
+
+// FirstSenderConfigInputSumType is oneOf type of FirstSenderConfigInputSum.
+type FirstSenderConfigInputSumType string
+
+// Possible values for FirstSenderConfigInputSumType.
+const (
+	FirstSenderGenericConfigFirstSenderConfigInputSum FirstSenderConfigInputSumType = "generic"
+)
+
+// IsFirstSenderGenericConfig reports whether FirstSenderConfigInputSum is FirstSenderGenericConfig.
+func (s FirstSenderConfigInputSum) IsFirstSenderGenericConfig() bool {
+	return s.Type == FirstSenderGenericConfigFirstSenderConfigInputSum
+}
+
+// SetFirstSenderGenericConfig sets FirstSenderConfigInputSum to FirstSenderGenericConfig.
+func (s *FirstSenderConfigInputSum) SetFirstSenderGenericConfig(v FirstSenderGenericConfig) {
+	s.Type = FirstSenderGenericConfigFirstSenderConfigInputSum
+	s.FirstSenderGenericConfig = v
+}
+
+// GetFirstSenderGenericConfig returns FirstSenderGenericConfig and true boolean if FirstSenderConfigInputSum is FirstSenderGenericConfig.
+func (s FirstSenderConfigInputSum) GetFirstSenderGenericConfig() (v FirstSenderGenericConfig, ok bool) {
+	if !s.IsFirstSenderGenericConfig() {
+		return v, false
+	}
+	return s.FirstSenderGenericConfig, true
+}
+
+// NewFirstSenderGenericConfigFirstSenderConfigInputSum returns new FirstSenderConfigInputSum from FirstSenderGenericConfig.
+func NewFirstSenderGenericConfigFirstSenderConfigInputSum(v FirstSenderGenericConfig) FirstSenderConfigInputSum {
+	var s FirstSenderConfigInputSum
+	s.SetFirstSenderGenericConfig(v)
+	return s
+}
+
+// The template for omitting properties.
+// Ref: #/components/schemas/FirstSenderGenericConfig
+type FirstSenderGenericConfig struct {
+	Kind FirstSenderGenericConfigKind `json:"kind"`
+	// The Provider's id, as the provider catalog names it.
+	ProviderId string `json:"providerId"`
+	// The Channel the sender sends on.
+	Channel IntegrationChannel `json:"channel"`
+	// The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A
+	// refused value is reported at `config.values.<property>`.
+	Values SenderValues `json:"values"`
+}
+
+// GetKind returns the value of Kind.
+func (s *FirstSenderGenericConfig) GetKind() FirstSenderGenericConfigKind {
+	return s.Kind
+}
+
+// GetProviderId returns the value of ProviderId.
+func (s *FirstSenderGenericConfig) GetProviderId() string {
+	return s.ProviderId
+}
+
+// GetChannel returns the value of Channel.
+func (s *FirstSenderGenericConfig) GetChannel() IntegrationChannel {
+	return s.Channel
+}
+
+// GetValues returns the value of Values.
+func (s *FirstSenderGenericConfig) GetValues() SenderValues {
+	return s.Values
+}
+
+// SetKind sets the value of Kind.
+func (s *FirstSenderGenericConfig) SetKind(val FirstSenderGenericConfigKind) {
+	s.Kind = val
+}
+
+// SetProviderId sets the value of ProviderId.
+func (s *FirstSenderGenericConfig) SetProviderId(val string) {
+	s.ProviderId = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *FirstSenderGenericConfig) SetChannel(val IntegrationChannel) {
+	s.Channel = val
+}
+
+// SetValues sets the value of Values.
+func (s *FirstSenderGenericConfig) SetValues(val SenderValues) {
+	s.Values = val
+}
+
+type FirstSenderGenericConfigKind string
+
+const (
+	FirstSenderGenericConfigKindGeneric FirstSenderGenericConfigKind = "generic"
+)
+
+// AllValues returns all FirstSenderGenericConfigKind values.
+func (FirstSenderGenericConfigKind) AllValues() []FirstSenderGenericConfigKind {
+	return []FirstSenderGenericConfigKind{
+		FirstSenderGenericConfigKindGeneric,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s FirstSenderGenericConfigKind) MarshalText() ([]byte, error) {
+	switch s {
+	case FirstSenderGenericConfigKindGeneric:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *FirstSenderGenericConfigKind) UnmarshalText(data []byte) error {
+	switch FirstSenderGenericConfigKind(data) {
+	case FirstSenderGenericConfigKindGeneric:
+		*s = FirstSenderGenericConfigKindGeneric
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The first sender of a new account: a sender whose Connection is the account the request creates.
+// Ref: #/components/schemas/FirstSenderInput
+type FirstSenderInput struct {
+	// Blank names it after where it sends from: its host, its region or endpoint, its bot or its sender.
+	Name    Name    `json:"name"`
+	Enabled OptBool `json:"enabled"`
+	// Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever
+	// this says, except a Built-in provider's sender such as the Test inbox.
+	IsDefault OptBool `json:"isDefault"`
+	// Provider limit: most messages per second (1 to 10 000); omit or null for no limit.
+	MaxPerSecond OptNilMaxPerSecond `json:"maxPerSecond"`
+	// Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit.
+	MaxPerDay OptNilMaxPerDay        `json:"maxPerDay"`
+	Config    FirstSenderConfigInput `json:"config"`
+}
+
+// GetName returns the value of Name.
+func (s *FirstSenderInput) GetName() Name {
+	return s.Name
+}
+
+// GetEnabled returns the value of Enabled.
+func (s *FirstSenderInput) GetEnabled() OptBool {
+	return s.Enabled
+}
+
+// GetIsDefault returns the value of IsDefault.
+func (s *FirstSenderInput) GetIsDefault() OptBool {
+	return s.IsDefault
+}
+
+// GetMaxPerSecond returns the value of MaxPerSecond.
+func (s *FirstSenderInput) GetMaxPerSecond() OptNilMaxPerSecond {
+	return s.MaxPerSecond
+}
+
+// GetMaxPerDay returns the value of MaxPerDay.
+func (s *FirstSenderInput) GetMaxPerDay() OptNilMaxPerDay {
+	return s.MaxPerDay
+}
+
+// GetConfig returns the value of Config.
+func (s *FirstSenderInput) GetConfig() FirstSenderConfigInput {
+	return s.Config
+}
+
+// SetName sets the value of Name.
+func (s *FirstSenderInput) SetName(val Name) {
+	s.Name = val
+}
+
+// SetEnabled sets the value of Enabled.
+func (s *FirstSenderInput) SetEnabled(val OptBool) {
+	s.Enabled = val
+}
+
+// SetIsDefault sets the value of IsDefault.
+func (s *FirstSenderInput) SetIsDefault(val OptBool) {
+	s.IsDefault = val
+}
+
+// SetMaxPerSecond sets the value of MaxPerSecond.
+func (s *FirstSenderInput) SetMaxPerSecond(val OptNilMaxPerSecond) {
+	s.MaxPerSecond = val
+}
+
+// SetMaxPerDay sets the value of MaxPerDay.
+func (s *FirstSenderInput) SetMaxPerDay(val OptNilMaxPerDay) {
+	s.MaxPerDay = val
+}
+
+// SetConfig sets the value of Config.
+func (s *FirstSenderInput) SetConfig(val FirstSenderConfigInput) {
+	s.Config = val
 }
 
 type FontFamily string
@@ -44232,71 +44232,6 @@ func (o OptConnectionCheckIssue) Ptr() *ConnectionCheckIssue {
 	return &v
 }
 
-// NewOptConnectionFirstSenderInput returns new OptConnectionFirstSenderInput with value set to v.
-func NewOptConnectionFirstSenderInput(v ConnectionFirstSenderInput) OptConnectionFirstSenderInput {
-	return OptConnectionFirstSenderInput{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptConnectionFirstSenderInput is optional ConnectionFirstSenderInput.
-type OptConnectionFirstSenderInput struct {
-	Value ConnectionFirstSenderInput
-	Set   bool
-}
-
-// IsSet returns true if OptConnectionFirstSenderInput was set.
-func (o OptConnectionFirstSenderInput) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptConnectionFirstSenderInput) Reset() {
-	var v ConnectionFirstSenderInput
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptConnectionFirstSenderInput) SetTo(v ConnectionFirstSenderInput) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptConnectionFirstSenderInput) Get() (v ConnectionFirstSenderInput, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptConnectionFirstSenderInput) Or(d ConnectionFirstSenderInput) ConnectionFirstSenderInput {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptConnectionFirstSenderInputFromPtr returns new OptConnectionFirstSenderInput with value set to *v.
-//
-// A nil v is not set.
-func NewOptConnectionFirstSenderInputFromPtr(v *ConnectionFirstSenderInput) OptConnectionFirstSenderInput {
-	if v == nil {
-		return OptConnectionFirstSenderInput{}
-	}
-	return NewOptConnectionFirstSenderInput(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptConnectionFirstSenderInput) Ptr() *ConnectionFirstSenderInput {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
 // NewOptConnectionHookState returns new OptConnectionHookState with value set to v.
 func NewOptConnectionHookState(v ConnectionHookState) OptConnectionHookState {
 	return OptConnectionHookState{
@@ -45655,6 +45590,71 @@ func NewOptEventFilterInputFromPtr(v *EventFilterInput) OptEventFilterInput {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptEventFilterInput) Ptr() *EventFilterInput {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptFirstSenderInput returns new OptFirstSenderInput with value set to v.
+func NewOptFirstSenderInput(v FirstSenderInput) OptFirstSenderInput {
+	return OptFirstSenderInput{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptFirstSenderInput is optional FirstSenderInput.
+type OptFirstSenderInput struct {
+	Value FirstSenderInput
+	Set   bool
+}
+
+// IsSet returns true if OptFirstSenderInput was set.
+func (o OptFirstSenderInput) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptFirstSenderInput) Reset() {
+	var v FirstSenderInput
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptFirstSenderInput) SetTo(v FirstSenderInput) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptFirstSenderInput) Get() (v FirstSenderInput, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptFirstSenderInput) Or(d FirstSenderInput) FirstSenderInput {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptFirstSenderInputFromPtr returns new OptFirstSenderInput with value set to *v.
+//
+// A nil v is not set.
+func NewOptFirstSenderInputFromPtr(v *FirstSenderInput) OptFirstSenderInput {
+	if v == nil {
+		return OptFirstSenderInput{}
+	}
+	return NewOptFirstSenderInput(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptFirstSenderInput) Ptr() *FirstSenderInput {
 	v, ok := o.Get()
 	if !ok {
 		return nil

@@ -6,7 +6,7 @@ module Sphericon
   module Generated
     module Models
       # The first sender of a new account: a sender whose Connection is the account the request creates.
-      class ConnectionFirstSenderInput
+      class FirstSenderInput
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
 
@@ -67,7 +67,7 @@ module Sphericon
           @backing_store.set("name", value)
         end
 
-        # Instantiates a new ConnectionFirstSenderInput and sets the default values.
+        # Instantiates a new FirstSenderInput and sets the default values.
         # @return a void
         def initialize
           @backing_store = MicrosoftKiotaAbstractions::BackingStoreFactorySingleton.instance.create_backing_store
@@ -75,18 +75,18 @@ module Sphericon
 
         # Creates a new instance of the appropriate class based on discriminator value
         # @param parse_node The parse node to use to read the discriminator value and create the object
-        # @return a connection_first_sender_input
+        # @return a first_sender_input
         def self.create_from_discriminator_value(parse_node)
           raise StandardError, "parse_node cannot be null" if parse_node.nil?
 
-          ConnectionFirstSenderInput.new
+          FirstSenderInput.new
         end
 
         # The deserialization information for the current model
         # @return a i_dictionary
         def get_field_deserializers
           {
-            "config" => ->(n) { @backing_store.set("config", n.get_object_value(->(pn) { Sphericon::Generated::Models::ConnectionFirstSenderConfigInput.create_from_discriminator_value(pn) })) },
+            "config" => ->(n) { @backing_store.set("config", n.get_object_value(->(pn) { Sphericon::Generated::Models::FirstSenderConfigInput.create_from_discriminator_value(pn) })) },
             "enabled" => ->(n) { @backing_store.set("enabled", n.get_boolean_value) },
             "isDefault" => ->(n) { @backing_store.set("isDefault", n.get_boolean_value) },
             "maxPerDay" => ->(n) { @backing_store.set("maxPerDay", n.get_object_value(->(pn) { Sphericon::Generated::Models::MaxPerDay.create_from_discriminator_value(pn) })) },

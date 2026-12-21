@@ -6,12 +6,12 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
-    from .connection_first_sender_config_input_kind import ConnectionFirstSenderConfigInput_kind
+    from .first_sender_config_input_kind import FirstSenderConfigInput_kind
     from .integration_channel import IntegrationChannel
     from .sender_values import SenderValues
 
 @dataclass
-class ConnectionFirstSenderConfigInput(AdditionalDataHolder, BackedModel, Parsable):
+class FirstSenderConfigInput(AdditionalDataHolder, BackedModel, Parsable):
     """
     A sender whose Connection is the one being created with it.
     """
@@ -23,39 +23,39 @@ class ConnectionFirstSenderConfigInput(AdditionalDataHolder, BackedModel, Parsab
     # The Channel the sender sends on.
     channel: Optional[IntegrationChannel] = None
     # The kind property
-    kind: Optional[ConnectionFirstSenderConfigInput_kind] = None
+    kind: Optional[FirstSenderConfigInput_kind] = None
     # The Provider's id, as the provider catalog names it.
     provider_id: Optional[str] = None
     # The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`.
     values: Optional[SenderValues] = None
     
     @staticmethod
-    def create_from_discriminator_value(parse_node: ParseNode) -> ConnectionFirstSenderConfigInput:
+    def create_from_discriminator_value(parse_node: ParseNode) -> FirstSenderConfigInput:
         """
         Creates a new instance of the appropriate class based on discriminator value
         param parse_node: The parse node to use to read the discriminator value and create the object
-        Returns: ConnectionFirstSenderConfigInput
+        Returns: FirstSenderConfigInput
         """
         if parse_node is None:
             raise TypeError("parse_node cannot be null.")
-        return ConnectionFirstSenderConfigInput()
+        return FirstSenderConfigInput()
     
     def get_field_deserializers(self,) -> dict[str, Callable[[ParseNode], None]]:
         """
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
-        from .connection_first_sender_config_input_kind import ConnectionFirstSenderConfigInput_kind
+        from .first_sender_config_input_kind import FirstSenderConfigInput_kind
         from .integration_channel import IntegrationChannel
         from .sender_values import SenderValues
 
-        from .connection_first_sender_config_input_kind import ConnectionFirstSenderConfigInput_kind
+        from .first_sender_config_input_kind import FirstSenderConfigInput_kind
         from .integration_channel import IntegrationChannel
         from .sender_values import SenderValues
 
         fields: dict[str, Callable[[Any], None]] = {
             "channel": lambda n : setattr(self, 'channel', n.get_enum_value(IntegrationChannel)),
-            "kind": lambda n : setattr(self, 'kind', n.get_enum_value(ConnectionFirstSenderConfigInput_kind)),
+            "kind": lambda n : setattr(self, 'kind', n.get_enum_value(FirstSenderConfigInput_kind)),
             "providerId": lambda n : setattr(self, 'provider_id', n.get_str_value()),
             "values": lambda n : setattr(self, 'values', n.get_object_value(SenderValues)),
         }

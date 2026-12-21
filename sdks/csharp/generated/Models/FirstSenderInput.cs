@@ -12,23 +12,23 @@ namespace Sphericon.Generated.Models
     /// The first sender of a new account: a sender whose Connection is the account the request creates.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    public partial class ConnectionFirstSenderInput : IBackedModel, IParsable
+    public partial class FirstSenderInput : IBackedModel, IParsable
     {
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
         /// <summary>A sender whose Connection is the one being created with it.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.ConnectionFirstSenderConfigInput? Config
+        public global::Sphericon.Generated.Models.FirstSenderConfigInput? Config
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConnectionFirstSenderConfigInput?>("config"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.FirstSenderConfigInput?>("config"); }
             set { BackingStore?.Set("config", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.ConnectionFirstSenderConfigInput Config
+        public global::Sphericon.Generated.Models.FirstSenderConfigInput Config
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConnectionFirstSenderConfigInput>("config"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.FirstSenderConfigInput>("config"); }
             set { BackingStore?.Set("config", value); }
         }
 #endif
@@ -93,21 +93,21 @@ namespace Sphericon.Generated.Models
         }
 #endif
         /// <summary>
-        /// Instantiates a new <see cref="global::Sphericon.Generated.Models.ConnectionFirstSenderInput"/> and sets the default values.
+        /// Instantiates a new <see cref="global::Sphericon.Generated.Models.FirstSenderInput"/> and sets the default values.
         /// </summary>
-        public ConnectionFirstSenderInput()
+        public FirstSenderInput()
         {
             BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
         }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
         /// </summary>
-        /// <returns>A <see cref="global::Sphericon.Generated.Models.ConnectionFirstSenderInput"/></returns>
+        /// <returns>A <see cref="global::Sphericon.Generated.Models.FirstSenderInput"/></returns>
         /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
-        public static global::Sphericon.Generated.Models.ConnectionFirstSenderInput CreateFromDiscriminatorValue(IParseNode parseNode)
+        public static global::Sphericon.Generated.Models.FirstSenderInput CreateFromDiscriminatorValue(IParseNode parseNode)
         {
             if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
-            return new global::Sphericon.Generated.Models.ConnectionFirstSenderInput();
+            return new global::Sphericon.Generated.Models.FirstSenderInput();
         }
         /// <summary>
         /// The deserialization information for the current model
@@ -117,7 +117,7 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "config", n => { Config = n.GetObjectValue<global::Sphericon.Generated.Models.ConnectionFirstSenderConfigInput>(global::Sphericon.Generated.Models.ConnectionFirstSenderConfigInput.CreateFromDiscriminatorValue); } },
+                { "config", n => { Config = n.GetObjectValue<global::Sphericon.Generated.Models.FirstSenderConfigInput>(global::Sphericon.Generated.Models.FirstSenderConfigInput.CreateFromDiscriminatorValue); } },
                 { "enabled", n => { Enabled = n.GetBoolValue(); } },
                 { "isDefault", n => { IsDefault = n.GetBoolValue(); } },
                 { "maxPerDay", n => { MaxPerDay = n.GetObjectValue<global::Sphericon.Generated.Models.MaxPerDay>(global::Sphericon.Generated.Models.MaxPerDay.CreateFromDiscriminatorValue); } },
@@ -132,7 +132,7 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.ConnectionFirstSenderConfigInput>("config", Config);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.FirstSenderConfigInput>("config", Config);
             writer.WriteBoolValue("enabled", Enabled);
             writer.WriteBoolValue("isDefault", IsDefault);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.MaxPerDay>("maxPerDay", MaxPerDay);

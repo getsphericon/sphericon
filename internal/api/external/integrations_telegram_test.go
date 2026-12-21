@@ -3,7 +3,6 @@ package external_test
 import (
 	"testing"
 
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -28,20 +27,15 @@ func TestExternalTelegramConnectsABot(t *testing.T) {
 	require.NoError(t, err)
 	id := account.Response.ID
 
-	list, err := c.IntegrationsList(t.Context(), externalapi.IntegrationsListParams{})
-	require.NoError(t, err)
-	bots := lo.Filter(list.Items, func(row externalapi.IntegrationResource, _ int) bool {
-		cfg, ok := row.Config.OneOf.GetGenericConfig()
-		return ok && cfg.ConnectionId.Or("") == id
-	})
-	require.Equal(t, []string{"First sender"}, lo.Map(bots, func(row externalapi.IntegrationResource, _ int) string { return string(row.Name) }), "the account's first sender is saved with it")
-	created := externalapi.IntegrationResourceHeaders{Response: bots[0]}
-	cfg, ok := created.Response.Config.OneOf.GetGenericConfig()
+	bots := sendersOf(t.Context(), t, c, id)
+	require.Equal(t, []string{"First sender"}, senderNames(bots), "the account's first sender is saved with it")
+	bot := bots[0]
+	cfg, ok := bot.Config.OneOf.GetGenericConfig()
 	require.True(t, ok)
 	assert.Equal(t, externalapi.NewOptEntityId(id), cfg.ConnectionId)
 	assert.Equal(t, "acme_api_bot", cfg.Values["username"])
-	assert.Equal(t, externalapi.IntegrationChannelTelegram, created.Response.Channel)
+	assert.Equal(t, externalapi.IntegrationChannelTelegram, bot.Channel)
 	hook, ok := env.Telegram.Last(telegramtest.SetWebhook)
 	require.True(t, ok)
-	assert.Equal(t, created.Response.HookUrl, hook.String("url"))
+	assert.Equal(t, bot.HookUrl, hook.String("url"))
 }

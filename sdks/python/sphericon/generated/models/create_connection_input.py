@@ -6,8 +6,8 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
-    from .connection_first_sender_input import ConnectionFirstSenderInput
     from .connection_settings import ConnectionSettings
+    from .first_sender_input import FirstSenderInput
 
 @dataclass
 class CreateConnectionInput(BackedModel, Parsable):
@@ -24,7 +24,7 @@ class CreateConnectionInput(BackedModel, Parsable):
     # The providerId property
     provider_id: Optional[str] = None
     # The first sender of a new account: a sender whose Connection is the account the request creates.
-    sender: Optional[ConnectionFirstSenderInput] = None
+    sender: Optional[FirstSenderInput] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> CreateConnectionInput:
@@ -42,17 +42,17 @@ class CreateConnectionInput(BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
-        from .connection_first_sender_input import ConnectionFirstSenderInput
         from .connection_settings import ConnectionSettings
+        from .first_sender_input import FirstSenderInput
 
-        from .connection_first_sender_input import ConnectionFirstSenderInput
         from .connection_settings import ConnectionSettings
+        from .first_sender_input import FirstSenderInput
 
         fields: dict[str, Callable[[Any], None]] = {
             "authorization": lambda n : setattr(self, 'authorization', n.get_object_value(ConnectionSettings)),
             "name": lambda n : setattr(self, 'name', n.get_str_value()),
             "providerId": lambda n : setattr(self, 'provider_id', n.get_str_value()),
-            "sender": lambda n : setattr(self, 'sender', n.get_object_value(ConnectionFirstSenderInput)),
+            "sender": lambda n : setattr(self, 'sender', n.get_object_value(FirstSenderInput)),
         }
         return fields
     

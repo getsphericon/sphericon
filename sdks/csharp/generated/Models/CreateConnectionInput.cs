@@ -67,16 +67,16 @@ namespace Sphericon.Generated.Models
         /// <summary>The first sender of a new account: a sender whose Connection is the account the request creates.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.ConnectionFirstSenderInput? Sender
+        public global::Sphericon.Generated.Models.FirstSenderInput? Sender
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConnectionFirstSenderInput?>("sender"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.FirstSenderInput?>("sender"); }
             set { BackingStore?.Set("sender", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.ConnectionFirstSenderInput Sender
+        public global::Sphericon.Generated.Models.FirstSenderInput Sender
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConnectionFirstSenderInput>("sender"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.FirstSenderInput>("sender"); }
             set { BackingStore?.Set("sender", value); }
         }
 #endif
@@ -108,7 +108,7 @@ namespace Sphericon.Generated.Models
                 { "authorization", n => { Authorization = n.GetObjectValue<global::Sphericon.Generated.Models.ConnectionSettings>(global::Sphericon.Generated.Models.ConnectionSettings.CreateFromDiscriminatorValue); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "providerId", n => { ProviderId = n.GetStringValue(); } },
-                { "sender", n => { Sender = n.GetObjectValue<global::Sphericon.Generated.Models.ConnectionFirstSenderInput>(global::Sphericon.Generated.Models.ConnectionFirstSenderInput.CreateFromDiscriminatorValue); } },
+                { "sender", n => { Sender = n.GetObjectValue<global::Sphericon.Generated.Models.FirstSenderInput>(global::Sphericon.Generated.Models.FirstSenderInput.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -121,7 +121,7 @@ namespace Sphericon.Generated.Models
             writer.WriteObjectValue<global::Sphericon.Generated.Models.ConnectionSettings>("authorization", Authorization);
             writer.WriteStringValue("name", Name);
             writer.WriteStringValue("providerId", ProviderId);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.ConnectionFirstSenderInput>("sender", Sender);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.FirstSenderInput>("sender", Sender);
         }
     }
 }

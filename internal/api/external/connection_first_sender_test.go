@@ -4,7 +4,6 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -19,7 +18,7 @@ func TestExternalConnectionCreatesWithItsFirstSender(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(testhelper.FixtureSendingExecutor(t)))
 	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
 	ctx := t.Context()
-	input := func(sender externalapi.OptConnectionFirstSenderInput) *externalapi.CreateConnectionInput {
+	input := func(sender externalapi.OptFirstSenderInput) *externalapi.CreateConnectionInput {
 		return &externalapi.CreateConnectionInput{
 			Name: "Fixture account", ProviderId: testhelper.FixtureSendingProviderID,
 			Authorization: externalapi.ConnectionSettings{"apiKey": "fixture-key"}, Sender: sender,
@@ -50,17 +49,12 @@ func TestExternalConnectionCreatesWithItsFirstSender(t *testing.T) {
 		assert.Equal(t, accountsBefore+1, accounts)
 		assert.Equal(t, sendersBefore+1, senders)
 
-		rows, err := c.IntegrationsList(ctx, externalapi.IntegrationsListParams{})
-		require.NoError(t, err)
-		sent := lo.Filter(rows.Items, func(row externalapi.IntegrationResource, _ int) bool {
-			config, ok := row.Config.OneOf.GetGenericConfig()
-			return ok && config.ConnectionId.Or("") == created.Response.ID
-		})
-		assert.Equal(t, []string{"First sender"}, lo.Map(sent, func(row externalapi.IntegrationResource, _ int) string { return string(row.Name) }), "the sender sends through the account the request created")
+		sent := sendersOf(ctx, t, c, created.Response.ID)
+		assert.Equal(t, []string{"First sender"}, senderNames(sent), "the sender sends through the account the request created")
 	})
 
 	t.Run("an account of a sending Provider with no sender is refused at the sender", func(t *testing.T) {
-		_, err := c.ConnectionsCreate(ctx, input(externalapi.OptConnectionFirstSenderInput{}), externalapi.ConnectionsCreateParams{})
+		_, err := c.ConnectionsCreate(ctx, input(externalapi.OptFirstSenderInput{}), externalapi.ConnectionsCreateParams{})
 		problem := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 		assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/sender")
 		accounts, _ := counts()

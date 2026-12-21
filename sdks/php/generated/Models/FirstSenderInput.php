@@ -12,7 +12,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 /**
  * The first sender of a new account: a sender whose Connection is the account the request creates.
 */
-class ConnectionFirstSenderInput implements BackedModel, Parsable 
+class FirstSenderInput implements BackedModel, Parsable 
 {
     /**
      * @var BackingStore $backingStore Stores model information.
@@ -20,7 +20,7 @@ class ConnectionFirstSenderInput implements BackedModel, Parsable
     private BackingStore $backingStore;
     
     /**
-     * Instantiates a new ConnectionFirstSenderInput and sets the default values.
+     * Instantiates a new FirstSenderInput and sets the default values.
     */
     public function __construct() {
         $this->backingStore = BackingStoreFactorySingleton::getInstance()->createBackingStore();
@@ -29,10 +29,10 @@ class ConnectionFirstSenderInput implements BackedModel, Parsable
     /**
      * Creates a new instance of the appropriate class based on discriminator value
      * @param ParseNode $parseNode The parse node to use to read the discriminator value and create the object
-     * @return ConnectionFirstSenderInput
+     * @return FirstSenderInput
     */
-    public static function createFromDiscriminatorValue(ParseNode $parseNode): ConnectionFirstSenderInput {
-        return new ConnectionFirstSenderInput();
+    public static function createFromDiscriminatorValue(ParseNode $parseNode): FirstSenderInput {
+        return new FirstSenderInput();
     }
 
     /**
@@ -45,11 +45,11 @@ class ConnectionFirstSenderInput implements BackedModel, Parsable
 
     /**
      * Gets the config property value. A sender whose Connection is the one being created with it.
-     * @return ConnectionFirstSenderConfigInput|null
+     * @return FirstSenderConfigInput|null
     */
-    public function getConfig(): ?ConnectionFirstSenderConfigInput {
+    public function getConfig(): ?FirstSenderConfigInput {
         $val = $this->getBackingStore()->get('config');
-        if (is_null($val) || $val instanceof ConnectionFirstSenderConfigInput) {
+        if (is_null($val) || $val instanceof FirstSenderConfigInput) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'config'");
@@ -74,7 +74,7 @@ class ConnectionFirstSenderInput implements BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'config' => fn(ParseNode $n) => $o->setConfig($n->getObjectValue([ConnectionFirstSenderConfigInput::class, 'createFromDiscriminatorValue'])),
+            'config' => fn(ParseNode $n) => $o->setConfig($n->getObjectValue([FirstSenderConfigInput::class, 'createFromDiscriminatorValue'])),
             'enabled' => fn(ParseNode $n) => $o->setEnabled($n->getBooleanValue()),
             'isDefault' => fn(ParseNode $n) => $o->setIsDefault($n->getBooleanValue()),
             'maxPerDay' => fn(ParseNode $n) => $o->setMaxPerDay($n->getObjectValue([MaxPerDay::class, 'createFromDiscriminatorValue'])),
@@ -154,9 +154,9 @@ class ConnectionFirstSenderInput implements BackedModel, Parsable
 
     /**
      * Sets the config property value. A sender whose Connection is the one being created with it.
-     * @param ConnectionFirstSenderConfigInput|null $value Value to set for the config property.
+     * @param FirstSenderConfigInput|null $value Value to set for the config property.
     */
-    public function setConfig(?ConnectionFirstSenderConfigInput $value): void {
+    public function setConfig(?FirstSenderConfigInput $value): void {
         $this->getBackingStore()->set('config', $value);
     }
 

@@ -71,7 +71,7 @@ module Sphericon
             "authorization" => ->(n) { @backing_store.set("authorization", n.get_object_value(->(pn) { Sphericon::Generated::Models::ConnectionSettings.create_from_discriminator_value(pn) })) },
             "name" => ->(n) { @backing_store.set("name", n.get_string_value) },
             "providerId" => ->(n) { @backing_store.set("providerId", n.get_string_value) },
-            "sender" => ->(n) { @backing_store.set("sender", n.get_object_value(->(pn) { Sphericon::Generated::Models::ConnectionFirstSenderInput.create_from_discriminator_value(pn) })) }
+            "sender" => ->(n) { @backing_store.set("sender", n.get_object_value(->(pn) { Sphericon::Generated::Models::FirstSenderInput.create_from_discriminator_value(pn) })) }
           }
         end
 

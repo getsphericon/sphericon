@@ -13,27 +13,27 @@ import java.util.Objects;
  * The first sender of a new account: a sender whose Connection is the account the request creates.
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
-public class ConnectionFirstSenderInput implements BackedModel, Parsable {
+public class FirstSenderInput implements BackedModel, Parsable {
     /**
      * Stores model information.
      */
     @jakarta.annotation.Nonnull
     protected BackingStore backingStore;
     /**
-     * Instantiates a new {@link ConnectionFirstSenderInput} and sets the default values.
+     * Instantiates a new {@link FirstSenderInput} and sets the default values.
      */
-    public ConnectionFirstSenderInput() {
+    public FirstSenderInput() {
         this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
     }
     /**
      * Creates a new instance of the appropriate class based on discriminator value
      * @param parseNode The parse node to use to read the discriminator value and create the object
-     * @return a {@link ConnectionFirstSenderInput}
+     * @return a {@link FirstSenderInput}
      */
     @jakarta.annotation.Nonnull
-    public static ConnectionFirstSenderInput createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
+    public static FirstSenderInput createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
         Objects.requireNonNull(parseNode);
-        return new ConnectionFirstSenderInput();
+        return new FirstSenderInput();
     }
     /**
      * Gets the backingStore property value. Stores model information.
@@ -45,10 +45,10 @@ public class ConnectionFirstSenderInput implements BackedModel, Parsable {
     }
     /**
      * Gets the config property value. A sender whose Connection is the one being created with it.
-     * @return a {@link ConnectionFirstSenderConfigInput}
+     * @return a {@link FirstSenderConfigInput}
      */
     @jakarta.annotation.Nullable
-    public ConnectionFirstSenderConfigInput getConfig() {
+    public FirstSenderConfigInput getConfig() {
         return this.backingStore.get("config");
     }
     /**
@@ -66,7 +66,7 @@ public class ConnectionFirstSenderInput implements BackedModel, Parsable {
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(6);
-        deserializerMap.put("config", (n) -> { this.setConfig(n.getObjectValue(ConnectionFirstSenderConfigInput::createFromDiscriminatorValue)); });
+        deserializerMap.put("config", (n) -> { this.setConfig(n.getObjectValue(FirstSenderConfigInput::createFromDiscriminatorValue)); });
         deserializerMap.put("enabled", (n) -> { this.setEnabled(n.getBooleanValue()); });
         deserializerMap.put("isDefault", (n) -> { this.setIsDefault(n.getBooleanValue()); });
         deserializerMap.put("maxPerDay", (n) -> { this.setMaxPerDay(n.getObjectValue(MaxPerDay::createFromDiscriminatorValue)); });
@@ -131,7 +131,7 @@ public class ConnectionFirstSenderInput implements BackedModel, Parsable {
      * Sets the config property value. A sender whose Connection is the one being created with it.
      * @param value Value to set for the config property.
      */
-    public void setConfig(@jakarta.annotation.Nullable final ConnectionFirstSenderConfigInput value) {
+    public void setConfig(@jakarta.annotation.Nullable final FirstSenderConfigInput value) {
         this.backingStore.set("config", value);
     }
     /**

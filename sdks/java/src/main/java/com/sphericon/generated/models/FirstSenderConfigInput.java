@@ -14,28 +14,28 @@ import java.util.Objects;
  * A sender whose Connection is the one being created with it.
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
-public class ConnectionFirstSenderConfigInput implements AdditionalDataHolder, BackedModel, Parsable {
+public class FirstSenderConfigInput implements AdditionalDataHolder, BackedModel, Parsable {
     /**
      * Stores model information.
      */
     @jakarta.annotation.Nonnull
     protected BackingStore backingStore;
     /**
-     * Instantiates a new {@link ConnectionFirstSenderConfigInput} and sets the default values.
+     * Instantiates a new {@link FirstSenderConfigInput} and sets the default values.
      */
-    public ConnectionFirstSenderConfigInput() {
+    public FirstSenderConfigInput() {
         this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
         this.setAdditionalData(new HashMap<>());
     }
     /**
      * Creates a new instance of the appropriate class based on discriminator value
      * @param parseNode The parse node to use to read the discriminator value and create the object
-     * @return a {@link ConnectionFirstSenderConfigInput}
+     * @return a {@link FirstSenderConfigInput}
      */
     @jakarta.annotation.Nonnull
-    public static ConnectionFirstSenderConfigInput createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
+    public static FirstSenderConfigInput createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
         Objects.requireNonNull(parseNode);
-        return new ConnectionFirstSenderConfigInput();
+        return new FirstSenderConfigInput();
     }
     /**
      * Gets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
@@ -74,17 +74,17 @@ public class ConnectionFirstSenderConfigInput implements AdditionalDataHolder, B
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(4);
         deserializerMap.put("channel", (n) -> { this.setChannel(n.getEnumValue(IntegrationChannel::forValue)); });
-        deserializerMap.put("kind", (n) -> { this.setKind(n.getEnumValue(ConnectionFirstSenderConfigInputKind::forValue)); });
+        deserializerMap.put("kind", (n) -> { this.setKind(n.getEnumValue(FirstSenderConfigInputKind::forValue)); });
         deserializerMap.put("providerId", (n) -> { this.setProviderId(n.getStringValue()); });
         deserializerMap.put("values", (n) -> { this.setValues(n.getObjectValue(SenderValues::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
     /**
      * Gets the kind property value. The kind property
-     * @return a {@link ConnectionFirstSenderConfigInputKind}
+     * @return a {@link FirstSenderConfigInputKind}
      */
     @jakarta.annotation.Nullable
-    public ConnectionFirstSenderConfigInputKind getKind() {
+    public FirstSenderConfigInputKind getKind() {
         return this.backingStore.get("kind");
     }
     /**
@@ -141,7 +141,7 @@ public class ConnectionFirstSenderConfigInput implements AdditionalDataHolder, B
      * Sets the kind property value. The kind property
      * @param value Value to set for the kind property.
      */
-    public void setKind(@jakarta.annotation.Nullable final ConnectionFirstSenderConfigInputKind value) {
+    public void setKind(@jakarta.annotation.Nullable final FirstSenderConfigInputKind value) {
         this.backingStore.set("kind", value);
     }
     /**

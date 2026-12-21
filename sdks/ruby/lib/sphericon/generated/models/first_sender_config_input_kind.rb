@@ -3,7 +3,7 @@
 module Sphericon
   module Generated
     module Models
-      ConnectionFirstSenderConfigInputKind = {
+      FirstSenderConfigInputKind = {
         Generic: "generic"
       }.freeze
     end

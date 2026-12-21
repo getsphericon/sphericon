@@ -692,7 +692,7 @@ func (c *InputsImpl) FiringsFilter(source external.RuleFiringsListParams) rules.
 	// rulesFiringsFilter.Search: ignore
 	return rulesFiringsFilter
 }
-func (c *InputsImpl) FirstSenderCreate(source external.ConnectionFirstSenderInput) (integrations.CreateInput, error) {
+func (c *InputsImpl) FirstSenderCreate(source external.FirstSenderInput) (integrations.CreateInput, error) {
 	var integrationsCreateInput integrations.CreateInput
 	integrationsCreateInput.Name = c.externalapiNameToString(source.Name)
 	integrationsCreateInput.Enabled = boolPtrIn(source.Enabled)

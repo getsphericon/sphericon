@@ -12,7 +12,7 @@ namespace Sphericon.Generated.Models
     /// A sender whose Connection is the one being created with it.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    public partial class ConnectionFirstSenderConfigInput : IAdditionalDataHolder, IBackedModel, IParsable
+    public partial class FirstSenderConfigInput : IAdditionalDataHolder, IBackedModel, IParsable
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData
@@ -29,9 +29,9 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("channel", value); }
         }
         /// <summary>The kind property</summary>
-        public global::Sphericon.Generated.Models.ConnectionFirstSenderConfigInput_kind? Kind
+        public global::Sphericon.Generated.Models.FirstSenderConfigInput_kind? Kind
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConnectionFirstSenderConfigInput_kind?>("kind"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.FirstSenderConfigInput_kind?>("kind"); }
             set { BackingStore?.Set("kind", value); }
         }
         /// <summary>The Provider&apos;s id, as the provider catalog names it.</summary>
@@ -67,9 +67,9 @@ namespace Sphericon.Generated.Models
         }
 #endif
         /// <summary>
-        /// Instantiates a new <see cref="global::Sphericon.Generated.Models.ConnectionFirstSenderConfigInput"/> and sets the default values.
+        /// Instantiates a new <see cref="global::Sphericon.Generated.Models.FirstSenderConfigInput"/> and sets the default values.
         /// </summary>
-        public ConnectionFirstSenderConfigInput()
+        public FirstSenderConfigInput()
         {
             BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
             AdditionalData = new Dictionary<string, object>();
@@ -77,12 +77,12 @@ namespace Sphericon.Generated.Models
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
         /// </summary>
-        /// <returns>A <see cref="global::Sphericon.Generated.Models.ConnectionFirstSenderConfigInput"/></returns>
+        /// <returns>A <see cref="global::Sphericon.Generated.Models.FirstSenderConfigInput"/></returns>
         /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
-        public static global::Sphericon.Generated.Models.ConnectionFirstSenderConfigInput CreateFromDiscriminatorValue(IParseNode parseNode)
+        public static global::Sphericon.Generated.Models.FirstSenderConfigInput CreateFromDiscriminatorValue(IParseNode parseNode)
         {
             if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
-            return new global::Sphericon.Generated.Models.ConnectionFirstSenderConfigInput();
+            return new global::Sphericon.Generated.Models.FirstSenderConfigInput();
         }
         /// <summary>
         /// The deserialization information for the current model
@@ -93,7 +93,7 @@ namespace Sphericon.Generated.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "channel", n => { Channel = n.GetEnumValue<global::Sphericon.Generated.Models.IntegrationChannel>(); } },
-                { "kind", n => { Kind = n.GetEnumValue<global::Sphericon.Generated.Models.ConnectionFirstSenderConfigInput_kind>(); } },
+                { "kind", n => { Kind = n.GetEnumValue<global::Sphericon.Generated.Models.FirstSenderConfigInput_kind>(); } },
                 { "providerId", n => { ProviderId = n.GetStringValue(); } },
                 { "values", n => { Values = n.GetObjectValue<global::Sphericon.Generated.Models.SenderValues>(global::Sphericon.Generated.Models.SenderValues.CreateFromDiscriminatorValue); } },
             };
@@ -106,7 +106,7 @@ namespace Sphericon.Generated.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteEnumValue<global::Sphericon.Generated.Models.IntegrationChannel>("channel", Channel);
-            writer.WriteEnumValue<global::Sphericon.Generated.Models.ConnectionFirstSenderConfigInput_kind>("kind", Kind);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.FirstSenderConfigInput_kind>("kind", Kind);
             writer.WriteStringValue("providerId", ProviderId);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.SenderValues>("values", Values);
             writer.WriteAdditionalData(AdditionalData);

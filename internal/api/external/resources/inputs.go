@@ -154,7 +154,7 @@ type Inputs interface {
 
 	// The first sender's Inbound adapter is set after the account exists, with `PUT /integrations/{id}`.
 	// goverter:ignore Inbound
-	FirstSenderCreate(source externalapi.ConnectionFirstSenderInput) (integrations.CreateInput, error)
+	FirstSenderCreate(source externalapi.FirstSenderInput) (integrations.CreateInput, error)
 	// goverter:map Dependencies.Value Dependencies
 	ConnectionOptions(input *externalapi.ConnectionOptionsInput) connections.SenderOptionsInput
 
@@ -1297,9 +1297,9 @@ func integrationConfigIn(c Inputs, in externalapi.IntegrationConfigInput) (integ
 }
 
 // firstSenderConfigIn maps the settings of an account's first sender, supplied before its Connection exists.
-func firstSenderConfigIn(c Inputs, in externalapi.ConnectionFirstSenderConfigInput) (integrations.ConfigInput, error) {
-	if in.OneOf.Type == externalapi.ConnectionFirstSenderGenericConfigConnectionFirstSenderConfigInputSum {
-		cfg := in.OneOf.ConnectionFirstSenderGenericConfig
+func firstSenderConfigIn(c Inputs, in externalapi.FirstSenderConfigInput) (integrations.ConfigInput, error) {
+	if in.OneOf.Type == externalapi.FirstSenderGenericConfigFirstSenderConfigInputSum {
+		cfg := in.OneOf.FirstSenderGenericConfig
 		return integrations.ConfigInput{Generic: &integrations.GenericConfig{
 			ProviderID: providers.ID(cfg.ProviderId), Channel: c.IntegrationChannelIn(cfg.Channel), Values: cfg.Values,
 		}}, nil

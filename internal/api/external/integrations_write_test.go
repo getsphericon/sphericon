@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -19,15 +20,31 @@ import (
 const smtpSecret = "hunter2-smtp-secret"
 
 // firstSenderOf is the first sender of the Provider on the Channel with the values.
-func firstSenderOf(provider string, channel externalapi.IntegrationChannel, values externalapi.SenderValues) externalapi.OptConnectionFirstSenderInput {
-	return externalapi.NewOptConnectionFirstSenderInput(externalapi.ConnectionFirstSenderInput{
+func firstSenderOf(provider string, channel externalapi.IntegrationChannel, values externalapi.SenderValues) externalapi.OptFirstSenderInput {
+	return externalapi.NewOptFirstSenderInput(externalapi.FirstSenderInput{
 		Name: "First sender",
-		Config: externalapi.ConnectionFirstSenderConfigInput{OneOf: externalapi.NewConnectionFirstSenderGenericConfigConnectionFirstSenderConfigInputSum(
-			externalapi.ConnectionFirstSenderGenericConfig{
-				Kind: externalapi.ConnectionFirstSenderGenericConfigKindGeneric, ProviderId: provider, Channel: channel, Values: values,
+		Config: externalapi.FirstSenderConfigInput{OneOf: externalapi.NewFirstSenderGenericConfigFirstSenderConfigInputSum(
+			externalapi.FirstSenderGenericConfig{
+				Kind: externalapi.FirstSenderGenericConfigKindGeneric, ProviderId: provider, Channel: channel, Values: values,
 			},
 		)},
 	})
+}
+
+// sendersOf lists the Integrations that send through the Connection.
+func sendersOf(ctx context.Context, t *testing.T, c *externalapi.Client, connection externalapi.EntityId) []externalapi.IntegrationResource {
+	t.Helper()
+	list, err := c.IntegrationsList(ctx, externalapi.IntegrationsListParams{})
+	require.NoError(t, err)
+	return lo.Filter(list.Items, func(row externalapi.IntegrationResource, _ int) bool {
+		cfg, ok := row.Config.OneOf.GetGenericConfig()
+		return ok && cfg.ConnectionId.Or("") == connection
+	})
+}
+
+// senderNames are the names of the Integrations, for a test that selects the senders it expects.
+func senderNames(rows []externalapi.IntegrationResource) []string {
+	return lo.Map(rows, func(row externalapi.IntegrationResource, _ int) string { return row.Name })
 }
 
 // externalAccount saves an account of an email Provider with its first sender, as /api takes one.
@@ -244,20 +261,12 @@ func TestExternalIntegrationsUseAnSESConnection(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
 	ctx := t.Context()
 	// test writes: authorize an SES-compatible Connection and attach it to a sender.
-	account, err := c.ConnectionsCreate(ctx, &externalapi.CreateConnectionInput{
-		Name: "SES account", ProviderId: "ses",
-		Authorization: externalapi.ConnectionSettings{
-			"region": "eu-west-1", "accessKeyId": "fixture-key", "secretAccessKey": "fixture-secret",
-			"endpoint": "https://ses.example.com",
-		},
-		Sender: firstSenderOf("ses", externalapi.IntegrationChannelEmail, externalapi.SenderValues{"from": "first-sender@acme.test"}),
-	}, externalapi.ConnectionsCreateParams{})
-	require.NoError(t, err)
+	account := sesAccount(t, c, "https://ses.example.com")
 	// test writes: the API can create and read the same Connection-backed sender as the console.
 	route, err := c.IntegrationsCreate(ctx, &externalapi.CreateIntegrationInput{
 		Name: "Newsletter",
 		Config: externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewGenericConfigInputCreateIntegrationConfigInputSum(
-			genericSender("ses", account.Response.ID, "newsletter@example.com", "configurationSet", "newsletter"),
+			genericSender("ses", account, "newsletter@example.com", "configurationSet", "newsletter"),
 		)},
 		MaxPerSecond: externalapi.NewOptNilMaxPerSecond(1),
 		MaxPerDay:    externalapi.NewOptNilMaxPerDay(100),
@@ -265,7 +274,7 @@ func TestExternalIntegrationsUseAnSESConnection(t *testing.T) {
 	require.NoError(t, err)
 	sender, ok := route.Response.Config.OneOf.GetGenericConfig()
 	require.True(t, ok)
-	assert.Equal(t, externalapi.NewOptEntityId(account.Response.ID), sender.ConnectionId)
+	assert.Equal(t, externalapi.NewOptEntityId(account), sender.ConnectionId)
 	assert.Equal(t, "newsletter", sender.Values["configurationSet"])
 	assert.Equal(t, "newsletter@example.com", sender.Address)
 }
