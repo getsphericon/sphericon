@@ -75,7 +75,7 @@ func TestMCPRequiresBearerToken(t *testing.T) {
 var (
 	readTools = []string{
 		"attention_get", "automations_get", "automations_list", "automations_path_preview", "automations_report", "automations_review", "automations_skipped_entries_list",
-		"brand_get", "broadcasts_get", "broadcasts_list", "broadcasts_report", "broadcasts_review", "email_broadcasts_get", "sms_broadcasts_get", "telegram_broadcasts_get",
+		"brand_get", "broadcasts_get", "broadcasts_get_segment", "broadcasts_list", "broadcasts_report", "broadcasts_review", "email_broadcasts_get", "sms_broadcasts_get", "telegram_broadcasts_get",
 		"connections_catalog", "connections_check", "connections_dependencies", "connections_get", "connections_create_customer_import_preview", "connections_get_customer_import", "connections_get_order_import", "connections_get_order_subscription", "connections_list", "connections_list_store_order_events", "connections_sender_options",
 		"captured_messages_get", "captured_messages_list", "confirmations_get", "confirmations_list", "contact_consents_get", "contacts_get", "contacts_list", "custom_fields_get", "custom_fields_list", "custom_fields_unread_count",
 		"email_schema", "engagement_tracking_get", "engagement_tracking_list", "enrollments_get", "enrollments_list", "enrollments_timeline", "events_actions_list",
@@ -105,7 +105,7 @@ var (
 	// A PUT replaces and repeats: idempotent as HTTP defines it.
 	changeViaPut = []string{"broadcasts_set_segment", "connections_put_order_subscription"}
 	removeTools  = []string{
-		"captured_messages_delete", "connections_delete", "connections_delete_authorization", "connections_delete_order_subscription", "contacts_delete", "integrations_delete", "rules_delete",
+		"broadcasts_delete_segment", "captured_messages_delete", "connections_delete", "connections_delete_authorization", "connections_delete_order_subscription", "contacts_delete", "integrations_delete", "rules_delete",
 		"sending_domains_delete", "tags_delete", "tags_remove", "templates_delete", "visitors_delete", "webhooks_delete",
 	}
 	authoringTools = slices.Concat(readTools, createTools, changeViaPost, changeViaPatch, changeViaPut, removeTools)

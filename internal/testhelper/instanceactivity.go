@@ -52,9 +52,9 @@ func EventsOfAddress(t *testing.T, reader *siteapi.Client, workspaceID int64, ad
 		}
 		list, err := reader.SiteEventsList(t.Context(), params)
 		require.NoError(t, err)
-		for _, e := range list.Items {
-			if !e.Email.Null && e.Email.Value == address {
-				found = append(found, e)
+		for i := range list.Items {
+			if e := &list.Items[i]; !e.Email.Null && e.Email.Value == address {
+				found = append(found, *e)
 			}
 		}
 		if len(list.Items) < pageSize {

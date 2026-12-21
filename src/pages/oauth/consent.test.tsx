@@ -344,6 +344,7 @@ test('a refusal of the workspace shows under it, and one with no field is a toas
     getSiteWorkspacesListMockHandler([workspace]),
     describeHandler([]),
     http.post<PathParams, SiteOAuthApprovalInput>(getSiteOAuthApproveUrl(), () => answer),
+    http.post<PathParams, SiteOAuthDenialInput>(getSiteOAuthDenialsCreateUrl(), () => answer),
   )
   const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
 

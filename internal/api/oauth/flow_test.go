@@ -110,6 +110,7 @@ func TestConsentRequiresASession(t *testing.T) {
 func TestDenyingConsentSendsAccessDeniedBack(t *testing.T) {
 	env := testhelper.Setup(t)
 	approved := approval("", false)
+	// test writes: the denial is the operation under test: the redirect with access_denied is asserted
 	denial, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteOAuthDenialsCreate(t.Context(), &siteapi.SiteOAuthDenialInput{
 		ClientID: approved.ClientID, RedirectURI: approved.RedirectURI, State: approved.State, WorkspaceID: approved.WorkspaceID,
 	})
