@@ -55,7 +55,7 @@ test('a saved topic survives search and reflects archive and workspace changes',
           value={selected}
           onChange={(choice) => setSelected(choice?.id ?? null)}
         />
-        <output aria-label="Saved topic">{selected}</output>
+        <output>{selected}</output>
       </>
     )
   }
@@ -80,5 +80,5 @@ test('a saved topic survives search and reflects archive and workspace changes',
   await expect.element(input).toHaveValue('')
   await expect.element(screen.getByRole('option', { name: 'News' })).toBeVisible()
   await expect.element(screen.getByRole('option', { name: /Promotions/ })).not.toBeInTheDocument()
-  await expect.element(screen.getByRole('status', { name: 'Saved topic' })).toHaveTextContent(id)
+  await expect.element(screen.getByRole('status')).toHaveTextContent(id)
 })

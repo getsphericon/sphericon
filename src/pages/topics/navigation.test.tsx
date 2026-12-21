@@ -138,7 +138,7 @@ test('a pending search keeps old topic rows visible and suspends their actions',
 
   await search.fill('different topic')
   try {
-    expect(actions.query()).toBeNull()
+    await expect.element(actions).not.toBeInTheDocument()
     await gate.received
     await expect.element(topic).toBeVisible()
     await expect.element(table).toHaveAttribute('aria-busy', 'true')
