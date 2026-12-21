@@ -122,8 +122,8 @@ func (h *Handlers) SiteRulesDeactivate(ctx context.Context, params siteapi.SiteR
 	return &res, nil
 }
 
-// SiteRulesPreviewFiring reports what a stored Event would do to the Rule, writing and running nothing.
-func (h *Handlers) SiteRulesPreviewFiring(ctx context.Context, req *siteapi.DryRunRuleInput, params siteapi.SiteRulesPreviewFiringParams) (*siteapi.RuleDryRunResource, error) {
+// SiteRulesCreateFiringPreview reports what a stored Event would do to the Rule, writing and running nothing.
+func (h *Handlers) SiteRulesCreateFiringPreview(ctx context.Context, req *siteapi.DryRunRuleInput, params siteapi.SiteRulesCreateFiringPreviewParams) (*siteapi.RuleDryRunResource, error) {
 	ws := workspaceScope(ctx)
 
 	dry, err := h.Rules.DryRun(ctx, ws, resources.EntityKey(params.RuleID), resources.EntityKey(req.EventID))

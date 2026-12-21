@@ -121,7 +121,7 @@ func TestTheUnsubscribeLinkOfATelegramMessageUnderATopicLeavesTheTopic(t *testin
 	topic := siteapi.SendingSource{Kind: siteapi.SendingSourceKindTopic, TopicID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.TopicJtTelegramID))}
 	assert.Equal(t, siteapi.NewOptSendingSource(topic), page.FirstAction, "the link leaves the Topic")
 	// test writes: the recipient following the unsubscribe link is the operation under test: it opts the chat out of the Topic
-	_, err = visitor.SitePublicPreferencesOptOut(ctx, &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesOptOutParams{Token: token})
+	_, err = visitor.SitePublicPreferencesCreateOptOut(ctx, &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesCreateOptOutParams{Token: token})
 	require.NoError(t, err)
 
 	optOut := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.DestinationEQ("555011")).OnlyX(ctx)

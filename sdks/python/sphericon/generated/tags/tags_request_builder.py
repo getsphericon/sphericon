@@ -34,7 +34,7 @@ class TagsRequestBuilder(BaseRequestBuilder):
     def by_tag_id(self,tag_id: str) -> WithTagItemRequestBuilder:
         """
         Gets an item from the sphericon.generated.tags.item collection
-        param tag_id: The id of the tag
+        param tag_id: Unique identifier
         Returns: WithTagItemRequestBuilder
         """
         if tag_id is None:

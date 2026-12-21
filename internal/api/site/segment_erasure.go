@@ -17,7 +17,7 @@ func (h *Handlers) SiteSegmentErasurePreviewsGet(ctx context.Context, params sit
 	return new(mapper.SegmentErasureToResource(view)), nil
 }
 
-func (h *Handlers) SiteSegmentErasuresStart(ctx context.Context, req *siteapi.SiteStartSegmentErasureInput, params siteapi.SiteSegmentErasuresStartParams) (*siteapi.SiteSegmentErasure, error) {
+func (h *Handlers) SiteSegmentErasuresCreate(ctx context.Context, req *siteapi.SiteStartSegmentErasureInput, params siteapi.SiteSegmentErasuresCreateParams) (*siteapi.SiteSegmentErasure, error) {
 	member := callerMembership(ctx)
 	view, err := h.Erasure.StartSegmentErasure(ctx, workspaceScope(ctx), contacterasure.SegmentErasureConfirmation{
 		SegmentID: resources.EntityKey(params.SegmentID), Count: int(req.ConfirmedCount),

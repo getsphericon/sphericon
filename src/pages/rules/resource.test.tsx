@@ -35,7 +35,7 @@ import {
   getSiteRulesCreateUrl,
   getSiteRulesGetQueryOptions,
   getSiteRulesGetUrl,
-  getSiteRulesPreviewFiringUrl,
+  getSiteRulesCreateFiringPreviewUrl,
   getSiteRulesPublishUrl,
   getSiteRulesRevertUrl,
   getSiteRulesReviewUrl,
@@ -574,7 +574,7 @@ test('trying the rule on a recorded event shows whether it would fire and which 
     getSiteRulesGetMockHandler(STORED),
     getSiteEventsListMockHandler(page([RECORDED_EVENT])),
     http.post<{ workspaceId: string; ruleId: string }, DryRunRuleInput>(
-      getSiteRulesPreviewFiringUrl(':workspaceId', ':ruleId'),
+      getSiteRulesCreateFiringPreviewUrl(':workspaceId', ':ruleId'),
       recording(bodies, {
         outcome: 'would_fire',
         actions: [{ type: 'apply_tag', summary: 'Apply tag "new"' }],
@@ -608,7 +608,7 @@ test('trying the rule with no event picked says one is needed, and a refusal sho
     ),
     getSiteEventsListMockHandler(page([RECORDED_EVENT])),
     http.post<{ workspaceId: string; ruleId: string }, DryRunRuleInput>(
-      getSiteRulesPreviewFiringUrl(':workspaceId', ':ruleId'),
+      getSiteRulesCreateFiringPreviewUrl(':workspaceId', ':ruleId'),
       async ({ request }) => {
         tried.push(await request.json())
         return answer

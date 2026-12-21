@@ -84,8 +84,8 @@ func TestArchivingAndRestoringAnEventSourceInputRequiresAFreshKey(t *testing.T) 
 
 	const later = `{"type":"track","anonymousId":"a","event":"Viewed pricing","messageId":"later"}`
 	postEventSourceInput(t, env, issued.Key, later, http.StatusUnauthorized)
-	reissue := siteapi.SiteEventSourcesIssueKeyParams{WorkspaceID: workspaceID, InputID: inputID}
-	_, err := admin.SiteEventSourcesIssueKey(ctx, reissue)
+	reissue := siteapi.SiteEventSourcesCreateKeyParams{WorkspaceID: workspaceID, InputID: inputID}
+	_, err := admin.SiteEventSourcesCreateKey(ctx, reissue)
 	refusal := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.NotEmpty(t, testhelper.SiteMessage(refusal))
 	unarchive := siteapi.SiteEventSourcesUnarchiveParams{WorkspaceID: workspaceID, InputID: inputID}
@@ -101,7 +101,7 @@ func TestArchivingAndRestoringAnEventSourceInputRequiresAFreshKey(t *testing.T) 
 	assert.Equal(t, before.InputID, restored.InputID)
 	assert.Equal(t, before.LastDeliveredAt, restored.LastDeliveredAt)
 	postEventSourceInput(t, env, issued.Key, later, http.StatusUnauthorized)
-	fresh, err := admin.SiteEventSourcesIssueKey(ctx, reissue)
+	fresh, err := admin.SiteEventSourcesCreateKey(ctx, reissue)
 	require.NoError(t, err)
 	postEventSourceInput(t, env, fresh.Key, later, http.StatusOK)
 }

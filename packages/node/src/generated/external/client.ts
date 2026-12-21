@@ -2167,7 +2167,7 @@ export type confirmationsGetResponseError = (confirmationsGetResponseDefault) & 
 
 export type confirmationsGetResponse = (confirmationsGetResponseSuccess | confirmationsGetResponseError)
 
-export const getConfirmationsGetUrl = (confirmationId: EntityId,) => {
+export const getConfirmationsGetUrl = (confirmationId: string,) => {
 
 
 
@@ -2178,7 +2178,7 @@ export const getConfirmationsGetUrl = (confirmationId: EntityId,) => {
 /**
  * Read a Confirmation by its id, the one a create answered
  */
-export const confirmationsGet = async (confirmationId: EntityId, options?: RequestInit): Promise<confirmationsGetResponse> => {
+export const confirmationsGet = async (confirmationId: string, options?: RequestInit): Promise<confirmationsGetResponse> => {
 
   const res = await fetch(getConfirmationsGetUrl(confirmationId),
   {
@@ -4054,7 +4054,7 @@ export type customFieldsGetResponseError = (customFieldsGetResponseDefault) & {
 
 export type customFieldsGetResponse = (customFieldsGetResponseSuccess | customFieldsGetResponseError)
 
-export const getCustomFieldsGetUrl = (customFieldId: EntityId,) => {
+export const getCustomFieldsGetUrl = (customFieldId: string,) => {
 
 
 
@@ -4065,7 +4065,7 @@ export const getCustomFieldsGetUrl = (customFieldId: EntityId,) => {
 /**
  * Get a custom field by ID. The answer's `ETag` is its Revision
  */
-export const customFieldsGet = async (customFieldId: EntityId, options?: RequestInit): Promise<customFieldsGetResponse> => {
+export const customFieldsGet = async (customFieldId: string, options?: RequestInit): Promise<customFieldsGetResponse> => {
 
   const res = await fetch(getCustomFieldsGetUrl(customFieldId),
   {
@@ -4104,7 +4104,7 @@ export type customFieldsUpdateResponseError = (customFieldsUpdateResponseDefault
 
 export type customFieldsUpdateResponse = (customFieldsUpdateResponseSuccess | customFieldsUpdateResponseError)
 
-export const getCustomFieldsUpdateUrl = (customFieldId: EntityId,) => {
+export const getCustomFieldsUpdateUrl = (customFieldId: string,) => {
 
 
 
@@ -4115,7 +4115,7 @@ export const getCustomFieldsUpdateUrl = (customFieldId: EntityId,) => {
 /**
  * Rename a custom field or change its type, by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision. Refused with 409 while a segment, a rule or a scheduled broadcast tests the field with an operator the new type does not take (`usedBy` names them).
  */
-export const customFieldsUpdate = async (customFieldId: EntityId,
+export const customFieldsUpdate = async (customFieldId: string,
     updateCustomFieldInput: UpdateCustomFieldInput,
     headers: CustomFieldsUpdateHeaders, options?: RequestInit): Promise<customFieldsUpdateResponse> => {
 
@@ -4156,7 +4156,7 @@ export type customFieldsUnreadCountResponseError = (customFieldsUnreadCountRespo
 
 export type customFieldsUnreadCountResponse = (customFieldsUnreadCountResponseSuccess | customFieldsUnreadCountResponseError)
 
-export const getCustomFieldsUnreadCountUrl = (customFieldId: EntityId,
+export const getCustomFieldsUnreadCountUrl = (customFieldId: string,
     params: CustomFieldsUnreadCountParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -4175,7 +4175,7 @@ export const getCustomFieldsUnreadCountUrl = (customFieldId: EntityId,
 /**
  * Count the Contacts whose stored value for the field a candidate type does not read: what a retype to it leaves out of the field's tests. Reads only.
  */
-export const customFieldsUnreadCount = async (customFieldId: EntityId,
+export const customFieldsUnreadCount = async (customFieldId: string,
     params: CustomFieldsUnreadCountParams, options?: RequestInit): Promise<customFieldsUnreadCountResponse> => {
 
   const res = await fetch(getCustomFieldsUnreadCountUrl(customFieldId,params),
@@ -7632,7 +7632,7 @@ export type suppressionsGetResponseError = (suppressionsGetResponseDefault) & {
 
 export type suppressionsGetResponse = (suppressionsGetResponseSuccess | suppressionsGetResponseError)
 
-export const getSuppressionsGetUrl = (suppressionId: EntityId,) => {
+export const getSuppressionsGetUrl = (suppressionId: string,) => {
 
 
 
@@ -7643,7 +7643,7 @@ export const getSuppressionsGetUrl = (suppressionId: EntityId,) => {
 /**
  * Read a Suppression that stands by its id, the one a create answered
  */
-export const suppressionsGet = async (suppressionId: EntityId, options?: RequestInit): Promise<suppressionsGetResponse> => {
+export const suppressionsGet = async (suppressionId: string, options?: RequestInit): Promise<suppressionsGetResponse> => {
 
   const res = await fetch(getSuppressionsGetUrl(suppressionId),
   {
@@ -7739,7 +7739,7 @@ export type tagsDeleteResponseError = (tagsDeleteResponseDefault) & {
 
 export type tagsDeleteResponse = (tagsDeleteResponseSuccess | tagsDeleteResponseError)
 
-export const getTagsDeleteUrl = (tagId: EntityId,) => {
+export const getTagsDeleteUrl = (tagId: string,) => {
 
 
 
@@ -7750,7 +7750,7 @@ export const getTagsDeleteUrl = (tagId: EntityId,) => {
 /**
  * Delete a tag from the catalogue, unless a segment rule or an automation step names it. The 409 names the users.
  */
-export const tagsDelete = async (tagId: EntityId, options?: RequestInit): Promise<tagsDeleteResponse> => {
+export const tagsDelete = async (tagId: string, options?: RequestInit): Promise<tagsDeleteResponse> => {
 
   const res = await fetch(getTagsDeleteUrl(tagId),
   {
@@ -9158,7 +9158,7 @@ export type unsubscribesGetResponseError = (unsubscribesGetResponseDefault) & {
 
 export type unsubscribesGetResponse = (unsubscribesGetResponseSuccess | unsubscribesGetResponseError)
 
-export const getUnsubscribesGetUrl = (unsubscribeId: EntityId,) => {
+export const getUnsubscribesGetUrl = (unsubscribeId: string,) => {
 
 
 
@@ -9169,7 +9169,7 @@ export const getUnsubscribesGetUrl = (unsubscribeId: EntityId,) => {
 /**
  * Read an Unsubscribe by its id, the one a create answered
  */
-export const unsubscribesGet = async (unsubscribeId: EntityId, options?: RequestInit): Promise<unsubscribesGetResponse> => {
+export const unsubscribesGet = async (unsubscribeId: string, options?: RequestInit): Promise<unsubscribesGetResponse> => {
 
   const res = await fetch(getUnsubscribesGetUrl(unsubscribeId),
   {

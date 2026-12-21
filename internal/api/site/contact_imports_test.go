@@ -35,9 +35,9 @@ import (
 func uploadCSV(t *testing.T, client *siteapi.Client, file string) (*siteapi.SiteContactImport, error) {
 	t.Helper()
 	// test writes: the CSV upload is the operation under test: every caller asserts what the upload reads or the refusal of its file
-	return client.SiteContactImportsUpload(t.Context(),
-		siteapi.SiteContactImportsUploadReq{Data: strings.NewReader(file)},
-		siteapi.SiteContactImportsUploadParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	return client.SiteContactImportsCreate(t.Context(),
+		siteapi.SiteContactImportsCreateReq{Data: strings.NewReader(file)},
+		siteapi.SiteContactImportsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 }
 
 // uploaded is the import of file, uploaded by the owner.
@@ -117,7 +117,7 @@ func TestAContactImportIsForMembersHoldingContactsImport(t *testing.T) {
 	_, save := member.SiteContactImportsSaveMapping(ctx, &siteapi.ContactImportMappingInput{Columns: []siteapi.ContactImportColumnInput{}, DecimalSeparator: siteapi.ContactImportDecimalSeparatorPoint, DefaultCountry: siteapi.NilCountryCode{Null: true}, Tag: ""}, siteapi.SiteContactImportsSaveMappingParams{WorkspaceID: ws, ImportID: id})
 	_, preview := member.SiteContactImportsPreview(ctx, siteapi.SiteContactImportsPreviewParams{WorkspaceID: ws, ImportID: id})
 	_, run := member.SiteContactImportsRun(ctx, siteapi.SiteContactImportsRunParams{WorkspaceID: ws, ImportID: id})
-	_, link := member.SiteContactImportsReportLink(ctx, siteapi.SiteContactImportsReportLinkParams{WorkspaceID: ws, ImportID: id})
+	_, link := member.SiteContactImportsCreateReportLink(ctx, siteapi.SiteContactImportsCreateReportLinkParams{WorkspaceID: ws, ImportID: id})
 	_, report := member.SiteContactImportsReport(ctx, siteapi.SiteContactImportsReportParams{WorkspaceID: ws, ImportID: id, Token: "x"})
 
 	for _, err := range []error{upload, get, save, preview, run, link, report} {
@@ -398,9 +398,9 @@ func TestAContactImportReportDownloadsOnceInItsSession(t *testing.T) {
 	}))
 	imp := uploaded(t, session, "email,first_name\nann@example.com,Ann\n,=Nobody\nnot an address,Bad\n")
 	done := runImport(t, env, session, imp, mappingInput(t, imp))
-	linkParams := siteapi.SiteContactImportsReportLinkParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ImportID: imp.ID}
+	linkParams := siteapi.SiteContactImportsCreateReportLinkParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ImportID: imp.ID}
 
-	link, err := session.SiteContactImportsReportLink(ctx, linkParams)
+	link, err := session.SiteContactImportsCreateReportLink(ctx, linkParams)
 	require.NoError(t, err)
 	u, err := url.Parse(link.URL)
 	require.NoError(t, err)
@@ -410,7 +410,7 @@ func TestAContactImportReportDownloadsOnceInItsSession(t *testing.T) {
 	require.NoError(t, err)
 	records := readReport(t, res)
 	_, again := session.SiteContactImportsReport(ctx, params)
-	_, gone := session.SiteContactImportsReportLink(ctx, linkParams)
+	_, gone := session.SiteContactImportsCreateReportLink(ctx, linkParams)
 
 	assert.Equal(t, int32(2), done.ReportRows)
 	assert.Contains(t, res.ContentDisposition, "attachment")

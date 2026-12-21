@@ -21,7 +21,7 @@ class UnsubscribesRequestBuilder extends BaseRequestBuilder
 {
     /**
      * Gets an item from the Sphericon/Generated.unsubscribes.item collection
-     * @param string $unsubscribeId The id of the unsubscribe
+     * @param string $unsubscribeId Unique identifier
      * @return WithUnsubscribeItemRequestBuilder
     */
     public function byUnsubscribeId(string $unsubscribeId): WithUnsubscribeItemRequestBuilder {

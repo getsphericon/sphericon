@@ -11,7 +11,7 @@ import {
   getSiteJoinDomainsListMockHandler,
 } from '../../generated/site-orval/site-join-domains/site-join-domains.msw.ts'
 import {
-  getSiteJoinDomainsAddUrl,
+  getSiteJoinDomainsCreateUrl,
   getSiteJoinDomainsVerifyUrl,
   getSiteJoinDomainsRemoveUrl,
   getSiteDomainJoinSetUrl,
@@ -86,7 +86,7 @@ test('adds a domain', async () => {
   worker.use(
     getSiteJoinDomainsListMockHandler([]),
     http.post<{ workspaceId: string }, SiteAddJoinDomainInput>(
-      getSiteJoinDomainsAddUrl(':workspaceId'),
+      getSiteJoinDomainsCreateUrl(':workspaceId'),
       recording(bodies, domain(), 201),
     ),
   )

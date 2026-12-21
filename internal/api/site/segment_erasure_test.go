@@ -25,7 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
-var erasureParams = siteapi.SiteSegmentErasuresStartParams{
+var erasureParams = siteapi.SiteSegmentErasuresCreateParams{
 	WorkspaceID: idStr(fixtures.InitechID),
 	SegmentID:   idStr(fixtures.SegmentErasureInitechID),
 }
@@ -35,19 +35,19 @@ func TestSiteSegmentErasureRequiresPermissionAndChecksCount(t *testing.T) {
 	ctx := t.Context()
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
 	admin := env.SiteActor(t, fixtures.AdminAliceEmail)
-	own := siteapi.SiteSegmentErasuresStartParams{
+	own := siteapi.SiteSegmentErasuresCreateParams{
 		WorkspaceID: idStr(fixtures.AcmeID), SegmentID: idStr(fixtures.SegmentAllContactsAcmeID),
 	}
 	stale := &siteapi.SiteStartSegmentErasureInput{ConfirmedCount: 0}
 
-	_, err := member.SiteSegmentErasuresStart(ctx, stale, own)
+	_, err := member.SiteSegmentErasuresCreate(ctx, stale, own)
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	foreign := own
 	foreign.SegmentID = erasureParams.SegmentID
-	_, err = admin.SiteSegmentErasuresStart(ctx, stale, foreign)
+	_, err = admin.SiteSegmentErasuresCreate(ctx, stale, foreign)
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
-	view, err := admin.SiteSegmentErasuresStart(ctx, stale, own)
+	view, err := admin.SiteSegmentErasuresCreate(ctx, stale, own)
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.NewOptInt32(44), view.Count)
 	assert.False(t, view.Active)
@@ -59,9 +59,9 @@ func TestSiteSegmentErasureRequiresPermissionAndChecksCount(t *testing.T) {
 func TestEmptySegmentConfirmationStartsNoJob(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
-	answer, err := owner.SiteSegmentErasuresStart(t.Context(),
+	answer, err := owner.SiteSegmentErasuresCreate(t.Context(),
 		&siteapi.SiteStartSegmentErasureInput{ConfirmedCount: 0},
-		siteapi.SiteSegmentErasuresStartParams{
+		siteapi.SiteSegmentErasuresCreateParams{
 			WorkspaceID: idStr(fixtures.InitechID), SegmentID: idStr(fixtures.SegmentErasureEmptyInitechID),
 		})
 	require.NoError(t, err)
@@ -75,7 +75,7 @@ func TestConcurrentSegmentErasureConfirmationsAdmitOneJob(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
 	owner := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
 	start := func() error {
-		_, err := owner.SiteSegmentErasuresStart(t.Context(),
+		_, err := owner.SiteSegmentErasuresCreate(t.Context(),
 			&siteapi.SiteStartSegmentErasureInput{ConfirmedCount: 2}, erasureParams)
 		return err
 	}
@@ -104,7 +104,7 @@ func TestSegmentErasureKeepsChangedAndLateContactsAndRecordsOneOutcome(t *testin
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.NewOptInt32(2), view.Count)
 
-	started, err := owner.SiteSegmentErasuresStart(ctx,
+	started, err := owner.SiteSegmentErasuresCreate(ctx,
 		&siteapi.SiteStartSegmentErasureInput{ConfirmedCount: 2}, erasureParams)
 	require.NoError(t, err)
 	job, set := started.Job.Get()
@@ -219,7 +219,7 @@ func TestSegmentErasureStoppedBeforeFirstBatchKeepsEveryCandidate(t *testing.T) 
 	admin := env.SiteActor(t, fixtures.InitechAdminAdaEmail)
 	member := env.SiteActor(t, fixtures.InitechMemberMaxEmail)
 
-	started, err := owner.SiteSegmentErasuresStart(ctx,
+	started, err := owner.SiteSegmentErasuresCreate(ctx,
 		&siteapi.SiteStartSegmentErasureInput{ConfirmedCount: 2}, erasureParams)
 	require.NoError(t, err)
 	job, set := started.Job.Get()
@@ -260,7 +260,7 @@ func TestSegmentErasureStoppedBeforeFirstBatchKeepsEveryCandidate(t *testing.T) 
 	messages := env.QueuedMessages(t, systemevent.ContactErased)
 	assert.Empty(t, messages)
 
-	replacement, err := owner.SiteSegmentErasuresStart(ctx,
+	replacement, err := owner.SiteSegmentErasuresCreate(ctx,
 		&siteapi.SiteStartSegmentErasureInput{ConfirmedCount: 2}, erasureParams)
 	require.NoError(t, err)
 	next, set := replacement.Job.Get()
@@ -281,8 +281,8 @@ func TestSegmentErasureStopRecoversADiscardedBatch(t *testing.T) {
 	initial, err := admin.SiteSegmentErasurePreviewsGet(ctx, params)
 	require.NoError(t, err)
 	require.Equal(t, siteapi.NewOptInt32(44), initial.Count)
-	started, err := admin.SiteSegmentErasuresStart(ctx,
-		&siteapi.SiteStartSegmentErasureInput{ConfirmedCount: 44}, siteapi.SiteSegmentErasuresStartParams(params))
+	started, err := admin.SiteSegmentErasuresCreate(ctx,
+		&siteapi.SiteStartSegmentErasureInput{ConfirmedCount: 44}, siteapi.SiteSegmentErasuresCreateParams(params))
 	require.NoError(t, err)
 	job, set := started.Job.Get()
 	require.True(t, set)
@@ -303,8 +303,8 @@ func TestSegmentErasureStopRecoversADiscardedBatch(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.SiteSegmentErasureStateStopping, stopping.ProgressState)
 	assert.EqualValues(t, 1, stopping.Erased)
-	_, err = admin.SiteSegmentErasuresStart(ctx,
-		&siteapi.SiteStartSegmentErasureInput{ConfirmedCount: 44}, siteapi.SiteSegmentErasuresStartParams(params))
+	_, err = admin.SiteSegmentErasuresCreate(ctx,
+		&siteapi.SiteStartSegmentErasureInput{ConfirmedCount: 44}, siteapi.SiteSegmentErasuresCreateParams(params))
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 
 	allowPublication()
@@ -330,7 +330,7 @@ func TestArchivedSegmentRefusesNewErasureAndCanStopAnAdmittedJob(t *testing.T) {
 	ctx := t.Context()
 	owner := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
 	in := &siteapi.SiteStartSegmentErasureInput{ConfirmedCount: 2}
-	started, err := owner.SiteSegmentErasuresStart(ctx, in, erasureParams)
+	started, err := owner.SiteSegmentErasuresCreate(ctx, in, erasureParams)
 	require.NoError(t, err)
 	job, ok := started.Job.Get()
 	require.True(t, ok)
@@ -347,7 +347,7 @@ func TestArchivedSegmentRefusesNewErasureAndCanStopAnAdmittedJob(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.SiteSegmentErasureStateStopped, stopped.ProgressState)
 
-	_, err = owner.SiteSegmentErasuresStart(ctx, in, erasureParams)
+	_, err = owner.SiteSegmentErasuresCreate(ctx, in, erasureParams)
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 }
 
@@ -355,10 +355,10 @@ func TestSegmentErasureRechecksAfterAnAddressSuppressionCommits(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
 	ctx := t.Context()
 	owner := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
-	params := siteapi.SiteSegmentErasuresStartParams{
+	params := siteapi.SiteSegmentErasuresCreateParams{
 		WorkspaceID: erasureParams.WorkspaceID, SegmentID: idStr(fixtures.SegmentErasureUnblockedInitechID),
 	}
-	started, err := owner.SiteSegmentErasuresStart(ctx, &siteapi.SiteStartSegmentErasureInput{ConfirmedCount: 1}, params)
+	started, err := owner.SiteSegmentErasuresCreate(ctx, &siteapi.SiteStartSegmentErasureInput{ConfirmedCount: 1}, params)
 	require.NoError(t, err)
 	job, ok := started.Job.Get()
 	require.True(t, ok)
@@ -401,7 +401,7 @@ func TestSegmentErasureKeepsItsPinnedVersionWhenTheSegmentIsEdited(t *testing.T)
 	env := testhelper.Setup(t, testhelper.Committed())
 	ctx := t.Context()
 	owner := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
-	started, err := owner.SiteSegmentErasuresStart(ctx,
+	started, err := owner.SiteSegmentErasuresCreate(ctx,
 		&siteapi.SiteStartSegmentErasureInput{ConfirmedCount: 2}, erasureParams)
 	require.NoError(t, err)
 	job, set := started.Job.Get()

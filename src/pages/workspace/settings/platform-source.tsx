@@ -41,7 +41,7 @@ import { getSiteAttentionGetSuspenseQueryOptions } from '../../../generated/site
 import { getSiteConnectionsCatalogSuspenseQueryOptions } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import {
   getSiteEventSourcesListSuspenseQueryOptions,
-  useSiteEventSourcesIssueKey,
+  useSiteEventSourcesCreateKey,
   useSiteEventSourcesRevokeKeys,
   useSiteEventSourcesUpdate,
 } from '../../../generated/site-orval/site-event-sources/site-event-sources.ts'
@@ -565,7 +565,7 @@ function PlatformActions({
 
   const { t } = useTranslation()
   const confirm = useConfirmation()
-  const reissue = useSiteEventSourcesIssueKey({
+  const reissue = useSiteEventSourcesCreateKey({
     mutation: {
       onSuccess: onKeyChange,
       onError: (error) =>

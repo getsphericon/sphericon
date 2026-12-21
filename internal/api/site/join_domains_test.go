@@ -37,8 +37,8 @@ func listJoinDomains(t *testing.T, c *siteapi.Client, ws siteapi.EntityID) []sit
 
 func addJoinDomain(c *siteapi.Client, ws siteapi.EntityID, domain string) (*siteapi.SiteJoinDomainResource, error) {
 	// test writes: adding the join domain is the operation under test: every caller asserts the canonical form it stores or the refusal
-	return c.SiteJoinDomainsAdd(context.Background(), &siteapi.SiteAddJoinDomainInput{Domain: domain},
-		siteapi.SiteJoinDomainsAddParams{WorkspaceID: ws})
+	return c.SiteJoinDomainsCreate(context.Background(), &siteapi.SiteAddJoinDomainInput{Domain: domain},
+		siteapi.SiteJoinDomainsCreateParams{WorkspaceID: ws})
 }
 
 func mustAddJoinDomain(t *testing.T, c *siteapi.Client, ws siteapi.EntityID, domain string) *siteapi.SiteJoinDomainResource {

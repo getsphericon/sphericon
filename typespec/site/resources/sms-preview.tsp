@@ -35,7 +35,7 @@ namespace SiteSmsPreview {
   @requiresPermissions(#[])
   @action("sms-previews")
   @autoRoute
-  op render(
+  op create(
     ...ResourceParameters<SiteWorkspaceResource>,
     @body body: SitePreviewSmsInput,
   ): SitePreviewSmsResult | SiteErrorResponse;

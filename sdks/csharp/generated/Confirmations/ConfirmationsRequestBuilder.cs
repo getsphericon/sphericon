@@ -19,7 +19,7 @@ namespace Sphericon.Generated.Confirmations
     public partial class ConfirmationsRequestBuilder : BaseRequestBuilder
     {
         /// <summary>Gets an item from the Sphericon.Generated.confirmations.item collection</summary>
-        /// <param name="position">The id of the confirmation</param>
+        /// <param name="position">Unique identifier</param>
         /// <returns>A <see cref="global::Sphericon.Generated.Confirmations.Item.WithConfirmationItemRequestBuilder"/></returns>
         public global::Sphericon.Generated.Confirmations.Item.WithConfirmationItemRequestBuilder this[string position]
         {

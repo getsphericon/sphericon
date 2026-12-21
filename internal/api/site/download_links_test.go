@@ -43,7 +43,7 @@ func TestAContactImportReportLinkDownloadsTheReport(t *testing.T) {
 	env := testhelper.Setup(t)
 	token := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
 	session := env.SiteWithToken(t, token)
-	link, err := session.SiteContactImportsReportLink(t.Context(), siteapi.SiteContactImportsReportLinkParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ImportID: testhelper.EID[siteapi.EntityID](fixtures.ContactImportAcmeDoneID)})
+	link, err := session.SiteContactImportsCreateReportLink(t.Context(), siteapi.SiteContactImportsCreateReportLinkParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ImportID: testhelper.EID[siteapi.EntityID](fixtures.ContactImportAcmeDoneID)})
 	require.NoError(t, err)
 
 	res := follow(t, env, token, link.URL)

@@ -8,8 +8,8 @@ import { refusedBy } from '../../forms/refusals.ts'
 import { submitForm } from '../../forms/submitForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import type { SitePreviewTelegramInput } from '../../generated/site-orval/models.ts'
-import { getSiteTelegramPreviewRenderMockHandler } from '../../generated/site-orval/site-telegram-preview/site-telegram-preview.msw.ts'
-import { getSiteTelegramPreviewRenderUrl } from '../../generated/site-orval/site-telegram-preview/site-telegram-preview.ts'
+import { getSiteTelegramPreviewCreateMockHandler } from '../../generated/site-orval/site-telegram-preview/site-telegram-preview.msw.ts'
+import { getSiteTelegramPreviewCreateUrl } from '../../generated/site-orval/site-telegram-preview/site-telegram-preview.ts'
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -193,7 +193,7 @@ test('the Preview shows the text as the server renders the unsaved one, with its
   const previews: unknown[] = []
   worker.use(
     http.post<{ workspaceId: string }, SitePreviewTelegramInput>(
-      getSiteTelegramPreviewRenderUrl(':workspaceId'),
+      getSiteTelegramPreviewCreateUrl(':workspaceId'),
       recording(previews, { text: '<b>Hi ALEX</b> in Berlin' }),
     ),
   )
@@ -214,7 +214,7 @@ test('the Preview shows the text as the server renders the unsaved one, with its
 test('a text the server cannot render is refused with its reason in the Preview', async () => {
   worker.use(
     http.post<{ workspaceId: string }, SitePreviewTelegramInput>(
-      getSiteTelegramPreviewRenderUrl(':workspaceId'),
+      getSiteTelegramPreviewCreateUrl(':workspaceId'),
       () =>
         siteRefusal(400, {
           fields: { text: 'The tag "if" has no condition.' },
@@ -232,7 +232,7 @@ test('a text the server cannot render is refused with its reason in the Preview'
 })
 
 test('the unsubscribe button is part of the content and shows last in the preview', async () => {
-  worker.use(getSiteTelegramPreviewRenderMockHandler({ text: '' }))
+  worker.use(getSiteTelegramPreviewCreateMockHandler({ text: '' }))
   const screen = await renderEditor(
     <Harness initial={{ ...BASE, buttons: [{ label: 'Open', url: 'https://example.com/a' }] }} />,
   )

@@ -19,12 +19,12 @@ import type {
 } from '../generated/site-orval/models.ts'
 import {
   getSitePublicPreferencesReadSuspenseQueryOptions,
-  useSitePublicPreferencesOptOut,
-  useSitePublicPreferencesReturnToSource,
-  useSitePublicPreferencesRefuseTracking,
-  useSitePublicPreferencesGrantTracking,
-  useSitePublicPreferencesRequestFreshLink,
-  useSitePublicPreferencesRequestConfirmation,
+  useSitePublicPreferencesCreateOptOut,
+  useSitePublicPreferencesCreateReturn,
+  useSitePublicPreferencesCreateEngagementTrackingRefusal,
+  useSitePublicPreferencesCreateEngagementTrackingGrant,
+  useSitePublicPreferencesCreateFreshLink,
+  useSitePublicPreferencesCreateConfirmationRequest,
 } from '../generated/site-orval/site-consent/site-consent.ts'
 import { Route } from '../routes/preferences.tsx'
 import {
@@ -207,8 +207,8 @@ function SourceChoice({
   widening: SitePreferenceGrant
 }) {
   const { t } = useTranslation()
-  const perform = useSitePublicPreferencesOptOut()
-  const returnToSource = useSitePublicPreferencesReturnToSource()
+  const perform = useSitePublicPreferencesCreateOptOut()
+  const returnToSource = useSitePublicPreferencesCreateReturn()
   const { source, state, publicName, covered } = choice
   const returnPath = source.kind === 'everything' ? choice.widening : widening
   const smsStop = channelWideStop && source.kind === 'everything'
@@ -275,8 +275,8 @@ function TrackingChoice({
   showGrantReason: boolean
 }) {
   const { t } = useTranslation()
-  const refuse = useSitePublicPreferencesRefuseTracking()
-  const grant = useSitePublicPreferencesGrantTracking()
+  const refuse = useSitePublicPreferencesCreateEngagementTrackingRefusal()
+  const grant = useSitePublicPreferencesCreateEngagementTrackingGrant()
   const pending = refuse.isPending || grant.isPending
   const error = refuse.error ?? grant.error
   const canOfferGrant = tracking.state !== 'granted'
@@ -328,7 +328,7 @@ function TrackingChoice({
 
 function RequestFreshLinkButton({ brand, token }: { brand: SitePublicBrand; token: string }) {
   const { t } = useTranslation()
-  const request = useSitePublicPreferencesRequestFreshLink({
+  const request = useSitePublicPreferencesCreateFreshLink({
     mutation: { meta: { invalidates: false } },
   })
   if (request.isSuccess) {
@@ -356,7 +356,7 @@ function RequestFreshLinkButton({ brand, token }: { brand: SitePublicBrand; toke
 
 function RequestConfirmationButton({ brand, token }: { brand: SitePublicBrand; token: string }) {
   const { t } = useTranslation()
-  const request = useSitePublicPreferencesRequestConfirmation({
+  const request = useSitePublicPreferencesCreateConfirmationRequest({
     mutation: { meta: { invalidates: false } },
   })
   if (request.isSuccess) {
@@ -384,7 +384,9 @@ function RequestConfirmationButton({ brand, token }: { brand: SitePublicBrand; t
 
 function TestOptOut({ brand, token }: { brand: SitePublicBrand; token: string }) {
   const { t } = useTranslation()
-  const perform = useSitePublicPreferencesOptOut({ mutation: { meta: { invalidates: false } } })
+  const perform = useSitePublicPreferencesCreateOptOut({
+    mutation: { meta: { invalidates: false } },
+  })
   return (
     <>
       <Text>{t(($) => $.preferences.testLink)}</Text>

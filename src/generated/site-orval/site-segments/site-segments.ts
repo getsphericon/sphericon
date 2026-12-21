@@ -1729,7 +1729,7 @@ export function useSiteSegmentErasurePreviewsGetSuspense<TData = Awaited<ReturnT
 
 
 
-export const getSiteSegmentErasuresStartUrl = (workspaceId: string,
+export const getSiteSegmentErasuresCreateUrl = (workspaceId: string,
     segmentId: string,) => {
 
 
@@ -1742,11 +1742,11 @@ export const getSiteSegmentErasuresStartUrl = (workspaceId: string,
  * Start an Erasure when the confirmed count is current and positive. A response without a job
  * means nothing started. A different count requires confirmation again.
  */
-export const siteSegmentErasuresStart = async (workspaceId: string,
+export const siteSegmentErasuresCreate = async (workspaceId: string,
     segmentId: string,
     siteStartSegmentErasureInput: SiteStartSegmentErasureInput, options?: RequestInit): Promise<SiteSegmentErasure> => {
 
-  const res = await fetch(getSiteSegmentErasuresStartUrl(workspaceId,segmentId),
+  const res = await fetch(getSiteSegmentErasuresCreateUrl(workspaceId,segmentId),
   {
     ...options,
     method: 'POST',
@@ -1776,13 +1776,13 @@ export const siteSegmentErasuresStart = async (workspaceId: string,
 
 
 
-export const getSiteSegmentErasuresStartMutationKey = () => ['siteSegmentErasuresStart'] as const;
+export const getSiteSegmentErasuresCreateMutationKey = () => ['siteSegmentErasuresCreate'] as const;
 
-export const getSiteSegmentErasuresStartMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteSegmentErasuresStart>>, TError,SiteSegmentErasuresStartMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof siteSegmentErasuresStart>>, TError,SiteSegmentErasuresStartMutationVariables, TContext> => {
+export const getSiteSegmentErasuresCreateMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteSegmentErasuresCreate>>, TError,SiteSegmentErasuresCreateMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteSegmentErasuresCreate>>, TError,SiteSegmentErasuresCreateMutationVariables, TContext> => {
 
-const mutationKey = getSiteSegmentErasuresStartMutationKey();
+const mutationKey = getSiteSegmentErasuresCreateMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -1792,10 +1792,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteSegmentErasuresStart>>, SiteSegmentErasuresStartMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteSegmentErasuresCreate>>, SiteSegmentErasuresCreateMutationVariables> = (props) => {
           const {workspaceId,segmentId,data} = props ?? {};
 
-          return  siteSegmentErasuresStart(workspaceId,segmentId,data,fetchOptions)
+          return  siteSegmentErasuresCreate(workspaceId,segmentId,data,fetchOptions)
         }
 
 
@@ -1805,24 +1805,24 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type SiteSegmentErasuresStartMutationResult = NonNullable<Awaited<ReturnType<typeof siteSegmentErasuresStart>>>
-    export type SiteSegmentErasuresStartMutationBody = SiteStartSegmentErasureInput
-    export type SiteSegmentErasuresStartMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteSegmentErasuresStartMutationVariables = {workspaceId: string;segmentId: string;data: SiteStartSegmentErasureInput}
+    export type SiteSegmentErasuresCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteSegmentErasuresCreate>>>
+    export type SiteSegmentErasuresCreateMutationBody = SiteStartSegmentErasureInput
+    export type SiteSegmentErasuresCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteSegmentErasuresCreateMutationVariables = {workspaceId: string;segmentId: string;data: SiteStartSegmentErasureInput}
 
     /**
  * Start an Erasure when the confirmed count is current and positive. A response without a job
  * means nothing started. A different count requires confirmation again.
  */
-export const useSiteSegmentErasuresStart = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteSegmentErasuresStart>>, TError,SiteSegmentErasuresStartMutationVariables, TContext>, fetch?: RequestInit}
+export const useSiteSegmentErasuresCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteSegmentErasuresCreate>>, TError,SiteSegmentErasuresCreateMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof siteSegmentErasuresStart>>,
+        Awaited<ReturnType<typeof siteSegmentErasuresCreate>>,
         TError,
-        SiteSegmentErasuresStartMutationVariables,
+        SiteSegmentErasuresCreateMutationVariables,
         TContext
       > => {
-      return useMutation(getSiteSegmentErasuresStartMutationOptions(options), queryClient);
+      return useMutation(getSiteSegmentErasuresCreateMutationOptions(options), queryClient);
     }
     export const getSiteSegmentsUnarchiveUrl = (workspaceId: string,
     segmentId: string,) => {

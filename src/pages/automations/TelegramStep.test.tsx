@@ -3,7 +3,7 @@ import { userEvent } from 'vitest/browser'
 
 import type { AutomationStep, AutomationStepInput } from '../../generated/site-orval/models.ts'
 import { getSiteIntegrationsListMockHandler } from '../../generated/site-orval/site-integrations/site-integrations.msw.ts'
-import { getSiteTelegramPreviewRenderMockHandler } from '../../generated/site-orval/site-telegram-preview/site-telegram-preview.msw.ts'
+import { getSiteTelegramPreviewCreateMockHandler } from '../../generated/site-orval/site-telegram-preview/site-telegram-preview.msw.ts'
 import {
   draftAutomation,
   eventTrigger,
@@ -102,7 +102,7 @@ test('a Telegram text over the limit is counted against it', async () => {
 
 test('an image, buttons and the preview switch round-trip', async () => {
   servePictureUploads()
-  worker.use(getSiteTelegramPreviewRenderMockHandler({ text: 'Hello Alex' }))
+  worker.use(getSiteTelegramPreviewCreateMockHandler({ text: 'Hello Alex' }))
   const { screen, saved } = await editing([{ ...STEP, text: 'Hello {{ first_name }}' }])
 
   await nodeButton(screen, 'Send Telegram message').click()

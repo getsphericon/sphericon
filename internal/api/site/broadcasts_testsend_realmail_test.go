@@ -77,25 +77,25 @@ func TestSiteTestSendOnATestInboxCapturesTheMarketingMailWithInertTokens(t *test
 	assert.True(t, preferences.Test)
 	assert.False(t, preferences.Destination.Set)
 	assert.Empty(t, preferences.Sources)
-	performed, err := visitor.SitePublicPreferencesOptOut(ctx, &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesOptOutParams{Token: token})
+	performed, err := visitor.SitePublicPreferencesCreateOptOut(ctx, &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesCreateOptOutParams{Token: token})
 	require.NoError(t, err)
 	assert.True(t, performed.Test)
 
-	returned, err := visitor.SitePublicPreferencesReturnToSource(ctx, &siteapi.SitePreferenceReturnInput{
+	returned, err := visitor.SitePublicPreferencesCreateReturn(ctx, &siteapi.SitePreferenceReturnInput{
 		Source: siteapi.SendingSourceInput{Kind: siteapi.SendingSourceKindBroadcasts},
-	}, siteapi.SitePublicPreferencesReturnToSourceParams{Token: token})
+	}, siteapi.SitePublicPreferencesCreateReturnParams{Token: token})
 	require.NoError(t, err)
 	assert.True(t, returned.Test)
-	fresh, err := visitor.SitePublicPreferencesRequestFreshLink(ctx, siteapi.SitePublicPreferencesRequestFreshLinkParams{Token: token})
+	fresh, err := visitor.SitePublicPreferencesCreateFreshLink(ctx, siteapi.SitePublicPreferencesCreateFreshLinkParams{Token: token})
 	require.NoError(t, err)
 	assert.True(t, fresh.Test)
-	confirmation, err := visitor.SitePublicPreferencesRequestConfirmation(ctx, siteapi.SitePublicPreferencesRequestConfirmationParams{Token: token})
+	confirmation, err := visitor.SitePublicPreferencesCreateConfirmationRequest(ctx, siteapi.SitePublicPreferencesCreateConfirmationRequestParams{Token: token})
 	require.NoError(t, err)
 	assert.True(t, confirmation.Test)
-	grant, err := visitor.SitePublicPreferencesGrantTracking(ctx, siteapi.SitePublicPreferencesGrantTrackingParams{Token: token})
+	grant, err := visitor.SitePublicPreferencesCreateEngagementTrackingGrant(ctx, siteapi.SitePublicPreferencesCreateEngagementTrackingGrantParams{Token: token})
 	require.NoError(t, err)
 	assert.True(t, grant.Test)
-	refusal, err := visitor.SitePublicPreferencesRefuseTracking(ctx, siteapi.SitePublicPreferencesRefuseTrackingParams{Token: token})
+	refusal, err := visitor.SitePublicPreferencesCreateEngagementTrackingRefusal(ctx, siteapi.SitePublicPreferencesCreateEngagementTrackingRefusalParams{Token: token})
 	require.NoError(t, err)
 	assert.True(t, refusal.Test)
 
@@ -133,9 +133,9 @@ func TestSiteEmailPreviewIsWhatATestSendOfTheSameContentCaptured(t *testing.T) {
 	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: workspaceID})
 	require.NoError(t, err)
 
-	preview, err := c.SiteEmailPreviewRender(ctx, &siteapi.SitePreviewEmailInput{
+	preview, err := c.SiteEmailPreviewCreate(ctx, &siteapi.SitePreviewEmailInput{
 		Doc: testhelper.Blocks[[]siteapi.EmailBlock](t, doc),
-	}, siteapi.SiteEmailPreviewRenderParams{WorkspaceID: workspaceID})
+	}, siteapi.SiteEmailPreviewCreateParams{WorkspaceID: workspaceID})
 	require.NoError(t, err)
 	checklist := readSetupChecklist(t, c, workspaceID)
 	assert.True(t, checklist.CompletedAt.Null)

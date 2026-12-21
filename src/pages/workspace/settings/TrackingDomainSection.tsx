@@ -22,7 +22,7 @@ import type {
 } from '../../../generated/site-orval/models.ts'
 import {
   getSiteTrackingDomainsListSuspenseQueryOptions,
-  useSiteTrackingDomainsSet,
+  useSiteTrackingDomainsCreate,
   useSiteTrackingDomainsVerify,
   useSiteTrackingDomainsRemove,
 } from '../../../generated/site-orval/site-tracking-domains/site-tracking-domains.ts'
@@ -103,7 +103,7 @@ function HostForm({ workspaceId, onClose }: { workspaceId: string; onClose: () =
         refusedBy(formApi, save(value)),
     },
   })
-  const setMutation = useSiteTrackingDomainsSet({
+  const setMutation = useSiteTrackingDomainsCreate({
     mutation: {
       onSuccess: () => {
         actionFeedback.success(t(($) => $.settings.trackingDomain.setDone))

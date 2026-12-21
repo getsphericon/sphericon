@@ -29,7 +29,7 @@ namespace SiteTelegramPreview {
   @requiresPermissions(#[])
   @action("telegram-previews")
   @autoRoute
-  op render(
+  op create(
     ...ResourceParameters<SiteWorkspaceResource>,
     @body body: SitePreviewTelegramInput,
   ): SitePreviewTelegramResult | SiteErrorResponse;

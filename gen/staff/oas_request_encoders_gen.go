@@ -220,7 +220,7 @@ func encodeStaffSignUpItemsCreateRequest(
 	return nil
 }
 
-func encodeStaffSignUpItemsPublishRequest(
+func encodeStaffSignUpItemsCreateVersionRequest(
 	req *StaffLegalDocumentPublishInput,
 	r *http.Request,
 ) error {

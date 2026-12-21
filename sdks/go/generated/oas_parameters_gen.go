@@ -268,7 +268,7 @@ type ConfirmationsCreateParams struct {
 
 // ConfirmationsGetParams is parameters of Confirmations_get operation.
 type ConfirmationsGetParams struct {
-	// The id of the confirmation.
+	// Unique identifier.
 	ConfirmationID EntityID
 }
 
@@ -482,7 +482,7 @@ type ContactsUpdateParams struct {
 
 // CustomFieldsGetParams is parameters of CustomFields_get operation.
 type CustomFieldsGetParams struct {
-	// The id of the custom field.
+	// Unique identifier.
 	CustomFieldID EntityID
 }
 
@@ -496,7 +496,7 @@ type CustomFieldsListParams struct {
 
 // CustomFieldsUnreadCountParams is parameters of CustomFields_unreadCount operation.
 type CustomFieldsUnreadCountParams struct {
-	// The id of the custom field.
+	// Unique identifier.
 	CustomFieldID EntityID
 	// The candidate type.
 	Type CustomFieldType
@@ -504,7 +504,7 @@ type CustomFieldsUnreadCountParams struct {
 
 // CustomFieldsUpdateParams is parameters of CustomFields_update operation.
 type CustomFieldsUpdateParams struct {
-	// The id of the custom field.
+	// Unique identifier.
 	CustomFieldID EntityID
 	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
 	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
@@ -932,7 +932,7 @@ type SuppressionsCreateParams struct {
 
 // SuppressionsGetParams is parameters of Suppressions_get operation.
 type SuppressionsGetParams struct {
-	// The id of the suppression.
+	// Unique identifier.
 	SuppressionID EntityID
 }
 
@@ -954,7 +954,7 @@ type TagsApplyParams struct {
 
 // TagsDeleteParams is parameters of Tags_delete operation.
 type TagsDeleteParams struct {
-	// The id of the tag.
+	// Unique identifier.
 	TagID EntityID
 }
 
@@ -1166,7 +1166,7 @@ type UnsubscribesCreateParams struct {
 
 // UnsubscribesGetParams is parameters of Unsubscribes_get operation.
 type UnsubscribesGetParams struct {
-	// The id of the unsubscribe.
+	// Unique identifier.
 	UnsubscribeID EntityID
 }
 

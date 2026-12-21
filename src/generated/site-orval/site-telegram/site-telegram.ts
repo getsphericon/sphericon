@@ -260,7 +260,7 @@ export function useSiteTelegramListBindingsSuspense<TData = Awaited<ReturnType<t
 
 
 
-export const getSiteTelegramIssueStartLinkUrl = (workspaceId: string,
+export const getSiteTelegramCreateStartLinkUrl = (workspaceId: string,
     contactId: string,) => {
 
 
@@ -272,11 +272,11 @@ export const getSiteTelegramIssueStartLinkUrl = (workspaceId: string,
 /**
  * Issue a Telegram start link for a contact. Each call issues a new link.
  */
-export const siteTelegramIssueStartLink = async (workspaceId: string,
+export const siteTelegramCreateStartLink = async (workspaceId: string,
     contactId: string,
     issueTelegramStartLinkInput: IssueTelegramStartLinkInput, options?: RequestInit): Promise<TelegramStartLinkResource> => {
 
-  const res = await fetch(getSiteTelegramIssueStartLinkUrl(workspaceId,contactId),
+  const res = await fetch(getSiteTelegramCreateStartLinkUrl(workspaceId,contactId),
   {
     ...options,
     method: 'POST',
@@ -306,13 +306,13 @@ export const siteTelegramIssueStartLink = async (workspaceId: string,
 
 
 
-export const getSiteTelegramIssueStartLinkMutationKey = () => ['siteTelegramIssueStartLink'] as const;
+export const getSiteTelegramCreateStartLinkMutationKey = () => ['siteTelegramCreateStartLink'] as const;
 
-export const getSiteTelegramIssueStartLinkMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteTelegramIssueStartLink>>, TError,SiteTelegramIssueStartLinkMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof siteTelegramIssueStartLink>>, TError,SiteTelegramIssueStartLinkMutationVariables, TContext> => {
+export const getSiteTelegramCreateStartLinkMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteTelegramCreateStartLink>>, TError,SiteTelegramCreateStartLinkMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteTelegramCreateStartLink>>, TError,SiteTelegramCreateStartLinkMutationVariables, TContext> => {
 
-const mutationKey = getSiteTelegramIssueStartLinkMutationKey();
+const mutationKey = getSiteTelegramCreateStartLinkMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -322,10 +322,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteTelegramIssueStartLink>>, SiteTelegramIssueStartLinkMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteTelegramCreateStartLink>>, SiteTelegramCreateStartLinkMutationVariables> = (props) => {
           const {workspaceId,contactId,data} = props ?? {};
 
-          return  siteTelegramIssueStartLink(workspaceId,contactId,data,fetchOptions)
+          return  siteTelegramCreateStartLink(workspaceId,contactId,data,fetchOptions)
         }
 
 
@@ -335,19 +335,19 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type SiteTelegramIssueStartLinkMutationResult = NonNullable<Awaited<ReturnType<typeof siteTelegramIssueStartLink>>>
-    export type SiteTelegramIssueStartLinkMutationBody = IssueTelegramStartLinkInput
-    export type SiteTelegramIssueStartLinkMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteTelegramIssueStartLinkMutationVariables = {workspaceId: string;contactId: string;data: IssueTelegramStartLinkInput}
+    export type SiteTelegramCreateStartLinkMutationResult = NonNullable<Awaited<ReturnType<typeof siteTelegramCreateStartLink>>>
+    export type SiteTelegramCreateStartLinkMutationBody = IssueTelegramStartLinkInput
+    export type SiteTelegramCreateStartLinkMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteTelegramCreateStartLinkMutationVariables = {workspaceId: string;contactId: string;data: IssueTelegramStartLinkInput}
 
     /** Issue a Telegram start link for a contact. Each call issues a new link. */
-export const useSiteTelegramIssueStartLink = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteTelegramIssueStartLink>>, TError,SiteTelegramIssueStartLinkMutationVariables, TContext>, fetch?: RequestInit}
+export const useSiteTelegramCreateStartLink = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteTelegramCreateStartLink>>, TError,SiteTelegramCreateStartLinkMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof siteTelegramIssueStartLink>>,
+        Awaited<ReturnType<typeof siteTelegramCreateStartLink>>,
         TError,
-        SiteTelegramIssueStartLinkMutationVariables,
+        SiteTelegramCreateStartLinkMutationVariables,
         TContext
       > => {
-      return useMutation(getSiteTelegramIssueStartLinkMutationOptions(options), queryClient);
+      return useMutation(getSiteTelegramCreateStartLinkMutationOptions(options), queryClient);
     }

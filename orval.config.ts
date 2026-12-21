@@ -105,7 +105,7 @@ export default defineConfig({
   ...packages,
   ...browserClient('site', {
     SiteSendingWindowForecasts_create: readPost,
-    SiteAutomations_checkUnknownPath: readPost,
+    SiteAutomations_createUnknownPathCheck: readPost,
     SiteConnections_check: readPost,
     SiteAutomationEnrollmentTargets_list: infinite('page'),
     SiteSegments_list: infinite('page'),

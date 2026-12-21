@@ -48,7 +48,7 @@ export const getStaffSignUpItemsSaveDraftResponseMock = (overrideResponse: Parti
 
 export const getStaffSignUpItemsListVersionsResponseMock = (overrideResponse: Partial<Extract<StaffLegalDocumentVersionList, object>> = {}): StaffLegalDocumentVersionList => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({label: faker.string.alpha({length: {min: 1, max: 64}}), publishedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', publishedBy: {id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$")}})), ...overrideResponse})
 
-export const getStaffSignUpItemsPublishResponseMock = (overrideResponse: Partial<Extract<StaffSignupItemResource, object>> = {}): StaffSignupItemResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), key: faker.helpers.fromRegExp("^[a-z0-9]+(-[a-z0-9]+)*$"), title: faker.string.alpha({length: {min: 1, max: 200}}), kind: faker.helpers.arrayElement(Object.values(SignupItemKind)), position: faker.number.int(), mailingsConsent: faker.datatype.boolean(), draft: faker.string.alpha({length: {min: 10, max: 100000}}), ...(faker.datatype.boolean() ? {currentVersion: {label: faker.string.alpha({length: {min: 1, max: 64}}), publishedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', publishedBy: {id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$")}}} : {}), ...(faker.datatype.boolean() ? {discardedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {}), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
+export const getStaffSignUpItemsCreateVersionResponseMock = (overrideResponse: Partial<Extract<StaffSignupItemResource, object>> = {}): StaffSignupItemResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), key: faker.helpers.fromRegExp("^[a-z0-9]+(-[a-z0-9]+)*$"), title: faker.string.alpha({length: {min: 1, max: 200}}), kind: faker.helpers.arrayElement(Object.values(SignupItemKind)), position: faker.number.int(), mailingsConsent: faker.datatype.boolean(), draft: faker.string.alpha({length: {min: 10, max: 100000}}), ...(faker.datatype.boolean() ? {currentVersion: {label: faker.string.alpha({length: {min: 1, max: 64}}), publishedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', publishedBy: {id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$")}}} : {}), ...(faker.datatype.boolean() ? {discardedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {}), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
 
 
 export const getStaffSignUpItemOrderReplaceMockHandler = (overrideResponse?: StaffSignupItemList | ((info: Parameters<HttpResponseResolver<PathParams, StaffSignupItemOrder>>[0]) => Promise<StaffSignupItemList> | StaffSignupItemList), options?: RequestHandlerOptions) => {
@@ -145,13 +145,13 @@ export const getStaffSignUpItemsListVersionsMockHandler = (overrideResponse?: St
   }, options)
 }
 
-export const getStaffSignUpItemsPublishMockHandler = (overrideResponse?: StaffSignupItemResource | ((info: Parameters<HttpResponseResolver<{ signUpItemId: string }, StaffLegalDocumentPublishInput>>[0]) => Promise<StaffSignupItemResource> | StaffSignupItemResource), options?: RequestHandlerOptions) => {
+export const getStaffSignUpItemsCreateVersionMockHandler = (overrideResponse?: StaffSignupItemResource | ((info: Parameters<HttpResponseResolver<{ signUpItemId: string }, StaffLegalDocumentPublishInput>>[0]) => Promise<StaffSignupItemResource> | StaffSignupItemResource), options?: RequestHandlerOptions) => {
   return http.post<{ signUpItemId: string }, StaffLegalDocumentPublishInput>('*/staff/sign-up-items/:signUpItemId/versions', async (info: Parameters<HttpResponseResolver<{ signUpItemId: string }, StaffLegalDocumentPublishInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getStaffSignUpItemsPublishResponseMock(),
+    : getStaffSignUpItemsCreateVersionResponseMock(),
       { status: 201
       })
   }, options)
@@ -165,5 +165,5 @@ export const getStaffmemberSignupItemsMock = () => [
   getStaffSignUpItemsDeleteMockHandler(),
   getStaffSignUpItemsSaveDraftMockHandler(),
   getStaffSignUpItemsListVersionsMockHandler(),
-  getStaffSignUpItemsPublishMockHandler()
+  getStaffSignUpItemsCreateVersionMockHandler()
 ]

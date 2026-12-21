@@ -35,7 +35,7 @@ namespace SiteEmailPreview {
   @requiresPermissions(#[])
   @action("email-previews")
   @autoRoute
-  op render(
+  op create(
     ...ResourceParameters<SiteWorkspaceResource>,
     @body body: SitePreviewEmailInput,
   ): SitePreviewEmailResult | SiteErrorResponse;

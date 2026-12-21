@@ -81,9 +81,9 @@ func (h *Handlers) StaffSignUpItemsSaveDraft(ctx context.Context, req *staffapi.
 	return new(mapper.SignupItemToResource(it)), nil
 }
 
-// StaffSignUpItemsPublish publishes the draft as a new version, recorded with the signed-in Staff
+// StaffSignUpItemsCreateVersion publishes the draft as a new version, recorded with the signed-in Staff
 // member.
-func (h *Handlers) StaffSignUpItemsPublish(ctx context.Context, req *staffapi.StaffLegalDocumentPublishInput, params staffapi.StaffSignUpItemsPublishParams) (*staffapi.StaffSignupItemResource, error) {
+func (h *Handlers) StaffSignUpItemsCreateVersion(ctx context.Context, req *staffapi.StaffLegalDocumentPublishInput, params staffapi.StaffSignUpItemsCreateVersionParams) (*staffapi.StaffSignupItemResource, error) {
 	in := inputs.SignupItemPublish(req)
 	in.ID = resources.EntityKey(params.SignUpItemID)
 	it, err := h.items.Publish(ctx, auth.StaffMember(ctx).ID, in)

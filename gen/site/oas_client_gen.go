@@ -438,19 +438,25 @@ type Invoker interface {
 	//
 	// POST /workspaces/{workspaceId}/automations/{automationId}/archive
 	SiteAutomationsArchive(ctx context.Context, params SiteAutomationsArchiveParams, options ...RequestOption) (*SiteAutomationResource, error)
-	// SiteAutomationsCheckUnknownPath invokes SiteAutomations_checkUnknownPath operation.
-	//
-	// Whether a Branch with these Conditions needs an unknown path, as Publish decides it: the editor asks
-	// it of the version being edited.
-	//
-	// POST /workspaces/{workspaceId}/unknown-path-checks
-	SiteAutomationsCheckUnknownPath(ctx context.Context, request *BranchUnknownPathInput, params SiteAutomationsCheckUnknownPathParams, options ...RequestOption) (*BranchUnknownPathResult, error)
 	// SiteAutomationsCreate invokes SiteAutomations_create operation.
 	//
 	// Create a resource from the site UI.
 	//
 	// POST /workspaces/{workspaceId}/automations
 	SiteAutomationsCreate(ctx context.Context, request *CreateAutomationInput, params SiteAutomationsCreateParams, options ...RequestOption) (*SiteAutomationResource, error)
+	// SiteAutomationsCreateHTTPStepPreview invokes SiteAutomations_createHttpStepPreview operation.
+	//
+	// Render an HTTP step's body for a Contact and validate it, calling nothing.
+	//
+	// POST /workspaces/{workspaceId}/http-step-previews
+	SiteAutomationsCreateHTTPStepPreview(ctx context.Context, request *DryRunHTTPStepInput, params SiteAutomationsCreateHTTPStepPreviewParams, options ...RequestOption) (*DryRunHTTPStepResult, error)
+	// SiteAutomationsCreateUnknownPathCheck invokes SiteAutomations_createUnknownPathCheck operation.
+	//
+	// Whether a Branch with these Conditions needs an unknown path, as Publish decides it: the editor asks
+	// it of the version being edited.
+	//
+	// POST /workspaces/{workspaceId}/unknown-path-checks
+	SiteAutomationsCreateUnknownPathCheck(ctx context.Context, request *BranchUnknownPathInput, params SiteAutomationsCreateUnknownPathCheckParams, options ...RequestOption) (*BranchUnknownPathResult, error)
 	// SiteAutomationsDeactivate invokes SiteAutomations_deactivate operation.
 	//
 	// Deactivate an automation (ADR 0212): it enrolls nobody new and every active enrollment ends now,
@@ -471,12 +477,6 @@ type Invoker interface {
 	//
 	// GET /workspaces/{workspaceId}/automations
 	SiteAutomationsList(ctx context.Context, params SiteAutomationsListParams, options ...RequestOption) (*SiteAutomationsListOK, error)
-	// SiteAutomationsPreviewHTTPStep invokes SiteAutomations_previewHttpStep operation.
-	//
-	// Render an HTTP step's body for a Contact and validate it, calling nothing.
-	//
-	// POST /workspaces/{workspaceId}/http-step-previews
-	SiteAutomationsPreviewHTTPStep(ctx context.Context, request *DryRunHTTPStepInput, params SiteAutomationsPreviewHTTPStepParams, options ...RequestOption) (*DryRunHTTPStepResult, error)
 	// SiteAutomationsPublish invokes SiteAutomations_publish operation.
 	//
 	// Publish an automation: the draft becomes live and the automation active, enrolling contacts; with no
@@ -903,6 +903,21 @@ type Invoker interface {
 	//
 	// POST /workspaces/{workspaceId}/contact-imports/{importId}/cancel
 	SiteContactImportsCancel(ctx context.Context, params SiteContactImportsCancelParams, options ...RequestOption) (*SiteContactImport, error)
+	// SiteContactImportsCreate invokes SiteContactImports_create operation.
+	//
+	// Upload a CSV file of Contacts to import (ADR 0138): UTF-8 (a byte order mark allowed), its cells
+	// separated by commas, semicolons or tabs, a header row first. It is refused whole when it is not
+	// UTF-8, is larger than the Instance's import limit (413), has no header, has more than 200 columns or
+	// cannot be read as CSV. The answer proposes a mapping from the header.
+	//
+	// POST /workspaces/{workspaceId}/contact-imports
+	SiteContactImportsCreate(ctx context.Context, request SiteContactImportsCreateReq, params SiteContactImportsCreateParams, options ...RequestOption) (*SiteContactImport, error)
+	// SiteContactImportsCreateReportLink invokes SiteContactImports_createReportLink operation.
+	//
+	// A link to the refused rows' report, good once, for this session, for a minute.
+	//
+	// POST /workspaces/{workspaceId}/contact-imports/{importId}/report-links
+	SiteContactImportsCreateReportLink(ctx context.Context, params SiteContactImportsCreateReportLinkParams, options ...RequestOption) (*DownloadLink, error)
 	// SiteContactImportsGet invokes SiteContactImports_get operation.
 	//
 	// Read an import: its progress state, its mapping and how far its run is.
@@ -923,12 +938,6 @@ type Invoker interface {
 	//
 	// GET /workspaces/{workspaceId}/contact-imports/{importId}/report/{token}
 	SiteContactImportsReport(ctx context.Context, params SiteContactImportsReportParams, options ...RequestOption) (*SiteContactImportsReportOKHeaders, error)
-	// SiteContactImportsReportLink invokes SiteContactImports_reportLink operation.
-	//
-	// A link to the refused rows' report, good once, for this session, for a minute.
-	//
-	// POST /workspaces/{workspaceId}/contact-imports/{importId}/report-links
-	SiteContactImportsReportLink(ctx context.Context, params SiteContactImportsReportLinkParams, options ...RequestOption) (*DownloadLink, error)
 	// SiteContactImportsRun invokes SiteContactImports_run operation.
 	//
 	// Run a `ready` import: its job writes the rows through the Contact intake, acting as the Member, and
@@ -950,15 +959,6 @@ type Invoker interface {
 	//
 	// PUT /workspaces/{workspaceId}/contact-imports/{importId}/mapping
 	SiteContactImportsSaveMapping(ctx context.Context, request *ContactImportMappingInput, params SiteContactImportsSaveMappingParams, options ...RequestOption) (*SiteContactImport, error)
-	// SiteContactImportsUpload invokes SiteContactImports_upload operation.
-	//
-	// Upload a CSV file of Contacts to import (ADR 0138): UTF-8 (a byte order mark allowed), its cells
-	// separated by commas, semicolons or tabs, a header row first. It is refused whole when it is not
-	// UTF-8, is larger than the Instance's import limit (413), has no header, has more than 200 columns or
-	// cannot be read as CSV. The answer proposes a mapping from the header.
-	//
-	// POST /workspaces/{workspaceId}/contact-imports
-	SiteContactImportsUpload(ctx context.Context, request SiteContactImportsUploadReq, params SiteContactImportsUploadParams, options ...RequestOption) (*SiteContactImport, error)
 	// SiteContactOptOutsCreate invokes SiteContactOptOuts_create operation.
 	//
 	// Record an opt-out the contact made by another route (a call, a reply) of its Destination on a
@@ -1086,7 +1086,7 @@ type Invoker interface {
 	//
 	// PUT /workspaces/{workspaceId}/email-broadcasts/{broadcastId}
 	SiteEmailBroadcastsUpdate(ctx context.Context, request *SiteUpdateEmailBroadcastInput, params SiteEmailBroadcastsUpdateParams, options ...RequestOption) (*SiteEmailBroadcastResource, error)
-	// SiteEmailPreviewRender invokes SiteEmailPreview_render operation.
+	// SiteEmailPreviewCreate invokes SiteEmailPreview_create operation.
 	//
 	// Render a message's content on email that is not saved, for its editor's Preview: the body a save of
 	// the same document, style and preview text would store, shown as a marketing send renders it (ADR
@@ -1094,7 +1094,7 @@ type Invoker interface {
 	// with every reason under its path, as a save's. Every Member who may edit a message may preview it.
 	//
 	// POST /workspaces/{workspaceId}/email-previews
-	SiteEmailPreviewRender(ctx context.Context, request *SitePreviewEmailInput, params SiteEmailPreviewRenderParams, options ...RequestOption) (*SitePreviewEmailResult, error)
+	SiteEmailPreviewCreate(ctx context.Context, request *SitePreviewEmailInput, params SiteEmailPreviewCreateParams, options ...RequestOption) (*SitePreviewEmailResult, error)
 	// SiteEngagementTrackingGrantsCreate invokes SiteEngagementTrackingGrants_create operation.
 	//
 	// Record a grant of tracking the person made to you (by phone, by reply) for one of the contact's
@@ -1135,6 +1135,19 @@ type Invoker interface {
 	//
 	// POST /workspaces/{workspaceId}/event-source-inputs/{inputId}/archive
 	SiteEventSourcesArchive(ctx context.Context, params SiteEventSourcesArchiveParams, options ...RequestOption) error
+	// SiteEventSourcesCreateKey invokes SiteEventSources_createKey operation.
+	//
+	// Issue an input's Key after loss of access. Refuses to replace a valid Key.
+	//
+	// POST /workspaces/{workspaceId}/event-source-inputs/{inputId}/keys
+	SiteEventSourcesCreateKey(ctx context.Context, params SiteEventSourcesCreateKeyParams, options ...RequestOption) (*SiteEventSourceKeyResponse, error)
+	// SiteEventSourcesCreateKeyRotation invokes SiteEventSources_createKeyRotation operation.
+	//
+	// Issue a new Key and allow the previous Key to authenticate for 24 hours. Refuses rotation during
+	// overlap.
+	//
+	// POST /workspaces/{workspaceId}/event-source-inputs/{inputId}/key-rotations
+	SiteEventSourcesCreateKeyRotation(ctx context.Context, params SiteEventSourcesCreateKeyRotationParams, options ...RequestOption) (*SiteEventSourceKeyResponse, error)
 	// SiteEventSourcesDisable invokes SiteEventSources_disable operation.
 	//
 	// Pause intake while keeping the input and its Keys.
@@ -1147,12 +1160,6 @@ type Invoker interface {
 	//
 	// POST /workspaces/{workspaceId}/event-source-inputs/{inputId}/enable
 	SiteEventSourcesEnable(ctx context.Context, params SiteEventSourcesEnableParams, options ...RequestOption) error
-	// SiteEventSourcesIssueKey invokes SiteEventSources_issueKey operation.
-	//
-	// Issue an input's Key after loss of access. Refuses to replace a valid Key.
-	//
-	// POST /workspaces/{workspaceId}/event-source-inputs/{inputId}/keys
-	SiteEventSourcesIssueKey(ctx context.Context, params SiteEventSourcesIssueKeyParams, options ...RequestOption) (*SiteEventSourceKeyResponse, error)
 	// SiteEventSourcesList invokes SiteEventSources_list operation.
 	//
 	// List the Workspace's Event source inputs and safe Key metadata.
@@ -1178,13 +1185,6 @@ type Invoker interface {
 	//
 	// DELETE /workspaces/{workspaceId}/event-source-inputs/{inputId}/keys
 	SiteEventSourcesRevokeKeys(ctx context.Context, params SiteEventSourcesRevokeKeysParams, options ...RequestOption) error
-	// SiteEventSourcesRotateKey invokes SiteEventSources_rotateKey operation.
-	//
-	// Issue a new Key and allow the previous Key to authenticate for 24 hours. Refuses rotation during
-	// overlap.
-	//
-	// POST /workspaces/{workspaceId}/event-source-inputs/{inputId}/key-rotations
-	SiteEventSourcesRotateKey(ctx context.Context, params SiteEventSourcesRotateKeyParams, options ...RequestOption) (*SiteEventSourceKeyResponse, error)
 	// SiteEventSourcesUnarchive invokes SiteEventSources_unarchive operation.
 	//
 	// Restore an archived input and its history. A fresh Key is required for intake.
@@ -1256,14 +1256,7 @@ type Invoker interface {
 	//
 	// POST /workspaces/{workspaceId}/identity-secret/regenerate
 	SiteIdentitySecretRegenerate(ctx context.Context, params SiteIdentitySecretRegenerateParams, options ...RequestOption) (*SiteIdentitySecretResource, error)
-	// SiteImagesList invokes SiteImages_list operation.
-	//
-	// List the Workspace's image library, newest first: the pictures its Members uploaded, for a message
-	// to reuse one by its address. Every Member who may edit a message may list it.
-	//
-	// GET /workspaces/{workspaceId}/images
-	SiteImagesList(ctx context.Context, params SiteImagesListParams, options ...RequestOption) (*SiteImagesListOK, error)
-	// SiteImagesUpload invokes SiteImages_upload operation.
+	// SiteImagesCreate invokes SiteImages_create operation.
 	//
 	// Upload a picture to the Workspace's image library: the file's bytes as the body, stored as they are.
 	// Its type is read from the bytes, whatever the request or the file name says: a PNG, a JPEG or a GIF
@@ -1273,7 +1266,14 @@ type Invoker interface {
 	// may edit a message may upload.
 	//
 	// POST /workspaces/{workspaceId}/images
-	SiteImagesUpload(ctx context.Context, request SiteImagesUploadReq, params SiteImagesUploadParams, options ...RequestOption) (*SiteImage, error)
+	SiteImagesCreate(ctx context.Context, request SiteImagesCreateReq, params SiteImagesCreateParams, options ...RequestOption) (*SiteImage, error)
+	// SiteImagesList invokes SiteImages_list operation.
+	//
+	// List the Workspace's image library, newest first: the pictures its Members uploaded, for a message
+	// to reuse one by its address. Every Member who may edit a message may list it.
+	//
+	// GET /workspaces/{workspaceId}/images
+	SiteImagesList(ctx context.Context, params SiteImagesListParams, options ...RequestOption) (*SiteImagesListOK, error)
 	// SiteInstanceGetRelease invokes SiteInstance_getRelease operation.
 	//
 	// The newer release the Release check found, for its banner. Refused (403) to a User who holds
@@ -1376,14 +1376,14 @@ type Invoker interface {
 	//
 	// POST /workspaces/{workspaceId}/invitations/{invitationId}/resend
 	SiteInvitationsResend(ctx context.Context, params SiteInvitationsResendParams, options ...RequestOption) (*SiteIssuedInvitation, error)
-	// SiteJoinDomainsAdd invokes SiteJoinDomains_add operation.
+	// SiteJoinDomainsCreate invokes SiteJoinDomains_create operation.
 	//
 	// Add a Join domain (owner and admin only). It starts pending, with the TXT record to publish at
 	// `_sphericon-join.<domain>`. Another Workspace's claim never blocks it. An invalid hostname is 400, a
 	// domain the Workspace already has is 409.
 	//
 	// POST /workspaces/{workspaceId}/join-domains
-	SiteJoinDomainsAdd(ctx context.Context, request *SiteAddJoinDomainInput, params SiteJoinDomainsAddParams, options ...RequestOption) (*SiteJoinDomainResource, error)
+	SiteJoinDomainsCreate(ctx context.Context, request *SiteAddJoinDomainInput, params SiteJoinDomainsCreateParams, options ...RequestOption) (*SiteJoinDomainResource, error)
 	// SiteJoinDomainsList invokes SiteJoinDomains_list operation.
 	//
 	// List the Workspace's Join domains (owner and admin only), pending and verified.
@@ -1734,6 +1734,16 @@ type Invoker interface {
 	//
 	// POST /workspaces/{workspaceId}/privacy-lookups
 	SitePrivacyLookupsCreate(ctx context.Context, request *SitePrivacyLookupInput, params SitePrivacyLookupsCreateParams, options ...RequestOption) (*SiteContactHoldings, error)
+	// SitePublicConfirmationsCreateRenewal invokes SitePublicConfirmations_createRenewal operation.
+	//
+	// Send a new confirmation link, from the page of an expired one (ADR 0013): a request the person
+	// makes, which only a Suppression of the address stops. The answer is the same whether or not a mail
+	// goes out (an address over its limit, suppressed, or no longer the contact's), so the page says
+	// nothing about an address; `confirmed` when it holds a Confirmation already. 409
+	// `confirmation_email_required` while the Workspace has no confirmation email set up.
+	//
+	// POST /confirmations/{token}/renewals
+	SitePublicConfirmationsCreateRenewal(ctx context.Context, params SitePublicConfirmationsCreateRenewalParams, options ...RequestOption) (*ConfirmationRequestResult, error)
 	// SitePublicConfirmationsPerform invokes SitePublicConfirmations_perform operation.
 	//
 	// Perform a double opt-in confirmation (ADR 0013). The deliberate human act behind the confirmation
@@ -1750,16 +1760,6 @@ type Invoker interface {
 	//
 	// GET /confirmations/{token}
 	SitePublicConfirmationsRead(ctx context.Context, params SitePublicConfirmationsReadParams, options ...RequestOption) (*SiteConfirmationPage, error)
-	// SitePublicConfirmationsRenew invokes SitePublicConfirmations_renew operation.
-	//
-	// Send a new confirmation link, from the page of an expired one (ADR 0013): a request the person
-	// makes, which only a Suppression of the address stops. The answer is the same whether or not a mail
-	// goes out (an address over its limit, suppressed, or no longer the contact's), so the page says
-	// nothing about an address; `confirmed` when it holds a Confirmation already. 409
-	// `confirmation_email_required` while the Workspace has no confirmation email set up.
-	//
-	// POST /confirmations/{token}/renewals
-	SitePublicConfirmationsRenew(ctx context.Context, params SitePublicConfirmationsRenewParams, options ...RequestOption) (*ConfirmationRequestResult, error)
 	// SitePublicInvitationsAccept invokes SitePublicInvitations_accept operation.
 	//
 	// Accept an invite: create or complete the User, or attach the signed-in Verified User, and create the
@@ -1790,48 +1790,48 @@ type Invoker interface {
 	//
 	// GET /join-links/{token}
 	SitePublicJoinLinksLookup(ctx context.Context, params SitePublicJoinLinksLookupParams, options ...RequestOption) (*SiteJoinLinkLookupResult, error)
-	// SitePublicPreferencesGrantTracking invokes SitePublicPreferences_grantTracking operation.
+	// SitePublicPreferencesCreateConfirmationRequest invokes SitePublicPreferences_createConfirmationRequest operation.
+	//
+	// Request a confirmation email to return from everything using an older link.
+	//
+	// POST /preferences/{token}/confirmation-requests
+	SitePublicPreferencesCreateConfirmationRequest(ctx context.Context, params SitePublicPreferencesCreateConfirmationRequestParams, options ...RequestOption) (*SitePreferenceResult, error)
+	// SitePublicPreferencesCreateEngagementTrackingGrant invokes SitePublicPreferences_createEngagementTrackingGrant operation.
 	//
 	// Grant Engagement tracking for the Destination with fresh proof.
 	//
 	// POST /preferences/{token}/engagement-tracking-grants
-	SitePublicPreferencesGrantTracking(ctx context.Context, params SitePublicPreferencesGrantTrackingParams, options ...RequestOption) (*SitePreferenceResult, error)
-	// SitePublicPreferencesOptOut invokes SitePublicPreferences_optOut operation.
+	SitePublicPreferencesCreateEngagementTrackingGrant(ctx context.Context, params SitePublicPreferencesCreateEngagementTrackingGrantParams, options ...RequestOption) (*SitePreferenceResult, error)
+	// SitePublicPreferencesCreateEngagementTrackingRefusal invokes SitePublicPreferences_createEngagementTrackingRefusal operation.
+	//
+	// Refuse Engagement tracking for the Destination from a link of any age.
+	//
+	// POST /preferences/{token}/engagement-tracking-refusals
+	SitePublicPreferencesCreateEngagementTrackingRefusal(ctx context.Context, params SitePublicPreferencesCreateEngagementTrackingRefusalParams, options ...RequestOption) (*SitePreferenceResult, error)
+	// SitePublicPreferencesCreateFreshLink invokes SitePublicPreferences_createFreshLink operation.
+	//
+	// Request a fresh Preference page link. The response is the same whether a message is sent.
+	//
+	// POST /preferences/{token}/fresh-links
+	SitePublicPreferencesCreateFreshLink(ctx context.Context, params SitePublicPreferencesCreateFreshLinkParams, options ...RequestOption) (*SitePreferenceResult, error)
+	// SitePublicPreferencesCreateOptOut invokes SitePublicPreferences_createOptOut operation.
 	//
 	// Opt out of one listed source. An SMS opt-out stops the entire Channel.
 	//
 	// POST /preferences/{token}/opt-outs
-	SitePublicPreferencesOptOut(ctx context.Context, request *SitePreferenceOptOutInput, params SitePublicPreferencesOptOutParams, options ...RequestOption) (*SitePreferenceResult, error)
+	SitePublicPreferencesCreateOptOut(ctx context.Context, request *SitePreferenceOptOutInput, params SitePublicPreferencesCreateOptOutParams, options ...RequestOption) (*SitePreferenceResult, error)
+	// SitePublicPreferencesCreateReturn invokes SitePublicPreferences_createReturn operation.
+	//
+	// Return to a source on email or Telegram, or from everything on email, using fresh proof.
+	//
+	// POST /preferences/{token}/returns
+	SitePublicPreferencesCreateReturn(ctx context.Context, request *SitePreferenceReturnInput, params SitePublicPreferencesCreateReturnParams, options ...RequestOption) (*SitePreferenceResult, error)
 	// SitePublicPreferencesRead invokes SitePublicPreferences_read operation.
 	//
 	// Read the recipient's preferences (ADR 0121). Reading never changes consent.
 	//
 	// GET /preferences/{token}
 	SitePublicPreferencesRead(ctx context.Context, params SitePublicPreferencesReadParams, options ...RequestOption) (*SitePreferencePage, error)
-	// SitePublicPreferencesRefuseTracking invokes SitePublicPreferences_refuseTracking operation.
-	//
-	// Refuse Engagement tracking for the Destination from a link of any age.
-	//
-	// POST /preferences/{token}/engagement-tracking-refusals
-	SitePublicPreferencesRefuseTracking(ctx context.Context, params SitePublicPreferencesRefuseTrackingParams, options ...RequestOption) (*SitePreferenceResult, error)
-	// SitePublicPreferencesRequestConfirmation invokes SitePublicPreferences_requestConfirmation operation.
-	//
-	// Request a confirmation email to return from everything using an older link.
-	//
-	// POST /preferences/{token}/confirmation-requests
-	SitePublicPreferencesRequestConfirmation(ctx context.Context, params SitePublicPreferencesRequestConfirmationParams, options ...RequestOption) (*SitePreferenceResult, error)
-	// SitePublicPreferencesRequestFreshLink invokes SitePublicPreferences_requestFreshLink operation.
-	//
-	// Request a fresh Preference page link. The response is the same whether a message is sent.
-	//
-	// POST /preferences/{token}/fresh-links
-	SitePublicPreferencesRequestFreshLink(ctx context.Context, params SitePublicPreferencesRequestFreshLinkParams, options ...RequestOption) (*SitePreferenceResult, error)
-	// SitePublicPreferencesReturnToSource invokes SitePublicPreferences_returnToSource operation.
-	//
-	// Return to a source on email or Telegram, or from everything on email, using fresh proof.
-	//
-	// POST /preferences/{token}/returns
-	SitePublicPreferencesReturnToSource(ctx context.Context, request *SitePreferenceReturnInput, params SitePublicPreferencesReturnToSourceParams, options ...RequestOption) (*SitePreferenceResult, error)
 	// SiteRuleFiringsList invokes SiteRuleFirings_list operation.
 	//
 	// List a Rule's Firings, newest first.
@@ -1844,6 +1844,13 @@ type Invoker interface {
 	//
 	// POST /workspaces/{workspaceId}/rules
 	SiteRulesCreate(ctx context.Context, request *SiteCreateRuleInput, params SiteRulesCreateParams, options ...RequestOption) (*SiteRuleResource, error)
+	// SiteRulesCreateFiringPreview invokes SiteRules_createFiringPreview operation.
+	//
+	// Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs
+	// nothing.
+	//
+	// POST /workspaces/{workspaceId}/rules/{ruleId}/firing-previews
+	SiteRulesCreateFiringPreview(ctx context.Context, request *DryRunRuleInput, params SiteRulesCreateFiringPreviewParams, options ...RequestOption) (*RuleDryRunResource, error)
 	// SiteRulesDeactivate invokes SiteRules_deactivate operation.
 	//
 	// Deactivate a Rule: it stops firing.
@@ -1868,13 +1875,6 @@ type Invoker interface {
 	//
 	// GET /workspaces/{workspaceId}/rules
 	SiteRulesList(ctx context.Context, params SiteRulesListParams, options ...RequestOption) (*SiteRulesListOK, error)
-	// SiteRulesPreviewFiring invokes SiteRules_previewFiring operation.
-	//
-	// Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs
-	// nothing.
-	//
-	// POST /workspaces/{workspaceId}/rules/{ruleId}/firing-previews
-	SiteRulesPreviewFiring(ctx context.Context, request *DryRunRuleInput, params SiteRulesPreviewFiringParams, options ...RequestOption) (*RuleDryRunResource, error)
 	// SiteRulesPublish invokes SiteRules_publish operation.
 	//
 	// Publish a Rule: its draft becomes live, or with no draft its live version is resumed, and an
@@ -1930,15 +1930,15 @@ type Invoker interface {
 	//
 	// PUT /workspaces/{workspaceId}/sms-broadcasts/{broadcastId}
 	SiteSMSBroadcastsUpdate(ctx context.Context, request *SiteUpdateSMSBroadcastInput, params SiteSMSBroadcastsUpdateParams, options ...RequestOption) (*SiteSMSBroadcastResource, error)
-	// SiteSMSConsentsConfirm invokes SiteSmsConsents_confirm operation.
+	// SiteSMSConsentsCreateConfirmation invokes SiteSmsConsents_createConfirmation operation.
 	//
 	// Record consent the contact's phone gave outside sphericon, as an `imported` SMS Confirmation with
 	// its evidence (the same as `POST /api/confirmations`). A stronger Confirmation already on the number
 	// stays. It does not lift an opt-out. 400 when the contact has no phone.
 	//
 	// POST /workspaces/{workspaceId}/contacts/{contactId}/sms-confirmations
-	SiteSMSConsentsConfirm(ctx context.Context, request *ConsentEvidence, params SiteSMSConsentsConfirmParams, options ...RequestOption) (*SMSConsent, error)
-	// SiteSMSPreviewRender invokes SiteSmsPreview_render operation.
+	SiteSMSConsentsCreateConfirmation(ctx context.Context, request *ConsentEvidence, params SiteSMSConsentsCreateConfirmationParams, options ...RequestOption) (*SMSConsent, error)
+	// SiteSMSPreviewCreate invokes SiteSmsPreview_create operation.
 	//
 	// Render an SMS's text that is not saved, for its editor's Preview: the text a send of it would go out
 	// as to a sample Contact, from the same render, and the parts it takes. It writes nothing and sends
@@ -1946,7 +1946,7 @@ type Invoker interface {
 	// Member who may edit a message may preview it.
 	//
 	// POST /workspaces/{workspaceId}/sms-previews
-	SiteSMSPreviewRender(ctx context.Context, request *SitePreviewSMSInput, params SiteSMSPreviewRenderParams, options ...RequestOption) (*SitePreviewSMSResult, error)
+	SiteSMSPreviewCreate(ctx context.Context, request *SitePreviewSMSInput, params SiteSMSPreviewCreateParams, options ...RequestOption) (*SitePreviewSMSResult, error)
 	// SiteSchemaApplyMigrations invokes SiteSchema_applyMigrations operation.
 	//
 	// Run the migrations the database has not run, the button of the error page. Only a development build
@@ -2025,13 +2025,13 @@ type Invoker interface {
 	//
 	// GET /workspaces/{workspaceId}/segments/{segmentId}/erasure-preview
 	SiteSegmentErasurePreviewsGet(ctx context.Context, params SiteSegmentErasurePreviewsGetParams, options ...RequestOption) (*SiteSegmentErasure, error)
-	// SiteSegmentErasuresStart invokes SiteSegmentErasures_start operation.
+	// SiteSegmentErasuresCreate invokes SiteSegmentErasures_create operation.
 	//
 	// Start an Erasure when the confirmed count is current and positive. A response without a job means
 	// nothing started. A different count requires confirmation again.
 	//
 	// POST /workspaces/{workspaceId}/segments/{segmentId}/erasures
-	SiteSegmentErasuresStart(ctx context.Context, request *SiteStartSegmentErasureInput, params SiteSegmentErasuresStartParams, options ...RequestOption) (*SiteSegmentErasure, error)
+	SiteSegmentErasuresCreate(ctx context.Context, request *SiteStartSegmentErasureInput, params SiteSegmentErasuresCreateParams, options ...RequestOption) (*SiteSegmentErasure, error)
 	// SiteSegmentUsesList invokes SiteSegmentUses_list operation.
 	//
 	// List where a segment is used: its armed uses with the version each pinned (ADR 0316).
@@ -2241,19 +2241,19 @@ type Invoker interface {
 	//
 	// PUT /workspaces/{workspaceId}/telegram-broadcasts/{broadcastId}
 	SiteTelegramBroadcastsUpdate(ctx context.Context, request *SiteUpdateTelegramBroadcastInput, params SiteTelegramBroadcastsUpdateParams, options ...RequestOption) (*SiteTelegramBroadcastResource, error)
-	// SiteTelegramIssueStartLink invokes SiteTelegram_issueStartLink operation.
+	// SiteTelegramCreateStartLink invokes SiteTelegram_createStartLink operation.
 	//
 	// Issue a Telegram start link for a contact. Each call issues a new link.
 	//
 	// POST /workspaces/{workspaceId}/contacts/{contactId}/telegram-start-links
-	SiteTelegramIssueStartLink(ctx context.Context, request *IssueTelegramStartLinkInput, params SiteTelegramIssueStartLinkParams, options ...RequestOption) (*TelegramStartLinkResource, error)
+	SiteTelegramCreateStartLink(ctx context.Context, request *IssueTelegramStartLinkInput, params SiteTelegramCreateStartLinkParams, options ...RequestOption) (*TelegramStartLinkResource, error)
 	// SiteTelegramListBindings invokes SiteTelegram_listBindings operation.
 	//
 	// List the Telegram chats a contact is reached through.
 	//
 	// GET /workspaces/{workspaceId}/contacts/{contactId}/bindings
 	SiteTelegramListBindings(ctx context.Context, params SiteTelegramListBindingsParams, options ...RequestOption) ([]SiteBindingResource, error)
-	// SiteTelegramPreviewRender invokes SiteTelegramPreview_render operation.
+	// SiteTelegramPreviewCreate invokes SiteTelegramPreview_create operation.
 	//
 	// Render a Telegram message's text that is not saved, for its editor's Preview: the text a send of it
 	// would go out as to a sample Contact, from the same render. It writes nothing and sends nothing. A
@@ -2261,7 +2261,7 @@ type Invoker interface {
 	// edit a message may preview it.
 	//
 	// POST /workspaces/{workspaceId}/telegram-previews
-	SiteTelegramPreviewRender(ctx context.Context, request *SitePreviewTelegramInput, params SiteTelegramPreviewRenderParams, options ...RequestOption) (*SitePreviewTelegramResult, error)
+	SiteTelegramPreviewCreate(ctx context.Context, request *SitePreviewTelegramInput, params SiteTelegramPreviewCreateParams, options ...RequestOption) (*SitePreviewTelegramResult, error)
 	// SiteTemplatesCreate invokes SiteTemplates_create operation.
 	//
 	// Create a resource from the site UI.
@@ -2358,6 +2358,16 @@ type Invoker interface {
 	//
 	// PUT /workspaces/{workspaceId}/topics/{topicId}
 	SiteTopicsUpdate(ctx context.Context, request *SiteUpdateTopicInput, params SiteTopicsUpdateParams, options ...RequestOption) error
+	// SiteTrackingDomainsCreate invokes SiteTrackingDomains_create operation.
+	//
+	// Set the Workspace's Tracking domain (owner and admin only). With none it becomes the current one.
+	// While the current one serves it becomes the replacement (discarding a pending one) and takes over
+	// once it serves. When the current one does not serve, the new one replaces it at once. A host the
+	// Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one
+	// of the Instance's own is 400; 404 when the Instance offers no Tracking domains.
+	//
+	// POST /workspaces/{workspaceId}/tracking-domains
+	SiteTrackingDomainsCreate(ctx context.Context, request *SetTrackingDomainInput, params SiteTrackingDomainsCreateParams, options ...RequestOption) (*TrackingDomainResource, error)
 	// SiteTrackingDomainsList invokes SiteTrackingDomains_list operation.
 	//
 	// List the Workspace's Tracking domains: the current one, the replacement, then the retired ones.
@@ -2374,16 +2384,6 @@ type Invoker interface {
 	//
 	// DELETE /workspaces/{workspaceId}/tracking-domains/{trackingDomainId}
 	SiteTrackingDomainsRemove(ctx context.Context, params SiteTrackingDomainsRemoveParams, options ...RequestOption) error
-	// SiteTrackingDomainsSet invokes SiteTrackingDomains_set operation.
-	//
-	// Set the Workspace's Tracking domain (owner and admin only). With none it becomes the current one.
-	// While the current one serves it becomes the replacement (discarding a pending one) and takes over
-	// once it serves. When the current one does not serve, the new one replaces it at once. A host the
-	// Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one
-	// of the Instance's own is 400; 404 when the Instance offers no Tracking domains.
-	//
-	// POST /workspaces/{workspaceId}/tracking-domains
-	SiteTrackingDomainsSet(ctx context.Context, request *SetTrackingDomainInput, params SiteTrackingDomainsSetParams, options ...RequestOption) (*TrackingDomainResource, error)
 	// SiteTrackingDomainsVerify invokes SiteTrackingDomains_verify operation.
 	//
 	// Check the host now (owner and admin only) and answer once the check is done: the Tracking domain as
@@ -2540,6 +2540,25 @@ type Invoker interface {
 	//
 	// POST /workspaces
 	SiteWorkspacesCreate(ctx context.Context, request *SiteCreateWorkspaceInput, options ...RequestOption) (*SiteWorkspaceResource, error)
+	// SiteWorkspacesCreateAccountLinkToken invokes SiteWorkspaces_createAccountLinkToken operation.
+	//
+	// Mint an Account link token (Owner only): it is calculated and stored nowhere. Answers 404 when the
+	// installation has no Account link configured.
+	//
+	// POST /workspaces/{workspaceId}/account-link-tokens
+	SiteWorkspacesCreateAccountLinkToken(ctx context.Context, params SiteWorkspacesCreateAccountLinkTokenParams, options ...RequestOption) (*SiteAccountLinkResource, error)
+	// SiteWorkspacesCreateConsentStatement invokes SiteWorkspaces_createConsentStatement operation.
+	//
+	// State that the people the Workspace mails agreed to receive its marketing (Owner and Admin, ADR
+	// 0268). Stated once for the Workspace and never withdrawn; the Workspace keeps when and by which
+	// User. Only a person states it, here: neither `/api` nor MCP does. Until it is stated, on a `saas`
+	// Instance and while the Workspace does not require confirmed opt-in, marketing email is refused with
+	// 409 `consent_statement_required`. Stating it again changes nothing, keeps the first record and
+	// answers it. The first statement is recorded as an Audit entry. It records no Confirmation and
+	// changes no Contact.
+	//
+	// POST /workspaces/{workspaceId}/consent-statements
+	SiteWorkspacesCreateConsentStatement(ctx context.Context, params SiteWorkspacesCreateConsentStatementParams, options ...RequestOption) (*SiteConsentStatement, error)
 	// SiteWorkspacesDelete invokes SiteWorkspaces_delete operation.
 	//
 	// Delete a Workspace (Owner only). The Workspace is frozen at once and hidden: it answers 404 on its
@@ -2640,13 +2659,6 @@ type Invoker interface {
 	//
 	// GET /workspaces
 	SiteWorkspacesList(ctx context.Context, options ...RequestOption) ([]SiteWorkspaceResource, error)
-	// SiteWorkspacesMintAccountLinkToken invokes SiteWorkspaces_mintAccountLinkToken operation.
-	//
-	// Mint an Account link token (Owner only): it is calculated and stored nowhere. Answers 404 when the
-	// installation has no Account link configured.
-	//
-	// POST /workspaces/{workspaceId}/account-link-tokens
-	SiteWorkspacesMintAccountLinkToken(ctx context.Context, params SiteWorkspacesMintAccountLinkTokenParams, options ...RequestOption) (*SiteAccountLinkResource, error)
 	// SiteWorkspacesReplaceSendingRules invokes SiteWorkspaces_replaceSendingRules operation.
 	//
 	// Replace the Workspace's sending rules as a whole (Owner and Admin only): its Frequency caps and its
@@ -2704,18 +2716,6 @@ type Invoker interface {
 	//
 	// PUT /workspaces/{workspaceId}/tracker-consent
 	SiteWorkspacesSetTrackerConsent(ctx context.Context, request *SiteSetTrackerConsentInput, params SiteWorkspacesSetTrackerConsentParams, options ...RequestOption) (*SiteTrackerConsentResource, error)
-	// SiteWorkspacesStateConsent invokes SiteWorkspaces_stateConsent operation.
-	//
-	// State that the people the Workspace mails agreed to receive its marketing (Owner and Admin, ADR
-	// 0268). Stated once for the Workspace and never withdrawn; the Workspace keeps when and by which
-	// User. Only a person states it, here: neither `/api` nor MCP does. Until it is stated, on a `saas`
-	// Instance and while the Workspace does not require confirmed opt-in, marketing email is refused with
-	// 409 `consent_statement_required`. Stating it again changes nothing, keeps the first record and
-	// answers it. The first statement is recorded as an Audit entry. It records no Confirmation and
-	// changes no Contact.
-	//
-	// POST /workspaces/{workspaceId}/consent-statements
-	SiteWorkspacesStateConsent(ctx context.Context, params SiteWorkspacesStateConsentParams, options ...RequestOption) (*SiteConsentStatement, error)
 	// SiteWorkspacesUpdate invokes SiteWorkspaces_update operation.
 	//
 	// Rename a workspace, change its postal address or its time zone (Owner and Admin only; the time zone,
@@ -10093,171 +10093,6 @@ func (c *Client) sendSiteAutomationsArchive(ctx context.Context, params SiteAuto
 	return result, nil
 }
 
-// SiteAutomationsCheckUnknownPath invokes SiteAutomations_checkUnknownPath operation.
-//
-// Whether a Branch with these Conditions needs an unknown path, as Publish decides it: the editor asks
-// it of the version being edited.
-//
-// POST /workspaces/{workspaceId}/unknown-path-checks
-func (c *Client) SiteAutomationsCheckUnknownPath(ctx context.Context, request *BranchUnknownPathInput, params SiteAutomationsCheckUnknownPathParams, options ...RequestOption) (*BranchUnknownPathResult, error) {
-	res, err := c.sendSiteAutomationsCheckUnknownPath(ctx, request, params, options...)
-	return res, err
-}
-
-func (c *Client) sendSiteAutomationsCheckUnknownPath(ctx context.Context, request *BranchUnknownPathInput, params SiteAutomationsCheckUnknownPathParams, requestOptions ...RequestOption) (res *BranchUnknownPathResult, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteAutomations_checkUnknownPath"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/unknown-path-checks"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteAutomationsCheckUnknownPathOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	var reqCfg requestConfig
-	reqCfg.setDefaults(c.baseClient)
-	for _, o := range requestOptions {
-		o(&reqCfg)
-	}
-
-	stage = "BuildURL"
-	u := c.serverURL
-	if override := reqCfg.ServerURL; override != nil {
-		u = override
-	}
-	u = uri.Clone(u)
-	var pathParts [3]string
-	pathParts[0] = "/workspaces/"
-	{
-		// Encode "workspaceId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "workspaceId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := string(params.WorkspaceID); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/unknown-path-checks"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeSiteAutomationsCheckUnknownPathRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:APIKeyAuth"
-			switch err := c.securityAPIKeyAuth(ctx, SiteAutomationsCheckUnknownPathOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	if err := c.onRequest(ctx, r); err != nil {
-		return res, errors.Wrap(err, "client edit request")
-	}
-
-	if err := reqCfg.onRequest(r); err != nil {
-		return res, errors.Wrap(err, "edit request")
-	}
-
-	stage = "SendRequest"
-	resp, err := reqCfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	if err := c.onResponse(ctx, resp); err != nil {
-		return res, errors.Wrap(err, "client edit response")
-	}
-
-	if err := reqCfg.onResponse(resp); err != nil {
-		return res, errors.Wrap(err, "edit response")
-	}
-
-	stage = "DecodeResponse"
-	result, err := decodeSiteAutomationsCheckUnknownPathResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
 // SiteAutomationsCreate invokes SiteAutomations_create operation.
 //
 // Create a resource from the site UI.
@@ -10415,6 +10250,335 @@ func (c *Client) sendSiteAutomationsCreate(ctx context.Context, request *CreateA
 
 	stage = "DecodeResponse"
 	result, err := decodeSiteAutomationsCreateResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SiteAutomationsCreateHTTPStepPreview invokes SiteAutomations_createHttpStepPreview operation.
+//
+// Render an HTTP step's body for a Contact and validate it, calling nothing.
+//
+// POST /workspaces/{workspaceId}/http-step-previews
+func (c *Client) SiteAutomationsCreateHTTPStepPreview(ctx context.Context, request *DryRunHTTPStepInput, params SiteAutomationsCreateHTTPStepPreviewParams, options ...RequestOption) (*DryRunHTTPStepResult, error) {
+	res, err := c.sendSiteAutomationsCreateHTTPStepPreview(ctx, request, params, options...)
+	return res, err
+}
+
+func (c *Client) sendSiteAutomationsCreateHTTPStepPreview(ctx context.Context, request *DryRunHTTPStepInput, params SiteAutomationsCreateHTTPStepPreviewParams, requestOptions ...RequestOption) (res *DryRunHTTPStepResult, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteAutomations_createHttpStepPreview"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/http-step-previews"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteAutomationsCreateHTTPStepPreviewOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [3]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/http-step-previews"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeSiteAutomationsCreateHTTPStepPreviewRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, SiteAutomationsCreateHTTPStepPreviewOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteAutomationsCreateHTTPStepPreviewResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SiteAutomationsCreateUnknownPathCheck invokes SiteAutomations_createUnknownPathCheck operation.
+//
+// Whether a Branch with these Conditions needs an unknown path, as Publish decides it: the editor asks
+// it of the version being edited.
+//
+// POST /workspaces/{workspaceId}/unknown-path-checks
+func (c *Client) SiteAutomationsCreateUnknownPathCheck(ctx context.Context, request *BranchUnknownPathInput, params SiteAutomationsCreateUnknownPathCheckParams, options ...RequestOption) (*BranchUnknownPathResult, error) {
+	res, err := c.sendSiteAutomationsCreateUnknownPathCheck(ctx, request, params, options...)
+	return res, err
+}
+
+func (c *Client) sendSiteAutomationsCreateUnknownPathCheck(ctx context.Context, request *BranchUnknownPathInput, params SiteAutomationsCreateUnknownPathCheckParams, requestOptions ...RequestOption) (res *BranchUnknownPathResult, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteAutomations_createUnknownPathCheck"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/unknown-path-checks"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteAutomationsCreateUnknownPathCheckOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [3]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/unknown-path-checks"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeSiteAutomationsCreateUnknownPathCheckRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, SiteAutomationsCreateUnknownPathCheckOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteAutomationsCreateUnknownPathCheckResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -11092,170 +11256,6 @@ func (c *Client) sendSiteAutomationsList(ctx context.Context, params SiteAutomat
 
 	stage = "DecodeResponse"
 	result, err := decodeSiteAutomationsListResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// SiteAutomationsPreviewHTTPStep invokes SiteAutomations_previewHttpStep operation.
-//
-// Render an HTTP step's body for a Contact and validate it, calling nothing.
-//
-// POST /workspaces/{workspaceId}/http-step-previews
-func (c *Client) SiteAutomationsPreviewHTTPStep(ctx context.Context, request *DryRunHTTPStepInput, params SiteAutomationsPreviewHTTPStepParams, options ...RequestOption) (*DryRunHTTPStepResult, error) {
-	res, err := c.sendSiteAutomationsPreviewHTTPStep(ctx, request, params, options...)
-	return res, err
-}
-
-func (c *Client) sendSiteAutomationsPreviewHTTPStep(ctx context.Context, request *DryRunHTTPStepInput, params SiteAutomationsPreviewHTTPStepParams, requestOptions ...RequestOption) (res *DryRunHTTPStepResult, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteAutomations_previewHttpStep"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/http-step-previews"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteAutomationsPreviewHTTPStepOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	var reqCfg requestConfig
-	reqCfg.setDefaults(c.baseClient)
-	for _, o := range requestOptions {
-		o(&reqCfg)
-	}
-
-	stage = "BuildURL"
-	u := c.serverURL
-	if override := reqCfg.ServerURL; override != nil {
-		u = override
-	}
-	u = uri.Clone(u)
-	var pathParts [3]string
-	pathParts[0] = "/workspaces/"
-	{
-		// Encode "workspaceId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "workspaceId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := string(params.WorkspaceID); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/http-step-previews"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeSiteAutomationsPreviewHTTPStepRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:APIKeyAuth"
-			switch err := c.securityAPIKeyAuth(ctx, SiteAutomationsPreviewHTTPStepOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	if err := c.onRequest(ctx, r); err != nil {
-		return res, errors.Wrap(err, "client edit request")
-	}
-
-	if err := reqCfg.onRequest(r); err != nil {
-		return res, errors.Wrap(err, "edit request")
-	}
-
-	stage = "SendRequest"
-	resp, err := reqCfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	if err := c.onResponse(ctx, resp); err != nil {
-		return res, errors.Wrap(err, "client edit response")
-	}
-
-	if err := reqCfg.onResponse(resp); err != nil {
-		return res, errors.Wrap(err, "edit response")
-	}
-
-	stage = "DecodeResponse"
-	result, err := decodeSiteAutomationsPreviewHTTPStepResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -21959,6 +21959,356 @@ func (c *Client) sendSiteContactImportsCancel(ctx context.Context, params SiteCo
 	return result, nil
 }
 
+// SiteContactImportsCreate invokes SiteContactImports_create operation.
+//
+// Upload a CSV file of Contacts to import (ADR 0138): UTF-8 (a byte order mark allowed), its cells
+// separated by commas, semicolons or tabs, a header row first. It is refused whole when it is not
+// UTF-8, is larger than the Instance's import limit (413), has no header, has more than 200 columns or
+// cannot be read as CSV. The answer proposes a mapping from the header.
+//
+// POST /workspaces/{workspaceId}/contact-imports
+func (c *Client) SiteContactImportsCreate(ctx context.Context, request SiteContactImportsCreateReq, params SiteContactImportsCreateParams, options ...RequestOption) (*SiteContactImport, error) {
+	res, err := c.sendSiteContactImportsCreate(ctx, request, params, options...)
+	return res, err
+}
+
+func (c *Client) sendSiteContactImportsCreate(ctx context.Context, request SiteContactImportsCreateReq, params SiteContactImportsCreateParams, requestOptions ...RequestOption) (res *SiteContactImport, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteContactImports_create"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/contact-imports"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteContactImportsCreateOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [3]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/contact-imports"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeSiteContactImportsCreateRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, SiteContactImportsCreateOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteContactImportsCreateResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SiteContactImportsCreateReportLink invokes SiteContactImports_createReportLink operation.
+//
+// A link to the refused rows' report, good once, for this session, for a minute.
+//
+// POST /workspaces/{workspaceId}/contact-imports/{importId}/report-links
+func (c *Client) SiteContactImportsCreateReportLink(ctx context.Context, params SiteContactImportsCreateReportLinkParams, options ...RequestOption) (*DownloadLink, error) {
+	res, err := c.sendSiteContactImportsCreateReportLink(ctx, params, options...)
+	return res, err
+}
+
+func (c *Client) sendSiteContactImportsCreateReportLink(ctx context.Context, params SiteContactImportsCreateReportLinkParams, requestOptions ...RequestOption) (res *DownloadLink, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteContactImports_createReportLink"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/contact-imports/{importId}/report-links"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteContactImportsCreateReportLinkOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [5]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/contact-imports/"
+	{
+		// Encode "importId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "importId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.ImportID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/report-links"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, SiteContactImportsCreateReportLinkOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteContactImportsCreateReportLinkResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // SiteContactImportsGet invokes SiteContactImports_get operation.
 //
 // Read an import: its progress state, its mapping and how far its run is.
@@ -22527,189 +22877,6 @@ func (c *Client) sendSiteContactImportsReport(ctx context.Context, params SiteCo
 	return result, nil
 }
 
-// SiteContactImportsReportLink invokes SiteContactImports_reportLink operation.
-//
-// A link to the refused rows' report, good once, for this session, for a minute.
-//
-// POST /workspaces/{workspaceId}/contact-imports/{importId}/report-links
-func (c *Client) SiteContactImportsReportLink(ctx context.Context, params SiteContactImportsReportLinkParams, options ...RequestOption) (*DownloadLink, error) {
-	res, err := c.sendSiteContactImportsReportLink(ctx, params, options...)
-	return res, err
-}
-
-func (c *Client) sendSiteContactImportsReportLink(ctx context.Context, params SiteContactImportsReportLinkParams, requestOptions ...RequestOption) (res *DownloadLink, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteContactImports_reportLink"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/contact-imports/{importId}/report-links"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteContactImportsReportLinkOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	var reqCfg requestConfig
-	reqCfg.setDefaults(c.baseClient)
-	for _, o := range requestOptions {
-		o(&reqCfg)
-	}
-
-	stage = "BuildURL"
-	u := c.serverURL
-	if override := reqCfg.ServerURL; override != nil {
-		u = override
-	}
-	u = uri.Clone(u)
-	var pathParts [5]string
-	pathParts[0] = "/workspaces/"
-	{
-		// Encode "workspaceId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "workspaceId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := string(params.WorkspaceID); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/contact-imports/"
-	{
-		// Encode "importId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "importId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := string(params.ImportID); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[3] = encoded
-	}
-	pathParts[4] = "/report-links"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:APIKeyAuth"
-			switch err := c.securityAPIKeyAuth(ctx, SiteContactImportsReportLinkOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	if err := c.onRequest(ctx, r); err != nil {
-		return res, errors.Wrap(err, "client edit request")
-	}
-
-	if err := reqCfg.onRequest(r); err != nil {
-		return res, errors.Wrap(err, "edit request")
-	}
-
-	stage = "SendRequest"
-	resp, err := reqCfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	if err := c.onResponse(ctx, resp); err != nil {
-		return res, errors.Wrap(err, "client edit response")
-	}
-
-	if err := reqCfg.onResponse(resp); err != nil {
-		return res, errors.Wrap(err, "edit response")
-	}
-
-	stage = "DecodeResponse"
-	result, err := decodeSiteContactImportsReportLinkResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
 // SiteContactImportsRun invokes SiteContactImports_run operation.
 //
 // Run a `ready` import: its job writes the rows through the Contact intake, acting as the Member, and
@@ -23081,173 +23248,6 @@ func (c *Client) sendSiteContactImportsSaveMapping(ctx context.Context, request 
 
 	stage = "DecodeResponse"
 	result, err := decodeSiteContactImportsSaveMappingResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// SiteContactImportsUpload invokes SiteContactImports_upload operation.
-//
-// Upload a CSV file of Contacts to import (ADR 0138): UTF-8 (a byte order mark allowed), its cells
-// separated by commas, semicolons or tabs, a header row first. It is refused whole when it is not
-// UTF-8, is larger than the Instance's import limit (413), has no header, has more than 200 columns or
-// cannot be read as CSV. The answer proposes a mapping from the header.
-//
-// POST /workspaces/{workspaceId}/contact-imports
-func (c *Client) SiteContactImportsUpload(ctx context.Context, request SiteContactImportsUploadReq, params SiteContactImportsUploadParams, options ...RequestOption) (*SiteContactImport, error) {
-	res, err := c.sendSiteContactImportsUpload(ctx, request, params, options...)
-	return res, err
-}
-
-func (c *Client) sendSiteContactImportsUpload(ctx context.Context, request SiteContactImportsUploadReq, params SiteContactImportsUploadParams, requestOptions ...RequestOption) (res *SiteContactImport, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteContactImports_upload"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/contact-imports"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteContactImportsUploadOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	var reqCfg requestConfig
-	reqCfg.setDefaults(c.baseClient)
-	for _, o := range requestOptions {
-		o(&reqCfg)
-	}
-
-	stage = "BuildURL"
-	u := c.serverURL
-	if override := reqCfg.ServerURL; override != nil {
-		u = override
-	}
-	u = uri.Clone(u)
-	var pathParts [3]string
-	pathParts[0] = "/workspaces/"
-	{
-		// Encode "workspaceId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "workspaceId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := string(params.WorkspaceID); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/contact-imports"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeSiteContactImportsUploadRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:APIKeyAuth"
-			switch err := c.securityAPIKeyAuth(ctx, SiteContactImportsUploadOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	if err := c.onRequest(ctx, r); err != nil {
-		return res, errors.Wrap(err, "client edit request")
-	}
-
-	if err := reqCfg.onRequest(r); err != nil {
-		return res, errors.Wrap(err, "edit request")
-	}
-
-	stage = "SendRequest"
-	resp, err := reqCfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	if err := c.onResponse(ctx, resp); err != nil {
-		return res, errors.Wrap(err, "client edit response")
-	}
-
-	if err := reqCfg.onResponse(resp); err != nil {
-		return res, errors.Wrap(err, "edit response")
-	}
-
-	stage = "DecodeResponse"
-	result, err := decodeSiteContactImportsUploadResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -26687,7 +26687,7 @@ func (c *Client) sendSiteEmailBroadcastsUpdate(ctx context.Context, request *Sit
 	return result, nil
 }
 
-// SiteEmailPreviewRender invokes SiteEmailPreview_render operation.
+// SiteEmailPreviewCreate invokes SiteEmailPreview_create operation.
 //
 // Render a message's content on email that is not saved, for its editor's Preview: the body a save of
 // the same document, style and preview text would store, shown as a marketing send renders it (ADR
@@ -26695,14 +26695,14 @@ func (c *Client) sendSiteEmailBroadcastsUpdate(ctx context.Context, request *Sit
 // with every reason under its path, as a save's. Every Member who may edit a message may preview it.
 //
 // POST /workspaces/{workspaceId}/email-previews
-func (c *Client) SiteEmailPreviewRender(ctx context.Context, request *SitePreviewEmailInput, params SiteEmailPreviewRenderParams, options ...RequestOption) (*SitePreviewEmailResult, error) {
-	res, err := c.sendSiteEmailPreviewRender(ctx, request, params, options...)
+func (c *Client) SiteEmailPreviewCreate(ctx context.Context, request *SitePreviewEmailInput, params SiteEmailPreviewCreateParams, options ...RequestOption) (*SitePreviewEmailResult, error) {
+	res, err := c.sendSiteEmailPreviewCreate(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendSiteEmailPreviewRender(ctx context.Context, request *SitePreviewEmailInput, params SiteEmailPreviewRenderParams, requestOptions ...RequestOption) (res *SitePreviewEmailResult, err error) {
+func (c *Client) sendSiteEmailPreviewCreate(ctx context.Context, request *SitePreviewEmailInput, params SiteEmailPreviewCreateParams, requestOptions ...RequestOption) (res *SitePreviewEmailResult, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteEmailPreview_render"),
+		otelogen.OperationID("SiteEmailPreview_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
 		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/email-previews"),
 	}
@@ -26720,7 +26720,7 @@ func (c *Client) sendSiteEmailPreviewRender(ctx context.Context, request *SitePr
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteEmailPreviewRenderOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteEmailPreviewCreateOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -26778,7 +26778,7 @@ func (c *Client) sendSiteEmailPreviewRender(ctx context.Context, request *SitePr
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
-	if err := encodeSiteEmailPreviewRenderRequest(request, r); err != nil {
+	if err := encodeSiteEmailPreviewCreateRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
 	}
 
@@ -26787,7 +26787,7 @@ func (c *Client) sendSiteEmailPreviewRender(ctx context.Context, request *SitePr
 		var satisfied bitset
 		{
 			stage = "Security:APIKeyAuth"
-			switch err := c.securityAPIKeyAuth(ctx, SiteEmailPreviewRenderOperation, r); {
+			switch err := c.securityAPIKeyAuth(ctx, SiteEmailPreviewCreateOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -26846,7 +26846,7 @@ func (c *Client) sendSiteEmailPreviewRender(ctx context.Context, request *SitePr
 	}
 
 	stage = "DecodeResponse"
-	result, err := decodeSiteEmailPreviewRenderResponse(resp)
+	result, err := decodeSiteEmailPreviewCreateResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -28050,6 +28050,373 @@ func (c *Client) sendSiteEventSourcesArchive(ctx context.Context, params SiteEve
 	return result, nil
 }
 
+// SiteEventSourcesCreateKey invokes SiteEventSources_createKey operation.
+//
+// Issue an input's Key after loss of access. Refuses to replace a valid Key.
+//
+// POST /workspaces/{workspaceId}/event-source-inputs/{inputId}/keys
+func (c *Client) SiteEventSourcesCreateKey(ctx context.Context, params SiteEventSourcesCreateKeyParams, options ...RequestOption) (*SiteEventSourceKeyResponse, error) {
+	res, err := c.sendSiteEventSourcesCreateKey(ctx, params, options...)
+	return res, err
+}
+
+func (c *Client) sendSiteEventSourcesCreateKey(ctx context.Context, params SiteEventSourcesCreateKeyParams, requestOptions ...RequestOption) (res *SiteEventSourceKeyResponse, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteEventSources_createKey"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/event-source-inputs/{inputId}/keys"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteEventSourcesCreateKeyOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [5]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/event-source-inputs/"
+	{
+		// Encode "inputId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "inputId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.InputID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/keys"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, SiteEventSourcesCreateKeyOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteEventSourcesCreateKeyResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SiteEventSourcesCreateKeyRotation invokes SiteEventSources_createKeyRotation operation.
+//
+// Issue a new Key and allow the previous Key to authenticate for 24 hours. Refuses rotation during
+// overlap.
+//
+// POST /workspaces/{workspaceId}/event-source-inputs/{inputId}/key-rotations
+func (c *Client) SiteEventSourcesCreateKeyRotation(ctx context.Context, params SiteEventSourcesCreateKeyRotationParams, options ...RequestOption) (*SiteEventSourceKeyResponse, error) {
+	res, err := c.sendSiteEventSourcesCreateKeyRotation(ctx, params, options...)
+	return res, err
+}
+
+func (c *Client) sendSiteEventSourcesCreateKeyRotation(ctx context.Context, params SiteEventSourcesCreateKeyRotationParams, requestOptions ...RequestOption) (res *SiteEventSourceKeyResponse, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteEventSources_createKeyRotation"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/event-source-inputs/{inputId}/key-rotations"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteEventSourcesCreateKeyRotationOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [5]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/event-source-inputs/"
+	{
+		// Encode "inputId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "inputId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.InputID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/key-rotations"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, SiteEventSourcesCreateKeyRotationOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteEventSourcesCreateKeyRotationResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // SiteEventSourcesDisable invokes SiteEventSources_disable operation.
 //
 // Pause intake while keeping the input and its Keys.
@@ -28409,189 +28776,6 @@ func (c *Client) sendSiteEventSourcesEnable(ctx context.Context, params SiteEven
 
 	stage = "DecodeResponse"
 	result, err := decodeSiteEventSourcesEnableResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// SiteEventSourcesIssueKey invokes SiteEventSources_issueKey operation.
-//
-// Issue an input's Key after loss of access. Refuses to replace a valid Key.
-//
-// POST /workspaces/{workspaceId}/event-source-inputs/{inputId}/keys
-func (c *Client) SiteEventSourcesIssueKey(ctx context.Context, params SiteEventSourcesIssueKeyParams, options ...RequestOption) (*SiteEventSourceKeyResponse, error) {
-	res, err := c.sendSiteEventSourcesIssueKey(ctx, params, options...)
-	return res, err
-}
-
-func (c *Client) sendSiteEventSourcesIssueKey(ctx context.Context, params SiteEventSourcesIssueKeyParams, requestOptions ...RequestOption) (res *SiteEventSourceKeyResponse, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteEventSources_issueKey"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/event-source-inputs/{inputId}/keys"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteEventSourcesIssueKeyOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	var reqCfg requestConfig
-	reqCfg.setDefaults(c.baseClient)
-	for _, o := range requestOptions {
-		o(&reqCfg)
-	}
-
-	stage = "BuildURL"
-	u := c.serverURL
-	if override := reqCfg.ServerURL; override != nil {
-		u = override
-	}
-	u = uri.Clone(u)
-	var pathParts [5]string
-	pathParts[0] = "/workspaces/"
-	{
-		// Encode "workspaceId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "workspaceId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := string(params.WorkspaceID); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/event-source-inputs/"
-	{
-		// Encode "inputId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "inputId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := string(params.InputID); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[3] = encoded
-	}
-	pathParts[4] = "/keys"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:APIKeyAuth"
-			switch err := c.securityAPIKeyAuth(ctx, SiteEventSourcesIssueKeyOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	if err := c.onRequest(ctx, r); err != nil {
-		return res, errors.Wrap(err, "client edit request")
-	}
-
-	if err := reqCfg.onRequest(r); err != nil {
-		return res, errors.Wrap(err, "edit request")
-	}
-
-	stage = "SendRequest"
-	resp, err := reqCfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	if err := c.onResponse(ctx, resp); err != nil {
-		return res, errors.Wrap(err, "client edit response")
-	}
-
-	if err := reqCfg.onResponse(resp); err != nil {
-		return res, errors.Wrap(err, "edit response")
-	}
-
-	stage = "DecodeResponse"
-	result, err := decodeSiteEventSourcesIssueKeyResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -29324,190 +29508,6 @@ func (c *Client) sendSiteEventSourcesRevokeKeys(ctx context.Context, params Site
 
 	stage = "DecodeResponse"
 	result, err := decodeSiteEventSourcesRevokeKeysResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// SiteEventSourcesRotateKey invokes SiteEventSources_rotateKey operation.
-//
-// Issue a new Key and allow the previous Key to authenticate for 24 hours. Refuses rotation during
-// overlap.
-//
-// POST /workspaces/{workspaceId}/event-source-inputs/{inputId}/key-rotations
-func (c *Client) SiteEventSourcesRotateKey(ctx context.Context, params SiteEventSourcesRotateKeyParams, options ...RequestOption) (*SiteEventSourceKeyResponse, error) {
-	res, err := c.sendSiteEventSourcesRotateKey(ctx, params, options...)
-	return res, err
-}
-
-func (c *Client) sendSiteEventSourcesRotateKey(ctx context.Context, params SiteEventSourcesRotateKeyParams, requestOptions ...RequestOption) (res *SiteEventSourceKeyResponse, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteEventSources_rotateKey"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/event-source-inputs/{inputId}/key-rotations"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteEventSourcesRotateKeyOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	var reqCfg requestConfig
-	reqCfg.setDefaults(c.baseClient)
-	for _, o := range requestOptions {
-		o(&reqCfg)
-	}
-
-	stage = "BuildURL"
-	u := c.serverURL
-	if override := reqCfg.ServerURL; override != nil {
-		u = override
-	}
-	u = uri.Clone(u)
-	var pathParts [5]string
-	pathParts[0] = "/workspaces/"
-	{
-		// Encode "workspaceId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "workspaceId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := string(params.WorkspaceID); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/event-source-inputs/"
-	{
-		// Encode "inputId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "inputId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := string(params.InputID); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[3] = encoded
-	}
-	pathParts[4] = "/key-rotations"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:APIKeyAuth"
-			switch err := c.securityAPIKeyAuth(ctx, SiteEventSourcesRotateKeyOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	if err := c.onRequest(ctx, r); err != nil {
-		return res, errors.Wrap(err, "client edit request")
-	}
-
-	if err := reqCfg.onRequest(r); err != nil {
-		return res, errors.Wrap(err, "edit request")
-	}
-
-	stage = "SendRequest"
-	resp, err := reqCfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	if err := c.onResponse(ctx, resp); err != nil {
-		return res, errors.Wrap(err, "client edit response")
-	}
-
-	if err := reqCfg.onResponse(resp); err != nil {
-		return res, errors.Wrap(err, "edit response")
-	}
-
-	stage = "DecodeResponse"
-	result, err := decodeSiteEventSourcesRotateKeyResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -31290,6 +31290,175 @@ func (c *Client) sendSiteIdentitySecretRegenerate(ctx context.Context, params Si
 	return result, nil
 }
 
+// SiteImagesCreate invokes SiteImages_create operation.
+//
+// Upload a picture to the Workspace's image library: the file's bytes as the body, stored as they are.
+// Its type is read from the bytes, whatever the request or the file name says: a PNG, a JPEG or a GIF
+// (an animated one included); anything else, an SVG or a WebP among them, is refused (400). A file
+// larger than the Instance's image limit is refused before it is stored (413). The answer is 409 with
+// code `image_storage_not_configured` when the Instance has no storage for uploads. Every Member who
+// may edit a message may upload.
+//
+// POST /workspaces/{workspaceId}/images
+func (c *Client) SiteImagesCreate(ctx context.Context, request SiteImagesCreateReq, params SiteImagesCreateParams, options ...RequestOption) (*SiteImage, error) {
+	res, err := c.sendSiteImagesCreate(ctx, request, params, options...)
+	return res, err
+}
+
+func (c *Client) sendSiteImagesCreate(ctx context.Context, request SiteImagesCreateReq, params SiteImagesCreateParams, requestOptions ...RequestOption) (res *SiteImage, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteImages_create"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/images"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteImagesCreateOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [3]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/images"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeSiteImagesCreateRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, SiteImagesCreateOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteImagesCreateResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // SiteImagesList invokes SiteImages_list operation.
 //
 // List the Workspace's image library, newest first: the pictures its Members uploaded, for a message
@@ -31483,175 +31652,6 @@ func (c *Client) sendSiteImagesList(ctx context.Context, params SiteImagesListPa
 
 	stage = "DecodeResponse"
 	result, err := decodeSiteImagesListResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// SiteImagesUpload invokes SiteImages_upload operation.
-//
-// Upload a picture to the Workspace's image library: the file's bytes as the body, stored as they are.
-// Its type is read from the bytes, whatever the request or the file name says: a PNG, a JPEG or a GIF
-// (an animated one included); anything else, an SVG or a WebP among them, is refused (400). A file
-// larger than the Instance's image limit is refused before it is stored (413). The answer is 409 with
-// code `image_storage_not_configured` when the Instance has no storage for uploads. Every Member who
-// may edit a message may upload.
-//
-// POST /workspaces/{workspaceId}/images
-func (c *Client) SiteImagesUpload(ctx context.Context, request SiteImagesUploadReq, params SiteImagesUploadParams, options ...RequestOption) (*SiteImage, error) {
-	res, err := c.sendSiteImagesUpload(ctx, request, params, options...)
-	return res, err
-}
-
-func (c *Client) sendSiteImagesUpload(ctx context.Context, request SiteImagesUploadReq, params SiteImagesUploadParams, requestOptions ...RequestOption) (res *SiteImage, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteImages_upload"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/images"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteImagesUploadOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	var reqCfg requestConfig
-	reqCfg.setDefaults(c.baseClient)
-	for _, o := range requestOptions {
-		o(&reqCfg)
-	}
-
-	stage = "BuildURL"
-	u := c.serverURL
-	if override := reqCfg.ServerURL; override != nil {
-		u = override
-	}
-	u = uri.Clone(u)
-	var pathParts [3]string
-	pathParts[0] = "/workspaces/"
-	{
-		// Encode "workspaceId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "workspaceId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := string(params.WorkspaceID); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/images"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeSiteImagesUploadRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:APIKeyAuth"
-			switch err := c.securityAPIKeyAuth(ctx, SiteImagesUploadOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	if err := c.onRequest(ctx, r); err != nil {
-		return res, errors.Wrap(err, "client edit request")
-	}
-
-	if err := reqCfg.onRequest(r); err != nil {
-		return res, errors.Wrap(err, "edit request")
-	}
-
-	stage = "SendRequest"
-	resp, err := reqCfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	if err := c.onResponse(ctx, resp); err != nil {
-		return res, errors.Wrap(err, "client edit response")
-	}
-
-	if err := reqCfg.onResponse(resp); err != nil {
-		return res, errors.Wrap(err, "edit response")
-	}
-
-	stage = "DecodeResponse"
-	result, err := decodeSiteImagesUploadResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -34295,21 +34295,21 @@ func (c *Client) sendSiteInvitationsResend(ctx context.Context, params SiteInvit
 	return result, nil
 }
 
-// SiteJoinDomainsAdd invokes SiteJoinDomains_add operation.
+// SiteJoinDomainsCreate invokes SiteJoinDomains_create operation.
 //
 // Add a Join domain (owner and admin only). It starts pending, with the TXT record to publish at
 // `_sphericon-join.<domain>`. Another Workspace's claim never blocks it. An invalid hostname is 400, a
 // domain the Workspace already has is 409.
 //
 // POST /workspaces/{workspaceId}/join-domains
-func (c *Client) SiteJoinDomainsAdd(ctx context.Context, request *SiteAddJoinDomainInput, params SiteJoinDomainsAddParams, options ...RequestOption) (*SiteJoinDomainResource, error) {
-	res, err := c.sendSiteJoinDomainsAdd(ctx, request, params, options...)
+func (c *Client) SiteJoinDomainsCreate(ctx context.Context, request *SiteAddJoinDomainInput, params SiteJoinDomainsCreateParams, options ...RequestOption) (*SiteJoinDomainResource, error) {
+	res, err := c.sendSiteJoinDomainsCreate(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendSiteJoinDomainsAdd(ctx context.Context, request *SiteAddJoinDomainInput, params SiteJoinDomainsAddParams, requestOptions ...RequestOption) (res *SiteJoinDomainResource, err error) {
+func (c *Client) sendSiteJoinDomainsCreate(ctx context.Context, request *SiteAddJoinDomainInput, params SiteJoinDomainsCreateParams, requestOptions ...RequestOption) (res *SiteJoinDomainResource, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteJoinDomains_add"),
+		otelogen.OperationID("SiteJoinDomains_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
 		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/join-domains"),
 	}
@@ -34327,7 +34327,7 @@ func (c *Client) sendSiteJoinDomainsAdd(ctx context.Context, request *SiteAddJoi
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteJoinDomainsAddOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteJoinDomainsCreateOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -34385,7 +34385,7 @@ func (c *Client) sendSiteJoinDomainsAdd(ctx context.Context, request *SiteAddJoi
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
-	if err := encodeSiteJoinDomainsAddRequest(request, r); err != nil {
+	if err := encodeSiteJoinDomainsCreateRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
 	}
 
@@ -34394,7 +34394,7 @@ func (c *Client) sendSiteJoinDomainsAdd(ctx context.Context, request *SiteAddJoi
 		var satisfied bitset
 		{
 			stage = "Security:APIKeyAuth"
-			switch err := c.securityAPIKeyAuth(ctx, SiteJoinDomainsAddOperation, r); {
+			switch err := c.securityAPIKeyAuth(ctx, SiteJoinDomainsCreateOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -34453,7 +34453,7 @@ func (c *Client) sendSiteJoinDomainsAdd(ctx context.Context, request *SiteAddJoi
 	}
 
 	stage = "DecodeResponse"
-	result, err := decodeSiteJoinDomainsAddResponse(resp)
+	result, err := decodeSiteJoinDomainsCreateResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -42855,6 +42855,135 @@ func (c *Client) sendSitePrivacyLookupsCreate(ctx context.Context, request *Site
 	return result, nil
 }
 
+// SitePublicConfirmationsCreateRenewal invokes SitePublicConfirmations_createRenewal operation.
+//
+// Send a new confirmation link, from the page of an expired one (ADR 0013): a request the person
+// makes, which only a Suppression of the address stops. The answer is the same whether or not a mail
+// goes out (an address over its limit, suppressed, or no longer the contact's), so the page says
+// nothing about an address; `confirmed` when it holds a Confirmation already. 409
+// `confirmation_email_required` while the Workspace has no confirmation email set up.
+//
+// POST /confirmations/{token}/renewals
+func (c *Client) SitePublicConfirmationsCreateRenewal(ctx context.Context, params SitePublicConfirmationsCreateRenewalParams, options ...RequestOption) (*ConfirmationRequestResult, error) {
+	res, err := c.sendSitePublicConfirmationsCreateRenewal(ctx, params, options...)
+	return res, err
+}
+
+func (c *Client) sendSitePublicConfirmationsCreateRenewal(ctx context.Context, params SitePublicConfirmationsCreateRenewalParams, requestOptions ...RequestOption) (res *ConfirmationRequestResult, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SitePublicConfirmations_createRenewal"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/confirmations/{token}/renewals"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SitePublicConfirmationsCreateRenewalOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [3]string
+	pathParts[0] = "/confirmations/"
+	{
+		// Encode "token" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "token",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.Token))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/renewals"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeSitePublicConfirmationsCreateRenewalResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // SitePublicConfirmationsPerform invokes SitePublicConfirmations_perform operation.
 //
 // Perform a double opt-in confirmation (ADR 0013). The deliberate human act behind the confirmation
@@ -43100,135 +43229,6 @@ func (c *Client) sendSitePublicConfirmationsRead(ctx context.Context, params Sit
 
 	stage = "DecodeResponse"
 	result, err := decodeSitePublicConfirmationsReadResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// SitePublicConfirmationsRenew invokes SitePublicConfirmations_renew operation.
-//
-// Send a new confirmation link, from the page of an expired one (ADR 0013): a request the person
-// makes, which only a Suppression of the address stops. The answer is the same whether or not a mail
-// goes out (an address over its limit, suppressed, or no longer the contact's), so the page says
-// nothing about an address; `confirmed` when it holds a Confirmation already. 409
-// `confirmation_email_required` while the Workspace has no confirmation email set up.
-//
-// POST /confirmations/{token}/renewals
-func (c *Client) SitePublicConfirmationsRenew(ctx context.Context, params SitePublicConfirmationsRenewParams, options ...RequestOption) (*ConfirmationRequestResult, error) {
-	res, err := c.sendSitePublicConfirmationsRenew(ctx, params, options...)
-	return res, err
-}
-
-func (c *Client) sendSitePublicConfirmationsRenew(ctx context.Context, params SitePublicConfirmationsRenewParams, requestOptions ...RequestOption) (res *ConfirmationRequestResult, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SitePublicConfirmations_renew"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/confirmations/{token}/renewals"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SitePublicConfirmationsRenewOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	var reqCfg requestConfig
-	reqCfg.setDefaults(c.baseClient)
-	for _, o := range requestOptions {
-		o(&reqCfg)
-	}
-
-	stage = "BuildURL"
-	u := c.serverURL
-	if override := reqCfg.ServerURL; override != nil {
-		u = override
-	}
-	u = uri.Clone(u)
-	var pathParts [3]string
-	pathParts[0] = "/confirmations/"
-	{
-		// Encode "token" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "token",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			return e.EncodeValue(conv.StringToString(params.Token))
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/renewals"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-
-	if err := c.onRequest(ctx, r); err != nil {
-		return res, errors.Wrap(err, "client edit request")
-	}
-
-	if err := reqCfg.onRequest(r); err != nil {
-		return res, errors.Wrap(err, "edit request")
-	}
-
-	stage = "SendRequest"
-	resp, err := reqCfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	if err := c.onResponse(ctx, resp); err != nil {
-		return res, errors.Wrap(err, "client edit response")
-	}
-
-	if err := reqCfg.onResponse(resp); err != nil {
-		return res, errors.Wrap(err, "edit response")
-	}
-
-	stage = "DecodeResponse"
-	result, err := decodeSitePublicConfirmationsRenewResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -43810,19 +43810,144 @@ func (c *Client) sendSitePublicJoinLinksLookup(ctx context.Context, params SiteP
 	return result, nil
 }
 
-// SitePublicPreferencesGrantTracking invokes SitePublicPreferences_grantTracking operation.
+// SitePublicPreferencesCreateConfirmationRequest invokes SitePublicPreferences_createConfirmationRequest operation.
+//
+// Request a confirmation email to return from everything using an older link.
+//
+// POST /preferences/{token}/confirmation-requests
+func (c *Client) SitePublicPreferencesCreateConfirmationRequest(ctx context.Context, params SitePublicPreferencesCreateConfirmationRequestParams, options ...RequestOption) (*SitePreferenceResult, error) {
+	res, err := c.sendSitePublicPreferencesCreateConfirmationRequest(ctx, params, options...)
+	return res, err
+}
+
+func (c *Client) sendSitePublicPreferencesCreateConfirmationRequest(ctx context.Context, params SitePublicPreferencesCreateConfirmationRequestParams, requestOptions ...RequestOption) (res *SitePreferenceResult, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SitePublicPreferences_createConfirmationRequest"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/preferences/{token}/confirmation-requests"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SitePublicPreferencesCreateConfirmationRequestOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [3]string
+	pathParts[0] = "/preferences/"
+	{
+		// Encode "token" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "token",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.Token))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/confirmation-requests"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeSitePublicPreferencesCreateConfirmationRequestResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SitePublicPreferencesCreateEngagementTrackingGrant invokes SitePublicPreferences_createEngagementTrackingGrant operation.
 //
 // Grant Engagement tracking for the Destination with fresh proof.
 //
 // POST /preferences/{token}/engagement-tracking-grants
-func (c *Client) SitePublicPreferencesGrantTracking(ctx context.Context, params SitePublicPreferencesGrantTrackingParams, options ...RequestOption) (*SitePreferenceResult, error) {
-	res, err := c.sendSitePublicPreferencesGrantTracking(ctx, params, options...)
+func (c *Client) SitePublicPreferencesCreateEngagementTrackingGrant(ctx context.Context, params SitePublicPreferencesCreateEngagementTrackingGrantParams, options ...RequestOption) (*SitePreferenceResult, error) {
+	res, err := c.sendSitePublicPreferencesCreateEngagementTrackingGrant(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendSitePublicPreferencesGrantTracking(ctx context.Context, params SitePublicPreferencesGrantTrackingParams, requestOptions ...RequestOption) (res *SitePreferenceResult, err error) {
+func (c *Client) sendSitePublicPreferencesCreateEngagementTrackingGrant(ctx context.Context, params SitePublicPreferencesCreateEngagementTrackingGrantParams, requestOptions ...RequestOption) (res *SitePreferenceResult, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SitePublicPreferences_grantTracking"),
+		otelogen.OperationID("SitePublicPreferences_createEngagementTrackingGrant"),
 		semconv.HTTPRequestMethodKey.String("POST"),
 		semconv.URLTemplateKey.String("/preferences/{token}/engagement-tracking-grants"),
 	}
@@ -43840,7 +43965,7 @@ func (c *Client) sendSitePublicPreferencesGrantTracking(ctx context.Context, par
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SitePublicPreferencesGrantTrackingOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, SitePublicPreferencesCreateEngagementTrackingGrantOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -43927,7 +44052,7 @@ func (c *Client) sendSitePublicPreferencesGrantTracking(ctx context.Context, par
 	}
 
 	stage = "DecodeResponse"
-	result, err := decodeSitePublicPreferencesGrantTrackingResponse(resp)
+	result, err := decodeSitePublicPreferencesCreateEngagementTrackingGrantResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -43935,19 +44060,269 @@ func (c *Client) sendSitePublicPreferencesGrantTracking(ctx context.Context, par
 	return result, nil
 }
 
-// SitePublicPreferencesOptOut invokes SitePublicPreferences_optOut operation.
+// SitePublicPreferencesCreateEngagementTrackingRefusal invokes SitePublicPreferences_createEngagementTrackingRefusal operation.
+//
+// Refuse Engagement tracking for the Destination from a link of any age.
+//
+// POST /preferences/{token}/engagement-tracking-refusals
+func (c *Client) SitePublicPreferencesCreateEngagementTrackingRefusal(ctx context.Context, params SitePublicPreferencesCreateEngagementTrackingRefusalParams, options ...RequestOption) (*SitePreferenceResult, error) {
+	res, err := c.sendSitePublicPreferencesCreateEngagementTrackingRefusal(ctx, params, options...)
+	return res, err
+}
+
+func (c *Client) sendSitePublicPreferencesCreateEngagementTrackingRefusal(ctx context.Context, params SitePublicPreferencesCreateEngagementTrackingRefusalParams, requestOptions ...RequestOption) (res *SitePreferenceResult, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SitePublicPreferences_createEngagementTrackingRefusal"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/preferences/{token}/engagement-tracking-refusals"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SitePublicPreferencesCreateEngagementTrackingRefusalOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [3]string
+	pathParts[0] = "/preferences/"
+	{
+		// Encode "token" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "token",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.Token))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/engagement-tracking-refusals"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeSitePublicPreferencesCreateEngagementTrackingRefusalResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SitePublicPreferencesCreateFreshLink invokes SitePublicPreferences_createFreshLink operation.
+//
+// Request a fresh Preference page link. The response is the same whether a message is sent.
+//
+// POST /preferences/{token}/fresh-links
+func (c *Client) SitePublicPreferencesCreateFreshLink(ctx context.Context, params SitePublicPreferencesCreateFreshLinkParams, options ...RequestOption) (*SitePreferenceResult, error) {
+	res, err := c.sendSitePublicPreferencesCreateFreshLink(ctx, params, options...)
+	return res, err
+}
+
+func (c *Client) sendSitePublicPreferencesCreateFreshLink(ctx context.Context, params SitePublicPreferencesCreateFreshLinkParams, requestOptions ...RequestOption) (res *SitePreferenceResult, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SitePublicPreferences_createFreshLink"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/preferences/{token}/fresh-links"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SitePublicPreferencesCreateFreshLinkOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [3]string
+	pathParts[0] = "/preferences/"
+	{
+		// Encode "token" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "token",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.Token))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/fresh-links"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeSitePublicPreferencesCreateFreshLinkResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SitePublicPreferencesCreateOptOut invokes SitePublicPreferences_createOptOut operation.
 //
 // Opt out of one listed source. An SMS opt-out stops the entire Channel.
 //
 // POST /preferences/{token}/opt-outs
-func (c *Client) SitePublicPreferencesOptOut(ctx context.Context, request *SitePreferenceOptOutInput, params SitePublicPreferencesOptOutParams, options ...RequestOption) (*SitePreferenceResult, error) {
-	res, err := c.sendSitePublicPreferencesOptOut(ctx, request, params, options...)
+func (c *Client) SitePublicPreferencesCreateOptOut(ctx context.Context, request *SitePreferenceOptOutInput, params SitePublicPreferencesCreateOptOutParams, options ...RequestOption) (*SitePreferenceResult, error) {
+	res, err := c.sendSitePublicPreferencesCreateOptOut(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendSitePublicPreferencesOptOut(ctx context.Context, request *SitePreferenceOptOutInput, params SitePublicPreferencesOptOutParams, requestOptions ...RequestOption) (res *SitePreferenceResult, err error) {
+func (c *Client) sendSitePublicPreferencesCreateOptOut(ctx context.Context, request *SitePreferenceOptOutInput, params SitePublicPreferencesCreateOptOutParams, requestOptions ...RequestOption) (res *SitePreferenceResult, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SitePublicPreferences_optOut"),
+		otelogen.OperationID("SitePublicPreferences_createOptOut"),
 		semconv.HTTPRequestMethodKey.String("POST"),
 		semconv.URLTemplateKey.String("/preferences/{token}/opt-outs"),
 	}
@@ -43965,7 +44340,7 @@ func (c *Client) sendSitePublicPreferencesOptOut(ctx context.Context, request *S
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SitePublicPreferencesOptOutOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, SitePublicPreferencesCreateOptOutOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -44020,7 +44395,7 @@ func (c *Client) sendSitePublicPreferencesOptOut(ctx context.Context, request *S
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
-	if err := encodeSitePublicPreferencesOptOutRequest(request, r); err != nil {
+	if err := encodeSitePublicPreferencesCreateOptOutRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
 	}
 
@@ -44055,7 +44430,135 @@ func (c *Client) sendSitePublicPreferencesOptOut(ctx context.Context, request *S
 	}
 
 	stage = "DecodeResponse"
-	result, err := decodeSitePublicPreferencesOptOutResponse(resp)
+	result, err := decodeSitePublicPreferencesCreateOptOutResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SitePublicPreferencesCreateReturn invokes SitePublicPreferences_createReturn operation.
+//
+// Return to a source on email or Telegram, or from everything on email, using fresh proof.
+//
+// POST /preferences/{token}/returns
+func (c *Client) SitePublicPreferencesCreateReturn(ctx context.Context, request *SitePreferenceReturnInput, params SitePublicPreferencesCreateReturnParams, options ...RequestOption) (*SitePreferenceResult, error) {
+	res, err := c.sendSitePublicPreferencesCreateReturn(ctx, request, params, options...)
+	return res, err
+}
+
+func (c *Client) sendSitePublicPreferencesCreateReturn(ctx context.Context, request *SitePreferenceReturnInput, params SitePublicPreferencesCreateReturnParams, requestOptions ...RequestOption) (res *SitePreferenceResult, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SitePublicPreferences_createReturn"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/preferences/{token}/returns"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SitePublicPreferencesCreateReturnOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [3]string
+	pathParts[0] = "/preferences/"
+	{
+		// Encode "token" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "token",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.Token))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/returns"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeSitePublicPreferencesCreateReturnRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeSitePublicPreferencesCreateReturnResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -44180,509 +44683,6 @@ func (c *Client) sendSitePublicPreferencesRead(ctx context.Context, params SiteP
 
 	stage = "DecodeResponse"
 	result, err := decodeSitePublicPreferencesReadResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// SitePublicPreferencesRefuseTracking invokes SitePublicPreferences_refuseTracking operation.
-//
-// Refuse Engagement tracking for the Destination from a link of any age.
-//
-// POST /preferences/{token}/engagement-tracking-refusals
-func (c *Client) SitePublicPreferencesRefuseTracking(ctx context.Context, params SitePublicPreferencesRefuseTrackingParams, options ...RequestOption) (*SitePreferenceResult, error) {
-	res, err := c.sendSitePublicPreferencesRefuseTracking(ctx, params, options...)
-	return res, err
-}
-
-func (c *Client) sendSitePublicPreferencesRefuseTracking(ctx context.Context, params SitePublicPreferencesRefuseTrackingParams, requestOptions ...RequestOption) (res *SitePreferenceResult, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SitePublicPreferences_refuseTracking"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/preferences/{token}/engagement-tracking-refusals"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SitePublicPreferencesRefuseTrackingOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	var reqCfg requestConfig
-	reqCfg.setDefaults(c.baseClient)
-	for _, o := range requestOptions {
-		o(&reqCfg)
-	}
-
-	stage = "BuildURL"
-	u := c.serverURL
-	if override := reqCfg.ServerURL; override != nil {
-		u = override
-	}
-	u = uri.Clone(u)
-	var pathParts [3]string
-	pathParts[0] = "/preferences/"
-	{
-		// Encode "token" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "token",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			return e.EncodeValue(conv.StringToString(params.Token))
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/engagement-tracking-refusals"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-
-	if err := c.onRequest(ctx, r); err != nil {
-		return res, errors.Wrap(err, "client edit request")
-	}
-
-	if err := reqCfg.onRequest(r); err != nil {
-		return res, errors.Wrap(err, "edit request")
-	}
-
-	stage = "SendRequest"
-	resp, err := reqCfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	if err := c.onResponse(ctx, resp); err != nil {
-		return res, errors.Wrap(err, "client edit response")
-	}
-
-	if err := reqCfg.onResponse(resp); err != nil {
-		return res, errors.Wrap(err, "edit response")
-	}
-
-	stage = "DecodeResponse"
-	result, err := decodeSitePublicPreferencesRefuseTrackingResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// SitePublicPreferencesRequestConfirmation invokes SitePublicPreferences_requestConfirmation operation.
-//
-// Request a confirmation email to return from everything using an older link.
-//
-// POST /preferences/{token}/confirmation-requests
-func (c *Client) SitePublicPreferencesRequestConfirmation(ctx context.Context, params SitePublicPreferencesRequestConfirmationParams, options ...RequestOption) (*SitePreferenceResult, error) {
-	res, err := c.sendSitePublicPreferencesRequestConfirmation(ctx, params, options...)
-	return res, err
-}
-
-func (c *Client) sendSitePublicPreferencesRequestConfirmation(ctx context.Context, params SitePublicPreferencesRequestConfirmationParams, requestOptions ...RequestOption) (res *SitePreferenceResult, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SitePublicPreferences_requestConfirmation"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/preferences/{token}/confirmation-requests"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SitePublicPreferencesRequestConfirmationOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	var reqCfg requestConfig
-	reqCfg.setDefaults(c.baseClient)
-	for _, o := range requestOptions {
-		o(&reqCfg)
-	}
-
-	stage = "BuildURL"
-	u := c.serverURL
-	if override := reqCfg.ServerURL; override != nil {
-		u = override
-	}
-	u = uri.Clone(u)
-	var pathParts [3]string
-	pathParts[0] = "/preferences/"
-	{
-		// Encode "token" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "token",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			return e.EncodeValue(conv.StringToString(params.Token))
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/confirmation-requests"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-
-	if err := c.onRequest(ctx, r); err != nil {
-		return res, errors.Wrap(err, "client edit request")
-	}
-
-	if err := reqCfg.onRequest(r); err != nil {
-		return res, errors.Wrap(err, "edit request")
-	}
-
-	stage = "SendRequest"
-	resp, err := reqCfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	if err := c.onResponse(ctx, resp); err != nil {
-		return res, errors.Wrap(err, "client edit response")
-	}
-
-	if err := reqCfg.onResponse(resp); err != nil {
-		return res, errors.Wrap(err, "edit response")
-	}
-
-	stage = "DecodeResponse"
-	result, err := decodeSitePublicPreferencesRequestConfirmationResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// SitePublicPreferencesRequestFreshLink invokes SitePublicPreferences_requestFreshLink operation.
-//
-// Request a fresh Preference page link. The response is the same whether a message is sent.
-//
-// POST /preferences/{token}/fresh-links
-func (c *Client) SitePublicPreferencesRequestFreshLink(ctx context.Context, params SitePublicPreferencesRequestFreshLinkParams, options ...RequestOption) (*SitePreferenceResult, error) {
-	res, err := c.sendSitePublicPreferencesRequestFreshLink(ctx, params, options...)
-	return res, err
-}
-
-func (c *Client) sendSitePublicPreferencesRequestFreshLink(ctx context.Context, params SitePublicPreferencesRequestFreshLinkParams, requestOptions ...RequestOption) (res *SitePreferenceResult, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SitePublicPreferences_requestFreshLink"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/preferences/{token}/fresh-links"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SitePublicPreferencesRequestFreshLinkOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	var reqCfg requestConfig
-	reqCfg.setDefaults(c.baseClient)
-	for _, o := range requestOptions {
-		o(&reqCfg)
-	}
-
-	stage = "BuildURL"
-	u := c.serverURL
-	if override := reqCfg.ServerURL; override != nil {
-		u = override
-	}
-	u = uri.Clone(u)
-	var pathParts [3]string
-	pathParts[0] = "/preferences/"
-	{
-		// Encode "token" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "token",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			return e.EncodeValue(conv.StringToString(params.Token))
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/fresh-links"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-
-	if err := c.onRequest(ctx, r); err != nil {
-		return res, errors.Wrap(err, "client edit request")
-	}
-
-	if err := reqCfg.onRequest(r); err != nil {
-		return res, errors.Wrap(err, "edit request")
-	}
-
-	stage = "SendRequest"
-	resp, err := reqCfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	if err := c.onResponse(ctx, resp); err != nil {
-		return res, errors.Wrap(err, "client edit response")
-	}
-
-	if err := reqCfg.onResponse(resp); err != nil {
-		return res, errors.Wrap(err, "edit response")
-	}
-
-	stage = "DecodeResponse"
-	result, err := decodeSitePublicPreferencesRequestFreshLinkResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// SitePublicPreferencesReturnToSource invokes SitePublicPreferences_returnToSource operation.
-//
-// Return to a source on email or Telegram, or from everything on email, using fresh proof.
-//
-// POST /preferences/{token}/returns
-func (c *Client) SitePublicPreferencesReturnToSource(ctx context.Context, request *SitePreferenceReturnInput, params SitePublicPreferencesReturnToSourceParams, options ...RequestOption) (*SitePreferenceResult, error) {
-	res, err := c.sendSitePublicPreferencesReturnToSource(ctx, request, params, options...)
-	return res, err
-}
-
-func (c *Client) sendSitePublicPreferencesReturnToSource(ctx context.Context, request *SitePreferenceReturnInput, params SitePublicPreferencesReturnToSourceParams, requestOptions ...RequestOption) (res *SitePreferenceResult, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SitePublicPreferences_returnToSource"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/preferences/{token}/returns"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SitePublicPreferencesReturnToSourceOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	var reqCfg requestConfig
-	reqCfg.setDefaults(c.baseClient)
-	for _, o := range requestOptions {
-		o(&reqCfg)
-	}
-
-	stage = "BuildURL"
-	u := c.serverURL
-	if override := reqCfg.ServerURL; override != nil {
-		u = override
-	}
-	u = uri.Clone(u)
-	var pathParts [3]string
-	pathParts[0] = "/preferences/"
-	{
-		// Encode "token" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "token",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			return e.EncodeValue(conv.StringToString(params.Token))
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/returns"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeSitePublicPreferencesReturnToSourceRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	if err := c.onRequest(ctx, r); err != nil {
-		return res, errors.Wrap(err, "client edit request")
-	}
-
-	if err := reqCfg.onRequest(r); err != nil {
-		return res, errors.Wrap(err, "edit request")
-	}
-
-	stage = "SendRequest"
-	resp, err := reqCfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	if err := c.onResponse(ctx, resp); err != nil {
-		return res, errors.Wrap(err, "client edit response")
-	}
-
-	if err := reqCfg.onResponse(resp); err != nil {
-		return res, errors.Wrap(err, "edit response")
-	}
-
-	stage = "DecodeResponse"
-	result, err := decodeSitePublicPreferencesReturnToSourceResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -45102,6 +45102,193 @@ func (c *Client) sendSiteRulesCreate(ctx context.Context, request *SiteCreateRul
 
 	stage = "DecodeResponse"
 	result, err := decodeSiteRulesCreateResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SiteRulesCreateFiringPreview invokes SiteRules_createFiringPreview operation.
+//
+// Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs
+// nothing.
+//
+// POST /workspaces/{workspaceId}/rules/{ruleId}/firing-previews
+func (c *Client) SiteRulesCreateFiringPreview(ctx context.Context, request *DryRunRuleInput, params SiteRulesCreateFiringPreviewParams, options ...RequestOption) (*RuleDryRunResource, error) {
+	res, err := c.sendSiteRulesCreateFiringPreview(ctx, request, params, options...)
+	return res, err
+}
+
+func (c *Client) sendSiteRulesCreateFiringPreview(ctx context.Context, request *DryRunRuleInput, params SiteRulesCreateFiringPreviewParams, requestOptions ...RequestOption) (res *RuleDryRunResource, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteRules_createFiringPreview"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/rules/{ruleId}/firing-previews"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteRulesCreateFiringPreviewOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [5]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/rules/"
+	{
+		// Encode "ruleId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "ruleId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.RuleID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/firing-previews"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeSiteRulesCreateFiringPreviewRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, SiteRulesCreateFiringPreviewOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteRulesCreateFiringPreviewResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -45925,193 +46112,6 @@ func (c *Client) sendSiteRulesList(ctx context.Context, params SiteRulesListPara
 
 	stage = "DecodeResponse"
 	result, err := decodeSiteRulesListResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// SiteRulesPreviewFiring invokes SiteRules_previewFiring operation.
-//
-// Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs
-// nothing.
-//
-// POST /workspaces/{workspaceId}/rules/{ruleId}/firing-previews
-func (c *Client) SiteRulesPreviewFiring(ctx context.Context, request *DryRunRuleInput, params SiteRulesPreviewFiringParams, options ...RequestOption) (*RuleDryRunResource, error) {
-	res, err := c.sendSiteRulesPreviewFiring(ctx, request, params, options...)
-	return res, err
-}
-
-func (c *Client) sendSiteRulesPreviewFiring(ctx context.Context, request *DryRunRuleInput, params SiteRulesPreviewFiringParams, requestOptions ...RequestOption) (res *RuleDryRunResource, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteRules_previewFiring"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/rules/{ruleId}/firing-previews"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteRulesPreviewFiringOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	var reqCfg requestConfig
-	reqCfg.setDefaults(c.baseClient)
-	for _, o := range requestOptions {
-		o(&reqCfg)
-	}
-
-	stage = "BuildURL"
-	u := c.serverURL
-	if override := reqCfg.ServerURL; override != nil {
-		u = override
-	}
-	u = uri.Clone(u)
-	var pathParts [5]string
-	pathParts[0] = "/workspaces/"
-	{
-		// Encode "workspaceId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "workspaceId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := string(params.WorkspaceID); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/rules/"
-	{
-		// Encode "ruleId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "ruleId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := string(params.RuleID); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[3] = encoded
-	}
-	pathParts[4] = "/firing-previews"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeSiteRulesPreviewFiringRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:APIKeyAuth"
-			switch err := c.securityAPIKeyAuth(ctx, SiteRulesPreviewFiringOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	if err := c.onRequest(ctx, r); err != nil {
-		return res, errors.Wrap(err, "client edit request")
-	}
-
-	if err := reqCfg.onRequest(r); err != nil {
-		return res, errors.Wrap(err, "edit request")
-	}
-
-	stage = "SendRequest"
-	resp, err := reqCfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	if err := c.onResponse(ctx, resp); err != nil {
-		return res, errors.Wrap(err, "client edit response")
-	}
-
-	if err := reqCfg.onResponse(resp); err != nil {
-		return res, errors.Wrap(err, "edit response")
-	}
-
-	stage = "DecodeResponse"
-	result, err := decodeSiteRulesPreviewFiringResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -47580,21 +47580,21 @@ func (c *Client) sendSiteSMSBroadcastsUpdate(ctx context.Context, request *SiteU
 	return result, nil
 }
 
-// SiteSMSConsentsConfirm invokes SiteSmsConsents_confirm operation.
+// SiteSMSConsentsCreateConfirmation invokes SiteSmsConsents_createConfirmation operation.
 //
 // Record consent the contact's phone gave outside sphericon, as an `imported` SMS Confirmation with
 // its evidence (the same as `POST /api/confirmations`). A stronger Confirmation already on the number
 // stays. It does not lift an opt-out. 400 when the contact has no phone.
 //
 // POST /workspaces/{workspaceId}/contacts/{contactId}/sms-confirmations
-func (c *Client) SiteSMSConsentsConfirm(ctx context.Context, request *ConsentEvidence, params SiteSMSConsentsConfirmParams, options ...RequestOption) (*SMSConsent, error) {
-	res, err := c.sendSiteSMSConsentsConfirm(ctx, request, params, options...)
+func (c *Client) SiteSMSConsentsCreateConfirmation(ctx context.Context, request *ConsentEvidence, params SiteSMSConsentsCreateConfirmationParams, options ...RequestOption) (*SMSConsent, error) {
+	res, err := c.sendSiteSMSConsentsCreateConfirmation(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendSiteSMSConsentsConfirm(ctx context.Context, request *ConsentEvidence, params SiteSMSConsentsConfirmParams, requestOptions ...RequestOption) (res *SMSConsent, err error) {
+func (c *Client) sendSiteSMSConsentsCreateConfirmation(ctx context.Context, request *ConsentEvidence, params SiteSMSConsentsCreateConfirmationParams, requestOptions ...RequestOption) (res *SMSConsent, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteSmsConsents_confirm"),
+		otelogen.OperationID("SiteSmsConsents_createConfirmation"),
 		semconv.HTTPRequestMethodKey.String("POST"),
 		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/contacts/{contactId}/sms-confirmations"),
 	}
@@ -47612,7 +47612,7 @@ func (c *Client) sendSiteSMSConsentsConfirm(ctx context.Context, request *Consen
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteSMSConsentsConfirmOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteSMSConsentsCreateConfirmationOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -47692,7 +47692,7 @@ func (c *Client) sendSiteSMSConsentsConfirm(ctx context.Context, request *Consen
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
-	if err := encodeSiteSMSConsentsConfirmRequest(request, r); err != nil {
+	if err := encodeSiteSMSConsentsCreateConfirmationRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
 	}
 
@@ -47701,7 +47701,7 @@ func (c *Client) sendSiteSMSConsentsConfirm(ctx context.Context, request *Consen
 		var satisfied bitset
 		{
 			stage = "Security:APIKeyAuth"
-			switch err := c.securityAPIKeyAuth(ctx, SiteSMSConsentsConfirmOperation, r); {
+			switch err := c.securityAPIKeyAuth(ctx, SiteSMSConsentsCreateConfirmationOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -47760,7 +47760,7 @@ func (c *Client) sendSiteSMSConsentsConfirm(ctx context.Context, request *Consen
 	}
 
 	stage = "DecodeResponse"
-	result, err := decodeSiteSMSConsentsConfirmResponse(resp)
+	result, err := decodeSiteSMSConsentsCreateConfirmationResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -47768,7 +47768,7 @@ func (c *Client) sendSiteSMSConsentsConfirm(ctx context.Context, request *Consen
 	return result, nil
 }
 
-// SiteSMSPreviewRender invokes SiteSmsPreview_render operation.
+// SiteSMSPreviewCreate invokes SiteSmsPreview_create operation.
 //
 // Render an SMS's text that is not saved, for its editor's Preview: the text a send of it would go out
 // as to a sample Contact, from the same render, and the parts it takes. It writes nothing and sends
@@ -47776,14 +47776,14 @@ func (c *Client) sendSiteSMSConsentsConfirm(ctx context.Context, request *Consen
 // Member who may edit a message may preview it.
 //
 // POST /workspaces/{workspaceId}/sms-previews
-func (c *Client) SiteSMSPreviewRender(ctx context.Context, request *SitePreviewSMSInput, params SiteSMSPreviewRenderParams, options ...RequestOption) (*SitePreviewSMSResult, error) {
-	res, err := c.sendSiteSMSPreviewRender(ctx, request, params, options...)
+func (c *Client) SiteSMSPreviewCreate(ctx context.Context, request *SitePreviewSMSInput, params SiteSMSPreviewCreateParams, options ...RequestOption) (*SitePreviewSMSResult, error) {
+	res, err := c.sendSiteSMSPreviewCreate(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendSiteSMSPreviewRender(ctx context.Context, request *SitePreviewSMSInput, params SiteSMSPreviewRenderParams, requestOptions ...RequestOption) (res *SitePreviewSMSResult, err error) {
+func (c *Client) sendSiteSMSPreviewCreate(ctx context.Context, request *SitePreviewSMSInput, params SiteSMSPreviewCreateParams, requestOptions ...RequestOption) (res *SitePreviewSMSResult, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteSmsPreview_render"),
+		otelogen.OperationID("SiteSmsPreview_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
 		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/sms-previews"),
 	}
@@ -47801,7 +47801,7 @@ func (c *Client) sendSiteSMSPreviewRender(ctx context.Context, request *SitePrev
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteSMSPreviewRenderOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteSMSPreviewCreateOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -47859,7 +47859,7 @@ func (c *Client) sendSiteSMSPreviewRender(ctx context.Context, request *SitePrev
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
-	if err := encodeSiteSMSPreviewRenderRequest(request, r); err != nil {
+	if err := encodeSiteSMSPreviewCreateRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
 	}
 
@@ -47868,7 +47868,7 @@ func (c *Client) sendSiteSMSPreviewRender(ctx context.Context, request *SitePrev
 		var satisfied bitset
 		{
 			stage = "Security:APIKeyAuth"
-			switch err := c.securityAPIKeyAuth(ctx, SiteSMSPreviewRenderOperation, r); {
+			switch err := c.securityAPIKeyAuth(ctx, SiteSMSPreviewCreateOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -47927,7 +47927,7 @@ func (c *Client) sendSiteSMSPreviewRender(ctx context.Context, request *SitePrev
 	}
 
 	stage = "DecodeResponse"
-	result, err := decodeSiteSMSPreviewRenderResponse(resp)
+	result, err := decodeSiteSMSPreviewCreateResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -49552,20 +49552,20 @@ func (c *Client) sendSiteSegmentErasurePreviewsGet(ctx context.Context, params S
 	return result, nil
 }
 
-// SiteSegmentErasuresStart invokes SiteSegmentErasures_start operation.
+// SiteSegmentErasuresCreate invokes SiteSegmentErasures_create operation.
 //
 // Start an Erasure when the confirmed count is current and positive. A response without a job means
 // nothing started. A different count requires confirmation again.
 //
 // POST /workspaces/{workspaceId}/segments/{segmentId}/erasures
-func (c *Client) SiteSegmentErasuresStart(ctx context.Context, request *SiteStartSegmentErasureInput, params SiteSegmentErasuresStartParams, options ...RequestOption) (*SiteSegmentErasure, error) {
-	res, err := c.sendSiteSegmentErasuresStart(ctx, request, params, options...)
+func (c *Client) SiteSegmentErasuresCreate(ctx context.Context, request *SiteStartSegmentErasureInput, params SiteSegmentErasuresCreateParams, options ...RequestOption) (*SiteSegmentErasure, error) {
+	res, err := c.sendSiteSegmentErasuresCreate(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendSiteSegmentErasuresStart(ctx context.Context, request *SiteStartSegmentErasureInput, params SiteSegmentErasuresStartParams, requestOptions ...RequestOption) (res *SiteSegmentErasure, err error) {
+func (c *Client) sendSiteSegmentErasuresCreate(ctx context.Context, request *SiteStartSegmentErasureInput, params SiteSegmentErasuresCreateParams, requestOptions ...RequestOption) (res *SiteSegmentErasure, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteSegmentErasures_start"),
+		otelogen.OperationID("SiteSegmentErasures_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
 		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/segments/{segmentId}/erasures"),
 	}
@@ -49583,7 +49583,7 @@ func (c *Client) sendSiteSegmentErasuresStart(ctx context.Context, request *Site
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteSegmentErasuresStartOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteSegmentErasuresCreateOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -49663,7 +49663,7 @@ func (c *Client) sendSiteSegmentErasuresStart(ctx context.Context, request *Site
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
-	if err := encodeSiteSegmentErasuresStartRequest(request, r); err != nil {
+	if err := encodeSiteSegmentErasuresCreateRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
 	}
 
@@ -49672,7 +49672,7 @@ func (c *Client) sendSiteSegmentErasuresStart(ctx context.Context, request *Site
 		var satisfied bitset
 		{
 			stage = "Security:APIKeyAuth"
-			switch err := c.securityAPIKeyAuth(ctx, SiteSegmentErasuresStartOperation, r); {
+			switch err := c.securityAPIKeyAuth(ctx, SiteSegmentErasuresCreateOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -49731,7 +49731,7 @@ func (c *Client) sendSiteSegmentErasuresStart(ctx context.Context, request *Site
 	}
 
 	stage = "DecodeResponse"
-	result, err := decodeSiteSegmentErasuresStartResponse(resp)
+	result, err := decodeSiteSegmentErasuresCreateResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -55792,19 +55792,19 @@ func (c *Client) sendSiteTelegramBroadcastsUpdate(ctx context.Context, request *
 	return result, nil
 }
 
-// SiteTelegramIssueStartLink invokes SiteTelegram_issueStartLink operation.
+// SiteTelegramCreateStartLink invokes SiteTelegram_createStartLink operation.
 //
 // Issue a Telegram start link for a contact. Each call issues a new link.
 //
 // POST /workspaces/{workspaceId}/contacts/{contactId}/telegram-start-links
-func (c *Client) SiteTelegramIssueStartLink(ctx context.Context, request *IssueTelegramStartLinkInput, params SiteTelegramIssueStartLinkParams, options ...RequestOption) (*TelegramStartLinkResource, error) {
-	res, err := c.sendSiteTelegramIssueStartLink(ctx, request, params, options...)
+func (c *Client) SiteTelegramCreateStartLink(ctx context.Context, request *IssueTelegramStartLinkInput, params SiteTelegramCreateStartLinkParams, options ...RequestOption) (*TelegramStartLinkResource, error) {
+	res, err := c.sendSiteTelegramCreateStartLink(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendSiteTelegramIssueStartLink(ctx context.Context, request *IssueTelegramStartLinkInput, params SiteTelegramIssueStartLinkParams, requestOptions ...RequestOption) (res *TelegramStartLinkResource, err error) {
+func (c *Client) sendSiteTelegramCreateStartLink(ctx context.Context, request *IssueTelegramStartLinkInput, params SiteTelegramCreateStartLinkParams, requestOptions ...RequestOption) (res *TelegramStartLinkResource, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteTelegram_issueStartLink"),
+		otelogen.OperationID("SiteTelegram_createStartLink"),
 		semconv.HTTPRequestMethodKey.String("POST"),
 		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/contacts/{contactId}/telegram-start-links"),
 	}
@@ -55822,7 +55822,7 @@ func (c *Client) sendSiteTelegramIssueStartLink(ctx context.Context, request *Is
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteTelegramIssueStartLinkOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteTelegramCreateStartLinkOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -55902,7 +55902,7 @@ func (c *Client) sendSiteTelegramIssueStartLink(ctx context.Context, request *Is
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
-	if err := encodeSiteTelegramIssueStartLinkRequest(request, r); err != nil {
+	if err := encodeSiteTelegramCreateStartLinkRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
 	}
 
@@ -55911,7 +55911,7 @@ func (c *Client) sendSiteTelegramIssueStartLink(ctx context.Context, request *Is
 		var satisfied bitset
 		{
 			stage = "Security:APIKeyAuth"
-			switch err := c.securityAPIKeyAuth(ctx, SiteTelegramIssueStartLinkOperation, r); {
+			switch err := c.securityAPIKeyAuth(ctx, SiteTelegramCreateStartLinkOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -55970,7 +55970,7 @@ func (c *Client) sendSiteTelegramIssueStartLink(ctx context.Context, request *Is
 	}
 
 	stage = "DecodeResponse"
-	result, err := decodeSiteTelegramIssueStartLinkResponse(resp)
+	result, err := decodeSiteTelegramCreateStartLinkResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -56161,7 +56161,7 @@ func (c *Client) sendSiteTelegramListBindings(ctx context.Context, params SiteTe
 	return result, nil
 }
 
-// SiteTelegramPreviewRender invokes SiteTelegramPreview_render operation.
+// SiteTelegramPreviewCreate invokes SiteTelegramPreview_create operation.
 //
 // Render a Telegram message's text that is not saved, for its editor's Preview: the text a send of it
 // would go out as to a sample Contact, from the same render. It writes nothing and sends nothing. A
@@ -56169,14 +56169,14 @@ func (c *Client) sendSiteTelegramListBindings(ctx context.Context, params SiteTe
 // edit a message may preview it.
 //
 // POST /workspaces/{workspaceId}/telegram-previews
-func (c *Client) SiteTelegramPreviewRender(ctx context.Context, request *SitePreviewTelegramInput, params SiteTelegramPreviewRenderParams, options ...RequestOption) (*SitePreviewTelegramResult, error) {
-	res, err := c.sendSiteTelegramPreviewRender(ctx, request, params, options...)
+func (c *Client) SiteTelegramPreviewCreate(ctx context.Context, request *SitePreviewTelegramInput, params SiteTelegramPreviewCreateParams, options ...RequestOption) (*SitePreviewTelegramResult, error) {
+	res, err := c.sendSiteTelegramPreviewCreate(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendSiteTelegramPreviewRender(ctx context.Context, request *SitePreviewTelegramInput, params SiteTelegramPreviewRenderParams, requestOptions ...RequestOption) (res *SitePreviewTelegramResult, err error) {
+func (c *Client) sendSiteTelegramPreviewCreate(ctx context.Context, request *SitePreviewTelegramInput, params SiteTelegramPreviewCreateParams, requestOptions ...RequestOption) (res *SitePreviewTelegramResult, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteTelegramPreview_render"),
+		otelogen.OperationID("SiteTelegramPreview_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
 		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/telegram-previews"),
 	}
@@ -56194,7 +56194,7 @@ func (c *Client) sendSiteTelegramPreviewRender(ctx context.Context, request *Sit
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteTelegramPreviewRenderOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteTelegramPreviewCreateOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -56252,7 +56252,7 @@ func (c *Client) sendSiteTelegramPreviewRender(ctx context.Context, request *Sit
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
-	if err := encodeSiteTelegramPreviewRenderRequest(request, r); err != nil {
+	if err := encodeSiteTelegramPreviewCreateRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
 	}
 
@@ -56261,7 +56261,7 @@ func (c *Client) sendSiteTelegramPreviewRender(ctx context.Context, request *Sit
 		var satisfied bitset
 		{
 			stage = "Security:APIKeyAuth"
-			switch err := c.securityAPIKeyAuth(ctx, SiteTelegramPreviewRenderOperation, r); {
+			switch err := c.securityAPIKeyAuth(ctx, SiteTelegramPreviewCreateOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -56320,7 +56320,7 @@ func (c *Client) sendSiteTelegramPreviewRender(ctx context.Context, request *Sit
 	}
 
 	stage = "DecodeResponse"
-	result, err := decodeSiteTelegramPreviewRenderResponse(resp)
+	result, err := decodeSiteTelegramPreviewCreateResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -59367,6 +59367,174 @@ func (c *Client) sendSiteTopicsUpdate(ctx context.Context, request *SiteUpdateTo
 	return result, nil
 }
 
+// SiteTrackingDomainsCreate invokes SiteTrackingDomains_create operation.
+//
+// Set the Workspace's Tracking domain (owner and admin only). With none it becomes the current one.
+// While the current one serves it becomes the replacement (discarding a pending one) and takes over
+// once it serves. When the current one does not serve, the new one replaces it at once. A host the
+// Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one
+// of the Instance's own is 400; 404 when the Instance offers no Tracking domains.
+//
+// POST /workspaces/{workspaceId}/tracking-domains
+func (c *Client) SiteTrackingDomainsCreate(ctx context.Context, request *SetTrackingDomainInput, params SiteTrackingDomainsCreateParams, options ...RequestOption) (*TrackingDomainResource, error) {
+	res, err := c.sendSiteTrackingDomainsCreate(ctx, request, params, options...)
+	return res, err
+}
+
+func (c *Client) sendSiteTrackingDomainsCreate(ctx context.Context, request *SetTrackingDomainInput, params SiteTrackingDomainsCreateParams, requestOptions ...RequestOption) (res *TrackingDomainResource, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteTrackingDomains_create"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/tracking-domains"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteTrackingDomainsCreateOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [3]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/tracking-domains"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeSiteTrackingDomainsCreateRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, SiteTrackingDomainsCreateOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteTrackingDomainsCreateResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // SiteTrackingDomainsList invokes SiteTrackingDomains_list operation.
 //
 // List the Workspace's Tracking domains: the current one, the replacement, then the retired ones.
@@ -59707,174 +59875,6 @@ func (c *Client) sendSiteTrackingDomainsRemove(ctx context.Context, params SiteT
 
 	stage = "DecodeResponse"
 	result, err := decodeSiteTrackingDomainsRemoveResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// SiteTrackingDomainsSet invokes SiteTrackingDomains_set operation.
-//
-// Set the Workspace's Tracking domain (owner and admin only). With none it becomes the current one.
-// While the current one serves it becomes the replacement (discarding a pending one) and takes over
-// once it serves. When the current one does not serve, the new one replaces it at once. A host the
-// Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one
-// of the Instance's own is 400; 404 when the Instance offers no Tracking domains.
-//
-// POST /workspaces/{workspaceId}/tracking-domains
-func (c *Client) SiteTrackingDomainsSet(ctx context.Context, request *SetTrackingDomainInput, params SiteTrackingDomainsSetParams, options ...RequestOption) (*TrackingDomainResource, error) {
-	res, err := c.sendSiteTrackingDomainsSet(ctx, request, params, options...)
-	return res, err
-}
-
-func (c *Client) sendSiteTrackingDomainsSet(ctx context.Context, request *SetTrackingDomainInput, params SiteTrackingDomainsSetParams, requestOptions ...RequestOption) (res *TrackingDomainResource, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteTrackingDomains_set"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/tracking-domains"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteTrackingDomainsSetOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	var reqCfg requestConfig
-	reqCfg.setDefaults(c.baseClient)
-	for _, o := range requestOptions {
-		o(&reqCfg)
-	}
-
-	stage = "BuildURL"
-	u := c.serverURL
-	if override := reqCfg.ServerURL; override != nil {
-		u = override
-	}
-	u = uri.Clone(u)
-	var pathParts [3]string
-	pathParts[0] = "/workspaces/"
-	{
-		// Encode "workspaceId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "workspaceId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := string(params.WorkspaceID); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/tracking-domains"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeSiteTrackingDomainsSetRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:APIKeyAuth"
-			switch err := c.securityAPIKeyAuth(ctx, SiteTrackingDomainsSetOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	if err := c.onRequest(ctx, r); err != nil {
-		return res, errors.Wrap(err, "client edit request")
-	}
-
-	if err := reqCfg.onRequest(r); err != nil {
-		return res, errors.Wrap(err, "edit request")
-	}
-
-	stage = "SendRequest"
-	resp, err := reqCfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	if err := c.onResponse(ctx, resp); err != nil {
-		return res, errors.Wrap(err, "client edit response")
-	}
-
-	if err := reqCfg.onResponse(resp); err != nil {
-		return res, errors.Wrap(err, "edit response")
-	}
-
-	stage = "DecodeResponse"
-	result, err := decodeSiteTrackingDomainsSetResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -63206,6 +63206,335 @@ func (c *Client) sendSiteWorkspacesCreate(ctx context.Context, request *SiteCrea
 	return result, nil
 }
 
+// SiteWorkspacesCreateAccountLinkToken invokes SiteWorkspaces_createAccountLinkToken operation.
+//
+// Mint an Account link token (Owner only): it is calculated and stored nowhere. Answers 404 when the
+// installation has no Account link configured.
+//
+// POST /workspaces/{workspaceId}/account-link-tokens
+func (c *Client) SiteWorkspacesCreateAccountLinkToken(ctx context.Context, params SiteWorkspacesCreateAccountLinkTokenParams, options ...RequestOption) (*SiteAccountLinkResource, error) {
+	res, err := c.sendSiteWorkspacesCreateAccountLinkToken(ctx, params, options...)
+	return res, err
+}
+
+func (c *Client) sendSiteWorkspacesCreateAccountLinkToken(ctx context.Context, params SiteWorkspacesCreateAccountLinkTokenParams, requestOptions ...RequestOption) (res *SiteAccountLinkResource, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteWorkspaces_createAccountLinkToken"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/account-link-tokens"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteWorkspacesCreateAccountLinkTokenOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [3]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/account-link-tokens"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, SiteWorkspacesCreateAccountLinkTokenOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteWorkspacesCreateAccountLinkTokenResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SiteWorkspacesCreateConsentStatement invokes SiteWorkspaces_createConsentStatement operation.
+//
+// State that the people the Workspace mails agreed to receive its marketing (Owner and Admin, ADR
+// 0268). Stated once for the Workspace and never withdrawn; the Workspace keeps when and by which
+// User. Only a person states it, here: neither `/api` nor MCP does. Until it is stated, on a `saas`
+// Instance and while the Workspace does not require confirmed opt-in, marketing email is refused with
+// 409 `consent_statement_required`. Stating it again changes nothing, keeps the first record and
+// answers it. The first statement is recorded as an Audit entry. It records no Confirmation and
+// changes no Contact.
+//
+// POST /workspaces/{workspaceId}/consent-statements
+func (c *Client) SiteWorkspacesCreateConsentStatement(ctx context.Context, params SiteWorkspacesCreateConsentStatementParams, options ...RequestOption) (*SiteConsentStatement, error) {
+	res, err := c.sendSiteWorkspacesCreateConsentStatement(ctx, params, options...)
+	return res, err
+}
+
+func (c *Client) sendSiteWorkspacesCreateConsentStatement(ctx context.Context, params SiteWorkspacesCreateConsentStatementParams, requestOptions ...RequestOption) (res *SiteConsentStatement, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteWorkspaces_createConsentStatement"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/consent-statements"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteWorkspacesCreateConsentStatementOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [3]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/consent-statements"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, SiteWorkspacesCreateConsentStatementOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteWorkspacesCreateConsentStatementResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // SiteWorkspacesDelete invokes SiteWorkspaces_delete operation.
 //
 // Delete a Workspace (Owner only). The Workspace is frozen at once and hidden: it answers 404 on its
@@ -65452,168 +65781,6 @@ func (c *Client) sendSiteWorkspacesList(ctx context.Context, requestOptions ...R
 	return result, nil
 }
 
-// SiteWorkspacesMintAccountLinkToken invokes SiteWorkspaces_mintAccountLinkToken operation.
-//
-// Mint an Account link token (Owner only): it is calculated and stored nowhere. Answers 404 when the
-// installation has no Account link configured.
-//
-// POST /workspaces/{workspaceId}/account-link-tokens
-func (c *Client) SiteWorkspacesMintAccountLinkToken(ctx context.Context, params SiteWorkspacesMintAccountLinkTokenParams, options ...RequestOption) (*SiteAccountLinkResource, error) {
-	res, err := c.sendSiteWorkspacesMintAccountLinkToken(ctx, params, options...)
-	return res, err
-}
-
-func (c *Client) sendSiteWorkspacesMintAccountLinkToken(ctx context.Context, params SiteWorkspacesMintAccountLinkTokenParams, requestOptions ...RequestOption) (res *SiteAccountLinkResource, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteWorkspaces_mintAccountLinkToken"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/account-link-tokens"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteWorkspacesMintAccountLinkTokenOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	var reqCfg requestConfig
-	reqCfg.setDefaults(c.baseClient)
-	for _, o := range requestOptions {
-		o(&reqCfg)
-	}
-
-	stage = "BuildURL"
-	u := c.serverURL
-	if override := reqCfg.ServerURL; override != nil {
-		u = override
-	}
-	u = uri.Clone(u)
-	var pathParts [3]string
-	pathParts[0] = "/workspaces/"
-	{
-		// Encode "workspaceId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "workspaceId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := string(params.WorkspaceID); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/account-link-tokens"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:APIKeyAuth"
-			switch err := c.securityAPIKeyAuth(ctx, SiteWorkspacesMintAccountLinkTokenOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	if err := c.onRequest(ctx, r); err != nil {
-		return res, errors.Wrap(err, "client edit request")
-	}
-
-	if err := reqCfg.onRequest(r); err != nil {
-		return res, errors.Wrap(err, "edit request")
-	}
-
-	stage = "SendRequest"
-	resp, err := reqCfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	if err := c.onResponse(ctx, resp); err != nil {
-		return res, errors.Wrap(err, "client edit response")
-	}
-
-	if err := reqCfg.onResponse(resp); err != nil {
-		return res, errors.Wrap(err, "edit response")
-	}
-
-	stage = "DecodeResponse"
-	result, err := decodeSiteWorkspacesMintAccountLinkTokenResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
 // SiteWorkspacesReplaceSendingRules invokes SiteWorkspaces_replaceSendingRules operation.
 //
 // Replace the Workspace's sending rules as a whole (Owner and Admin only): its Frequency caps and its
@@ -66612,173 +66779,6 @@ func (c *Client) sendSiteWorkspacesSetTrackerConsent(ctx context.Context, reques
 
 	stage = "DecodeResponse"
 	result, err := decodeSiteWorkspacesSetTrackerConsentResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// SiteWorkspacesStateConsent invokes SiteWorkspaces_stateConsent operation.
-//
-// State that the people the Workspace mails agreed to receive its marketing (Owner and Admin, ADR
-// 0268). Stated once for the Workspace and never withdrawn; the Workspace keeps when and by which
-// User. Only a person states it, here: neither `/api` nor MCP does. Until it is stated, on a `saas`
-// Instance and while the Workspace does not require confirmed opt-in, marketing email is refused with
-// 409 `consent_statement_required`. Stating it again changes nothing, keeps the first record and
-// answers it. The first statement is recorded as an Audit entry. It records no Confirmation and
-// changes no Contact.
-//
-// POST /workspaces/{workspaceId}/consent-statements
-func (c *Client) SiteWorkspacesStateConsent(ctx context.Context, params SiteWorkspacesStateConsentParams, options ...RequestOption) (*SiteConsentStatement, error) {
-	res, err := c.sendSiteWorkspacesStateConsent(ctx, params, options...)
-	return res, err
-}
-
-func (c *Client) sendSiteWorkspacesStateConsent(ctx context.Context, params SiteWorkspacesStateConsentParams, requestOptions ...RequestOption) (res *SiteConsentStatement, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteWorkspaces_stateConsent"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/consent-statements"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteWorkspacesStateConsentOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	var reqCfg requestConfig
-	reqCfg.setDefaults(c.baseClient)
-	for _, o := range requestOptions {
-		o(&reqCfg)
-	}
-
-	stage = "BuildURL"
-	u := c.serverURL
-	if override := reqCfg.ServerURL; override != nil {
-		u = override
-	}
-	u = uri.Clone(u)
-	var pathParts [3]string
-	pathParts[0] = "/workspaces/"
-	{
-		// Encode "workspaceId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "workspaceId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := string(params.WorkspaceID); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/consent-statements"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:APIKeyAuth"
-			switch err := c.securityAPIKeyAuth(ctx, SiteWorkspacesStateConsentOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	if err := c.onRequest(ctx, r); err != nil {
-		return res, errors.Wrap(err, "client edit request")
-	}
-
-	if err := reqCfg.onRequest(r); err != nil {
-		return res, errors.Wrap(err, "edit request")
-	}
-
-	stage = "SendRequest"
-	resp, err := reqCfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	if err := c.onResponse(ctx, resp); err != nil {
-		return res, errors.Wrap(err, "client edit response")
-	}
-
-	if err := reqCfg.onResponse(resp); err != nil {
-		return res, errors.Wrap(err, "edit response")
-	}
-
-	stage = "DecodeResponse"
-	result, err := decodeSiteWorkspacesStateConsentResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

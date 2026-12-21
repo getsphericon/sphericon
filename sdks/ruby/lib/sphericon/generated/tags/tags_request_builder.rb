@@ -10,7 +10,7 @@ module Sphericon
       # Builds and executes requests for operations under #tags
       class TagsRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
         # Gets an item from the Sphericon::Generated.tags.item collection
-        # @param tag_id The id of the tag
+        # @param tag_id Unique identifier
         # @return a with_tag_item_request_builder
         def by_tag_id(tag_id)
           raise StandardError, "tag_id cannot be null" if tag_id.nil?

@@ -45,7 +45,7 @@ namespace SiteImages {
   @requiresPermissions(#[])
   @action("images")
   @autoRoute
-  op upload(
+  op create(
     ...ResourceParameters<SiteWorkspaceResource>,
     @header contentType: "application/octet-stream",
     @body body: bytes,

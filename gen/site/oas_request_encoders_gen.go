@@ -220,20 +220,6 @@ func encodeSiteAutomationPathPreviewsPreviewRequest(
 	return nil
 }
 
-func encodeSiteAutomationsCheckUnknownPathRequest(
-	req *BranchUnknownPathInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
 func encodeSiteAutomationsCreateRequest(
 	req *CreateAutomationInput,
 	r *http.Request,
@@ -248,8 +234,22 @@ func encodeSiteAutomationsCreateRequest(
 	return nil
 }
 
-func encodeSiteAutomationsPreviewHTTPStepRequest(
+func encodeSiteAutomationsCreateHTTPStepPreviewRequest(
 	req *DryRunHTTPStepInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteAutomationsCreateUnknownPathCheckRequest(
+	req *BranchUnknownPathInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -486,6 +486,16 @@ func encodeSiteContactCsvExportsCreateRequest(
 	return nil
 }
 
+func encodeSiteContactImportsCreateRequest(
+	req SiteContactImportsCreateReq,
+	r *http.Request,
+) error {
+	const contentType = "text/csv"
+	body := req
+	ht.SetBody(r, body, contentType)
+	return nil
+}
+
 func encodeSiteContactImportsSaveMappingRequest(
 	req *ContactImportMappingInput,
 	r *http.Request,
@@ -497,16 +507,6 @@ func encodeSiteContactImportsSaveMappingRequest(
 	}
 	encoded := e.Bytes()
 	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeSiteContactImportsUploadRequest(
-	req SiteContactImportsUploadReq,
-	r *http.Request,
-) error {
-	const contentType = "text/csv"
-	body := req
-	ht.SetBody(r, body, contentType)
 	return nil
 }
 
@@ -622,7 +622,7 @@ func encodeSiteEmailBroadcastsUpdateRequest(
 	return nil
 }
 
-func encodeSiteEmailPreviewRenderRequest(
+func encodeSiteEmailPreviewCreateRequest(
 	req *SitePreviewEmailInput,
 	r *http.Request,
 ) error {
@@ -706,8 +706,8 @@ func encodeSiteIdentitiesLinksCreateRequest(
 	return nil
 }
 
-func encodeSiteImagesUploadRequest(
-	req SiteImagesUploadReq,
+func encodeSiteImagesCreateRequest(
+	req SiteImagesCreateReq,
 	r *http.Request,
 ) error {
 	const contentType = "application/octet-stream"
@@ -786,7 +786,7 @@ func encodeSiteInvitationsCreateRequest(
 	return nil
 }
 
-func encodeSiteJoinDomainsAddRequest(
+func encodeSiteJoinDomainsCreateRequest(
 	req *SiteAddJoinDomainInput,
 	r *http.Request,
 ) error {
@@ -1080,7 +1080,7 @@ func encodeSitePublicInvitationsAcceptRequest(
 	return nil
 }
 
-func encodeSitePublicPreferencesOptOutRequest(
+func encodeSitePublicPreferencesCreateOptOutRequest(
 	req *SitePreferenceOptOutInput,
 	r *http.Request,
 ) error {
@@ -1094,7 +1094,7 @@ func encodeSitePublicPreferencesOptOutRequest(
 	return nil
 }
 
-func encodeSitePublicPreferencesReturnToSourceRequest(
+func encodeSitePublicPreferencesCreateReturnRequest(
 	req *SitePreferenceReturnInput,
 	r *http.Request,
 ) error {
@@ -1122,7 +1122,7 @@ func encodeSiteRulesCreateRequest(
 	return nil
 }
 
-func encodeSiteRulesPreviewFiringRequest(
+func encodeSiteRulesCreateFiringPreviewRequest(
 	req *DryRunRuleInput,
 	r *http.Request,
 ) error {
@@ -1206,7 +1206,7 @@ func encodeSiteSMSBroadcastsUpdateRequest(
 	return nil
 }
 
-func encodeSiteSMSConsentsConfirmRequest(
+func encodeSiteSMSConsentsCreateConfirmationRequest(
 	req *ConsentEvidence,
 	r *http.Request,
 ) error {
@@ -1220,7 +1220,7 @@ func encodeSiteSMSConsentsConfirmRequest(
 	return nil
 }
 
-func encodeSiteSMSPreviewRenderRequest(
+func encodeSiteSMSPreviewCreateRequest(
 	req *SitePreviewSMSInput,
 	r *http.Request,
 ) error {
@@ -1290,7 +1290,7 @@ func encodeSiteSecondFactorStartEnrollmentRequest(
 	return nil
 }
 
-func encodeSiteSegmentErasuresStartRequest(
+func encodeSiteSegmentErasuresCreateRequest(
 	req *SiteStartSegmentErasureInput,
 	r *http.Request,
 ) error {
@@ -1458,7 +1458,7 @@ func encodeSiteTelegramBroadcastsUpdateRequest(
 	return nil
 }
 
-func encodeSiteTelegramIssueStartLinkRequest(
+func encodeSiteTelegramCreateStartLinkRequest(
 	req *IssueTelegramStartLinkInput,
 	r *http.Request,
 ) error {
@@ -1472,7 +1472,7 @@ func encodeSiteTelegramIssueStartLinkRequest(
 	return nil
 }
 
-func encodeSiteTelegramPreviewRenderRequest(
+func encodeSiteTelegramPreviewCreateRequest(
 	req *SitePreviewTelegramInput,
 	r *http.Request,
 ) error {
@@ -1570,7 +1570,7 @@ func encodeSiteTopicsUpdateRequest(
 	return nil
 }
 
-func encodeSiteTrackingDomainsSetRequest(
+func encodeSiteTrackingDomainsCreateRequest(
 	req *SetTrackingDomainInput,
 	r *http.Request,
 ) error {

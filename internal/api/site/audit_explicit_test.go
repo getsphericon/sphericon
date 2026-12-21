@@ -414,7 +414,7 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	require.NoError(t, err)
 
 	olga := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
-	_, err = olga.SiteSegmentErasuresStart(ctx, // segment.erasure
+	_, err = olga.SiteSegmentErasuresCreate(ctx, // segment.erasure
 		&siteapi.SiteStartSegmentErasureInput{ConfirmedCount: 2}, erasureParams)
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, contacterasure.RunSegmentErasureArgs{})

@@ -358,19 +358,25 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/automations/{automationId}/archive
 	SiteAutomationsArchive(ctx context.Context, params SiteAutomationsArchiveParams) (*SiteAutomationResource, error)
-	// SiteAutomationsCheckUnknownPath implements SiteAutomations_checkUnknownPath operation.
-	//
-	// Whether a Branch with these Conditions needs an unknown path, as Publish decides it: the editor asks
-	// it of the version being edited.
-	//
-	// POST /workspaces/{workspaceId}/unknown-path-checks
-	SiteAutomationsCheckUnknownPath(ctx context.Context, req *BranchUnknownPathInput, params SiteAutomationsCheckUnknownPathParams) (*BranchUnknownPathResult, error)
 	// SiteAutomationsCreate implements SiteAutomations_create operation.
 	//
 	// Create a resource from the site UI.
 	//
 	// POST /workspaces/{workspaceId}/automations
 	SiteAutomationsCreate(ctx context.Context, req *CreateAutomationInput, params SiteAutomationsCreateParams) (*SiteAutomationResource, error)
+	// SiteAutomationsCreateHTTPStepPreview implements SiteAutomations_createHttpStepPreview operation.
+	//
+	// Render an HTTP step's body for a Contact and validate it, calling nothing.
+	//
+	// POST /workspaces/{workspaceId}/http-step-previews
+	SiteAutomationsCreateHTTPStepPreview(ctx context.Context, req *DryRunHTTPStepInput, params SiteAutomationsCreateHTTPStepPreviewParams) (*DryRunHTTPStepResult, error)
+	// SiteAutomationsCreateUnknownPathCheck implements SiteAutomations_createUnknownPathCheck operation.
+	//
+	// Whether a Branch with these Conditions needs an unknown path, as Publish decides it: the editor asks
+	// it of the version being edited.
+	//
+	// POST /workspaces/{workspaceId}/unknown-path-checks
+	SiteAutomationsCreateUnknownPathCheck(ctx context.Context, req *BranchUnknownPathInput, params SiteAutomationsCreateUnknownPathCheckParams) (*BranchUnknownPathResult, error)
 	// SiteAutomationsDeactivate implements SiteAutomations_deactivate operation.
 	//
 	// Deactivate an automation (ADR 0212): it enrolls nobody new and every active enrollment ends now,
@@ -391,12 +397,6 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/automations
 	SiteAutomationsList(ctx context.Context, params SiteAutomationsListParams) (*SiteAutomationsListOK, error)
-	// SiteAutomationsPreviewHTTPStep implements SiteAutomations_previewHttpStep operation.
-	//
-	// Render an HTTP step's body for a Contact and validate it, calling nothing.
-	//
-	// POST /workspaces/{workspaceId}/http-step-previews
-	SiteAutomationsPreviewHTTPStep(ctx context.Context, req *DryRunHTTPStepInput, params SiteAutomationsPreviewHTTPStepParams) (*DryRunHTTPStepResult, error)
 	// SiteAutomationsPublish implements SiteAutomations_publish operation.
 	//
 	// Publish an automation: the draft becomes live and the automation active, enrolling contacts; with no
@@ -823,6 +823,21 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/contact-imports/{importId}/cancel
 	SiteContactImportsCancel(ctx context.Context, params SiteContactImportsCancelParams) (*SiteContactImport, error)
+	// SiteContactImportsCreate implements SiteContactImports_create operation.
+	//
+	// Upload a CSV file of Contacts to import (ADR 0138): UTF-8 (a byte order mark allowed), its cells
+	// separated by commas, semicolons or tabs, a header row first. It is refused whole when it is not
+	// UTF-8, is larger than the Instance's import limit (413), has no header, has more than 200 columns or
+	// cannot be read as CSV. The answer proposes a mapping from the header.
+	//
+	// POST /workspaces/{workspaceId}/contact-imports
+	SiteContactImportsCreate(ctx context.Context, req SiteContactImportsCreateReq, params SiteContactImportsCreateParams) (*SiteContactImport, error)
+	// SiteContactImportsCreateReportLink implements SiteContactImports_createReportLink operation.
+	//
+	// A link to the refused rows' report, good once, for this session, for a minute.
+	//
+	// POST /workspaces/{workspaceId}/contact-imports/{importId}/report-links
+	SiteContactImportsCreateReportLink(ctx context.Context, params SiteContactImportsCreateReportLinkParams) (*DownloadLink, error)
 	// SiteContactImportsGet implements SiteContactImports_get operation.
 	//
 	// Read an import: its progress state, its mapping and how far its run is.
@@ -843,12 +858,6 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/contact-imports/{importId}/report/{token}
 	SiteContactImportsReport(ctx context.Context, params SiteContactImportsReportParams) (*SiteContactImportsReportOKHeaders, error)
-	// SiteContactImportsReportLink implements SiteContactImports_reportLink operation.
-	//
-	// A link to the refused rows' report, good once, for this session, for a minute.
-	//
-	// POST /workspaces/{workspaceId}/contact-imports/{importId}/report-links
-	SiteContactImportsReportLink(ctx context.Context, params SiteContactImportsReportLinkParams) (*DownloadLink, error)
 	// SiteContactImportsRun implements SiteContactImports_run operation.
 	//
 	// Run a `ready` import: its job writes the rows through the Contact intake, acting as the Member, and
@@ -870,15 +879,6 @@ type Handler interface {
 	//
 	// PUT /workspaces/{workspaceId}/contact-imports/{importId}/mapping
 	SiteContactImportsSaveMapping(ctx context.Context, req *ContactImportMappingInput, params SiteContactImportsSaveMappingParams) (*SiteContactImport, error)
-	// SiteContactImportsUpload implements SiteContactImports_upload operation.
-	//
-	// Upload a CSV file of Contacts to import (ADR 0138): UTF-8 (a byte order mark allowed), its cells
-	// separated by commas, semicolons or tabs, a header row first. It is refused whole when it is not
-	// UTF-8, is larger than the Instance's import limit (413), has no header, has more than 200 columns or
-	// cannot be read as CSV. The answer proposes a mapping from the header.
-	//
-	// POST /workspaces/{workspaceId}/contact-imports
-	SiteContactImportsUpload(ctx context.Context, req SiteContactImportsUploadReq, params SiteContactImportsUploadParams) (*SiteContactImport, error)
 	// SiteContactOptOutsCreate implements SiteContactOptOuts_create operation.
 	//
 	// Record an opt-out the contact made by another route (a call, a reply) of its Destination on a
@@ -1006,7 +1006,7 @@ type Handler interface {
 	//
 	// PUT /workspaces/{workspaceId}/email-broadcasts/{broadcastId}
 	SiteEmailBroadcastsUpdate(ctx context.Context, req *SiteUpdateEmailBroadcastInput, params SiteEmailBroadcastsUpdateParams) (*SiteEmailBroadcastResource, error)
-	// SiteEmailPreviewRender implements SiteEmailPreview_render operation.
+	// SiteEmailPreviewCreate implements SiteEmailPreview_create operation.
 	//
 	// Render a message's content on email that is not saved, for its editor's Preview: the body a save of
 	// the same document, style and preview text would store, shown as a marketing send renders it (ADR
@@ -1014,7 +1014,7 @@ type Handler interface {
 	// with every reason under its path, as a save's. Every Member who may edit a message may preview it.
 	//
 	// POST /workspaces/{workspaceId}/email-previews
-	SiteEmailPreviewRender(ctx context.Context, req *SitePreviewEmailInput, params SiteEmailPreviewRenderParams) (*SitePreviewEmailResult, error)
+	SiteEmailPreviewCreate(ctx context.Context, req *SitePreviewEmailInput, params SiteEmailPreviewCreateParams) (*SitePreviewEmailResult, error)
 	// SiteEngagementTrackingGrantsCreate implements SiteEngagementTrackingGrants_create operation.
 	//
 	// Record a grant of tracking the person made to you (by phone, by reply) for one of the contact's
@@ -1055,6 +1055,19 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/event-source-inputs/{inputId}/archive
 	SiteEventSourcesArchive(ctx context.Context, params SiteEventSourcesArchiveParams) error
+	// SiteEventSourcesCreateKey implements SiteEventSources_createKey operation.
+	//
+	// Issue an input's Key after loss of access. Refuses to replace a valid Key.
+	//
+	// POST /workspaces/{workspaceId}/event-source-inputs/{inputId}/keys
+	SiteEventSourcesCreateKey(ctx context.Context, params SiteEventSourcesCreateKeyParams) (*SiteEventSourceKeyResponse, error)
+	// SiteEventSourcesCreateKeyRotation implements SiteEventSources_createKeyRotation operation.
+	//
+	// Issue a new Key and allow the previous Key to authenticate for 24 hours. Refuses rotation during
+	// overlap.
+	//
+	// POST /workspaces/{workspaceId}/event-source-inputs/{inputId}/key-rotations
+	SiteEventSourcesCreateKeyRotation(ctx context.Context, params SiteEventSourcesCreateKeyRotationParams) (*SiteEventSourceKeyResponse, error)
 	// SiteEventSourcesDisable implements SiteEventSources_disable operation.
 	//
 	// Pause intake while keeping the input and its Keys.
@@ -1067,12 +1080,6 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/event-source-inputs/{inputId}/enable
 	SiteEventSourcesEnable(ctx context.Context, params SiteEventSourcesEnableParams) error
-	// SiteEventSourcesIssueKey implements SiteEventSources_issueKey operation.
-	//
-	// Issue an input's Key after loss of access. Refuses to replace a valid Key.
-	//
-	// POST /workspaces/{workspaceId}/event-source-inputs/{inputId}/keys
-	SiteEventSourcesIssueKey(ctx context.Context, params SiteEventSourcesIssueKeyParams) (*SiteEventSourceKeyResponse, error)
 	// SiteEventSourcesList implements SiteEventSources_list operation.
 	//
 	// List the Workspace's Event source inputs and safe Key metadata.
@@ -1098,13 +1105,6 @@ type Handler interface {
 	//
 	// DELETE /workspaces/{workspaceId}/event-source-inputs/{inputId}/keys
 	SiteEventSourcesRevokeKeys(ctx context.Context, params SiteEventSourcesRevokeKeysParams) error
-	// SiteEventSourcesRotateKey implements SiteEventSources_rotateKey operation.
-	//
-	// Issue a new Key and allow the previous Key to authenticate for 24 hours. Refuses rotation during
-	// overlap.
-	//
-	// POST /workspaces/{workspaceId}/event-source-inputs/{inputId}/key-rotations
-	SiteEventSourcesRotateKey(ctx context.Context, params SiteEventSourcesRotateKeyParams) (*SiteEventSourceKeyResponse, error)
 	// SiteEventSourcesUnarchive implements SiteEventSources_unarchive operation.
 	//
 	// Restore an archived input and its history. A fresh Key is required for intake.
@@ -1176,14 +1176,7 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/identity-secret/regenerate
 	SiteIdentitySecretRegenerate(ctx context.Context, params SiteIdentitySecretRegenerateParams) (*SiteIdentitySecretResource, error)
-	// SiteImagesList implements SiteImages_list operation.
-	//
-	// List the Workspace's image library, newest first: the pictures its Members uploaded, for a message
-	// to reuse one by its address. Every Member who may edit a message may list it.
-	//
-	// GET /workspaces/{workspaceId}/images
-	SiteImagesList(ctx context.Context, params SiteImagesListParams) (*SiteImagesListOK, error)
-	// SiteImagesUpload implements SiteImages_upload operation.
+	// SiteImagesCreate implements SiteImages_create operation.
 	//
 	// Upload a picture to the Workspace's image library: the file's bytes as the body, stored as they are.
 	// Its type is read from the bytes, whatever the request or the file name says: a PNG, a JPEG or a GIF
@@ -1193,7 +1186,14 @@ type Handler interface {
 	// may edit a message may upload.
 	//
 	// POST /workspaces/{workspaceId}/images
-	SiteImagesUpload(ctx context.Context, req SiteImagesUploadReq, params SiteImagesUploadParams) (*SiteImage, error)
+	SiteImagesCreate(ctx context.Context, req SiteImagesCreateReq, params SiteImagesCreateParams) (*SiteImage, error)
+	// SiteImagesList implements SiteImages_list operation.
+	//
+	// List the Workspace's image library, newest first: the pictures its Members uploaded, for a message
+	// to reuse one by its address. Every Member who may edit a message may list it.
+	//
+	// GET /workspaces/{workspaceId}/images
+	SiteImagesList(ctx context.Context, params SiteImagesListParams) (*SiteImagesListOK, error)
 	// SiteInstanceGetRelease implements SiteInstance_getRelease operation.
 	//
 	// The newer release the Release check found, for its banner. Refused (403) to a User who holds
@@ -1296,14 +1296,14 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/invitations/{invitationId}/resend
 	SiteInvitationsResend(ctx context.Context, params SiteInvitationsResendParams) (*SiteIssuedInvitation, error)
-	// SiteJoinDomainsAdd implements SiteJoinDomains_add operation.
+	// SiteJoinDomainsCreate implements SiteJoinDomains_create operation.
 	//
 	// Add a Join domain (owner and admin only). It starts pending, with the TXT record to publish at
 	// `_sphericon-join.<domain>`. Another Workspace's claim never blocks it. An invalid hostname is 400, a
 	// domain the Workspace already has is 409.
 	//
 	// POST /workspaces/{workspaceId}/join-domains
-	SiteJoinDomainsAdd(ctx context.Context, req *SiteAddJoinDomainInput, params SiteJoinDomainsAddParams) (*SiteJoinDomainResource, error)
+	SiteJoinDomainsCreate(ctx context.Context, req *SiteAddJoinDomainInput, params SiteJoinDomainsCreateParams) (*SiteJoinDomainResource, error)
 	// SiteJoinDomainsList implements SiteJoinDomains_list operation.
 	//
 	// List the Workspace's Join domains (owner and admin only), pending and verified.
@@ -1654,6 +1654,16 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/privacy-lookups
 	SitePrivacyLookupsCreate(ctx context.Context, req *SitePrivacyLookupInput, params SitePrivacyLookupsCreateParams) (*SiteContactHoldings, error)
+	// SitePublicConfirmationsCreateRenewal implements SitePublicConfirmations_createRenewal operation.
+	//
+	// Send a new confirmation link, from the page of an expired one (ADR 0013): a request the person
+	// makes, which only a Suppression of the address stops. The answer is the same whether or not a mail
+	// goes out (an address over its limit, suppressed, or no longer the contact's), so the page says
+	// nothing about an address; `confirmed` when it holds a Confirmation already. 409
+	// `confirmation_email_required` while the Workspace has no confirmation email set up.
+	//
+	// POST /confirmations/{token}/renewals
+	SitePublicConfirmationsCreateRenewal(ctx context.Context, params SitePublicConfirmationsCreateRenewalParams) (*ConfirmationRequestResult, error)
 	// SitePublicConfirmationsPerform implements SitePublicConfirmations_perform operation.
 	//
 	// Perform a double opt-in confirmation (ADR 0013). The deliberate human act behind the confirmation
@@ -1670,16 +1680,6 @@ type Handler interface {
 	//
 	// GET /confirmations/{token}
 	SitePublicConfirmationsRead(ctx context.Context, params SitePublicConfirmationsReadParams) (*SiteConfirmationPage, error)
-	// SitePublicConfirmationsRenew implements SitePublicConfirmations_renew operation.
-	//
-	// Send a new confirmation link, from the page of an expired one (ADR 0013): a request the person
-	// makes, which only a Suppression of the address stops. The answer is the same whether or not a mail
-	// goes out (an address over its limit, suppressed, or no longer the contact's), so the page says
-	// nothing about an address; `confirmed` when it holds a Confirmation already. 409
-	// `confirmation_email_required` while the Workspace has no confirmation email set up.
-	//
-	// POST /confirmations/{token}/renewals
-	SitePublicConfirmationsRenew(ctx context.Context, params SitePublicConfirmationsRenewParams) (*ConfirmationRequestResult, error)
 	// SitePublicInvitationsAccept implements SitePublicInvitations_accept operation.
 	//
 	// Accept an invite: create or complete the User, or attach the signed-in Verified User, and create the
@@ -1710,48 +1710,48 @@ type Handler interface {
 	//
 	// GET /join-links/{token}
 	SitePublicJoinLinksLookup(ctx context.Context, params SitePublicJoinLinksLookupParams) (*SiteJoinLinkLookupResult, error)
-	// SitePublicPreferencesGrantTracking implements SitePublicPreferences_grantTracking operation.
+	// SitePublicPreferencesCreateConfirmationRequest implements SitePublicPreferences_createConfirmationRequest operation.
+	//
+	// Request a confirmation email to return from everything using an older link.
+	//
+	// POST /preferences/{token}/confirmation-requests
+	SitePublicPreferencesCreateConfirmationRequest(ctx context.Context, params SitePublicPreferencesCreateConfirmationRequestParams) (*SitePreferenceResult, error)
+	// SitePublicPreferencesCreateEngagementTrackingGrant implements SitePublicPreferences_createEngagementTrackingGrant operation.
 	//
 	// Grant Engagement tracking for the Destination with fresh proof.
 	//
 	// POST /preferences/{token}/engagement-tracking-grants
-	SitePublicPreferencesGrantTracking(ctx context.Context, params SitePublicPreferencesGrantTrackingParams) (*SitePreferenceResult, error)
-	// SitePublicPreferencesOptOut implements SitePublicPreferences_optOut operation.
+	SitePublicPreferencesCreateEngagementTrackingGrant(ctx context.Context, params SitePublicPreferencesCreateEngagementTrackingGrantParams) (*SitePreferenceResult, error)
+	// SitePublicPreferencesCreateEngagementTrackingRefusal implements SitePublicPreferences_createEngagementTrackingRefusal operation.
+	//
+	// Refuse Engagement tracking for the Destination from a link of any age.
+	//
+	// POST /preferences/{token}/engagement-tracking-refusals
+	SitePublicPreferencesCreateEngagementTrackingRefusal(ctx context.Context, params SitePublicPreferencesCreateEngagementTrackingRefusalParams) (*SitePreferenceResult, error)
+	// SitePublicPreferencesCreateFreshLink implements SitePublicPreferences_createFreshLink operation.
+	//
+	// Request a fresh Preference page link. The response is the same whether a message is sent.
+	//
+	// POST /preferences/{token}/fresh-links
+	SitePublicPreferencesCreateFreshLink(ctx context.Context, params SitePublicPreferencesCreateFreshLinkParams) (*SitePreferenceResult, error)
+	// SitePublicPreferencesCreateOptOut implements SitePublicPreferences_createOptOut operation.
 	//
 	// Opt out of one listed source. An SMS opt-out stops the entire Channel.
 	//
 	// POST /preferences/{token}/opt-outs
-	SitePublicPreferencesOptOut(ctx context.Context, req *SitePreferenceOptOutInput, params SitePublicPreferencesOptOutParams) (*SitePreferenceResult, error)
+	SitePublicPreferencesCreateOptOut(ctx context.Context, req *SitePreferenceOptOutInput, params SitePublicPreferencesCreateOptOutParams) (*SitePreferenceResult, error)
+	// SitePublicPreferencesCreateReturn implements SitePublicPreferences_createReturn operation.
+	//
+	// Return to a source on email or Telegram, or from everything on email, using fresh proof.
+	//
+	// POST /preferences/{token}/returns
+	SitePublicPreferencesCreateReturn(ctx context.Context, req *SitePreferenceReturnInput, params SitePublicPreferencesCreateReturnParams) (*SitePreferenceResult, error)
 	// SitePublicPreferencesRead implements SitePublicPreferences_read operation.
 	//
 	// Read the recipient's preferences (ADR 0121). Reading never changes consent.
 	//
 	// GET /preferences/{token}
 	SitePublicPreferencesRead(ctx context.Context, params SitePublicPreferencesReadParams) (*SitePreferencePage, error)
-	// SitePublicPreferencesRefuseTracking implements SitePublicPreferences_refuseTracking operation.
-	//
-	// Refuse Engagement tracking for the Destination from a link of any age.
-	//
-	// POST /preferences/{token}/engagement-tracking-refusals
-	SitePublicPreferencesRefuseTracking(ctx context.Context, params SitePublicPreferencesRefuseTrackingParams) (*SitePreferenceResult, error)
-	// SitePublicPreferencesRequestConfirmation implements SitePublicPreferences_requestConfirmation operation.
-	//
-	// Request a confirmation email to return from everything using an older link.
-	//
-	// POST /preferences/{token}/confirmation-requests
-	SitePublicPreferencesRequestConfirmation(ctx context.Context, params SitePublicPreferencesRequestConfirmationParams) (*SitePreferenceResult, error)
-	// SitePublicPreferencesRequestFreshLink implements SitePublicPreferences_requestFreshLink operation.
-	//
-	// Request a fresh Preference page link. The response is the same whether a message is sent.
-	//
-	// POST /preferences/{token}/fresh-links
-	SitePublicPreferencesRequestFreshLink(ctx context.Context, params SitePublicPreferencesRequestFreshLinkParams) (*SitePreferenceResult, error)
-	// SitePublicPreferencesReturnToSource implements SitePublicPreferences_returnToSource operation.
-	//
-	// Return to a source on email or Telegram, or from everything on email, using fresh proof.
-	//
-	// POST /preferences/{token}/returns
-	SitePublicPreferencesReturnToSource(ctx context.Context, req *SitePreferenceReturnInput, params SitePublicPreferencesReturnToSourceParams) (*SitePreferenceResult, error)
 	// SiteRuleFiringsList implements SiteRuleFirings_list operation.
 	//
 	// List a Rule's Firings, newest first.
@@ -1764,6 +1764,13 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/rules
 	SiteRulesCreate(ctx context.Context, req *SiteCreateRuleInput, params SiteRulesCreateParams) (*SiteRuleResource, error)
+	// SiteRulesCreateFiringPreview implements SiteRules_createFiringPreview operation.
+	//
+	// Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs
+	// nothing.
+	//
+	// POST /workspaces/{workspaceId}/rules/{ruleId}/firing-previews
+	SiteRulesCreateFiringPreview(ctx context.Context, req *DryRunRuleInput, params SiteRulesCreateFiringPreviewParams) (*RuleDryRunResource, error)
 	// SiteRulesDeactivate implements SiteRules_deactivate operation.
 	//
 	// Deactivate a Rule: it stops firing.
@@ -1788,13 +1795,6 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/rules
 	SiteRulesList(ctx context.Context, params SiteRulesListParams) (*SiteRulesListOK, error)
-	// SiteRulesPreviewFiring implements SiteRules_previewFiring operation.
-	//
-	// Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs
-	// nothing.
-	//
-	// POST /workspaces/{workspaceId}/rules/{ruleId}/firing-previews
-	SiteRulesPreviewFiring(ctx context.Context, req *DryRunRuleInput, params SiteRulesPreviewFiringParams) (*RuleDryRunResource, error)
 	// SiteRulesPublish implements SiteRules_publish operation.
 	//
 	// Publish a Rule: its draft becomes live, or with no draft its live version is resumed, and an
@@ -1850,15 +1850,15 @@ type Handler interface {
 	//
 	// PUT /workspaces/{workspaceId}/sms-broadcasts/{broadcastId}
 	SiteSMSBroadcastsUpdate(ctx context.Context, req *SiteUpdateSMSBroadcastInput, params SiteSMSBroadcastsUpdateParams) (*SiteSMSBroadcastResource, error)
-	// SiteSMSConsentsConfirm implements SiteSmsConsents_confirm operation.
+	// SiteSMSConsentsCreateConfirmation implements SiteSmsConsents_createConfirmation operation.
 	//
 	// Record consent the contact's phone gave outside sphericon, as an `imported` SMS Confirmation with
 	// its evidence (the same as `POST /api/confirmations`). A stronger Confirmation already on the number
 	// stays. It does not lift an opt-out. 400 when the contact has no phone.
 	//
 	// POST /workspaces/{workspaceId}/contacts/{contactId}/sms-confirmations
-	SiteSMSConsentsConfirm(ctx context.Context, req *ConsentEvidence, params SiteSMSConsentsConfirmParams) (*SMSConsent, error)
-	// SiteSMSPreviewRender implements SiteSmsPreview_render operation.
+	SiteSMSConsentsCreateConfirmation(ctx context.Context, req *ConsentEvidence, params SiteSMSConsentsCreateConfirmationParams) (*SMSConsent, error)
+	// SiteSMSPreviewCreate implements SiteSmsPreview_create operation.
 	//
 	// Render an SMS's text that is not saved, for its editor's Preview: the text a send of it would go out
 	// as to a sample Contact, from the same render, and the parts it takes. It writes nothing and sends
@@ -1866,7 +1866,7 @@ type Handler interface {
 	// Member who may edit a message may preview it.
 	//
 	// POST /workspaces/{workspaceId}/sms-previews
-	SiteSMSPreviewRender(ctx context.Context, req *SitePreviewSMSInput, params SiteSMSPreviewRenderParams) (*SitePreviewSMSResult, error)
+	SiteSMSPreviewCreate(ctx context.Context, req *SitePreviewSMSInput, params SiteSMSPreviewCreateParams) (*SitePreviewSMSResult, error)
 	// SiteSchemaApplyMigrations implements SiteSchema_applyMigrations operation.
 	//
 	// Run the migrations the database has not run, the button of the error page. Only a development build
@@ -1945,13 +1945,13 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/segments/{segmentId}/erasure-preview
 	SiteSegmentErasurePreviewsGet(ctx context.Context, params SiteSegmentErasurePreviewsGetParams) (*SiteSegmentErasure, error)
-	// SiteSegmentErasuresStart implements SiteSegmentErasures_start operation.
+	// SiteSegmentErasuresCreate implements SiteSegmentErasures_create operation.
 	//
 	// Start an Erasure when the confirmed count is current and positive. A response without a job means
 	// nothing started. A different count requires confirmation again.
 	//
 	// POST /workspaces/{workspaceId}/segments/{segmentId}/erasures
-	SiteSegmentErasuresStart(ctx context.Context, req *SiteStartSegmentErasureInput, params SiteSegmentErasuresStartParams) (*SiteSegmentErasure, error)
+	SiteSegmentErasuresCreate(ctx context.Context, req *SiteStartSegmentErasureInput, params SiteSegmentErasuresCreateParams) (*SiteSegmentErasure, error)
 	// SiteSegmentUsesList implements SiteSegmentUses_list operation.
 	//
 	// List where a segment is used: its armed uses with the version each pinned (ADR 0316).
@@ -2161,19 +2161,19 @@ type Handler interface {
 	//
 	// PUT /workspaces/{workspaceId}/telegram-broadcasts/{broadcastId}
 	SiteTelegramBroadcastsUpdate(ctx context.Context, req *SiteUpdateTelegramBroadcastInput, params SiteTelegramBroadcastsUpdateParams) (*SiteTelegramBroadcastResource, error)
-	// SiteTelegramIssueStartLink implements SiteTelegram_issueStartLink operation.
+	// SiteTelegramCreateStartLink implements SiteTelegram_createStartLink operation.
 	//
 	// Issue a Telegram start link for a contact. Each call issues a new link.
 	//
 	// POST /workspaces/{workspaceId}/contacts/{contactId}/telegram-start-links
-	SiteTelegramIssueStartLink(ctx context.Context, req *IssueTelegramStartLinkInput, params SiteTelegramIssueStartLinkParams) (*TelegramStartLinkResource, error)
+	SiteTelegramCreateStartLink(ctx context.Context, req *IssueTelegramStartLinkInput, params SiteTelegramCreateStartLinkParams) (*TelegramStartLinkResource, error)
 	// SiteTelegramListBindings implements SiteTelegram_listBindings operation.
 	//
 	// List the Telegram chats a contact is reached through.
 	//
 	// GET /workspaces/{workspaceId}/contacts/{contactId}/bindings
 	SiteTelegramListBindings(ctx context.Context, params SiteTelegramListBindingsParams) ([]SiteBindingResource, error)
-	// SiteTelegramPreviewRender implements SiteTelegramPreview_render operation.
+	// SiteTelegramPreviewCreate implements SiteTelegramPreview_create operation.
 	//
 	// Render a Telegram message's text that is not saved, for its editor's Preview: the text a send of it
 	// would go out as to a sample Contact, from the same render. It writes nothing and sends nothing. A
@@ -2181,7 +2181,7 @@ type Handler interface {
 	// edit a message may preview it.
 	//
 	// POST /workspaces/{workspaceId}/telegram-previews
-	SiteTelegramPreviewRender(ctx context.Context, req *SitePreviewTelegramInput, params SiteTelegramPreviewRenderParams) (*SitePreviewTelegramResult, error)
+	SiteTelegramPreviewCreate(ctx context.Context, req *SitePreviewTelegramInput, params SiteTelegramPreviewCreateParams) (*SitePreviewTelegramResult, error)
 	// SiteTemplatesCreate implements SiteTemplates_create operation.
 	//
 	// Create a resource from the site UI.
@@ -2278,6 +2278,16 @@ type Handler interface {
 	//
 	// PUT /workspaces/{workspaceId}/topics/{topicId}
 	SiteTopicsUpdate(ctx context.Context, req *SiteUpdateTopicInput, params SiteTopicsUpdateParams) error
+	// SiteTrackingDomainsCreate implements SiteTrackingDomains_create operation.
+	//
+	// Set the Workspace's Tracking domain (owner and admin only). With none it becomes the current one.
+	// While the current one serves it becomes the replacement (discarding a pending one) and takes over
+	// once it serves. When the current one does not serve, the new one replaces it at once. A host the
+	// Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one
+	// of the Instance's own is 400; 404 when the Instance offers no Tracking domains.
+	//
+	// POST /workspaces/{workspaceId}/tracking-domains
+	SiteTrackingDomainsCreate(ctx context.Context, req *SetTrackingDomainInput, params SiteTrackingDomainsCreateParams) (*TrackingDomainResource, error)
 	// SiteTrackingDomainsList implements SiteTrackingDomains_list operation.
 	//
 	// List the Workspace's Tracking domains: the current one, the replacement, then the retired ones.
@@ -2294,16 +2304,6 @@ type Handler interface {
 	//
 	// DELETE /workspaces/{workspaceId}/tracking-domains/{trackingDomainId}
 	SiteTrackingDomainsRemove(ctx context.Context, params SiteTrackingDomainsRemoveParams) error
-	// SiteTrackingDomainsSet implements SiteTrackingDomains_set operation.
-	//
-	// Set the Workspace's Tracking domain (owner and admin only). With none it becomes the current one.
-	// While the current one serves it becomes the replacement (discarding a pending one) and takes over
-	// once it serves. When the current one does not serve, the new one replaces it at once. A host the
-	// Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one
-	// of the Instance's own is 400; 404 when the Instance offers no Tracking domains.
-	//
-	// POST /workspaces/{workspaceId}/tracking-domains
-	SiteTrackingDomainsSet(ctx context.Context, req *SetTrackingDomainInput, params SiteTrackingDomainsSetParams) (*TrackingDomainResource, error)
 	// SiteTrackingDomainsVerify implements SiteTrackingDomains_verify operation.
 	//
 	// Check the host now (owner and admin only) and answer once the check is done: the Tracking domain as
@@ -2460,6 +2460,25 @@ type Handler interface {
 	//
 	// POST /workspaces
 	SiteWorkspacesCreate(ctx context.Context, req *SiteCreateWorkspaceInput) (*SiteWorkspaceResource, error)
+	// SiteWorkspacesCreateAccountLinkToken implements SiteWorkspaces_createAccountLinkToken operation.
+	//
+	// Mint an Account link token (Owner only): it is calculated and stored nowhere. Answers 404 when the
+	// installation has no Account link configured.
+	//
+	// POST /workspaces/{workspaceId}/account-link-tokens
+	SiteWorkspacesCreateAccountLinkToken(ctx context.Context, params SiteWorkspacesCreateAccountLinkTokenParams) (*SiteAccountLinkResource, error)
+	// SiteWorkspacesCreateConsentStatement implements SiteWorkspaces_createConsentStatement operation.
+	//
+	// State that the people the Workspace mails agreed to receive its marketing (Owner and Admin, ADR
+	// 0268). Stated once for the Workspace and never withdrawn; the Workspace keeps when and by which
+	// User. Only a person states it, here: neither `/api` nor MCP does. Until it is stated, on a `saas`
+	// Instance and while the Workspace does not require confirmed opt-in, marketing email is refused with
+	// 409 `consent_statement_required`. Stating it again changes nothing, keeps the first record and
+	// answers it. The first statement is recorded as an Audit entry. It records no Confirmation and
+	// changes no Contact.
+	//
+	// POST /workspaces/{workspaceId}/consent-statements
+	SiteWorkspacesCreateConsentStatement(ctx context.Context, params SiteWorkspacesCreateConsentStatementParams) (*SiteConsentStatement, error)
 	// SiteWorkspacesDelete implements SiteWorkspaces_delete operation.
 	//
 	// Delete a Workspace (Owner only). The Workspace is frozen at once and hidden: it answers 404 on its
@@ -2560,13 +2579,6 @@ type Handler interface {
 	//
 	// GET /workspaces
 	SiteWorkspacesList(ctx context.Context) ([]SiteWorkspaceResource, error)
-	// SiteWorkspacesMintAccountLinkToken implements SiteWorkspaces_mintAccountLinkToken operation.
-	//
-	// Mint an Account link token (Owner only): it is calculated and stored nowhere. Answers 404 when the
-	// installation has no Account link configured.
-	//
-	// POST /workspaces/{workspaceId}/account-link-tokens
-	SiteWorkspacesMintAccountLinkToken(ctx context.Context, params SiteWorkspacesMintAccountLinkTokenParams) (*SiteAccountLinkResource, error)
 	// SiteWorkspacesReplaceSendingRules implements SiteWorkspaces_replaceSendingRules operation.
 	//
 	// Replace the Workspace's sending rules as a whole (Owner and Admin only): its Frequency caps and its
@@ -2624,18 +2636,6 @@ type Handler interface {
 	//
 	// PUT /workspaces/{workspaceId}/tracker-consent
 	SiteWorkspacesSetTrackerConsent(ctx context.Context, req *SiteSetTrackerConsentInput, params SiteWorkspacesSetTrackerConsentParams) (*SiteTrackerConsentResource, error)
-	// SiteWorkspacesStateConsent implements SiteWorkspaces_stateConsent operation.
-	//
-	// State that the people the Workspace mails agreed to receive its marketing (Owner and Admin, ADR
-	// 0268). Stated once for the Workspace and never withdrawn; the Workspace keeps when and by which
-	// User. Only a person states it, here: neither `/api` nor MCP does. Until it is stated, on a `saas`
-	// Instance and while the Workspace does not require confirmed opt-in, marketing email is refused with
-	// 409 `consent_statement_required`. Stating it again changes nothing, keeps the first record and
-	// answers it. The first statement is recorded as an Audit entry. It records no Confirmation and
-	// changes no Contact.
-	//
-	// POST /workspaces/{workspaceId}/consent-statements
-	SiteWorkspacesStateConsent(ctx context.Context, params SiteWorkspacesStateConsentParams) (*SiteConsentStatement, error)
 	// SiteWorkspacesUpdate implements SiteWorkspaces_update operation.
 	//
 	// Rename a workspace, change its postal address or its time zone (Owner and Admin only; the time zone,

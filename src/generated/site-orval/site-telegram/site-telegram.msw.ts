@@ -27,7 +27,7 @@ import type {
 
 export const getSiteTelegramListBindingsResponseMock = (overrideResponse?: SiteBindingResource[]): SiteBindingResource[] => (overrideResponse ?? Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), integrationId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), integrationName: faker.string.alpha({length: {min: 10, max: 20}}), botUsername: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), boundAt: faker.date.past().toISOString().slice(0, 19) + 'Z'})))
 
-export const getSiteTelegramIssueStartLinkResponseMock = (overrideResponse: Partial<Extract<TelegramStartLinkResource, object>> = {}): TelegramStartLinkResource => ({url: faker.string.alpha({length: {min: 10, max: 20}}), expiresAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
+export const getSiteTelegramCreateStartLinkResponseMock = (overrideResponse: Partial<Extract<TelegramStartLinkResource, object>> = {}): TelegramStartLinkResource => ({url: faker.string.alpha({length: {min: 10, max: 20}}), expiresAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
 
 
 export const getSiteTelegramListBindingsMockHandler = (overrideResponse?: SiteBindingResource[] | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }>>[0]) => Promise<SiteBindingResource[]> | SiteBindingResource[]), options?: RequestHandlerOptions) => {
@@ -42,18 +42,18 @@ export const getSiteTelegramListBindingsMockHandler = (overrideResponse?: SiteBi
   }, options)
 }
 
-export const getSiteTelegramIssueStartLinkMockHandler = (overrideResponse?: TelegramStartLinkResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }, IssueTelegramStartLinkInput>>[0]) => Promise<TelegramStartLinkResource> | TelegramStartLinkResource), options?: RequestHandlerOptions) => {
+export const getSiteTelegramCreateStartLinkMockHandler = (overrideResponse?: TelegramStartLinkResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }, IssueTelegramStartLinkInput>>[0]) => Promise<TelegramStartLinkResource> | TelegramStartLinkResource), options?: RequestHandlerOptions) => {
   return http.post<{ workspaceId: string; contactId: string }, IssueTelegramStartLinkInput>('*/site/workspaces/:workspaceId/contacts/:contactId/telegram-start-links', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }, IssueTelegramStartLinkInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getSiteTelegramIssueStartLinkResponseMock(),
+    : getSiteTelegramCreateStartLinkResponseMock(),
       { status: 200
       })
   }, options)
 }
 export const getSiteTelegramMock = () => [
   getSiteTelegramListBindingsMockHandler(),
-  getSiteTelegramIssueStartLinkMockHandler()
+  getSiteTelegramCreateStartLinkMockHandler()
 ]

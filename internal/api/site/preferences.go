@@ -20,7 +20,7 @@ func (h *Handlers) SitePublicPreferencesRead(ctx context.Context, params siteapi
 	return new(mapper.PreferencePageToResource(page)), nil
 }
 
-func (h *Handlers) SitePublicPreferencesOptOut(ctx context.Context, input *siteapi.SitePreferenceOptOutInput, params siteapi.SitePublicPreferencesOptOutParams) (*siteapi.SitePreferenceResult, error) {
+func (h *Handlers) SitePublicPreferencesCreateOptOut(ctx context.Context, input *siteapi.SitePreferenceOptOutInput, params siteapi.SitePublicPreferencesCreateOptOutParams) (*siteapi.SitePreferenceResult, error) {
 	source, err := resources.PreferenceSourceInput(inputs, input.Source)
 	if err != nil {
 		return nil, err
@@ -28,7 +28,7 @@ func (h *Handlers) SitePublicPreferencesOptOut(ctx context.Context, input *sitea
 	return h.applyPreference(ctx, params.Token, unsubscriberecording.PreferenceChange{Action: unsubscriberecording.PreferenceOptOut, Source: source})
 }
 
-func (h *Handlers) SitePublicPreferencesReturnToSource(ctx context.Context, input *siteapi.SitePreferenceReturnInput, params siteapi.SitePublicPreferencesReturnToSourceParams) (*siteapi.SitePreferenceResult, error) {
+func (h *Handlers) SitePublicPreferencesCreateReturn(ctx context.Context, input *siteapi.SitePreferenceReturnInput, params siteapi.SitePublicPreferencesCreateReturnParams) (*siteapi.SitePreferenceResult, error) {
 	source, err := resources.PreferenceSourceInput(inputs, siteapi.NewOptSendingSourceInput(input.Source))
 	if err != nil {
 		return nil, err
@@ -36,19 +36,19 @@ func (h *Handlers) SitePublicPreferencesReturnToSource(ctx context.Context, inpu
 	return h.applyPreference(ctx, params.Token, unsubscriberecording.PreferenceChange{Action: unsubscriberecording.PreferenceReturn, Source: source})
 }
 
-func (h *Handlers) SitePublicPreferencesRequestFreshLink(ctx context.Context, params siteapi.SitePublicPreferencesRequestFreshLinkParams) (*siteapi.SitePreferenceResult, error) {
+func (h *Handlers) SitePublicPreferencesCreateFreshLink(ctx context.Context, params siteapi.SitePublicPreferencesCreateFreshLinkParams) (*siteapi.SitePreferenceResult, error) {
 	return h.applyPreference(ctx, params.Token, unsubscriberecording.PreferenceChange{Action: unsubscriberecording.PreferenceRequestFreshLink})
 }
 
-func (h *Handlers) SitePublicPreferencesRequestConfirmation(ctx context.Context, params siteapi.SitePublicPreferencesRequestConfirmationParams) (*siteapi.SitePreferenceResult, error) {
+func (h *Handlers) SitePublicPreferencesCreateConfirmationRequest(ctx context.Context, params siteapi.SitePublicPreferencesCreateConfirmationRequestParams) (*siteapi.SitePreferenceResult, error) {
 	return h.applyPreference(ctx, params.Token, unsubscriberecording.PreferenceChange{Action: unsubscriberecording.PreferenceRequestConfirmation})
 }
 
-func (h *Handlers) SitePublicPreferencesRefuseTracking(ctx context.Context, params siteapi.SitePublicPreferencesRefuseTrackingParams) (*siteapi.SitePreferenceResult, error) {
+func (h *Handlers) SitePublicPreferencesCreateEngagementTrackingRefusal(ctx context.Context, params siteapi.SitePublicPreferencesCreateEngagementTrackingRefusalParams) (*siteapi.SitePreferenceResult, error) {
 	return h.applyPreference(ctx, params.Token, unsubscriberecording.PreferenceChange{Action: unsubscriberecording.PreferenceRefuseTracking})
 }
 
-func (h *Handlers) SitePublicPreferencesGrantTracking(ctx context.Context, params siteapi.SitePublicPreferencesGrantTrackingParams) (*siteapi.SitePreferenceResult, error) {
+func (h *Handlers) SitePublicPreferencesCreateEngagementTrackingGrant(ctx context.Context, params siteapi.SitePublicPreferencesCreateEngagementTrackingGrantParams) (*siteapi.SitePreferenceResult, error) {
 	return h.applyPreference(ctx, params.Token, unsubscriberecording.PreferenceChange{Action: unsubscriberecording.PreferenceGrantTracking})
 }
 

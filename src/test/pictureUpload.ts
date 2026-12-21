@@ -3,7 +3,7 @@ import { expect } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
 import type { SiteImage } from '../generated/site-orval/models.ts'
-import { getSiteImagesUploadUrl } from '../generated/site-orval/site-images/site-images.ts'
+import { getSiteImagesCreateUrl } from '../generated/site-orval/site-images/site-images.ts'
 import { TIMESTAMPS, testId } from './payloads.ts'
 import type { Screen } from './renderWithProviders.tsx'
 import { worker } from './worker.ts'
@@ -23,7 +23,7 @@ export const UPLOADED_IMAGE: SiteImage = {
 // servePictureUploads makes the image library take every file, at UPLOADED_PICTURE.
 export function servePictureUploads() {
   worker.use(
-    http.post<{ workspaceId: string }, Blob>(getSiteImagesUploadUrl(':workspaceId'), () =>
+    http.post<{ workspaceId: string }, Blob>(getSiteImagesCreateUrl(':workspaceId'), () =>
       HttpResponse.json(UPLOADED_IMAGE),
     ),
   )
@@ -35,7 +35,7 @@ export function holdPictureUploads() {
   const upload = Promise.withResolvers<Response>()
   worker.use(
     http.post<{ workspaceId: string }, Blob>(
-      getSiteImagesUploadUrl(':workspaceId'),
+      getSiteImagesCreateUrl(':workspaceId'),
       async () => upload.promise,
     ),
   )

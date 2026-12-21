@@ -28,7 +28,7 @@ func issueKey(t *testing.T, c *siteapi.Client, platform string) *siteapi.SiteEve
 		source := &listed[i]
 		if source.Platform == platform && source.InputName == "Website" {
 			// test writes: reissuing is the operation under test and callers check the Key or resulting access.
-			res, err := c.SiteEventSourcesIssueKey(t.Context(), siteapi.SiteEventSourcesIssueKeyParams{WorkspaceID: acme(), InputID: source.InputID})
+			res, err := c.SiteEventSourcesCreateKey(t.Context(), siteapi.SiteEventSourcesCreateKeyParams{WorkspaceID: acme(), InputID: source.InputID})
 			require.NoError(t, err)
 			return res
 		}
@@ -105,7 +105,7 @@ func TestIssuingAKeyAgainCannotReplaceTheActiveKey(t *testing.T) {
 	assert.Equal(t, testhelper.Key(first.Resource.ID), got.ID)
 	assert.Equal(t, int64(fixtures.AcmeID), got.WorkspaceID)
 
-	_, err = c.SiteEventSourcesIssueKey(t.Context(), siteapi.SiteEventSourcesIssueKeyParams{WorkspaceID: acme(), InputID: first.Resource.InputID})
+	_, err = c.SiteEventSourcesCreateKey(t.Context(), siteapi.SiteEventSourcesCreateKeyParams{WorkspaceID: acme(), InputID: first.Resource.InputID})
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 	_, err = sources.Resolve(t.Context(), first.Key)
 	require.NoError(t, err)

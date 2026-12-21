@@ -70,8 +70,8 @@ func (w *Workspace) ExportCSV() string {
 func (w *Workspace) importCSV(file string, mapped func(*siteapi.ContactImportMappingInput)) *siteapi.SiteContactImport {
 	w.t.Helper()
 	ctx := w.t.Context()
-	uploaded, err := w.site.SiteContactImportsUpload(ctx, siteapi.SiteContactImportsUploadReq{Data: strings.NewReader(file)},
-		siteapi.SiteContactImportsUploadParams{WorkspaceID: w.workspaceID})
+	uploaded, err := w.site.SiteContactImportsCreate(ctx, siteapi.SiteContactImportsCreateReq{Data: strings.NewReader(file)},
+		siteapi.SiteContactImportsCreateParams{WorkspaceID: w.workspaceID})
 	require.NoError(w.t, err, "upload the file")
 
 	raw, err := uploaded.Mapping.MarshalJSON()

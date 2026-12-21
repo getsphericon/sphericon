@@ -10,7 +10,7 @@ module Sphericon
       # Builds and executes requests for operations under #unsubscribes
       class UnsubscribesRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
         # Gets an item from the Sphericon::Generated.unsubscribes.item collection
-        # @param unsubscribe_id The id of the unsubscribe
+        # @param unsubscribe_id Unique identifier
         # @return a with_unsubscribe_item_request_builder
         def by_unsubscribe_id(unsubscribe_id)
           raise StandardError, "unsubscribe_id cannot be null" if unsubscribe_id.nil?

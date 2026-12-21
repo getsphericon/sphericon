@@ -3,7 +3,7 @@ import { useDisclosure } from '@mantine/hooks'
 import { IconEye } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
-import { useSiteTelegramPreviewRender } from '../../generated/site-orval/site-telegram-preview/site-telegram-preview.ts'
+import { useSiteTelegramPreviewCreate } from '../../generated/site-orval/site-telegram-preview/site-telegram-preview.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { getSiteFieldErrors } from '../../utils/apiErrors.ts'
@@ -23,7 +23,7 @@ export function TelegramContentPreview({ content }: { content: () => TelegramCon
   const { workspaceId } = workspaceRoute.useParams()
   const [opened, { open, close }] = useDisclosure(false)
   // A text the server cannot render shows its reasons in the modal; any other failure is the toast.
-  const render = useSiteTelegramPreviewRender({
+  const render = useSiteTelegramPreviewCreate({
     mutation: {
       meta: { invalidates: false },
       onError: (error) => {

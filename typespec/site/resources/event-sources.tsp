@@ -156,7 +156,7 @@ namespace SiteEventSources {
 
   /** Create a named input with its first Key, creating the platform source when needed. */
   @post
-  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
+  // `{platform}` names a fixed platform, not a resource id with a `@key`.
   @route("/workspaces/{workspaceId}/event-sources/{platform}/inputs")
   @requiresPermissions(#[Permission.eventSourcesManage])
   op addInput(
@@ -197,7 +197,7 @@ namespace SiteEventSources {
   @post
   @autoRoute
   @requiresPermissions(#[Permission.eventSourcesManage])
-  op issueKey(...ResourceCollectionParameters<SiteEventSourceKeyResource>):
+  op createKey(...ResourceCollectionParameters<SiteEventSourceKeyResource>):
     | {
         @statusCode statusCode: 201;
         @body body: SiteEventSourceKeyResponse;
@@ -209,7 +209,9 @@ namespace SiteEventSources {
   @post
   @autoRoute
   @requiresPermissions(#[Permission.eventSourcesManage])
-  op rotateKey(...ResourceCollectionParameters<SiteEventSourceKeyRotation>):
+  op createKeyRotation(
+    ...ResourceCollectionParameters<SiteEventSourceKeyRotation>,
+  ):
     | {
         @statusCode statusCode: 201;
         @body body: SiteEventSourceKeyResponse;

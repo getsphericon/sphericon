@@ -159,7 +159,7 @@ func TestAnInstalledEventSourceUsesItsPermanentPlatformID(t *testing.T) {
 	require.NoError(t, admin.SiteEventSourcesRevokeKeys(ctx, siteapi.SiteEventSourcesRevokeKeysParams{WorkspaceID: workspace, InputID: source.InputID}))
 	post(examplecdp.ID, rotated.Key.Value, track, http.StatusUnauthorized)
 	// test writes: reconnection keeps the source identity and trust declaration.
-	reconnected, err := owner.SiteEventSourcesIssueKey(ctx, siteapi.SiteEventSourcesIssueKeyParams{WorkspaceID: workspace, InputID: source.InputID})
+	reconnected, err := owner.SiteEventSourcesCreateKey(ctx, siteapi.SiteEventSourcesCreateKeyParams{WorkspaceID: workspace, InputID: source.InputID})
 	require.NoError(t, err)
 	assert.Equal(t, source.ID, reconnected.Resource.ID)
 	assert.True(t, reconnected.Resource.ServerOnly)

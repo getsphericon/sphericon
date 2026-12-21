@@ -30,8 +30,8 @@ func trackingHosts(list []siteapi.TrackingDomainResource) []string {
 func setTrackingDomain(t *testing.T, c *siteapi.Client, ws siteapi.EntityID, host string) (*siteapi.TrackingDomainResource, error) {
 	t.Helper()
 	// test writes: setting the tracking domain is the operation under test: every caller asserts what it stores or the refusal of the host
-	return c.SiteTrackingDomainsSet(t.Context(), &siteapi.SetTrackingDomainInput{Host: host},
-		siteapi.SiteTrackingDomainsSetParams{WorkspaceID: ws})
+	return c.SiteTrackingDomainsCreate(t.Context(), &siteapi.SetTrackingDomainInput{Host: host},
+		siteapi.SiteTrackingDomainsCreateParams{WorkspaceID: ws})
 }
 
 // Any member reads the Workspace's Tracking domains, current first, each with its CNAME at the

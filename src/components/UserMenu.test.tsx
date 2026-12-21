@@ -5,11 +5,11 @@ import { getSiteAuthSessionDeleteUrl } from '../generated/site-orval/site-auth/s
 import {
   getSiteWorkspaceDeletionsListMockHandler,
   getSiteWorkspacesListMockHandler,
-  getSiteWorkspacesMintAccountLinkTokenMockHandler,
+  getSiteWorkspacesCreateAccountLinkTokenMockHandler,
 } from '../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import {
   getSiteWorkspacesListUrl,
-  getSiteWorkspacesMintAccountLinkTokenUrl,
+  getSiteWorkspacesCreateAccountLinkTokenUrl,
   getSiteWorkspaceDeletionsRestoreUrl,
 } from '../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { workspace } from '../test/payloads.ts'
@@ -108,7 +108,7 @@ test('a failed account link shows an error and opens nothing', async () => {
   offerAccountLink()
   worker.use(
     http.post<{ workspaceId: string }>(
-      getSiteWorkspacesMintAccountLinkTokenUrl(':workspaceId'),
+      getSiteWorkspacesCreateAccountLinkTokenUrl(':workspaceId'),
       () => HttpResponse.error(),
     ),
   )
@@ -124,7 +124,7 @@ test('a failed account link shows an error and opens nothing', async () => {
 test('the account link item opens the external page with the token', async () => {
   offerAccountLink()
   worker.use(
-    getSiteWorkspacesMintAccountLinkTokenMockHandler({
+    getSiteWorkspacesCreateAccountLinkTokenMockHandler({
       url: 'https://accounts.example.test/open',
       token: 'signed.jwt.token',
       expiresAt: '2026-05-01T12:02:00Z',

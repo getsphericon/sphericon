@@ -10,7 +10,7 @@ import type {
 } from '../../generated/site-orval/models.ts'
 import { getSiteAutomationReportsGetMockHandler } from '../../generated/site-orval/site-automations/site-automations.msw.ts'
 import {
-  getSiteAutomationsCheckUnknownPathUrl,
+  getSiteAutomationsCreateUnknownPathCheckUrl,
   getSiteAutomationsPublishUrl,
 } from '../../generated/site-orval/site-automations/site-automations.ts'
 import { getSiteEventsActionsMockHandler } from '../../generated/site-orval/site-events/site-events.msw.ts'
@@ -72,7 +72,7 @@ async function editing(steps: AutomationStep[], report: AutomationReport = NO_AU
     draftAutomation(steps),
     getSiteAutomationReportsGetMockHandler(report),
     http.post<{ workspaceId: string }, BranchUnknownPathInput>(
-      getSiteAutomationsCheckUnknownPathUrl(':workspaceId'),
+      getSiteAutomationsCreateUnknownPathCheckUrl(':workspaceId'),
       async ({ request }) => {
         const { conditions } = await request.json()
         return HttpResponse.json({

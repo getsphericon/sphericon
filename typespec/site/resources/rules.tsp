@@ -314,7 +314,7 @@ interface SiteRules
   @autoRoute
   @post
   @requiresPermissions(#[])
-  previewFiring(
+  createFiringPreview(
     ...ResourceParameters<SiteRuleResource>,
     @body body: DryRunRuleInput,
   ): RuleDryRunResource | SiteErrorResponse;

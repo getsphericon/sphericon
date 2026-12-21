@@ -64,7 +64,7 @@ model BootstrapTokenAuth is ApiKeyAuth<
 namespace Tokens {
   /** Create an API token for the Workspace; its secret is shown once, in this answer */
   @post
-  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
+  // The API token has no resource model, and `/initial-tokens` is called with no token at all, so there is nothing to attach it to.
   @route("/tokens")
   @requiresScopes(#[ApiTokenScope.tokensWrite])
   @effect(Effect.create)
@@ -75,14 +75,14 @@ namespace Tokens {
   /** List the Workspace's API tokens, newest first, a page at a time */
   @list
   @get
-  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
+  // The API token has no resource model, and `/initial-tokens` is called with no token at all, so there is nothing to attach it to.
   @route("/tokens")
   @requiresScopes(#[ApiTokenScope.tokensRead])
   op list(...CursorQuery): RateLimited<ApiTokenList> | ApiProblem;
 
   /** Read an API token of the Workspace by id: what it is named, may do and when it was last used, never its secret */
   @get
-  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
+  // The API token has no resource model, and `/initial-tokens` is called with no token at all, so there is nothing to attach it to.
   @route("/tokens/{tokenId}")
   @requiresScopes(#[ApiTokenScope.tokensRead])
   op get(
@@ -92,7 +92,7 @@ namespace Tokens {
 
   /** Revoke and delete an API token of the Workspace by id */
   @delete
-  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
+  // The API token has no resource model, and `/initial-tokens` is called with no token at all, so there is nothing to attach it to.
   @route("/tokens/{tokenId}")
   @requiresScopes(#[ApiTokenScope.tokensWrite])
   @effect(Effect.remove)
@@ -106,7 +106,7 @@ namespace Tokens {
 namespace Me {
   /** Read the API token the call is made with: its name, scopes and when it was last used */
   @get
-  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
+  // The token the call is made with: a singleton with no id to `@key`.
   @route("/me")
   @requiresScopes(#[])
   op get(): RateLimited<ApiTokenInfo> | ApiProblem;
@@ -118,7 +118,7 @@ namespace InitialTokens {
   // since it is the call that makes the Workspace's first one (ADR 0222).
   /** Create the first API token of a Workspace from its one-time bootstrap token, without any other credential. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with none */
   @post
-  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
+  // The API token has no resource model, and `/initial-tokens` is called with no token at all, so there is nothing to attach it to.
   @route("/initial-tokens")
   @useAuth(BootstrapTokenAuth)
   @requiresScopes(#[])

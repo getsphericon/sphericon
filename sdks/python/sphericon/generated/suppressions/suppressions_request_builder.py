@@ -36,7 +36,7 @@ class SuppressionsRequestBuilder(BaseRequestBuilder):
     def by_suppression_id(self,suppression_id: str) -> WithSuppressionItemRequestBuilder:
         """
         Gets an item from the sphericon.generated.suppressions.item collection
-        param suppression_id: The id of the suppression
+        param suppression_id: Unique identifier
         Returns: WithSuppressionItemRequestBuilder
         """
         if suppression_id is None:

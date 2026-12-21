@@ -39,7 +39,7 @@ import {
   useSiteDomainJoinSet,
   useSiteJoinDomainsVerify,
   useSiteJoinDomainsRemove,
-  useSiteJoinDomainsAdd,
+  useSiteJoinDomainsCreate,
 } from '../../generated/site-orval/site-join-domains/site-join-domains.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
@@ -278,7 +278,7 @@ function JoinDomainAdd({ workspaceId, onDone }: { workspaceId: string; onDone: (
         refusedBy(formApi, save(value)),
     },
   })
-  const mutation = useSiteJoinDomainsAdd({
+  const mutation = useSiteJoinDomainsCreate({
     mutation: {
       onSuccess: () => {
         actionFeedback.success(t(($) => $.joinDomains.added))

@@ -21,7 +21,7 @@ namespace SiteTrackingDomains {
   @requiresPermissions(#[Permission.trackingDomainsManage])
   @action("tracking-domains")
   @autoRoute
-  op set(
+  op create(
     ...ResourceParameters<SiteWorkspaceResource>,
     @body body: SetTrackingDomainInput,
   ): TrackingDomainResource | SiteErrorResponse;

@@ -39,7 +39,7 @@ func TestTrackingGrantFromSMSRequiresAMessageSentInTheLastSevenDays(t *testing.T
 
 	clock.Set(sentAt.Add(7*24*time.Hour - time.Minute))
 	// test writes: this refusal is the consent the recent link can lift and the older one cannot.
-	_, refuseErr := visitor.SitePublicPreferencesRefuseTracking(ctx, siteapi.SitePublicPreferencesRefuseTrackingParams{Token: token})
+	_, refuseErr := visitor.SitePublicPreferencesCreateEngagementTrackingRefusal(ctx, siteapi.SitePublicPreferencesCreateEngagementTrackingRefusalParams{Token: token})
 	require.NoError(t, refuseErr)
 	clock.Set(sentAt.Add(7 * 24 * time.Hour))
 	page, err := visitor.SitePublicPreferencesRead(ctx, siteapi.SitePublicPreferencesReadParams{Token: token})
@@ -54,13 +54,13 @@ func TestTrackingGrantFromSMSRequiresAMessageSentInTheLastSevenDays(t *testing.T
 	require.NoError(t, err)
 	require.True(t, page.Tracking.IsSet())
 	assert.Equal(t, siteapi.SitePreferenceGrantUnavailable, page.Tracking.Value.Grant)
-	grant := siteapi.SitePublicPreferencesGrantTrackingParams{Token: token}
-	_, grantErr := visitor.SitePublicPreferencesGrantTracking(ctx, grant)
+	grant := siteapi.SitePublicPreferencesCreateEngagementTrackingGrantParams{Token: token}
+	_, grantErr := visitor.SitePublicPreferencesCreateEngagementTrackingGrant(ctx, grant)
 	testhelper.SiteRefusal(t, grantErr, http.StatusForbidden)
 
 	clock.Set(sentAt.Add(7 * 24 * time.Hour))
 	// test writes: only the grant at the seven-day boundary should replace the refusal.
-	_, grantErr2 := visitor.SitePublicPreferencesGrantTracking(ctx, grant)
+	_, grantErr2 := visitor.SitePublicPreferencesCreateEngagementTrackingGrant(ctx, grant)
 	require.NoError(t, grantErr2)
 	page, err = visitor.SitePublicPreferencesRead(ctx, siteapi.SitePublicPreferencesReadParams{Token: token})
 	require.NoError(t, err)

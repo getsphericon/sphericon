@@ -78,7 +78,7 @@ model LintEmailResult {
   warnings: LintFinding[];
 }
 
-// The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it. The routes of its operations extend it.
+// A report or list computed from stored data: a noun with no id, so there is nothing to `@key`. The routes of its operations extend it.
 @route("/email-lint-reports")
 @tag("Emails")
 namespace EmailLintReports {
@@ -122,7 +122,7 @@ model EmailSchemaResult {
   example: EmailBlock[];
 }
 
-// The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it. The routes of its operations extend it.
+// A report or list computed from stored data: a noun with no id, so there is nothing to `@key`. The routes of its operations extend it.
 @route("/emails/schema")
 @tag("Emails")
 namespace EmailSchema {
@@ -137,7 +137,7 @@ namespace EmailSchema {
   op get(): RateLimited<EmailSchemaResult> | ApiProblem;
 }
 
-// The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it. The routes of its operations extend it.
+// A report or list computed from stored data: a noun with no id, so there is nothing to `@key`. The routes of its operations extend it.
 @route("/emails")
 @tag("Emails")
 namespace Emails {

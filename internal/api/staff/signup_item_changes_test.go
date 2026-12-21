@@ -245,7 +245,7 @@ func TestADeletedItemCannotBeChanged(t *testing.T) {
 	_, retitled := tryUpdate(t, c, testhelper.EID[staffapi.EntityID](fixtures.RetiredOffersID), staffapi.StaffSignupItemUpdate{Title: staffapi.NewOptSignupItemTitle("Terms of use")})
 	_, marked := tryUpdate(t, c, testhelper.EID[staffapi.EntityID](fixtures.RetiredOffersID), staffapi.StaffSignupItemUpdate{MailingsConsent: staffapi.NewOptBool(true)})
 	_, drafted := c.StaffSignUpItemsSaveDraft(t.Context(), &staffapi.StaffLegalDocumentDraftInput{Draft: "# Terms"}, staffapi.StaffSignUpItemsSaveDraftParams{SignUpItemID: testhelper.EID[staffapi.EntityID](fixtures.RetiredOffersID)})
-	_, published := c.StaffSignUpItemsPublish(t.Context(), &staffapi.StaffLegalDocumentPublishInput{Label: "2026-11"}, staffapi.StaffSignUpItemsPublishParams{SignUpItemID: testhelper.EID[staffapi.EntityID](fixtures.RetiredOffersID)})
+	_, published := c.StaffSignUpItemsCreateVersion(t.Context(), &staffapi.StaffLegalDocumentPublishInput{Label: "2026-11"}, staffapi.StaffSignUpItemsCreateVersionParams{SignUpItemID: testhelper.EID[staffapi.EntityID](fixtures.RetiredOffersID)})
 
 	testhelper.StaffRefusal(t, retitled, http.StatusNotFound)
 	testhelper.StaffRefusal(t, marked, http.StatusNotFound)

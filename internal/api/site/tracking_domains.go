@@ -20,8 +20,8 @@ func (h *Handlers) SiteTrackingDomainsList(ctx context.Context, _ siteapi.SiteTr
 	return mapper.TrackingDomainsToResources(rows), nil
 }
 
-// SiteTrackingDomainsSet sets the Workspace's Tracking domain. Permission tracking_domains:manage.
-func (h *Handlers) SiteTrackingDomainsSet(ctx context.Context, req *siteapi.SetTrackingDomainInput, _ siteapi.SiteTrackingDomainsSetParams) (*siteapi.TrackingDomainResource, error) {
+// SiteTrackingDomainsCreate sets the Workspace's Tracking domain. Permission tracking_domains:manage.
+func (h *Handlers) SiteTrackingDomainsCreate(ctx context.Context, req *siteapi.SetTrackingDomainInput, _ siteapi.SiteTrackingDomainsCreateParams) (*siteapi.TrackingDomainResource, error) {
 	d, err := h.TrackingDomains.Set(ctx, workspaceScope(ctx), req.Host)
 	if err != nil {
 		return nil, err

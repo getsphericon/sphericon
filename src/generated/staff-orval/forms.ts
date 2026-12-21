@@ -1205,10 +1205,10 @@ export const StaffSignUpItemsListVersionsResponse = StaffLegalDocumentVersionLis
  * signed up before are asked nothing, and it is never changed or removed afterwards. An item whose draft is blank is refused (400), a label the item
  * already has (409); a deleted item is not found.
  */
-export const StaffSignUpItemsPublishParams = zod.object({
+export const StaffSignUpItemsCreateVersionParams = zod.object({
   "signUpItemId": EntityId
 })
 
-export const StaffSignUpItemsPublishBody = StaffLegalDocumentPublishInput
+export const StaffSignUpItemsCreateVersionBody = StaffLegalDocumentPublishInput
 
-export const StaffSignUpItemsPublishResponse = StaffSignupItemResource
+export const StaffSignUpItemsCreateVersionResponse = StaffSignupItemResource

@@ -591,7 +591,7 @@ namespace SiteContactImports {
   @requiresPermissions(#[Permission.contactsImport])
   @action("contact-imports")
   @autoRoute
-  op upload(
+  op create(
     ...ResourceParameters<SiteWorkspaceResource>,
     @header contentType: "text/csv",
     @body body: bytes,
@@ -599,7 +599,7 @@ namespace SiteContactImports {
 
   /** Read an import: its progress state, its mapping and how far its run is */
   @get
-  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
+  // A Contact import is a stored job addressed by `{importId}`, with no resource model carrying a `@key`.
   @route("/workspaces/{workspaceId}/contact-imports/{importId}")
   @requiresPermissions(#[Permission.contactsImport])
   op get(@path workspaceId: EntityId, @path importId: EntityId):
@@ -613,7 +613,7 @@ namespace SiteContactImports {
    * refusal column recording a Suppression needs `suppressions:manage` (403).
    */
   @put
-  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
+  // A Contact import is a stored job addressed by `{importId}`, with no resource model carrying a `@key`.
   @route("/workspaces/{workspaceId}/contact-imports/{importId}/mapping")
   @requiresPermissions(#[Permission.contactsImport])
   op saveMapping(
@@ -624,7 +624,7 @@ namespace SiteContactImports {
 
   /** Preview the saved mapping over the file, writing nothing */
   @get
-  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
+  // A Contact import is a stored job addressed by `{importId}`, with no resource model carrying a `@key`.
   @route("/workspaces/{workspaceId}/contact-imports/{importId}/preview")
   @requiresPermissions(#[Permission.contactsImport])
   op preview(@path workspaceId: EntityId, @path importId: EntityId):
@@ -642,7 +642,7 @@ namespace SiteContactImports {
    * its last batch after a restart, and ends `failed` when its job's tries are spent.
    */
   @post
-  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
+  // A Contact import is a stored job addressed by `{importId}`, with no resource model carrying a `@key`.
   @route("/workspaces/{workspaceId}/contact-imports/{importId}/run")
   @requiresPermissions(#[Permission.contactsImport])
   op run(@path workspaceId: EntityId, @path importId: EntityId):
@@ -655,7 +655,7 @@ namespace SiteContactImports {
    * asked to stop already, is refused (409).
    */
   @post
-  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
+  // A Contact import is a stored job addressed by `{importId}`, with no resource model carrying a `@key`.
   @route("/workspaces/{workspaceId}/contact-imports/{importId}/cancel")
   @requiresPermissions(#[Permission.contactsImport])
   op cancel(@path workspaceId: EntityId, @path importId: EntityId):
@@ -664,10 +664,10 @@ namespace SiteContactImports {
 
   /** A link to the refused rows' report, good once, for this session, for a minute */
   @post
-  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
+  // A Contact import is a stored job addressed by `{importId}`, with no resource model carrying a `@key`.
   @route("/workspaces/{workspaceId}/contact-imports/{importId}/report-links")
   @requiresPermissions(#[Permission.contactsImport])
-  op reportLink(@path workspaceId: EntityId, @path importId: EntityId):
+  op createReportLink(@path workspaceId: EntityId, @path importId: EntityId):
     | DownloadLink
     | SiteErrorResponse;
 

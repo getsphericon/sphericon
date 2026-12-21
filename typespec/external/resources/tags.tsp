@@ -13,8 +13,11 @@ const ExampleTag: TagResource = #{
 };
 
 @example(ExampleTag)
+@resource("tags")
+@segment("tags")
 model TagResource {
   /** Unique identifier */
+  @key("tagId")
   id: EntityId;
 
   /** The label; unique per workspace */
@@ -32,12 +35,14 @@ model TagList is CursorPage<TagResource>;
 @tag("Tags")
 namespace Tags {
   /** List the workspace's tags */
-  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
-  @route("/tags")
+  @listsResource(TagResource)
+  @autoRoute
   @list
   @get
   @requiresScopes(#[ApiTokenScope.contactsRead])
-  op list(...CursorQuery): RateLimited<TagList> | ApiProblem;
+  op list(...ResourceCollectionParameters<TagResource>, ...CursorQuery):
+    | RateLimited<TagList>
+    | ApiProblem;
 
   /** List the tags a contact has */
   @action("tags")
@@ -62,18 +67,16 @@ namespace Tags {
   ): RateLimited<TagResource> | ApiProblem;
 
   /** Delete a tag from the catalogue, unless a segment rule or an automation step names it. The 409 names the users. */
-  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
-  @route("/tags/{tagId}")
+  @autoRoute
   @delete
   @requiresScopes(#[ApiTokenScope.contactsWrite])
   @effect(Effect.remove)
-  op delete(
-    /** The id of the tag */
-    @path tagId: EntityId,
-  ): NoContentRateLimited | ApiProblem;
+  op delete(...ResourceParameters<TagResource>):
+    | NoContentRateLimited
+    | ApiProblem;
 
   /** Remove a tag from a contact by the tag's id. Idempotent for a tag the contact does not have; the tag stays in the catalogue. A tag the Workspace does not hold is 404. */
-  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
+  // A Tag is a child of two owners, the catalogue and a Contact, which `@parentResource` cannot express.
   @route("/contacts/{contactId}/tags/{tagId}")
   @delete
   @requiresScopes(#[ApiTokenScope.contactsWrite])

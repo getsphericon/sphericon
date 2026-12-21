@@ -3914,13 +3914,7 @@
         "description": "Read a Confirmation by its id, the one a create answered",
         "parameters": [
           {
-            "name": "confirmationId",
-            "in": "path",
-            "required": true,
-            "description": "The id of the confirmation",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/ConfirmationResourceKey"
           }
         ],
         "responses": {
@@ -7633,13 +7627,7 @@
         "description": "Get a custom field by ID. The answer's `ETag` is its Revision",
         "parameters": [
           {
-            "name": "customFieldId",
-            "in": "path",
-            "required": true,
-            "description": "The id of the custom field",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/CustomFieldResourceKey"
           }
         ],
         "responses": {
@@ -7740,13 +7728,7 @@
         "description": "Rename a custom field or change its type, by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision. Refused with 409 while a segment, a rule or a scheduled broadcast tests the field with an operator the new type does not take (`usedBy` names them).",
         "parameters": [
           {
-            "name": "customFieldId",
-            "in": "path",
-            "required": true,
-            "description": "The id of the custom field",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/CustomFieldResourceKey"
           },
           {
             "$ref": "#/components/parameters/IfMatch"
@@ -7863,13 +7845,7 @@
         "description": "Count the Contacts whose stored value for the field a candidate type does not read: what a retype to it leaves out of the field's tests. Reads only.",
         "parameters": [
           {
-            "name": "customFieldId",
-            "in": "path",
-            "required": true,
-            "description": "The id of the custom field",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/CustomFieldResourceKey"
           },
           {
             "name": "type",
@@ -15001,13 +14977,7 @@
         "description": "Read a Suppression that stands by its id, the one a create answered",
         "parameters": [
           {
-            "name": "suppressionId",
-            "in": "path",
-            "required": true,
-            "description": "The id of the suppression",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SuppressionResourceKey"
           }
         ],
         "responses": {
@@ -15220,13 +15190,7 @@
         "description": "Delete a tag from the catalogue, unless a segment rule or an automation step names it. The 409 names the users.",
         "parameters": [
           {
-            "name": "tagId",
-            "in": "path",
-            "required": true,
-            "description": "The id of the tag",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/TagResourceKey"
           }
         ],
         "responses": {
@@ -18156,13 +18120,7 @@
         "description": "Read an Unsubscribe by its id, the one a create answered",
         "parameters": [
           {
-            "name": "unsubscribeId",
-            "in": "path",
-            "required": true,
-            "description": "The id of the unsubscribe",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/UnsubscribeResourceKey"
           }
         ],
         "responses": {
@@ -19565,6 +19523,15 @@
           "$ref": "#/components/schemas/EntityId"
         }
       },
+      "ConfirmationResourceKey": {
+        "name": "confirmationId",
+        "in": "path",
+        "required": true,
+        "description": "Unique identifier",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
       "ConnectionResourceKey": {
         "name": "connectionId",
         "in": "path",
@@ -19576,6 +19543,15 @@
       },
       "ContactResourceKey": {
         "name": "contactId",
+        "in": "path",
+        "required": true,
+        "description": "Unique identifier",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
+      "CustomFieldResourceKey": {
+        "name": "customFieldId",
         "in": "path",
         "required": true,
         "description": "Unique identifier",
@@ -19657,6 +19633,24 @@
           "$ref": "#/components/schemas/EntityId"
         }
       },
+      "SuppressionResourceKey": {
+        "name": "suppressionId",
+        "in": "path",
+        "required": true,
+        "description": "Unique identifier",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
+      "TagResourceKey": {
+        "name": "tagId",
+        "in": "path",
+        "required": true,
+        "description": "Unique identifier",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
       "TelegramBroadcastResourceKey": {
         "name": "broadcastId",
         "in": "path",
@@ -19689,6 +19683,15 @@
       },
       "TopicResourceKey": {
         "name": "topicId",
+        "in": "path",
+        "required": true,
+        "description": "Unique identifier",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
+      "UnsubscribeResourceKey": {
+        "name": "unsubscribeId",
         "in": "path",
         "required": true,
         "description": "Unique identifier",

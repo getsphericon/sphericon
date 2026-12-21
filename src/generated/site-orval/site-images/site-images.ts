@@ -74,7 +74,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export const getSiteImagesUploadUrl = (workspaceId: string,) => {
+export const getSiteImagesCreateUrl = (workspaceId: string,) => {
 
 
 
@@ -90,15 +90,15 @@ export const getSiteImagesUploadUrl = (workspaceId: string,) => {
  * answer is 409 with code `image_storage_not_configured` when the Instance has no storage for
  * uploads. Every Member who may edit a message may upload.
  */
-export const siteImagesUpload = async (workspaceId: string,
-    siteImagesUploadBody: Blob, options?: RequestInit): Promise<SiteImage> => {
+export const siteImagesCreate = async (workspaceId: string,
+    siteImagesCreateBody: Blob, options?: RequestInit): Promise<SiteImage> => {
 
-  const res = await fetch(getSiteImagesUploadUrl(workspaceId),
+  const res = await fetch(getSiteImagesCreateUrl(workspaceId),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/octet-stream' }, options?.headers),
-    body: siteImagesUploadBody
+    body: siteImagesCreateBody
   }
 )
 
@@ -123,13 +123,13 @@ export const siteImagesUpload = async (workspaceId: string,
 
 
 
-export const getSiteImagesUploadMutationKey = () => ['siteImagesUpload'] as const;
+export const getSiteImagesCreateMutationKey = () => ['siteImagesCreate'] as const;
 
-export const getSiteImagesUploadMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteImagesUpload>>, TError,SiteImagesUploadMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof siteImagesUpload>>, TError,SiteImagesUploadMutationVariables, TContext> => {
+export const getSiteImagesCreateMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteImagesCreate>>, TError,SiteImagesCreateMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteImagesCreate>>, TError,SiteImagesCreateMutationVariables, TContext> => {
 
-const mutationKey = getSiteImagesUploadMutationKey();
+const mutationKey = getSiteImagesCreateMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -139,10 +139,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteImagesUpload>>, SiteImagesUploadMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteImagesCreate>>, SiteImagesCreateMutationVariables> = (props) => {
           const {workspaceId,data} = props ?? {};
 
-          return  siteImagesUpload(workspaceId,data,fetchOptions)
+          return  siteImagesCreate(workspaceId,data,fetchOptions)
         }
 
 
@@ -152,10 +152,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type SiteImagesUploadMutationResult = NonNullable<Awaited<ReturnType<typeof siteImagesUpload>>>
-    export type SiteImagesUploadMutationBody = Blob
-    export type SiteImagesUploadMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteImagesUploadMutationVariables = {workspaceId: string;data: Blob}
+    export type SiteImagesCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteImagesCreate>>>
+    export type SiteImagesCreateMutationBody = Blob
+    export type SiteImagesCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteImagesCreateMutationVariables = {workspaceId: string;data: Blob}
 
     /**
  * Upload a picture to the Workspace's image library: the file's bytes as the body, stored as they
@@ -165,15 +165,15 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
  * answer is 409 with code `image_storage_not_configured` when the Instance has no storage for
  * uploads. Every Member who may edit a message may upload.
  */
-export const useSiteImagesUpload = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteImagesUpload>>, TError,SiteImagesUploadMutationVariables, TContext>, fetch?: RequestInit}
+export const useSiteImagesCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteImagesCreate>>, TError,SiteImagesCreateMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof siteImagesUpload>>,
+        Awaited<ReturnType<typeof siteImagesCreate>>,
         TError,
-        SiteImagesUploadMutationVariables,
+        SiteImagesCreateMutationVariables,
         TContext
       > => {
-      return useMutation(getSiteImagesUploadMutationOptions(options), queryClient);
+      return useMutation(getSiteImagesCreateMutationOptions(options), queryClient);
     }
     export const getSiteImagesListUrl = (workspaceId: string,
     params?: SiteImagesListParams,) => {

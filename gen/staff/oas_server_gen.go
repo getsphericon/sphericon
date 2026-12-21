@@ -297,6 +297,14 @@ type Handler interface {
 	//
 	// POST /sign-up-items
 	StaffSignUpItemsCreate(ctx context.Context, req *StaffSignupItemInput) (*StaffSignupItemResource, error)
+	// StaffSignUpItemsCreateVersion implements StaffSignUpItems_createVersion operation.
+	//
+	// Publish the draft as a new version under a label: sign-up asks for it at once, Users who signed up
+	// before are asked nothing, and it is never changed or removed afterwards. An item whose draft is
+	// blank is refused (400), a label the item already has (409); a deleted item is not found.
+	//
+	// POST /sign-up-items/{signUpItemId}/versions
+	StaffSignUpItemsCreateVersion(ctx context.Context, req *StaffLegalDocumentPublishInput, params StaffSignUpItemsCreateVersionParams) (*StaffSignupItemResource, error)
 	// StaffSignUpItemsDelete implements StaffSignUpItems_delete operation.
 	//
 	// Delete the Sign-up item: it leaves the sign-up form, its public page and this list at once, and is
@@ -325,14 +333,6 @@ type Handler interface {
 	//
 	// GET /sign-up-items/{signUpItemId}/versions
 	StaffSignUpItemsListVersions(ctx context.Context, params StaffSignUpItemsListVersionsParams) (*StaffLegalDocumentVersionList, error)
-	// StaffSignUpItemsPublish implements StaffSignUpItems_publish operation.
-	//
-	// Publish the draft as a new version under a label: sign-up asks for it at once, Users who signed up
-	// before are asked nothing, and it is never changed or removed afterwards. An item whose draft is
-	// blank is refused (400), a label the item already has (409); a deleted item is not found.
-	//
-	// POST /sign-up-items/{signUpItemId}/versions
-	StaffSignUpItemsPublish(ctx context.Context, req *StaffLegalDocumentPublishInput, params StaffSignUpItemsPublishParams) (*StaffSignupItemResource, error)
 	// StaffSignUpItemsSaveDraft implements StaffSignUpItems_saveDraft operation.
 	//
 	// Save the draft of the item's Legal document. It is edited freely and changes nothing a visitor sees

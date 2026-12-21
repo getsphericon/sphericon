@@ -16,13 +16,13 @@ import {
   getSiteEventSourcesAddInputUrl,
   getSiteEventSourcesRevokeKeysUrl,
   getSiteEventSourcesUpdateUrl,
-  getSiteEventSourcesRotateKeyUrl,
+  getSiteEventSourcesCreateKeyRotationUrl,
   getSiteEventSourcesRetireKeyUrl,
   getSiteEventSourcesDisableUrl,
   getSiteEventSourcesEnableUrl,
   getSiteEventSourcesArchiveUrl,
   getSiteEventSourcesUnarchiveUrl,
-  getSiteEventSourcesIssueKeyUrl,
+  getSiteEventSourcesCreateKeyUrl,
 } from '../../../generated/site-orval/site-event-sources/site-event-sources.ts'
 import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform.tsx'
@@ -580,7 +580,7 @@ test('rotates a Key, shows its secret once, retires its predecessor and can revo
       HttpResponse.json([archivedSibling, listed]),
     ),
     http.post<{ workspaceId: string; inputId: string }>(
-      getSiteEventSourcesRotateKeyUrl(':workspaceId', ':inputId'),
+      getSiteEventSourcesCreateKeyRotationUrl(':workspaceId', ':inputId'),
       () => {
         listed = { ...replacement, previousKey }
         return HttpResponse.json(
@@ -764,7 +764,7 @@ test('archives and restores the same input and then issues a fresh Key', async (
       },
     ),
     http.post<{ workspaceId: string; inputId: string }>(
-      getSiteEventSourcesIssueKeyUrl(':workspaceId', ':inputId'),
+      getSiteEventSourcesCreateKeyUrl(':workspaceId', ':inputId'),
       () => {
         listed = { ...listed, keyPrefix: 'klmnopqrst34', keyIssuedAt: TIMESTAMPS.createdAt }
         return HttpResponse.json(
@@ -884,7 +884,7 @@ test.each([testId(99), testId(71)])(
         { ...segment, platform: 'rudderstack', inputId: testId(71) },
       ]),
       http.post<{ workspaceId: string; inputId: string }>(
-        getSiteEventSourcesRotateKeyUrl(':workspaceId', ':inputId'),
+        getSiteEventSourcesCreateKeyRotationUrl(':workspaceId', ':inputId'),
         ({ params }) => recordWrite(params),
       ),
       http.post<{ workspaceId: string; inputId: string }>(

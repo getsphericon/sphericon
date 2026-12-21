@@ -45,7 +45,7 @@ import {
   useStaffSignUpItemsUpdate,
   useStaffSignUpItemsDelete,
   useStaffSignUpItemsSaveDraft,
-  useStaffSignUpItemsPublish,
+  useStaffSignUpItemsCreateVersion,
 } from '../generated/staff-orval/staffmember-signup-items/staffmember-signup-items.ts'
 import { useConfirmation } from '../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
@@ -324,7 +324,7 @@ function PublishForm({ item, unsaved }: { item: StaffSignupItemResource; unsaved
         refusedBy(formApi, save(value)),
     },
   })
-  const mutation = useStaffSignUpItemsPublish({
+  const mutation = useStaffSignUpItemsCreateVersion({
     mutation: {
       onSuccess: () => {
         actionFeedback.success(t(($) => $.console.signupItem.published))

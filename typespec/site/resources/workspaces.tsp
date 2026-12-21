@@ -777,7 +777,7 @@ namespace SiteWorkspaces {
   @action("consent-statements")
   @autoRoute
   @requiresPermissions(#[Permission.workspaceUpdate])
-  op stateConsent(...ResourceParameters<SiteWorkspaceResource>):
+  op createConsentStatement(...ResourceParameters<SiteWorkspaceResource>):
     | SiteConsentStatement
     | SiteErrorResponse;
 
@@ -885,7 +885,7 @@ namespace SiteWorkspaces {
   @action("account-link-tokens")
   @autoRoute
   @requiresPermissions(#[Permission.accountLinkOpen])
-  op mintAccountLinkToken(...ResourceParameters<SiteWorkspaceResource>):
+  op createAccountLinkToken(...ResourceParameters<SiteWorkspaceResource>):
     | SiteAccountLinkResource
     | SiteErrorResponse;
 
@@ -982,7 +982,7 @@ model SiteSmsLengthLimit {
   ucs2: int32;
 }
 
-// The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it. The routes of its operations extend it.
+// A Workspace in its deletion window is addressed by its own id under a noun of its own: there is no second resource model to `@key`. The routes of its operations extend it.
 @route("/workspace-deletions")
 @tag("Site Workspaces")
 namespace SiteWorkspaceDeletions {

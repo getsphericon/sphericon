@@ -45,7 +45,7 @@ const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string 
 };
 
 
-export const getSiteSmsConsentsConfirmUrl = (workspaceId: string,
+export const getSiteSmsConsentsCreateConfirmationUrl = (workspaceId: string,
     contactId: string,) => {
 
 
@@ -59,11 +59,11 @@ export const getSiteSmsConsentsConfirmUrl = (workspaceId: string,
  * with its evidence (the same as `POST /api/confirmations`). A stronger Confirmation already on
  * the number stays. It does not lift an opt-out. 400 when the contact has no phone.
  */
-export const siteSmsConsentsConfirm = async (workspaceId: string,
+export const siteSmsConsentsCreateConfirmation = async (workspaceId: string,
     contactId: string,
     consentEvidence: ConsentEvidence, options?: RequestInit): Promise<SmsConsent> => {
 
-  const res = await fetch(getSiteSmsConsentsConfirmUrl(workspaceId,contactId),
+  const res = await fetch(getSiteSmsConsentsCreateConfirmationUrl(workspaceId,contactId),
   {
     ...options,
     method: 'POST',
@@ -93,13 +93,13 @@ export const siteSmsConsentsConfirm = async (workspaceId: string,
 
 
 
-export const getSiteSmsConsentsConfirmMutationKey = () => ['siteSmsConsentsConfirm'] as const;
+export const getSiteSmsConsentsCreateConfirmationMutationKey = () => ['siteSmsConsentsCreateConfirmation'] as const;
 
-export const getSiteSmsConsentsConfirmMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteSmsConsentsConfirm>>, TError,SiteSmsConsentsConfirmMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof siteSmsConsentsConfirm>>, TError,SiteSmsConsentsConfirmMutationVariables, TContext> => {
+export const getSiteSmsConsentsCreateConfirmationMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteSmsConsentsCreateConfirmation>>, TError,SiteSmsConsentsCreateConfirmationMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteSmsConsentsCreateConfirmation>>, TError,SiteSmsConsentsCreateConfirmationMutationVariables, TContext> => {
 
-const mutationKey = getSiteSmsConsentsConfirmMutationKey();
+const mutationKey = getSiteSmsConsentsCreateConfirmationMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -109,10 +109,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteSmsConsentsConfirm>>, SiteSmsConsentsConfirmMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteSmsConsentsCreateConfirmation>>, SiteSmsConsentsCreateConfirmationMutationVariables> = (props) => {
           const {workspaceId,contactId,data} = props ?? {};
 
-          return  siteSmsConsentsConfirm(workspaceId,contactId,data,fetchOptions)
+          return  siteSmsConsentsCreateConfirmation(workspaceId,contactId,data,fetchOptions)
         }
 
 
@@ -122,23 +122,23 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type SiteSmsConsentsConfirmMutationResult = NonNullable<Awaited<ReturnType<typeof siteSmsConsentsConfirm>>>
-    export type SiteSmsConsentsConfirmMutationBody = ConsentEvidence
-    export type SiteSmsConsentsConfirmMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteSmsConsentsConfirmMutationVariables = {workspaceId: string;contactId: string;data: ConsentEvidence}
+    export type SiteSmsConsentsCreateConfirmationMutationResult = NonNullable<Awaited<ReturnType<typeof siteSmsConsentsCreateConfirmation>>>
+    export type SiteSmsConsentsCreateConfirmationMutationBody = ConsentEvidence
+    export type SiteSmsConsentsCreateConfirmationMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteSmsConsentsCreateConfirmationMutationVariables = {workspaceId: string;contactId: string;data: ConsentEvidence}
 
     /**
  * Record consent the contact's phone gave outside sphericon, as an `imported` SMS Confirmation
  * with its evidence (the same as `POST /api/confirmations`). A stronger Confirmation already on
  * the number stays. It does not lift an opt-out. 400 when the contact has no phone.
  */
-export const useSiteSmsConsentsConfirm = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteSmsConsentsConfirm>>, TError,SiteSmsConsentsConfirmMutationVariables, TContext>, fetch?: RequestInit}
+export const useSiteSmsConsentsCreateConfirmation = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteSmsConsentsCreateConfirmation>>, TError,SiteSmsConsentsCreateConfirmationMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof siteSmsConsentsConfirm>>,
+        Awaited<ReturnType<typeof siteSmsConsentsCreateConfirmation>>,
         TError,
-        SiteSmsConsentsConfirmMutationVariables,
+        SiteSmsConsentsCreateConfirmationMutationVariables,
         TContext
       > => {
-      return useMutation(getSiteSmsConsentsConfirmMutationOptions(options), queryClient);
+      return useMutation(getSiteSmsConsentsCreateConfirmationMutationOptions(options), queryClient);
     }

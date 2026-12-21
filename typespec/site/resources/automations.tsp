@@ -241,7 +241,7 @@ interface SiteAutomations
   @autoRoute
   @post
   @requiresPermissions(#[])
-  checkUnknownPath(
+  createUnknownPathCheck(
     ...ResourceParameters<SiteWorkspaceResource>,
     @body body: BranchUnknownPathInput,
   ): BranchUnknownPathResult | SiteErrorResponse;
@@ -251,7 +251,7 @@ interface SiteAutomations
   @autoRoute
   @post
   @requiresPermissions(#[])
-  previewHttpStep(
+  createHttpStepPreview(
     ...ResourceParameters<SiteWorkspaceResource>,
     @body body: DryRunHttpStepInput,
   ): DryRunHttpStepResult | SiteErrorResponse;
@@ -335,7 +335,7 @@ model SavedEnrollmentTarget {
   unavailableReason: EnrollmentTargetUnavailableReason | null;
 }
 
-// The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it. The routes of its operations extend it.
+// Targets are suggestions computed for the editor and read back by `{targetId}`: no stored resource model. The routes of its operations extend it.
 @route("/workspaces/{workspaceId}/automations/enrollment-targets")
 @tag("Site Automations")
 namespace SiteAutomationEnrollmentTargets {

@@ -39,9 +39,9 @@ func uploadImage(t *testing.T, client *siteapi.Client, file []byte) (*siteapi.Si
 func uploadImageTo(t *testing.T, client *siteapi.Client, ws siteapi.EntityID, file []byte) (*siteapi.SiteImage, error) {
 	t.Helper()
 	// test writes: the image upload is the operation under test: every caller asserts the address it serves or its refusal
-	return client.SiteImagesUpload(t.Context(),
-		siteapi.SiteImagesUploadReq{Data: bytes.NewReader(file)},
-		siteapi.SiteImagesUploadParams{WorkspaceID: ws})
+	return client.SiteImagesCreate(t.Context(),
+		siteapi.SiteImagesCreateReq{Data: bytes.NewReader(file)},
+		siteapi.SiteImagesCreateParams{WorkspaceID: ws})
 }
 
 // uploader is a client of the Member with email whose requests reach the server as over

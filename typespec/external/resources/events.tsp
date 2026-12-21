@@ -106,7 +106,7 @@ model EventActionResource {
   action: string;
 }
 
-// The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it. The routes of its operations extend it.
+// An ingestion path: the events a customer's system records, with no id of its own. The routes of its operations extend it.
 @route("/events")
 @tag("Events")
 namespace Events {

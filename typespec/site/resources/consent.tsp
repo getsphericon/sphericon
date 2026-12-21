@@ -39,7 +39,7 @@ namespace SitePublicConfirmations {
   @post
   @route("/{token}/renewals")
   @rateLimited("human")
-  op renew(@path token: string):
+  op createRenewal(@path token: string):
     | {
         @statusCode statusCode: 202;
         @body body: ConfirmationRequestResult;
@@ -208,7 +208,7 @@ namespace SitePublicPreferences {
   @post
   @route("/{token}/opt-outs")
   @rateLimited("human")
-  op optOut(@path token: string, @body input: SitePreferenceOptOutInput):
+  op createOptOut(@path token: string, @body input: SitePreferenceOptOutInput):
     | SitePreferenceResult
     | SiteErrorResponse;
 
@@ -217,16 +217,15 @@ namespace SitePublicPreferences {
   @post
   @route("/{token}/returns")
   @rateLimited("human")
-  op returnToSource(
-    @path token: string,
-    @body input: SitePreferenceReturnInput,
-  ): SitePreferenceResult | SiteErrorResponse;
+  op createReturn(@path token: string, @body input: SitePreferenceReturnInput):
+    | SitePreferenceResult
+    | SiteErrorResponse;
   /** Request a confirmation email to return from everything using an older link. */
   @useAuth(NoAuth)
   @post
   @route("/{token}/confirmation-requests")
   @rateLimited("human")
-  op requestConfirmation(@path token: string):
+  op createConfirmationRequest(@path token: string):
     | {
         @statusCode statusCode: 202;
         @body body: SitePreferenceResult;
@@ -238,7 +237,7 @@ namespace SitePublicPreferences {
   @post
   @route("/{token}/fresh-links")
   @rateLimited("human")
-  op requestFreshLink(@path token: string):
+  op createFreshLink(@path token: string):
     | {
         @statusCode statusCode: 202;
         @body body: SitePreferenceResult;
@@ -250,7 +249,7 @@ namespace SitePublicPreferences {
   @post
   @route("/{token}/engagement-tracking-refusals")
   @rateLimited("human")
-  op refuseTracking(@path token: string):
+  op createEngagementTrackingRefusal(@path token: string):
     | SitePreferenceResult
     | SiteErrorResponse;
 
@@ -259,7 +258,7 @@ namespace SitePublicPreferences {
   @post
   @route("/{token}/engagement-tracking-grants")
   @rateLimited("human")
-  op grantTracking(@path token: string):
+  op createEngagementTrackingGrant(@path token: string):
     | SitePreferenceResult
     | SiteErrorResponse;
 }

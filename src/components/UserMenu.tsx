@@ -10,7 +10,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { getSiteUserGetMeQueryOptions } from '../generated/site-orval/site-user/site-user.ts'
-import { useSiteWorkspacesMintAccountLinkToken } from '../generated/site-orval/site-workspaces/site-workspaces.ts'
+import { useSiteWorkspacesCreateAccountLinkToken } from '../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { useLogout } from '../hooks/useLogout.ts'
 import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { Route as profileRoute } from '../routes/account/index.tsx'
@@ -26,7 +26,7 @@ function AccountLinkItem({ workspaceId }: { workspaceId: string }) {
 
   const { t } = useTranslation()
   const { data: workspace } = useQuery(workspaceOptions(workspaceId))
-  const accountLink = useSiteWorkspacesMintAccountLinkToken({
+  const accountLink = useSiteWorkspacesCreateAccountLinkToken({
     mutation: {
       meta: { invalidates: false },
       onSuccess: ({ url, token }) => {

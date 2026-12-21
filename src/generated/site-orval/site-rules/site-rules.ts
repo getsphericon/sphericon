@@ -829,7 +829,7 @@ export const useSiteRulesDeactivate = <TError = globalThis.Error & { info?: Site
       > => {
       return useMutation(getSiteRulesDeactivateMutationOptions(options), queryClient);
     }
-    export const getSiteRulesPreviewFiringUrl = (workspaceId: string,
+    export const getSiteRulesCreateFiringPreviewUrl = (workspaceId: string,
     ruleId: string,) => {
 
 
@@ -841,11 +841,11 @@ export const useSiteRulesDeactivate = <TError = globalThis.Error & { info?: Site
 /**
  * Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs nothing.
  */
-export const siteRulesPreviewFiring = async (workspaceId: string,
+export const siteRulesCreateFiringPreview = async (workspaceId: string,
     ruleId: string,
     dryRunRuleInput: DryRunRuleInput, options?: RequestInit): Promise<RuleDryRunResource> => {
 
-  const res = await fetch(getSiteRulesPreviewFiringUrl(workspaceId,ruleId),
+  const res = await fetch(getSiteRulesCreateFiringPreviewUrl(workspaceId,ruleId),
   {
     ...options,
     method: 'POST',
@@ -875,13 +875,13 @@ export const siteRulesPreviewFiring = async (workspaceId: string,
 
 
 
-export const getSiteRulesPreviewFiringMutationKey = () => ['siteRulesPreviewFiring'] as const;
+export const getSiteRulesCreateFiringPreviewMutationKey = () => ['siteRulesCreateFiringPreview'] as const;
 
-export const getSiteRulesPreviewFiringMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteRulesPreviewFiring>>, TError,SiteRulesPreviewFiringMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof siteRulesPreviewFiring>>, TError,SiteRulesPreviewFiringMutationVariables, TContext> => {
+export const getSiteRulesCreateFiringPreviewMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteRulesCreateFiringPreview>>, TError,SiteRulesCreateFiringPreviewMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteRulesCreateFiringPreview>>, TError,SiteRulesCreateFiringPreviewMutationVariables, TContext> => {
 
-const mutationKey = getSiteRulesPreviewFiringMutationKey();
+const mutationKey = getSiteRulesCreateFiringPreviewMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -891,10 +891,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteRulesPreviewFiring>>, SiteRulesPreviewFiringMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteRulesCreateFiringPreview>>, SiteRulesCreateFiringPreviewMutationVariables> = (props) => {
           const {workspaceId,ruleId,data} = props ?? {};
 
-          return  siteRulesPreviewFiring(workspaceId,ruleId,data,fetchOptions)
+          return  siteRulesCreateFiringPreview(workspaceId,ruleId,data,fetchOptions)
         }
 
 
@@ -904,21 +904,21 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type SiteRulesPreviewFiringMutationResult = NonNullable<Awaited<ReturnType<typeof siteRulesPreviewFiring>>>
-    export type SiteRulesPreviewFiringMutationBody = DryRunRuleInput
-    export type SiteRulesPreviewFiringMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteRulesPreviewFiringMutationVariables = {workspaceId: string;ruleId: string;data: DryRunRuleInput}
+    export type SiteRulesCreateFiringPreviewMutationResult = NonNullable<Awaited<ReturnType<typeof siteRulesCreateFiringPreview>>>
+    export type SiteRulesCreateFiringPreviewMutationBody = DryRunRuleInput
+    export type SiteRulesCreateFiringPreviewMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteRulesCreateFiringPreviewMutationVariables = {workspaceId: string;ruleId: string;data: DryRunRuleInput}
 
     /** Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs nothing. */
-export const useSiteRulesPreviewFiring = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteRulesPreviewFiring>>, TError,SiteRulesPreviewFiringMutationVariables, TContext>, fetch?: RequestInit}
+export const useSiteRulesCreateFiringPreview = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteRulesCreateFiringPreview>>, TError,SiteRulesCreateFiringPreviewMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof siteRulesPreviewFiring>>,
+        Awaited<ReturnType<typeof siteRulesCreateFiringPreview>>,
         TError,
-        SiteRulesPreviewFiringMutationVariables,
+        SiteRulesCreateFiringPreviewMutationVariables,
         TContext
       > => {
-      return useMutation(getSiteRulesPreviewFiringMutationOptions(options), queryClient);
+      return useMutation(getSiteRulesCreateFiringPreviewMutationOptions(options), queryClient);
     }
     export const getSiteRuleFiringsListUrl = (workspaceId: string,
     ruleId: string,

@@ -45,7 +45,7 @@ import {
   getSiteContactImportsPreviewSuspenseQueryOptions,
   useSiteContactImportsSaveMapping,
   useSiteContactImportsRun,
-  useSiteContactImportsReportLink,
+  useSiteContactImportsCreateReportLink,
   useSiteContactImportsCancel,
 } from '../../generated/site-orval/site-contact-imports/site-contact-imports.ts'
 import { getSiteCustomFieldsListSuspenseQueryOptions } from '../../generated/site-orval/site-custom-fields/site-custom-fields.ts'
@@ -687,7 +687,7 @@ function PreviewView({
 
 function RunView({ workspaceId, imp }: { workspaceId: string; imp: SiteContactImport }) {
   const { t } = useTranslation()
-  const link = useSiteContactImportsReportLink({
+  const link = useSiteContactImportsCreateReportLink({
     mutation: {
       meta: { invalidates: false }, // The browser follows the link, which streams the report to disk.
       onSuccess: (download) => window.location.assign(download.url),

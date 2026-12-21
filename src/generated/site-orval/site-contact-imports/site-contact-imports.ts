@@ -76,7 +76,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export const getSiteContactImportsUploadUrl = (workspaceId: string,) => {
+export const getSiteContactImportsCreateUrl = (workspaceId: string,) => {
 
 
 
@@ -90,15 +90,15 @@ export const getSiteContactImportsUploadUrl = (workspaceId: string,) => {
  * is not UTF-8, is larger than the Instance's import limit (413), has no header, has more than 200
  * columns or cannot be read as CSV. The answer proposes a mapping from the header.
  */
-export const siteContactImportsUpload = async (workspaceId: string,
-    siteContactImportsUploadBody: Blob, options?: RequestInit): Promise<SiteContactImport> => {
+export const siteContactImportsCreate = async (workspaceId: string,
+    siteContactImportsCreateBody: Blob, options?: RequestInit): Promise<SiteContactImport> => {
 
-  const res = await fetch(getSiteContactImportsUploadUrl(workspaceId),
+  const res = await fetch(getSiteContactImportsCreateUrl(workspaceId),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'text/csv' }, options?.headers),
-    body: siteContactImportsUploadBody
+    body: siteContactImportsCreateBody
   }
 )
 
@@ -123,13 +123,13 @@ export const siteContactImportsUpload = async (workspaceId: string,
 
 
 
-export const getSiteContactImportsUploadMutationKey = () => ['siteContactImportsUpload'] as const;
+export const getSiteContactImportsCreateMutationKey = () => ['siteContactImportsCreate'] as const;
 
-export const getSiteContactImportsUploadMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteContactImportsUpload>>, TError,SiteContactImportsUploadMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof siteContactImportsUpload>>, TError,SiteContactImportsUploadMutationVariables, TContext> => {
+export const getSiteContactImportsCreateMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteContactImportsCreate>>, TError,SiteContactImportsCreateMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteContactImportsCreate>>, TError,SiteContactImportsCreateMutationVariables, TContext> => {
 
-const mutationKey = getSiteContactImportsUploadMutationKey();
+const mutationKey = getSiteContactImportsCreateMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -139,10 +139,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteContactImportsUpload>>, SiteContactImportsUploadMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteContactImportsCreate>>, SiteContactImportsCreateMutationVariables> = (props) => {
           const {workspaceId,data} = props ?? {};
 
-          return  siteContactImportsUpload(workspaceId,data,fetchOptions)
+          return  siteContactImportsCreate(workspaceId,data,fetchOptions)
         }
 
 
@@ -152,10 +152,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type SiteContactImportsUploadMutationResult = NonNullable<Awaited<ReturnType<typeof siteContactImportsUpload>>>
-    export type SiteContactImportsUploadMutationBody = Blob
-    export type SiteContactImportsUploadMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteContactImportsUploadMutationVariables = {workspaceId: string;data: Blob}
+    export type SiteContactImportsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteContactImportsCreate>>>
+    export type SiteContactImportsCreateMutationBody = Blob
+    export type SiteContactImportsCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteContactImportsCreateMutationVariables = {workspaceId: string;data: Blob}
 
     /**
  * Upload a CSV file of Contacts to import (ADR 0138): UTF-8 (a byte order mark allowed), its
@@ -163,15 +163,15 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
  * is not UTF-8, is larger than the Instance's import limit (413), has no header, has more than 200
  * columns or cannot be read as CSV. The answer proposes a mapping from the header.
  */
-export const useSiteContactImportsUpload = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteContactImportsUpload>>, TError,SiteContactImportsUploadMutationVariables, TContext>, fetch?: RequestInit}
+export const useSiteContactImportsCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteContactImportsCreate>>, TError,SiteContactImportsCreateMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof siteContactImportsUpload>>,
+        Awaited<ReturnType<typeof siteContactImportsCreate>>,
         TError,
-        SiteContactImportsUploadMutationVariables,
+        SiteContactImportsCreateMutationVariables,
         TContext
       > => {
-      return useMutation(getSiteContactImportsUploadMutationOptions(options), queryClient);
+      return useMutation(getSiteContactImportsCreateMutationOptions(options), queryClient);
     }
     export const getSiteContactImportsGetUrl = (workspaceId: EntityId,
     importId: EntityId,) => {
@@ -740,7 +740,7 @@ export function useSiteContactImportsPreviewSuspense<TData = Awaited<ReturnType<
 
 
 
-export const getSiteContactImportsReportLinkUrl = (workspaceId: EntityId,
+export const getSiteContactImportsCreateReportLinkUrl = (workspaceId: EntityId,
     importId: EntityId,) => {
 
 
@@ -752,10 +752,10 @@ export const getSiteContactImportsReportLinkUrl = (workspaceId: EntityId,
 /**
  * A link to the refused rows' report, good once, for this session, for a minute
  */
-export const siteContactImportsReportLink = async (workspaceId: EntityId,
+export const siteContactImportsCreateReportLink = async (workspaceId: EntityId,
     importId: EntityId, options?: RequestInit): Promise<DownloadLink> => {
 
-  const res = await fetch(getSiteContactImportsReportLinkUrl(workspaceId,importId),
+  const res = await fetch(getSiteContactImportsCreateReportLinkUrl(workspaceId,importId),
   {
     ...options,
     method: 'POST'
@@ -785,13 +785,13 @@ export const siteContactImportsReportLink = async (workspaceId: EntityId,
 
 
 
-export const getSiteContactImportsReportLinkMutationKey = () => ['siteContactImportsReportLink'] as const;
+export const getSiteContactImportsCreateReportLinkMutationKey = () => ['siteContactImportsCreateReportLink'] as const;
 
-export const getSiteContactImportsReportLinkMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteContactImportsReportLink>>, TError,SiteContactImportsReportLinkMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof siteContactImportsReportLink>>, TError,SiteContactImportsReportLinkMutationVariables, TContext> => {
+export const getSiteContactImportsCreateReportLinkMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteContactImportsCreateReportLink>>, TError,SiteContactImportsCreateReportLinkMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteContactImportsCreateReportLink>>, TError,SiteContactImportsCreateReportLinkMutationVariables, TContext> => {
 
-const mutationKey = getSiteContactImportsReportLinkMutationKey();
+const mutationKey = getSiteContactImportsCreateReportLinkMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -801,10 +801,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteContactImportsReportLink>>, SiteContactImportsReportLinkMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteContactImportsCreateReportLink>>, SiteContactImportsCreateReportLinkMutationVariables> = (props) => {
           const {workspaceId,importId} = props ?? {};
 
-          return  siteContactImportsReportLink(workspaceId,importId,fetchOptions)
+          return  siteContactImportsCreateReportLink(workspaceId,importId,fetchOptions)
         }
 
 
@@ -814,21 +814,21 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type SiteContactImportsReportLinkMutationResult = NonNullable<Awaited<ReturnType<typeof siteContactImportsReportLink>>>
+    export type SiteContactImportsCreateReportLinkMutationResult = NonNullable<Awaited<ReturnType<typeof siteContactImportsCreateReportLink>>>
 
-    export type SiteContactImportsReportLinkMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteContactImportsReportLinkMutationVariables = {workspaceId: EntityId;importId: EntityId}
+    export type SiteContactImportsCreateReportLinkMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteContactImportsCreateReportLinkMutationVariables = {workspaceId: EntityId;importId: EntityId}
 
     /** A link to the refused rows' report, good once, for this session, for a minute */
-export const useSiteContactImportsReportLink = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteContactImportsReportLink>>, TError,SiteContactImportsReportLinkMutationVariables, TContext>, fetch?: RequestInit}
+export const useSiteContactImportsCreateReportLink = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteContactImportsCreateReportLink>>, TError,SiteContactImportsCreateReportLinkMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof siteContactImportsReportLink>>,
+        Awaited<ReturnType<typeof siteContactImportsCreateReportLink>>,
         TError,
-        SiteContactImportsReportLinkMutationVariables,
+        SiteContactImportsCreateReportLinkMutationVariables,
         TContext
       > => {
-      return useMutation(getSiteContactImportsReportLinkMutationOptions(options), queryClient);
+      return useMutation(getSiteContactImportsCreateReportLinkMutationOptions(options), queryClient);
     }
     export const getSiteContactImportsReportUrl = (workspaceId: EntityId,
     importId: EntityId,

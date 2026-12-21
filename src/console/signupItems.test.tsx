@@ -25,7 +25,7 @@ import {
   getStaffSignUpItemsGetUrl,
   getStaffSignUpItemsSaveDraftUrl,
   getStaffSignUpItemsListVersionsUrl,
-  getStaffSignUpItemsPublishUrl,
+  getStaffSignUpItemsCreateVersionUrl,
   getStaffSignUpItemsUpdateUrl,
   getStaffSignUpItemsDeleteUrl,
 } from '../generated/staff-orval/staffmember-signup-items/staffmember-signup-items.ts'
@@ -278,7 +278,7 @@ test('publishing a version sends the label at once and lists it', async () => {
       HttpResponse.json({ items: versions }),
     ),
     http.post<{ signUpItemId: string }, StaffLegalDocumentPublishInput>(
-      getStaffSignUpItemsPublishUrl(':signUpItemId'),
+      getStaffSignUpItemsCreateVersionUrl(':signUpItemId'),
       async ({ request }) => {
         const { label } = await request.json()
         labels.push(label)
@@ -317,7 +317,7 @@ test('a label the item already has is refused with the reason', async () => {
   serveItem(item({ kind: SignupItemKind.notice, draft: '# Terms' }))
   worker.use(
     http.post<{ signUpItemId: string }, StaffLegalDocumentPublishInput>(
-      getStaffSignUpItemsPublishUrl(':signUpItemId'),
+      getStaffSignUpItemsCreateVersionUrl(':signUpItemId'),
       () =>
         problem(400, {
           detail: 'this item already has a version with this label',

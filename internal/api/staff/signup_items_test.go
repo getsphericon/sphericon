@@ -49,7 +49,7 @@ func saveDraft(t *testing.T, c *staffapi.Client, id staffapi.EntityID, markdown 
 func publish(t *testing.T, c *staffapi.Client, id staffapi.EntityID, label string) (*staffapi.StaffSignupItemResource, error) {
 	t.Helper()
 	// test writes: publishing the item version is the operation under test: every caller asserts what it publishes or its refusal
-	return c.StaffSignUpItemsPublish(t.Context(), &staffapi.StaffLegalDocumentPublishInput{Label: staffapi.LegalDocumentLabel(label)}, staffapi.StaffSignUpItemsPublishParams{SignUpItemID: id})
+	return c.StaffSignUpItemsCreateVersion(t.Context(), &staffapi.StaffLegalDocumentPublishInput{Label: staffapi.LegalDocumentLabel(label)}, staffapi.StaffSignUpItemsCreateVersionParams{SignUpItemID: id})
 }
 
 // published publishes the item's draft under label, which must succeed.

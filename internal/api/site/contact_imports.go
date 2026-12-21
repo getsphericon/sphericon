@@ -10,9 +10,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/attachment"
 )
 
-// SiteContactImportsUpload keeps an uploaded CSV file of Contacts as a new import (ADR 0138), the
+// SiteContactImportsCreate keeps an uploaded CSV file of Contacts as a new import (ADR 0138), the
 // caller its Member. The body's own cap (SPHERICON_CSV_IMPORT_MAX_BYTES) is the server's.
-func (h *Handlers) SiteContactImportsUpload(ctx context.Context, req siteapi.SiteContactImportsUploadReq, _ siteapi.SiteContactImportsUploadParams) (*siteapi.SiteContactImport, error) {
+func (h *Handlers) SiteContactImportsCreate(ctx context.Context, req siteapi.SiteContactImportsCreateReq, _ siteapi.SiteContactImportsCreateParams) (*siteapi.SiteContactImport, error) {
 	in := inputs.ContactImportUpload(req)
 	in.MembershipID = callerMembership(ctx).ID
 	v, err := h.ContactImports.Upload(ctx, workspaceScope(ctx), in)
@@ -61,10 +61,10 @@ func (h *Handlers) SiteContactImportsRun(ctx context.Context, params siteapi.Sit
 	return new(mapper.ContactImportToResource(v)), nil
 }
 
-// SiteContactImportsReportLink issues the link to an import's refused rows' report, bound to the
+// SiteContactImportsCreateReportLink issues the link to an import's refused rows' report, bound to the
 // caller's session (downloadlinks): the path of SiteContactImportsReport with the link's token
 // (resources.contactImportReportURL).
-func (h *Handlers) SiteContactImportsReportLink(ctx context.Context, params siteapi.SiteContactImportsReportLinkParams) (*siteapi.DownloadLink, error) {
+func (h *Handlers) SiteContactImportsCreateReportLink(ctx context.Context, params siteapi.SiteContactImportsCreateReportLinkParams) (*siteapi.DownloadLink, error) {
 	link, err := h.ContactImports.ReportLink(ctx, workspaceScope(ctx), resources.EntityKey(params.ImportID), auth.GetSiteAuth(ctx).Token)
 	if err != nil {
 		return nil, err

@@ -151,7 +151,7 @@ namespace SegmentVersions {
 
   /** Read one version of a segment by its number. A version of another workspace's segment is not found. Needs the segments:read scope. */
   @get
-  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
+  // `{number}` is a version number of its Segment, not a resource id with a `@key`.
   @route("/segments/{segmentId}/versions/{number}")
   @requiresScopes(#[ApiTokenScope.segmentsRead])
   op get(

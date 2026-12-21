@@ -19,7 +19,7 @@ class TagsRequestBuilder extends BaseRequestBuilder
 {
     /**
      * Gets an item from the Sphericon/Generated.tags.item collection
-     * @param string $tagId The id of the tag
+     * @param string $tagId Unique identifier
      * @return WithTagItemRequestBuilder
     */
     public function byTagId(string $tagId): WithTagItemRequestBuilder {

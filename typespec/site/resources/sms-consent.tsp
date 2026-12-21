@@ -55,7 +55,7 @@ namespace SiteSmsConsents {
   @autoRoute
   @post
   @requiresPermissions(#[])
-  op confirm(
+  op createConfirmation(
     ...ResourceParameters<SiteContactResource>,
     @body body: ConsentEvidence,
   ): SmsConsent | SiteErrorResponse;

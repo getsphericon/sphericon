@@ -1167,7 +1167,7 @@ func (s *Server) decodeStaffSignUpItemsCreateRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodeStaffSignUpItemsPublishRequest(r *http.Request) (
+func (s *Server) decodeStaffSignUpItemsCreateVersionRequest(r *http.Request) (
 	req *StaffLegalDocumentPublishInput,
 	rawBody []byte,
 	close func() error,

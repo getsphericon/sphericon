@@ -4672,7 +4672,7 @@ func decodeConfirmationsCreateParams(args [0]string, argsEscaped bool, r *http.R
 
 // ConfirmationsGetParams is parameters of Confirmations_get operation.
 type ConfirmationsGetParams struct {
-	// The id of the confirmation.
+	// Unique identifier.
 	ConfirmationID EntityID
 }
 
@@ -8033,7 +8033,7 @@ func decodeContactsUpdateParams(args [1]string, argsEscaped bool, r *http.Reques
 
 // CustomFieldsGetParams is parameters of CustomFields_get operation.
 type CustomFieldsGetParams struct {
-	// The id of the custom field.
+	// Unique identifier.
 	CustomFieldID EntityID
 }
 
@@ -8261,7 +8261,7 @@ func decodeCustomFieldsListParams(args [0]string, argsEscaped bool, r *http.Requ
 
 // CustomFieldsUnreadCountParams is parameters of CustomFields_unreadCount operation.
 type CustomFieldsUnreadCountParams struct {
-	// The id of the custom field.
+	// Unique identifier.
 	CustomFieldID EntityID
 	// The candidate type.
 	Type CustomFieldType
@@ -8396,7 +8396,7 @@ func decodeCustomFieldsUnreadCountParams(args [1]string, argsEscaped bool, r *ht
 
 // CustomFieldsUpdateParams is parameters of CustomFields_update operation.
 type CustomFieldsUpdateParams struct {
-	// The id of the custom field.
+	// Unique identifier.
 	CustomFieldID EntityID
 	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
 	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
@@ -15447,7 +15447,7 @@ func decodeSuppressionsCreateParams(args [0]string, argsEscaped bool, r *http.Re
 
 // SuppressionsGetParams is parameters of Suppressions_get operation.
 type SuppressionsGetParams struct {
-	// The id of the suppression.
+	// Unique identifier.
 	SuppressionID EntityID
 }
 
@@ -15834,7 +15834,7 @@ func decodeTagsApplyParams(args [1]string, argsEscaped bool, r *http.Request) (p
 
 // TagsDeleteParams is parameters of Tags_delete operation.
 type TagsDeleteParams struct {
-	// The id of the tag.
+	// Unique identifier.
 	TagID EntityID
 }
 
@@ -19293,7 +19293,7 @@ func decodeUnsubscribesCreateParams(args [0]string, argsEscaped bool, r *http.Re
 
 // UnsubscribesGetParams is parameters of Unsubscribes_get operation.
 type UnsubscribesGetParams struct {
-	// The id of the unsubscribe.
+	// Unique identifier.
 	UnsubscribeID EntityID
 }
 

@@ -53,11 +53,11 @@ var permissions = map[staffapi.OperationName][]staffpermission.Permission{
 	staffapi.StaffSessionTotpConfirmationCreateOperation:    nil,
 	staffapi.StaffSignUpItemOrderReplaceOperation:           {staffpermission.SignupItemsWrite},
 	staffapi.StaffSignUpItemsCreateOperation:                {staffpermission.SignupItemsWrite},
+	staffapi.StaffSignUpItemsCreateVersionOperation:         {staffpermission.SignupItemsWrite},
 	staffapi.StaffSignUpItemsDeleteOperation:                {staffpermission.SignupItemsWrite},
 	staffapi.StaffSignUpItemsGetOperation:                   {staffpermission.SignupItemsRead},
 	staffapi.StaffSignUpItemsListOperation:                  {staffpermission.SignupItemsRead},
 	staffapi.StaffSignUpItemsListVersionsOperation:          {staffpermission.SignupItemsRead},
-	staffapi.StaffSignUpItemsPublishOperation:               {staffpermission.SignupItemsWrite},
 	staffapi.StaffSignUpItemsSaveDraftOperation:             {staffpermission.SignupItemsWrite},
 	staffapi.StaffSignUpItemsUpdateOperation:                {staffpermission.SignupItemsWrite},
 }

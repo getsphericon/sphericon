@@ -10,7 +10,7 @@ module Sphericon
       # Builds and executes requests for operations under #custom-fields
       class CustomFieldsRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
         # Gets an item from the Sphericon::Generated.customFields.item collection
-        # @param custom_field_id The id of the custom field
+        # @param custom_field_id Unique identifier
         # @return a with_custom_field_item_request_builder
         def by_custom_field_id(custom_field_id)
           raise StandardError, "custom_field_id cannot be null" if custom_field_id.nil?

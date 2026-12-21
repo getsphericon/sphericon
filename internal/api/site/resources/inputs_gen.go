@@ -708,7 +708,7 @@ func (c *InputsImpl) ContactImportReport(source site.SiteContactImportsReportPar
 	// contactimportsReportInput.Session: ignore
 	return contactimportsReportInput
 }
-func (c *InputsImpl) ContactImportUpload(source site.SiteContactImportsUploadReq) contactimports.UploadInput {
+func (c *InputsImpl) ContactImportUpload(source site.SiteContactImportsCreateReq) contactimports.UploadInput {
 	var contactimportsUploadInput contactimports.UploadInput
 	contactimportsUploadInput.File = fileIn(source.Data)
 	// contactimportsUploadInput.MembershipID: ignore
@@ -1134,7 +1134,7 @@ func (c *InputsImpl) IdentityLinkStart(source *site.SiteIdentityLinkInput) signu
 	}
 	return signupLinkStartInput
 }
-func (c *InputsImpl) ImageUpload(source site.SiteImagesUploadReq) imageupload.Input {
+func (c *InputsImpl) ImageUpload(source site.SiteImagesCreateReq) imageupload.Input {
 	var imageuploadInput imageupload.Input
 	imageuploadInput.File = fileIn(source.Data)
 	// imageuploadInput.MembershipID: ignore

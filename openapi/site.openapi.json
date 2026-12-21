@@ -290,7 +290,7 @@
     },
     "/confirmations/{token}/renewals": {
       "post": {
-        "operationId": "SitePublicConfirmations_renew",
+        "operationId": "SitePublicConfirmations_createRenewal",
         "description": "Send a new confirmation link, from the page of an expired one (ADR 0013): a request the person\nmakes, which only a Suppression of the address stops. The answer is the same whether or not a\nmail goes out (an address over its limit, suppressed, or no longer the contact's), so the page\nsays nothing about an address; `confirmed` when it holds a Confirmation already. 409\n`confirmation_email_required` while the Workspace has no confirmation email set up.",
         "parameters": [
           {
@@ -3293,7 +3293,7 @@
     },
     "/preferences/{token}/confirmation-requests": {
       "post": {
-        "operationId": "SitePublicPreferences_requestConfirmation",
+        "operationId": "SitePublicPreferences_createConfirmationRequest",
         "description": "Request a confirmation email to return from everything using an older link.",
         "parameters": [
           {
@@ -3355,7 +3355,7 @@
     },
     "/preferences/{token}/engagement-tracking-grants": {
       "post": {
-        "operationId": "SitePublicPreferences_grantTracking",
+        "operationId": "SitePublicPreferences_createEngagementTrackingGrant",
         "description": "Grant Engagement tracking for the Destination with fresh proof.",
         "parameters": [
           {
@@ -3417,7 +3417,7 @@
     },
     "/preferences/{token}/engagement-tracking-refusals": {
       "post": {
-        "operationId": "SitePublicPreferences_refuseTracking",
+        "operationId": "SitePublicPreferences_createEngagementTrackingRefusal",
         "description": "Refuse Engagement tracking for the Destination from a link of any age.",
         "parameters": [
           {
@@ -3479,7 +3479,7 @@
     },
     "/preferences/{token}/fresh-links": {
       "post": {
-        "operationId": "SitePublicPreferences_requestFreshLink",
+        "operationId": "SitePublicPreferences_createFreshLink",
         "description": "Request a fresh Preference page link. The response is the same whether a message is sent.",
         "parameters": [
           {
@@ -3541,7 +3541,7 @@
     },
     "/preferences/{token}/opt-outs": {
       "post": {
-        "operationId": "SitePublicPreferences_optOut",
+        "operationId": "SitePublicPreferences_createOptOut",
         "description": "Opt out of one listed source. An SMS opt-out stops the entire Channel.",
         "parameters": [
           {
@@ -3613,7 +3613,7 @@
     },
     "/preferences/{token}/returns": {
       "post": {
-        "operationId": "SitePublicPreferences_returnToSource",
+        "operationId": "SitePublicPreferences_createReturn",
         "description": "Return to a source on email or Telegram, or from everything on email, using fresh proof.",
         "parameters": [
           {
@@ -4942,7 +4942,7 @@
     },
     "/workspaces/{workspaceId}/account-link-tokens": {
       "post": {
-        "operationId": "SiteWorkspaces_mintAccountLinkToken",
+        "operationId": "SiteWorkspaces_createAccountLinkToken",
         "description": "Mint an Account link token (Owner only): it is calculated and stored nowhere. Answers 404 when\nthe installation has no Account link configured.",
         "parameters": [
           {
@@ -10235,7 +10235,7 @@
     },
     "/workspaces/{workspaceId}/consent-statements": {
       "post": {
-        "operationId": "SiteWorkspaces_stateConsent",
+        "operationId": "SiteWorkspaces_createConsentStatement",
         "description": "State that the people the Workspace mails agreed to receive its marketing (Owner and Admin,\nADR 0268). Stated once for the Workspace and never withdrawn; the Workspace keeps when and by\nwhich User. Only a person states it, here: neither `/api` nor MCP does. Until it is stated, on a\n`saas` Instance and while the Workspace does not require confirmed opt-in, marketing email is\nrefused with 409 `consent_statement_required`. Stating it again changes nothing, keeps the\nfirst record and answers it. The first statement is recorded as an Audit entry. It records no\nConfirmation and changes no Contact.",
         "parameters": [
           {
@@ -10291,7 +10291,7 @@
     },
     "/workspaces/{workspaceId}/contact-imports": {
       "post": {
-        "operationId": "SiteContactImports_upload",
+        "operationId": "SiteContactImports_create",
         "description": "Upload a CSV file of Contacts to import (ADR 0138): UTF-8 (a byte order mark allowed), its\ncells separated by commas, semicolons or tabs, a header row first. It is refused whole when it\nis not UTF-8, is larger than the Instance's import limit (413), has no header, has more than 200\ncolumns or cannot be read as CSV. The answer proposes a mapping from the header.",
         "parameters": [
           {
@@ -10643,7 +10643,7 @@
     },
     "/workspaces/{workspaceId}/contact-imports/{importId}/report-links": {
       "post": {
-        "operationId": "SiteContactImports_reportLink",
+        "operationId": "SiteContactImports_createReportLink",
         "description": "A link to the refused rows' report, good once, for this session, for a minute",
         "parameters": [
           {
@@ -11667,7 +11667,7 @@
     },
     "/workspaces/{workspaceId}/contacts/{contactId}/sms-confirmations": {
       "post": {
-        "operationId": "SiteSmsConsents_confirm",
+        "operationId": "SiteSmsConsents_createConfirmation",
         "description": "Record consent the contact's phone gave outside sphericon, as an `imported` SMS Confirmation\nwith its evidence (the same as `POST /api/confirmations`). A stronger Confirmation already on\nthe number stays. It does not lift an opt-out. 400 when the contact has no phone.",
         "parameters": [
           {
@@ -11969,7 +11969,7 @@
     },
     "/workspaces/{workspaceId}/contacts/{contactId}/telegram-start-links": {
       "post": {
-        "operationId": "SiteTelegram_issueStartLink",
+        "operationId": "SiteTelegram_createStartLink",
         "description": "Issue a Telegram start link for a contact. Each call issues a new link.",
         "parameters": [
           {
@@ -13174,7 +13174,7 @@
     },
     "/workspaces/{workspaceId}/email-previews": {
       "post": {
-        "operationId": "SiteEmailPreview_render",
+        "operationId": "SiteEmailPreview_create",
         "description": "Render a message's content on email that is not saved, for its editor's Preview: the body a\nsave of the same document, style and preview text would store, shown as a marketing send\nrenders it (ADR 0256), the same mail a Test send makes. It writes nothing. An invalid document or style is a 400 with every reason under its path, as a save's.\nEvery Member who may edit a message may preview it.",
         "parameters": [
           {
@@ -13654,7 +13654,7 @@
     },
     "/workspaces/{workspaceId}/event-source-inputs/{inputId}/key-rotations": {
       "post": {
-        "operationId": "SiteEventSources_rotateKey",
+        "operationId": "SiteEventSources_createKeyRotation",
         "description": "Issue a new Key and allow the previous Key to authenticate for 24 hours. Refuses rotation during overlap.",
         "parameters": [
           {
@@ -13773,7 +13773,7 @@
         "x-required-permissions": []
       },
       "post": {
-        "operationId": "SiteEventSources_issueKey",
+        "operationId": "SiteEventSources_createKey",
         "description": "Issue an input's Key after loss of access. Refuses to replace a valid Key.",
         "parameters": [
           {
@@ -14392,7 +14392,7 @@
     },
     "/workspaces/{workspaceId}/http-step-previews": {
       "post": {
-        "operationId": "SiteAutomations_previewHttpStep",
+        "operationId": "SiteAutomations_createHttpStepPreview",
         "description": "Render an HTTP step's body for a Contact and validate it, calling nothing",
         "parameters": [
           {
@@ -14575,7 +14575,7 @@
     },
     "/workspaces/{workspaceId}/images": {
       "post": {
-        "operationId": "SiteImages_upload",
+        "operationId": "SiteImages_create",
         "description": "Upload a picture to the Workspace's image library: the file's bytes as the body, stored as they\nare. Its type is read from the bytes, whatever the request or the file name says: a PNG, a JPEG\nor a GIF (an animated one included); anything else, an SVG or a WebP among them, is refused\n(400). A file larger than the Instance's image limit is refused before it is stored (413). The\nanswer is 409 with code `image_storage_not_configured` when the Instance has no storage for\nuploads. Every Member who may edit a message may upload.",
         "parameters": [
           {
@@ -15635,7 +15635,7 @@
         "x-required-permissions": ["join_domains:manage"]
       },
       "post": {
-        "operationId": "SiteJoinDomains_add",
+        "operationId": "SiteJoinDomains_create",
         "description": "Add a Join domain (owner and admin only). It starts pending, with the TXT record to publish at\n`_sphericon-join.<domain>`. Another Workspace's claim never blocks it. An invalid\nhostname is 400, a domain the Workspace already has is 409.",
         "parameters": [
           {
@@ -18911,7 +18911,7 @@
     },
     "/workspaces/{workspaceId}/rules/{ruleId}/firing-previews": {
       "post": {
-        "operationId": "SiteRules_previewFiring",
+        "operationId": "SiteRules_createFiringPreview",
         "description": "Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs nothing.",
         "parameters": [
           {
@@ -20162,7 +20162,7 @@
     },
     "/workspaces/{workspaceId}/segments/{segmentId}/erasures": {
       "post": {
-        "operationId": "SiteSegmentErasures_start",
+        "operationId": "SiteSegmentErasures_create",
         "description": "Start an Erasure when the confirmed count is current and positive. A response without a job\nmeans nothing started. A different count requires confirmation again.",
         "parameters": [
           {
@@ -21495,7 +21495,7 @@
     },
     "/workspaces/{workspaceId}/sms-previews": {
       "post": {
-        "operationId": "SiteSmsPreview_render",
+        "operationId": "SiteSmsPreview_create",
         "description": "Render an SMS's text that is not saved, for its editor's Preview: the text a send of it would\ngo out as to a sample Contact, from the same render, and the parts it takes. It writes nothing\nand sends nothing. A text that does not render is a 400 with its reason under `/text`, as a\nsave's. Every Member who may edit a message may preview it.",
         "parameters": [
           {
@@ -22126,7 +22126,7 @@
     },
     "/workspaces/{workspaceId}/telegram-previews": {
       "post": {
-        "operationId": "SiteTelegramPreview_render",
+        "operationId": "SiteTelegramPreview_create",
         "description": "Render a Telegram message's text that is not saved, for its editor's Preview: the text a send\nof it would go out as to a sample Contact, from the same render. It writes nothing and sends\nnothing. A text that does not render is a 400 with its reason under `/text`, as a save's. Every\nMember who may edit a message may preview it.",
         "parameters": [
           {
@@ -23465,7 +23465,7 @@
         "x-required-permissions": []
       },
       "post": {
-        "operationId": "SiteTrackingDomains_set",
+        "operationId": "SiteTrackingDomains_create",
         "description": "Set the Workspace's Tracking domain (owner and admin only). With none it becomes the current one. While the current one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the current one does not serve, the new one replaces it at once. A host the Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one of the Instance's own is 400; 404 when the Instance offers no Tracking domains.",
         "parameters": [
           {
@@ -23777,7 +23777,7 @@
     },
     "/workspaces/{workspaceId}/unknown-path-checks": {
       "post": {
-        "operationId": "SiteAutomations_checkUnknownPath",
+        "operationId": "SiteAutomations_createUnknownPathCheck",
         "description": "Whether a Branch with these Conditions needs an unknown path, as Publish decides it: the editor\nasks it of the version being edited",
         "parameters": [
           {

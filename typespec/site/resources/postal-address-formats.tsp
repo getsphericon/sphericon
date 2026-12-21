@@ -46,7 +46,7 @@ model PostalAddressFormat {
 }
 
 @tag("Site Postal Address Formats")
-// The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it. The routes of its operations extend it.
+// Reference data keyed by a country code, not a resource id with a `@key`. The routes of its operations extend it.
 @route("/postal-address-formats")
 namespace SitePostalAddressFormats {
   /** The countries available for a Postal address. */

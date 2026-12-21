@@ -712,11 +712,11 @@ type Inputs interface {
 	// The Member who uploads is the caller, whose Membership the handler sets.
 	// goverter:map Data File | fileIn
 	// goverter:ignore MembershipID
-	ContactImportUpload(source siteapi.SiteContactImportsUploadReq) contactimports.UploadInput
+	ContactImportUpload(source siteapi.SiteContactImportsCreateReq) contactimports.UploadInput
 	// The Member who uploads is the caller, whose Membership the handler sets.
 	// goverter:map Data File | fileIn
 	// goverter:ignore MembershipID
-	ImageUpload(source siteapi.SiteImagesUploadReq) imageupload.Input
+	ImageUpload(source siteapi.SiteImagesCreateReq) imageupload.Input
 	// The role a mapping is saved with is the caller's, which the handler sets.
 	// goverter:map . Mapping | contactImportMappingIn
 	// The Role of the Member who saves is the caller's, which the handler sets.

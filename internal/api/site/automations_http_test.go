@@ -109,15 +109,15 @@ func TestSiteHTTPStepDryRunRendersForAContactWithoutCalling(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteAutomationsPreviewHTTPStepParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
+	params := siteapi.SiteAutomationsCreateHTTPStepPreviewParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
 	contact := testhelper.EID[siteapi.EntityID](fixtures.ContactAliceID)
 
-	ok, err := c.SiteAutomationsPreviewHTTPStep(ctx, &siteapi.DryRunHTTPStepInput{Body: `{"name":"{{ first_name }}"}`, ContactID: contact}, params)
+	ok, err := c.SiteAutomationsCreateHTTPStepPreview(ctx, &siteapi.DryRunHTTPStepInput{Body: `{"name":"{{ first_name }}"}`, ContactID: contact}, params)
 	require.NoError(t, err)
 	rendered := ok
 	assert.JSONEq(t, `{"name":"Alice"}`, rendered.Body.Or(""))
 
-	bad, err := c.SiteAutomationsPreviewHTTPStep(ctx, &siteapi.DryRunHTTPStepInput{Body: `{"n": {{ nope }}}`, ContactID: contact}, params)
+	bad, err := c.SiteAutomationsCreateHTTPStepPreview(ctx, &siteapi.DryRunHTTPStepInput{Body: `{"n": {{ nope }}}`, ContactID: contact}, params)
 	require.NoError(t, err)
 	failed := bad
 	assert.Equal(t, siteapi.AutomationHTTPErrorKindInvalidBody, failed.ErrorKind.Or(""))

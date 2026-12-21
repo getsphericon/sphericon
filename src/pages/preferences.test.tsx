@@ -9,12 +9,12 @@ import type {
 } from '../generated/site-orval/models.ts'
 import {
   getSitePublicPreferencesReadUrl,
-  getSitePublicPreferencesRefuseTrackingUrl,
-  getSitePublicPreferencesGrantTrackingUrl,
-  getSitePublicPreferencesOptOutUrl,
-  getSitePublicPreferencesReturnToSourceUrl,
-  getSitePublicPreferencesRequestFreshLinkUrl,
-  getSitePublicPreferencesRequestConfirmationUrl,
+  getSitePublicPreferencesCreateEngagementTrackingRefusalUrl,
+  getSitePublicPreferencesCreateEngagementTrackingGrantUrl,
+  getSitePublicPreferencesCreateOptOutUrl,
+  getSitePublicPreferencesCreateReturnUrl,
+  getSitePublicPreferencesCreateFreshLinkUrl,
+  getSitePublicPreferencesCreateConfirmationRequestUrl,
 } from '../generated/site-orval/site-consent/site-consent.ts'
 import { Route } from '../routes/preferences.tsx'
 import { expectAccessible } from '../test/expectAccessible.ts'
@@ -67,7 +67,7 @@ test('tracking choices update the recipient’s consent inline', async () => {
       HttpResponse.json({ ...page, sources: [], tracking }),
     ),
     http.post<{ token: string }>(
-      getSitePublicPreferencesRefuseTrackingUrl(':token'),
+      getSitePublicPreferencesCreateEngagementTrackingRefusalUrl(':token'),
       ({ params }) => {
         requests.push(params.token)
         tracking = { ...tracking, state: 'denied', effective: 'dont_track' }
@@ -75,7 +75,7 @@ test('tracking choices update the recipient’s consent inline', async () => {
       },
     ),
     http.post<{ token: string }>(
-      getSitePublicPreferencesGrantTrackingUrl(':token'),
+      getSitePublicPreferencesCreateEngagementTrackingGrantUrl(':token'),
       ({ params }) => {
         requests.push(params.token)
         tracking = { ...tracking, state: 'granted', effective: 'track' }
@@ -141,7 +141,7 @@ test('the message source comes first and each press saves that selection inline'
       HttpResponse.json({ ...page, sources }),
     ),
     http.post<{ token: string }, SitePreferenceOptOutInput>(
-      getSitePublicPreferencesOptOutUrl(':token'),
+      getSitePublicPreferencesCreateOptOutUrl(':token'),
       async ({ request }) => {
         selections.push(await request.json())
         sources = [
@@ -185,7 +185,7 @@ test('a recent link returns to one stopped source and restores its unsubscribe a
       }),
     ),
     http.post<{ token: string }, SitePreferenceReturnInput>(
-      getSitePublicPreferencesReturnToSourceUrl(':token'),
+      getSitePublicPreferencesCreateReturnUrl(':token'),
       async ({ request }) => {
         selections.push(await request.json())
         choice = { ...choice, state: 'receiving' }
@@ -215,7 +215,7 @@ test('an older link asks for a new link and acknowledges the request', async () 
       }),
     ),
     http.post<{ token: string }>(
-      getSitePublicPreferencesRequestFreshLinkUrl(':token'),
+      getSitePublicPreferencesCreateFreshLinkUrl(':token'),
       ({ params }) => {
         requested.push(params.token)
         return HttpResponse.json({ test: false }, { status: 202 })
@@ -288,7 +288,7 @@ test('a test link shows the test result without recipient details', async () => 
       }),
     ),
     http.post<{ token: string }, SitePreferenceOptOutInput>(
-      getSitePublicPreferencesOptOutUrl(':token'),
+      getSitePublicPreferencesCreateOptOutUrl(':token'),
       () => HttpResponse.json({ test: true }),
     ),
   )
@@ -324,7 +324,7 @@ test('the email everything choice can return directly using fresh proof', async 
       HttpResponse.json({ ...page, sources: [choice] }),
     ),
     http.post<{ token: string }, SitePreferenceReturnInput>(
-      getSitePublicPreferencesReturnToSourceUrl(':token'),
+      getSitePublicPreferencesCreateReturnUrl(':token'),
       async ({ request }) => {
         selections.push(await request.json())
         choice = { source: everything, state: 'receiving', covered: false }
@@ -359,7 +359,7 @@ test('an older email link offers confirmation to return from everything', async 
       }),
     ),
     http.post<{ token: string }>(
-      getSitePublicPreferencesRequestConfirmationUrl(':token'),
+      getSitePublicPreferencesCreateConfirmationRequestUrl(':token'),
       ({ params }) => {
         requested.push(params.token)
         return HttpResponse.json({ test: false }, { status: 202 })
@@ -414,7 +414,7 @@ test('a Topic comes first with its Automations beneath it, and another Topic nev
       HttpResponse.json(topicPage('receiving')),
     ),
     http.post<{ token: string }, SitePreferenceOptOutInput>(
-      getSitePublicPreferencesOptOutUrl(':token'),
+      getSitePublicPreferencesCreateOptOutUrl(':token'),
       async ({ request }) => {
         selections.push(await request.json())
         return HttpResponse.json({ test: false })

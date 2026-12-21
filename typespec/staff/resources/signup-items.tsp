@@ -174,7 +174,7 @@ namespace StaffSignUpItems {
   @post
   @route("/{signUpItemId}/versions")
   @requiresStaffPermissions(#[StaffPermission.signupItemsWrite])
-  op publish(
+  op createVersion(
     @path signUpItemId: EntityId,
     @body body: StaffLegalDocumentPublishInput,
   ):

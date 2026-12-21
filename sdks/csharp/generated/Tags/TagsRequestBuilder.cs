@@ -19,7 +19,7 @@ namespace Sphericon.Generated.Tags
     public partial class TagsRequestBuilder : BaseRequestBuilder
     {
         /// <summary>Gets an item from the Sphericon.Generated.tags.item collection</summary>
-        /// <param name="position">The id of the tag</param>
+        /// <param name="position">Unique identifier</param>
         /// <returns>A <see cref="global::Sphericon.Generated.Tags.Item.WithTagItemRequestBuilder"/></returns>
         public global::Sphericon.Generated.Tags.Item.WithTagItemRequestBuilder this[string position]
         {

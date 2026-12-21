@@ -42,7 +42,7 @@ func TestTrackingConsentFromOlderRecentAndFreshPreferenceLinks(t *testing.T) {
 	visitor := w.anonymousSite()
 	ctx := t.Context()
 	// test writes: the older link records the refusal and disables tracking on the next Broadcast.
-	_, refuseErr := visitor.SitePublicPreferencesRefuseTracking(ctx, siteapi.SitePublicPreferencesRefuseTrackingParams{Token: older})
+	_, refuseErr := visitor.SitePublicPreferencesCreateEngagementTrackingRefusal(ctx, siteapi.SitePublicPreferencesCreateEngagementTrackingRefusalParams{Token: older})
 	require.NoError(t, refuseErr)
 
 	readConsent := func(state siteapi.EngagementTrackingReading, effective siteapi.EngagementTrackingDecision) {
@@ -69,7 +69,7 @@ func TestTrackingConsentFromOlderRecentAndFreshPreferenceLinks(t *testing.T) {
 	assert.Equal(t, siteapi.EngagementTrackingReadingDenied, page.Tracking.Value.State)
 	assert.Equal(t, siteapi.SitePreferenceGrantFreshLink, page.Tracking.Value.Grant)
 	// test writes: the older link must refuse the grant until there is fresh proof.
-	_, grantErr := visitor.SitePublicPreferencesGrantTracking(ctx, siteapi.SitePublicPreferencesGrantTrackingParams{Token: older})
+	_, grantErr := visitor.SitePublicPreferencesCreateEngagementTrackingGrant(ctx, siteapi.SitePublicPreferencesCreateEngagementTrackingGrantParams{Token: older})
 	testhelper.SiteRefusal(t, grantErr, http.StatusForbidden)
 
 	w.activate(draft, externalapi.EntityID(segment.ID))
@@ -90,20 +90,20 @@ func TestTrackingConsentFromOlderRecentAndFreshPreferenceLinks(t *testing.T) {
 		return known && tracking.Grant == siteapi.SitePreferenceGrantDirect, nil
 	}, "the recent message never became usable as proof")
 	// test writes: the recent message proves the Destination and restores tracking.
-	_, grantErr2 := visitor.SitePublicPreferencesGrantTracking(ctx, siteapi.SitePublicPreferencesGrantTrackingParams{Token: recent})
+	_, grantErr2 := visitor.SitePublicPreferencesCreateEngagementTrackingGrant(ctx, siteapi.SitePublicPreferencesCreateEngagementTrackingGrantParams{Token: recent})
 	require.NoError(t, grantErr2)
 	readConsent(siteapi.EngagementTrackingReadingGranted, siteapi.EngagementTrackingDecisionTrack)
 
 	// test writes: the older link records a second refusal before the recipient requests a fresh link.
-	_, refuseErr2 := visitor.SitePublicPreferencesRefuseTracking(ctx, siteapi.SitePublicPreferencesRefuseTrackingParams{Token: older})
+	_, refuseErr2 := visitor.SitePublicPreferencesCreateEngagementTrackingRefusal(ctx, siteapi.SitePublicPreferencesCreateEngagementTrackingRefusalParams{Token: older})
 	require.NoError(t, refuseErr2)
 	// test writes: the older link queues a fresh link to the same Destination.
-	_, freshLinkErr := visitor.SitePublicPreferencesRequestFreshLink(ctx, siteapi.SitePublicPreferencesRequestFreshLinkParams{Token: older})
+	_, freshLinkErr := visitor.SitePublicPreferencesCreateFreshLink(ctx, siteapi.SitePublicPreferencesCreateFreshLinkParams{Token: older})
 	require.NoError(t, freshLinkErr)
 	fresh := w.Inbox.Wait(Match{To: to, Subject: preferenceSubject})
 	token := w.linkedPageToken(fresh, "/e/u/", "/preferences")
 	// test writes: the new link proves the Destination and lifts the refusal.
-	_, grantErr3 := visitor.SitePublicPreferencesGrantTracking(ctx, siteapi.SitePublicPreferencesGrantTrackingParams{Token: token})
+	_, grantErr3 := visitor.SitePublicPreferencesCreateEngagementTrackingGrant(ctx, siteapi.SitePublicPreferencesCreateEngagementTrackingGrantParams{Token: token})
 	require.NoError(t, grantErr3)
 	readConsent(siteapi.EngagementTrackingReadingGranted, siteapi.EngagementTrackingDecisionTrack)
 }

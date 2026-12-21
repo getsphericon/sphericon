@@ -52,10 +52,10 @@ func (h *Handlers) SiteWorkspacesCreate(ctx context.Context, req *siteapi.SiteCr
 	return new(h.workspaceResource(v)), nil
 }
 
-// SiteWorkspacesMintAccountLinkToken mints the Owner's Account link token (Permission
+// SiteWorkspacesCreateAccountLinkToken mints the Owner's Account link token (Permission
 // account_link:open, which Access checks first). Without the installation's
 // configuration it answers 404.
-func (h *Handlers) SiteWorkspacesMintAccountLinkToken(ctx context.Context, _ siteapi.SiteWorkspacesMintAccountLinkTokenParams) (*siteapi.SiteAccountLinkResource, error) {
+func (h *Handlers) SiteWorkspacesCreateAccountLinkToken(ctx context.Context, _ siteapi.SiteWorkspacesCreateAccountLinkTokenParams) (*siteapi.SiteAccountLinkResource, error) {
 	s, m := workspaceScope(ctx), callerMembership(ctx)
 	token, expires, err := h.AccountLink.Token(accountlink.Subject{UserID: m.UserID, WorkspaceID: s.WorkspaceID(), Role: m.Role}, h.Clock())
 	if err != nil {
@@ -297,10 +297,10 @@ func (h *Handlers) SiteWorkspacesSetConfirmedOptIn(ctx context.Context, req *sit
 	return new(mapper.ConfirmedOptInToResource(v.Summary)), nil
 }
 
-// SiteWorkspacesStateConsent records that the Workspace's list agreed to receive its marketing
+// SiteWorkspacesCreateConsentStatement records that the Workspace's list agreed to receive its marketing
 // (Permission workspace:update, ADR 0268): stated once by the caller, never withdrawn, and answered
 // as the first statement keeps it.
-func (h *Handlers) SiteWorkspacesStateConsent(ctx context.Context, _ siteapi.SiteWorkspacesStateConsentParams) (*siteapi.SiteConsentStatement, error) {
+func (h *Handlers) SiteWorkspacesCreateConsentStatement(ctx context.Context, _ siteapi.SiteWorkspacesCreateConsentStatementParams) (*siteapi.SiteConsentStatement, error) {
 	v, err := h.WorkspaceView.StateConsent(ctx, workspaceScope(ctx), callerOf(ctx))
 	if err != nil {
 		return nil, err

@@ -443,6 +443,17 @@ func (UnimplementedHandler) StaffSignUpItemsCreate(ctx context.Context, req *Sta
 	return r, ht.ErrNotImplemented
 }
 
+// StaffSignUpItemsCreateVersion implements StaffSignUpItems_createVersion operation.
+//
+// Publish the draft as a new version under a label: sign-up asks for it at once, Users who signed up
+// before are asked nothing, and it is never changed or removed afterwards. An item whose draft is
+// blank is refused (400), a label the item already has (409); a deleted item is not found.
+//
+// POST /sign-up-items/{signUpItemId}/versions
+func (UnimplementedHandler) StaffSignUpItemsCreateVersion(ctx context.Context, req *StaffLegalDocumentPublishInput, params StaffSignUpItemsCreateVersionParams) (r *StaffSignupItemResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // StaffSignUpItemsDelete implements StaffSignUpItems_delete operation.
 //
 // Delete the Sign-up item: it leaves the sign-up form, its public page and this list at once, and is
@@ -480,17 +491,6 @@ func (UnimplementedHandler) StaffSignUpItemsList(ctx context.Context) (r *StaffS
 //
 // GET /sign-up-items/{signUpItemId}/versions
 func (UnimplementedHandler) StaffSignUpItemsListVersions(ctx context.Context, params StaffSignUpItemsListVersionsParams) (r *StaffLegalDocumentVersionList, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// StaffSignUpItemsPublish implements StaffSignUpItems_publish operation.
-//
-// Publish the draft as a new version under a label: sign-up asks for it at once, Users who signed up
-// before are asked nothing, and it is never changed or removed afterwards. An item whose draft is
-// blank is refused (400), a label the item already has (409); a deleted item is not found.
-//
-// POST /sign-up-items/{signUpItemId}/versions
-func (UnimplementedHandler) StaffSignUpItemsPublish(ctx context.Context, req *StaffLegalDocumentPublishInput, params StaffSignUpItemsPublishParams) (r *StaffSignupItemResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

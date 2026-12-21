@@ -45,9 +45,9 @@ func TestTheSiteIssuesAStartLinkForAContact(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	id := bot.Integration.ID
 
-	link, err := owner.SiteTelegramIssueStartLink(t.Context(),
+	link, err := owner.SiteTelegramCreateStartLink(t.Context(),
 		&siteapi.IssueTelegramStartLinkInput{IntegrationID: siteapi.NewOptNilEntityID(id)},
-		siteapi.SiteTelegramIssueStartLinkParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ContactID: testhelper.EID[siteapi.EntityID](fixtures.ContactBobID)})
+		siteapi.SiteTelegramCreateStartLinkParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ContactID: testhelper.EID[siteapi.EntityID](fixtures.ContactBobID)})
 
 	require.NoError(t, err)
 	assert.Contains(t, link.URL, "https://t.me/"+testhelper.AcmeTelegramUsername+"?start=")

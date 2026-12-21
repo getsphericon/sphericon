@@ -515,7 +515,7 @@ export function useSiteJoinDomainsListSuspense<TData = Awaited<ReturnType<typeof
 
 
 
-export const getSiteJoinDomainsAddUrl = (workspaceId: string,) => {
+export const getSiteJoinDomainsCreateUrl = (workspaceId: string,) => {
 
 
 
@@ -528,10 +528,10 @@ export const getSiteJoinDomainsAddUrl = (workspaceId: string,) => {
  * `_sphericon-join.<domain>`. Another Workspace's claim never blocks it. An invalid
  * hostname is 400, a domain the Workspace already has is 409.
  */
-export const siteJoinDomainsAdd = async (workspaceId: string,
+export const siteJoinDomainsCreate = async (workspaceId: string,
     siteAddJoinDomainInput: SiteAddJoinDomainInput, options?: RequestInit): Promise<SiteJoinDomainResource> => {
 
-  const res = await fetch(getSiteJoinDomainsAddUrl(workspaceId),
+  const res = await fetch(getSiteJoinDomainsCreateUrl(workspaceId),
   {
     ...options,
     method: 'POST',
@@ -561,13 +561,13 @@ export const siteJoinDomainsAdd = async (workspaceId: string,
 
 
 
-export const getSiteJoinDomainsAddMutationKey = () => ['siteJoinDomainsAdd'] as const;
+export const getSiteJoinDomainsCreateMutationKey = () => ['siteJoinDomainsCreate'] as const;
 
-export const getSiteJoinDomainsAddMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteJoinDomainsAdd>>, TError,SiteJoinDomainsAddMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof siteJoinDomainsAdd>>, TError,SiteJoinDomainsAddMutationVariables, TContext> => {
+export const getSiteJoinDomainsCreateMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteJoinDomainsCreate>>, TError,SiteJoinDomainsCreateMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteJoinDomainsCreate>>, TError,SiteJoinDomainsCreateMutationVariables, TContext> => {
 
-const mutationKey = getSiteJoinDomainsAddMutationKey();
+const mutationKey = getSiteJoinDomainsCreateMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -577,10 +577,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteJoinDomainsAdd>>, SiteJoinDomainsAddMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteJoinDomainsCreate>>, SiteJoinDomainsCreateMutationVariables> = (props) => {
           const {workspaceId,data} = props ?? {};
 
-          return  siteJoinDomainsAdd(workspaceId,data,fetchOptions)
+          return  siteJoinDomainsCreate(workspaceId,data,fetchOptions)
         }
 
 
@@ -590,25 +590,25 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type SiteJoinDomainsAddMutationResult = NonNullable<Awaited<ReturnType<typeof siteJoinDomainsAdd>>>
-    export type SiteJoinDomainsAddMutationBody = SiteAddJoinDomainInput
-    export type SiteJoinDomainsAddMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteJoinDomainsAddMutationVariables = {workspaceId: string;data: SiteAddJoinDomainInput}
+    export type SiteJoinDomainsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteJoinDomainsCreate>>>
+    export type SiteJoinDomainsCreateMutationBody = SiteAddJoinDomainInput
+    export type SiteJoinDomainsCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteJoinDomainsCreateMutationVariables = {workspaceId: string;data: SiteAddJoinDomainInput}
 
     /**
  * Add a Join domain (owner and admin only). It starts pending, with the TXT record to publish at
  * `_sphericon-join.<domain>`. Another Workspace's claim never blocks it. An invalid
  * hostname is 400, a domain the Workspace already has is 409.
  */
-export const useSiteJoinDomainsAdd = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteJoinDomainsAdd>>, TError,SiteJoinDomainsAddMutationVariables, TContext>, fetch?: RequestInit}
+export const useSiteJoinDomainsCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteJoinDomainsCreate>>, TError,SiteJoinDomainsCreateMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof siteJoinDomainsAdd>>,
+        Awaited<ReturnType<typeof siteJoinDomainsCreate>>,
         TError,
-        SiteJoinDomainsAddMutationVariables,
+        SiteJoinDomainsCreateMutationVariables,
         TContext
       > => {
-      return useMutation(getSiteJoinDomainsAddMutationOptions(options), queryClient);
+      return useMutation(getSiteJoinDomainsCreateMutationOptions(options), queryClient);
     }
     export const getSiteJoinDomainsRemoveUrl = (workspaceId: EntityId,
     joinDomainId: EntityId,) => {

@@ -25,7 +25,7 @@ import java.util.Objects;
 public class ConfirmationsRequestBuilder extends BaseRequestBuilder {
     /**
      * Gets an item from the com.sphericon.generated.confirmations.item collection
-     * @param confirmationId The id of the confirmation
+     * @param confirmationId Unique identifier
      * @return a {@link WithConfirmationItemRequestBuilder}
      */
     @jakarta.annotation.Nonnull

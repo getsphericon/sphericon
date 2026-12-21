@@ -1054,7 +1054,7 @@ export const useSiteWorkspacesUpdate = <TError = globalThis.Error & { info?: Sit
       > => {
       return useMutation(getSiteWorkspacesUpdateMutationOptions(options), queryClient);
     }
-    export const getSiteWorkspacesMintAccountLinkTokenUrl = (workspaceId: string,) => {
+    export const getSiteWorkspacesCreateAccountLinkTokenUrl = (workspaceId: string,) => {
 
 
 
@@ -1066,9 +1066,9 @@ export const useSiteWorkspacesUpdate = <TError = globalThis.Error & { info?: Sit
  * Mint an Account link token (Owner only): it is calculated and stored nowhere. Answers 404 when
  * the installation has no Account link configured.
  */
-export const siteWorkspacesMintAccountLinkToken = async (workspaceId: string, options?: RequestInit): Promise<SiteAccountLinkResource> => {
+export const siteWorkspacesCreateAccountLinkToken = async (workspaceId: string, options?: RequestInit): Promise<SiteAccountLinkResource> => {
 
-  const res = await fetch(getSiteWorkspacesMintAccountLinkTokenUrl(workspaceId),
+  const res = await fetch(getSiteWorkspacesCreateAccountLinkTokenUrl(workspaceId),
   {
     ...options,
     method: 'POST'
@@ -1098,13 +1098,13 @@ export const siteWorkspacesMintAccountLinkToken = async (workspaceId: string, op
 
 
 
-export const getSiteWorkspacesMintAccountLinkTokenMutationKey = () => ['siteWorkspacesMintAccountLinkToken'] as const;
+export const getSiteWorkspacesCreateAccountLinkTokenMutationKey = () => ['siteWorkspacesCreateAccountLinkToken'] as const;
 
-export const getSiteWorkspacesMintAccountLinkTokenMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesMintAccountLinkToken>>, TError,SiteWorkspacesMintAccountLinkTokenMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesMintAccountLinkToken>>, TError,SiteWorkspacesMintAccountLinkTokenMutationVariables, TContext> => {
+export const getSiteWorkspacesCreateAccountLinkTokenMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesCreateAccountLinkToken>>, TError,SiteWorkspacesCreateAccountLinkTokenMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesCreateAccountLinkToken>>, TError,SiteWorkspacesCreateAccountLinkTokenMutationVariables, TContext> => {
 
-const mutationKey = getSiteWorkspacesMintAccountLinkTokenMutationKey();
+const mutationKey = getSiteWorkspacesCreateAccountLinkTokenMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -1114,10 +1114,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteWorkspacesMintAccountLinkToken>>, SiteWorkspacesMintAccountLinkTokenMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteWorkspacesCreateAccountLinkToken>>, SiteWorkspacesCreateAccountLinkTokenMutationVariables> = (props) => {
           const {workspaceId} = props ?? {};
 
-          return  siteWorkspacesMintAccountLinkToken(workspaceId,fetchOptions)
+          return  siteWorkspacesCreateAccountLinkToken(workspaceId,fetchOptions)
         }
 
 
@@ -1127,24 +1127,24 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type SiteWorkspacesMintAccountLinkTokenMutationResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesMintAccountLinkToken>>>
+    export type SiteWorkspacesCreateAccountLinkTokenMutationResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesCreateAccountLinkToken>>>
 
-    export type SiteWorkspacesMintAccountLinkTokenMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteWorkspacesMintAccountLinkTokenMutationVariables = {workspaceId: string}
+    export type SiteWorkspacesCreateAccountLinkTokenMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteWorkspacesCreateAccountLinkTokenMutationVariables = {workspaceId: string}
 
     /**
  * Mint an Account link token (Owner only): it is calculated and stored nowhere. Answers 404 when
  * the installation has no Account link configured.
  */
-export const useSiteWorkspacesMintAccountLinkToken = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesMintAccountLinkToken>>, TError,SiteWorkspacesMintAccountLinkTokenMutationVariables, TContext>, fetch?: RequestInit}
+export const useSiteWorkspacesCreateAccountLinkToken = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesCreateAccountLinkToken>>, TError,SiteWorkspacesCreateAccountLinkTokenMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof siteWorkspacesMintAccountLinkToken>>,
+        Awaited<ReturnType<typeof siteWorkspacesCreateAccountLinkToken>>,
         TError,
-        SiteWorkspacesMintAccountLinkTokenMutationVariables,
+        SiteWorkspacesCreateAccountLinkTokenMutationVariables,
         TContext
       > => {
-      return useMutation(getSiteWorkspacesMintAccountLinkTokenMutationOptions(options), queryClient);
+      return useMutation(getSiteWorkspacesCreateAccountLinkTokenMutationOptions(options), queryClient);
     }
     export const getSiteWorkspacesGetConfirmedOptInUrl = (workspaceId: string,) => {
 
@@ -1453,7 +1453,7 @@ export const useSiteWorkspacesSetConfirmedOptIn = <TError = globalThis.Error & {
       > => {
       return useMutation(getSiteWorkspacesSetConfirmedOptInMutationOptions(options), queryClient);
     }
-    export const getSiteWorkspacesStateConsentUrl = (workspaceId: string,) => {
+    export const getSiteWorkspacesCreateConsentStatementUrl = (workspaceId: string,) => {
 
 
 
@@ -1470,9 +1470,9 @@ export const useSiteWorkspacesSetConfirmedOptIn = <TError = globalThis.Error & {
  * first record and answers it. The first statement is recorded as an Audit entry. It records no
  * Confirmation and changes no Contact.
  */
-export const siteWorkspacesStateConsent = async (workspaceId: string, options?: RequestInit): Promise<SiteConsentStatement> => {
+export const siteWorkspacesCreateConsentStatement = async (workspaceId: string, options?: RequestInit): Promise<SiteConsentStatement> => {
 
-  const res = await fetch(getSiteWorkspacesStateConsentUrl(workspaceId),
+  const res = await fetch(getSiteWorkspacesCreateConsentStatementUrl(workspaceId),
   {
     ...options,
     method: 'POST'
@@ -1502,13 +1502,13 @@ export const siteWorkspacesStateConsent = async (workspaceId: string, options?: 
 
 
 
-export const getSiteWorkspacesStateConsentMutationKey = () => ['siteWorkspacesStateConsent'] as const;
+export const getSiteWorkspacesCreateConsentStatementMutationKey = () => ['siteWorkspacesCreateConsentStatement'] as const;
 
-export const getSiteWorkspacesStateConsentMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesStateConsent>>, TError,SiteWorkspacesStateConsentMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesStateConsent>>, TError,SiteWorkspacesStateConsentMutationVariables, TContext> => {
+export const getSiteWorkspacesCreateConsentStatementMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesCreateConsentStatement>>, TError,SiteWorkspacesCreateConsentStatementMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesCreateConsentStatement>>, TError,SiteWorkspacesCreateConsentStatementMutationVariables, TContext> => {
 
-const mutationKey = getSiteWorkspacesStateConsentMutationKey();
+const mutationKey = getSiteWorkspacesCreateConsentStatementMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -1518,10 +1518,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteWorkspacesStateConsent>>, SiteWorkspacesStateConsentMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteWorkspacesCreateConsentStatement>>, SiteWorkspacesCreateConsentStatementMutationVariables> = (props) => {
           const {workspaceId} = props ?? {};
 
-          return  siteWorkspacesStateConsent(workspaceId,fetchOptions)
+          return  siteWorkspacesCreateConsentStatement(workspaceId,fetchOptions)
         }
 
 
@@ -1531,10 +1531,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type SiteWorkspacesStateConsentMutationResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesStateConsent>>>
+    export type SiteWorkspacesCreateConsentStatementMutationResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesCreateConsentStatement>>>
 
-    export type SiteWorkspacesStateConsentMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteWorkspacesStateConsentMutationVariables = {workspaceId: string}
+    export type SiteWorkspacesCreateConsentStatementMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteWorkspacesCreateConsentStatementMutationVariables = {workspaceId: string}
 
     /**
  * State that the people the Workspace mails agreed to receive its marketing (Owner and Admin,
@@ -1545,15 +1545,15 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
  * first record and answers it. The first statement is recorded as an Audit entry. It records no
  * Confirmation and changes no Contact.
  */
-export const useSiteWorkspacesStateConsent = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesStateConsent>>, TError,SiteWorkspacesStateConsentMutationVariables, TContext>, fetch?: RequestInit}
+export const useSiteWorkspacesCreateConsentStatement = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesCreateConsentStatement>>, TError,SiteWorkspacesCreateConsentStatementMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof siteWorkspacesStateConsent>>,
+        Awaited<ReturnType<typeof siteWorkspacesCreateConsentStatement>>,
         TError,
-        SiteWorkspacesStateConsentMutationVariables,
+        SiteWorkspacesCreateConsentStatementMutationVariables,
         TContext
       > => {
-      return useMutation(getSiteWorkspacesStateConsentMutationOptions(options), queryClient);
+      return useMutation(getSiteWorkspacesCreateConsentStatementMutationOptions(options), queryClient);
     }
     export const getSiteWorkspacesGetControlGroupUrl = (workspaceId: string,) => {
 

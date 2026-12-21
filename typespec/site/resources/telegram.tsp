@@ -39,7 +39,7 @@ namespace SiteTelegram {
   @autoRoute
   @post
   @requiresPermissions(#[])
-  op issueStartLink(
+  op createStartLink(
     ...ResourceParameters<SiteContactResource>,
     @body body: IssueTelegramStartLinkInput,
   ): TelegramStartLinkResource | SiteErrorResponse;

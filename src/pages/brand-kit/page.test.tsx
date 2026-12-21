@@ -18,7 +18,7 @@ import {
   getSiteBrandKitRecreateStarterTemplatesUrl,
   getSiteBrandKitGetUrl,
 } from '../../generated/site-orval/site-brand-kit/site-brand-kit.ts'
-import { getSiteImagesUploadUrl } from '../../generated/site-orval/site-images/site-images.ts'
+import { getSiteImagesCreateUrl } from '../../generated/site-orval/site-images/site-images.ts'
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as brandKitRoute } from '../../routes/workspaces/$workspaceId/brand-kit.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -296,7 +296,7 @@ test('an uploaded logo fills the logo address, shows, and is saved', async () =>
       HttpResponse.json(current),
     ),
     http.post<{ workspaceId: string }, Blob>(
-      getSiteImagesUploadUrl(':workspaceId'),
+      getSiteImagesCreateUrl(':workspaceId'),
       async ({ request }) => {
         const file = await request.arrayBuffer()
         uploads.push(`${requestTarget(request)} ${file.byteLength}`)
@@ -365,7 +365,7 @@ test.each([
 ])('a refused upload (%i) shows its reason and keeps the logo', async (status, detail) => {
   worker.use(
     getSiteBrandKitGetMockHandler(KIT),
-    http.post<{ workspaceId: string }, Blob>(getSiteImagesUploadUrl(':workspaceId'), () =>
+    http.post<{ workspaceId: string }, Blob>(getSiteImagesCreateUrl(':workspaceId'), () =>
       siteRefusal(status, { fields: {}, form: detail }),
     ),
   )

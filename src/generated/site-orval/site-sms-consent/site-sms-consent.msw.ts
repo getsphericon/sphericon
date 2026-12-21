@@ -28,20 +28,20 @@ import type {
 } from '../models.ts';
 
 
-export const getSiteSmsConsentsConfirmResponseMock = (overrideResponse: Partial<Extract<SmsConsent, object>> = {}): SmsConsent => ({phone: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), confirmation: faker.helpers.arrayElement([{provenance: faker.helpers.arrayElement(Object.values(ConfirmationProvenance)), wording: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), source: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), brand: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), confirmedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'},null,]), optOut: faker.helpers.arrayElement([{via: faker.helpers.arrayElement(Object.values(OptOutVia)), optedOutAt: faker.date.past().toISOString().slice(0, 19) + 'Z'},null,]), ...overrideResponse})
+export const getSiteSmsConsentsCreateConfirmationResponseMock = (overrideResponse: Partial<Extract<SmsConsent, object>> = {}): SmsConsent => ({phone: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), confirmation: faker.helpers.arrayElement([{provenance: faker.helpers.arrayElement(Object.values(ConfirmationProvenance)), wording: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), source: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), brand: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), confirmedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'},null,]), optOut: faker.helpers.arrayElement([{via: faker.helpers.arrayElement(Object.values(OptOutVia)), optedOutAt: faker.date.past().toISOString().slice(0, 19) + 'Z'},null,]), ...overrideResponse})
 
 
-export const getSiteSmsConsentsConfirmMockHandler = (overrideResponse?: SmsConsent | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }, ConsentEvidence>>[0]) => Promise<SmsConsent> | SmsConsent), options?: RequestHandlerOptions) => {
+export const getSiteSmsConsentsCreateConfirmationMockHandler = (overrideResponse?: SmsConsent | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }, ConsentEvidence>>[0]) => Promise<SmsConsent> | SmsConsent), options?: RequestHandlerOptions) => {
   return http.post<{ workspaceId: string; contactId: string }, ConsentEvidence>('*/site/workspaces/:workspaceId/contacts/:contactId/sms-confirmations', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }, ConsentEvidence>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getSiteSmsConsentsConfirmResponseMock(),
+    : getSiteSmsConsentsCreateConfirmationResponseMock(),
       { status: 200
       })
   }, options)
 }
 export const getSiteSmsConsentMock = () => [
-  getSiteSmsConsentsConfirmMockHandler()
+  getSiteSmsConsentsCreateConfirmationMockHandler()
 ]

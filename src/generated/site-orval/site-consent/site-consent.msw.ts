@@ -54,21 +54,21 @@ import type {
 
 export const getSitePublicConfirmationsReadResponseMock = (overrideResponse: Partial<Extract<SiteConfirmationPage, object>> = {}): SiteConfirmationPage => ({expired: faker.datatype.boolean(), workspaceName: faker.string.alpha({length: {min: 10, max: 20}}), brand: {accentColor: faker.string.alpha({length: {min: 10, max: 20}}), textColor: faker.string.alpha({length: {min: 10, max: 20}}), backgroundColor: faker.string.alpha({length: {min: 10, max: 20}}), bodyFont: faker.string.alpha({length: {min: 10, max: 20}}), buttonTextColor: faker.string.alpha({length: {min: 10, max: 20}}), buttonRadius: faker.number.int(), logoUrl: faker.string.alpha({length: {min: 10, max: 20}})}, ...overrideResponse})
 
-export const getSitePublicConfirmationsRenewResponseMock = (overrideResponse: Partial<Extract<ConfirmationRequestResult, object>> = {}): ConfirmationRequestResult => ({outcome: faker.helpers.arrayElement(Object.values(ConfirmationRequestOutcome)), ...overrideResponse})
+export const getSitePublicConfirmationsCreateRenewalResponseMock = (overrideResponse: Partial<Extract<ConfirmationRequestResult, object>> = {}): ConfirmationRequestResult => ({outcome: faker.helpers.arrayElement(Object.values(ConfirmationRequestOutcome)), ...overrideResponse})
 
 export const getSitePublicPreferencesReadResponseMock = (overrideResponse: Partial<Extract<SitePreferencePage, object>> = {}): SitePreferencePage => ({test: faker.datatype.boolean(), workspaceName: faker.string.alpha({length: {min: 10, max: 20}}), brand: {accentColor: faker.string.alpha({length: {min: 10, max: 20}}), textColor: faker.string.alpha({length: {min: 10, max: 20}}), backgroundColor: faker.string.alpha({length: {min: 10, max: 20}}), bodyFont: faker.string.alpha({length: {min: 10, max: 20}}), buttonTextColor: faker.string.alpha({length: {min: 10, max: 20}}), buttonRadius: faker.number.int(), logoUrl: faker.string.alpha({length: {min: 10, max: 20}})}, ...(faker.datatype.boolean() ? {channel: faker.helpers.arrayElement(Object.values(SitePreferenceChannel))} : {}), ...(faker.datatype.boolean() ? {destination: {label: faker.string.alpha({length: {min: 10, max: 20}})}} : {}), ...(faker.datatype.boolean() ? {firstAction: {kind: faker.helpers.arrayElement(Object.values(SendingSourceKind)), ...(faker.datatype.boolean() ? {automationId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$")} : {}), ...(faker.datatype.boolean() ? {topicId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$")} : {})}} : {}), sources: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({source: {kind: faker.helpers.arrayElement(Object.values(SendingSourceKind)), ...(faker.datatype.boolean() ? {automationId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$")} : {}), ...(faker.datatype.boolean() ? {topicId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$")} : {})}, ...(faker.datatype.boolean() ? {publicName: faker.string.alpha({length: {min: 10, max: 20}})} : {}), state: faker.helpers.arrayElement(Object.values(SitePreferenceSourceState)), ...(faker.datatype.boolean() ? {widening: faker.helpers.arrayElement(Object.values(SitePreferenceWidening))} : {}), covered: faker.datatype.boolean()})), topics: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({source: {source: {kind: faker.helpers.arrayElement(Object.values(SendingSourceKind)), ...(faker.datatype.boolean() ? {automationId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$")} : {}), ...(faker.datatype.boolean() ? {topicId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$")} : {})}, ...(faker.datatype.boolean() ? {publicName: faker.string.alpha({length: {min: 10, max: 20}})} : {}), state: faker.helpers.arrayElement(Object.values(SitePreferenceSourceState)), ...(faker.datatype.boolean() ? {widening: faker.helpers.arrayElement(Object.values(SitePreferenceWidening))} : {}), covered: faker.datatype.boolean()}, automations: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({source: {kind: faker.helpers.arrayElement(Object.values(SendingSourceKind)), ...(faker.datatype.boolean() ? {automationId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$")} : {}), ...(faker.datatype.boolean() ? {topicId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$")} : {})}, ...(faker.datatype.boolean() ? {publicName: faker.string.alpha({length: {min: 10, max: 20}})} : {}), state: faker.helpers.arrayElement(Object.values(SitePreferenceSourceState)), ...(faker.datatype.boolean() ? {widening: faker.helpers.arrayElement(Object.values(SitePreferenceWidening))} : {}), covered: faker.datatype.boolean()}))})), ...(faker.datatype.boolean() ? {channelStop: faker.helpers.arrayElement(Object.values(SitePreferenceChannelStop))} : {}), hasContact: faker.datatype.boolean(), widening: faker.helpers.arrayElement(Object.values(SitePreferenceGrant)), ...(faker.datatype.boolean() ? {wideningReason: faker.helpers.arrayElement(Object.values(SitePreferenceWideningReason))} : {}), ...(faker.datatype.boolean() ? {tracking: {state: faker.helpers.arrayElement(Object.values(EngagementTrackingReading)), effective: faker.helpers.arrayElement(Object.values(EngagementTrackingDecision)), grant: faker.helpers.arrayElement(Object.values(SitePreferenceGrant)), ...(faker.datatype.boolean() ? {grantReason: faker.helpers.arrayElement(Object.values(SitePreferenceWideningReason))} : {})}} : {}), ...overrideResponse})
 
-export const getSitePublicPreferencesRequestConfirmationResponseMock = (overrideResponse: Partial<Extract<SitePreferenceResult, object>> = {}): SitePreferenceResult => ({test: faker.datatype.boolean(), ...overrideResponse})
+export const getSitePublicPreferencesCreateConfirmationRequestResponseMock = (overrideResponse: Partial<Extract<SitePreferenceResult, object>> = {}): SitePreferenceResult => ({test: faker.datatype.boolean(), ...overrideResponse})
 
-export const getSitePublicPreferencesGrantTrackingResponseMock = (overrideResponse: Partial<Extract<SitePreferenceResult, object>> = {}): SitePreferenceResult => ({test: faker.datatype.boolean(), ...overrideResponse})
+export const getSitePublicPreferencesCreateEngagementTrackingGrantResponseMock = (overrideResponse: Partial<Extract<SitePreferenceResult, object>> = {}): SitePreferenceResult => ({test: faker.datatype.boolean(), ...overrideResponse})
 
-export const getSitePublicPreferencesRefuseTrackingResponseMock = (overrideResponse: Partial<Extract<SitePreferenceResult, object>> = {}): SitePreferenceResult => ({test: faker.datatype.boolean(), ...overrideResponse})
+export const getSitePublicPreferencesCreateEngagementTrackingRefusalResponseMock = (overrideResponse: Partial<Extract<SitePreferenceResult, object>> = {}): SitePreferenceResult => ({test: faker.datatype.boolean(), ...overrideResponse})
 
-export const getSitePublicPreferencesRequestFreshLinkResponseMock = (overrideResponse: Partial<Extract<SitePreferenceResult, object>> = {}): SitePreferenceResult => ({test: faker.datatype.boolean(), ...overrideResponse})
+export const getSitePublicPreferencesCreateFreshLinkResponseMock = (overrideResponse: Partial<Extract<SitePreferenceResult, object>> = {}): SitePreferenceResult => ({test: faker.datatype.boolean(), ...overrideResponse})
 
-export const getSitePublicPreferencesOptOutResponseMock = (overrideResponse: Partial<Extract<SitePreferenceResult, object>> = {}): SitePreferenceResult => ({test: faker.datatype.boolean(), ...overrideResponse})
+export const getSitePublicPreferencesCreateOptOutResponseMock = (overrideResponse: Partial<Extract<SitePreferenceResult, object>> = {}): SitePreferenceResult => ({test: faker.datatype.boolean(), ...overrideResponse})
 
-export const getSitePublicPreferencesReturnToSourceResponseMock = (overrideResponse: Partial<Extract<SitePreferenceResult, object>> = {}): SitePreferenceResult => ({test: faker.datatype.boolean(), ...overrideResponse})
+export const getSitePublicPreferencesCreateReturnResponseMock = (overrideResponse: Partial<Extract<SitePreferenceResult, object>> = {}): SitePreferenceResult => ({test: faker.datatype.boolean(), ...overrideResponse})
 
 export const getSiteConfirmationRequestsCreateResponseMock = (overrideResponse: Partial<Extract<ConfirmationRequestResult, object>> = {}): ConfirmationRequestResult => ({outcome: faker.helpers.arrayElement(Object.values(ConfirmationRequestOutcome)), ...overrideResponse})
 
@@ -97,13 +97,13 @@ export const getSitePublicConfirmationsReadMockHandler = (overrideResponse?: Sit
   }, options)
 }
 
-export const getSitePublicConfirmationsRenewMockHandler = (overrideResponse?: ConfirmationRequestResult | ((info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => Promise<ConfirmationRequestResult> | ConfirmationRequestResult), options?: RequestHandlerOptions) => {
+export const getSitePublicConfirmationsCreateRenewalMockHandler = (overrideResponse?: ConfirmationRequestResult | ((info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => Promise<ConfirmationRequestResult> | ConfirmationRequestResult), options?: RequestHandlerOptions) => {
   return http.post<{ token: string }>('*/site/confirmations/:token/renewals', async (info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getSitePublicConfirmationsRenewResponseMock(),
+    : getSitePublicConfirmationsCreateRenewalResponseMock(),
       { status: 202
       })
   }, options)
@@ -121,73 +121,73 @@ export const getSitePublicPreferencesReadMockHandler = (overrideResponse?: SiteP
   }, options)
 }
 
-export const getSitePublicPreferencesRequestConfirmationMockHandler = (overrideResponse?: SitePreferenceResult | ((info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => Promise<SitePreferenceResult> | SitePreferenceResult), options?: RequestHandlerOptions) => {
+export const getSitePublicPreferencesCreateConfirmationRequestMockHandler = (overrideResponse?: SitePreferenceResult | ((info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => Promise<SitePreferenceResult> | SitePreferenceResult), options?: RequestHandlerOptions) => {
   return http.post<{ token: string }>('*/site/preferences/:token/confirmation-requests', async (info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getSitePublicPreferencesRequestConfirmationResponseMock(),
+    : getSitePublicPreferencesCreateConfirmationRequestResponseMock(),
       { status: 202
       })
   }, options)
 }
 
-export const getSitePublicPreferencesGrantTrackingMockHandler = (overrideResponse?: SitePreferenceResult | ((info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => Promise<SitePreferenceResult> | SitePreferenceResult), options?: RequestHandlerOptions) => {
+export const getSitePublicPreferencesCreateEngagementTrackingGrantMockHandler = (overrideResponse?: SitePreferenceResult | ((info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => Promise<SitePreferenceResult> | SitePreferenceResult), options?: RequestHandlerOptions) => {
   return http.post<{ token: string }>('*/site/preferences/:token/engagement-tracking-grants', async (info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getSitePublicPreferencesGrantTrackingResponseMock(),
+    : getSitePublicPreferencesCreateEngagementTrackingGrantResponseMock(),
       { status: 200
       })
   }, options)
 }
 
-export const getSitePublicPreferencesRefuseTrackingMockHandler = (overrideResponse?: SitePreferenceResult | ((info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => Promise<SitePreferenceResult> | SitePreferenceResult), options?: RequestHandlerOptions) => {
+export const getSitePublicPreferencesCreateEngagementTrackingRefusalMockHandler = (overrideResponse?: SitePreferenceResult | ((info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => Promise<SitePreferenceResult> | SitePreferenceResult), options?: RequestHandlerOptions) => {
   return http.post<{ token: string }>('*/site/preferences/:token/engagement-tracking-refusals', async (info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getSitePublicPreferencesRefuseTrackingResponseMock(),
+    : getSitePublicPreferencesCreateEngagementTrackingRefusalResponseMock(),
       { status: 200
       })
   }, options)
 }
 
-export const getSitePublicPreferencesRequestFreshLinkMockHandler = (overrideResponse?: SitePreferenceResult | ((info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => Promise<SitePreferenceResult> | SitePreferenceResult), options?: RequestHandlerOptions) => {
+export const getSitePublicPreferencesCreateFreshLinkMockHandler = (overrideResponse?: SitePreferenceResult | ((info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => Promise<SitePreferenceResult> | SitePreferenceResult), options?: RequestHandlerOptions) => {
   return http.post<{ token: string }>('*/site/preferences/:token/fresh-links', async (info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getSitePublicPreferencesRequestFreshLinkResponseMock(),
+    : getSitePublicPreferencesCreateFreshLinkResponseMock(),
       { status: 202
       })
   }, options)
 }
 
-export const getSitePublicPreferencesOptOutMockHandler = (overrideResponse?: SitePreferenceResult | ((info: Parameters<HttpResponseResolver<{ token: string }, SitePreferenceOptOutInput>>[0]) => Promise<SitePreferenceResult> | SitePreferenceResult), options?: RequestHandlerOptions) => {
+export const getSitePublicPreferencesCreateOptOutMockHandler = (overrideResponse?: SitePreferenceResult | ((info: Parameters<HttpResponseResolver<{ token: string }, SitePreferenceOptOutInput>>[0]) => Promise<SitePreferenceResult> | SitePreferenceResult), options?: RequestHandlerOptions) => {
   return http.post<{ token: string }, SitePreferenceOptOutInput>('*/site/preferences/:token/opt-outs', async (info: Parameters<HttpResponseResolver<{ token: string }, SitePreferenceOptOutInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getSitePublicPreferencesOptOutResponseMock(),
+    : getSitePublicPreferencesCreateOptOutResponseMock(),
       { status: 200
       })
   }, options)
 }
 
-export const getSitePublicPreferencesReturnToSourceMockHandler = (overrideResponse?: SitePreferenceResult | ((info: Parameters<HttpResponseResolver<{ token: string }, SitePreferenceReturnInput>>[0]) => Promise<SitePreferenceResult> | SitePreferenceResult), options?: RequestHandlerOptions) => {
+export const getSitePublicPreferencesCreateReturnMockHandler = (overrideResponse?: SitePreferenceResult | ((info: Parameters<HttpResponseResolver<{ token: string }, SitePreferenceReturnInput>>[0]) => Promise<SitePreferenceResult> | SitePreferenceResult), options?: RequestHandlerOptions) => {
   return http.post<{ token: string }, SitePreferenceReturnInput>('*/site/preferences/:token/returns', async (info: Parameters<HttpResponseResolver<{ token: string }, SitePreferenceReturnInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getSitePublicPreferencesReturnToSourceResponseMock(),
+    : getSitePublicPreferencesCreateReturnResponseMock(),
       { status: 200
       })
   }, options)
@@ -229,14 +229,14 @@ export const getSiteContactOptOutsCreateMockHandler = (overrideResponse?: void |
 export const getSiteConsentMock = () => [
   getSitePublicConfirmationsPerformMockHandler(),
   getSitePublicConfirmationsReadMockHandler(),
-  getSitePublicConfirmationsRenewMockHandler(),
+  getSitePublicConfirmationsCreateRenewalMockHandler(),
   getSitePublicPreferencesReadMockHandler(),
-  getSitePublicPreferencesRequestConfirmationMockHandler(),
-  getSitePublicPreferencesGrantTrackingMockHandler(),
-  getSitePublicPreferencesRefuseTrackingMockHandler(),
-  getSitePublicPreferencesRequestFreshLinkMockHandler(),
-  getSitePublicPreferencesOptOutMockHandler(),
-  getSitePublicPreferencesReturnToSourceMockHandler(),
+  getSitePublicPreferencesCreateConfirmationRequestMockHandler(),
+  getSitePublicPreferencesCreateEngagementTrackingGrantMockHandler(),
+  getSitePublicPreferencesCreateEngagementTrackingRefusalMockHandler(),
+  getSitePublicPreferencesCreateFreshLinkMockHandler(),
+  getSitePublicPreferencesCreateOptOutMockHandler(),
+  getSitePublicPreferencesCreateReturnMockHandler(),
   getSiteConfirmationRequestsCreateMockHandler(),
   getSiteContactConsentsGetMockHandler(),
   getSiteContactOptOutsCreateMockHandler()

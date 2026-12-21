@@ -45,7 +45,7 @@ const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string 
 };
 
 
-export const getSiteEmailPreviewRenderUrl = (workspaceId: string,) => {
+export const getSiteEmailPreviewCreateUrl = (workspaceId: string,) => {
 
 
 
@@ -59,10 +59,10 @@ export const getSiteEmailPreviewRenderUrl = (workspaceId: string,) => {
  * renders it (ADR 0256), the same mail a Test send makes. It writes nothing. An invalid document or style is a 400 with every reason under its path, as a save's.
  * Every Member who may edit a message may preview it.
  */
-export const siteEmailPreviewRender = async (workspaceId: string,
+export const siteEmailPreviewCreate = async (workspaceId: string,
     sitePreviewEmailInput: SitePreviewEmailInput, options?: RequestInit): Promise<SitePreviewEmailResult> => {
 
-  const res = await fetch(getSiteEmailPreviewRenderUrl(workspaceId),
+  const res = await fetch(getSiteEmailPreviewCreateUrl(workspaceId),
   {
     ...options,
     method: 'POST',
@@ -92,13 +92,13 @@ export const siteEmailPreviewRender = async (workspaceId: string,
 
 
 
-export const getSiteEmailPreviewRenderMutationKey = () => ['siteEmailPreviewRender'] as const;
+export const getSiteEmailPreviewCreateMutationKey = () => ['siteEmailPreviewCreate'] as const;
 
-export const getSiteEmailPreviewRenderMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteEmailPreviewRender>>, TError,SiteEmailPreviewRenderMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof siteEmailPreviewRender>>, TError,SiteEmailPreviewRenderMutationVariables, TContext> => {
+export const getSiteEmailPreviewCreateMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteEmailPreviewCreate>>, TError,SiteEmailPreviewCreateMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteEmailPreviewCreate>>, TError,SiteEmailPreviewCreateMutationVariables, TContext> => {
 
-const mutationKey = getSiteEmailPreviewRenderMutationKey();
+const mutationKey = getSiteEmailPreviewCreateMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -108,10 +108,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteEmailPreviewRender>>, SiteEmailPreviewRenderMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteEmailPreviewCreate>>, SiteEmailPreviewCreateMutationVariables> = (props) => {
           const {workspaceId,data} = props ?? {};
 
-          return  siteEmailPreviewRender(workspaceId,data,fetchOptions)
+          return  siteEmailPreviewCreate(workspaceId,data,fetchOptions)
         }
 
 
@@ -121,10 +121,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type SiteEmailPreviewRenderMutationResult = NonNullable<Awaited<ReturnType<typeof siteEmailPreviewRender>>>
-    export type SiteEmailPreviewRenderMutationBody = SitePreviewEmailInput
-    export type SiteEmailPreviewRenderMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteEmailPreviewRenderMutationVariables = {workspaceId: string;data: SitePreviewEmailInput}
+    export type SiteEmailPreviewCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteEmailPreviewCreate>>>
+    export type SiteEmailPreviewCreateMutationBody = SitePreviewEmailInput
+    export type SiteEmailPreviewCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteEmailPreviewCreateMutationVariables = {workspaceId: string;data: SitePreviewEmailInput}
 
     /**
  * Render a message's content on email that is not saved, for its editor's Preview: the body a
@@ -132,13 +132,13 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
  * renders it (ADR 0256), the same mail a Test send makes. It writes nothing. An invalid document or style is a 400 with every reason under its path, as a save's.
  * Every Member who may edit a message may preview it.
  */
-export const useSiteEmailPreviewRender = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteEmailPreviewRender>>, TError,SiteEmailPreviewRenderMutationVariables, TContext>, fetch?: RequestInit}
+export const useSiteEmailPreviewCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteEmailPreviewCreate>>, TError,SiteEmailPreviewCreateMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof siteEmailPreviewRender>>,
+        Awaited<ReturnType<typeof siteEmailPreviewCreate>>,
         TError,
-        SiteEmailPreviewRenderMutationVariables,
+        SiteEmailPreviewCreateMutationVariables,
         TContext
       > => {
-      return useMutation(getSiteEmailPreviewRenderMutationOptions(options), queryClient);
+      return useMutation(getSiteEmailPreviewCreateMutationOptions(options), queryClient);
     }

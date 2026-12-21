@@ -21,7 +21,7 @@ import {
   getSiteSegmentsGetUrl,
   getSiteSegmentsArchiveUrl,
   getSiteSegmentsUnarchiveUrl,
-  getSiteSegmentErasuresStartUrl,
+  getSiteSegmentErasuresCreateUrl,
   getSiteSegmentErasurePreviewsGetUrl,
   getSiteSegmentErasureJobsStopUrl,
 } from '../../generated/site-orval/site-segments/site-segments.ts'
@@ -360,7 +360,7 @@ test('confirms the full count while searched and asks again if the count changed
     }),
     getSiteSegmentErasurePreviewsGetMockHandler({ active: false, count: 29 }),
     http.post<{ workspaceId: string; segmentId: string }, SiteStartSegmentErasureInput>(
-      getSiteSegmentErasuresStartUrl(':workspaceId', ':segmentId'),
+      getSiteSegmentErasuresCreateUrl(':workspaceId', ':segmentId'),
       async ({ request }) => {
         const { confirmedCount } = await request.json()
         counts.push(confirmedCount)

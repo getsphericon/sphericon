@@ -1462,7 +1462,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 												args[0],
 											}, elemIsEscaped, w, r)
 										case "POST":
-											s.handleStaffSignUpItemsPublishRequest([1]string{
+											s.handleStaffSignUpItemsCreateVersionRequest([1]string{
 												args[0],
 											}, elemIsEscaped, w, r)
 										default:
@@ -2995,9 +2995,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 											r.count = 1
 											return r, true
 										case "POST":
-											r.name = StaffSignUpItemsPublishOperation
+											r.name = StaffSignUpItemsCreateVersionOperation
 											r.summary = ""
-											r.operationID = "StaffSignUpItems_publish"
+											r.operationID = "StaffSignUpItems_createVersion"
 											r.operationGroup = ""
 											r.pathPattern = "/sign-up-items/{signUpItemId}/versions"
 											r.args = args

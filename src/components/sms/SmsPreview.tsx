@@ -4,7 +4,7 @@ import { IconEye } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
 import type { SitePreviewSmsInput } from '../../generated/site-orval/models.ts'
-import { useSiteSmsPreviewRender } from '../../generated/site-orval/site-sms-preview/site-sms-preview.ts'
+import { useSiteSmsPreviewCreate } from '../../generated/site-orval/site-sms-preview/site-sms-preview.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { getSiteFieldErrors } from '../../utils/apiErrors.ts'
@@ -23,7 +23,7 @@ export function SmsPreview({ content }: { content: () => SitePreviewSmsInput }) 
   const { workspaceId } = workspaceRoute.useParams()
   const [opened, { open, close }] = useDisclosure(false)
   // A text the server cannot render shows its reasons in the modal; any other failure is the toast.
-  const render = useSiteSmsPreviewRender({
+  const render = useSiteSmsPreviewCreate({
     mutation: {
       meta: { invalidates: false },
       onError: (error) => {

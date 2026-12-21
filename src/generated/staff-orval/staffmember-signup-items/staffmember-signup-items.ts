@@ -1092,7 +1092,7 @@ export function useStaffSignUpItemsListVersionsSuspense<TData = Awaited<ReturnTy
 
 
 
-export const getStaffSignUpItemsPublishUrl = (signUpItemId: EntityId,) => {
+export const getStaffSignUpItemsCreateVersionUrl = (signUpItemId: EntityId,) => {
 
 
 
@@ -1105,10 +1105,10 @@ export const getStaffSignUpItemsPublishUrl = (signUpItemId: EntityId,) => {
  * signed up before are asked nothing, and it is never changed or removed afterwards. An item whose draft is blank is refused (400), a label the item
  * already has (409); a deleted item is not found.
  */
-export const staffSignUpItemsPublish = async (signUpItemId: EntityId,
+export const staffSignUpItemsCreateVersion = async (signUpItemId: EntityId,
     staffLegalDocumentPublishInput: StaffLegalDocumentPublishInput, options?: RequestInit): Promise<StaffSignupItemResource> => {
 
-  const res = await fetch(getStaffSignUpItemsPublishUrl(signUpItemId),
+  const res = await fetch(getStaffSignUpItemsCreateVersionUrl(signUpItemId),
   {
     ...options,
     method: 'POST',
@@ -1138,13 +1138,13 @@ export const staffSignUpItemsPublish = async (signUpItemId: EntityId,
 
 
 
-export const getStaffSignUpItemsPublishMutationKey = () => ['staffSignUpItemsPublish'] as const;
+export const getStaffSignUpItemsCreateVersionMutationKey = () => ['staffSignUpItemsCreateVersion'] as const;
 
-export const getStaffSignUpItemsPublishMutationOptions = <TError = globalThis.Error & { info?: ProblemDetails; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffSignUpItemsPublish>>, TError,StaffSignUpItemsPublishMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof staffSignUpItemsPublish>>, TError,StaffSignUpItemsPublishMutationVariables, TContext> => {
+export const getStaffSignUpItemsCreateVersionMutationOptions = <TError = globalThis.Error & { info?: ProblemDetails; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffSignUpItemsCreateVersion>>, TError,StaffSignUpItemsCreateVersionMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof staffSignUpItemsCreateVersion>>, TError,StaffSignUpItemsCreateVersionMutationVariables, TContext> => {
 
-const mutationKey = getStaffSignUpItemsPublishMutationKey();
+const mutationKey = getStaffSignUpItemsCreateVersionMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -1154,10 +1154,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof staffSignUpItemsPublish>>, StaffSignUpItemsPublishMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof staffSignUpItemsCreateVersion>>, StaffSignUpItemsCreateVersionMutationVariables> = (props) => {
           const {signUpItemId,data} = props ?? {};
 
-          return  staffSignUpItemsPublish(signUpItemId,data,fetchOptions)
+          return  staffSignUpItemsCreateVersion(signUpItemId,data,fetchOptions)
         }
 
 
@@ -1167,23 +1167,23 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type StaffSignUpItemsPublishMutationResult = NonNullable<Awaited<ReturnType<typeof staffSignUpItemsPublish>>>
-    export type StaffSignUpItemsPublishMutationBody = StaffLegalDocumentPublishInput
-    export type StaffSignUpItemsPublishMutationError = globalThis.Error & { info?: ProblemDetails; status?: number }
-    export type StaffSignUpItemsPublishMutationVariables = {signUpItemId: EntityId;data: StaffLegalDocumentPublishInput}
+    export type StaffSignUpItemsCreateVersionMutationResult = NonNullable<Awaited<ReturnType<typeof staffSignUpItemsCreateVersion>>>
+    export type StaffSignUpItemsCreateVersionMutationBody = StaffLegalDocumentPublishInput
+    export type StaffSignUpItemsCreateVersionMutationError = globalThis.Error & { info?: ProblemDetails; status?: number }
+    export type StaffSignUpItemsCreateVersionMutationVariables = {signUpItemId: EntityId;data: StaffLegalDocumentPublishInput}
 
     /**
  * Publish the draft as a new version under a label: sign-up asks for it at once, Users who
  * signed up before are asked nothing, and it is never changed or removed afterwards. An item whose draft is blank is refused (400), a label the item
  * already has (409); a deleted item is not found.
  */
-export const useStaffSignUpItemsPublish = <TError = globalThis.Error & { info?: ProblemDetails; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffSignUpItemsPublish>>, TError,StaffSignUpItemsPublishMutationVariables, TContext>, fetch?: RequestInit}
+export const useStaffSignUpItemsCreateVersion = <TError = globalThis.Error & { info?: ProblemDetails; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffSignUpItemsCreateVersion>>, TError,StaffSignUpItemsCreateVersionMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof staffSignUpItemsPublish>>,
+        Awaited<ReturnType<typeof staffSignUpItemsCreateVersion>>,
         TError,
-        StaffSignUpItemsPublishMutationVariables,
+        StaffSignUpItemsCreateVersionMutationVariables,
         TContext
       > => {
-      return useMutation(getStaffSignUpItemsPublishMutationOptions(options), queryClient);
+      return useMutation(getStaffSignUpItemsCreateVersionMutationOptions(options), queryClient);
     }

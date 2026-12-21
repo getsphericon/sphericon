@@ -29,9 +29,9 @@ func TestAMemberRecordsSMSConsentAndAnOptOutForAContactsPhone(t *testing.T) {
 	ctx := t.Context()
 
 	before := siteChannelOf(t, member, smsParams(fixtures.ContactTexterID), siteapi.ChannelStateChannelSMS)
-	confirmed, err := member.SiteSMSConsentsConfirm(ctx, &siteapi.ConsentEvidence{
+	confirmed, err := member.SiteSMSConsentsCreateConfirmation(ctx, &siteapi.ConsentEvidence{
 		Wording: "Text me about orders and offers", Source: "phone call", Brand: "Acme",
-	}, siteapi.SiteSMSConsentsConfirmParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ContactID: testhelper.EID[siteapi.EntityID](fixtures.ContactTexterID)})
+	}, siteapi.SiteSMSConsentsCreateConfirmationParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ContactID: testhelper.EID[siteapi.EntityID](fixtures.ContactTexterID)})
 	require.NoError(t, err)
 	eligible, err := eligibility.New().Check(ctx, env.DB.Scoped(fixtures.AcmeID), eligibility.CheckInput{Channel: channels.SMS, Destination: fixtures.ContactTexterPhone, Mode: eligibility.Marketing(sendingsource.Broadcasts())})
 	require.NoError(t, err)

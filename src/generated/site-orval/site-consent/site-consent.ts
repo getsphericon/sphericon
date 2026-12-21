@@ -389,7 +389,7 @@ export function useSitePublicConfirmationsReadSuspense<TData = Awaited<ReturnTyp
 
 
 
-export const getSitePublicConfirmationsRenewUrl = (token: string,) => {
+export const getSitePublicConfirmationsCreateRenewalUrl = (token: string,) => {
 
 
 
@@ -404,9 +404,9 @@ export const getSitePublicConfirmationsRenewUrl = (token: string,) => {
  * says nothing about an address; `confirmed` when it holds a Confirmation already. 409
  * `confirmation_email_required` while the Workspace has no confirmation email set up.
  */
-export const sitePublicConfirmationsRenew = async (token: string, options?: RequestInit): Promise<ConfirmationRequestResult> => {
+export const sitePublicConfirmationsCreateRenewal = async (token: string, options?: RequestInit): Promise<ConfirmationRequestResult> => {
 
-  const res = await fetch(getSitePublicConfirmationsRenewUrl(token),
+  const res = await fetch(getSitePublicConfirmationsCreateRenewalUrl(token),
   {
     ...options,
     method: 'POST'
@@ -436,13 +436,13 @@ export const sitePublicConfirmationsRenew = async (token: string, options?: Requ
 
 
 
-export const getSitePublicConfirmationsRenewMutationKey = () => ['sitePublicConfirmationsRenew'] as const;
+export const getSitePublicConfirmationsCreateRenewalMutationKey = () => ['sitePublicConfirmationsCreateRenewal'] as const;
 
-export const getSitePublicConfirmationsRenewMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sitePublicConfirmationsRenew>>, TError,SitePublicConfirmationsRenewMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof sitePublicConfirmationsRenew>>, TError,SitePublicConfirmationsRenewMutationVariables, TContext> => {
+export const getSitePublicConfirmationsCreateRenewalMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sitePublicConfirmationsCreateRenewal>>, TError,SitePublicConfirmationsCreateRenewalMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof sitePublicConfirmationsCreateRenewal>>, TError,SitePublicConfirmationsCreateRenewalMutationVariables, TContext> => {
 
-const mutationKey = getSitePublicConfirmationsRenewMutationKey();
+const mutationKey = getSitePublicConfirmationsCreateRenewalMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -452,10 +452,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sitePublicConfirmationsRenew>>, SitePublicConfirmationsRenewMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sitePublicConfirmationsCreateRenewal>>, SitePublicConfirmationsCreateRenewalMutationVariables> = (props) => {
           const {token} = props ?? {};
 
-          return  sitePublicConfirmationsRenew(token,fetchOptions)
+          return  sitePublicConfirmationsCreateRenewal(token,fetchOptions)
         }
 
 
@@ -465,10 +465,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type SitePublicConfirmationsRenewMutationResult = NonNullable<Awaited<ReturnType<typeof sitePublicConfirmationsRenew>>>
+    export type SitePublicConfirmationsCreateRenewalMutationResult = NonNullable<Awaited<ReturnType<typeof sitePublicConfirmationsCreateRenewal>>>
 
-    export type SitePublicConfirmationsRenewMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SitePublicConfirmationsRenewMutationVariables = {token: string}
+    export type SitePublicConfirmationsCreateRenewalMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SitePublicConfirmationsCreateRenewalMutationVariables = {token: string}
 
     /**
  * Send a new confirmation link, from the page of an expired one (ADR 0013): a request the person
@@ -477,15 +477,15 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
  * says nothing about an address; `confirmed` when it holds a Confirmation already. 409
  * `confirmation_email_required` while the Workspace has no confirmation email set up.
  */
-export const useSitePublicConfirmationsRenew = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sitePublicConfirmationsRenew>>, TError,SitePublicConfirmationsRenewMutationVariables, TContext>, fetch?: RequestInit}
+export const useSitePublicConfirmationsCreateRenewal = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sitePublicConfirmationsCreateRenewal>>, TError,SitePublicConfirmationsCreateRenewalMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof sitePublicConfirmationsRenew>>,
+        Awaited<ReturnType<typeof sitePublicConfirmationsCreateRenewal>>,
         TError,
-        SitePublicConfirmationsRenewMutationVariables,
+        SitePublicConfirmationsCreateRenewalMutationVariables,
         TContext
       > => {
-      return useMutation(getSitePublicConfirmationsRenewMutationOptions(options), queryClient);
+      return useMutation(getSitePublicConfirmationsCreateRenewalMutationOptions(options), queryClient);
     }
     export const getSitePublicPreferencesReadUrl = (token: string,) => {
 
@@ -660,7 +660,7 @@ export function useSitePublicPreferencesReadSuspense<TData = Awaited<ReturnType<
 
 
 
-export const getSitePublicPreferencesRequestConfirmationUrl = (token: string,) => {
+export const getSitePublicPreferencesCreateConfirmationRequestUrl = (token: string,) => {
 
 
 
@@ -671,9 +671,9 @@ export const getSitePublicPreferencesRequestConfirmationUrl = (token: string,) =
 /**
  * Request a confirmation email to return from everything using an older link.
  */
-export const sitePublicPreferencesRequestConfirmation = async (token: string, options?: RequestInit): Promise<SitePreferenceResult> => {
+export const sitePublicPreferencesCreateConfirmationRequest = async (token: string, options?: RequestInit): Promise<SitePreferenceResult> => {
 
-  const res = await fetch(getSitePublicPreferencesRequestConfirmationUrl(token),
+  const res = await fetch(getSitePublicPreferencesCreateConfirmationRequestUrl(token),
   {
     ...options,
     method: 'POST'
@@ -703,13 +703,13 @@ export const sitePublicPreferencesRequestConfirmation = async (token: string, op
 
 
 
-export const getSitePublicPreferencesRequestConfirmationMutationKey = () => ['sitePublicPreferencesRequestConfirmation'] as const;
+export const getSitePublicPreferencesCreateConfirmationRequestMutationKey = () => ['sitePublicPreferencesCreateConfirmationRequest'] as const;
 
-export const getSitePublicPreferencesRequestConfirmationMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sitePublicPreferencesRequestConfirmation>>, TError,SitePublicPreferencesRequestConfirmationMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof sitePublicPreferencesRequestConfirmation>>, TError,SitePublicPreferencesRequestConfirmationMutationVariables, TContext> => {
+export const getSitePublicPreferencesCreateConfirmationRequestMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sitePublicPreferencesCreateConfirmationRequest>>, TError,SitePublicPreferencesCreateConfirmationRequestMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof sitePublicPreferencesCreateConfirmationRequest>>, TError,SitePublicPreferencesCreateConfirmationRequestMutationVariables, TContext> => {
 
-const mutationKey = getSitePublicPreferencesRequestConfirmationMutationKey();
+const mutationKey = getSitePublicPreferencesCreateConfirmationRequestMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -719,10 +719,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sitePublicPreferencesRequestConfirmation>>, SitePublicPreferencesRequestConfirmationMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sitePublicPreferencesCreateConfirmationRequest>>, SitePublicPreferencesCreateConfirmationRequestMutationVariables> = (props) => {
           const {token} = props ?? {};
 
-          return  sitePublicPreferencesRequestConfirmation(token,fetchOptions)
+          return  sitePublicPreferencesCreateConfirmationRequest(token,fetchOptions)
         }
 
 
@@ -732,23 +732,23 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type SitePublicPreferencesRequestConfirmationMutationResult = NonNullable<Awaited<ReturnType<typeof sitePublicPreferencesRequestConfirmation>>>
+    export type SitePublicPreferencesCreateConfirmationRequestMutationResult = NonNullable<Awaited<ReturnType<typeof sitePublicPreferencesCreateConfirmationRequest>>>
 
-    export type SitePublicPreferencesRequestConfirmationMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SitePublicPreferencesRequestConfirmationMutationVariables = {token: string}
+    export type SitePublicPreferencesCreateConfirmationRequestMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SitePublicPreferencesCreateConfirmationRequestMutationVariables = {token: string}
 
     /** Request a confirmation email to return from everything using an older link. */
-export const useSitePublicPreferencesRequestConfirmation = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sitePublicPreferencesRequestConfirmation>>, TError,SitePublicPreferencesRequestConfirmationMutationVariables, TContext>, fetch?: RequestInit}
+export const useSitePublicPreferencesCreateConfirmationRequest = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sitePublicPreferencesCreateConfirmationRequest>>, TError,SitePublicPreferencesCreateConfirmationRequestMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof sitePublicPreferencesRequestConfirmation>>,
+        Awaited<ReturnType<typeof sitePublicPreferencesCreateConfirmationRequest>>,
         TError,
-        SitePublicPreferencesRequestConfirmationMutationVariables,
+        SitePublicPreferencesCreateConfirmationRequestMutationVariables,
         TContext
       > => {
-      return useMutation(getSitePublicPreferencesRequestConfirmationMutationOptions(options), queryClient);
+      return useMutation(getSitePublicPreferencesCreateConfirmationRequestMutationOptions(options), queryClient);
     }
-    export const getSitePublicPreferencesGrantTrackingUrl = (token: string,) => {
+    export const getSitePublicPreferencesCreateEngagementTrackingGrantUrl = (token: string,) => {
 
 
 
@@ -759,9 +759,9 @@ export const useSitePublicPreferencesRequestConfirmation = <TError = globalThis.
 /**
  * Grant Engagement tracking for the Destination with fresh proof.
  */
-export const sitePublicPreferencesGrantTracking = async (token: string, options?: RequestInit): Promise<SitePreferenceResult> => {
+export const sitePublicPreferencesCreateEngagementTrackingGrant = async (token: string, options?: RequestInit): Promise<SitePreferenceResult> => {
 
-  const res = await fetch(getSitePublicPreferencesGrantTrackingUrl(token),
+  const res = await fetch(getSitePublicPreferencesCreateEngagementTrackingGrantUrl(token),
   {
     ...options,
     method: 'POST'
@@ -791,13 +791,13 @@ export const sitePublicPreferencesGrantTracking = async (token: string, options?
 
 
 
-export const getSitePublicPreferencesGrantTrackingMutationKey = () => ['sitePublicPreferencesGrantTracking'] as const;
+export const getSitePublicPreferencesCreateEngagementTrackingGrantMutationKey = () => ['sitePublicPreferencesCreateEngagementTrackingGrant'] as const;
 
-export const getSitePublicPreferencesGrantTrackingMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sitePublicPreferencesGrantTracking>>, TError,SitePublicPreferencesGrantTrackingMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof sitePublicPreferencesGrantTracking>>, TError,SitePublicPreferencesGrantTrackingMutationVariables, TContext> => {
+export const getSitePublicPreferencesCreateEngagementTrackingGrantMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sitePublicPreferencesCreateEngagementTrackingGrant>>, TError,SitePublicPreferencesCreateEngagementTrackingGrantMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof sitePublicPreferencesCreateEngagementTrackingGrant>>, TError,SitePublicPreferencesCreateEngagementTrackingGrantMutationVariables, TContext> => {
 
-const mutationKey = getSitePublicPreferencesGrantTrackingMutationKey();
+const mutationKey = getSitePublicPreferencesCreateEngagementTrackingGrantMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -807,10 +807,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sitePublicPreferencesGrantTracking>>, SitePublicPreferencesGrantTrackingMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sitePublicPreferencesCreateEngagementTrackingGrant>>, SitePublicPreferencesCreateEngagementTrackingGrantMutationVariables> = (props) => {
           const {token} = props ?? {};
 
-          return  sitePublicPreferencesGrantTracking(token,fetchOptions)
+          return  sitePublicPreferencesCreateEngagementTrackingGrant(token,fetchOptions)
         }
 
 
@@ -820,23 +820,23 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type SitePublicPreferencesGrantTrackingMutationResult = NonNullable<Awaited<ReturnType<typeof sitePublicPreferencesGrantTracking>>>
+    export type SitePublicPreferencesCreateEngagementTrackingGrantMutationResult = NonNullable<Awaited<ReturnType<typeof sitePublicPreferencesCreateEngagementTrackingGrant>>>
 
-    export type SitePublicPreferencesGrantTrackingMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SitePublicPreferencesGrantTrackingMutationVariables = {token: string}
+    export type SitePublicPreferencesCreateEngagementTrackingGrantMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SitePublicPreferencesCreateEngagementTrackingGrantMutationVariables = {token: string}
 
     /** Grant Engagement tracking for the Destination with fresh proof. */
-export const useSitePublicPreferencesGrantTracking = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sitePublicPreferencesGrantTracking>>, TError,SitePublicPreferencesGrantTrackingMutationVariables, TContext>, fetch?: RequestInit}
+export const useSitePublicPreferencesCreateEngagementTrackingGrant = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sitePublicPreferencesCreateEngagementTrackingGrant>>, TError,SitePublicPreferencesCreateEngagementTrackingGrantMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof sitePublicPreferencesGrantTracking>>,
+        Awaited<ReturnType<typeof sitePublicPreferencesCreateEngagementTrackingGrant>>,
         TError,
-        SitePublicPreferencesGrantTrackingMutationVariables,
+        SitePublicPreferencesCreateEngagementTrackingGrantMutationVariables,
         TContext
       > => {
-      return useMutation(getSitePublicPreferencesGrantTrackingMutationOptions(options), queryClient);
+      return useMutation(getSitePublicPreferencesCreateEngagementTrackingGrantMutationOptions(options), queryClient);
     }
-    export const getSitePublicPreferencesRefuseTrackingUrl = (token: string,) => {
+    export const getSitePublicPreferencesCreateEngagementTrackingRefusalUrl = (token: string,) => {
 
 
 
@@ -847,9 +847,9 @@ export const useSitePublicPreferencesGrantTracking = <TError = globalThis.Error 
 /**
  * Refuse Engagement tracking for the Destination from a link of any age.
  */
-export const sitePublicPreferencesRefuseTracking = async (token: string, options?: RequestInit): Promise<SitePreferenceResult> => {
+export const sitePublicPreferencesCreateEngagementTrackingRefusal = async (token: string, options?: RequestInit): Promise<SitePreferenceResult> => {
 
-  const res = await fetch(getSitePublicPreferencesRefuseTrackingUrl(token),
+  const res = await fetch(getSitePublicPreferencesCreateEngagementTrackingRefusalUrl(token),
   {
     ...options,
     method: 'POST'
@@ -879,13 +879,13 @@ export const sitePublicPreferencesRefuseTracking = async (token: string, options
 
 
 
-export const getSitePublicPreferencesRefuseTrackingMutationKey = () => ['sitePublicPreferencesRefuseTracking'] as const;
+export const getSitePublicPreferencesCreateEngagementTrackingRefusalMutationKey = () => ['sitePublicPreferencesCreateEngagementTrackingRefusal'] as const;
 
-export const getSitePublicPreferencesRefuseTrackingMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sitePublicPreferencesRefuseTracking>>, TError,SitePublicPreferencesRefuseTrackingMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof sitePublicPreferencesRefuseTracking>>, TError,SitePublicPreferencesRefuseTrackingMutationVariables, TContext> => {
+export const getSitePublicPreferencesCreateEngagementTrackingRefusalMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sitePublicPreferencesCreateEngagementTrackingRefusal>>, TError,SitePublicPreferencesCreateEngagementTrackingRefusalMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof sitePublicPreferencesCreateEngagementTrackingRefusal>>, TError,SitePublicPreferencesCreateEngagementTrackingRefusalMutationVariables, TContext> => {
 
-const mutationKey = getSitePublicPreferencesRefuseTrackingMutationKey();
+const mutationKey = getSitePublicPreferencesCreateEngagementTrackingRefusalMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -895,10 +895,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sitePublicPreferencesRefuseTracking>>, SitePublicPreferencesRefuseTrackingMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sitePublicPreferencesCreateEngagementTrackingRefusal>>, SitePublicPreferencesCreateEngagementTrackingRefusalMutationVariables> = (props) => {
           const {token} = props ?? {};
 
-          return  sitePublicPreferencesRefuseTracking(token,fetchOptions)
+          return  sitePublicPreferencesCreateEngagementTrackingRefusal(token,fetchOptions)
         }
 
 
@@ -908,23 +908,23 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type SitePublicPreferencesRefuseTrackingMutationResult = NonNullable<Awaited<ReturnType<typeof sitePublicPreferencesRefuseTracking>>>
+    export type SitePublicPreferencesCreateEngagementTrackingRefusalMutationResult = NonNullable<Awaited<ReturnType<typeof sitePublicPreferencesCreateEngagementTrackingRefusal>>>
 
-    export type SitePublicPreferencesRefuseTrackingMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SitePublicPreferencesRefuseTrackingMutationVariables = {token: string}
+    export type SitePublicPreferencesCreateEngagementTrackingRefusalMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SitePublicPreferencesCreateEngagementTrackingRefusalMutationVariables = {token: string}
 
     /** Refuse Engagement tracking for the Destination from a link of any age. */
-export const useSitePublicPreferencesRefuseTracking = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sitePublicPreferencesRefuseTracking>>, TError,SitePublicPreferencesRefuseTrackingMutationVariables, TContext>, fetch?: RequestInit}
+export const useSitePublicPreferencesCreateEngagementTrackingRefusal = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sitePublicPreferencesCreateEngagementTrackingRefusal>>, TError,SitePublicPreferencesCreateEngagementTrackingRefusalMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof sitePublicPreferencesRefuseTracking>>,
+        Awaited<ReturnType<typeof sitePublicPreferencesCreateEngagementTrackingRefusal>>,
         TError,
-        SitePublicPreferencesRefuseTrackingMutationVariables,
+        SitePublicPreferencesCreateEngagementTrackingRefusalMutationVariables,
         TContext
       > => {
-      return useMutation(getSitePublicPreferencesRefuseTrackingMutationOptions(options), queryClient);
+      return useMutation(getSitePublicPreferencesCreateEngagementTrackingRefusalMutationOptions(options), queryClient);
     }
-    export const getSitePublicPreferencesRequestFreshLinkUrl = (token: string,) => {
+    export const getSitePublicPreferencesCreateFreshLinkUrl = (token: string,) => {
 
 
 
@@ -935,9 +935,9 @@ export const useSitePublicPreferencesRefuseTracking = <TError = globalThis.Error
 /**
  * Request a fresh Preference page link. The response is the same whether a message is sent.
  */
-export const sitePublicPreferencesRequestFreshLink = async (token: string, options?: RequestInit): Promise<SitePreferenceResult> => {
+export const sitePublicPreferencesCreateFreshLink = async (token: string, options?: RequestInit): Promise<SitePreferenceResult> => {
 
-  const res = await fetch(getSitePublicPreferencesRequestFreshLinkUrl(token),
+  const res = await fetch(getSitePublicPreferencesCreateFreshLinkUrl(token),
   {
     ...options,
     method: 'POST'
@@ -967,13 +967,13 @@ export const sitePublicPreferencesRequestFreshLink = async (token: string, optio
 
 
 
-export const getSitePublicPreferencesRequestFreshLinkMutationKey = () => ['sitePublicPreferencesRequestFreshLink'] as const;
+export const getSitePublicPreferencesCreateFreshLinkMutationKey = () => ['sitePublicPreferencesCreateFreshLink'] as const;
 
-export const getSitePublicPreferencesRequestFreshLinkMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sitePublicPreferencesRequestFreshLink>>, TError,SitePublicPreferencesRequestFreshLinkMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof sitePublicPreferencesRequestFreshLink>>, TError,SitePublicPreferencesRequestFreshLinkMutationVariables, TContext> => {
+export const getSitePublicPreferencesCreateFreshLinkMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sitePublicPreferencesCreateFreshLink>>, TError,SitePublicPreferencesCreateFreshLinkMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof sitePublicPreferencesCreateFreshLink>>, TError,SitePublicPreferencesCreateFreshLinkMutationVariables, TContext> => {
 
-const mutationKey = getSitePublicPreferencesRequestFreshLinkMutationKey();
+const mutationKey = getSitePublicPreferencesCreateFreshLinkMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -983,10 +983,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sitePublicPreferencesRequestFreshLink>>, SitePublicPreferencesRequestFreshLinkMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sitePublicPreferencesCreateFreshLink>>, SitePublicPreferencesCreateFreshLinkMutationVariables> = (props) => {
           const {token} = props ?? {};
 
-          return  sitePublicPreferencesRequestFreshLink(token,fetchOptions)
+          return  sitePublicPreferencesCreateFreshLink(token,fetchOptions)
         }
 
 
@@ -996,23 +996,23 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type SitePublicPreferencesRequestFreshLinkMutationResult = NonNullable<Awaited<ReturnType<typeof sitePublicPreferencesRequestFreshLink>>>
+    export type SitePublicPreferencesCreateFreshLinkMutationResult = NonNullable<Awaited<ReturnType<typeof sitePublicPreferencesCreateFreshLink>>>
 
-    export type SitePublicPreferencesRequestFreshLinkMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SitePublicPreferencesRequestFreshLinkMutationVariables = {token: string}
+    export type SitePublicPreferencesCreateFreshLinkMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SitePublicPreferencesCreateFreshLinkMutationVariables = {token: string}
 
     /** Request a fresh Preference page link. The response is the same whether a message is sent. */
-export const useSitePublicPreferencesRequestFreshLink = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sitePublicPreferencesRequestFreshLink>>, TError,SitePublicPreferencesRequestFreshLinkMutationVariables, TContext>, fetch?: RequestInit}
+export const useSitePublicPreferencesCreateFreshLink = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sitePublicPreferencesCreateFreshLink>>, TError,SitePublicPreferencesCreateFreshLinkMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof sitePublicPreferencesRequestFreshLink>>,
+        Awaited<ReturnType<typeof sitePublicPreferencesCreateFreshLink>>,
         TError,
-        SitePublicPreferencesRequestFreshLinkMutationVariables,
+        SitePublicPreferencesCreateFreshLinkMutationVariables,
         TContext
       > => {
-      return useMutation(getSitePublicPreferencesRequestFreshLinkMutationOptions(options), queryClient);
+      return useMutation(getSitePublicPreferencesCreateFreshLinkMutationOptions(options), queryClient);
     }
-    export const getSitePublicPreferencesOptOutUrl = (token: string,) => {
+    export const getSitePublicPreferencesCreateOptOutUrl = (token: string,) => {
 
 
 
@@ -1023,10 +1023,10 @@ export const useSitePublicPreferencesRequestFreshLink = <TError = globalThis.Err
 /**
  * Opt out of one listed source. An SMS opt-out stops the entire Channel.
  */
-export const sitePublicPreferencesOptOut = async (token: string,
+export const sitePublicPreferencesCreateOptOut = async (token: string,
     sitePreferenceOptOutInput: SitePreferenceOptOutInput, options?: RequestInit): Promise<SitePreferenceResult> => {
 
-  const res = await fetch(getSitePublicPreferencesOptOutUrl(token),
+  const res = await fetch(getSitePublicPreferencesCreateOptOutUrl(token),
   {
     ...options,
     method: 'POST',
@@ -1056,13 +1056,13 @@ export const sitePublicPreferencesOptOut = async (token: string,
 
 
 
-export const getSitePublicPreferencesOptOutMutationKey = () => ['sitePublicPreferencesOptOut'] as const;
+export const getSitePublicPreferencesCreateOptOutMutationKey = () => ['sitePublicPreferencesCreateOptOut'] as const;
 
-export const getSitePublicPreferencesOptOutMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sitePublicPreferencesOptOut>>, TError,SitePublicPreferencesOptOutMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof sitePublicPreferencesOptOut>>, TError,SitePublicPreferencesOptOutMutationVariables, TContext> => {
+export const getSitePublicPreferencesCreateOptOutMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sitePublicPreferencesCreateOptOut>>, TError,SitePublicPreferencesCreateOptOutMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof sitePublicPreferencesCreateOptOut>>, TError,SitePublicPreferencesCreateOptOutMutationVariables, TContext> => {
 
-const mutationKey = getSitePublicPreferencesOptOutMutationKey();
+const mutationKey = getSitePublicPreferencesCreateOptOutMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -1072,10 +1072,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sitePublicPreferencesOptOut>>, SitePublicPreferencesOptOutMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sitePublicPreferencesCreateOptOut>>, SitePublicPreferencesCreateOptOutMutationVariables> = (props) => {
           const {token,data} = props ?? {};
 
-          return  sitePublicPreferencesOptOut(token,data,fetchOptions)
+          return  sitePublicPreferencesCreateOptOut(token,data,fetchOptions)
         }
 
 
@@ -1085,23 +1085,23 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type SitePublicPreferencesOptOutMutationResult = NonNullable<Awaited<ReturnType<typeof sitePublicPreferencesOptOut>>>
-    export type SitePublicPreferencesOptOutMutationBody = SitePreferenceOptOutInput
-    export type SitePublicPreferencesOptOutMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SitePublicPreferencesOptOutMutationVariables = {token: string;data: SitePreferenceOptOutInput}
+    export type SitePublicPreferencesCreateOptOutMutationResult = NonNullable<Awaited<ReturnType<typeof sitePublicPreferencesCreateOptOut>>>
+    export type SitePublicPreferencesCreateOptOutMutationBody = SitePreferenceOptOutInput
+    export type SitePublicPreferencesCreateOptOutMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SitePublicPreferencesCreateOptOutMutationVariables = {token: string;data: SitePreferenceOptOutInput}
 
     /** Opt out of one listed source. An SMS opt-out stops the entire Channel. */
-export const useSitePublicPreferencesOptOut = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sitePublicPreferencesOptOut>>, TError,SitePublicPreferencesOptOutMutationVariables, TContext>, fetch?: RequestInit}
+export const useSitePublicPreferencesCreateOptOut = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sitePublicPreferencesCreateOptOut>>, TError,SitePublicPreferencesCreateOptOutMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof sitePublicPreferencesOptOut>>,
+        Awaited<ReturnType<typeof sitePublicPreferencesCreateOptOut>>,
         TError,
-        SitePublicPreferencesOptOutMutationVariables,
+        SitePublicPreferencesCreateOptOutMutationVariables,
         TContext
       > => {
-      return useMutation(getSitePublicPreferencesOptOutMutationOptions(options), queryClient);
+      return useMutation(getSitePublicPreferencesCreateOptOutMutationOptions(options), queryClient);
     }
-    export const getSitePublicPreferencesReturnToSourceUrl = (token: string,) => {
+    export const getSitePublicPreferencesCreateReturnUrl = (token: string,) => {
 
 
 
@@ -1112,10 +1112,10 @@ export const useSitePublicPreferencesOptOut = <TError = globalThis.Error & { inf
 /**
  * Return to a source on email or Telegram, or from everything on email, using fresh proof.
  */
-export const sitePublicPreferencesReturnToSource = async (token: string,
+export const sitePublicPreferencesCreateReturn = async (token: string,
     sitePreferenceReturnInput: SitePreferenceReturnInput, options?: RequestInit): Promise<SitePreferenceResult> => {
 
-  const res = await fetch(getSitePublicPreferencesReturnToSourceUrl(token),
+  const res = await fetch(getSitePublicPreferencesCreateReturnUrl(token),
   {
     ...options,
     method: 'POST',
@@ -1145,13 +1145,13 @@ export const sitePublicPreferencesReturnToSource = async (token: string,
 
 
 
-export const getSitePublicPreferencesReturnToSourceMutationKey = () => ['sitePublicPreferencesReturnToSource'] as const;
+export const getSitePublicPreferencesCreateReturnMutationKey = () => ['sitePublicPreferencesCreateReturn'] as const;
 
-export const getSitePublicPreferencesReturnToSourceMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sitePublicPreferencesReturnToSource>>, TError,SitePublicPreferencesReturnToSourceMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof sitePublicPreferencesReturnToSource>>, TError,SitePublicPreferencesReturnToSourceMutationVariables, TContext> => {
+export const getSitePublicPreferencesCreateReturnMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sitePublicPreferencesCreateReturn>>, TError,SitePublicPreferencesCreateReturnMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof sitePublicPreferencesCreateReturn>>, TError,SitePublicPreferencesCreateReturnMutationVariables, TContext> => {
 
-const mutationKey = getSitePublicPreferencesReturnToSourceMutationKey();
+const mutationKey = getSitePublicPreferencesCreateReturnMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -1161,10 +1161,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sitePublicPreferencesReturnToSource>>, SitePublicPreferencesReturnToSourceMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sitePublicPreferencesCreateReturn>>, SitePublicPreferencesCreateReturnMutationVariables> = (props) => {
           const {token,data} = props ?? {};
 
-          return  sitePublicPreferencesReturnToSource(token,data,fetchOptions)
+          return  sitePublicPreferencesCreateReturn(token,data,fetchOptions)
         }
 
 
@@ -1174,21 +1174,21 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type SitePublicPreferencesReturnToSourceMutationResult = NonNullable<Awaited<ReturnType<typeof sitePublicPreferencesReturnToSource>>>
-    export type SitePublicPreferencesReturnToSourceMutationBody = SitePreferenceReturnInput
-    export type SitePublicPreferencesReturnToSourceMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SitePublicPreferencesReturnToSourceMutationVariables = {token: string;data: SitePreferenceReturnInput}
+    export type SitePublicPreferencesCreateReturnMutationResult = NonNullable<Awaited<ReturnType<typeof sitePublicPreferencesCreateReturn>>>
+    export type SitePublicPreferencesCreateReturnMutationBody = SitePreferenceReturnInput
+    export type SitePublicPreferencesCreateReturnMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SitePublicPreferencesCreateReturnMutationVariables = {token: string;data: SitePreferenceReturnInput}
 
     /** Return to a source on email or Telegram, or from everything on email, using fresh proof. */
-export const useSitePublicPreferencesReturnToSource = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sitePublicPreferencesReturnToSource>>, TError,SitePublicPreferencesReturnToSourceMutationVariables, TContext>, fetch?: RequestInit}
+export const useSitePublicPreferencesCreateReturn = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sitePublicPreferencesCreateReturn>>, TError,SitePublicPreferencesCreateReturnMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof sitePublicPreferencesReturnToSource>>,
+        Awaited<ReturnType<typeof sitePublicPreferencesCreateReturn>>,
         TError,
-        SitePublicPreferencesReturnToSourceMutationVariables,
+        SitePublicPreferencesCreateReturnMutationVariables,
         TContext
       > => {
-      return useMutation(getSitePublicPreferencesReturnToSourceMutationOptions(options), queryClient);
+      return useMutation(getSitePublicPreferencesCreateReturnMutationOptions(options), queryClient);
     }
     export const getSiteConfirmationRequestsCreateUrl = (workspaceId: string,
     contactId: string,) => {

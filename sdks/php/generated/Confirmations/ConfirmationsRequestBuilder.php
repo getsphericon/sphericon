@@ -21,7 +21,7 @@ class ConfirmationsRequestBuilder extends BaseRequestBuilder
 {
     /**
      * Gets an item from the Sphericon/Generated.confirmations.item collection
-     * @param string $confirmationId The id of the confirmation
+     * @param string $confirmationId Unique identifier
      * @return WithConfirmationItemRequestBuilder
     */
     public function byConfirmationId(string $confirmationId): WithConfirmationItemRequestBuilder {
