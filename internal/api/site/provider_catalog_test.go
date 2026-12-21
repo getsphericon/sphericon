@@ -48,7 +48,7 @@ func TestSiteProviderCatalogUsesRemoteManifests(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, []string{"fixture-sms", "vonage"}, providerCatalogIDs(catalog))
 	assert.Equal(t, siteapi.SiteProviderCatalogEntry{
-		ProviderId: "fixture-sms", DisplayName: "Fixture SMS", DocumentationUrl: "https://example.com/sms",
+		ProviderID: "fixture-sms", DisplayName: "Fixture SMS", DocumentationURL: "https://example.com/sms",
 		Maturity: siteapi.NewOptProviderMaturity(siteapi.ProviderMaturityBeta), Categories: []siteapi.ProviderCategory{siteapi.ProviderCategoryMessaging, siteapi.ProviderCategorySMS}, Capabilities: []siteapi.ProviderCapability{siteapi.ProviderCapabilitySMSSend},
 		Setup:      siteapi.ProviderSetupUnsupportedProvider,
 		UseSchemas: siteapi.SiteProviderCatalogEntryUseSchemas{}, SendersPerAccount: siteapi.ProviderSendersPerAccountMany, SendingChannels: []siteapi.IntegrationChannel{},
@@ -291,7 +291,7 @@ func TestSiteConnectionIsRefusedAsAWholeAndByFormatWithoutAField(t *testing.T) {
 	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	create := func(authorization siteapi.ConnectionSettings) (*siteapi.ConnectionResource, error) {
 		return actor.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
-			ProviderId: "vonage", Name: "Whole refusal", Authorization: authorization, Sender: smsFirstSender("vonage"),
+			ProviderID: "vonage", Name: "Whole refusal", Authorization: authorization, Sender: smsFirstSender("vonage"),
 		}, siteapi.SiteConnectionsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	}
 	// A rule of the whole schema that names no property refuses the settings as a whole.
