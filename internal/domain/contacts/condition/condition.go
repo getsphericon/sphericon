@@ -14,9 +14,10 @@
 // that tree.
 //
 // A leaf is built from ent's generated predicates wherever one exists: the core
-// attributes (contact.EmailEQ …) and Tags (contact.HasTagsWith). An event count is a correlated
-// COUNT(*) of the Contact's Events, built with ent's SQL builder and the generated Event
-// predicates. A count of opens or clicks can be unknown (ADR 0123): NULL for a Contact whose
+// attributes (contact.EmailEQ …) and Tags (contact.HasContactTagsWith). An event count is a
+// correlated subquery of the Contact's Events, built with ent's SQL builder and the generated Event
+// predicates, that stops reading at its bound. Every correlated subquery names the Workspace of the
+// scope as well as the Contact, so the workspace_id-led index serves it in one descent. A count of opens or clicks can be unknown (ADR 0123): NULL for a Contact whose
 // Destination on the Channel of the count is not tracked now, so Postgres carries it through AND, OR,
 // NOT and WHERE by Kleene's rules and a Segment or a Rule reads it as no match. So can a Branch's
 // test of the Enrollment's own message (ADR 0122), a boolean bound to the statement that is NULL
@@ -42,6 +43,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/contacttag"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
@@ -471,16 +473,14 @@ func (c *compiler) jsonPath(key string, at target, filter string, vars map[strin
 	}), nil
 }
 
-// eventCount is what one operator of an event leaf means: the least times it takes, and the test of
-// the Contact's aggregate against a bound, given the correlated subquery that selects it (the
-// count of its Events, or the net revenue of an order test's Orders).
+// eventCount is what one operator of a count leaf means: the least times it takes, and whether it
+// bounds the count from above (at most) or from below (at least).
 type eventCount struct {
-	least int
-	holds func(selected *sql.Selector, aggregate string, bound any) *sql.Predicate
+	least  int
+	atMost bool
 }
 
-// eventCountOf is what op means, or a refusal of an operator outside the contract. Without a GROUP
-// BY the count is one row even over no Events, so HAVING decides alone.
+// eventCountOf is what op means, or a refusal of an operator outside the contract.
 func eventCountOf(raw string) (eventCount, error) {
 	op, ok := closedset.Parse(raw, conditiontree.EventCountOperators)
 	if !ok {
@@ -488,15 +488,48 @@ func eventCountOf(raw string) (eventCount, error) {
 	}
 	switch op {
 	case conditiontree.AtLeast:
-		return eventCount{least: 1, holds: func(selected *sql.Selector, aggregate string, bound any) *sql.Predicate {
-			return sql.Exists(selected.Having(sql.GTE(aggregate, bound)))
-		}}, nil
+		return eventCount{least: 1}, nil
 	case conditiontree.AtMost:
-		return eventCount{least: 0, holds: func(selected *sql.Selector, aggregate string, bound any) *sql.Predicate {
-			return sql.NotExists(selected.Having(sql.GT(aggregate, bound)))
-		}}, nil
+		return eventCount{least: 0, atMost: true}, nil
 	}
 	return eventCount{}, fmt.Errorf("unsupported operator %q for event leaf", op)
+}
+
+// holds is the test that rows, a correlated subquery of the Contact's matching rows, holds at least
+// (or at most) bound of them. It stops reading at the bound: at least N reads at most N rows, and at
+// most N is the negation of at least N+1.
+func (c eventCount) holds(rows *sql.Selector, bound int) *sql.Predicate {
+	if c.atMost {
+		return sql.Not(atLeast(rows, bound+1))
+	}
+	return atLeast(rows, bound)
+}
+
+// sum is the test of a sum the correlated subquery selected selects (an Order's net revenue) against
+// bound. A sum cannot stop early, so it reads every row. Without a GROUP BY the sum is one row even
+// over no rows, so HAVING decides alone.
+func (c eventCount) sum(selected *sql.Selector, aggregate string, bound any) *sql.Predicate {
+	if c.atMost {
+		return sql.NotExists(selected.Having(sql.GT(aggregate, bound)))
+	}
+	return sql.Exists(selected.Having(sql.GTE(aggregate, bound)))
+}
+
+// atLeast is the test that rows holds n rows or more, reading at most n of them: EXISTS for one, and
+// a count of the first n for more.
+func atLeast(rows *sql.Selector, n int) *sql.Predicate {
+	switch {
+	case n <= 0:
+		return sql.Not(sql.False())
+	case n == 1:
+		return sql.Exists(rows)
+	}
+	rows.Limit(n)
+	// raw sql: ent compares a column with a value, not a scalar subquery; and an alias given to rows
+	// (Selector.As) would rename its own table in the predicates it renders late (a filter's path).
+	return sql.P(func(b *sql.Builder) {
+		b.WriteString("(SELECT COUNT(*) FROM (").Join(rows).WriteString(") AS bounded) >= ").Arg(n)
+	})
 }
 
 // event is the subject performed `action` at least (or at most) times times, over all time or
@@ -562,23 +595,28 @@ func (c *compiler) event(ctx context.Context, l eventCountLeaf) (predicate.Conta
 		preds = append(preds, predicate.Event(l.path.Holds(event.FieldProperties)))
 	}
 
+	ws := c.s.WorkspaceID()
 	counted := func(s *sql.Selector) *sql.Predicate {
 		t := sql.Table(event.Table)
-		count := sql.Dialect(s.Dialect()).Select(sql.Count("*")).From(t)
-		count.Where(sql.ColumnsEQ(count.C(event.FieldContactID), s.C(contact.FieldID)))
+		matching := sql.Dialect(s.Dialect()).Select(t.C(event.FieldID)).From(t)
+		// The Workspace leads the index, so the subquery reads it in one descent, not one a Workspace.
+		matching.Where(sql.And(
+			sql.EQ(matching.C(event.FieldWorkspaceID), ws),
+			sql.ColumnsEQ(matching.C(event.FieldContactID), s.C(contact.FieldID)),
+		))
 		for _, p := range preds {
-			p(count)
+			p(matching)
 		}
-		return l.count.holds(count, sql.Count("*"), l.times)
+		return l.count.holds(matching, l.times)
 	}
 	if !engagement || c.counted {
 		return predicate.Contact(func(s *sql.Selector) { s.Where(counted(s)) }), nil
 	}
-	ws, err := c.workspace(ctx)
+	row, err := c.workspace(ctx)
 	if err != nil {
 		return nil, err
 	}
-	dflt := ws.EngagementTrackingDefault
+	dflt := row.EngagementTrackingDefault
 	return predicate.Contact(func(s *sql.Selector) {
 		unknowns := make([]*sql.Predicate, 0, len(l.channels))
 		for _, channel := range l.channels {
@@ -640,7 +678,9 @@ func (c *compiler) tagRule(l tagLeaf) predicate.Contact {
 			s.Where(sql.ExprP("?", applies == l.test.set))
 		}
 	}
-	has := contact.HasTagsWith(tag.NameKey(key))
+	// Both tables are read by their Workspace, which leads their indexes.
+	ws := c.s.WorkspaceID()
+	has := contact.HasContactTagsWith(contacttag.WorkspaceID(ws), contacttag.HasTagWith(tag.WorkspaceID(ws), tag.NameKey(key)))
 	return present(has, l.test)
 }
 
