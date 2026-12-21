@@ -7,6 +7,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/ogen-go/ogen/ogenerrors"
+	"github.com/ogen-go/ogen/validate"
 	"github.com/stretchr/testify/assert"
 
 	"github.com/getsphericon/sphericon/ee/api/service/serviceerror"
@@ -29,6 +31,10 @@ var errMissing = validation.NotFound("thing not found", i18n.ErrorsContactNotFou
 var errForbidden = validation.Denied("not allowed", i18n.ErrorsContactNotFound).Coded(validation.CodePermissionRequired)
 
 var errGone = validation.Gone("link expired", i18n.ErrorsContactNotFound)
+
+// errWrongMediaType is ogen's refusal of a body sent as text/plain.
+var errWrongMediaType = &ogenerrors.DecodeRequestError{Err: validate.InvalidContentType("text/plain")}
+
 var errUnlicensed = validation.Unlicensed("not licensed", i18n.ErrorsContactNotFound)
 
 // errWait is a budget of a module spent for a minute.
@@ -86,6 +92,9 @@ func TestEverySurfaceAnswersARefusalAlike(t *testing.T) {
 		"a refusal with a wait":         {errWait, answer{http.StatusTooManyRequests, string(validation.CodeRateLimited), "rate limit exceeded, retry later"}},
 		"an answer of a handler":        {&problem.Error{Status: http.StatusGone, Detail: "expired"}, answer{http.StatusGone, string(validation.CodeGone), "expired"}},
 		"a fault":                       {errors.New("boom"), answer{http.StatusInternalServerError, "internal_error", ""}},
+		// ogen's own status for a body of a media type the operation does not take, not the 400 of a
+		// body that does not decode.
+		"a body of another media type": {errWrongMediaType, answer{http.StatusUnsupportedMediaType, string(validation.CodeInvalidRequest), errWrongMediaType.Error()}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			for surface, of := range surfaces {

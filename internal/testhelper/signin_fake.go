@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/json"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
@@ -212,19 +213,42 @@ func (f *FakeSignin) githubUser(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"id": id, "login": who.Login, "name": name})
 }
 
+// githubEmails pages the account's addresses as GitHub does: 30 to a page unless per_page asks for
+// up to 100, the next page named by a Link header. The primary address comes after the others,
+// since GitHub promises no order.
 func (f *FakeSignin) githubEmails(w http.ResponseWriter, r *http.Request) {
 	who, ok := f.account(w, r)
 	if !ok {
 		return
 	}
 	emails := []map[string]any{}
-	if who.Email != "" {
-		emails = append(emails, map[string]any{"email": who.Email, "primary": true, "verified": who.EmailVerified})
-	}
 	for _, o := range who.OtherEmails {
 		emails = append(emails, map[string]any{"email": o.Email, "primary": false, "verified": o.Verified})
 	}
-	writeJSON(w, http.StatusOK, emails)
+	if who.Email != "" {
+		emails = append(emails, map[string]any{"email": who.Email, "primary": true, "verified": who.EmailVerified})
+	}
+	perPage := min(max(queryInt(r, "per_page", 30), 1), 100)
+	page := max(queryInt(r, "page", 1), 1)
+	from := min((page-1)*perPage, len(emails))
+	to := min(from+perPage, len(emails))
+	if to < len(emails) {
+		next := *r.URL
+		q := next.Query()
+		q.Set("page", strconv.Itoa(page+1))
+		next.RawQuery = q.Encode()
+		w.Header().Set("Link", fmt.Sprintf("<%s%s>; rel=\"next\"", f.Server.URL, next.RequestURI()))
+	}
+	writeJSON(w, http.StatusOK, emails[from:to])
+}
+
+// queryInt reads a number of the request's query, or def when it holds none.
+func queryInt(r *http.Request, name string, def int) int {
+	n, err := strconv.Atoi(r.URL.Query().Get(name))
+	if err != nil {
+		return def
+	}
+	return n
 }
 
 func (f *FakeSignin) idToken(g grant) (string, error) {

@@ -200,7 +200,7 @@ or `AGENTS.md`.
 ## Refusals
 
 15. **Classify a refusal once and render it using the surface’s default error contract.** 400: the request could not
-    be decoded, a module's rule refused the input itself whatever the subject's state, or it names a
+    be decoded (415 when its body is of a media type the operation does not take, the status ogen gives it), a module's rule refused the input itself whatever the subject's state, or it names a
     reference that is unknown or broken (a mailed link that does not stand, a pending sign-up, a
     feed cursor: `validation.InvalidReference`, code `invalid_reference`). 410: a signed link that
     was valid and aged out (`validation.Gone`, code `gone`, ADR 0240); a broken or forged link stays 400. 400 and 409 are told apart by cause (ADR 0109, ADR 0222). 409: the

@@ -305,10 +305,7 @@ func (p *Module) BeginRegistration(ctx context.Context, u *ent.User) (Begun, err
 	if err != nil {
 		return Begun{}, err
 	}
-	exclude := make([]protocol.CredentialDescriptor, len(rows))
-	for i, r := range rows {
-		exclude[i] = protocol.CredentialDescriptor{Type: protocol.PublicKeyCredentialType, CredentialID: r.CredentialID}
-	}
+	exclude := webauthn.Credentials(credentialsOf(rows)).CredentialDescriptors()
 	creation, session, err := p.party.wa.BeginRegistration(waUser{u}, webauthn.WithExclusions(exclude))
 	if err != nil {
 		return Begun{}, err

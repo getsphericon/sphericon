@@ -52,6 +52,8 @@ func newRoot(env string) *cli.Command {
 		Usage:        "marketing automation platform",
 		Version:      buildinfo.Current().Version,
 		ArgValidator: refuseStrayArgs,
+		// urfave hands OnUsageError down to every command that sets none of its own.
+		OnUsageError: refuseUsage,
 		// Every error, a cli.Exit refusal included, leaves through commandline.ExitCode in main,
 		// not through urfave's os.Exit inside Run.
 		ExitErrHandler: func(context.Context, *cli.Command, error) {},
@@ -75,18 +77,7 @@ func newRoot(env string) *cli.Command {
 			healthcheckCommand(),
 		},
 	}
-	reportUsageErrors(root)
 	return root
-}
-
-// reportUsageErrors gives cmd and every command under it refuseUsage. A temporary walk: urfave
-// reads OnUsageError only from the command that failed, until urfave/cli#2559, which makes it
-// inherited like ArgValidator, ships; then the root's OnUsageError alone does it.
-func reportUsageErrors(cmd *cli.Command) {
-	cmd.OnUsageError = refuseUsage
-	for _, sub := range cmd.Commands {
-		reportUsageErrors(sub)
-	}
 }
 
 // refuseUsage words a usage error urfave found (a wrong flag value, a missing required flag or

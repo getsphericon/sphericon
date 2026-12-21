@@ -153,6 +153,13 @@ func TestRegisteringAPasskeyMailsTheOwner(t *testing.T) {
 	assert.Contains(t, sent[0].Text, "Pat's phone")
 }
 
+// descriptor is a credential the browser options name, as WebAuthn writes it.
+type descriptor struct {
+	Type       string   `json:"type"`
+	ID         string   `json:"id"`
+	Transports []string `json:"transports"`
+}
+
 func TestTheCreationOptionsAskForADiscoverableCredentialAndUserVerification(t *testing.T) {
 	env := testhelper.Setup(t)
 
@@ -163,18 +170,13 @@ func TestTheCreationOptionsAskForADiscoverableCredentialAndUserVerification(t *t
 			ResidentKey      string `json:"residentKey"`
 			UserVerification string `json:"userVerification"`
 		} `json:"authenticatorSelection"`
-		ExcludeCredentials []struct {
-			ID string `json:"id"`
-		} `json:"excludeCredentials"`
+		ExcludeCredentials []descriptor `json:"excludeCredentials"`
 	}
 	require.NoError(t, json.Unmarshal(options, &parsed))
 	assert.Equal(t, "required", parsed.AuthenticatorSelection.ResidentKey)
 	assert.Equal(t, "required", parsed.AuthenticatorSelection.UserVerification)
-	excluded := make([]string, 0, len(parsed.ExcludeCredentials))
-	for _, credential := range parsed.ExcludeCredentials {
-		excluded = append(excluded, credential.ID)
-	}
-	assert.Equal(t, []string{fixtures.PasskeyPatLaptopCredentialID}, excluded, "the Passkey the User holds is excluded")
+	assert.Equal(t, []descriptor{{Type: "public-key", ID: fixtures.PasskeyPatLaptopCredentialID, Transports: []string{"internal", "hybrid"}}},
+		parsed.ExcludeCredentials, "the Passkey the User holds is excluded, with the transports it was registered over")
 }
 
 func TestRegistrationIsRefusedWhenTheAuthenticatorCannotVerifyTheUser(t *testing.T) {

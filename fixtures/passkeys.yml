@@ -7,6 +7,7 @@
   name: Pat's laptop
   credential_id: '{{passkeyCredentialID "YQQASVkC9B44x8h_XFk5Q1PiLXF1UQH4XfQ1IDOgn2A"}}'
   public_key: '{{passkeyPublicKey "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQguowMP4wuJ9ofK0aijK+GXVmDX4/derRRvLf8WgO1wrOhRANCAATfabl10uHErPKsk8Ao9GEtTJNeofsEXz2DLGpS58oqCc1WMieN2JR+ji0ukpyQSHewMb0/b5Bbv7rSeQeA7keK"}}'
+  transports: '["internal","hybrid"]'
   sign_count: 0
   backup_eligible: false
   backup_state: false
@@ -19,6 +20,7 @@
   name: Peg's key
   credential_id: '{{passkeyCredentialID "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"}}'
   public_key: '{{passkeyPublicKey "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQguowMP4wuJ9ofK0aijK+GXVmDX4/derRRvLf8WgO1wrOhRANCAATfabl10uHErPKsk8Ao9GEtTJNeofsEXz2DLGpS58oqCc1WMieN2JR+ji0ukpyQSHewMb0/b5Bbv7rSeQeA7keK"}}'
+  transports: '["usb","nfc"]'
   sign_count: 0
   backup_eligible: false
   backup_state: false
