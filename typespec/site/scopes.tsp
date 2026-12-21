@@ -1,4 +1,4 @@
-import "../common/scopes.tsp";
+import "./transport/scopes.tsp";
 
 namespace Sphericon;
 

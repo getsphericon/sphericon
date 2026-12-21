@@ -1,4 +1,4 @@
-import "../../common/abuse.tsp";
+import "../transport/abuse.tsp";
 
 using TypeSpec.Http;
 using TypeSpec.OpenAPI;

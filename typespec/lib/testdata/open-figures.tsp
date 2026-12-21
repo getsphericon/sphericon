@@ -1,6 +1,6 @@
 import "../main.tsp";
 
-import "../../common/open-figures.tsp";
+import "../../site/transport/open-figures.tsp";
 
 using Sphericon;
 

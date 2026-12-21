@@ -1,0 +1,34 @@
+// Why a send is held: /site and /api show the same reasons.
+
+namespace Sphericon;
+
+/** Why a send is held (a Hold). A hold is reversible and not a failure: a held Broadcast keeps its
+ * status and its remaining recipients send once it lifts, and an Automation's email steps wait. */
+enum HoldReason {
+  /** Sending is suspended for the workspace */
+  workspace_suspended,
+
+  /** The workspace is deleted and pending erasure */
+  workspace_pending_deletion,
+
+  /** Sending is on hold for the workspace */
+  staff_hold,
+
+  /** No email integration can send: the one named is disabled or archived, or there is no default */
+  no_integration,
+
+  /** The sender's domain is not a verified sending domain */
+  unverified_domain,
+
+  /** The email provider has stopped sending from the integration's account */
+  provider_stopped,
+
+  /** The provider refused the integration's credentials or account at send time (a revoked bot token or API key, a suspended account, a sender the account cannot use): saving the integration again with working credentials lifts it */
+  provider_refused,
+
+  /** An email broadcast's hard bounces reached the core's limits (at least 10, and at least 5% of what it sent): its remaining recipients wait until a member continues it in the console or cancels it (ADR 0269) */
+  high_bounces,
+
+  /** At least 10 of an SMS broadcast's texts were refused for their content, and those refusals reached at least 5% of the number sent. The remaining recipients wait for a member to continue or cancel in the console (ADR 0290). */
+  content_refused,
+}

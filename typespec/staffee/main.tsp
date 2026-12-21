@@ -2,12 +2,12 @@ import "@typespec/http";
 import "@typespec/rest";
 import "@typespec/openapi";
 
-import "../common/scalars.tsp";
-import "../common/staff-permissions.tsp";
-import "../common/audit.tsp";
-import "../common/errors.tsp";
-import "../common/pagination.tsp";
-import "../common/limits.tsp";
+import "./transport/scalars.tsp";
+import "./transport/staff-permissions.tsp";
+import "./transport/audit.tsp";
+import "./transport/errors.tsp";
+import "./transport/pagination.tsp";
+import "./transport/limits.tsp";
 import "./resources/workspaces.tsp";
 import "./resources/audit.tsp";
 import "./resources/signup-survey.tsp";

@@ -1,4 +1,4 @@
-import "../../common/audit-log.tsp";
+import "../transport/audit-log.tsp";
 
 using TypeSpec.Http;
 using TypeSpec.OpenAPI;

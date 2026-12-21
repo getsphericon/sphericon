@@ -160,11 +160,16 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
   clients do not, since they are the tests', which send what the server must refuse.
   `server/spec` (`spec_source: raw`) embeds /api's and the Telemetry document as written.
 
+- **Each surface owns its TypeSpec transport declarations.** Models, enums and validation scalars
+  live under the owning surface alongside its operations. The shared TypeSpec library implements
+  decorators. `check:surface-boundaries` resolves references and rejects cross-surface dependencies
+  even when the declarations have identical shapes (ADR 0331).
+
 - **Every operation declares one default error response for its surface.** The Site uses
   `SiteErrorResponse` (`typespec/site/errors.tsp`, ADR 0332). HTTP supplies the status. Its JSON
   body supplies form field names and messages directly, with an optional form-wide message and
   codes or structured details that Site workflows use. The external API and the other Problem
-  Details surfaces declare their `Problem` response (`typespec/common/errors.tsp`). Their field
+  Details surfaces each declare `Problem` under their own `transport/errors.tsp`. Their field
   errors use JSON Pointers. ogen uses `convenient_errors: on` (`ogen.yml`) to generate one error
   type for each surface. The handler returns its success type and an error. The surface maps
   classified errors to its contract through its `NewError` and middleware writers. In tests,

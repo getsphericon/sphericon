@@ -1,5 +1,5 @@
-import "../../common/abuse.tsp";
-import "../../common/hold-input.tsp";
+import "../transport/abuse.tsp";
+import "../transport/hold-input.tsp";
 
 using TypeSpec.Http;
 

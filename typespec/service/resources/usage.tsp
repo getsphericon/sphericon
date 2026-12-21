@@ -1,4 +1,4 @@
-import "../../common/pagination.tsp";
+import "../transport/pagination.tsp";
 
 using TypeSpec.Http;
 using TypeSpec.OpenAPI;

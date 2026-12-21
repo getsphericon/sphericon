@@ -1,4 +1,4 @@
-import "./main.tsp";
+import "../lib/main.tsp";
 
 namespace Sphericon;
 

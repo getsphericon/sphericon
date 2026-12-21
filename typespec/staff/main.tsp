@@ -3,11 +3,11 @@ import "@typespec/rest";
 import "@typespec/openapi";
 
 import "../lib/main.tsp";
-import "../common/scalars.tsp";
-import "../common/staff-permissions.tsp";
-import "../common/errors.tsp";
-import "../common/limits.tsp";
-import "../common/signup-items.tsp";
+import "./transport/scalars.tsp";
+import "./transport/staff-permissions.tsp";
+import "./transport/errors.tsp";
+import "./transport/limits.tsp";
+import "./transport/signup-items.tsp";
 import "./resources/auth.tsp";
 import "./resources/invitations.tsp";
 import "./resources/members.tsp";

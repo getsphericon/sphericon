@@ -2,8 +2,8 @@ import "@typespec/http";
 import "@typespec/rest";
 import "@typespec/openapi";
 
-import "../common/scalars.tsp";
-import "../common/errors.tsp";
+import "./transport/scalars.tsp";
+import "./transport/errors.tsp";
 import "./resources/identity.tsp";
 import "./resources/holds.tsp";
 import "./resources/usage.tsp";

@@ -1,4 +1,4 @@
-import "../lib/main.tsp";
+import "../../lib/main.tsp";
 
 // The hosts a message's links and images reach, and those an HTTP step or an HTTP Action calls, as
 // the review of a send or a Publish lists them (ADR 0132): /site and /api show the same.

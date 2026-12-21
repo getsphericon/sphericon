@@ -2,8 +2,8 @@
 // every parameter carries a description, and every request body and every resource a response
 // answers carries an example, on its model or on the operation (ADR 0222).
 import "@typespec/http";
-import "../../common/scalars.tsp";
-import "../../common/errors.tsp";
+import "../../external/transport/scalars.tsp";
+import "../../external/transport/errors.tsp";
 
 using TypeSpec.Http;
 using Sphericon;

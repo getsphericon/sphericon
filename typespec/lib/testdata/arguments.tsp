@@ -1,6 +1,6 @@
 // The decorators typed by a contract enum take only its members, and each is declared once. These
 // fail the checker, which stops compilation before the checks of $onValidate.
-import "../../common/scopes.tsp";
+import "../../external/transport/scopes.tsp";
 
 using Sphericon;
 

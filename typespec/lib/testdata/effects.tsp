@@ -1,6 +1,6 @@
 import "@typespec/http";
-import "../effect.tsp";
-import "../../common/scopes.tsp";
+import "../../external/effect.tsp";
+import "../../external/transport/scopes.tsp";
 
 using Sphericon;
 using TypeSpec.Http;

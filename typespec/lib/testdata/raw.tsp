@@ -1,7 +1,7 @@
 // A raw @extension that writes a decorator's key or `additionalProperties` is refused wherever it
 // stands; any other extension passes.
 import "@typespec/openapi";
-import "../../common/scopes.tsp";
+import "../../external/transport/scopes.tsp";
 
 using TypeSpec.OpenAPI;
 using Sphericon;

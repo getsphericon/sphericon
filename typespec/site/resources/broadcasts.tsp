@@ -1,4 +1,4 @@
-import "../../common/mailbox-providers.tsp";
+import "../transport/mailbox-providers.tsp";
 
 using TypeSpec.Http;
 using TypeSpec.Rest;
