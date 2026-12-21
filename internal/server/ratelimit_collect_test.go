@@ -1,6 +1,7 @@
 package server_test
 
 import (
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -133,19 +134,25 @@ func TestPayloadsOverTheEventAndBatchCapsGet413(t *testing.T) {
 	event := func(pad int) string {
 		return `{"visitorId":"v1","action":"viewed","properties":{"p":"` + strings.Repeat("x", pad) + `"}}`
 	}
-	post := func(body string) int {
-		return postCollect(t, env, collectReq{key: fixtures.AcmeCollectKey, body: body}).Code
+	post := func(body string) *httptest.ResponseRecorder {
+		return postCollect(t, env, collectReq{key: fixtures.AcmeCollectKey, body: body})
 	}
 
-	assert.Equal(t, http.StatusNoContent, post(`{"events":[`+event(50)+`]}`))
-	// One event over the per-event cap, inside a batch that is under the batch cap.
-	assert.Equal(t, http.StatusRequestEntityTooLarge, post(`{"events":[`+event(50)+`,`+event(300)+`]}`))
-	// Each event fits, the batch does not.
-	assert.Equal(t, http.StatusRequestEntityTooLarge, post(`{"events":[`+strings.Repeat(event(50)+",", 7)+event(50)+`]}`))
+	accepted := post(`{"events":[` + event(50) + `]}`)
+	assert.Equal(t, http.StatusNoContent, accepted.Code)
+	largeEvent := post(`{"events":[` + event(50) + `,` + event(300) + `]}`)
+	largeBatch := post(`{"events":[` + strings.Repeat(event(50)+",", 7) + event(50) + `]}`)
 	// A single identify body is one event-sized payload.
 	identify := postCollect(t, env, collectReq{path: collectIdentify, key: fixtures.AcmeCollectKey,
 		body: `{"visitorId":"v1","traits":{"p":"` + strings.Repeat("x", 300) + `"}}`})
-	assert.Equal(t, http.StatusRequestEntityTooLarge, identify.Code)
+	for _, refused := range []*httptest.ResponseRecorder{largeEvent, largeBatch, identify} {
+		require.Equal(t, http.StatusRequestEntityTooLarge, refused.Code)
+		require.Equal(t, "application/problem+json", refused.Header().Get("Content-Type"))
+		var problem collectapi.ProblemDetails
+		require.NoError(t, json.Unmarshal(refused.Body.Bytes(), &problem))
+		assert.Equal(t, collectapi.ProblemCodePayloadTooLarge, problem.Code)
+		assert.Equal(t, int32(http.StatusRequestEntityTooLarge), problem.Status.Value)
+	}
 }
 
 // The per-event cap counts the event's serialized bytes as sent: one at the cap is
@@ -190,6 +197,7 @@ func TestTheGeneratedCollectClientTypesTheRateLimitResponse(t *testing.T) {
 	err = client.CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{})
 
 	limited := testhelper.CollectRefusal(t, err, http.StatusTooManyRequests)
+	assert.Equal(t, collectapi.ProblemCodeRateLimited, limited.Code)
 	assert.Equal(t, int32(60), limited.RetryAfter.Value)
 }
 

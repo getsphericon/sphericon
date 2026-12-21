@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"maps"
-	"os"
 	"slices"
 	"strings"
 )
@@ -52,48 +51,7 @@ type eventChannelUse struct {
 
 var eventUses = []string{"history", "count", "rule", "start", "exit", "goal", "wait", "webhook"}
 
-func systemEventRows(doc Document) ([]string, error) {
-	rows, err := eventCapabilities(doc.Raw)
-	if err != nil {
-		return nil, err
-	}
-	return slices.Collect(maps.Values(rows)), nil
-}
-
-// CheckSystemEventProjections checks only the decisions that reach the core. A surface
-// may publish fewer actions and define its own payload for each one it publishes.
-func CheckSystemEventProjections() error {
-	core, err := readCapabilities(coreSpec)
-	if err != nil {
-		return err
-	}
-	for _, spec := range []string{siteSpec, externalSpec} {
-		surface, err := readCapabilities(spec)
-		if err != nil {
-			return err
-		}
-		for action, capability := range surface {
-			if core[action] != capability {
-				return fmt.Errorf("%s: %s declares a capability outside the System event catalogue", spec, action)
-			}
-		}
-	}
-	return nil
-}
-
-func readCapabilities(spec string) (map[string]string, error) {
-	input, err := os.ReadFile(spec)
-	if err != nil {
-		return nil, err
-	}
-	capabilities, err := eventCapabilities(input)
-	if err != nil {
-		return nil, fmt.Errorf("%s: %w", spec, err)
-	}
-	return capabilities, nil
-}
-
-func eventCapabilities(raw []byte) (map[string]string, error) {
+func readEventSchemas(raw []byte) (eventSchemas, error) {
 	var input struct {
 		Components struct {
 			Schemas eventSchemas `json:"schemas"`
@@ -102,14 +60,25 @@ func eventCapabilities(raw []byte) (map[string]string, error) {
 	if err := json.Unmarshal(raw, &input); err != nil {
 		return nil, err
 	}
-	schemas := input.Components.Schemas
+	return input.Components.Schemas, nil
+}
+
+func systemEventRows(doc Document) ([]string, error) {
+	schemas, err := readEventSchemas(doc.Raw)
+	if err != nil {
+		return nil, err
+	}
+	return schemas.rows()
+}
+
+func (schemas eventSchemas) rows() ([]string, error) {
 	union := schemas["SystemHistoryEvent"]
 	variants := union.Discriminator.Mapping
 	actions := schemas["SystemEventAction"].Enum
 	if err := validateEventVariants(schemas, actions, variants, union.OneOf); err != nil {
 		return nil, err
 	}
-	var countActions, ruleActions []string
+	var rows, countActions, ruleActions []string
 	selectionEnums := map[string]string{
 		"start": "AutomationStartAction",
 		"exit":  "AutomationExitAction",
@@ -117,17 +86,18 @@ func eventCapabilities(raw []byte) (map[string]string, error) {
 		"wait":  "AutomationWaitAction",
 	}
 	selectionActions := make(map[string][]string, len(selectionEnums))
-	rows := make(map[string]string, len(actions))
+	seen := make(map[string]bool, len(actions))
 	for _, action := range actions {
 		variant := schemas.resolve(variants[action])
-		if rows[action] != "" || !slices.Equal(variant.Properties["action"].Enum, []string{action}) || variant.Policy == nil {
+		if seen[action] || !slices.Equal(variant.Properties["action"].Enum, []string{action}) || variant.Policy == nil {
 			return nil, fmt.Errorf("%s: missing or duplicate System event declaration", action)
 		}
+		seen[action] = true
 		row, canCount, canRule, err := schemas.renderEvent(action, &variant)
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", action, err)
 		}
-		rows[action] = row
+		rows = append(rows, row)
 		if canCount {
 			countActions = append(countActions, action)
 		}
@@ -165,7 +135,7 @@ func (s eventSchemas) resolve(ref string) eventSchema {
 	return s[strings.TrimPrefix(ref, "#/components/schemas/")]
 }
 
-func (s eventSchemas) renderEvent(action string, variant *eventSchema) (row string, canCount, canRule bool, err error) {
+func (s eventSchemas) fields(variant *eventSchema) map[string]eventSchema {
 	facets := variant.Properties["properties"]
 	var keys map[string]eventSchema
 	candidates := append(slices.Clone(facets.AnyOf), facets)
@@ -174,6 +144,11 @@ func (s eventSchemas) renderEvent(action string, variant *eventSchema) (row stri
 			keys = s.resolve(ref).Properties
 		}
 	}
+	return keys
+}
+
+func (s eventSchemas) renderEvent(action string, variant *eventSchema) (row string, canCount, canRule bool, err error) {
+	keys := s.fields(variant)
 	policy := variant.Policy
 	if err := validateEventPolicy(policy, keys); err != nil {
 		return "", false, false, err

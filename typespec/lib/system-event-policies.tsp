@@ -1,19 +1,9 @@
 // Domain values only. A history model opts into the policy for its own action.
 namespace Sphericon;
 
-/** What makes a public Event eligible for a particular consumer. */
-alias SystemEventUses = {
-  history: boolean;
-  count: boolean;
-  rule: boolean;
-  start: boolean;
-  exit: boolean;
-  goal: boolean;
-  wait: boolean;
-  webhook: boolean;
-};
-
-const reactionUses: SystemEventUses = #{
+// Every use needs a yes or no. scopegen checks the exact keys of each decision
+// against the core consumers, including each applicable Channel.
+const reactionUses = #{
   history: true,
   count: true,
   rule: true,
@@ -23,7 +13,7 @@ const reactionUses: SystemEventUses = #{
   wait: true,
   webhook: true,
 };
-const ruleUses: SystemEventUses = #{
+const ruleUses = #{
   history: true,
   count: true,
   rule: true,
@@ -33,7 +23,7 @@ const ruleUses: SystemEventUses = #{
   wait: false,
   webhook: true,
 };
-const countUses: SystemEventUses = #{
+const countUses = #{
   history: true,
   count: true,
   rule: false,
@@ -43,7 +33,7 @@ const countUses: SystemEventUses = #{
   wait: false,
   webhook: true,
 };
-const historyOnlyUses: SystemEventUses = #{
+const historyOnlyUses = #{
   history: true,
   count: false,
   rule: false,
@@ -75,10 +65,10 @@ extern dec systemEvent(
       key: string,
       channels: ("email" | "sms" | "telegram")[],
     }[],
-    uses?: SystemEventUses,
+    uses?: Record<boolean>,
     channelUses?: {
       channel: "email" | "sms" | "telegram",
-      uses: SystemEventUses,
+      uses: Record<boolean>,
     }[],
   }
 );

@@ -8,10 +8,8 @@ namespace Sphericon;
  * HTTP status. Every problem carries one `code`, and so does each of its field errors. Within an
  * API version the catalog only grows: a client treats a value it does not know as the generic code
  * of the problem's status. */
-// To add a code: add a member here, with @status(<HTTP status>) when one status answers it (a
-// field's code has none), @generic when it is the code of that status for a refusal that names none
-// (one per status), then `mise run generate`. The status is stated only here: `x-statuses` carries
-// it to the Go catalog (internal/api/problem/response/status_gen.go).
+// This surface owns the external codes and their x-statuses metadata. A reason returned
+// by the core is declared separately in typespec/core/refusals.tsp.
 @problemStatuses
 enum ProblemCode {
   // Why a request was refused as a whole: the status's generic code, which a refusal without a code

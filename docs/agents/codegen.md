@@ -47,6 +47,7 @@ typespec/core (`SystemEventAction` enum) ──tools/scopegen──▶ internal/
 typespec/core for Go, openapi/site for the console (`SystemHistoryEvent` variants and `x-system-event` policies) ──scopegen + generate-system-events.ts──▶ internal/vocabulary/systemevent/catalogue_gen.go and src/generated/systemEvents.ts (the action, Channel, filter and Erasure decisions read by Go and the console)
 typespec/core for Go, openapi/site for the console (`ReservedActionPrefix` enum, the namespaces a customer's Event action may not start with) ──tools/scopegen / Orval──▶ internal/vocabulary/systemevent/reserved_gen.go and `ReservedActionPrefix` in src/generated/site-orval/models.ts (read by `ReservedAction` and `isCustomerEventAction`)
 typespec/core (`ProblemCode` enum) ──tools/scopegen──▶ internal/kernel/validation/codes_gen.go (`Code`, a constant per problem code and the `Codes` list: the code a module marks its refusal with, `RefusalError.Coded`, which each surface maps to its own error code)
+openapi/collect (`x-statuses`) ──tools/scopegen──▶ internal/api/collect/collecterror/status_gen.go (the generic Problem Code for each status published to trackers)
 typespec/core (`x-statuses` on the `ProblemCode` enum, from `@problemStatuses`, `@status` and `@generic`) ──tools/scopegen──▶ internal/api/problem/response/status_gen.go (`statusCodes`: the generic code of each HTTP status; the one place a code's status is stated is the contract)
 openapi/site (the Condition's vocabulary: `ConditionCombinator`, `ContactAttribute` and the operator enums; the discriminators of each place's entry union, each leaf's test union and the property source union) ──tools/scopegen──▶ internal/vocabulary/conditiontree/{combinator,attribute,operators,kinds}_gen.go (a type, its constants and its list per enum, and what each place and leaf admits, which `internal/domain/contacts/condition` decodes a stored Condition by)
 openapi/*.openapi.json (every bound of what a client sends: the ones `boundgen.Bounds` lists, with their lengths, ranges, item counts, patterns and defaults, and the ones `boundgen.TransportOnly` names as never reaching a write; generation fails on any other) ──tools/boundgen──▶ internal/kernel/bounds/<owner>bounds/bounds_gen.go (a constant per bound and the owner that checks it, in the package of the group's first owner, ADR 0107, ADR 0264) and packages/analytics/src/bounds.gen.ts (the bounds the tracker owns, which cannot import zod)
@@ -167,9 +168,9 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
 - **Core vocabulary has a separate TypeSpec entrypoint.** `generate:scopes` compiles
   `typespec/core` into a temporary OpenAPI document for scopegen. Only the properties used by
   filters or Erasure belong there. The Site and External variants opt into an action's policy
-  from `typespec/lib/system-event-policies.tsp` and supply their own history payloads. Each
-  published action must agree with the core about eligibility and filter types. A surface may
-  omit an action. Add a refusal reason in `typespec/core/refusals.tsp` and decide how each
+  from `typespec/lib/system-event-policies.tsp` and supply their own history payloads. A
+  surface may expose a subset of actions, Channels, uses and filters. It must preserve filter
+  types, Erasure rules and reserved namespaces. Add a refusal reason in `typespec/core/refusals.tsp` and decide how each
   surface represents it. Collect maps unrecognized reasons to the generic status or field code.
 
 - **Every operation declares one default error response for its surface.** The Site uses

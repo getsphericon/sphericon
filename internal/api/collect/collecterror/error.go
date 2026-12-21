@@ -71,7 +71,10 @@ func render(f response.Failure) collectapi.ProblemDetails {
 // back to the status, then to its class if Collect has no code for that status.
 func problemCode(reason validation.Code, status int) collectapi.ProblemCode {
 	var code collectapi.ProblemCode
-	if code.UnmarshalText([]byte(reason)) == nil || code.UnmarshalText([]byte(response.StatusCode(status))) == nil {
+	if code.UnmarshalText([]byte(reason)) == nil {
+		return code
+	}
+	if code, ok := statusCodes[status]; ok {
 		return code
 	}
 	if status >= http.StatusInternalServerError {

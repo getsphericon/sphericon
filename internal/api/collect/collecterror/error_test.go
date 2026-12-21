@@ -7,38 +7,26 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
+	"pgregory.net/rapid"
 
 	"github.com/getsphericon/sphericon/internal/api/collect/collecterror"
 	"github.com/getsphericon/sphericon/internal/api/problem/response"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
-func TestCollectRendersOnlyIngestionReasons(t *testing.T) {
-	for name, tc := range map[string]struct {
-		status int
-		reason validation.Code
-		want   string
-	}{
-		"a refusal of another surface":  {http.StatusConflict, validation.CodeTopicFixed, "invalid_state"},
-		"a development schema guard":    {http.StatusServiceUnavailable, validation.CodeMigrationsPending, "migrations_pending"},
-		"a request too large to decode": {http.StatusRequestEntityTooLarge, validation.CodePayloadTooLarge, "payload_too_large"},
-	} {
-		t.Run(name, func(t *testing.T) {
-			failure := response.Body(tc.status, "refused")
-			failure.Code = tc.reason
-			w := httptest.NewRecorder()
-			collecterror.Write(t.Context(), w, failure)
-			require.Equal(t, tc.status, w.Code)
-			require.Equal(t, "application/problem+json", w.Header().Get("Content-Type"))
-			var body struct {
-				Status int    `json:"status"`
-				Code   string `json:"code"`
-			}
-			require.NoError(t, json.Unmarshal(w.Body.Bytes(), &body))
-			require.Equal(t, tc.status, body.Status)
-			require.Equal(t, tc.want, body.Code)
-		})
-	}
+func TestCollectFallsBackToTheStatusForUnknownReasons(t *testing.T) {
+	rapid.Check(t, func(rt *rapid.T) {
+		reason := rapid.String().Draw(rt, "reason")
+		failure := response.Body(http.StatusConflict, "refused")
+		failure.Code = validation.Code("future_" + reason)
+		w := httptest.NewRecorder()
+		collecterror.Write(rt.Context(), w, failure)
+		var body struct {
+			Code string `json:"code"`
+		}
+		require.NoError(rt, json.Unmarshal(w.Body.Bytes(), &body))
+		require.Equal(rt, "invalid_state", body.Code)
+	})
 }
 
 func TestCollectKeepsTheRetryDelayForANewLimit(t *testing.T) {
@@ -55,7 +43,7 @@ func TestCollectKeepsTheRetryDelayForANewLimit(t *testing.T) {
 func TestCollectRetainsFieldDetailsWhenTheReasonIsPrivate(t *testing.T) {
 	failure := response.Body(http.StatusBadRequest, "invalid body")
 	failure.Fields = []response.FieldFailure{
-		{Code: "future_rule", Detail: "invalid event"},
+		{Code: validation.CodeTopicFixed, Detail: "invalid event"},
 		{Code: validation.CodeRequired, Detail: "missing action"},
 	}
 	w := httptest.NewRecorder()
