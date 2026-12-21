@@ -427,10 +427,6 @@ linters:
         linters:
           - revive
         text: '^argument-limit:'
-      - path: ^internal/kernel/linktarget/[^/]+\.go$
-        linters:
-          - revive
-        text: '^argument-limit:'
       - path: ^internal/usecase/analyticsreport/[^/]+\.go$
         linters:
           - revive

@@ -162,7 +162,11 @@ type liveLinks struct {
 
 func (l liveLinks) unsubscribeURL(tr *messagetoken.Tracker) (string, error) {
 	// The link names this message, so the unsubscribe Event is about it.
-	return tr.UnsubscribeURL(linktarget.UnsubscribeOf(l.req.Channel(), l.req.source(), l.dest, l.ws.ID, l.req.contactID(), l.req.broadcastID(), l.messageID))
+	target := linktarget.Unsubscribe{
+		Channel: l.req.Channel(), Source: l.req.source(), Destination: l.dest, WorkspaceID: l.ws.ID,
+		ContactID: l.req.contactID(), BroadcastID: l.req.broadcastID(), OutboundMessageID: l.messageID,
+	}
+	return tr.UnsubscribeURL(target.ForMessage())
 }
 
 func (l liveLinks) instrument(tr *messagetoken.Tracker, html string, keep ...string) (string, error) {
