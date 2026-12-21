@@ -1,6 +1,6 @@
 import { Box, Button, DownloadTrigger, Group, Modal, Stack, Text, Title } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
-import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -14,7 +14,7 @@ import { useAppForm } from '../../forms/useAppForm.ts'
 import { SitePrivacyLookupsCreateBody as zSitePrivacyLookupsCreateBody } from '../../generated/site-orval/forms.ts'
 import type { SiteContactHoldings } from '../../generated/site-orval/models.ts'
 import {
-  sitePrivacyLookupsCreate,
+  getSitePrivacyLookupsCreateQueryOptions,
   useSitePrivacyErasuresCreate,
 } from '../../generated/site-orval/site-contacts/site-contacts.ts'
 import { useApiErrorMessage } from '../../hooks/useApiErrorMessage.ts'
@@ -26,17 +26,13 @@ import { hasErrorStatus } from '../../utils/apiErrors.ts'
 import { StandingRefusals } from './StandingRefusals.tsx'
 
 // The lookup of a Privacy request is a read that travels as a POST, so that the address is in the
-// body and no URL: its own query key and function stand in for the generated options, which a POST
-// has none of.
+// body and no URL: Orval generates its query options (`readPost` in orval.config.ts).
 function privacyLookupOptions(workspaceId: string, address: string) {
-  return queryOptions({
-    queryKey: ['privacy-lookup', workspaceId, address],
-    queryFn: async ({ signal }): Promise<SiteContactHoldings> => {
-      const data = await sitePrivacyLookupsCreate(workspaceId, { address }, { signal })
-      return data
-    },
-    retry: false,
-  })
+  return getSitePrivacyLookupsCreateQueryOptions(
+    workspaceId,
+    { address },
+    { query: { retry: false } },
+  )
 }
 
 // The two decisions the lookup drives. Erase is possible exactly while Erasure would find

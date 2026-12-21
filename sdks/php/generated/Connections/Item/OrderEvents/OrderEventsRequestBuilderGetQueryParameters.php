@@ -8,16 +8,23 @@ namespace Sphericon\Generated\Connections\Item\OrderEvents;
 class OrderEventsRequestBuilderGetQueryParameters 
 {
     /**
-     * @var string|null $before The cursor from the previous page, omitted for the first page.
+     * @var string|null $cursor The `nextCursor` of the page before, opaque; absent for the first page
     */
-    public ?string $before = null;
+    public ?string $cursor = null;
+    
+    /**
+     * @var int|null $limit Most items on the page: 25 when absent, at most 100; a larger limit is refused
+    */
+    public ?int $limit = null;
     
     /**
      * Instantiates a new OrderEventsRequestBuilderGetQueryParameters and sets the default values.
-     * @param string|null $before The cursor from the previous page, omitted for the first page.
+     * @param string|null $cursor The `nextCursor` of the page before, opaque; absent for the first page
+     * @param int|null $limit Most items on the page: 25 when absent, at most 100; a larger limit is refused
     */
-    public function __construct(?string $before = null) {
-        $this->before = $before;
+    public function __construct(?string $cursor = null, ?int $limit = null) {
+        $this->cursor = $cursor;
+        $this->limit = $limit;
     }
 
 }

@@ -77192,14 +77192,14 @@
 			]
 		},
 		{
-			"id": 11370,
+			"id": 11371,
 			"name": "SphericonConfig",
 			"variant": "declaration",
 			"kind": 256,
 			"flags": {},
 			"children": [
 				{
-					"id": 11371,
+					"id": 11372,
 					"name": "baseUrl",
 					"variant": "declaration",
 					"kind": 1024,
@@ -77226,7 +77226,7 @@
 					}
 				},
 				{
-					"id": 11372,
+					"id": 11373,
 					"name": "token",
 					"variant": "declaration",
 					"kind": 1024,
@@ -77257,8 +77257,8 @@
 				{
 					"title": "Properties",
 					"children": [
-						11371,
-						11372
+						11372,
+						11373
 					]
 				}
 			]
@@ -78140,6 +78140,38 @@
 			"variant": "declaration",
 			"kind": 256,
 			"flags": {},
+			"comment": {
+				"summary": [
+					{
+						"kind": "text",
+						"text": "A page of a list read by cursor that ends: "
+					},
+					{
+						"kind": "code",
+						"text": "`nextCursor`"
+					},
+					{
+						"kind": "text",
+						"text": " is null on the last page. Its\nfields carry TypeSpec's paging decorators, so an operation marked "
+					},
+					{
+						"kind": "code",
+						"text": "`@list`"
+					},
+					{
+						"kind": "text",
+						"text": " that answers it and\nspreads "
+					},
+					{
+						"kind": "code",
+						"text": "`CursorQuery`"
+					},
+					{
+						"kind": "text",
+						"text": " is one an SDK generator can page through."
+					}
+				]
+			},
 			"children": [
 				{
 					"id": 10434,
@@ -78159,15 +78191,38 @@
 				},
 				{
 					"id": 10435,
-					"name": "nextBefore",
+					"name": "nextCursor",
 					"variant": "declaration",
 					"kind": 1024,
-					"flags": {
-						"isOptional": true
+					"flags": {},
+					"comment": {
+						"summary": [
+							{
+								"kind": "text",
+								"text": "Pass as "
+							},
+							{
+								"kind": "code",
+								"text": "`cursor`"
+							},
+							{
+								"kind": "text",
+								"text": " for the next page; null on the last page"
+							}
+						]
 					},
 					"type": {
-						"type": "intrinsic",
-						"name": "string"
+						"type": "union",
+						"types": [
+							{
+								"type": "intrinsic",
+								"name": "string"
+							},
+							{
+								"type": "literal",
+								"value": null
+							}
+						]
 					}
 				}
 			],
@@ -106260,14 +106315,14 @@
 			}
 		},
 		{
-			"id": 11138,
+			"id": 11139,
 			"name": "ConfirmationRequestsCreateHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11140,
+					"id": 11141,
 					"name": "Idempotency-Key",
 					"variant": "declaration",
 					"kind": 1024,
@@ -106318,7 +106373,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11140
+						11141
 					]
 				}
 			]
@@ -110762,7 +110817,7 @@
 			"children": [
 				{
 					"id": 11115,
-					"name": "before",
+					"name": "cursor",
 					"variant": "declaration",
 					"kind": 1024,
 					"flags": {
@@ -110772,15 +110827,62 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "The cursor from the previous page, omitted for the first page."
+								"text": "The "
+							},
+							{
+								"kind": "code",
+								"text": "`nextCursor`"
+							},
+							{
+								"kind": "text",
+								"text": " of the page before, opaque; absent for the first page"
 							}
 						]
 					},
 					"type": {
-						"type": "reference",
-						"target": 4064,
-						"name": "EntityId",
-						"package": "@sphericon/node"
+						"type": "intrinsic",
+						"name": "string"
+					}
+				},
+				{
+					"id": 11116,
+					"name": "limit",
+					"variant": "declaration",
+					"kind": 1024,
+					"flags": {
+						"isOptional": true
+					},
+					"comment": {
+						"summary": [
+							{
+								"kind": "text",
+								"text": "Most items on the page: 25 when absent, at most 100; a larger limit is refused"
+							}
+						],
+						"blockTags": [
+							{
+								"tag": "@minimum",
+								"content": [
+									{
+										"kind": "text",
+										"text": "1"
+									}
+								]
+							},
+							{
+								"tag": "@maximum",
+								"content": [
+									{
+										"kind": "text",
+										"text": "100"
+									}
+								]
+							}
+						]
+					},
+					"type": {
+						"type": "intrinsic",
+						"name": "number"
 					}
 				}
 			],
@@ -110788,7 +110890,8 @@
 				{
 					"title": "Properties",
 					"children": [
-						11115
+						11115,
+						11116
 					]
 				}
 			]
@@ -111030,14 +111133,14 @@
 			}
 		},
 		{
-			"id": 11119,
+			"id": 11120,
 			"name": "ConnectionsPauseHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11121,
+					"id": 11122,
 					"name": "Idempotency-Key",
 					"variant": "declaration",
 					"kind": 1024,
@@ -111088,7 +111191,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11121
+						11122
 					]
 				}
 			]
@@ -111566,14 +111669,14 @@
 			}
 		},
 		{
-			"id": 11122,
+			"id": 11123,
 			"name": "ConnectionsResumeHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11124,
+					"id": 11125,
 					"name": "Idempotency-Key",
 					"variant": "declaration",
 					"kind": 1024,
@@ -111624,7 +111727,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11124
+						11125
 					]
 				}
 			]
@@ -111866,14 +111969,14 @@
 			}
 		},
 		{
-			"id": 11203,
+			"id": 11204,
 			"name": "ConnectionsRetryStoreOrderEventHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11205,
+					"id": 11206,
 					"name": "Idempotency-Key",
 					"variant": "declaration",
 					"kind": 1024,
@@ -111924,7 +112027,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11205
+						11206
 					]
 				}
 			]
@@ -112464,14 +112567,14 @@
 			}
 		},
 		{
-			"id": 11116,
+			"id": 11117,
 			"name": "ConnectionsRunOrderImportHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11118,
+					"id": 11119,
 					"name": "Idempotency-Key",
 					"variant": "declaration",
 					"kind": 1024,
@@ -112522,7 +112625,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11118
+						11119
 					]
 				}
 			]
@@ -114838,14 +114941,14 @@
 			}
 		},
 		{
-			"id": 11132,
+			"id": 11133,
 			"name": "ContactsBatchUpsertHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11134,
+					"id": 11135,
 					"name": "Idempotency-Key",
 					"variant": "declaration",
 					"kind": 1024,
@@ -114896,7 +114999,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11134
+						11135
 					]
 				}
 			]
@@ -115138,14 +115241,14 @@
 			}
 		},
 		{
-			"id": 11129,
+			"id": 11130,
 			"name": "ContactsCreateHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11131,
+					"id": 11132,
 					"name": "Idempotency-Key",
 					"variant": "declaration",
 					"kind": 1024,
@@ -115196,7 +115299,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11131
+						11132
 					]
 				}
 			]
@@ -115908,14 +116011,14 @@
 			}
 		},
 		{
-			"id": 11125,
+			"id": 11126,
 			"name": "ContactsListParams",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11127,
+					"id": 11128,
 					"name": "cursor",
 					"variant": "declaration",
 					"kind": 1024,
@@ -115944,7 +116047,7 @@
 					}
 				},
 				{
-					"id": 11128,
+					"id": 11129,
 					"name": "limit",
 					"variant": "declaration",
 					"kind": 1024,
@@ -115989,8 +116092,8 @@
 				{
 					"title": "Properties",
 					"children": [
-						11127,
-						11128
+						11128,
+						11129
 					]
 				}
 			]
@@ -116232,14 +116335,14 @@
 			}
 		},
 		{
-			"id": 11135,
+			"id": 11136,
 			"name": "ContactsUpdateHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11137,
+					"id": 11138,
 					"name": "If-Match",
 					"variant": "declaration",
 					"kind": 1024,
@@ -116296,7 +116399,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11137
+						11138
 					]
 				}
 			]
@@ -117462,14 +117565,14 @@
 			}
 		},
 		{
-			"id": 11151,
+			"id": 11152,
 			"name": "CustomFieldsListParams",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11153,
+					"id": 11154,
 					"name": "cursor",
 					"variant": "declaration",
 					"kind": 1024,
@@ -117498,7 +117601,7 @@
 					}
 				},
 				{
-					"id": 11154,
+					"id": 11155,
 					"name": "limit",
 					"variant": "declaration",
 					"kind": 1024,
@@ -117543,8 +117646,8 @@
 				{
 					"title": "Properties",
 					"children": [
-						11153,
-						11154
+						11154,
+						11155
 					]
 				}
 			]
@@ -117786,14 +117889,14 @@
 			}
 		},
 		{
-			"id": 11158,
+			"id": 11159,
 			"name": "CustomFieldsUnreadCountParams",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11160,
+					"id": 11161,
 					"name": "type",
 					"variant": "declaration",
 					"kind": 1024,
@@ -117818,7 +117921,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11160
+						11161
 					]
 				}
 			]
@@ -118060,14 +118163,14 @@
 			}
 		},
 		{
-			"id": 11155,
+			"id": 11156,
 			"name": "CustomFieldsUpdateHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11157,
+					"id": 11158,
 					"name": "If-Match",
 					"variant": "declaration",
 					"kind": 1024,
@@ -118124,7 +118227,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11157
+						11158
 					]
 				}
 			]
@@ -119590,14 +119693,14 @@
 			}
 		},
 		{
-			"id": 11161,
+			"id": 11162,
 			"name": "EmailBroadcastsCreateHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11163,
+					"id": 11164,
 					"name": "Idempotency-Key",
 					"variant": "declaration",
 					"kind": 1024,
@@ -119648,7 +119751,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11163
+						11164
 					]
 				}
 			]
@@ -120126,14 +120229,14 @@
 			}
 		},
 		{
-			"id": 11167,
+			"id": 11168,
 			"name": "EmailBroadcastsTestSendHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11169,
+					"id": 11170,
 					"name": "Idempotency-Key",
 					"variant": "declaration",
 					"kind": 1024,
@@ -120184,7 +120287,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11169
+						11170
 					]
 				}
 			]
@@ -120426,14 +120529,14 @@
 			}
 		},
 		{
-			"id": 11164,
+			"id": 11165,
 			"name": "EmailBroadcastsUpdateHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11166,
+					"id": 11167,
 					"name": "If-Match",
 					"variant": "declaration",
 					"kind": 1024,
@@ -120490,7 +120593,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11166
+						11167
 					]
 				}
 			]
@@ -122036,14 +122139,14 @@
 			}
 		},
 		{
-			"id": 11170,
+			"id": 11171,
 			"name": "EmailsSendHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11172,
+					"id": 11173,
 					"name": "Idempotency-Key",
 					"variant": "declaration",
 					"kind": 1024,
@@ -122094,7 +122197,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11172
+						11173
 					]
 				}
 			]
@@ -122884,14 +122987,14 @@
 			}
 		},
 		{
-			"id": 11177,
+			"id": 11178,
 			"name": "EngagementTrackingGrantsCreateHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11179,
+					"id": 11180,
 					"name": "Idempotency-Key",
 					"variant": "declaration",
 					"kind": 1024,
@@ -122942,7 +123045,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11179
+						11180
 					]
 				}
 			]
@@ -123248,14 +123351,14 @@
 			}
 		},
 		{
-			"id": 11173,
+			"id": 11174,
 			"name": "EngagementTrackingListParams",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11175,
+					"id": 11176,
 					"name": "cursor",
 					"variant": "declaration",
 					"kind": 1024,
@@ -123284,7 +123387,7 @@
 					}
 				},
 				{
-					"id": 11176,
+					"id": 11177,
 					"name": "limit",
 					"variant": "declaration",
 					"kind": 1024,
@@ -123329,8 +123432,8 @@
 				{
 					"title": "Properties",
 					"children": [
-						11175,
-						11176
+						11176,
+						11177
 					]
 				}
 			]
@@ -123748,14 +123851,14 @@
 			}
 		},
 		{
-			"id": 11180,
+			"id": 11181,
 			"name": "EngagementTrackingRefusalsCreateHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11182,
+					"id": 11183,
 					"name": "Idempotency-Key",
 					"variant": "declaration",
 					"kind": 1024,
@@ -123806,7 +123909,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11182
+						11183
 					]
 				}
 			]
@@ -125780,14 +125883,14 @@
 			}
 		},
 		{
-			"id": 11186,
+			"id": 11187,
 			"name": "EventActionsListParams",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11188,
+					"id": 11189,
 					"name": "cursor",
 					"variant": "declaration",
 					"kind": 1024,
@@ -125816,7 +125919,7 @@
 					}
 				},
 				{
-					"id": 11189,
+					"id": 11190,
 					"name": "limit",
 					"variant": "declaration",
 					"kind": 1024,
@@ -125861,8 +125964,8 @@
 				{
 					"title": "Properties",
 					"children": [
-						11188,
-						11189
+						11189,
+						11190
 					]
 				}
 			]
@@ -126584,14 +126687,14 @@
 			}
 		},
 		{
-			"id": 11183,
+			"id": 11184,
 			"name": "EventsCreateHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11185,
+					"id": 11186,
 					"name": "Idempotency-Key",
 					"variant": "declaration",
 					"kind": 1024,
@@ -126642,7 +126745,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11185
+						11186
 					]
 				}
 			]
@@ -129173,14 +129276,14 @@
 			}
 		},
 		{
-			"id": 11194,
+			"id": 11195,
 			"name": "IntegrationsCreateHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11196,
+					"id": 11197,
 					"name": "Idempotency-Key",
 					"variant": "declaration",
 					"kind": 1024,
@@ -129231,7 +129334,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11196
+						11197
 					]
 				}
 			]
@@ -129943,14 +130046,14 @@
 			}
 		},
 		{
-			"id": 11190,
+			"id": 11191,
 			"name": "IntegrationsListParams",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11192,
+					"id": 11193,
 					"name": "cursor",
 					"variant": "declaration",
 					"kind": 1024,
@@ -129979,7 +130082,7 @@
 					}
 				},
 				{
-					"id": 11193,
+					"id": 11194,
 					"name": "limit",
 					"variant": "declaration",
 					"kind": 1024,
@@ -130024,8 +130127,8 @@
 				{
 					"title": "Properties",
 					"children": [
-						11192,
-						11193
+						11193,
+						11194
 					]
 				}
 			]
@@ -130267,14 +130370,14 @@
 			}
 		},
 		{
-			"id": 11200,
+			"id": 11201,
 			"name": "IntegrationsRegenerateKeyHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11202,
+					"id": 11203,
 					"name": "Idempotency-Key",
 					"variant": "declaration",
 					"kind": 1024,
@@ -130325,7 +130428,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11202
+						11203
 					]
 				}
 			]
@@ -130567,14 +130670,14 @@
 			}
 		},
 		{
-			"id": 11197,
+			"id": 11198,
 			"name": "IntegrationsUpdateHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11199,
+					"id": 11200,
 					"name": "If-Match",
 					"variant": "declaration",
 					"kind": 1024,
@@ -130631,7 +130734,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11199
+						11200
 					]
 				}
 			]
@@ -134744,14 +134847,14 @@
 			}
 		},
 		{
-			"id": 11206,
+			"id": 11207,
 			"name": "PreferenceLinksCreateHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11208,
+					"id": 11209,
 					"name": "Idempotency-Key",
 					"variant": "declaration",
 					"kind": 1024,
@@ -134802,7 +134905,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11208
+						11209
 					]
 				}
 			]
@@ -135478,14 +135581,14 @@
 			}
 		},
 		{
-			"id": 11209,
+			"id": 11210,
 			"name": "PrivacyErasuresCreateHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11211,
+					"id": 11212,
 					"name": "Idempotency-Key",
 					"variant": "declaration",
 					"kind": 1024,
@@ -135536,7 +135639,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11211
+						11212
 					]
 				}
 			]
@@ -137268,14 +137371,14 @@
 			}
 		},
 		{
-			"id": 11225,
+			"id": 11226,
 			"name": "RuleFiringsListParams",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11227,
+					"id": 11228,
 					"name": "cursor",
 					"variant": "declaration",
 					"kind": 1024,
@@ -137304,7 +137407,7 @@
 					}
 				},
 				{
-					"id": 11228,
+					"id": 11229,
 					"name": "limit",
 					"variant": "declaration",
 					"kind": 1024,
@@ -137349,8 +137452,8 @@
 				{
 					"title": "Properties",
 					"children": [
-						11227,
-						11228
+						11228,
+						11229
 					]
 				}
 			]
@@ -137714,14 +137817,14 @@
 			}
 		},
 		{
-			"id": 11216,
+			"id": 11217,
 			"name": "RulesCreateHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11218,
+					"id": 11219,
 					"name": "Idempotency-Key",
 					"variant": "declaration",
 					"kind": 1024,
@@ -137772,7 +137875,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11218
+						11219
 					]
 				}
 			]
@@ -138014,14 +138117,14 @@
 			}
 		},
 		{
-			"id": 11222,
+			"id": 11223,
 			"name": "RulesDeactivateHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11224,
+					"id": 11225,
 					"name": "Idempotency-Key",
 					"variant": "declaration",
 					"kind": 1024,
@@ -138072,7 +138175,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11224
+						11225
 					]
 				}
 			]
@@ -138784,14 +138887,14 @@
 			}
 		},
 		{
-			"id": 11212,
+			"id": 11213,
 			"name": "RulesListParams",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11214,
+					"id": 11215,
 					"name": "cursor",
 					"variant": "declaration",
 					"kind": 1024,
@@ -138820,7 +138923,7 @@
 					}
 				},
 				{
-					"id": 11215,
+					"id": 11216,
 					"name": "limit",
 					"variant": "declaration",
 					"kind": 1024,
@@ -138865,8 +138968,8 @@
 				{
 					"title": "Properties",
 					"children": [
-						11214,
-						11215
+						11215,
+						11216
 					]
 				}
 			]
@@ -139108,14 +139211,14 @@
 			}
 		},
 		{
-			"id": 11229,
+			"id": 11230,
 			"name": "RulesPublishHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11231,
+					"id": 11232,
 					"name": "Idempotency-Key",
 					"variant": "declaration",
 					"kind": 1024,
@@ -139162,7 +139265,7 @@
 					}
 				},
 				{
-					"id": 11232,
+					"id": 11233,
 					"name": "If-Match",
 					"variant": "declaration",
 					"kind": 1024,
@@ -139219,8 +139322,8 @@
 				{
 					"title": "Properties",
 					"children": [
-						11231,
-						11232
+						11232,
+						11233
 					]
 				}
 			]
@@ -139462,14 +139565,14 @@
 			}
 		},
 		{
-			"id": 11233,
+			"id": 11234,
 			"name": "RulesRevertHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11235,
+					"id": 11236,
 					"name": "Idempotency-Key",
 					"variant": "declaration",
 					"kind": 1024,
@@ -139516,7 +139619,7 @@
 					}
 				},
 				{
-					"id": 11236,
+					"id": 11237,
 					"name": "If-Match",
 					"variant": "declaration",
 					"kind": 1024,
@@ -139573,8 +139676,8 @@
 				{
 					"title": "Properties",
 					"children": [
-						11235,
-						11236
+						11236,
+						11237
 					]
 				}
 			]
@@ -140052,14 +140155,14 @@
 			}
 		},
 		{
-			"id": 11219,
+			"id": 11220,
 			"name": "RulesUpdateHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11221,
+					"id": 11222,
 					"name": "If-Match",
 					"variant": "declaration",
 					"kind": 1024,
@@ -140116,7 +140219,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11221
+						11222
 					]
 				}
 			]
@@ -140690,14 +140793,14 @@
 			}
 		},
 		{
-			"id": 11248,
+			"id": 11249,
 			"name": "SegmentsArchiveHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11250,
+					"id": 11251,
 					"name": "Idempotency-Key",
 					"variant": "declaration",
 					"kind": 1024,
@@ -140748,7 +140851,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11250
+						11251
 					]
 				}
 			]
@@ -140990,14 +141093,14 @@
 			}
 		},
 		{
-			"id": 11242,
+			"id": 11243,
 			"name": "SegmentsCreateHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11244,
+					"id": 11245,
 					"name": "Idempotency-Key",
 					"variant": "declaration",
 					"kind": 1024,
@@ -141048,7 +141151,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11244
+						11245
 					]
 				}
 			]
@@ -141526,14 +141629,14 @@
 			}
 		},
 		{
-			"id": 11237,
+			"id": 11238,
 			"name": "SegmentsListParams",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11241,
+					"id": 11242,
 					"name": "archived",
 					"variant": "declaration",
 					"kind": 1024,
@@ -141556,7 +141659,7 @@
 					}
 				},
 				{
-					"id": 11239,
+					"id": 11240,
 					"name": "cursor",
 					"variant": "declaration",
 					"kind": 1024,
@@ -141585,7 +141688,7 @@
 					}
 				},
 				{
-					"id": 11240,
+					"id": 11241,
 					"name": "limit",
 					"variant": "declaration",
 					"kind": 1024,
@@ -141630,9 +141733,9 @@
 				{
 					"title": "Properties",
 					"children": [
-						11241,
-						11239,
-						11240
+						11242,
+						11240,
+						11241
 					]
 				}
 			]
@@ -142110,14 +142213,14 @@
 			}
 		},
 		{
-			"id": 11251,
+			"id": 11252,
 			"name": "SegmentsUnarchiveHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11253,
+					"id": 11254,
 					"name": "Idempotency-Key",
 					"variant": "declaration",
 					"kind": 1024,
@@ -142168,7 +142271,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11253
+						11254
 					]
 				}
 			]
@@ -142410,14 +142513,14 @@
 			}
 		},
 		{
-			"id": 11245,
+			"id": 11246,
 			"name": "SegmentsUpdateHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11247,
+					"id": 11248,
 					"name": "If-Match",
 					"variant": "declaration",
 					"kind": 1024,
@@ -142474,7 +142577,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11247
+						11248
 					]
 				}
 			]
@@ -143252,14 +143355,14 @@
 			}
 		},
 		{
-			"id": 11254,
+			"id": 11255,
 			"name": "SegmentVersionsListParams",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11256,
+					"id": 11257,
 					"name": "cursor",
 					"variant": "declaration",
 					"kind": 1024,
@@ -143288,7 +143391,7 @@
 					}
 				},
 				{
-					"id": 11257,
+					"id": 11258,
 					"name": "limit",
 					"variant": "declaration",
 					"kind": 1024,
@@ -143333,8 +143436,8 @@
 				{
 					"title": "Properties",
 					"children": [
-						11256,
-						11257
+						11257,
+						11258
 					]
 				}
 			]
@@ -143656,14 +143759,14 @@
 			}
 		},
 		{
-			"id": 11265,
+			"id": 11266,
 			"name": "SendingDomainRatesListParams",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11267,
+					"id": 11268,
 					"name": "windowDays",
 					"variant": "declaration",
 					"kind": 1024,
@@ -143708,7 +143811,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11267
+						11268
 					]
 				}
 			]
@@ -143950,14 +144053,14 @@
 			}
 		},
 		{
-			"id": 11262,
+			"id": 11263,
 			"name": "SendingDomainsCreateHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11264,
+					"id": 11265,
 					"name": "Idempotency-Key",
 					"variant": "declaration",
 					"kind": 1024,
@@ -144008,7 +144111,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11264
+						11265
 					]
 				}
 			]
@@ -144720,14 +144823,14 @@
 			}
 		},
 		{
-			"id": 11258,
+			"id": 11259,
 			"name": "SendingDomainsListParams",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11260,
+					"id": 11261,
 					"name": "cursor",
 					"variant": "declaration",
 					"kind": 1024,
@@ -144756,7 +144859,7 @@
 					}
 				},
 				{
-					"id": 11261,
+					"id": 11262,
 					"name": "limit",
 					"variant": "declaration",
 					"kind": 1024,
@@ -144801,8 +144904,8 @@
 				{
 					"title": "Properties",
 					"children": [
-						11260,
-						11261
+						11261,
+						11262
 					]
 				}
 			]
@@ -145280,14 +145383,14 @@
 			}
 		},
 		{
-			"id": 11268,
+			"id": 11269,
 			"name": "SendingDomainsVerifyHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11270,
+					"id": 11271,
 					"name": "Idempotency-Key",
 					"variant": "declaration",
 					"kind": 1024,
@@ -145338,7 +145441,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11270
+						11271
 					]
 				}
 			]
@@ -147086,14 +147189,14 @@
 			}
 		},
 		{
-			"id": 11271,
+			"id": 11272,
 			"name": "SmsBroadcastsCreateHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11273,
+					"id": 11274,
 					"name": "Idempotency-Key",
 					"variant": "declaration",
 					"kind": 1024,
@@ -147144,7 +147247,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11273
+						11274
 					]
 				}
 			]
@@ -147622,14 +147725,14 @@
 			}
 		},
 		{
-			"id": 11277,
+			"id": 11278,
 			"name": "SmsBroadcastsTestSendHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11279,
+					"id": 11280,
 					"name": "Idempotency-Key",
 					"variant": "declaration",
 					"kind": 1024,
@@ -147680,7 +147783,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11279
+						11280
 					]
 				}
 			]
@@ -147920,14 +148023,14 @@
 			}
 		},
 		{
-			"id": 11274,
+			"id": 11275,
 			"name": "SmsBroadcastsUpdateHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11276,
+					"id": 11277,
 					"name": "If-Match",
 					"variant": "declaration",
 					"kind": 1024,
@@ -147984,7 +148087,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11276
+						11277
 					]
 				}
 			]
@@ -149848,14 +149951,14 @@
 			}
 		},
 		{
-			"id": 11280,
+			"id": 11281,
 			"name": "SuppressionsCreateHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11282,
+					"id": 11283,
 					"name": "Idempotency-Key",
 					"variant": "declaration",
 					"kind": 1024,
@@ -149906,7 +150009,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11282
+						11283
 					]
 				}
 			]
@@ -150384,14 +150487,14 @@
 			}
 		},
 		{
-			"id": 11283,
+			"id": 11284,
 			"name": "SuppressionsListParams",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11285,
+					"id": 11286,
 					"name": "cursor",
 					"variant": "declaration",
 					"kind": 1024,
@@ -150420,7 +150523,7 @@
 					}
 				},
 				{
-					"id": 11286,
+					"id": 11287,
 					"name": "limit",
 					"variant": "declaration",
 					"kind": 1024,
@@ -150465,8 +150568,8 @@
 				{
 					"title": "Properties",
 					"children": [
-						11285,
-						11286
+						11286,
+						11287
 					]
 				}
 			]
@@ -151166,14 +151269,14 @@
 			}
 		},
 		{
-			"id": 11145,
+			"id": 11146,
 			"name": "TagsApplyHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11147,
+					"id": 11148,
 					"name": "Idempotency-Key",
 					"variant": "declaration",
 					"kind": 1024,
@@ -151224,7 +151327,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11147
+						11148
 					]
 				}
 			]
@@ -151700,14 +151803,14 @@
 			}
 		},
 		{
-			"id": 11141,
+			"id": 11142,
 			"name": "TagsListForContactParams",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11143,
+					"id": 11144,
 					"name": "cursor",
 					"variant": "declaration",
 					"kind": 1024,
@@ -151736,7 +151839,7 @@
 					}
 				},
 				{
-					"id": 11144,
+					"id": 11145,
 					"name": "limit",
 					"variant": "declaration",
 					"kind": 1024,
@@ -151781,8 +151884,8 @@
 				{
 					"title": "Properties",
 					"children": [
-						11143,
-						11144
+						11144,
+						11145
 					]
 				}
 			]
@@ -152024,14 +152127,14 @@
 			}
 		},
 		{
-			"id": 11287,
+			"id": 11288,
 			"name": "TagsListParams",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11289,
+					"id": 11290,
 					"name": "cursor",
 					"variant": "declaration",
 					"kind": 1024,
@@ -152060,7 +152163,7 @@
 					}
 				},
 				{
-					"id": 11290,
+					"id": 11291,
 					"name": "limit",
 					"variant": "declaration",
 					"kind": 1024,
@@ -152105,8 +152208,8 @@
 				{
 					"title": "Properties",
 					"children": [
-						11289,
-						11290
+						11290,
+						11291
 					]
 				}
 			]
@@ -152806,14 +152909,14 @@
 			}
 		},
 		{
-			"id": 11291,
+			"id": 11292,
 			"name": "TelegramBroadcastsCreateHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11293,
+					"id": 11294,
 					"name": "Idempotency-Key",
 					"variant": "declaration",
 					"kind": 1024,
@@ -152864,7 +152967,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11293
+						11294
 					]
 				}
 			]
@@ -153342,14 +153445,14 @@
 			}
 		},
 		{
-			"id": 11294,
+			"id": 11295,
 			"name": "TelegramBroadcastsUpdateHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11296,
+					"id": 11297,
 					"name": "If-Match",
 					"variant": "declaration",
 					"kind": 1024,
@@ -153406,7 +153509,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11296
+						11297
 					]
 				}
 			]
@@ -154064,14 +154167,14 @@
 			}
 		},
 		{
-			"id": 11148,
+			"id": 11149,
 			"name": "TelegramStartLinksIssueHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11150,
+					"id": 11151,
 					"name": "Idempotency-Key",
 					"variant": "declaration",
 					"kind": 1024,
@@ -154122,7 +154225,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11150
+						11151
 					]
 				}
 			]
@@ -154732,14 +154835,14 @@
 			}
 		},
 		{
-			"id": 11302,
+			"id": 11303,
 			"name": "TemplatesCreateHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11304,
+					"id": 11305,
 					"name": "Idempotency-Key",
 					"variant": "declaration",
 					"kind": 1024,
@@ -154790,7 +154893,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11304
+						11305
 					]
 				}
 			]
@@ -155526,14 +155629,14 @@
 			}
 		},
 		{
-			"id": 11297,
+			"id": 11298,
 			"name": "TemplatesListParams",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11299,
+					"id": 11300,
 					"name": "cursor",
 					"variant": "declaration",
 					"kind": 1024,
@@ -155562,7 +155665,7 @@
 					}
 				},
 				{
-					"id": 11300,
+					"id": 11301,
 					"name": "limit",
 					"variant": "declaration",
 					"kind": 1024,
@@ -155603,7 +155706,7 @@
 					}
 				},
 				{
-					"id": 11301,
+					"id": 11302,
 					"name": "purpose",
 					"variant": "declaration",
 					"kind": 1024,
@@ -155630,9 +155733,9 @@
 				{
 					"title": "Properties",
 					"children": [
-						11299,
 						11300,
-						11301
+						11301,
+						11302
 					]
 				}
 			]
@@ -155874,14 +155977,14 @@
 			}
 		},
 		{
-			"id": 11305,
+			"id": 11306,
 			"name": "TemplatesUpdateHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11307,
+					"id": 11308,
 					"name": "If-Match",
 					"variant": "declaration",
 					"kind": 1024,
@@ -155938,7 +156041,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11307
+						11308
 					]
 				}
 			]
@@ -156386,14 +156489,14 @@
 			}
 		},
 		{
-			"id": 11308,
+			"id": 11309,
 			"name": "TokensCreateHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11310,
+					"id": 11311,
 					"name": "Idempotency-Key",
 					"variant": "declaration",
 					"kind": 1024,
@@ -156444,7 +156547,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11310
+						11311
 					]
 				}
 			]
@@ -157156,14 +157259,14 @@
 			}
 		},
 		{
-			"id": 11311,
+			"id": 11312,
 			"name": "TokensListParams",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11313,
+					"id": 11314,
 					"name": "cursor",
 					"variant": "declaration",
 					"kind": 1024,
@@ -157192,7 +157295,7 @@
 					}
 				},
 				{
-					"id": 11314,
+					"id": 11315,
 					"name": "limit",
 					"variant": "declaration",
 					"kind": 1024,
@@ -157237,8 +157340,8 @@
 				{
 					"title": "Properties",
 					"children": [
-						11313,
-						11314
+						11314,
+						11315
 					]
 				}
 			]
@@ -157480,14 +157583,14 @@
 			}
 		},
 		{
-			"id": 11326,
+			"id": 11327,
 			"name": "TopicsArchiveHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11328,
+					"id": 11329,
 					"name": "Idempotency-Key",
 					"variant": "declaration",
 					"kind": 1024,
@@ -157538,7 +157641,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11328
+						11329
 					]
 				}
 			]
@@ -157780,14 +157883,14 @@
 			}
 		},
 		{
-			"id": 11320,
+			"id": 11321,
 			"name": "TopicsCreateHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11322,
+					"id": 11323,
 					"name": "Idempotency-Key",
 					"variant": "declaration",
 					"kind": 1024,
@@ -157838,7 +157941,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11322
+						11323
 					]
 				}
 			]
@@ -158316,14 +158419,14 @@
 			}
 		},
 		{
-			"id": 11315,
+			"id": 11316,
 			"name": "TopicsListParams",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11319,
+					"id": 11320,
 					"name": "archived",
 					"variant": "declaration",
 					"kind": 1024,
@@ -158346,7 +158449,7 @@
 					}
 				},
 				{
-					"id": 11317,
+					"id": 11318,
 					"name": "cursor",
 					"variant": "declaration",
 					"kind": 1024,
@@ -158375,7 +158478,7 @@
 					}
 				},
 				{
-					"id": 11318,
+					"id": 11319,
 					"name": "limit",
 					"variant": "declaration",
 					"kind": 1024,
@@ -158420,9 +158523,9 @@
 				{
 					"title": "Properties",
 					"children": [
-						11319,
-						11317,
-						11318
+						11320,
+						11318,
+						11319
 					]
 				}
 			]
@@ -158664,14 +158767,14 @@
 			}
 		},
 		{
-			"id": 11329,
+			"id": 11330,
 			"name": "TopicsUnarchiveHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11331,
+					"id": 11332,
 					"name": "Idempotency-Key",
 					"variant": "declaration",
 					"kind": 1024,
@@ -158722,7 +158825,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11331
+						11332
 					]
 				}
 			]
@@ -158964,14 +159067,14 @@
 			}
 		},
 		{
-			"id": 11323,
+			"id": 11324,
 			"name": "TopicsUpdateHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11325,
+					"id": 11326,
 					"name": "If-Match",
 					"variant": "declaration",
 					"kind": 1024,
@@ -159028,7 +159131,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11325
+						11326
 					]
 				}
 			]
@@ -159350,14 +159453,14 @@
 			}
 		},
 		{
-			"id": 11332,
+			"id": 11333,
 			"name": "TrackingDomainsCreateHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11334,
+					"id": 11335,
 					"name": "Idempotency-Key",
 					"variant": "declaration",
 					"kind": 1024,
@@ -159408,7 +159511,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11334
+						11335
 					]
 				}
 			]
@@ -160420,14 +160523,14 @@
 			}
 		},
 		{
-			"id": 11335,
+			"id": 11336,
 			"name": "TrackingDomainsVerifyHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11337,
+					"id": 11338,
 					"name": "Idempotency-Key",
 					"variant": "declaration",
 					"kind": 1024,
@@ -160478,7 +160581,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11337
+						11338
 					]
 				}
 			]
@@ -160832,14 +160935,14 @@
 			}
 		},
 		{
-			"id": 11338,
+			"id": 11339,
 			"name": "UnsubscribeLiftsCreateHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11340,
+					"id": 11341,
 					"name": "Idempotency-Key",
 					"variant": "declaration",
 					"kind": 1024,
@@ -160890,7 +160993,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11340
+						11341
 					]
 				}
 			]
@@ -161132,14 +161235,14 @@
 			}
 		},
 		{
-			"id": 11341,
+			"id": 11342,
 			"name": "UnsubscribesCreateHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11343,
+					"id": 11344,
 					"name": "Idempotency-Key",
 					"variant": "declaration",
 					"kind": 1024,
@@ -161190,7 +161293,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11343
+						11344
 					]
 				}
 			]
@@ -161668,14 +161771,14 @@
 			}
 		},
 		{
-			"id": 11344,
+			"id": 11345,
 			"name": "UnsubscribesListParams",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11346,
+					"id": 11347,
 					"name": "cursor",
 					"variant": "declaration",
 					"kind": 1024,
@@ -161704,7 +161807,7 @@
 					}
 				},
 				{
-					"id": 11347,
+					"id": 11348,
 					"name": "limit",
 					"variant": "declaration",
 					"kind": 1024,
@@ -161749,8 +161852,8 @@
 				{
 					"title": "Properties",
 					"children": [
-						11346,
-						11347
+						11347,
+						11348
 					]
 				}
 			]
@@ -162083,14 +162186,14 @@
 			}
 		},
 		{
-			"id": 11348,
+			"id": 11349,
 			"name": "VisitorsDeleteParams",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11350,
+					"id": 11351,
 					"name": "visitorNamespace",
 					"variant": "declaration",
 					"kind": 1024,
@@ -162123,7 +162226,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11350
+						11351
 					]
 				}
 			]
@@ -163889,14 +163992,14 @@
 			}
 		},
 		{
-			"id": 11355,
+			"id": 11356,
 			"name": "WebhooksCreateHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11357,
+					"id": 11358,
 					"name": "Idempotency-Key",
 					"variant": "declaration",
 					"kind": 1024,
@@ -163947,7 +164050,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11357
+						11358
 					]
 				}
 			]
@@ -164659,14 +164762,14 @@
 			}
 		},
 		{
-			"id": 11351,
+			"id": 11352,
 			"name": "WebhooksListParams",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11353,
+					"id": 11354,
 					"name": "cursor",
 					"variant": "declaration",
 					"kind": 1024,
@@ -164695,7 +164798,7 @@
 					}
 				},
 				{
-					"id": 11354,
+					"id": 11355,
 					"name": "limit",
 					"variant": "declaration",
 					"kind": 1024,
@@ -164740,8 +164843,8 @@
 				{
 					"title": "Properties",
 					"children": [
-						11353,
-						11354
+						11354,
+						11355
 					]
 				}
 			]
@@ -164983,14 +165086,14 @@
 			}
 		},
 		{
-			"id": 11361,
+			"id": 11362,
 			"name": "WebhooksRegenerateSecretHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11363,
+					"id": 11364,
 					"name": "Idempotency-Key",
 					"variant": "declaration",
 					"kind": 1024,
@@ -165041,7 +165144,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11363
+						11364
 					]
 				}
 			]
@@ -165283,14 +165386,14 @@
 			}
 		},
 		{
-			"id": 11364,
+			"id": 11365,
 			"name": "WebhooksTestHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11366,
+					"id": 11367,
 					"name": "Idempotency-Key",
 					"variant": "declaration",
 					"kind": 1024,
@@ -165341,7 +165444,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11366
+						11367
 					]
 				}
 			]
@@ -165583,14 +165686,14 @@
 			}
 		},
 		{
-			"id": 11358,
+			"id": 11359,
 			"name": "WebhooksUpdateHeaders",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 11360,
+					"id": 11361,
 					"name": "If-Match",
 					"variant": "declaration",
 					"kind": 1024,
@@ -165647,7 +165750,7 @@
 				{
 					"title": "Properties",
 					"children": [
-						11360
+						11361
 					]
 				}
 			]
@@ -203987,14 +204090,14 @@
 			]
 		},
 		{
-			"id": 11367,
+			"id": 11368,
 			"name": "configure",
 			"variant": "declaration",
 			"kind": 64,
 			"flags": {},
 			"signatures": [
 				{
-					"id": 11368,
+					"id": 11369,
 					"name": "configure",
 					"variant": "signature",
 					"kind": 4096,
@@ -204033,14 +204136,14 @@
 					},
 					"parameters": [
 						{
-							"id": 11369,
+							"id": 11370,
 							"name": "__namedParameters",
 							"variant": "param",
 							"kind": 32768,
 							"flags": {},
 							"type": {
 								"type": "reference",
-								"target": 11370,
+								"target": 11371,
 								"name": "SphericonConfig",
 								"package": "@sphericon/node"
 							}
@@ -204136,7 +204239,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11138,
+								"target": 11139,
 								"name": "ConfirmationRequestsCreateHeaders",
 								"package": "@sphericon/node"
 							}
@@ -205598,7 +205701,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11119,
+								"target": 11120,
 								"name": "ConnectionsPauseHeaders",
 								"package": "@sphericon/node"
 							}
@@ -205761,7 +205864,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11122,
+								"target": 11123,
 								"name": "ConnectionsResumeHeaders",
 								"package": "@sphericon/node"
 							}
@@ -205850,7 +205953,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11203,
+								"target": 11204,
 								"name": "ConnectionsRetryStoreOrderEventHeaders",
 								"package": "@sphericon/node"
 							}
@@ -206041,7 +206144,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11116,
+								"target": 11117,
 								"name": "ConnectionsRunOrderImportHeaders",
 								"package": "@sphericon/node"
 							}
@@ -206581,7 +206684,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11132,
+								"target": 11133,
 								"name": "ContactsBatchUpsertHeaders",
 								"package": "@sphericon/node"
 							}
@@ -206672,7 +206775,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11129,
+								"target": 11130,
 								"name": "ContactsCreateHeaders",
 								"package": "@sphericon/node"
 							}
@@ -206906,7 +207009,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11125,
+								"target": 11126,
 								"name": "ContactsListParams",
 								"package": "@sphericon/node"
 							}
@@ -207030,7 +207133,7 @@
 							"flags": {},
 							"type": {
 								"type": "reference",
-								"target": 11135,
+								"target": 11136,
 								"name": "ContactsUpdateHeaders",
 								"package": "@sphericon/node"
 							}
@@ -207190,7 +207293,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11151,
+								"target": 11152,
 								"name": "CustomFieldsListParams",
 								"package": "@sphericon/node"
 							}
@@ -207277,7 +207380,7 @@
 							"flags": {},
 							"type": {
 								"type": "reference",
-								"target": 11158,
+								"target": 11159,
 								"name": "CustomFieldsUnreadCountParams",
 								"package": "@sphericon/node"
 							}
@@ -207409,7 +207512,7 @@
 							"flags": {},
 							"type": {
 								"type": "reference",
-								"target": 11155,
+								"target": 11156,
 								"name": "CustomFieldsUpdateHeaders",
 								"package": "@sphericon/node"
 							}
@@ -207584,7 +207687,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11161,
+								"target": 11162,
 								"name": "EmailBroadcastsCreateHeaders",
 								"package": "@sphericon/node"
 							}
@@ -207776,7 +207879,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11167,
+								"target": 11168,
 								"name": "EmailBroadcastsTestSendHeaders",
 								"package": "@sphericon/node"
 							}
@@ -207900,7 +208003,7 @@
 							"flags": {},
 							"type": {
 								"type": "reference",
-								"target": 11164,
+								"target": 11165,
 								"name": "EmailBroadcastsUpdateHeaders",
 								"package": "@sphericon/node"
 							}
@@ -208234,7 +208337,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11170,
+								"target": 11171,
 								"name": "EmailsSendHeaders",
 								"package": "@sphericon/node"
 							}
@@ -208423,7 +208526,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11177,
+								"target": 11178,
 								"name": "EngagementTrackingGrantsCreateHeaders",
 								"package": "@sphericon/node"
 							}
@@ -208509,7 +208612,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11173,
+								"target": 11174,
 								"name": "EngagementTrackingListParams",
 								"package": "@sphericon/node"
 							}
@@ -208624,7 +208727,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11180,
+								"target": 11181,
 								"name": "EngagementTrackingRefusalsCreateHeaders",
 								"package": "@sphericon/node"
 							}
@@ -208939,7 +209042,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11186,
+								"target": 11187,
 								"name": "EventActionsListParams",
 								"package": "@sphericon/node"
 							}
@@ -209054,7 +209157,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11183,
+								"target": 11184,
 								"name": "EventsCreateHeaders",
 								"package": "@sphericon/node"
 							}
@@ -211260,7 +211363,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11125,
+								"target": 11126,
 								"name": "ContactsListParams",
 								"package": "@sphericon/node"
 							}
@@ -211363,7 +211466,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11151,
+								"target": 11152,
 								"name": "CustomFieldsListParams",
 								"package": "@sphericon/node"
 							}
@@ -211409,7 +211512,7 @@
 							"flags": {},
 							"type": {
 								"type": "reference",
-								"target": 11158,
+								"target": 11159,
 								"name": "CustomFieldsUnreadCountParams",
 								"package": "@sphericon/node"
 							}
@@ -211731,7 +211834,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11173,
+								"target": 11174,
 								"name": "EngagementTrackingListParams",
 								"package": "@sphericon/node"
 							}
@@ -211902,7 +212005,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11186,
+								"target": 11187,
 								"name": "EventActionsListParams",
 								"package": "@sphericon/node"
 							}
@@ -212118,7 +212221,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11190,
+								"target": 11191,
 								"name": "IntegrationsListParams",
 								"package": "@sphericon/node"
 							}
@@ -212345,7 +212448,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11225,
+								"target": 11226,
 								"name": "RuleFiringsListParams",
 								"package": "@sphericon/node"
 							}
@@ -212501,7 +212604,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11212,
+								"target": 11213,
 								"name": "RulesListParams",
 								"package": "@sphericon/node"
 							}
@@ -212756,7 +212859,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11237,
+								"target": 11238,
 								"name": "SegmentsListParams",
 								"package": "@sphericon/node"
 							}
@@ -212967,7 +213070,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11254,
+								"target": 11255,
 								"name": "SegmentVersionsListParams",
 								"package": "@sphericon/node"
 							}
@@ -213004,7 +213107,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11265,
+								"target": 11266,
 								"name": "SendingDomainRatesListParams",
 								"package": "@sphericon/node"
 							}
@@ -213127,7 +213230,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11258,
+								"target": 11259,
 								"name": "SendingDomainsListParams",
 								"package": "@sphericon/node"
 							}
@@ -213450,7 +213553,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11283,
+								"target": 11284,
 								"name": "SuppressionsListParams",
 								"package": "@sphericon/node"
 							}
@@ -213564,7 +213667,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11141,
+								"target": 11142,
 								"name": "TagsListForContactParams",
 								"package": "@sphericon/node"
 							}
@@ -213601,7 +213704,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11287,
+								"target": 11288,
 								"name": "TagsListParams",
 								"package": "@sphericon/node"
 							}
@@ -213887,7 +213990,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11297,
+								"target": 11298,
 								"name": "TemplatesListParams",
 								"package": "@sphericon/node"
 							}
@@ -214043,7 +214146,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11311,
+								"target": 11312,
 								"name": "TokensListParams",
 								"package": "@sphericon/node"
 							}
@@ -214166,7 +214269,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11315,
+								"target": 11316,
 								"name": "TopicsListParams",
 								"package": "@sphericon/node"
 							}
@@ -214481,7 +214584,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11344,
+								"target": 11345,
 								"name": "UnsubscribesListParams",
 								"package": "@sphericon/node"
 							}
@@ -214529,7 +214632,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11348,
+								"target": 11349,
 								"name": "VisitorsDeleteParams",
 								"package": "@sphericon/node"
 							}
@@ -214652,7 +214755,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11351,
+								"target": 11352,
 								"name": "WebhooksListParams",
 								"package": "@sphericon/node"
 							}
@@ -215029,7 +215132,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11194,
+								"target": 11195,
 								"name": "IntegrationsCreateHeaders",
 								"package": "@sphericon/node"
 							}
@@ -215263,7 +215366,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11190,
+								"target": 11191,
 								"name": "IntegrationsListParams",
 								"package": "@sphericon/node"
 							}
@@ -215352,7 +215455,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11200,
+								"target": 11201,
 								"name": "IntegrationsRegenerateKeyHeaders",
 								"package": "@sphericon/node"
 							}
@@ -215452,7 +215555,7 @@
 							"flags": {},
 							"type": {
 								"type": "reference",
-								"target": 11197,
+								"target": 11198,
 								"name": "IntegrationsUpdateHeaders",
 								"package": "@sphericon/node"
 							}
@@ -215696,7 +215799,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11206,
+								"target": 11207,
 								"name": "PreferenceLinksCreateHeaders",
 								"package": "@sphericon/node"
 							}
@@ -215871,7 +215974,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11209,
+								"target": 11210,
 								"name": "PrivacyErasuresCreateHeaders",
 								"package": "@sphericon/node"
 							}
@@ -215960,7 +216063,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11225,
+								"target": 11226,
 								"name": "RuleFiringsListParams",
 								"package": "@sphericon/node"
 							}
@@ -216051,7 +216154,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11216,
+								"target": 11217,
 								"name": "RulesCreateHeaders",
 								"package": "@sphericon/node"
 							}
@@ -216140,7 +216243,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11222,
+								"target": 11223,
 								"name": "RulesDeactivateHeaders",
 								"package": "@sphericon/node"
 							}
@@ -216374,7 +216477,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11212,
+								"target": 11213,
 								"name": "RulesListParams",
 								"package": "@sphericon/node"
 							}
@@ -216485,7 +216588,7 @@
 							"flags": {},
 							"type": {
 								"type": "reference",
-								"target": 11229,
+								"target": 11230,
 								"name": "RulesPublishHeaders",
 								"package": "@sphericon/node"
 							}
@@ -216580,7 +216683,7 @@
 							"flags": {},
 							"type": {
 								"type": "reference",
-								"target": 11233,
+								"target": 11234,
 								"name": "RulesRevertHeaders",
 								"package": "@sphericon/node"
 							}
@@ -216778,7 +216881,7 @@
 							"flags": {},
 							"type": {
 								"type": "reference",
-								"target": 11219,
+								"target": 11220,
 								"name": "RulesUpdateHeaders",
 								"package": "@sphericon/node"
 							}
@@ -216867,7 +216970,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11248,
+								"target": 11249,
 								"name": "SegmentsArchiveHeaders",
 								"package": "@sphericon/node"
 							}
@@ -216958,7 +217061,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11242,
+								"target": 11243,
 								"name": "SegmentsCreateHeaders",
 								"package": "@sphericon/node"
 							}
@@ -217118,7 +217221,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11237,
+								"target": 11238,
 								"name": "SegmentsListParams",
 								"package": "@sphericon/node"
 							}
@@ -217291,7 +217394,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11251,
+								"target": 11252,
 								"name": "SegmentsUnarchiveHeaders",
 								"package": "@sphericon/node"
 							}
@@ -217415,7 +217518,7 @@
 							"flags": {},
 							"type": {
 								"type": "reference",
-								"target": 11245,
+								"target": 11246,
 								"name": "SegmentsUpdateHeaders",
 								"package": "@sphericon/node"
 							}
@@ -217663,7 +217766,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11254,
+								"target": 11255,
 								"name": "SegmentVersionsListParams",
 								"package": "@sphericon/node"
 							}
@@ -217741,7 +217844,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11265,
+								"target": 11266,
 								"name": "SendingDomainRatesListParams",
 								"package": "@sphericon/node"
 							}
@@ -217832,7 +217935,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11262,
+								"target": 11263,
 								"name": "SendingDomainsCreateHeaders",
 								"package": "@sphericon/node"
 							}
@@ -218066,7 +218169,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11258,
+								"target": 11259,
 								"name": "SendingDomainsListParams",
 								"package": "@sphericon/node"
 							}
@@ -218270,7 +218373,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11268,
+								"target": 11269,
 								"name": "SendingDomainsVerifyHeaders",
 								"package": "@sphericon/node"
 							}
@@ -218450,7 +218553,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11271,
+								"target": 11272,
 								"name": "SmsBroadcastsCreateHeaders",
 								"package": "@sphericon/node"
 							}
@@ -218634,7 +218737,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11277,
+								"target": 11278,
 								"name": "SmsBroadcastsTestSendHeaders",
 								"package": "@sphericon/node"
 							}
@@ -218758,7 +218861,7 @@
 							"flags": {},
 							"type": {
 								"type": "reference",
-								"target": 11274,
+								"target": 11275,
 								"name": "SmsBroadcastsUpdateHeaders",
 								"package": "@sphericon/node"
 							}
@@ -218849,7 +218952,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11280,
+								"target": 11281,
 								"name": "SuppressionsCreateHeaders",
 								"package": "@sphericon/node"
 							}
@@ -219009,7 +219112,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11283,
+								"target": 11284,
 								"name": "SuppressionsListParams",
 								"package": "@sphericon/node"
 							}
@@ -219111,7 +219214,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11145,
+								"target": 11146,
 								"name": "TagsApplyHeaders",
 								"package": "@sphericon/node"
 							}
@@ -219263,7 +219366,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11287,
+								"target": 11288,
 								"name": "TagsListParams",
 								"package": "@sphericon/node"
 							}
@@ -219352,7 +219455,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11141,
+								"target": 11142,
 								"name": "TagsListForContactParams",
 								"package": "@sphericon/node"
 							}
@@ -219528,7 +219631,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11291,
+								"target": 11292,
 								"name": "TelegramBroadcastsCreateHeaders",
 								"package": "@sphericon/node"
 							}
@@ -219734,7 +219837,7 @@
 							"flags": {},
 							"type": {
 								"type": "reference",
-								"target": 11294,
+								"target": 11295,
 								"name": "TelegramBroadcastsUpdateHeaders",
 								"package": "@sphericon/node"
 							}
@@ -219844,7 +219947,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11148,
+								"target": 11149,
 								"name": "TelegramStartLinksIssueHeaders",
 								"package": "@sphericon/node"
 							}
@@ -219935,7 +220038,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11302,
+								"target": 11303,
 								"name": "TemplatesCreateHeaders",
 								"package": "@sphericon/node"
 							}
@@ -220169,7 +220272,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11297,
+								"target": 11298,
 								"name": "TemplatesListParams",
 								"package": "@sphericon/node"
 							}
@@ -220293,7 +220396,7 @@
 							"flags": {},
 							"type": {
 								"type": "reference",
-								"target": 11305,
+								"target": 11306,
 								"name": "TemplatesUpdateHeaders",
 								"package": "@sphericon/node"
 							}
@@ -220384,7 +220487,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11308,
+								"target": 11309,
 								"name": "TokensCreateHeaders",
 								"package": "@sphericon/node"
 							}
@@ -220610,7 +220713,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11311,
+								"target": 11312,
 								"name": "TokensListParams",
 								"package": "@sphericon/node"
 							}
@@ -220699,7 +220802,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11326,
+								"target": 11327,
 								"name": "TopicsArchiveHeaders",
 								"package": "@sphericon/node"
 							}
@@ -220790,7 +220893,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11320,
+								"target": 11321,
 								"name": "TopicsCreateHeaders",
 								"package": "@sphericon/node"
 							}
@@ -220950,7 +221053,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11315,
+								"target": 11316,
 								"name": "TopicsListParams",
 								"package": "@sphericon/node"
 							}
@@ -221039,7 +221142,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11329,
+								"target": 11330,
 								"name": "TopicsUnarchiveHeaders",
 								"package": "@sphericon/node"
 							}
@@ -221163,7 +221266,7 @@
 							"flags": {},
 							"type": {
 								"type": "reference",
-								"target": 11323,
+								"target": 11324,
 								"name": "TopicsUpdateHeaders",
 								"package": "@sphericon/node"
 							}
@@ -221254,7 +221357,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11332,
+								"target": 11333,
 								"name": "TrackingDomainsCreateHeaders",
 								"package": "@sphericon/node"
 							}
@@ -221562,7 +221665,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11335,
+								"target": 11336,
 								"name": "TrackingDomainsVerifyHeaders",
 								"package": "@sphericon/node"
 							}
@@ -221757,7 +221860,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11338,
+								"target": 11339,
 								"name": "UnsubscribeLiftsCreateHeaders",
 								"package": "@sphericon/node"
 							}
@@ -221952,7 +222055,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11341,
+								"target": 11342,
 								"name": "UnsubscribesCreateHeaders",
 								"package": "@sphericon/node"
 							}
@@ -222112,7 +222215,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11344,
+								"target": 11345,
 								"name": "UnsubscribesListParams",
 								"package": "@sphericon/node"
 							}
@@ -222201,7 +222304,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11348,
+								"target": 11349,
 								"name": "VisitorsDeleteParams",
 								"package": "@sphericon/node"
 							}
@@ -222292,7 +222395,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11355,
+								"target": 11356,
 								"name": "WebhooksCreateHeaders",
 								"package": "@sphericon/node"
 							}
@@ -222526,7 +222629,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11351,
+								"target": 11352,
 								"name": "WebhooksListParams",
 								"package": "@sphericon/node"
 							}
@@ -222615,7 +222718,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11361,
+								"target": 11362,
 								"name": "WebhooksRegenerateSecretHeaders",
 								"package": "@sphericon/node"
 							}
@@ -222717,7 +222820,7 @@
 							},
 							"type": {
 								"type": "reference",
-								"target": 11364,
+								"target": 11365,
 								"name": "WebhooksTestHeaders",
 								"package": "@sphericon/node"
 							}
@@ -222817,7 +222920,7 @@
 							"flags": {},
 							"type": {
 								"type": "reference",
-								"target": 11358,
+								"target": 11359,
 								"name": "WebhooksUpdateHeaders",
 								"package": "@sphericon/node"
 							}
@@ -223650,7 +223753,7 @@
 				10398,
 				10409,
 				7505,
-				11370,
+				11371,
 				6007,
 				6538,
 				6011,
@@ -224080,7 +224183,7 @@
 				7264,
 				7131,
 				7292,
-				11138,
+				11139,
 				1437,
 				1423,
 				1427,
@@ -224179,7 +224282,7 @@
 				1089,
 				1096,
 				1093,
-				11119,
+				11120,
 				1234,
 				1220,
 				1224,
@@ -224190,13 +224293,13 @@
 				1180,
 				1187,
 				1184,
-				11122,
+				11123,
 				1257,
 				1243,
 				1247,
 				1254,
 				1251,
-				11203,
+				11204,
 				2263,
 				2249,
 				2253,
@@ -224208,7 +224311,7 @@
 				1043,
 				1050,
 				1047,
-				11116,
+				11117,
 				1145,
 				1131,
 				1135,
@@ -224263,13 +224366,13 @@
 				7859,
 				7864,
 				7873,
-				11132,
+				11133,
 				1347,
 				1333,
 				1337,
 				1344,
 				1341,
-				11129,
+				11130,
 				1325,
 				1311,
 				1315,
@@ -224285,13 +224388,13 @@
 				1359,
 				1366,
 				1363,
-				11125,
+				11126,
 				1303,
 				1289,
 				1293,
 				1300,
 				1297,
-				11135,
+				11136,
 				1391,
 				1377,
 				1381,
@@ -224322,19 +224425,19 @@
 				1612,
 				1619,
 				1616,
-				11151,
+				11152,
 				1600,
 				1586,
 				1590,
 				1597,
 				1594,
-				11158,
+				11159,
 				1668,
 				1654,
 				1658,
 				1665,
 				1662,
-				11155,
+				11156,
 				1644,
 				1630,
 				1634,
@@ -224370,7 +224473,7 @@
 				8555,
 				8026,
 				8568,
-				11161,
+				11162,
 				1713,
 				1699,
 				1703,
@@ -224381,13 +224484,13 @@
 				1725,
 				1732,
 				1729,
-				11167,
+				11168,
 				1781,
 				1767,
 				1771,
 				1778,
 				1775,
-				11164,
+				11165,
 				1757,
 				1743,
 				1747,
@@ -224427,7 +224530,7 @@
 				1838,
 				1845,
 				1842,
-				11170,
+				11171,
 				1826,
 				1812,
 				1816,
@@ -224447,7 +224550,7 @@
 				1880,
 				1887,
 				1884,
-				11177,
+				11178,
 				1912,
 				1898,
 				1902,
@@ -224455,7 +224558,7 @@
 				1906,
 				6259,
 				5614,
-				11173,
+				11174,
 				1868,
 				1854,
 				1858,
@@ -224464,7 +224567,7 @@
 				8924,
 				7182,
 				7175,
-				11180,
+				11181,
 				1934,
 				1920,
 				1924,
@@ -224507,7 +224610,7 @@
 				7631,
 				7636,
 				9117,
-				11186,
+				11187,
 				2022,
 				2008,
 				2012,
@@ -224525,7 +224628,7 @@
 				4999,
 				5099,
 				9130,
-				11183,
+				11184,
 				2000,
 				1986,
 				1990,
@@ -224588,7 +224691,7 @@
 				7430,
 				9223,
 				9224,
-				11194,
+				11195,
 				2108,
 				2094,
 				2098,
@@ -224604,19 +224707,19 @@
 				2120,
 				2127,
 				2124,
-				11190,
+				11191,
 				2086,
 				2072,
 				2076,
 				2083,
 				2080,
-				11200,
+				11201,
 				2198,
 				2184,
 				2188,
 				2195,
 				2192,
-				11197,
+				11198,
 				2152,
 				2138,
 				2142,
@@ -224718,7 +224821,7 @@
 				6547,
 				9810,
 				4111,
-				11206,
+				11207,
 				2286,
 				2272,
 				2276,
@@ -224735,7 +224838,7 @@
 				2298,
 				2305,
 				2302,
-				11209,
+				11210,
 				2329,
 				2315,
 				2319,
@@ -224776,7 +224879,7 @@
 				10026,
 				10038,
 				8107,
-				11225,
+				11226,
 				2529,
 				2515,
 				2519,
@@ -224786,13 +224889,13 @@
 				9999,
 				9955,
 				8119,
-				11216,
+				11217,
 				2393,
 				2379,
 				2383,
 				2390,
 				2387,
-				11222,
+				11223,
 				2483,
 				2469,
 				2473,
@@ -224808,19 +224911,19 @@
 				2405,
 				2412,
 				2409,
-				11212,
+				11213,
 				2371,
 				2357,
 				2361,
 				2368,
 				2365,
-				11229,
+				11230,
 				2553,
 				2539,
 				2543,
 				2550,
 				2547,
-				11233,
+				11234,
 				2576,
 				2562,
 				2566,
@@ -224831,7 +224934,7 @@
 				2589,
 				2596,
 				2593,
-				11219,
+				11220,
 				2437,
 				2423,
 				2427,
@@ -224844,13 +224947,13 @@
 				10078,
 				10079,
 				8201,
-				11248,
+				11249,
 				2732,
 				2718,
 				2722,
 				2729,
 				2726,
-				11242,
+				11243,
 				2643,
 				2629,
 				2633,
@@ -224861,7 +224964,7 @@
 				2676,
 				2683,
 				2680,
-				11237,
+				11238,
 				2621,
 				2607,
 				2611,
@@ -224872,13 +224975,13 @@
 				2655,
 				2662,
 				2659,
-				11251,
+				11252,
 				2755,
 				2741,
 				2745,
 				2752,
 				2749,
-				11245,
+				11246,
 				2708,
 				2694,
 				2698,
@@ -224896,7 +224999,7 @@
 				2814,
 				2821,
 				2818,
-				11254,
+				11255,
 				2800,
 				2786,
 				2790,
@@ -224904,13 +225007,13 @@
 				2794,
 				7341,
 				10136,
-				11265,
+				11266,
 				2892,
 				2878,
 				2882,
 				2889,
 				2886,
-				11262,
+				11263,
 				2870,
 				2856,
 				2860,
@@ -224926,7 +225029,7 @@
 				2904,
 				2911,
 				2908,
-				11258,
+				11259,
 				2848,
 				2834,
 				2838,
@@ -224937,7 +225040,7 @@
 				2926,
 				2933,
 				2930,
-				11268,
+				11269,
 				2981,
 				2967,
 				2971,
@@ -224977,7 +225080,7 @@
 				10236,
 				8217,
 				10244,
-				11271,
+				11272,
 				3004,
 				2990,
 				2994,
@@ -224988,13 +225091,13 @@
 				3016,
 				3023,
 				3020,
-				11277,
+				11278,
 				3072,
 				3058,
 				3062,
 				3069,
 				3066,
-				11274,
+				11275,
 				3048,
 				3034,
 				3038,
@@ -225037,7 +225140,7 @@
 				10462,
 				10445,
 				7144,
-				11280,
+				11281,
 				3096,
 				3082,
 				3086,
@@ -225048,7 +225151,7 @@
 				3130,
 				3137,
 				3134,
-				11283,
+				11284,
 				3118,
 				3104,
 				3108,
@@ -225060,7 +225163,7 @@
 				8275,
 				6242,
 				5579,
-				11145,
+				11146,
 				1528,
 				1514,
 				1518,
@@ -225071,13 +225174,13 @@
 				3174,
 				3181,
 				3178,
-				11141,
+				11142,
 				1504,
 				1490,
 				1494,
 				1501,
 				1498,
-				11287,
+				11288,
 				3162,
 				3148,
 				3152,
@@ -225094,7 +225197,7 @@
 				10615,
 				8240,
 				10626,
-				11291,
+				11292,
 				3206,
 				3192,
 				3196,
@@ -225105,7 +225208,7 @@
 				3218,
 				3225,
 				3222,
-				11294,
+				11295,
 				3250,
 				3236,
 				3240,
@@ -225123,7 +225226,7 @@
 				10545,
 				10549,
 				10700,
-				11148,
+				11149,
 				1576,
 				1562,
 				1566,
@@ -225139,7 +225242,7 @@
 				10529,
 				10741,
 				8258,
-				11302,
+				11303,
 				3296,
 				3282,
 				3286,
@@ -225156,13 +225259,13 @@
 				3315,
 				3312,
 				11008,
-				11297,
+				11298,
 				3274,
 				3260,
 				3264,
 				3271,
 				3268,
-				11305,
+				11306,
 				3340,
 				3326,
 				3330,
@@ -225175,7 +225278,7 @@
 				4112,
 				7832,
 				10789,
-				11308,
+				11309,
 				3386,
 				3372,
 				3376,
@@ -225191,19 +225294,19 @@
 				3420,
 				3427,
 				3424,
-				11311,
+				11312,
 				3408,
 				3394,
 				3398,
 				3405,
 				3402,
-				11326,
+				11327,
 				3564,
 				3550,
 				3554,
 				3561,
 				3558,
-				11320,
+				11321,
 				3496,
 				3482,
 				3486,
@@ -225214,26 +225317,26 @@
 				3508,
 				3515,
 				3512,
-				11315,
+				11316,
 				3474,
 				3460,
 				3464,
 				3471,
 				3468,
-				11329,
+				11330,
 				3587,
 				3573,
 				3577,
 				3584,
 				3581,
-				11323,
+				11324,
 				3540,
 				3526,
 				3530,
 				3537,
 				3534,
 				10805,
-				11332,
+				11333,
 				3630,
 				3616,
 				3620,
@@ -225255,7 +225358,7 @@
 				3664,
 				3671,
 				3668,
-				11335,
+				11336,
 				3696,
 				3682,
 				3686,
@@ -225264,13 +225367,13 @@
 				10815,
 				6372,
 				5798,
-				11338,
+				11339,
 				3719,
 				3705,
 				3709,
 				3716,
 				3713,
-				11341,
+				11342,
 				3741,
 				3727,
 				3731,
@@ -225281,7 +225384,7 @@
 				3775,
 				3782,
 				3779,
-				11344,
+				11345,
 				3763,
 				3749,
 				3753,
@@ -225290,7 +225393,7 @@
 				7499,
 				5398,
 				10940,
-				11348,
+				11349,
 				3807,
 				3793,
 				3797,
@@ -225325,7 +225428,7 @@
 				10955,
 				8357,
 				8353,
-				11355,
+				11356,
 				3853,
 				3839,
 				3843,
@@ -225341,25 +225444,25 @@
 				3865,
 				3872,
 				3869,
-				11351,
+				11352,
 				3831,
 				3817,
 				3821,
 				3828,
 				3825,
-				11361,
+				11362,
 				3943,
 				3929,
 				3933,
 				3940,
 				3937,
-				11364,
+				11365,
 				3966,
 				3952,
 				3956,
 				3963,
 				3960,
-				11358,
+				11359,
 				3897,
 				3883,
 				3887,
@@ -225898,7 +226001,7 @@
 				703,
 				724,
 				682,
-				11367,
+				11368,
 				1441,
 				767,
 				812,
@@ -276536,7 +276639,7 @@
 		"10435": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "StoreOrderEventHistory.nextBefore"
+			"qualifiedName": "StoreOrderEventHistory.nextCursor"
 		},
 		"10436": {
 			"packageName": "@sphericon/node",
@@ -279801,887 +279904,887 @@
 		"11115": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.before"
+			"qualifiedName": "__type.cursor"
 		},
 		"11116": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "ConnectionsRunOrderImportHeaders"
+			"qualifiedName": "__type.limit"
 		},
-		"11118": {
+		"11117": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.Idempotency-Key"
+			"qualifiedName": "ConnectionsRunOrderImportHeaders"
 		},
 		"11119": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "ConnectionsPauseHeaders"
+			"qualifiedName": "__type.Idempotency-Key"
 		},
-		"11121": {
+		"11120": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.Idempotency-Key"
+			"qualifiedName": "ConnectionsPauseHeaders"
 		},
 		"11122": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "ConnectionsResumeHeaders"
+			"qualifiedName": "__type.Idempotency-Key"
 		},
-		"11124": {
+		"11123": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.Idempotency-Key"
+			"qualifiedName": "ConnectionsResumeHeaders"
 		},
 		"11125": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "ContactsListParams"
+			"qualifiedName": "__type.Idempotency-Key"
 		},
-		"11127": {
+		"11126": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.cursor"
+			"qualifiedName": "ContactsListParams"
 		},
 		"11128": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.limit"
+			"qualifiedName": "__type.cursor"
 		},
 		"11129": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "ContactsCreateHeaders"
+			"qualifiedName": "__type.limit"
 		},
-		"11131": {
+		"11130": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.Idempotency-Key"
+			"qualifiedName": "ContactsCreateHeaders"
 		},
 		"11132": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "ContactsBatchUpsertHeaders"
+			"qualifiedName": "__type.Idempotency-Key"
 		},
-		"11134": {
+		"11133": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.Idempotency-Key"
+			"qualifiedName": "ContactsBatchUpsertHeaders"
 		},
 		"11135": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "ContactsUpdateHeaders"
+			"qualifiedName": "__type.Idempotency-Key"
 		},
-		"11137": {
+		"11136": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.If-Match"
+			"qualifiedName": "ContactsUpdateHeaders"
 		},
 		"11138": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "ConfirmationRequestsCreateHeaders"
+			"qualifiedName": "__type.If-Match"
 		},
-		"11140": {
+		"11139": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.Idempotency-Key"
+			"qualifiedName": "ConfirmationRequestsCreateHeaders"
 		},
 		"11141": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "TagsListForContactParams"
+			"qualifiedName": "__type.Idempotency-Key"
 		},
-		"11143": {
+		"11142": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.cursor"
+			"qualifiedName": "TagsListForContactParams"
 		},
 		"11144": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.limit"
+			"qualifiedName": "__type.cursor"
 		},
 		"11145": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "TagsApplyHeaders"
+			"qualifiedName": "__type.limit"
 		},
-		"11147": {
+		"11146": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.Idempotency-Key"
+			"qualifiedName": "TagsApplyHeaders"
 		},
 		"11148": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "TelegramStartLinksIssueHeaders"
+			"qualifiedName": "__type.Idempotency-Key"
 		},
-		"11150": {
+		"11149": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.Idempotency-Key"
+			"qualifiedName": "TelegramStartLinksIssueHeaders"
 		},
 		"11151": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "CustomFieldsListParams"
+			"qualifiedName": "__type.Idempotency-Key"
 		},
-		"11153": {
+		"11152": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.cursor"
+			"qualifiedName": "CustomFieldsListParams"
 		},
 		"11154": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.limit"
+			"qualifiedName": "__type.cursor"
 		},
 		"11155": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "CustomFieldsUpdateHeaders"
+			"qualifiedName": "__type.limit"
 		},
-		"11157": {
+		"11156": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.If-Match"
+			"qualifiedName": "CustomFieldsUpdateHeaders"
 		},
 		"11158": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "CustomFieldsUnreadCountParams"
+			"qualifiedName": "__type.If-Match"
 		},
-		"11160": {
+		"11159": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.type"
+			"qualifiedName": "CustomFieldsUnreadCountParams"
 		},
 		"11161": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "EmailBroadcastsCreateHeaders"
+			"qualifiedName": "__type.type"
 		},
-		"11163": {
+		"11162": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.Idempotency-Key"
+			"qualifiedName": "EmailBroadcastsCreateHeaders"
 		},
 		"11164": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "EmailBroadcastsUpdateHeaders"
+			"qualifiedName": "__type.Idempotency-Key"
 		},
-		"11166": {
+		"11165": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.If-Match"
+			"qualifiedName": "EmailBroadcastsUpdateHeaders"
 		},
 		"11167": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "EmailBroadcastsTestSendHeaders"
+			"qualifiedName": "__type.If-Match"
 		},
-		"11169": {
+		"11168": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.Idempotency-Key"
+			"qualifiedName": "EmailBroadcastsTestSendHeaders"
 		},
 		"11170": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "EmailsSendHeaders"
+			"qualifiedName": "__type.Idempotency-Key"
 		},
-		"11172": {
+		"11171": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.Idempotency-Key"
+			"qualifiedName": "EmailsSendHeaders"
 		},
 		"11173": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "EngagementTrackingListParams"
+			"qualifiedName": "__type.Idempotency-Key"
 		},
-		"11175": {
+		"11174": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.cursor"
+			"qualifiedName": "EngagementTrackingListParams"
 		},
 		"11176": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.limit"
+			"qualifiedName": "__type.cursor"
 		},
 		"11177": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "EngagementTrackingGrantsCreateHeaders"
+			"qualifiedName": "__type.limit"
 		},
-		"11179": {
+		"11178": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.Idempotency-Key"
+			"qualifiedName": "EngagementTrackingGrantsCreateHeaders"
 		},
 		"11180": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "EngagementTrackingRefusalsCreateHeaders"
+			"qualifiedName": "__type.Idempotency-Key"
 		},
-		"11182": {
+		"11181": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.Idempotency-Key"
+			"qualifiedName": "EngagementTrackingRefusalsCreateHeaders"
 		},
 		"11183": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "EventsCreateHeaders"
+			"qualifiedName": "__type.Idempotency-Key"
 		},
-		"11185": {
+		"11184": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.Idempotency-Key"
+			"qualifiedName": "EventsCreateHeaders"
 		},
 		"11186": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "EventActionsListParams"
+			"qualifiedName": "__type.Idempotency-Key"
 		},
-		"11188": {
+		"11187": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.cursor"
+			"qualifiedName": "EventActionsListParams"
 		},
 		"11189": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.limit"
+			"qualifiedName": "__type.cursor"
 		},
 		"11190": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "IntegrationsListParams"
+			"qualifiedName": "__type.limit"
 		},
-		"11192": {
+		"11191": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.cursor"
+			"qualifiedName": "IntegrationsListParams"
 		},
 		"11193": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.limit"
+			"qualifiedName": "__type.cursor"
 		},
 		"11194": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "IntegrationsCreateHeaders"
+			"qualifiedName": "__type.limit"
 		},
-		"11196": {
+		"11195": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.Idempotency-Key"
+			"qualifiedName": "IntegrationsCreateHeaders"
 		},
 		"11197": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "IntegrationsUpdateHeaders"
+			"qualifiedName": "__type.Idempotency-Key"
 		},
-		"11199": {
+		"11198": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.If-Match"
+			"qualifiedName": "IntegrationsUpdateHeaders"
 		},
 		"11200": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "IntegrationsRegenerateKeyHeaders"
+			"qualifiedName": "__type.If-Match"
 		},
-		"11202": {
+		"11201": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.Idempotency-Key"
+			"qualifiedName": "IntegrationsRegenerateKeyHeaders"
 		},
 		"11203": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "ConnectionsRetryStoreOrderEventHeaders"
+			"qualifiedName": "__type.Idempotency-Key"
 		},
-		"11205": {
+		"11204": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.Idempotency-Key"
+			"qualifiedName": "ConnectionsRetryStoreOrderEventHeaders"
 		},
 		"11206": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "PreferenceLinksCreateHeaders"
+			"qualifiedName": "__type.Idempotency-Key"
 		},
-		"11208": {
+		"11207": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.Idempotency-Key"
+			"qualifiedName": "PreferenceLinksCreateHeaders"
 		},
 		"11209": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "PrivacyErasuresCreateHeaders"
+			"qualifiedName": "__type.Idempotency-Key"
 		},
-		"11211": {
+		"11210": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.Idempotency-Key"
+			"qualifiedName": "PrivacyErasuresCreateHeaders"
 		},
 		"11212": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "RulesListParams"
+			"qualifiedName": "__type.Idempotency-Key"
 		},
-		"11214": {
+		"11213": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.cursor"
+			"qualifiedName": "RulesListParams"
 		},
 		"11215": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.limit"
+			"qualifiedName": "__type.cursor"
 		},
 		"11216": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "RulesCreateHeaders"
+			"qualifiedName": "__type.limit"
 		},
-		"11218": {
+		"11217": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.Idempotency-Key"
+			"qualifiedName": "RulesCreateHeaders"
 		},
 		"11219": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "RulesUpdateHeaders"
+			"qualifiedName": "__type.Idempotency-Key"
 		},
-		"11221": {
+		"11220": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.If-Match"
+			"qualifiedName": "RulesUpdateHeaders"
 		},
 		"11222": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "RulesDeactivateHeaders"
+			"qualifiedName": "__type.If-Match"
 		},
-		"11224": {
+		"11223": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.Idempotency-Key"
+			"qualifiedName": "RulesDeactivateHeaders"
 		},
 		"11225": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "RuleFiringsListParams"
+			"qualifiedName": "__type.Idempotency-Key"
 		},
-		"11227": {
+		"11226": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.cursor"
+			"qualifiedName": "RuleFiringsListParams"
 		},
 		"11228": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.limit"
+			"qualifiedName": "__type.cursor"
 		},
 		"11229": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "RulesPublishHeaders"
+			"qualifiedName": "__type.limit"
 		},
-		"11231": {
+		"11230": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.Idempotency-Key"
+			"qualifiedName": "RulesPublishHeaders"
 		},
 		"11232": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.If-Match"
+			"qualifiedName": "__type.Idempotency-Key"
 		},
 		"11233": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "RulesRevertHeaders"
+			"qualifiedName": "__type.If-Match"
 		},
-		"11235": {
+		"11234": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.Idempotency-Key"
+			"qualifiedName": "RulesRevertHeaders"
 		},
 		"11236": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.If-Match"
+			"qualifiedName": "__type.Idempotency-Key"
 		},
 		"11237": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "SegmentsListParams"
+			"qualifiedName": "__type.If-Match"
 		},
-		"11239": {
+		"11238": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.cursor"
+			"qualifiedName": "SegmentsListParams"
 		},
 		"11240": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.limit"
+			"qualifiedName": "__type.cursor"
 		},
 		"11241": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.archived"
+			"qualifiedName": "__type.limit"
 		},
 		"11242": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "SegmentsCreateHeaders"
+			"qualifiedName": "__type.archived"
 		},
-		"11244": {
+		"11243": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.Idempotency-Key"
+			"qualifiedName": "SegmentsCreateHeaders"
 		},
 		"11245": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "SegmentsUpdateHeaders"
+			"qualifiedName": "__type.Idempotency-Key"
 		},
-		"11247": {
+		"11246": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.If-Match"
+			"qualifiedName": "SegmentsUpdateHeaders"
 		},
 		"11248": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "SegmentsArchiveHeaders"
+			"qualifiedName": "__type.If-Match"
 		},
-		"11250": {
+		"11249": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.Idempotency-Key"
+			"qualifiedName": "SegmentsArchiveHeaders"
 		},
 		"11251": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "SegmentsUnarchiveHeaders"
+			"qualifiedName": "__type.Idempotency-Key"
 		},
-		"11253": {
+		"11252": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.Idempotency-Key"
+			"qualifiedName": "SegmentsUnarchiveHeaders"
 		},
 		"11254": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "SegmentVersionsListParams"
+			"qualifiedName": "__type.Idempotency-Key"
 		},
-		"11256": {
+		"11255": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.cursor"
+			"qualifiedName": "SegmentVersionsListParams"
 		},
 		"11257": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.limit"
+			"qualifiedName": "__type.cursor"
 		},
 		"11258": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "SendingDomainsListParams"
+			"qualifiedName": "__type.limit"
 		},
-		"11260": {
+		"11259": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.cursor"
+			"qualifiedName": "SendingDomainsListParams"
 		},
 		"11261": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.limit"
+			"qualifiedName": "__type.cursor"
 		},
 		"11262": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "SendingDomainsCreateHeaders"
+			"qualifiedName": "__type.limit"
 		},
-		"11264": {
+		"11263": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.Idempotency-Key"
+			"qualifiedName": "SendingDomainsCreateHeaders"
 		},
 		"11265": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "SendingDomainRatesListParams"
+			"qualifiedName": "__type.Idempotency-Key"
 		},
-		"11267": {
+		"11266": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.windowDays"
+			"qualifiedName": "SendingDomainRatesListParams"
 		},
 		"11268": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "SendingDomainsVerifyHeaders"
+			"qualifiedName": "__type.windowDays"
 		},
-		"11270": {
+		"11269": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.Idempotency-Key"
+			"qualifiedName": "SendingDomainsVerifyHeaders"
 		},
 		"11271": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "SmsBroadcastsCreateHeaders"
+			"qualifiedName": "__type.Idempotency-Key"
 		},
-		"11273": {
+		"11272": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.Idempotency-Key"
+			"qualifiedName": "SmsBroadcastsCreateHeaders"
 		},
 		"11274": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "SmsBroadcastsUpdateHeaders"
+			"qualifiedName": "__type.Idempotency-Key"
 		},
-		"11276": {
+		"11275": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.If-Match"
+			"qualifiedName": "SmsBroadcastsUpdateHeaders"
 		},
 		"11277": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "SmsBroadcastsTestSendHeaders"
+			"qualifiedName": "__type.If-Match"
 		},
-		"11279": {
+		"11278": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.Idempotency-Key"
+			"qualifiedName": "SmsBroadcastsTestSendHeaders"
 		},
 		"11280": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "SuppressionsCreateHeaders"
+			"qualifiedName": "__type.Idempotency-Key"
 		},
-		"11282": {
+		"11281": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.Idempotency-Key"
+			"qualifiedName": "SuppressionsCreateHeaders"
 		},
 		"11283": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "SuppressionsListParams"
+			"qualifiedName": "__type.Idempotency-Key"
 		},
-		"11285": {
+		"11284": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.cursor"
+			"qualifiedName": "SuppressionsListParams"
 		},
 		"11286": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.limit"
+			"qualifiedName": "__type.cursor"
 		},
 		"11287": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "TagsListParams"
+			"qualifiedName": "__type.limit"
 		},
-		"11289": {
+		"11288": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.cursor"
+			"qualifiedName": "TagsListParams"
 		},
 		"11290": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.limit"
+			"qualifiedName": "__type.cursor"
 		},
 		"11291": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "TelegramBroadcastsCreateHeaders"
+			"qualifiedName": "__type.limit"
 		},
-		"11293": {
+		"11292": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.Idempotency-Key"
+			"qualifiedName": "TelegramBroadcastsCreateHeaders"
 		},
 		"11294": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "TelegramBroadcastsUpdateHeaders"
+			"qualifiedName": "__type.Idempotency-Key"
 		},
-		"11296": {
+		"11295": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.If-Match"
+			"qualifiedName": "TelegramBroadcastsUpdateHeaders"
 		},
 		"11297": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "TemplatesListParams"
+			"qualifiedName": "__type.If-Match"
 		},
-		"11299": {
+		"11298": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.cursor"
+			"qualifiedName": "TemplatesListParams"
 		},
 		"11300": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.limit"
+			"qualifiedName": "__type.cursor"
 		},
 		"11301": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.purpose"
+			"qualifiedName": "__type.limit"
 		},
 		"11302": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "TemplatesCreateHeaders"
+			"qualifiedName": "__type.purpose"
 		},
-		"11304": {
+		"11303": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.Idempotency-Key"
+			"qualifiedName": "TemplatesCreateHeaders"
 		},
 		"11305": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "TemplatesUpdateHeaders"
+			"qualifiedName": "__type.Idempotency-Key"
 		},
-		"11307": {
+		"11306": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.If-Match"
+			"qualifiedName": "TemplatesUpdateHeaders"
 		},
 		"11308": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "TokensCreateHeaders"
+			"qualifiedName": "__type.If-Match"
 		},
-		"11310": {
+		"11309": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.Idempotency-Key"
+			"qualifiedName": "TokensCreateHeaders"
 		},
 		"11311": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "TokensListParams"
+			"qualifiedName": "__type.Idempotency-Key"
 		},
-		"11313": {
+		"11312": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.cursor"
+			"qualifiedName": "TokensListParams"
 		},
 		"11314": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.limit"
+			"qualifiedName": "__type.cursor"
 		},
 		"11315": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "TopicsListParams"
+			"qualifiedName": "__type.limit"
 		},
-		"11317": {
+		"11316": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.cursor"
+			"qualifiedName": "TopicsListParams"
 		},
 		"11318": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.limit"
+			"qualifiedName": "__type.cursor"
 		},
 		"11319": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.archived"
+			"qualifiedName": "__type.limit"
 		},
 		"11320": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "TopicsCreateHeaders"
+			"qualifiedName": "__type.archived"
 		},
-		"11322": {
+		"11321": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.Idempotency-Key"
+			"qualifiedName": "TopicsCreateHeaders"
 		},
 		"11323": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "TopicsUpdateHeaders"
+			"qualifiedName": "__type.Idempotency-Key"
 		},
-		"11325": {
+		"11324": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.If-Match"
+			"qualifiedName": "TopicsUpdateHeaders"
 		},
 		"11326": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "TopicsArchiveHeaders"
+			"qualifiedName": "__type.If-Match"
 		},
-		"11328": {
+		"11327": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.Idempotency-Key"
+			"qualifiedName": "TopicsArchiveHeaders"
 		},
 		"11329": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "TopicsUnarchiveHeaders"
+			"qualifiedName": "__type.Idempotency-Key"
 		},
-		"11331": {
+		"11330": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.Idempotency-Key"
+			"qualifiedName": "TopicsUnarchiveHeaders"
 		},
 		"11332": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "TrackingDomainsCreateHeaders"
+			"qualifiedName": "__type.Idempotency-Key"
 		},
-		"11334": {
+		"11333": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.Idempotency-Key"
+			"qualifiedName": "TrackingDomainsCreateHeaders"
 		},
 		"11335": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "TrackingDomainsVerifyHeaders"
+			"qualifiedName": "__type.Idempotency-Key"
 		},
-		"11337": {
+		"11336": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.Idempotency-Key"
+			"qualifiedName": "TrackingDomainsVerifyHeaders"
 		},
 		"11338": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "UnsubscribeLiftsCreateHeaders"
+			"qualifiedName": "__type.Idempotency-Key"
 		},
-		"11340": {
+		"11339": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.Idempotency-Key"
+			"qualifiedName": "UnsubscribeLiftsCreateHeaders"
 		},
 		"11341": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "UnsubscribesCreateHeaders"
+			"qualifiedName": "__type.Idempotency-Key"
 		},
-		"11343": {
+		"11342": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.Idempotency-Key"
+			"qualifiedName": "UnsubscribesCreateHeaders"
 		},
 		"11344": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "UnsubscribesListParams"
+			"qualifiedName": "__type.Idempotency-Key"
 		},
-		"11346": {
+		"11345": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.cursor"
+			"qualifiedName": "UnsubscribesListParams"
 		},
 		"11347": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.limit"
+			"qualifiedName": "__type.cursor"
 		},
 		"11348": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "VisitorsDeleteParams"
+			"qualifiedName": "__type.limit"
 		},
-		"11350": {
+		"11349": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.visitorNamespace"
+			"qualifiedName": "VisitorsDeleteParams"
 		},
 		"11351": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "WebhooksListParams"
+			"qualifiedName": "__type.visitorNamespace"
 		},
-		"11353": {
+		"11352": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.cursor"
+			"qualifiedName": "WebhooksListParams"
 		},
 		"11354": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.limit"
+			"qualifiedName": "__type.cursor"
 		},
 		"11355": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "WebhooksCreateHeaders"
+			"qualifiedName": "__type.limit"
 		},
-		"11357": {
+		"11356": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.Idempotency-Key"
+			"qualifiedName": "WebhooksCreateHeaders"
 		},
 		"11358": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "WebhooksUpdateHeaders"
+			"qualifiedName": "__type.Idempotency-Key"
 		},
-		"11360": {
+		"11359": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.If-Match"
+			"qualifiedName": "WebhooksUpdateHeaders"
 		},
 		"11361": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "WebhooksRegenerateSecretHeaders"
+			"qualifiedName": "__type.If-Match"
 		},
-		"11363": {
+		"11362": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.Idempotency-Key"
+			"qualifiedName": "WebhooksRegenerateSecretHeaders"
 		},
 		"11364": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "WebhooksTestHeaders"
+			"qualifiedName": "__type.Idempotency-Key"
 		},
-		"11366": {
+		"11365": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.Idempotency-Key"
+			"qualifiedName": "WebhooksTestHeaders"
 		},
 		"11367": {
 			"packageName": "@sphericon/node",
-			"packagePath": "src/transport.ts",
-			"qualifiedName": "configure"
+			"packagePath": "src/generated/external/models.ts",
+			"qualifiedName": "__type.Idempotency-Key"
 		},
 		"11368": {
 			"packageName": "@sphericon/node",
@@ -280691,19 +280794,24 @@
 		"11369": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/transport.ts",
-			"qualifiedName": "__0"
+			"qualifiedName": "configure"
 		},
 		"11370": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/transport.ts",
-			"qualifiedName": "SphericonConfig"
+			"qualifiedName": "__0"
 		},
 		"11371": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/transport.ts",
-			"qualifiedName": "SphericonConfig.baseUrl"
+			"qualifiedName": "SphericonConfig"
 		},
 		"11372": {
+			"packageName": "@sphericon/node",
+			"packagePath": "src/transport.ts",
+			"qualifiedName": "SphericonConfig.baseUrl"
+		},
+		"11373": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/transport.ts",
 			"qualifiedName": "SphericonConfig.token"

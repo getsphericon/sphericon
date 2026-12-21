@@ -1447,53 +1447,184 @@ export const sitePrivacyLookupsCreate = async (workspaceId: string,
 
 
 
-export const getSitePrivacyLookupsCreateMutationKey = () => ['sitePrivacyLookupsCreate'] as const;
-
-export const getSitePrivacyLookupsCreateMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError,SitePrivacyLookupsCreateMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError,SitePrivacyLookupsCreateMutationVariables, TContext> => {
-
-const mutationKey = getSitePrivacyLookupsCreateMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
+export const getSitePrivacyLookupsCreateQueryKey = (workspaceId: string,
+    sitePrivacyLookupInput?: SitePrivacyLookupInput,) => {
+    const queryKey = [
+    'POST', `/site/workspaces/${workspaceId}/privacy-lookups`, sitePrivacyLookupInput
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, globalThis.Error & { info?: SiteError; status?: number }>;
+    }
 
 
+export const getSitePrivacyLookupsCreateQueryOptions = <TData = Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    sitePrivacyLookupInput: SitePrivacyLookupInput, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSitePrivacyLookupsCreateQueryKey(workspaceId,sitePrivacyLookupInput);
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, SitePrivacyLookupsCreateMutationVariables> = (props) => {
-          const {workspaceId,data} = props ?? {};
 
-          return  sitePrivacyLookupsCreate(workspaceId,data,fetchOptions)
-        }
-
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>> = ({ signal }) => sitePrivacyLookupsCreate(workspaceId,sitePrivacyLookupInput, { ...(signal ? { signal } : {}), ...fetchOptions });
 
 
 
 
 
-  return  { mutationFn, ...mutationOptions }}
+   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError> }
+}
 
-    export type SitePrivacyLookupsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>>
-    export type SitePrivacyLookupsCreateMutationBody = SitePrivacyLookupInput
-    export type SitePrivacyLookupsCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SitePrivacyLookupsCreateMutationVariables = {workspaceId: string;data: SitePrivacyLookupInput}
+export type SitePrivacyLookupsCreateQueryResult = NonNullable<Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>>
+export type SitePrivacyLookupsCreateQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
-    /**
+
+/**
  * Look up what the Workspace holds for one email address or phone number (a Privacy request):
  * counts, and the opt-outs, Suppressions and tracking refusals that still stand for it. An address
  * nothing holds answers with zeros and empty lists, not 404. The address travels in the body, so
  * that no personal data is in a URL. It reads and stores nothing. Owner or admin only.
  */
-export const useSitePrivacyLookupsCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError,SitePrivacyLookupsCreateMutationVariables, TContext>, fetch?: RequestInit}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>,
-        TError,
-        SitePrivacyLookupsCreateMutationVariables,
-        TContext
-      > => {
-      return useMutation(getSitePrivacyLookupsCreateMutationOptions(options), queryClient);
-    }
+export function useSitePrivacyLookupsCreate<TData = Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    sitePrivacyLookupInput: SitePrivacyLookupInput, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>,
+          TError,
+          Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError> }
+/**
+ * Look up what the Workspace holds for one email address or phone number (a Privacy request):
+ * counts, and the opt-outs, Suppressions and tracking refusals that still stand for it. An address
+ * nothing holds answers with zeros and empty lists, not 404. The address travels in the body, so
+ * that no personal data is in a URL. It reads and stores nothing. Owner or admin only.
+ */
+export function useSitePrivacyLookupsCreate<TData = Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    sitePrivacyLookupInput: SitePrivacyLookupInput, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>,
+          TError,
+          Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError> }
+/**
+ * Look up what the Workspace holds for one email address or phone number (a Privacy request):
+ * counts, and the opt-outs, Suppressions and tracking refusals that still stand for it. An address
+ * nothing holds answers with zeros and empty lists, not 404. The address travels in the body, so
+ * that no personal data is in a URL. It reads and stores nothing. Owner or admin only.
+ */
+export function useSitePrivacyLookupsCreate<TData = Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    sitePrivacyLookupInput: SitePrivacyLookupInput, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError> }
+/**
+ * Look up what the Workspace holds for one email address or phone number (a Privacy request):
+ * counts, and the opt-outs, Suppressions and tracking refusals that still stand for it. An address
+ * nothing holds answers with zeros and empty lists, not 404. The address travels in the body, so
+ * that no personal data is in a URL. It reads and stores nothing. Owner or admin only.
+ */
+export function useSitePrivacyLookupsCreate<TData = Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    sitePrivacyLookupInput: SitePrivacyLookupInput, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError> } {
+
+  const queryOptions = getSitePrivacyLookupsCreateQueryOptions(workspaceId,sitePrivacyLookupInput,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSitePrivacyLookupsCreateSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    sitePrivacyLookupInput: SitePrivacyLookupInput, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSitePrivacyLookupsCreateQueryKey(workspaceId,sitePrivacyLookupInput);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>> = ({ signal }) => sitePrivacyLookupsCreate(workspaceId,sitePrivacyLookupInput, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SitePrivacyLookupsCreateSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>>
+export type SitePrivacyLookupsCreateSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * Look up what the Workspace holds for one email address or phone number (a Privacy request):
+ * counts, and the opt-outs, Suppressions and tracking refusals that still stand for it. An address
+ * nothing holds answers with zeros and empty lists, not 404. The address travels in the body, so
+ * that no personal data is in a URL. It reads and stores nothing. Owner or admin only.
+ */
+export function useSitePrivacyLookupsCreateSuspense<TData = Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    sitePrivacyLookupInput: SitePrivacyLookupInput, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError> }
+/**
+ * Look up what the Workspace holds for one email address or phone number (a Privacy request):
+ * counts, and the opt-outs, Suppressions and tracking refusals that still stand for it. An address
+ * nothing holds answers with zeros and empty lists, not 404. The address travels in the body, so
+ * that no personal data is in a URL. It reads and stores nothing. Owner or admin only.
+ */
+export function useSitePrivacyLookupsCreateSuspense<TData = Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    sitePrivacyLookupInput: SitePrivacyLookupInput, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError> }
+/**
+ * Look up what the Workspace holds for one email address or phone number (a Privacy request):
+ * counts, and the opt-outs, Suppressions and tracking refusals that still stand for it. An address
+ * nothing holds answers with zeros and empty lists, not 404. The address travels in the body, so
+ * that no personal data is in a URL. It reads and stores nothing. Owner or admin only.
+ */
+export function useSitePrivacyLookupsCreateSuspense<TData = Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    sitePrivacyLookupInput: SitePrivacyLookupInput, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError> }
+/**
+ * Look up what the Workspace holds for one email address or phone number (a Privacy request):
+ * counts, and the opt-outs, Suppressions and tracking refusals that still stand for it. An address
+ * nothing holds answers with zeros and empty lists, not 404. The address travels in the body, so
+ * that no personal data is in a URL. It reads and stores nothing. Owner or admin only.
+ */
+export function useSitePrivacyLookupsCreateSuspense<TData = Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    sitePrivacyLookupInput: SitePrivacyLookupInput, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError> } {
+
+  const queryOptions = getSitePrivacyLookupsCreateSuspenseQueryOptions(workspaceId,sitePrivacyLookupInput,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+

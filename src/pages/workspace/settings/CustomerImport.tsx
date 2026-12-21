@@ -1,5 +1,6 @@
 import { Button, Checkbox, Group, Radio, Stack, Text } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
+import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -16,7 +17,6 @@ import {
   siteConnectionsRunCustomerImport,
   useSiteConnectionsCreateCustomerImportPreview,
   useSiteConnectionsUpdateCustomerImport,
-  useSiteConnectionsRunCustomerImport,
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 
@@ -152,38 +152,38 @@ function CustomerImportSettingsForm({
       data: { ...value, fields: value.mode === 'manual' ? value.fields : [] },
     })
   }
-  const run = useSiteConnectionsRunCustomerImport({
-    mutation: {
-      mutationFn: async () => {
-        let pageToken: string | undefined
-        let created = 0
-        let updated = 0
-        let skipped = 0
-        const seen = new Set<string>()
-        do {
-          // oxlint-disable-next-line eslint/no-await-in-loop -- Each page supplies the next page token.
-          const data = await siteConnectionsRunCustomerImport(
-            path.workspaceId,
-            path.connectionId,
-            pageToken ? { pageToken } : {},
-          )
-          created += data.created
-          updated += data.updated
-          skipped += data.skipped
-          pageToken = data.nextPageToken
-          if (seen.has(pageToken)) {
-            throw new Error('The provider returned a repeated customer page token')
-          }
-          seen.add(pageToken)
-        } while (pageToken)
-        return { created, updated, skipped, nextPageToken: '' }
-      },
-      onSuccess: ({ created, updated, skipped }) =>
-        actionFeedback.success(
-          t(($) => $.settings.customerImport.summary, { created, updated, skipped }),
-        ),
-      onError: (error) => actionFeedback.error(error, errorTitle),
+  // One run reads every page of the provider's customers: each request continues from the page
+  // token the one before handed out, so the run is a loop of generated calls, not one call.
+  const run = useMutation({
+    mutationFn: async () => {
+      let pageToken: string | undefined
+      let created = 0
+      let updated = 0
+      let skipped = 0
+      const seen = new Set<string>()
+      do {
+        // oxlint-disable-next-line eslint/no-await-in-loop -- Each page supplies the next page token.
+        const data = await siteConnectionsRunCustomerImport(
+          path.workspaceId,
+          path.connectionId,
+          pageToken ? { pageToken } : {},
+        )
+        created += data.created
+        updated += data.updated
+        skipped += data.skipped
+        pageToken = data.nextPageToken
+        if (seen.has(pageToken)) {
+          throw new Error('The provider returned a repeated customer page token')
+        }
+        seen.add(pageToken)
+      } while (pageToken)
+      return { created, updated, skipped }
     },
+    onSuccess: ({ created, updated, skipped }) =>
+      actionFeedback.success(
+        t(($) => $.settings.customerImport.summary, { created, updated, skipped }),
+      ),
+    onError: (error) => actionFeedback.error(error, errorTitle),
   })
 
   const busy = previewBusy || save.isPending || run.isPending
@@ -251,13 +251,7 @@ function CustomerImportSettingsForm({
               variant="default"
               loading={run.isPending}
               disabled={changed || mode === 'disabled'}
-              onClick={() =>
-                run.mutate({
-                  workspaceId: path.workspaceId,
-                  connectionId: path.connectionId,
-                  data: {},
-                })
-              }
+              onClick={() => run.mutate()}
             >
               {t(($) => $.settings.customerImport.run)}
             </Button>

@@ -24,11 +24,7 @@ func (h *Handlers) SiteConnectionsRunOrderImport(ctx context.Context, params sit
 }
 
 func (h *Handlers) SiteConnectionsListStoreOrderEvents(ctx context.Context, params siteapi.SiteConnectionsListStoreOrderEventsParams) (*siteapi.StoreOrderEventHistory, error) {
-	var before int64
-	if id, ok := params.Before.Get(); ok {
-		before = resources.EntityKey(id)
-	}
-	page, err := h.OrderHooks.EventHistory(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionID), before)
+	page, err := h.OrderHooks.EventHistory(ctx, workspaceScope(ctx), inputs.StoreOrderEventHistory(params))
 	if err != nil {
 		return nil, err
 	}

@@ -26,7 +26,7 @@ public class OrderEventsRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public OrderEventsRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/connections/{connectionId}/order-events{?before}", pathParameters);
+        super(requestAdapter, "{+baseurl}/connections/{connectionId}/order-events{?cursor,limit}", pathParameters);
     }
     /**
      * Instantiates a new {@link OrderEventsRequestBuilder} and sets the default values.
@@ -34,7 +34,7 @@ public class OrderEventsRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public OrderEventsRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/connections/{connectionId}/order-events{?before}", rawUrl);
+        super(requestAdapter, "{+baseurl}/connections/{connectionId}/order-events{?cursor,limit}", rawUrl);
     }
     /**
      * Read a page of verified order deliveries for this Connection, newest first.
@@ -94,10 +94,15 @@ public class OrderEventsRequestBuilder extends BaseRequestBuilder {
     @jakarta.annotation.Generated("com.microsoft.kiota")
     public class GetQueryParameters implements QueryParameters {
         /**
-         * The cursor from the previous page, omitted for the first page.
+         * The `nextCursor` of the page before, opaque; absent for the first page
          */
         @jakarta.annotation.Nullable
-        public String before;
+        public String cursor;
+        /**
+         * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+         */
+        @jakarta.annotation.Nullable
+        public Integer limit;
         /**
          * Extracts the query parameters into a map for the URI template parsing.
          * @return a {@link Map<String, Object>}
@@ -105,7 +110,8 @@ public class OrderEventsRequestBuilder extends BaseRequestBuilder {
         @jakarta.annotation.Nonnull
         public Map<String, Object> toQueryParameters() {
             final Map<String, Object> allQueryParams = new HashMap();
-            allQueryParams.put("before", before);
+            allQueryParams.put("cursor", cursor);
+            allQueryParams.put("limit", limit);
             return allQueryParams;
         }
     }

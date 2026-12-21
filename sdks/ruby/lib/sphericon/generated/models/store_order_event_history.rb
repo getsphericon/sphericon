@@ -5,6 +5,7 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
+      # A page of a list read by cursor that ends: `nextCursor` is null on the last page. Itsfields carry TypeSpec's paging decorators, so an operation marked `@list` that answers it andspreads `CursorQuery` is one an SDK generator can page through.
       class StoreOrderEventHistory
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
@@ -31,13 +32,13 @@ module Sphericon
           @backing_store.set("items", value)
         end
 
-        # A primary key, written as a decimal string so JavaScript never rounds it. The patternsays what a key is: positive and written without leading zeros, and eighteen digits is themost it reaches, so every id the schema admits fits a 64-bit integer. A malformed id isrefused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a validid without trying it.
-        def next_before
-          @backing_store.get("nextBefore")
+        # Pass as `cursor` for the next page; null on the last page
+        def next_cursor
+          @backing_store.get("nextCursor")
         end
 
-        def next_before=(value)
-          @backing_store.set("nextBefore", value)
+        def next_cursor=(value)
+          @backing_store.set("nextCursor", value)
         end
 
         # Instantiates a new StoreOrderEventHistory and sets the default values.
@@ -61,7 +62,7 @@ module Sphericon
         def get_field_deserializers
           {
             "items" => ->(n) { @backing_store.set("items", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::StoreOrderEvent.create_from_discriminator_value(pn) })) },
-            "nextBefore" => ->(n) { @backing_store.set("nextBefore", n.get_string_value) }
+            "nextCursor" => ->(n) { @backing_store.set("nextCursor", n.get_object_value(->(pn) { Sphericon::Generated::Models::StoreOrderEventHistoryNextCursor.create_from_discriminator_value(pn) })) }
           }
         end
 
@@ -72,7 +73,7 @@ module Sphericon
           raise StandardError, "writer cannot be null" if writer.nil?
 
           writer.write_collection_of_object_values("items", @backing_store.get("items"))
-          writer.write_string_value("nextBefore", @backing_store.get("nextBefore"))
+          writer.write_object_value("nextCursor", @backing_store.get("nextCursor"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end

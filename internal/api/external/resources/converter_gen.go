@@ -4560,7 +4560,7 @@ func (c *ConverterImpl) StepSkipReasonToResource(source automationstep.SkipReaso
 func (c *ConverterImpl) StoreOrderEventHistoryToResource(source callbackinterpretation.StoreOrderEventHistory) external.StoreOrderEventHistory {
 	var externalapiStoreOrderEventHistory external.StoreOrderEventHistory
 	externalapiStoreOrderEventHistory.Items = c.StoreOrderEventsToResources(source.Items)
-	externalapiStoreOrderEventHistory.NextBefore = nextBefore(source.NextBefore)
+	externalapiStoreOrderEventHistory.NextCursor = omitEmpty(source.Next)
 	return externalapiStoreOrderEventHistory
 }
 func (c *ConverterImpl) StoreOrderEventOutcomeToResource(source storeorderprocessing.State) external.StoreOrderEventOutcome {

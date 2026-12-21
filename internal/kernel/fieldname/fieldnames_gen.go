@@ -39,7 +39,6 @@ const (
 	Awaits                                        = "awaits"
 	Backfill                                      = "backfill"
 	BackgroundColor                               = "backgroundColor"
-	Before                                        = "before"
 	Birthday                                      = "birthday"
 	Body                                          = "body"
 	BodyFont                                      = "bodyFont"

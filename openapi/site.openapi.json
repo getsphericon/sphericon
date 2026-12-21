@@ -9706,11 +9706,26 @@
             "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
           },
           {
-            "name": "before",
+            "name": "cursor",
             "in": "query",
             "required": false,
+            "description": "The `nextCursor` of the page before, opaque; absent for the first page",
             "schema": {
-              "$ref": "#/components/schemas/EntityId"
+              "type": "string"
+            },
+            "explode": false
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Most items on the page: 25 when absent, at most 100; a larger limit is refused",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
             },
             "explode": false
           }
@@ -59228,7 +59243,7 @@
       },
       "StoreOrderEventHistory": {
         "type": "object",
-        "required": ["items"],
+        "required": ["items", "nextCursor"],
         "properties": {
           "items": {
             "type": "array",
@@ -59236,10 +59251,19 @@
               "$ref": "#/components/schemas/StoreOrderEvent"
             }
           },
-          "nextBefore": {
-            "$ref": "#/components/schemas/EntityId"
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pass as `cursor` for the next page; null on the last page"
           }
         },
+        "description": "A page of a list read by cursor that ends: `nextCursor` is null on the last page. Its\nfields carry TypeSpec's paging decorators, so an operation marked `@list` that answers it and\nspreads `CursorQuery` is one an SDK generator can page through.",
         "examples": [
           {
             "items": [
@@ -59249,7 +59273,8 @@
                 "outcome": "applied",
                 "receivedAt": "2026-03-14T09:30:00Z"
               }
-            ]
+            ],
+            "nextCursor": null
           }
         ]
       },

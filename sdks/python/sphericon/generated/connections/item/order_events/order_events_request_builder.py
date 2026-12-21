@@ -28,7 +28,7 @@ class OrderEventsRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/connections/{connectionId}/order-events{?before}", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/connections/{connectionId}/order-events{?cursor,limit}", path_parameters)
     
     async def get(self,request_configuration: Optional[RequestConfiguration[OrderEventsRequestBuilderGetQueryParameters]] = None) -> Optional[StoreOrderEventHistory]:
         """
@@ -76,8 +76,11 @@ class OrderEventsRequestBuilder(BaseRequestBuilder):
         """
         Read a page of verified order deliveries for this Connection, newest first.
         """
-        # The cursor from the previous page, omitted for the first page.
-        before: Optional[str] = None
+        # The `nextCursor` of the page before, opaque; absent for the first page
+        cursor: Optional[str] = None
+
+        # Most items on the page: 25 when absent, at most 100; a larger limit is refused
+        limit: Optional[int] = None
 
     
     @dataclass

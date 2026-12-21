@@ -10,6 +10,7 @@ import {
   useInfiniteQuery,
   useMutation,
   useQuery,
+  useSuspenseInfiniteQuery,
   useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
@@ -29,6 +30,8 @@ import type {
   UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
+  UseSuspenseInfiniteQueryOptions,
+  UseSuspenseInfiniteQueryResult,
   UseSuspenseQueryOptions,
   UseSuspenseQueryResult
 } from '@tanstack/react-query';
@@ -1245,15 +1248,6 @@ export const siteSegmentContactsList = async (workspaceId: string,
 
 
 
-export const getSiteSegmentContactsListInfiniteQueryKey = (workspaceId: string,
-    segmentId: string,
-    params?: SiteSegmentContactsListParams,) => {
-    const queryKey = [
-    'infinite', `/site/workspaces/${workspaceId}/segments/${segmentId}/contacts`, ...(params ? [params] : [])
-    ] as const;
-    return queryKey as DataTag<typeof queryKey, InfiniteData<Awaited<ReturnType<typeof siteSegmentContactsList>>, SiteSegmentContactsListParams['cursor']>, globalThis.Error & { info?: SiteError; status?: number }>;
-    }
-
 export const getSiteSegmentContactsListQueryKey = (workspaceId: string,
     segmentId: string,
     params?: SiteSegmentContactsListParams,) => {
@@ -1263,102 +1257,14 @@ export const getSiteSegmentContactsListQueryKey = (workspaceId: string,
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteSegmentContactsList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
 
-
-export const getSiteSegmentContactsListInfiniteQueryOptions = <TData = InfiniteData<Awaited<ReturnType<typeof siteSegmentContactsList>>, SiteSegmentContactsListParams['cursor']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+export const getSiteSegmentContactsListInfiniteQueryKey = (workspaceId: string,
     segmentId: string,
-    params?: SiteSegmentContactsListParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof siteSegmentContactsList>>, TError, TData, QueryKey, SiteSegmentContactsListParams['cursor']>>, fetch?: RequestInit}
-) => {
-
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getSiteSegmentContactsListInfiniteQueryKey(workspaceId,segmentId,params);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteSegmentContactsList>>, QueryKey, SiteSegmentContactsListParams['cursor']> = ({ signal, pageParam }) => siteSegmentContactsList(workspaceId,segmentId,{...params, ...(pageParam != null ? { 'cursor': pageParam } : {})}, { ...(signal ? { signal } : {}), ...fetchOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined && segmentId !== null && segmentId !== undefined, ...queryOptions} as UseInfiniteQueryOptions<Awaited<ReturnType<typeof siteSegmentContactsList>>, TError, TData, QueryKey, SiteSegmentContactsListParams['cursor']> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteSegmentContactsList>>, SiteSegmentContactsListParams['cursor']>, TError> }
-}
-
-export type SiteSegmentContactsListInfiniteQueryResult = NonNullable<Awaited<ReturnType<typeof siteSegmentContactsList>>>
-export type SiteSegmentContactsListInfiniteQueryError = globalThis.Error & { info?: SiteError; status?: number }
-
-
-/**
- * List the contacts a segment matches right now, evaluated live, ascending by id, read by a
- * cursor on the contact id: a contact that joins while the pages are read neither shifts a page
- * nor comes twice. A stored condition that no longer fits the contact schema is a 400; a cursor
- * no page handed out is a 400.
- */
-export function useSiteSegmentContactsListInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteSegmentContactsList>>, SiteSegmentContactsListParams['cursor']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: string,
-    segmentId: string,
-    params: undefined |  SiteSegmentContactsListParams, options: { query:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof siteSegmentContactsList>>, TError, TData, QueryKey, SiteSegmentContactsListParams['cursor']>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof siteSegmentContactsList>>,
-          TError,
-          Awaited<ReturnType<typeof siteSegmentContactsList>>, QueryKey
-        > , 'initialData'
-      >, fetch?: RequestInit}
- , queryClient?: QueryClient
-  ):  DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteSegmentContactsList>>, SiteSegmentContactsListParams['cursor']>, TError> }
-/**
- * List the contacts a segment matches right now, evaluated live, ascending by id, read by a
- * cursor on the contact id: a contact that joins while the pages are read neither shifts a page
- * nor comes twice. A stored condition that no longer fits the contact schema is a 400; a cursor
- * no page handed out is a 400.
- */
-export function useSiteSegmentContactsListInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteSegmentContactsList>>, SiteSegmentContactsListParams['cursor']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: string,
-    segmentId: string,
-    params?: SiteSegmentContactsListParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof siteSegmentContactsList>>, TError, TData, QueryKey, SiteSegmentContactsListParams['cursor']>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof siteSegmentContactsList>>,
-          TError,
-          Awaited<ReturnType<typeof siteSegmentContactsList>>, QueryKey
-        > , 'initialData'
-      >, fetch?: RequestInit}
- , queryClient?: QueryClient
-  ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteSegmentContactsList>>, SiteSegmentContactsListParams['cursor']>, TError> }
-/**
- * List the contacts a segment matches right now, evaluated live, ascending by id, read by a
- * cursor on the contact id: a contact that joins while the pages are read neither shifts a page
- * nor comes twice. A stored condition that no longer fits the contact schema is a 400; a cursor
- * no page handed out is a 400.
- */
-export function useSiteSegmentContactsListInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteSegmentContactsList>>, SiteSegmentContactsListParams['cursor']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: string,
-    segmentId: string,
-    params?: SiteSegmentContactsListParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof siteSegmentContactsList>>, TError, TData, QueryKey, SiteSegmentContactsListParams['cursor']>>, fetch?: RequestInit}
- , queryClient?: QueryClient
-  ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteSegmentContactsList>>, SiteSegmentContactsListParams['cursor']>, TError> }
-/**
- * List the contacts a segment matches right now, evaluated live, ascending by id, read by a
- * cursor on the contact id: a contact that joins while the pages are read neither shifts a page
- * nor comes twice. A stored condition that no longer fits the contact schema is a 400; a cursor
- * no page handed out is a 400.
- */
-export function useSiteSegmentContactsListInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteSegmentContactsList>>, SiteSegmentContactsListParams['cursor']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: string,
-    segmentId: string,
-    params?: SiteSegmentContactsListParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof siteSegmentContactsList>>, TError, TData, QueryKey, SiteSegmentContactsListParams['cursor']>>, fetch?: RequestInit}
- , queryClient?: QueryClient
- ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteSegmentContactsList>>, SiteSegmentContactsListParams['cursor']>, TError> } {
-
-  const queryOptions = getSiteSegmentContactsListInfiniteQueryOptions(workspaceId,segmentId,params,options)
-
-  const query = useInfiniteQuery(queryOptions, queryClient) as  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteSegmentContactsList>>, SiteSegmentContactsListParams['cursor']>, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
+    params?: SiteSegmentContactsListParams,) => {
+    const queryKey = [
+    'infinite', `/site/workspaces/${workspaceId}/segments/${segmentId}/contacts`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, InfiniteData<Awaited<ReturnType<typeof siteSegmentContactsList>>, SiteSegmentContactsListParams['cursor']>, globalThis.Error & { info?: SiteError; status?: number }>;
+    }
 
 
 export const getSiteSegmentContactsListQueryOptions = <TData = Awaited<ReturnType<typeof siteSegmentContactsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
@@ -1534,6 +1440,91 @@ export function useSiteSegmentContactsListSuspense<TData = Awaited<ReturnType<ty
   const queryOptions = getSiteSegmentContactsListSuspenseQueryOptions(workspaceId,segmentId,params,options)
 
   const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentContactsList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteSegmentContactsListSuspenseInfiniteQueryOptions = <TData = InfiniteData<Awaited<ReturnType<typeof siteSegmentContactsList>>, SiteSegmentContactsListParams['cursor']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    segmentId: string,
+    params?: SiteSegmentContactsListParams, options?: { query?:Partial<UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof siteSegmentContactsList>>, TError, TData, QueryKey, SiteSegmentContactsListParams['cursor']>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteSegmentContactsListInfiniteQueryKey(workspaceId,segmentId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteSegmentContactsList>>, QueryKey, SiteSegmentContactsListParams['cursor']> = ({ signal, pageParam }) => siteSegmentContactsList(workspaceId,segmentId,{...params, ...(pageParam != null ? { 'cursor': pageParam } : {})}, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof siteSegmentContactsList>>, TError, TData, QueryKey, SiteSegmentContactsListParams['cursor']> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteSegmentContactsList>>, SiteSegmentContactsListParams['cursor']>, TError> }
+}
+
+export type SiteSegmentContactsListSuspenseInfiniteQueryResult = NonNullable<Awaited<ReturnType<typeof siteSegmentContactsList>>>
+export type SiteSegmentContactsListSuspenseInfiniteQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * List the contacts a segment matches right now, evaluated live, ascending by id, read by a
+ * cursor on the contact id: a contact that joins while the pages are read neither shifts a page
+ * nor comes twice. A stored condition that no longer fits the contact schema is a 400; a cursor
+ * no page handed out is a 400.
+ */
+export function useSiteSegmentContactsListSuspenseInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteSegmentContactsList>>, SiteSegmentContactsListParams['cursor']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    segmentId: string,
+    params: undefined |  SiteSegmentContactsListParams, options: { query:Partial<UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof siteSegmentContactsList>>, TError, TData, QueryKey, SiteSegmentContactsListParams['cursor']>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteSegmentContactsList>>, SiteSegmentContactsListParams['cursor']>, TError> }
+/**
+ * List the contacts a segment matches right now, evaluated live, ascending by id, read by a
+ * cursor on the contact id: a contact that joins while the pages are read neither shifts a page
+ * nor comes twice. A stored condition that no longer fits the contact schema is a 400; a cursor
+ * no page handed out is a 400.
+ */
+export function useSiteSegmentContactsListSuspenseInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteSegmentContactsList>>, SiteSegmentContactsListParams['cursor']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    segmentId: string,
+    params?: SiteSegmentContactsListParams, options?: { query?:Partial<UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof siteSegmentContactsList>>, TError, TData, QueryKey, SiteSegmentContactsListParams['cursor']>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteSegmentContactsList>>, SiteSegmentContactsListParams['cursor']>, TError> }
+/**
+ * List the contacts a segment matches right now, evaluated live, ascending by id, read by a
+ * cursor on the contact id: a contact that joins while the pages are read neither shifts a page
+ * nor comes twice. A stored condition that no longer fits the contact schema is a 400; a cursor
+ * no page handed out is a 400.
+ */
+export function useSiteSegmentContactsListSuspenseInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteSegmentContactsList>>, SiteSegmentContactsListParams['cursor']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    segmentId: string,
+    params?: SiteSegmentContactsListParams, options?: { query?:Partial<UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof siteSegmentContactsList>>, TError, TData, QueryKey, SiteSegmentContactsListParams['cursor']>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteSegmentContactsList>>, SiteSegmentContactsListParams['cursor']>, TError> }
+/**
+ * List the contacts a segment matches right now, evaluated live, ascending by id, read by a
+ * cursor on the contact id: a contact that joins while the pages are read neither shifts a page
+ * nor comes twice. A stored condition that no longer fits the contact schema is a 400; a cursor
+ * no page handed out is a 400.
+ */
+export function useSiteSegmentContactsListSuspenseInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteSegmentContactsList>>, SiteSegmentContactsListParams['cursor']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    segmentId: string,
+    params?: SiteSegmentContactsListParams, options?: { query?:Partial<UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof siteSegmentContactsList>>, TError, TData, QueryKey, SiteSegmentContactsListParams['cursor']>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteSegmentContactsList>>, SiteSegmentContactsListParams['cursor']>, TError> } {
+
+  const queryOptions = getSiteSegmentContactsListSuspenseInfiniteQueryOptions(workspaceId,segmentId,params,options)
+
+  const query = useSuspenseInfiniteQuery(queryOptions, queryClient) as  UseSuspenseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteSegmentContactsList>>, SiteSegmentContactsListParams['cursor']>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

@@ -161,7 +161,7 @@ test('starts live order delivery independently and resumes a failed historical i
         return HttpResponse.json({ state: 'active' })
       },
     ),
-    getSiteConnectionsListStoreOrderEventsMockHandler({ items: [] }),
+    getSiteConnectionsListStoreOrderEventsMockHandler({ items: [], nextCursor: null }),
     http.get<{ workspaceId: string; connectionId: string }>(
       getSiteConnectionsGetOrderImportUrl(':workspaceId', ':connectionId'),
       () => HttpResponse.json(progress),
@@ -234,6 +234,7 @@ test('pausing historical import keeps a live subscription and its event history'
           receivedAt: '2026-12-17T10:00:00Z',
         },
       ],
+      nextCursor: null,
     }),
     getSiteConnectionsGetOrderImportMockHandler({ started: true, complete: false, processed: 12 }),
     http.post<{ workspaceId: string; connectionId: string }>(
@@ -272,7 +273,7 @@ test('reviews all affected store and sending uses before pausing the account', a
       getSiteConnectionsGetUrl(':workspaceId', ':connectionId'),
       () => HttpResponse.json(record),
     ),
-    getSiteConnectionsListStoreOrderEventsMockHandler({ items: [] }),
+    getSiteConnectionsListStoreOrderEventsMockHandler({ items: [], nextCursor: null }),
     getSiteConnectionsGetOrderImportMockHandler({ started: false, complete: false, processed: 0 }),
     getSiteConnectionsDependenciesMockHandler({
       orderSubscription: true,
@@ -328,7 +329,7 @@ test('offers to reauthorize the same store when the connection check reports a m
     getSiteConnectionsListMockHandler([store]),
     getSiteConnectionsGetMockHandler(store),
     getSiteConnectionsGetOrderImportMockHandler({ started: false, complete: false, processed: 0 }),
-    getSiteConnectionsListStoreOrderEventsMockHandler({ items: [] }),
+    getSiteConnectionsListStoreOrderEventsMockHandler({ items: [], nextCursor: null }),
     getSiteConnectionsCheckMockHandler({
       access: 'available',
       features: [],
@@ -381,7 +382,7 @@ test('a store the catalog declares by capabilities and setup gets the same scree
     getSiteConnectionsListMockHandler([example]),
     getSiteConnectionsGetMockHandler(example),
     getSiteConnectionsGetOrderImportMockHandler({ started: false, complete: false, processed: 0 }),
-    getSiteConnectionsListStoreOrderEventsMockHandler({ items: [] }),
+    getSiteConnectionsListStoreOrderEventsMockHandler({ items: [], nextCursor: null }),
   )
 
   const { screen } = await openStore(example.providerId)
@@ -471,6 +472,7 @@ test('a Member who manages Connections discards a failed delivery and acknowledg
           acknowledgedAt: '2026-12-17T09:30:00Z',
         },
       ],
+      nextCursor: null,
     }),
     http.post<{ workspaceId: string; orderEventId: string }>(
       getSiteConnectionsDiscardStoreOrderEventUrl(':workspaceId', ':orderEventId'),
@@ -525,6 +527,7 @@ test('a Member without the right to manage Connections sees no delivery to settl
           receivedAt: '2026-12-17T10:00:00Z',
         },
       ],
+      nextCursor: null,
     }),
   )
 

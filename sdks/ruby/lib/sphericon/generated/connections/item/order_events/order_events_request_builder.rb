@@ -15,7 +15,7 @@ module Sphericon
             # @param request_adapter The request adapter to use to execute the requests.
             # @return a void
             def initialize(path_parameters, request_adapter)
-              super(path_parameters, request_adapter, "{+baseurl}/connections/{connectionId}/order-events{?before}")
+              super(path_parameters, request_adapter, "{+baseurl}/connections/{connectionId}/order-events{?cursor,limit}")
             end
 
             # Read a page of verified order deliveries for this Connection, newest first.
@@ -56,8 +56,11 @@ module Sphericon
 
             # Read a page of verified order deliveries for this Connection, newest first.
             class OrderEventsRequestBuilderGetQueryParameters
-              # The cursor from the previous page, omitted for the first page.
-              attr_accessor :before
+              # The `nextCursor` of the page before, opaque; absent for the first page
+              attr_accessor :cursor
+
+              # Most items on the page: 25 when absent, at most 100; a larger limit is refused
+              attr_accessor :limit
             end
           end
         end

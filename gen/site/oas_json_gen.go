@@ -172831,16 +172831,14 @@ func (s *StoreOrderEventHistory) encodeFields(e *jx.Encoder) {
 		e.ArrEnd()
 	}
 	{
-		if s.NextBefore.Set {
-			e.FieldStart("nextBefore")
-			s.NextBefore.Encode(e)
-		}
+		e.FieldStart("nextCursor")
+		s.NextCursor.Encode(e)
 	}
 }
 
 var jsonFieldsNameOfStoreOrderEventHistory = [2]string{
 	0: "items",
-	1: "nextBefore",
+	1: "nextCursor",
 }
 
 // Decode decodes StoreOrderEventHistory from json.
@@ -172870,15 +172868,15 @@ func (s *StoreOrderEventHistory) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"items\"")
 			}
-		case "nextBefore":
+		case "nextCursor":
+			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
-				s.NextBefore.Reset()
-				if err := s.NextBefore.Decode(d); err != nil {
+				if err := s.NextCursor.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"nextBefore\"")
+				return errors.Wrap(err, "decode field \"nextCursor\"")
 			}
 		default:
 			return d.Skip()
@@ -172890,7 +172888,7 @@ func (s *StoreOrderEventHistory) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000001,
+		0b00000011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

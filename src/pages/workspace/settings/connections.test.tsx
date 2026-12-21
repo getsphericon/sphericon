@@ -470,7 +470,7 @@ test('previews a store field selection before activating and running the custome
     getSiteConnectionsListMockHandler([store]),
     getSiteConnectionsGetMockHandler({ ...store, waitingOrderEvents: 0 }),
     getSiteConnectionsGetOrderImportMockHandler({ started: false, complete: false, processed: 0 }),
-    getSiteConnectionsListStoreOrderEventsMockHandler({ items: [] }),
+    getSiteConnectionsListStoreOrderEventsMockHandler({ items: [], nextCursor: null }),
     getSiteConnectionsCreateCustomerImportPreviewMockHandler({
       settings: { mode: 'disabled', fields: [] },
       fields: [

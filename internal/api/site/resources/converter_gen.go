@@ -7626,7 +7626,7 @@ func (c *ConverterImpl) StoreActivityToResource(source connections.StoreActivity
 func (c *ConverterImpl) StoreOrderEventHistoryToResource(source callbackinterpretation.StoreOrderEventHistory) site.StoreOrderEventHistory {
 	var siteapiStoreOrderEventHistory site.StoreOrderEventHistory
 	siteapiStoreOrderEventHistory.Items = c.StoreOrderEventsToResources(source.Items)
-	siteapiStoreOrderEventHistory.NextBefore = nextBefore(source.NextBefore)
+	siteapiStoreOrderEventHistory.NextCursor = omitEmpty(source.Next)
 	return siteapiStoreOrderEventHistory
 }
 func (c *ConverterImpl) StoreOrderEventOutcomeToResource(source storeorderprocessing.State) site.StoreOrderEventOutcome {

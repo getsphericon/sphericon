@@ -5,7 +5,7 @@ import { expect, test } from 'vitest'
 import { getStaffInstanceListAuditEntriesMockHandler } from '../generated/staff-orval/staffmember-instance/staffmember-instance.msw.ts'
 import {
   getStaffInstanceListAuditEntriesUrl,
-  getStaffInstanceListAuditEntriesInfiniteQueryOptions,
+  getStaffInstanceListAuditEntriesSuspenseInfiniteQueryOptions,
 } from '../generated/staff-orval/staffmember-instance/staffmember-instance.ts'
 import { answerOf } from '../test/answers.ts'
 import { expectAccessible } from '../test/expectAccessible.ts'
@@ -27,7 +27,7 @@ function entry(n: number) {
 function Table() {
   return (
     <CursorTable
-      options={getStaffInstanceListAuditEntriesInfiniteQueryOptions({ limit: 1 })}
+      options={getStaffInstanceListAuditEntriesSuspenseInfiniteQueryOptions({ limit: 1 })}
       loadMoreLabel="More entries"
       loadErrorTitle="Could not load"
       rowClick="none"

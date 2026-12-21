@@ -8,10 +8,11 @@ using System.IO;
 using System;
 namespace Sphericon.Generated.Models
 {
+    /// <summary>
+    /// A page of a list read by cursor that ends: `nextCursor` is null on the last page. Itsfields carry TypeSpec&apos;s paging decorators, so an operation marked `@list` that answers it andspreads `CursorQuery` is one an SDK generator can page through.
+    /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
     public partial class StoreOrderEventHistory : IAdditionalDataHolder, IBackedModel, IParsable
-    #pragma warning restore CS1591
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData
@@ -37,20 +38,20 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("items", value); }
         }
 #endif
-        /// <summary>A primary key, written as a decimal string so JavaScript never rounds it. The patternsays what a key is: positive and written without leading zeros, and eighteen digits is themost it reaches, so every id the schema admits fits a 64-bit integer. A malformed id isrefused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a validid without trying it.</summary>
+        /// <summary>Pass as `cursor` for the next page; null on the last page</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public string? NextBefore
+        public global::Sphericon.Generated.Models.StoreOrderEventHistory.StoreOrderEventHistory_nextCursor? NextCursor
         {
-            get { return BackingStore?.Get<string?>("nextBefore"); }
-            set { BackingStore?.Set("nextBefore", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.StoreOrderEventHistory.StoreOrderEventHistory_nextCursor?>("nextCursor"); }
+            set { BackingStore?.Set("nextCursor", value); }
         }
 #nullable restore
 #else
-        public string NextBefore
+        public global::Sphericon.Generated.Models.StoreOrderEventHistory.StoreOrderEventHistory_nextCursor NextCursor
         {
-            get { return BackingStore?.Get<string>("nextBefore"); }
-            set { BackingStore?.Set("nextBefore", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.StoreOrderEventHistory.StoreOrderEventHistory_nextCursor>("nextCursor"); }
+            set { BackingStore?.Set("nextCursor", value); }
         }
 #endif
         /// <summary>
@@ -80,7 +81,7 @@ namespace Sphericon.Generated.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "items", n => { Items = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.StoreOrderEvent>(global::Sphericon.Generated.Models.StoreOrderEvent.CreateFromDiscriminatorValue)?.AsList(); } },
-                { "nextBefore", n => { NextBefore = n.GetStringValue(); } },
+                { "nextCursor", n => { NextCursor = n.GetObjectValue<global::Sphericon.Generated.Models.StoreOrderEventHistory.StoreOrderEventHistory_nextCursor>(global::Sphericon.Generated.Models.StoreOrderEventHistory.StoreOrderEventHistory_nextCursor.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -91,8 +92,101 @@ namespace Sphericon.Generated.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.StoreOrderEvent>("items", Items);
-            writer.WriteStringValue("nextBefore", NextBefore);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.StoreOrderEventHistory.StoreOrderEventHistory_nextCursor>("nextCursor", NextCursor);
             writer.WriteAdditionalData(AdditionalData);
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.StoreOrderEventHistory_nextCursorMember1"/>, <see cref="string"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class StoreOrderEventHistory_nextCursor : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.StoreOrderEventHistory_nextCursorMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.StoreOrderEventHistory_nextCursorMember1? StoreOrderEventHistoryNextCursorMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.StoreOrderEventHistory_nextCursorMember1?>("StoreOrderEventHistory_nextCursorMember1"); }
+                set { BackingStore?.Set("StoreOrderEventHistory_nextCursorMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.StoreOrderEventHistory_nextCursorMember1 StoreOrderEventHistoryNextCursorMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.StoreOrderEventHistory_nextCursorMember1>("StoreOrderEventHistory_nextCursorMember1"); }
+                set { BackingStore?.Set("StoreOrderEventHistory_nextCursorMember1", value); }
+            }
+#endif
+            /// <summary>Composed type representation for type <see cref="string"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public string? String
+            {
+                get { return BackingStore?.Get<string?>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#nullable restore
+#else
+            public string String
+            {
+                get { return BackingStore?.Get<string>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#endif
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.StoreOrderEventHistory.StoreOrderEventHistory_nextCursor"/> and sets the default values.
+            /// </summary>
+            public StoreOrderEventHistory_nextCursor()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.StoreOrderEventHistory.StoreOrderEventHistory_nextCursor"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.StoreOrderEventHistory.StoreOrderEventHistory_nextCursor CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.StoreOrderEventHistory.StoreOrderEventHistory_nextCursor();
+                if(parseNode.GetStringValue() is string stringValue)
+                {
+                    result.String = stringValue;
+                }
+                else {
+                    result.StoreOrderEventHistoryNextCursorMember1 = new global::Sphericon.Generated.Models.StoreOrderEventHistory_nextCursorMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(StoreOrderEventHistoryNextCursorMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(StoreOrderEventHistoryNextCursorMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(String != null)
+                {
+                    writer.WriteStringValue(null, String);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.StoreOrderEventHistory_nextCursorMember1>(null, StoreOrderEventHistoryNextCursorMember1);
+                }
+            }
         }
     }
 }

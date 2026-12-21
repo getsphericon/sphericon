@@ -1041,6 +1041,8 @@ module Sphericon
       autoload :StepPropertySourceInput, ::File.expand_path("step_property_source_input", __dir__)
       autoload :StoreOrderEvent, ::File.expand_path("store_order_event", __dir__)
       autoload :StoreOrderEventHistory, ::File.expand_path("store_order_event_history", __dir__)
+      autoload :StoreOrderEventHistoryNextCursor, ::File.expand_path("store_order_event_history_next_cursor", __dir__)
+      autoload :StoreOrderEventHistoryNextCursorMember1, ::File.expand_path("store_order_event_history_next_cursor_member1", __dir__)
       autoload :SuppressionList, ::File.expand_path("suppression_list", __dir__)
       autoload :SuppressionListNextCursor, ::File.expand_path("suppression_list_next_cursor", __dir__)
       autoload :SuppressionListNextCursorMember1, ::File.expand_path("suppression_list_next_cursor_member1", __dir__)

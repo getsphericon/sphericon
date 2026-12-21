@@ -21,7 +21,7 @@ import { PageSkeleton, TableSkeleton } from '../../components/Skeletons.tsx'
 import { TableToolbarAction } from '../../components/TableRefresh.tsx'
 import {
   getSiteSegmentsGetSuspenseQueryOptions,
-  getSiteSegmentContactsListInfiniteQueryOptions,
+  getSiteSegmentContactsListSuspenseInfiniteQueryOptions,
   useSiteSegmentsArchive,
   useSiteSegmentsUnarchive,
 } from '../../generated/site-orval/site-segments/site-segments.ts'
@@ -207,7 +207,11 @@ function SegmentContacts({
 
   return (
     <CursorTable
-      options={getSiteSegmentContactsListInfiniteQueryOptions(workspaceId, segmentId, params)}
+      options={getSiteSegmentContactsListSuspenseInfiniteQueryOptions(
+        workspaceId,
+        segmentId,
+        params,
+      )}
       loadMoreLabel={t(($) => $.segments.loadMoreContacts)}
       loadErrorTitle={t(($) => $.alerts.loadErrorTitle)}
       withTableBorder

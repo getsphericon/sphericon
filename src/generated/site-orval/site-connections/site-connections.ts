@@ -7,15 +7,14 @@
  */
 import {
   queryOptions as queryOptionsBuilder,
-  useInfiniteQuery,
   useMutation,
   useQuery,
+  useSuspenseInfiniteQuery,
   useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
-  DefinedUseInfiniteQueryResult,
   DefinedUseQueryResult,
   InfiniteData,
   MutationFunction,
@@ -23,12 +22,12 @@ import type {
   QueryFunction,
   QueryKey,
   UndefinedInitialDataOptions,
-  UseInfiniteQueryOptions,
-  UseInfiniteQueryResult,
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
+  UseSuspenseInfiniteQueryOptions,
+  UseSuspenseInfiniteQueryResult,
   UseSuspenseQueryOptions,
   UseSuspenseQueryResult
 } from '@tanstack/react-query';
@@ -1792,15 +1791,6 @@ export const siteConnectionsListStoreOrderEvents = async (workspaceId: string,
 
 
 
-export const getSiteConnectionsListStoreOrderEventsInfiniteQueryKey = (workspaceId: string,
-    connectionId: string,
-    params?: SiteConnectionsListStoreOrderEventsParams,) => {
-    const queryKey = [
-    'infinite', `/site/workspaces/${workspaceId}/connections/${connectionId}/order-events`, ...(params ? [params] : [])
-    ] as const;
-    return queryKey as DataTag<typeof queryKey, InfiniteData<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, SiteConnectionsListStoreOrderEventsParams['before']>, globalThis.Error & { info?: SiteError; status?: number }>;
-    }
-
 export const getSiteConnectionsListStoreOrderEventsQueryKey = (workspaceId: string,
     connectionId: string,
     params?: SiteConnectionsListStoreOrderEventsParams,) => {
@@ -1810,82 +1800,14 @@ export const getSiteConnectionsListStoreOrderEventsQueryKey = (workspaceId: stri
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
 
-
-export const getSiteConnectionsListStoreOrderEventsInfiniteQueryOptions = <TData = InfiniteData<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, SiteConnectionsListStoreOrderEventsParams['before']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+export const getSiteConnectionsListStoreOrderEventsInfiniteQueryKey = (workspaceId: string,
     connectionId: string,
-    params?: SiteConnectionsListStoreOrderEventsParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError, TData, QueryKey, SiteConnectionsListStoreOrderEventsParams['before']>>, fetch?: RequestInit}
-) => {
-
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getSiteConnectionsListStoreOrderEventsInfiniteQueryKey(workspaceId,connectionId,params);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, QueryKey, SiteConnectionsListStoreOrderEventsParams['before']> = ({ signal, pageParam }) => siteConnectionsListStoreOrderEvents(workspaceId,connectionId,{...params, ...(pageParam != null ? { 'before': pageParam } : {})}, { ...(signal ? { signal } : {}), ...fetchOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined && connectionId !== null && connectionId !== undefined, ...queryOptions} as UseInfiniteQueryOptions<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError, TData, QueryKey, SiteConnectionsListStoreOrderEventsParams['before']> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, SiteConnectionsListStoreOrderEventsParams['before']>, TError> }
-}
-
-export type SiteConnectionsListStoreOrderEventsInfiniteQueryResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>>
-export type SiteConnectionsListStoreOrderEventsInfiniteQueryError = globalThis.Error & { info?: SiteError; status?: number }
-
-
-/** Read a page of verified order deliveries for this Connection, newest first. */
-export function useSiteConnectionsListStoreOrderEventsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, SiteConnectionsListStoreOrderEventsParams['before']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: string,
-    connectionId: string,
-    params: undefined |  SiteConnectionsListStoreOrderEventsParams, options: { query:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError, TData, QueryKey, SiteConnectionsListStoreOrderEventsParams['before']>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>,
-          TError,
-          Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, QueryKey
-        > , 'initialData'
-      >, fetch?: RequestInit}
- , queryClient?: QueryClient
-  ):  DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, SiteConnectionsListStoreOrderEventsParams['before']>, TError> }
-/** Read a page of verified order deliveries for this Connection, newest first. */
-export function useSiteConnectionsListStoreOrderEventsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, SiteConnectionsListStoreOrderEventsParams['before']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: string,
-    connectionId: string,
-    params?: SiteConnectionsListStoreOrderEventsParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError, TData, QueryKey, SiteConnectionsListStoreOrderEventsParams['before']>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>,
-          TError,
-          Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, QueryKey
-        > , 'initialData'
-      >, fetch?: RequestInit}
- , queryClient?: QueryClient
-  ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, SiteConnectionsListStoreOrderEventsParams['before']>, TError> }
-/** Read a page of verified order deliveries for this Connection, newest first. */
-export function useSiteConnectionsListStoreOrderEventsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, SiteConnectionsListStoreOrderEventsParams['before']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: string,
-    connectionId: string,
-    params?: SiteConnectionsListStoreOrderEventsParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError, TData, QueryKey, SiteConnectionsListStoreOrderEventsParams['before']>>, fetch?: RequestInit}
- , queryClient?: QueryClient
-  ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, SiteConnectionsListStoreOrderEventsParams['before']>, TError> }
-/** Read a page of verified order deliveries for this Connection, newest first. */
-export function useSiteConnectionsListStoreOrderEventsInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, SiteConnectionsListStoreOrderEventsParams['before']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: string,
-    connectionId: string,
-    params?: SiteConnectionsListStoreOrderEventsParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError, TData, QueryKey, SiteConnectionsListStoreOrderEventsParams['before']>>, fetch?: RequestInit}
- , queryClient?: QueryClient
- ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, SiteConnectionsListStoreOrderEventsParams['before']>, TError> } {
-
-  const queryOptions = getSiteConnectionsListStoreOrderEventsInfiniteQueryOptions(workspaceId,connectionId,params,options)
-
-  const query = useInfiniteQuery(queryOptions, queryClient) as  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, SiteConnectionsListStoreOrderEventsParams['before']>, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
+    params?: SiteConnectionsListStoreOrderEventsParams,) => {
+    const queryKey = [
+    'infinite', `/site/workspaces/${workspaceId}/connections/${connectionId}/order-events`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, InfiniteData<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, SiteConnectionsListStoreOrderEventsParams['cursor']>, globalThis.Error & { info?: SiteError; status?: number }>;
+    }
 
 
 export const getSiteConnectionsListStoreOrderEventsQueryOptions = <TData = Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
@@ -2021,6 +1943,71 @@ export function useSiteConnectionsListStoreOrderEventsSuspense<TData = Awaited<R
   const queryOptions = getSiteConnectionsListStoreOrderEventsSuspenseQueryOptions(workspaceId,connectionId,params,options)
 
   const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteConnectionsListStoreOrderEventsSuspenseInfiniteQueryOptions = <TData = InfiniteData<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, SiteConnectionsListStoreOrderEventsParams['cursor']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    connectionId: string,
+    params?: SiteConnectionsListStoreOrderEventsParams, options?: { query?:Partial<UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError, TData, QueryKey, SiteConnectionsListStoreOrderEventsParams['cursor']>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteConnectionsListStoreOrderEventsInfiniteQueryKey(workspaceId,connectionId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, QueryKey, SiteConnectionsListStoreOrderEventsParams['cursor']> = ({ signal, pageParam }) => siteConnectionsListStoreOrderEvents(workspaceId,connectionId,{...params, ...(pageParam != null ? { 'cursor': pageParam } : {})}, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError, TData, QueryKey, SiteConnectionsListStoreOrderEventsParams['cursor']> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, SiteConnectionsListStoreOrderEventsParams['cursor']>, TError> }
+}
+
+export type SiteConnectionsListStoreOrderEventsSuspenseInfiniteQueryResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>>
+export type SiteConnectionsListStoreOrderEventsSuspenseInfiniteQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** Read a page of verified order deliveries for this Connection, newest first. */
+export function useSiteConnectionsListStoreOrderEventsSuspenseInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, SiteConnectionsListStoreOrderEventsParams['cursor']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string,
+    params: undefined |  SiteConnectionsListStoreOrderEventsParams, options: { query:Partial<UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError, TData, QueryKey, SiteConnectionsListStoreOrderEventsParams['cursor']>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, SiteConnectionsListStoreOrderEventsParams['cursor']>, TError> }
+/** Read a page of verified order deliveries for this Connection, newest first. */
+export function useSiteConnectionsListStoreOrderEventsSuspenseInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, SiteConnectionsListStoreOrderEventsParams['cursor']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string,
+    params?: SiteConnectionsListStoreOrderEventsParams, options?: { query?:Partial<UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError, TData, QueryKey, SiteConnectionsListStoreOrderEventsParams['cursor']>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, SiteConnectionsListStoreOrderEventsParams['cursor']>, TError> }
+/** Read a page of verified order deliveries for this Connection, newest first. */
+export function useSiteConnectionsListStoreOrderEventsSuspenseInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, SiteConnectionsListStoreOrderEventsParams['cursor']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string,
+    params?: SiteConnectionsListStoreOrderEventsParams, options?: { query?:Partial<UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError, TData, QueryKey, SiteConnectionsListStoreOrderEventsParams['cursor']>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, SiteConnectionsListStoreOrderEventsParams['cursor']>, TError> }
+/** Read a page of verified order deliveries for this Connection, newest first. */
+export function useSiteConnectionsListStoreOrderEventsSuspenseInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, SiteConnectionsListStoreOrderEventsParams['cursor']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string,
+    params?: SiteConnectionsListStoreOrderEventsParams, options?: { query?:Partial<UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError, TData, QueryKey, SiteConnectionsListStoreOrderEventsParams['cursor']>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, SiteConnectionsListStoreOrderEventsParams['cursor']>, TError> } {
+
+  const queryOptions = getSiteConnectionsListStoreOrderEventsSuspenseInfiniteQueryOptions(workspaceId,connectionId,params,options)
+
+  const query = useSuspenseInfiniteQuery(queryOptions, queryClient) as  UseSuspenseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, SiteConnectionsListStoreOrderEventsParams['cursor']>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

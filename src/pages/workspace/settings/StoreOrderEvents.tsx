@@ -8,14 +8,13 @@ import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import {
-  getSiteConnectionsListStoreOrderEventsInfiniteQueryOptions,
+  getSiteConnectionsListStoreOrderEventsSuspenseInfiniteQueryOptions,
   useSiteConnectionsAcknowledgeStoreOrderEvent,
   useSiteConnectionsDiscardStoreOrderEvent,
   useSiteConnectionsRetryStoreOrderEvent,
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
-import { suspenseInfinite } from '../../../utils/suspenseInfinite.ts'
 
 export function StoreOrderEvents({
   workspaceId,
@@ -30,9 +29,6 @@ export function StoreOrderEvents({
 
   const { t } = useTranslation()
 
-  const history = suspenseInfinite(
-    getSiteConnectionsListStoreOrderEventsInfiniteQueryOptions(workspaceId, connectionId),
-  )
   const retry = useSiteConnectionsRetryStoreOrderEvent({
     mutation: {
       onError: (error) =>
@@ -75,16 +71,10 @@ export function StoreOrderEvents({
   return (
     <QueryBoundary fallback={<TableSkeleton />} errorTitle={errorTitle}>
       <CursorTable
-        options={{
-          queryKey: history.queryKey,
-          queryFn: async (context) => {
-            const page = await history.queryFn({
-              ...context,
-              pageParam: context.pageParam,
-            })
-            return { items: page.items, nextCursor: page.nextBefore ?? null }
-          },
-        }}
+        options={getSiteConnectionsListStoreOrderEventsSuspenseInfiniteQueryOptions(
+          workspaceId,
+          connectionId,
+        )}
         refetchInterval={(pages) =>
           pages.some((event) => event.outcome === 'pending') ? 5000 : false
         }
