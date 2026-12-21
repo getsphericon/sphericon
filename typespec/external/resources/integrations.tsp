@@ -67,9 +67,9 @@ model IntegrationResource {
   updatedAt: Timestamp;
 }
 
-/** A page of the Workspace's Integrations. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null. */
-@example(#{ items: #[integrationExample], nextCursor: null })
-model IntegrationList is CursorPage<IntegrationResource>;
+/** A page of the Workspace's Integrations, ascending by id, with the exact totals (ADR 0342) */
+@example(#{ items: #[integrationExample], totalItems: 1, totalPages: 1 })
+model IntegrationPage is NumberedPage<IntegrationResource>;
 
 /** A replacement of an Integration's hook key: the new key takes over at once and the previous hook URL keeps accepting callbacks for 24 hours (ADR 0344). */
 @resource("key-rotations")
@@ -120,10 +120,11 @@ interface Integrations
       ApiTokenScope.integrationsWrite,
       ApiTokenScope.integrationsWrite,
       {},
-      IntegrationList
+      IntegrationPage,
+      NumberedQuery
     > {}
 
-@@doc(Integrations.list, "List integrations with pagination");
+@@doc(Integrations.list, "List integrations, a page at a time");
 @@doc(Integrations.create, "Create an integration");
 @@doc(Integrations.get, "Get an integration by ID, deleted or not");
 @@doc(

@@ -157,11 +157,9 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped) ([]*ent.APIToken, erro
 	return s.APIToken().Query().Where(isWorkspaceToken()).Order(ent.Asc(apitoken.FieldID)).All(ctx)
 }
 
-// Page returns one page of the Workspace's API tokens read by cursor (ADR 0222), newest first with
-// the id as the tiebreaker; Agent connections are not among them, a revoked token stays. A cursor
-// no page handed out is pagination.ErrBadCursor.
-func (m *Module) Page(ctx context.Context, s *ent.Scoped, p pagination.NewestParams) (pagination.NewestPage[*ent.APIToken], error) {
-	return pagination.ReadNewest(ctx, s.APIToken().Query().Where(isWorkspaceToken()), p, func(r *ent.APIToken) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
+// ListPage is List one page at a time, in the same order, with the exact totals (ADR 0342).
+func (m *Module) ListPage(ctx context.Context, s *ent.Scoped, p pagination.Params) (pagination.Page[*ent.APIToken], error) {
+	return pagination.List(ctx, p, s.APIToken().Query().Where(isWorkspaceToken()).Order(ent.Asc(apitoken.FieldID)))
 }
 
 // Get returns the Workspace's token with the id, revoked or not and Agent connection or not (the

@@ -8,7 +8,7 @@ use Microsoft\Kiota\Abstractions\BaseRequestBuilder;
 use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
-use Sphericon\Generated\Models\ApiTokenList;
+use Sphericon\Generated\Models\ApiTokenPage;
 use Sphericon\Generated\Models\CreateApiTokenInput;
 use Sphericon\Generated\Models\CreateApiTokenResponse;
 use Sphericon\Generated\Models\ProblemDetails;
@@ -36,7 +36,7 @@ class TokensRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/tokens{?cursor,limit}');
+        parent::__construct($requestAdapter, [], '{+baseurl}/tokens{?page,pageSize}');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {
@@ -45,9 +45,9 @@ class TokensRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List the Workspace's API tokens, newest first, a page at a time
+     * List the Workspace's API tokens, ascending by id, a page at a time
      * @param TokensRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return Promise<ApiTokenList|null>
+     * @return Promise<ApiTokenPage|null>
      * @throws Exception
     */
     public function get(?TokensRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
@@ -56,7 +56,7 @@ class TokensRequestBuilder extends BaseRequestBuilder
                 '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
-        return $this->requestAdapter->sendAsync($requestInfo, [ApiTokenList::class, 'createFromDiscriminatorValue'], $errorMappings);
+        return $this->requestAdapter->sendAsync($requestInfo, [ApiTokenPage::class, 'createFromDiscriminatorValue'], $errorMappings);
     }
 
     /**
@@ -76,7 +76,7 @@ class TokensRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List the Workspace's API tokens, newest first, a page at a time
+     * List the Workspace's API tokens, ascending by id, a page at a time
      * @param TokensRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */

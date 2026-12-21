@@ -20,13 +20,12 @@ func (h *Handlers) ProvidersList(ctx context.Context) (*externalapi.ProviderCata
 	return mapper.ProviderCatalogListPage(pagination.Whole(entries)), nil
 }
 
-func (h *Handlers) ConnectionsList(ctx context.Context, params externalapi.ConnectionsListParams) (*externalapi.ConnectionList, error) {
-	p := pagination.NewestParamsOf(params.Cursor, params.Limit)
-	page, err := h.SenderAttention.AccountPage(ctx, auth.TokenScoped(ctx), p)
+func (h *Handlers) ConnectionsList(ctx context.Context, params externalapi.ConnectionsListParams) (*externalapi.ConnectionPage, error) {
+	page, err := h.SenderAttention.AccountList(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize))
 	if err != nil {
 		return nil, err
 	}
-	return new(mapper.ConnectionList(page.Value, page.Usage)), nil
+	return new(mapper.ConnectionPage(page.Value, page.Usage)), nil
 }
 
 func (h *Handlers) ConnectionsCreate(ctx context.Context, req *externalapi.CreateConnectionInput, _ externalapi.ConnectionsCreateParams) (*externalapi.ConnectionResourceHeaders, error) {
@@ -189,11 +188,11 @@ func (h *Handlers) ConnectionsRunOrderImport(ctx context.Context, req *externala
 }
 
 func (h *Handlers) ConnectionsListStoreOrderEvents(ctx context.Context, params externalapi.ConnectionsListStoreOrderEventsParams) (*externalapi.StoreOrderEventHistory, error) {
-	page, err := h.OrderHooks.EventHistory(ctx, auth.TokenScoped(ctx), inputs.StoreOrderEventHistory(params))
+	page, err := h.OrderHooks.EventHistory(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID), pagination.ParamsOf(params.Page, params.PageSize))
 	if err != nil {
 		return nil, err
 	}
-	return new(mapper.StoreOrderEventHistoryToResource(page)), nil
+	return mapper.StoreOrderEventHistory(page), nil
 }
 
 func (h *Handlers) ConnectionsRetryStoreOrderEvent(ctx context.Context, params externalapi.ConnectionsRetryStoreOrderEventParams) error {

@@ -36,7 +36,6 @@ import (
 	onsiteforms "github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
 	rules "github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	webhookendpoints "github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
-	callbackinterpretation "github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
 	connections "github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	frequencycap "github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	integrations "github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -2328,13 +2327,6 @@ func (c *InputsImpl) SplitPathStepInputType(source site.SplitPathStepInputSumTyp
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiAutomationStepInputSumType
-}
-func (c *InputsImpl) StoreOrderEventHistory(source site.SiteConnectionsListStoreOrderEventsParams) callbackinterpretation.HistoryInput {
-	var callbackinterpretationHistoryInput callbackinterpretation.HistoryInput
-	callbackinterpretationHistoryInput.ConnectionID = EntityKey(source.ConnectionID)
-	callbackinterpretationHistoryInput.Cursor = stringIn(source.Cursor)
-	callbackinterpretationHistoryInput.Limit = limitIn(source.Limit)
-	return callbackinterpretationHistoryInput
 }
 func (c *InputsImpl) SuppressionChannel(source site.SuppressionChannel) channels.Channel {
 	var channelsChannel channels.Channel

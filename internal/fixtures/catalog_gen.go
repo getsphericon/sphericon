@@ -17151,6 +17151,12 @@ const (
 	SxCursorInboxName = "SxCursor test inbox"
 	// SxCursorName is from fixtures/workspaces.
 	SxCursorName = "SxCursor"
+	// SxCursorOrderEventAID is from fixtures/store_order_events.
+	SxCursorOrderEventAID = 944151
+	// SxCursorOrderEventBID is from fixtures/store_order_events.
+	SxCursorOrderEventBID = 944152
+	// SxCursorOrderEventCID is from fixtures/store_order_events.
+	SxCursorOrderEventCID = 944153
 	// SxCursorRuleAID is from fixtures/rules.
 	SxCursorRuleAID = 944101
 	// SxCursorRuleAName is from fixtures/rules.
@@ -17183,6 +17189,10 @@ const (
 	SxCursorSmtpIngestKey = "omik_test_sxcursorsmtp"
 	// SxCursorSmtpName is from fixtures/integrations.
 	SxCursorSmtpName = "SxCursor SMTP"
+	// SxCursorStoreID is from fixtures/connections.
+	SxCursorStoreID = 944150
+	// SxCursorStoreName is from fixtures/connections.
+	SxCursorStoreName = "Orders store (SxCursor)"
 	// SxCursorSuppressionADestination is from fixtures/suppressions.
 	SxCursorSuppressionADestination = "sxcursor-page-a@example.com"
 	// SxCursorSuppressionAID is from fixtures/suppressions.

@@ -3035,3 +3035,21 @@
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
+# SxCursor's store, whose order deliveries the external list pages over by number (numbered_pages_test.go); it sorts before the SMTP account by name.
+- id: 944150 # fixture: SxCursorStore
+  workspace_id: 944100
+  name: Orders store (SxCursor)
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  customer_import_mode: disabled
+  order_subscription_state: active
+  order_subscription_url: https://app.example.com/hooks/orders/944150/fixture-sxcursor-order-key
+  order_subscription_since: '{{daysAgo 5}}'
+  provider_id: shopify
+  external_account: sxcursor.myshopify.com
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-sxcursor-access\",\"RefreshToken\":\"fixture-sxcursor-refresh\"}" }}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'

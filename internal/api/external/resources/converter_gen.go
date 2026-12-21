@@ -24,7 +24,6 @@ import (
 	rules "github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	versioneddefinition "github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	webhookendpoints "github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
-	callbackinterpretation "github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
 	confirmationrequests "github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	connections "github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	frequencycap "github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
@@ -103,11 +102,12 @@ import (
 
 type ConverterImpl struct{}
 
-func (c *ConverterImpl) APITokenList(source pagination.NewestPage[*ent.APIToken]) *external.APITokenList {
-	var externalapiAPITokenList external.APITokenList
-	externalapiAPITokenList.Items = c.APITokensToInfos(source.Items)
-	externalapiAPITokenList.NextCursor = omitEmpty(source.Next)
-	return &externalapiAPITokenList
+func (c *ConverterImpl) APITokenPage(source pagination.Page[*ent.APIToken]) *external.APITokenPage {
+	var externalapiAPITokenPage external.APITokenPage
+	externalapiAPITokenPage.Items = c.APITokensToInfos(source.Items)
+	externalapiAPITokenPage.TotalItems = count(source.TotalItems)
+	externalapiAPITokenPage.TotalPages = count(source.TotalPages)
+	return &externalapiAPITokenPage
 }
 func (c *ConverterImpl) APITokenToInfo(source *ent.APIToken) external.APITokenInfo {
 	var externalapiAPITokenInfo external.APITokenInfo
@@ -1683,11 +1683,12 @@ func (c *ConverterImpl) ConnectionHookStateToResource(source accountcheck.HookSt
 	}
 	return externalapiConnectionHookState
 }
-func (c *ConverterImpl) ConnectionList(source pagination.NewestPage[*ent.Connection], context map[int64]int) external.ConnectionList {
-	var externalapiConnectionList external.ConnectionList
-	externalapiConnectionList.Items = c.ConnectionsToResources(source.Items, context)
-	externalapiConnectionList.NextCursor = omitEmpty(source.Next)
-	return externalapiConnectionList
+func (c *ConverterImpl) ConnectionPage(source pagination.Page[*ent.Connection], context map[int64]int) external.ConnectionPage {
+	var externalapiConnectionPage external.ConnectionPage
+	externalapiConnectionPage.Items = c.ConnectionsToResources(source.Items, context)
+	externalapiConnectionPage.TotalItems = count(source.TotalItems)
+	externalapiConnectionPage.TotalPages = count(source.TotalPages)
+	return externalapiConnectionPage
 }
 func (c *ConverterImpl) ConnectionSenderToResource(source *ent.Integration) external.ConnectionSender {
 	var externalapiConnectionSender external.ConnectionSender
@@ -2784,18 +2785,19 @@ func (c *ConverterImpl) IntegrationETagged(source external.IntegrationResource) 
 	externalapiIntegrationsGetOKHeaders.Response = source
 	return externalapiIntegrationsGetOKHeaders
 }
-func (c *ConverterImpl) IntegrationList(source pagination.NewestPage[integrations.View]) (*external.IntegrationList, error) {
-	var externalapiIntegrationList external.IntegrationList
-	externalapiIntegrationList.Items = make([]external.IntegrationResource, len(source.Items))
+func (c *ConverterImpl) IntegrationPage(source pagination.Page[integrations.View]) (*external.IntegrationPage, error) {
+	var externalapiIntegrationPage external.IntegrationPage
+	externalapiIntegrationPage.Items = make([]external.IntegrationResource, len(source.Items))
 	for i := 0; i < len(source.Items); i++ {
 		externalapiIntegrationResource, err := c.IntegrationToResource(source.Items[i])
 		if err != nil {
 			return nil, err
 		}
-		externalapiIntegrationList.Items[i] = externalapiIntegrationResource
+		externalapiIntegrationPage.Items[i] = externalapiIntegrationResource
 	}
-	externalapiIntegrationList.NextCursor = omitEmpty(source.Next)
-	return &externalapiIntegrationList, nil
+	externalapiIntegrationPage.TotalItems = count(source.TotalItems)
+	externalapiIntegrationPage.TotalPages = count(source.TotalPages)
+	return &externalapiIntegrationPage, nil
 }
 func (c *ConverterImpl) IntegrationToResource(source integrations.View) (external.IntegrationResource, error) {
 	var externalapiIntegrationResource external.IntegrationResource
@@ -4070,18 +4072,19 @@ func (c *ConverterImpl) SendingDomainEnvelopesToResource(source []sendingdomains
 	}
 	return externalapiSendingDomainEnvelopeList
 }
-func (c *ConverterImpl) SendingDomainList(source pagination.NewestPage[external.SendingDomainResource]) *external.SendingDomainList {
-	var externalapiSendingDomainList external.SendingDomainList
-	externalapiSendingDomainList.Items = source.Items
-	externalapiSendingDomainList.NextCursor = omitEmpty(source.Next)
-	return &externalapiSendingDomainList
-}
 func (c *ConverterImpl) SendingDomainMailFromToResource(source messaging.MailFrom) external.SendingDomainMailFrom {
 	var externalapiSendingDomainMailFrom external.SendingDomainMailFrom
 	externalapiSendingDomainMailFrom.Domain = source.Domain
 	externalapiSendingDomainMailFrom.Status = c.MailFromStatusToResource(source.Status)
 	externalapiSendingDomainMailFrom.OnMxFailure = c.MxFailureBehaviorToResource(source.OnMXFailure)
 	return externalapiSendingDomainMailFrom
+}
+func (c *ConverterImpl) SendingDomainPage(source pagination.Page[external.SendingDomainResource]) *external.SendingDomainPage {
+	var externalapiSendingDomainPage external.SendingDomainPage
+	externalapiSendingDomainPage.Items = source.Items
+	externalapiSendingDomainPage.TotalItems = count(source.TotalItems)
+	externalapiSendingDomainPage.TotalPages = count(source.TotalPages)
+	return &externalapiSendingDomainPage
 }
 func (c *ConverterImpl) SendingDomainRatesList(source pagination.NewestPage[reputation.DomainRates], context int32) *external.SendingDomainRatesList {
 	var externalapiSendingDomainRatesList external.SendingDomainRatesList
@@ -4614,11 +4617,12 @@ func (c *ConverterImpl) StepSkipReasonToResource(source automationstep.SkipReaso
 	}
 	return externalapiStepSkipReason
 }
-func (c *ConverterImpl) StoreOrderEventHistoryToResource(source callbackinterpretation.StoreOrderEventHistory) external.StoreOrderEventHistory {
+func (c *ConverterImpl) StoreOrderEventHistory(source pagination.Page[*ent.StoreOrderEvent]) *external.StoreOrderEventHistory {
 	var externalapiStoreOrderEventHistory external.StoreOrderEventHistory
 	externalapiStoreOrderEventHistory.Items = c.StoreOrderEventsToResources(source.Items)
-	externalapiStoreOrderEventHistory.NextCursor = omitEmpty(source.Next)
-	return externalapiStoreOrderEventHistory
+	externalapiStoreOrderEventHistory.TotalItems = count(source.TotalItems)
+	externalapiStoreOrderEventHistory.TotalPages = count(source.TotalPages)
+	return &externalapiStoreOrderEventHistory
 }
 func (c *ConverterImpl) StoreOrderEventOutcomeToResource(source storeorderprocessing.State) external.StoreOrderEventOutcome {
 	var externalapiStoreOrderEventOutcome external.StoreOrderEventOutcome
@@ -5332,11 +5336,12 @@ func (c *ConverterImpl) WebhookErrorKindToResource(source webhookerror.Kind) ext
 	}
 	return externalapiWebhookErrorKind
 }
-func (c *ConverterImpl) WebhookList(source pagination.NewestPage[external.WebhookResource]) *external.WebhookList {
-	var externalapiWebhookList external.WebhookList
-	externalapiWebhookList.Items = source.Items
-	externalapiWebhookList.NextCursor = omitEmpty(source.Next)
-	return &externalapiWebhookList
+func (c *ConverterImpl) WebhookPage(source pagination.Page[external.WebhookResource]) *external.WebhookPage {
+	var externalapiWebhookPage external.WebhookPage
+	externalapiWebhookPage.Items = source.Items
+	externalapiWebhookPage.TotalItems = count(source.TotalItems)
+	externalapiWebhookPage.TotalPages = count(source.TotalPages)
+	return &externalapiWebhookPage
 }
 func (c *ConverterImpl) WebhookTestResultToResource(source webhookendpoints.TestResult) external.WebhookTestResult {
 	var externalapiWebhookTestResult external.WebhookTestResult

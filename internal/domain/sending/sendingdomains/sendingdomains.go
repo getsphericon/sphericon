@@ -342,23 +342,6 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, f
 	}), nil
 }
 
-// Page returns one page of the Workspace's kept Sending domains read by cursor (ADR 0222), newest
-// first with the id as the tiebreaker, each with its envelopes. A cursor no page handed out is
-// pagination.ErrBadCursor.
-func (m *Module) Page(ctx context.Context, s *ent.Scoped, p pagination.NewestParams, search string) (pagination.NewestPage[View], error) {
-	page, err := pagination.ReadNewest(ctx, listQuery(s, search), p, func(r *ent.SendingDomain) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
-	if err != nil {
-		return pagination.NewestPage[View]{}, err
-	}
-	envelopes, err := m.envelopes(ctx, s, page.Items)
-	if err != nil {
-		return pagination.NewestPage[View]{}, err
-	}
-	return page.Map(func(d *ent.SendingDomain) View {
-		return newView(d, envelopes[d.ID])
-	}), nil
-}
-
 // listQuery is the kept Sending domains a search lets through.
 func listQuery(s *ent.Scoped, search string) *ent.SendingDomainQuery {
 	q := s.SendingDomain().Query()

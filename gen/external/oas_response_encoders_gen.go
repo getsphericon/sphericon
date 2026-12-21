@@ -852,7 +852,7 @@ func encodeConnectionsGetOrderImportResponse(response *OrderImportProgress, w ht
 	return nil
 }
 
-func encodeConnectionsListResponse(response *ConnectionList, w http.ResponseWriter, span trace.Span) error {
+func encodeConnectionsListResponse(response *ConnectionPage, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err
@@ -2442,7 +2442,7 @@ func encodeIntegrationsGetResponse(response *IntegrationsGetOKHeaders, w http.Re
 	return nil
 }
 
-func encodeIntegrationsListResponse(response *IntegrationList, w http.ResponseWriter, span trace.Span) error {
+func encodeIntegrationsListResponse(response *IntegrationPage, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err
@@ -3798,7 +3798,7 @@ func encodeSendingDomainsGetResponse(response *SendingDomainResource, w http.Res
 	return nil
 }
 
-func encodeSendingDomainsListResponse(response *SendingDomainList, w http.ResponseWriter, span trace.Span) error {
+func encodeSendingDomainsListResponse(response *SendingDomainPage, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err
@@ -4708,7 +4708,7 @@ func encodeTokensGetResponse(response *APITokenInfo, w http.ResponseWriter, span
 	return nil
 }
 
-func encodeTokensListResponse(response *APITokenList, w http.ResponseWriter, span trace.Span) error {
+func encodeTokensListResponse(response *APITokenPage, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err
@@ -5273,7 +5273,7 @@ func encodeWebhooksGetResponse(response *WebhooksGetOKHeaders, w http.ResponseWr
 	return nil
 }
 
-func encodeWebhooksListResponse(response *WebhookList, w http.ResponseWriter, span trace.Span) error {
+func encodeWebhooksListResponse(response *WebhookPage, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err

@@ -19,7 +19,6 @@ import (
 	broadcasts "github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	rules "github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	webhookendpoints "github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
-	callbackinterpretation "github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
 	connections "github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	integrations "github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	outboundmessages "github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -1137,13 +1136,6 @@ func (c *InputsImpl) SplitPathStepInputType(source external.SplitPathStepInputSu
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return externalapiAutomationStepInputSumType
-}
-func (c *InputsImpl) StoreOrderEventHistory(source external.ConnectionsListStoreOrderEventsParams) callbackinterpretation.HistoryInput {
-	var callbackinterpretationHistoryInput callbackinterpretation.HistoryInput
-	callbackinterpretationHistoryInput.ConnectionID = EntityKey(source.ConnectionID)
-	callbackinterpretationHistoryInput.Cursor = stringIn(source.Cursor)
-	callbackinterpretationHistoryInput.Limit = limitIn(source.Limit)
-	return callbackinterpretationHistoryInput
 }
 func (c *InputsImpl) SuppressionChannel(source external.SuppressionChannel) channels.Channel {
 	var channelsChannel channels.Channel

@@ -784,10 +784,11 @@ type Invoker interface {
 	SiteConnectionsList(ctx context.Context, params SiteConnectionsListParams, options ...RequestOption) ([]ConnectionResource, error)
 	// SiteConnectionsListStoreOrderEvents invokes SiteConnections_listStoreOrderEvents operation.
 	//
-	// Read a page of verified order deliveries for this Connection, newest first.
+	// Read a page of verified order deliveries for this Connection, newest first, with the total counted
+	// for this Connection (ADR 0342).
 	//
 	// GET /workspaces/{workspaceId}/connections/{connectionId}/order-events
-	SiteConnectionsListStoreOrderEvents(ctx context.Context, params SiteConnectionsListStoreOrderEventsParams, options ...RequestOption) (*StoreOrderEventHistory, error)
+	SiteConnectionsListStoreOrderEvents(ctx context.Context, params SiteConnectionsListStoreOrderEventsParams, options ...RequestOption) (*SiteConnectionsListStoreOrderEventsOK, error)
 	// SiteConnectionsListTopicSubscriptions invokes SiteConnections_listTopicSubscriptions operation.
 	//
 	// GET /workspaces/{workspaceId}/connections/{connectionId}/topic-subscriptions
@@ -18723,15 +18724,16 @@ func (c *Client) sendSiteConnectionsList(ctx context.Context, params SiteConnect
 
 // SiteConnectionsListStoreOrderEvents invokes SiteConnections_listStoreOrderEvents operation.
 //
-// Read a page of verified order deliveries for this Connection, newest first.
+// Read a page of verified order deliveries for this Connection, newest first, with the total counted
+// for this Connection (ADR 0342).
 //
 // GET /workspaces/{workspaceId}/connections/{connectionId}/order-events
-func (c *Client) SiteConnectionsListStoreOrderEvents(ctx context.Context, params SiteConnectionsListStoreOrderEventsParams, options ...RequestOption) (*StoreOrderEventHistory, error) {
+func (c *Client) SiteConnectionsListStoreOrderEvents(ctx context.Context, params SiteConnectionsListStoreOrderEventsParams, options ...RequestOption) (*SiteConnectionsListStoreOrderEventsOK, error) {
 	res, err := c.sendSiteConnectionsListStoreOrderEvents(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendSiteConnectionsListStoreOrderEvents(ctx context.Context, params SiteConnectionsListStoreOrderEventsParams, requestOptions ...RequestOption) (res *StoreOrderEventHistory, err error) {
+func (c *Client) sendSiteConnectionsListStoreOrderEvents(ctx context.Context, params SiteConnectionsListStoreOrderEventsParams, requestOptions ...RequestOption) (res *SiteConnectionsListStoreOrderEventsOK, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteConnections_listStoreOrderEvents"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -18829,16 +18831,16 @@ func (c *Client) sendSiteConnectionsListStoreOrderEvents(ctx context.Context, pa
 	stage = "EncodeQueryParams"
 	q := uri.NewQueryEncoder()
 	{
-		// Encode "cursor" parameter.
+		// Encode "page" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "cursor",
+			Name:    "page",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Cursor.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
+			if val, ok := params.Page.Get(); ok {
+				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -18846,15 +18848,15 @@ func (c *Client) sendSiteConnectionsListStoreOrderEvents(ctx context.Context, pa
 		}
 	}
 	{
-		// Encode "limit" parameter.
+		// Encode "pageSize" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "limit",
+			Name:    "pageSize",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Limit.Get(); ok {
+			if val, ok := params.PageSize.Get(); ok {
 				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil

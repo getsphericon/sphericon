@@ -10046,7 +10046,7 @@
     "/workspaces/{workspaceId}/connections/{connectionId}/order-events": {
       "get": {
         "operationId": "SiteConnections_listStoreOrderEvents",
-        "description": "Read a page of verified order deliveries for this Connection, newest first.",
+        "description": "Read a page of verified order deliveries for this Connection, newest first, with the total counted for this Connection (ADR 0342).",
         "parameters": [
           {
             "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
@@ -10055,28 +10055,10 @@
             "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
           },
           {
-            "name": "cursor",
-            "in": "query",
-            "required": false,
-            "description": "The `nextCursor` of the page before, opaque; absent for the first page",
-            "schema": {
-              "type": "string"
-            },
-            "explode": false
+            "$ref": "#/components/parameters/PageQuery.page"
           },
           {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger limit is refused",
-            "schema": {
-              "type": "integer",
-              "format": "int32",
-              "minimum": 1,
-              "maximum": 100,
-              "default": 25
-            },
-            "explode": false
+            "$ref": "#/components/parameters/PageQuery.pageSize"
           }
         ],
         "responses": {
@@ -10085,7 +10067,38 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StoreOrderEventHistory"
+                  "type": "object",
+                  "required": ["items", "page", "pageSize", "totalItems", "totalPages"],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/StoreOrderEvent"
+                      },
+                      "description": "List of items"
+                    },
+                    "page": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Page number (1-based)"
+                    },
+                    "pageSize": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Page size"
+                    },
+                    "totalItems": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Total number of elements"
+                    },
+                    "totalPages": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Total number of pages"
+                    }
+                  },
+                  "description": "Paginated response"
                 }
               }
             }
@@ -60158,43 +60171,6 @@
           }
         },
         "description": "Safe processing details for a verified Business event delivery."
-      },
-      "StoreOrderEventHistory": {
-        "type": "object",
-        "required": ["items", "nextCursor"],
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/StoreOrderEvent"
-            }
-          },
-          "nextCursor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Pass as `cursor` for the next page; null on the last page"
-          }
-        },
-        "description": "A page of a list read by cursor that ends: `nextCursor` is null on the last page. Its\nfields carry TypeSpec's paging decorators, so an operation marked `@list` that answers it and\nspreads `CursorQuery` is one an SDK generator can page through.",
-        "examples": [
-          {
-            "items": [
-              {
-                "id": "soe_01HZXC1D2E3F4G5H6J7K8M9N0P",
-                "kind": "order.paid",
-                "outcome": "applied",
-                "receivedAt": "2026-03-14T09:30:00Z"
-              }
-            ],
-            "nextCursor": null
-          }
-        ]
       },
       "StoreOrderEventOutcome": {
         "type": "string",

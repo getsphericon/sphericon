@@ -7,6 +7,7 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -16,13 +17,13 @@ import (
 // can set `verified`: only the live DKIM check does.
 
 // SendingDomainsList returns the Workspace's Sending domains with the DNS records to publish.
-func (h *Handlers) SendingDomainsList(ctx context.Context, params externalapi.SendingDomainsListParams) (*externalapi.SendingDomainList, error) {
+func (h *Handlers) SendingDomainsList(ctx context.Context, params externalapi.SendingDomainsListParams) (*externalapi.SendingDomainPage, error) {
 	s := auth.TokenScoped(ctx)
-	page, err := h.SendingDomains.Page(ctx, s, pagination.NewestParamsOf(params.Cursor, params.Limit), "")
+	page, err := h.SendingDomains.List(ctx, s, pagination.ParamsOf(params.Page, params.PageSize), sendingdomains.ListFilter{})
 	if err != nil {
 		return nil, err
 	}
-	return mapper.SendingDomainList(page.Map(mapper.SendingDomainToResource)), nil
+	return mapper.SendingDomainPage(page.Map(mapper.SendingDomainToResource)), nil
 }
 
 // SendingDomainsCreate adds a Sending domain; the DKIM keypair is minted and sealed.

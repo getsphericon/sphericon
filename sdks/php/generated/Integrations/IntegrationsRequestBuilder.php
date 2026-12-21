@@ -10,7 +10,7 @@ use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\Integrations\Item\WithIntegrationItemRequestBuilder;
 use Sphericon\Generated\Models\CreateIntegrationInput;
-use Sphericon\Generated\Models\IntegrationList;
+use Sphericon\Generated\Models\IntegrationPage;
 use Sphericon\Generated\Models\IntegrationResource;
 use Sphericon\Generated\Models\ProblemDetails;
 
@@ -36,7 +36,7 @@ class IntegrationsRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/integrations{?cursor,limit}');
+        parent::__construct($requestAdapter, [], '{+baseurl}/integrations{?page,pageSize}');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {
@@ -45,9 +45,9 @@ class IntegrationsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List integrations with pagination
+     * List integrations, a page at a time
      * @param IntegrationsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return Promise<IntegrationList|null>
+     * @return Promise<IntegrationPage|null>
      * @throws Exception
     */
     public function get(?IntegrationsRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
@@ -56,7 +56,7 @@ class IntegrationsRequestBuilder extends BaseRequestBuilder
                 '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
-        return $this->requestAdapter->sendAsync($requestInfo, [IntegrationList::class, 'createFromDiscriminatorValue'], $errorMappings);
+        return $this->requestAdapter->sendAsync($requestInfo, [IntegrationPage::class, 'createFromDiscriminatorValue'], $errorMappings);
     }
 
     /**
@@ -76,7 +76,7 @@ class IntegrationsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List integrations with pagination
+     * List integrations, a page at a time
      * @param IntegrationsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */

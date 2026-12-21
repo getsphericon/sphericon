@@ -19011,7 +19011,7 @@ func decodeSiteConnectionsListResponse(resp *http.Response) (res []ConnectionRes
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeSiteConnectionsListStoreOrderEventsResponse(resp *http.Response) (res *StoreOrderEventHistory, _ error) {
+func decodeSiteConnectionsListStoreOrderEventsResponse(resp *http.Response) (res *SiteConnectionsListStoreOrderEventsOK, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -19027,7 +19027,7 @@ func decodeSiteConnectionsListStoreOrderEventsResponse(resp *http.Response) (res
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response StoreOrderEventHistory
+			var response SiteConnectionsListStoreOrderEventsOK
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err

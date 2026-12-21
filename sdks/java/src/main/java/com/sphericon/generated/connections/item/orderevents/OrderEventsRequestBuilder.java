@@ -26,7 +26,7 @@ public class OrderEventsRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public OrderEventsRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/connections/{connectionId}/order-events{?cursor,limit}", pathParameters);
+        super(requestAdapter, "{+baseurl}/connections/{connectionId}/order-events{?page,pageSize}", pathParameters);
     }
     /**
      * Instantiates a new {@link OrderEventsRequestBuilder} and sets the default values.
@@ -34,10 +34,10 @@ public class OrderEventsRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public OrderEventsRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/connections/{connectionId}/order-events{?cursor,limit}", rawUrl);
+        super(requestAdapter, "{+baseurl}/connections/{connectionId}/order-events{?page,pageSize}", rawUrl);
     }
     /**
-     * Read a page of verified order deliveries for this Connection, newest first.
+     * Read a page of verified order deliveries for this Connection, newest first, with the exact totals of this Connection&apos;s deliveries (ADR 0342).
      * @return a {@link StoreOrderEventHistory}
      * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -47,7 +47,7 @@ public class OrderEventsRequestBuilder extends BaseRequestBuilder {
         return get(null);
     }
     /**
-     * Read a page of verified order deliveries for this Connection, newest first.
+     * Read a page of verified order deliveries for this Connection, newest first, with the exact totals of this Connection&apos;s deliveries (ADR 0342).
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link StoreOrderEventHistory}
      * @throws ProblemDetails When receiving a 429 status code
@@ -62,7 +62,7 @@ public class OrderEventsRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, StoreOrderEventHistory::createFromDiscriminatorValue);
     }
     /**
-     * Read a page of verified order deliveries for this Connection, newest first.
+     * Read a page of verified order deliveries for this Connection, newest first, with the exact totals of this Connection&apos;s deliveries (ADR 0342).
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
@@ -70,7 +70,7 @@ public class OrderEventsRequestBuilder extends BaseRequestBuilder {
         return toGetRequestInformation(null);
     }
     /**
-     * Read a page of verified order deliveries for this Connection, newest first.
+     * Read a page of verified order deliveries for this Connection, newest first, with the exact totals of this Connection&apos;s deliveries (ADR 0342).
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */
@@ -92,20 +92,20 @@ public class OrderEventsRequestBuilder extends BaseRequestBuilder {
         return new OrderEventsRequestBuilder(rawUrl, requestAdapter);
     }
     /**
-     * Read a page of verified order deliveries for this Connection, newest first.
+     * Read a page of verified order deliveries for this Connection, newest first, with the exact totals of this Connection&apos;s deliveries (ADR 0342).
      */
     @jakarta.annotation.Generated("com.microsoft.kiota")
     public class GetQueryParameters implements QueryParameters {
         /**
-         * The `nextCursor` of the page before, opaque; absent for the first page
+         * The number of the page, from 1: 1 when absent. A page past the last one is empty
          */
         @jakarta.annotation.Nullable
-        public String cursor;
+        public Integer page;
         /**
-         * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+         * Most items on the page: 25 when absent, at most 100; a larger size is refused
          */
         @jakarta.annotation.Nullable
-        public Integer limit;
+        public Integer pageSize;
         /**
          * Extracts the query parameters into a map for the URI template parsing.
          * @return a {@link Map<String, Object>}
@@ -113,8 +113,8 @@ public class OrderEventsRequestBuilder extends BaseRequestBuilder {
         @jakarta.annotation.Nonnull
         public Map<String, Object> toQueryParameters() {
             final Map<String, Object> allQueryParams = new HashMap();
-            allQueryParams.put("cursor", cursor);
-            allQueryParams.put("limit", limit);
+            allQueryParams.put("page", page);
+            allQueryParams.put("pageSize", pageSize);
             return allQueryParams;
         }
     }

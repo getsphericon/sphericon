@@ -7234,7 +7234,7 @@ func (s *Server) handleConnectionsGetOrderImportRequest(args [1]string, argsEsca
 
 // handleConnectionsListRequest handles Connections_list operation.
 //
-// List the Workspace's Connections, newest first. Credentials are write-only.
+// List the Workspace's Connections, ordered by name, a page at a time. Credentials are write-only.
 //
 // GET /connections
 func (s *Server) handleConnectionsListRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -7371,7 +7371,7 @@ func (s *Server) handleConnectionsListRequest(args [0]string, argsEscaped bool, 
 
 	var rawBody []byte
 
-	var response *ConnectionList
+	var response *ConnectionPage
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -7382,13 +7382,13 @@ func (s *Server) handleConnectionsListRequest(args [0]string, argsEscaped bool, 
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "cursor",
+					Name: "page",
 					In:   "query",
-				}: params.Cursor,
+				}: params.Page,
 				{
-					Name: "limit",
+					Name: "pageSize",
 					In:   "query",
-				}: params.Limit,
+				}: params.PageSize,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -7397,7 +7397,7 @@ func (s *Server) handleConnectionsListRequest(args [0]string, argsEscaped bool, 
 		type (
 			Request  = struct{}
 			Params   = ConnectionsListParams
-			Response = *ConnectionList
+			Response = *ConnectionPage
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -7443,7 +7443,8 @@ func (s *Server) handleConnectionsListRequest(args [0]string, argsEscaped bool, 
 
 // handleConnectionsListStoreOrderEventsRequest handles Connections_listStoreOrderEvents operation.
 //
-// Read a page of verified order deliveries for this Connection, newest first.
+// Read a page of verified order deliveries for this Connection, newest first, with the exact totals of
+// this Connection's deliveries (ADR 0342).
 //
 // GET /connections/{connectionId}/order-events
 func (s *Server) handleConnectionsListStoreOrderEventsRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -7595,13 +7596,13 @@ func (s *Server) handleConnectionsListStoreOrderEventsRequest(args [1]string, ar
 					In:   "path",
 				}: params.ConnectionID,
 				{
-					Name: "cursor",
+					Name: "page",
 					In:   "query",
-				}: params.Cursor,
+				}: params.Page,
 				{
-					Name: "limit",
+					Name: "pageSize",
 					In:   "query",
-				}: params.Limit,
+				}: params.PageSize,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -20136,7 +20137,7 @@ func (s *Server) handleIntegrationsGetRequest(args [1]string, argsEscaped bool, 
 
 // handleIntegrationsListRequest handles Integrations_list operation.
 //
-// List integrations with pagination.
+// List integrations, a page at a time.
 //
 // GET /integrations
 func (s *Server) handleIntegrationsListRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -20273,7 +20274,7 @@ func (s *Server) handleIntegrationsListRequest(args [0]string, argsEscaped bool,
 
 	var rawBody []byte
 
-	var response *IntegrationList
+	var response *IntegrationPage
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -20284,13 +20285,13 @@ func (s *Server) handleIntegrationsListRequest(args [0]string, argsEscaped bool,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "cursor",
+					Name: "page",
 					In:   "query",
-				}: params.Cursor,
+				}: params.Page,
 				{
-					Name: "limit",
+					Name: "pageSize",
 					In:   "query",
-				}: params.Limit,
+				}: params.PageSize,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -20299,7 +20300,7 @@ func (s *Server) handleIntegrationsListRequest(args [0]string, argsEscaped bool,
 		type (
 			Request  = struct{}
 			Params   = IntegrationsListParams
-			Response = *IntegrationList
+			Response = *IntegrationPage
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -29944,7 +29945,7 @@ func (s *Server) handleSendingDomainsGetRequest(args [1]string, argsEscaped bool
 
 // handleSendingDomainsListRequest handles SendingDomains_list operation.
 //
-// List resources with pagination.
+// List resources, a page at a time.
 //
 // GET /sending-domains
 func (s *Server) handleSendingDomainsListRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -30081,7 +30082,7 @@ func (s *Server) handleSendingDomainsListRequest(args [0]string, argsEscaped boo
 
 	var rawBody []byte
 
-	var response *SendingDomainList
+	var response *SendingDomainPage
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -30092,13 +30093,13 @@ func (s *Server) handleSendingDomainsListRequest(args [0]string, argsEscaped boo
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "cursor",
+					Name: "page",
 					In:   "query",
-				}: params.Cursor,
+				}: params.Page,
 				{
-					Name: "limit",
+					Name: "pageSize",
 					In:   "query",
-				}: params.Limit,
+				}: params.PageSize,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -30107,7 +30108,7 @@ func (s *Server) handleSendingDomainsListRequest(args [0]string, argsEscaped boo
 		type (
 			Request  = struct{}
 			Params   = SendingDomainsListParams
-			Response = *SendingDomainList
+			Response = *SendingDomainPage
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -37234,7 +37235,7 @@ func (s *Server) handleTokensGetRequest(args [1]string, argsEscaped bool, w http
 
 // handleTokensListRequest handles Tokens_list operation.
 //
-// List the Workspace's API tokens, newest first, a page at a time.
+// List the Workspace's API tokens, ascending by id, a page at a time.
 //
 // GET /tokens
 func (s *Server) handleTokensListRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -37371,7 +37372,7 @@ func (s *Server) handleTokensListRequest(args [0]string, argsEscaped bool, w htt
 
 	var rawBody []byte
 
-	var response *APITokenList
+	var response *APITokenPage
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -37382,13 +37383,13 @@ func (s *Server) handleTokensListRequest(args [0]string, argsEscaped bool, w htt
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "cursor",
+					Name: "page",
 					In:   "query",
-				}: params.Cursor,
+				}: params.Page,
 				{
-					Name: "limit",
+					Name: "pageSize",
 					In:   "query",
-				}: params.Limit,
+				}: params.PageSize,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -37397,7 +37398,7 @@ func (s *Server) handleTokensListRequest(args [0]string, argsEscaped bool, w htt
 		type (
 			Request  = struct{}
 			Params   = TokensListParams
-			Response = *APITokenList
+			Response = *APITokenPage
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -41841,7 +41842,7 @@ func (s *Server) handleWebhooksListRequest(args [0]string, argsEscaped bool, w h
 
 	var rawBody []byte
 
-	var response *WebhookList
+	var response *WebhookPage
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -41852,13 +41853,13 @@ func (s *Server) handleWebhooksListRequest(args [0]string, argsEscaped bool, w h
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "cursor",
+					Name: "page",
 					In:   "query",
-				}: params.Cursor,
+				}: params.Page,
 				{
-					Name: "limit",
+					Name: "pageSize",
 					In:   "query",
-				}: params.Limit,
+				}: params.PageSize,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -41867,7 +41868,7 @@ func (s *Server) handleWebhooksListRequest(args [0]string, argsEscaped bool, w h
 		type (
 			Request  = struct{}
 			Params   = WebhooksListParams
-			Response = *WebhookList
+			Response = *WebhookPage
 		)
 		response, err = middleware.HookMiddleware[
 			Request,

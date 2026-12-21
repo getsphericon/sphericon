@@ -74710,6 +74710,70 @@ type SiteConnectionsDeleteNoContent struct{}
 // SiteConnectionsDiscardStoreOrderEventNoContent is response for SiteConnectionsDiscardStoreOrderEvent operation.
 type SiteConnectionsDiscardStoreOrderEventNoContent struct{}
 
+// Paginated response.
+type SiteConnectionsListStoreOrderEventsOK struct {
+	// List of items.
+	Items []StoreOrderEvent `json:"items"`
+	// Page number (1-based).
+	Page int32 `json:"page"`
+	// Page size.
+	PageSize int32 `json:"pageSize"`
+	// Total number of elements.
+	TotalItems int32 `json:"totalItems"`
+	// Total number of pages.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *SiteConnectionsListStoreOrderEventsOK) GetItems() []StoreOrderEvent {
+	return s.Items
+}
+
+// GetPage returns the value of Page.
+func (s *SiteConnectionsListStoreOrderEventsOK) GetPage() int32 {
+	return s.Page
+}
+
+// GetPageSize returns the value of PageSize.
+func (s *SiteConnectionsListStoreOrderEventsOK) GetPageSize() int32 {
+	return s.PageSize
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *SiteConnectionsListStoreOrderEventsOK) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *SiteConnectionsListStoreOrderEventsOK) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *SiteConnectionsListStoreOrderEventsOK) SetItems(val []StoreOrderEvent) {
+	s.Items = val
+}
+
+// SetPage sets the value of Page.
+func (s *SiteConnectionsListStoreOrderEventsOK) SetPage(val int32) {
+	s.Page = val
+}
+
+// SetPageSize sets the value of PageSize.
+func (s *SiteConnectionsListStoreOrderEventsOK) SetPageSize(val int32) {
+	s.PageSize = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *SiteConnectionsListStoreOrderEventsOK) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *SiteConnectionsListStoreOrderEventsOK) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
 // SiteConnectionsLogoNotModified is response for SiteConnectionsLogo operation.
 type SiteConnectionsLogoNotModified struct {
 	CacheControl string
@@ -102318,36 +102382,6 @@ func (s *StoreOrderEvent) SetAcknowledgedAt(val OptTimestamp) {
 // SetAcknowledgedBy sets the value of AcknowledgedBy.
 func (s *StoreOrderEvent) SetAcknowledgedBy(val OptEntityID) {
 	s.AcknowledgedBy = val
-}
-
-// A page of a list read by cursor that ends: `nextCursor` is null on the last page. Its fields carry
-// TypeSpec's paging decorators, so an operation marked `@list` that answers it and spreads
-// `CursorQuery` is one an SDK generator can page through.
-// Ref: #/components/schemas/StoreOrderEventHistory
-type StoreOrderEventHistory struct {
-	Items []StoreOrderEvent `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
-}
-
-// GetItems returns the value of Items.
-func (s *StoreOrderEventHistory) GetItems() []StoreOrderEvent {
-	return s.Items
-}
-
-// GetNextCursor returns the value of NextCursor.
-func (s *StoreOrderEventHistory) GetNextCursor() NilString {
-	return s.NextCursor
-}
-
-// SetItems sets the value of Items.
-func (s *StoreOrderEventHistory) SetItems(val []StoreOrderEvent) {
-	s.Items = val
-}
-
-// SetNextCursor sets the value of NextCursor.
-func (s *StoreOrderEventHistory) SetNextCursor(val NilString) {
-	s.NextCursor = val
 }
 
 // Outcome of one verified store order delivery.

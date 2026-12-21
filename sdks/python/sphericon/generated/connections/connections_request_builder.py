@@ -14,7 +14,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 from warnings import warn
 
 if TYPE_CHECKING:
-    from ..models.connection_list import ConnectionList
+    from ..models.connection_page import ConnectionPage
     from ..models.connection_resource import ConnectionResource
     from ..models.create_connection_input import CreateConnectionInput
     from ..models.problem_details import ProblemDetails
@@ -31,7 +31,7 @@ class ConnectionsRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/connections{?cursor,limit}", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/connections{?page,pageSize}", path_parameters)
     
     def by_connection_id(self,connection_id: str) -> WithConnectionItemRequestBuilder:
         """
@@ -47,11 +47,11 @@ class ConnectionsRequestBuilder(BaseRequestBuilder):
         url_tpl_params["connectionId"] = connection_id
         return WithConnectionItemRequestBuilder(self.request_adapter, url_tpl_params)
     
-    async def get(self,request_configuration: Optional[RequestConfiguration[ConnectionsRequestBuilderGetQueryParameters]] = None) -> Optional[ConnectionList]:
+    async def get(self,request_configuration: Optional[RequestConfiguration[ConnectionsRequestBuilderGetQueryParameters]] = None) -> Optional[ConnectionPage]:
         """
-        List the Workspace's Connections, newest first. Credentials are write-only.
+        List the Workspace's Connections, ordered by name, a page at a time. Credentials are write-only.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: Optional[ConnectionList]
+        Returns: Optional[ConnectionPage]
         """
         request_info = self.to_get_request_information(
             request_configuration
@@ -64,9 +64,9 @@ class ConnectionsRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        from ..models.connection_list import ConnectionList
+        from ..models.connection_page import ConnectionPage
 
-        return await self.request_adapter.send_async(request_info, ConnectionList, error_mapping)
+        return await self.request_adapter.send_async(request_info, ConnectionPage, error_mapping)
     
     async def post(self,body: CreateConnectionInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[ConnectionResource]:
         """
@@ -94,7 +94,7 @@ class ConnectionsRequestBuilder(BaseRequestBuilder):
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[ConnectionsRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """
-        List the Workspace's Connections, newest first. Credentials are write-only.
+        List the Workspace's Connections, ordered by name, a page at a time. Credentials are write-only.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
@@ -131,13 +131,27 @@ class ConnectionsRequestBuilder(BaseRequestBuilder):
     @dataclass
     class ConnectionsRequestBuilderGetQueryParameters():
         """
-        List the Workspace's Connections, newest first. Credentials are write-only.
+        List the Workspace's Connections, ordered by name, a page at a time. Credentials are write-only.
         """
-        # The `nextCursor` of the page before, opaque; absent for the first page
-        cursor: Optional[str] = None
+        def get_query_parameter(self,original_name: str) -> str:
+            """
+            Maps the query parameters names to their encoded names for the URI template parsing.
+            param original_name: The original query parameter name in the class.
+            Returns: str
+            """
+            if original_name is None:
+                raise TypeError("original_name cannot be null.")
+            if original_name == "page_size":
+                return "pageSize"
+            if original_name == "page":
+                return "page"
+            return original_name
+        
+        # The number of the page, from 1: 1 when absent. A page past the last one is empty
+        page: Optional[int] = None
 
-        # Most items on the page: 25 when absent, at most 100; a larger limit is refused
-        limit: Optional[int] = None
+        # Most items on the page: 25 when absent, at most 100; a larger size is refused
+        page_size: Optional[int] = None
 
     
     @dataclass

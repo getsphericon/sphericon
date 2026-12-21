@@ -57,19 +57,17 @@ func tokenIDs(items []externalapi.APITokenInfo) []int64 {
 	return lo.Map(items, func(it externalapi.APITokenInfo, _ int) int64 { return testhelper.Key(it.ID) })
 }
 
-// allTokens lists every page of the tokens the client may read.
+// allTokens lists the tokens the client may read, in pages of 100 followed to the last page.
 func allTokens(t *testing.T, c *externalapi.Client) []externalapi.APITokenInfo {
 	t.Helper()
 	var items []externalapi.APITokenInfo
-	params := externalapi.TokensListParams{Limit: externalapi.NewOptInt32(100)}
-	for {
-		page, err := c.TokensList(t.Context(), params)
+	for page := int32(1); ; page++ {
+		got, err := c.TokensList(t.Context(), externalapi.TokensListParams{Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(100)})
 		require.NoError(t, err)
-		items = append(items, page.Items...)
-		if page.NextCursor.Null {
+		items = append(items, got.Items...)
+		if page >= got.TotalPages {
 			return items
 		}
-		params.Cursor = externalapi.NewOptString(page.NextCursor.Value)
 	}
 }
 
@@ -95,13 +93,13 @@ func TestExternalAuthTokensListIsWorkspaceScoped(t *testing.T) {
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 }
 
-func TestExternalAuthTokensListIsNewestFirst(t *testing.T) {
+func TestExternalAuthTokensListIsAscendingByID(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	listed := allTokens(t, sxTokens(t, env))
 
 	assert.Equal(t,
-		[]int64{fixtures.SxTokensExpiredID, fixtures.SxTokensProductionID, fixtures.SxTokensRevokedID, fixtures.SxTokensAnchorID},
+		[]int64{fixtures.SxTokensAnchorID, fixtures.SxTokensProductionID, fixtures.SxTokensRevokedID, fixtures.SxTokensExpiredID},
 		tokenIDs(listed))
 }
 

@@ -1614,9 +1614,7 @@ type Converter interface {
 	TopicSubscriptionToResource(source connections.TopicSubscription) siteapi.SiteTopicSubscription
 	TopicSubscriptionsToResource(source []connections.TopicSubscription) []siteapi.SiteTopicSubscription
 
-	// A page of a Connection's order event history: its cursor is absent on the last page.
-	// goverter:map Next NextCursor | omitEmpty
-	StoreOrderEventHistoryToResource(source callbackinterpretation.StoreOrderEventHistory) siteapi.StoreOrderEventHistory
+	StoreOrderEventsListPage(source pagination.Page[*ent.StoreOrderEvent]) *siteapi.SiteConnectionsListStoreOrderEventsOK
 
 	SetupChecklistToResource(source setupchecklist.Checklist) siteapi.SiteSetupProgress
 
