@@ -191,7 +191,7 @@ var WebhookOperationalActions = Table{
 // The whole enum is the vocabulary, migrations_pending included, which the development server's
 // schema guard answers with and no refusal carries.
 var ProblemCodes = Table{
-	Spec:    siteSpec,
+	Spec:    externalSpec,
 	Out:     "internal/kernel/validation/codes_gen.go",
 	Package: "validation",
 	Decls: Enum{
@@ -746,9 +746,9 @@ type statusRule struct {
 // its status is the contract's alone. A code outside the enum, a status that is no error status or
 // a status with two generic codes fails generation.
 var ProblemStatuses = Table{
-	Spec:    siteSpec,
-	Out:     "internal/api/problem/status_gen.go",
-	Package: "problem",
+	Spec:    externalSpec,
+	Out:     "internal/api/problem/response/status_gen.go",
+	Package: "response",
 	Imports: []string{`"github.com/getsphericon/sphericon/internal/kernel/validation"`},
 	Doc: []string{
 		"statusCodes is the generic code of each HTTP status, as the contract declares it on the",

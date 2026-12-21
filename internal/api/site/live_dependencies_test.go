@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"testing"
 
+	ht "github.com/ogen-go/ogen/http"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -231,4 +232,29 @@ func TestSiteIntegrationIsUsedByTheVersionAnUnfinishedEnrollmentStandsOn(t *test
 	})
 	deleteErr := deleteIntegrationOf(t, c, testhelper.EID[siteapi.EntityID](fixtures.MeridianID), fixtures.IntegrationMeridianEnrolledID)
 	require.NoError(t, deleteErr)
+}
+
+// The site independently keeps its response to invalid input and the refusal to remove a Tag in use.
+func TestSiteWireRefusalsPreserveProblemDetails(t *testing.T) {
+	env := testhelper.Setup(t)
+	capture := func(inner ht.Client) ht.Client {
+		return &http.Client{Transport: connectionCheckTransport(func(r *http.Request) (*http.Response, error) {
+			res, err := inner.Do(r)
+			if err == nil {
+				assert.Equal(t, "application/problem+json", res.Header.Get("Content-Type"))
+				assert.Empty(t, res.Header.Get("Retry-After"))
+			}
+			return res, err
+		})}
+	}
+	c := env.SiteActorVia(t, fixtures.OwnerJohnEmail, capture)
+	_, err := createTopic(t, c, "  ")
+	bad := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, testhelper.FieldDetails(bad.Errors), "/name")
+
+	ws := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	err = c.SiteTagsDelete(t.Context(), siteapi.SiteTagsDeleteParams{WorkspaceId: ws, TagId: idStr(fixtures.TagVipID)})
+	busy := testhelper.SiteRefusal(t, err, http.StatusConflict)
+	assert.Equal(t, siteapi.ProblemCodeInUse, busy.Code)
+	assert.Contains(t, usedBy(busy)[siteapi.UsedByKindAutomation], fixtures.AutomationTagOnEngagementName)
 }

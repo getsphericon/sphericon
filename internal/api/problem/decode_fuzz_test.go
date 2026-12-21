@@ -18,8 +18,9 @@ import (
 	"github.com/stretchr/testify/assert"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/problem"
+	externalproblem "github.com/getsphericon/sphericon/internal/api/problem/external"
+	"github.com/getsphericon/sphericon/internal/api/problem/response"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -90,10 +91,10 @@ func answerTo(op operation, body string) (status int, fields map[string][]string
 	if refused == nil {
 		return 0, nil
 	}
-	h := problem.Middleware[externalapi.Handler](http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
-		var answer *siteapi.ProblemDetails
-		status, answer = problem.Of(r.Context(), refused)
-		fields = testhelper.FieldDetails(answer.Errors)
+	h := response.Middleware[externalapi.Handler](http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+		answer := externalproblem.NewError(r.Context(), refused)
+		status = answer.StatusCode
+		fields = testhelper.FieldDetails(answer.Response.Errors)
 	}))
 	h.ServeHTTP(httptest.NewRecorder(), httptest.NewRequestWithContext(context.Background(), http.MethodPost, "/", http.NoBody))
 	return status, fields

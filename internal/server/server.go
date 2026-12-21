@@ -35,6 +35,8 @@ import (
 	apiexternal "github.com/getsphericon/sphericon/internal/api/external"
 	"github.com/getsphericon/sphericon/internal/api/oauth"
 	"github.com/getsphericon/sphericon/internal/api/problem"
+	externalproblem "github.com/getsphericon/sphericon/internal/api/problem/external"
+	"github.com/getsphericon/sphericon/internal/api/problem/response"
 	apisite "github.com/getsphericon/sphericon/internal/api/site"
 	apistaff "github.com/getsphericon/sphericon/internal/api/staff"
 	"github.com/getsphericon/sphericon/internal/domain/identity/accountlink"
@@ -213,7 +215,7 @@ func New(cfg *config.Config, db *sql.DB, schema PendingMigrations, site *apisite
 		outer = append(outer, SchemaGuard(schema))
 	}
 	files := NewUploads(siteSrv, cfg.BodyLimits)
-	inner := chi.Middlewares{clientip.New(cfg.TrustedProxyCIDRs).Middleware, limiter.Middleware(problem.WriteRateLimited), Timeouts(files, site.Clock), bodyLimit(cfg.BodyLimits, files), noNUL(files), collectEventLimit(cfg.BodyLimits.CollectEvent), guard}
+	inner := chi.Middlewares{clientip.New(cfg.TrustedProxyCIDRs).Middleware, limitRequests(limiter), Timeouts(files, site.Clock), bodyLimit(cfg.BodyLimits, files), noNUL(files), collectEventLimit(cfg.BodyLimits.CollectEvent), guard}
 	return chi.Chain(append(outer, inner...)...).Handler(trackingHostGate(cfg, domains, mux, surfaces.Links)), nil
 }
 
@@ -234,7 +236,7 @@ func NewExternalAPI(deps apiexternal.Deps, security *apiauth.ExternalSecurityHan
 		security,
 		externalapi.WithPathPrefix(paths.API),
 		externalapi.WithMiddleware(observer.observeTracking),
-		externalapi.WithErrorHandler(problem.ErrorHandler),
+		externalapi.WithErrorHandler(externalproblem.ErrorHandler),
 	)
 	if err != nil {
 		return nil, err
@@ -242,7 +244,7 @@ func NewExternalAPI(deps apiexternal.Deps, security *apiauth.ExternalSecurityHan
 	// The Idempotency-Key is answered before the server runs the operation, and inside the
 	// deprecation headers and the version header so a replay carries them too.
 	keyed := apiexternal.Idempotency{Server: srv, Security: security, Keys: deps.Idempotency}
-	return DeprecationHeaders(srv, externalDeprecations, problem.Middleware[externalapi.Handler](APIVersionHeader(keyed.Handler(srv)))), nil
+	return DeprecationHeaders(srv, externalDeprecations, response.Middleware[externalapi.Handler](APIVersionHeader(keyed.Handler(srv)))), nil
 }
 
 // staffPrefix mounts the Staff surface (ADR 0026).
@@ -393,11 +395,9 @@ func recoverer(next http.Handler) http.Handler {
 					semconv.ExceptionMessage(message),
 					semconv.ExceptionStacktrace(stack),
 				))
-				body := problem.Body(http.StatusInternalServerError, "internal server error")
-				if dbg := problem.Debug(r, w, message, stack); dbg != nil {
-					body.Debug = siteapi.NewOptProblemDebug(*dbg)
-				}
-				problem.Write(ctx, w, http.StatusInternalServerError, body)
+				failure := response.Body(http.StatusInternalServerError, "internal server error")
+				failure.Debug = response.Debug(r, w, message, stack)
+				writeFailure(ctx, w, r, failure)
 			}
 		}(r.Context())
 		next.ServeHTTP(w, r)

@@ -10,7 +10,7 @@ import (
 	"github.com/samber/lo"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-	"github.com/getsphericon/sphericon/internal/api/problem"
+	"github.com/getsphericon/sphericon/internal/api/problem/response"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
@@ -202,7 +202,7 @@ type Inputs interface {
 	SmsBroadcastContentPatch(source externalapi.SMSBroadcastContentInput) broadcasts.SMSContentPatch
 	// A Broadcast of each Channel: its content is that Channel's, an omitted one the Channel's
 	// defaults on create and the stored content on update (ADR 0119). The Revision of an update is
-	// the request's If-Match (ifMatch), as problem.RevisionOf reads it.
+	// the request's If-Match (ifMatch), as response.RevisionOf reads it.
 	// goverter:map Content | emailCreateContent
 	EmailBroadcastCreate(source externalapi.CreateEmailBroadcastInput) broadcasts.CreateInput
 	// goverter:map SegmentID SegmentID | entityIDPatch
@@ -510,7 +510,7 @@ func backfillIn(backfill bool) bool { return backfill }
 //
 // goverter:context ifMatch
 func ifMatchRevisionPtr(ifMatch string) (*int64, error) {
-	revision, err := problem.RevisionOf(ifMatch)
+	revision, err := response.RevisionOf(ifMatch)
 	if err != nil {
 		return nil, err
 	}
@@ -520,7 +520,7 @@ func ifMatchRevisionPtr(ifMatch string) (*int64, error) {
 // ifMatchRevision is ifMatchRevisionPtr for an operation whose input holds the Revision by value.
 //
 // goverter:context ifMatch
-func ifMatchRevision(ifMatch string) (int64, error) { return problem.RevisionOf(ifMatch) }
+func ifMatchRevision(ifMatch string) (int64, error) { return response.RevisionOf(ifMatch) }
 
 func nilNamePatch(o externalapi.OptNilName) patch.Field[string] { return convert.StringPatch(o) }
 func stringPatch(o externalapi.OptString) patch.Field[string]   { return convert.Patch(o) }

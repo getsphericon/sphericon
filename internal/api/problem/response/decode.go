@@ -1,4 +1,4 @@
-package problem
+package response
 
 import (
 	"context"
@@ -36,7 +36,7 @@ var (
 // no request decoding error or names no property. The decoders name the object keys only; the item
 // of each array on the way is found by decoding the body again (locate), with the decoder of the
 // operation the surface's Middleware keeps, and a failure it cannot place keeps the keys alone.
-func undecodedProperty(ctx context.Context, err error) *fieldFailure {
+func undecodedProperty(ctx context.Context, err error) *FieldFailure {
 	request, ok := errors.AsType[*ogenerrors.DecodeRequestError](err)
 	if !ok {
 		return nil
@@ -62,7 +62,7 @@ func undecodedProperty(ctx context.Context, err error) *fieldFailure {
 	case FieldRequired:
 		code = validation.CodeRequired
 	}
-	return &fieldFailure{pointer: pointerOf(steps), code: code, detail: reason}
+	return &FieldFailure{Path: steps, Code: code, Detail: reason}
 }
 
 // propertyOf follows err's chain, a joined error into each of its errors, collecting the keys of
@@ -129,7 +129,7 @@ var itemName = regexp.MustCompile(`^\[(\d+)\]$`)
 // report them, by the JSON Pointer of the property (`/condition/entries/1/test/operator`). Unlike a
 // decoding error, ogen's validators name every key and every array item on the way, so the body is
 // not decoded again. It is empty when err is no validation of a request body.
-func invalidProperties(err error) []fieldFailure {
+func invalidProperties(err error) []FieldFailure {
 	if _, ok := errors.AsType[*ogenerrors.DecodeRequestError](err); !ok {
 		return nil
 	}
@@ -150,7 +150,7 @@ func invalidProperties(err error) []fieldFailure {
 
 // collectInvalid adds to out the field of every property invalid refuses, under the path steps
 // leads to it.
-func collectInvalid(invalid *validate.Error, steps []step, out []fieldFailure) []fieldFailure {
+func collectInvalid(invalid *validate.Error, steps []step, out []FieldFailure) []FieldFailure {
 	for _, field := range invalid.Fields {
 		at := steps
 		if match := itemName.FindStringSubmatch(field.Name); match != nil {
@@ -171,7 +171,7 @@ func collectInvalid(invalid *validate.Error, steps []step, out []fieldFailure) [
 			if errors.Is(field.Error, validate.ErrFieldRequired) {
 				code = validation.CodeRequired
 			}
-			out = append(out, fieldFailure{pointer: pointerOf(at), code: code, detail: field.Error.Error()})
+			out = append(out, FieldFailure{Path: at, Code: code, Detail: field.Error.Error()})
 		}
 	}
 	return out

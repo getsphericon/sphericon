@@ -15,7 +15,7 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
-	"github.com/getsphericon/sphericon/internal/api/problem"
+	externalproblem "github.com/getsphericon/sphericon/internal/api/problem/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/idempotencykeys"
 	"github.com/getsphericon/sphericon/internal/kernel/retryable"
 )
@@ -76,7 +76,7 @@ func (i Idempotency) Handler(next http.Handler) http.Handler {
 			refused := &ogenerrors.SecurityError{Security: "BearerAuth", Err: err}
 			refused.Name = op
 			err = refused
-			problem.ErrorHandler(r.Context(), w, r, err)
+			externalproblem.ErrorHandler(r.Context(), w, r, err)
 			return
 		}
 		r = r.WithContext(ctx)
@@ -88,7 +88,7 @@ func (i Idempotency) serve(w http.ResponseWriter, r *http.Request, next http.Han
 	ctx := r.Context()
 	body, err := io.ReadAll(r.Body)
 	if err != nil {
-		problem.ErrorHandler(ctx, w, r, err)
+		externalproblem.ErrorHandler(ctx, w, r, err)
 		return
 	}
 	r.Body = io.NopCloser(bytes.NewReader(body))
@@ -108,7 +108,7 @@ func (i Idempotency) serve(w http.ResponseWriter, r *http.Request, next http.Han
 		return answer, keep && !retryable.Load()
 	})
 	if err != nil {
-		problem.ErrorHandler(ctx, w, r, err)
+		externalproblem.ErrorHandler(ctx, w, r, err)
 		return
 	}
 	if outcome.Replayed {

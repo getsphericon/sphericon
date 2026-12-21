@@ -11,6 +11,7 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/problem"
+	externalproblem "github.com/getsphericon/sphericon/internal/api/problem/external"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -40,7 +41,7 @@ var surfaces = map[string]func(context.Context, error) answer{
 		return answer{p.StatusCode, string(p.Response.Code), p.Response.Detail.Or("")}
 	},
 	"external": func(ctx context.Context, err error) answer {
-		p := problem.External(ctx, err)
+		p := externalproblem.NewError(ctx, err)
 		return answer{p.StatusCode, string(p.Response.Code), p.Response.Detail.Or("")}
 	},
 	"collect": func(ctx context.Context, err error) answer {
@@ -90,7 +91,7 @@ func TestEverySurfaceAnswersARefusalAlike(t *testing.T) {
 
 // A refusal's code reaches the external surface as its own enum member.
 func TestARefusalCodeIsTheSurfacesOwnMember(t *testing.T) {
-	got := problem.External(t.Context(), errForbidden)
+	got := externalproblem.NewError(t.Context(), errForbidden)
 	assert.Equal(t, externalapi.ProblemCodePermissionRequired, got.Response.Code)
 }
 

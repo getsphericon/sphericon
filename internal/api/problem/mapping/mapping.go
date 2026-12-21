@@ -4,7 +4,6 @@ package mapping
 import (
 	"github.com/getsphericon/sphericon/ent"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
-	externalapi "github.com/getsphericon/sphericon/gen/external"
 	formsapi "github.com/getsphericon/sphericon/gen/forms"
 	serviceapi "github.com/getsphericon/sphericon/gen/service"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -27,7 +26,6 @@ func SiteEntityID(key int64) siteapi.EntityID { return convert.ID[siteapi.Entity
 // goverter:output:file ./converter_gen.go
 // goverter:enum:unknown @panic
 // goverter:extend SiteEntityID
-// goverter:extend externalTimestamp
 // goverter:extend collectTimestamp
 // goverter:extend formsTimestamp
 // goverter:extend staffTimestamp
@@ -43,15 +41,12 @@ type Converter interface {
 	// goverter:enum:transform value
 	Code(source validation.Code) siteapi.ProblemCode
 
-	External(source *siteapi.ProblemDetails) externalapi.ProblemDetails
 	Collect(source *siteapi.ProblemDetails) collectapi.ProblemDetails
 	Forms(source *siteapi.ProblemDetails) formsapi.ProblemDetails
 	Staff(source *siteapi.ProblemDetails) staffapi.ProblemDetails
 	Staffee(source *siteapi.ProblemDetails) staffeeapi.ProblemDetails
 	Service(source *siteapi.ProblemDetails) serviceapi.ProblemDetails
 
-	// goverter:enum:transform value
-	ExternalCode(source siteapi.ProblemCode) externalapi.ProblemCode
 	// goverter:enum:transform value
 	CollectCode(source siteapi.ProblemCode) collectapi.ProblemCode
 	// goverter:enum:transform value
@@ -63,8 +58,6 @@ type Converter interface {
 	// goverter:enum:transform value
 	ServiceCode(source siteapi.ProblemCode) serviceapi.ProblemCode
 
-	// goverter:enum:transform value
-	ExternalUsedByKind(source siteapi.UsedByKind) externalapi.UsedByKind
 	// goverter:enum:transform value
 	CollectUsedByKind(source siteapi.UsedByKind) collectapi.UsedByKind
 	// goverter:enum:transform value
@@ -91,10 +84,6 @@ type Converter interface {
 }
 
 // Each contract emits its own Timestamp type over time.Time, which goverter cannot copy field by field.
-func externalTimestamp(source siteapi.Timestamp) externalapi.Timestamp {
-	return externalapi.Timestamp(source)
-}
-
 func collectTimestamp(source siteapi.Timestamp) collectapi.Timestamp {
 	return collectapi.Timestamp(source)
 }

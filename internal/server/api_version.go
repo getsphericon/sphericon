@@ -3,7 +3,7 @@ package server
 import (
 	"net/http"
 
-	"github.com/getsphericon/sphericon/internal/api/problem"
+	externalproblem "github.com/getsphericon/sphericon/internal/api/problem/external"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
 )
@@ -17,7 +17,7 @@ func APIVersionHeader(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		ctx, err := apiversion.Begin(r.Context(), w.Header(), apiversion.Version(r.Header.Get(apiversion.Header)))
 		if err != nil {
-			problem.ErrorHandler(ctx, w, r, validation.UnknownAPIVersion(err))
+			externalproblem.ErrorHandler(ctx, w, r, validation.UnknownAPIVersion(err))
 			return
 		}
 		next.ServeHTTP(w, r.WithContext(ctx))

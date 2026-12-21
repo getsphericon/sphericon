@@ -41,3 +41,34 @@ func TestExternalDeletesRefusedWhileLiveWorkUsesTheRow(t *testing.T) {
 	err = c.TagsDelete(ctx, externalapi.TagsDeleteParams{TagID: testhelper.EID[externalapi.EntityID](fixtures.TagUnusedID)})
 	require.NoError(t, err)
 }
+
+// An invalid Topic request and a Tag in use each keep the external wire contract.
+func TestExternalWireRefusalsPreserveProblemDetails(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	topicWriter := env.ScopedBearer(t, apitokens.ScopeTopicsWrite)
+	invalid := send(t, env, topicWriter, http.MethodPost, "/api/topics", `{}`, map[string]string{"Content-Type": "application/json"})
+	assert.Equal(t, http.StatusBadRequest, invalid.Code)
+	assert.Equal(t, "application/problem+json", invalid.Header().Get("Content-Type"))
+	assert.NotEmpty(t, invalid.Header().Get("Sphericon-Version"))
+	assert.Empty(t, invalid.Header().Get("Retry-After"))
+	bad := bodyOf(t, invalid)
+	assert.Equal(t, "invalid_request", bad["code"])
+	assert.Equal(t, []any{map[string]any{"pointer": "/name", "code": "required", "detail": "field required"}}, bad["errors"])
+
+	tagWriter := env.ScopedBearer(t, apitokens.ScopeContactsWrite, apitokens.ScopeIntegrationsWrite, apitokens.ScopeSendingDomainsWrite)
+	conflict := send(t, env, tagWriter, http.MethodDelete, "/api/tags/"+string(entityIDString(fixtures.TagVipID)), "", nil)
+	assert.Equal(t, http.StatusConflict, conflict.Code)
+	assert.Equal(t, "application/problem+json", conflict.Header().Get("Content-Type"))
+	assert.NotEmpty(t, conflict.Header().Get("Sphericon-Version"))
+	assert.Empty(t, conflict.Header().Get("Retry-After"))
+	busy := bodyOf(t, conflict)
+	assert.Equal(t, "in_use", busy["code"])
+	references, ok := busy["usedBy"].([]any)
+	require.True(t, ok)
+	assert.Contains(t, references, map[string]any{
+		"kind": "automation",
+		"id":   string(entityIDString(fixtures.AutomationTagOnEngagementID)),
+		"name": fixtures.AutomationTagOnEngagementName,
+	})
+}

@@ -7,7 +7,7 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
-	"github.com/getsphericon/sphericon/internal/api/problem"
+	"github.com/getsphericon/sphericon/internal/api/problem/response"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -72,7 +72,7 @@ func (h *Handlers) RulesDelete(ctx context.Context, params externalapi.RulesDele
 // RulesPublish needs automations:publish, which authoring scopes never imply (ADR 0016, ADR 0065).
 // Over MCP, it additionally needs mcp:send (the send effect).
 func (h *Handlers) RulesPublish(ctx context.Context, params externalapi.RulesPublishParams) (*externalapi.RulesGetOKHeaders, error) {
-	revision, err := problem.RevisionOf(params.IfMatch)
+	revision, err := response.RevisionOf(params.IfMatch)
 	if err != nil {
 		return nil, err
 	}
@@ -85,7 +85,7 @@ func (h *Handlers) RulesPublish(ctx context.Context, params externalapi.RulesPub
 
 // RulesRevert drops the Rule's draft, which changes nothing the Rule does: automations:write.
 func (h *Handlers) RulesRevert(ctx context.Context, params externalapi.RulesRevertParams) (*externalapi.RulesGetOKHeaders, error) {
-	revision, err := problem.RevisionOf(params.IfMatch)
+	revision, err := response.RevisionOf(params.IfMatch)
 	if err != nil {
 		return nil, err
 	}

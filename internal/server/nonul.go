@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/getsphericon/sphericon/internal/api/problem"
+	"github.com/getsphericon/sphericon/internal/api/problem/response"
 )
 
 // noNUL refuses a request that carries a NUL character, in its path, its query or a JSON body
@@ -20,7 +20,7 @@ func noNUL(files Uploads) func(http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			if strings.ContainsRune(r.URL.Path, 0) || strings.Contains(r.URL.RawQuery, "%00") {
 				countRefusedRequest(r.Context(), r, nil)
-				problem.WriteDetail(r.Context(), w, http.StatusBadRequest, "NUL characters are not allowed")
+				writeFailure(r.Context(), w, r, response.Body(http.StatusBadRequest, "NUL characters are not allowed"))
 				return
 			}
 			upload, isUpload := files.of(r)
@@ -30,12 +30,12 @@ func noNUL(files Uploads) func(http.Handler) http.Handler {
 				body, err := io.ReadAll(r.Body)
 				if err != nil {
 					countRefusedRequest(r.Context(), r, nil)
-					problem.ErrorHandler(r.Context(), w, r, err)
+					writeFailure(r.Context(), w, r, response.Of(r.Context(), err))
 					return
 				}
 				if containsNUL(body) {
 					countRefusedRequest(r.Context(), r, body)
-					problem.WriteDetail(r.Context(), w, http.StatusBadRequest, "NUL characters are not allowed")
+					writeFailure(r.Context(), w, r, response.Body(http.StatusBadRequest, "NUL characters are not allowed"))
 					return
 				}
 				r.Body = io.NopCloser(bytes.NewReader(body))

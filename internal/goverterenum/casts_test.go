@@ -19,6 +19,7 @@ var apiPackages = []string{
 	"github.com/getsphericon/sphericon/internal/server",
 	"github.com/getsphericon/sphericon/internal/api/problem",
 	"github.com/getsphericon/sphericon/internal/api/problem/mapping",
+	"github.com/getsphericon/sphericon/internal/api/problem/external",
 	"github.com/getsphericon/sphericon/internal/api/collect",
 	"github.com/getsphericon/sphericon/internal/api/site/resources",
 	"github.com/getsphericon/sphericon/internal/api/external/resources",

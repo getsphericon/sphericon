@@ -7,7 +7,7 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/external/resources"
-	"github.com/getsphericon/sphericon/internal/api/problem"
+	externalproblem "github.com/getsphericon/sphericon/internal/api/problem/external"
 	"github.com/getsphericon/sphericon/internal/api/surface"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
@@ -65,7 +65,7 @@ var _ externalapi.Handler = (*Handlers)(nil)
 // NewError answers a refused or failed request with the contract's Problem: the status and
 // the body are decided once for every surface (internal/api/problem).
 func (*Handlers) NewError(ctx context.Context, err error) *externalapi.ProblemDetailsStatusCodeWithHeaders {
-	return problem.External(ctx, err)
+	return externalproblem.NewError(ctx, err)
 }
 
 // answered is a handler's answer from a mapper that can fail.
