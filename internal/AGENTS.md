@@ -186,7 +186,7 @@ edit's, `internal/usecase/integrationdeletion` the Integration's and
 tested in `internal/domain/orchestration/removalcheck` against `Module[*removalcheck.Module](env)`,
 `internal/usecase/unsubscriberecording` the refusals of an opt-out the API records,
 `internal/usecase/visitoridentification` what Identify binds and stitches,
-`internal/usecase/contacterasure` what an Erasure leaves behind, the work it cancels and that it is
+`internal/usecase/contacterasure` what an Erasure leaves behind, the queued work it leaves to its workers and that it is
 all or nothing, and `internal/usecase/needsattentionreport` every Kind of the report as an item,
 while each owner tests the rule of its own attention read (`broadcasts` which Broadcasts are held
 or failed and the pacing of the scheduled ones against the Send cap, `automations` which Automations

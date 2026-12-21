@@ -32,7 +32,10 @@ valid subscription covering that use.
 
 Enterprise code is compiled into the **same single binary** as the core; its features
 remain locked until a valid license key is present at runtime. We distribute one
-artifact for everyone — there is no separate enterprise build.
+artifact for everyone — there is no separate enterprise build. The one exception is the
+Analytics store (ADR 0347): it runs as a process of its own from an image of its own, because its
+database engine needs native code the static core binary does not carry. It is locked by the same
+license key.
 
 ## Third-party code in the repository
 

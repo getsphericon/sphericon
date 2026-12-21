@@ -240,7 +240,7 @@ var Servers = map[string]string{
 	"gen/site":     "internal/api/site",
 	"gen/external": "internal/api/external",
 	"gen/collect":  "internal/api/collect",
-	"gen/forms":    "internal/server",
+	"gen/forms":    "internal/api/forms",
 	"gen/staff":    "internal/api/staff",
 	"gen/staffee":  "ee/api/staff",
 	"gen/service":  "ee/api/service",

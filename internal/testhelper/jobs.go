@@ -20,7 +20,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
-	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
@@ -276,17 +275,6 @@ func (env *TestEnv) claimBroadcast(t *testing.T, b *ent.Broadcast) {
 	// test writes: the Send that claims the Broadcast: callers assert what it delivers and its send state
 	_, err := Module[*broadcasts.Module](env).Send(t.Context(), env.DB.Scoped(b.WorkspaceID), b.ID, b.Revision)
 	require.NoError(t, err)
-}
-
-// CancelPendingFor runs an owner's CancelPending for a Contact of the Initech Workspace the
-// way Erasure does, inside a purging transaction.
-func (env *TestEnv) CancelPendingFor(t *testing.T, contactID int64, cancel func(context.Context, *ent.Scoped, int64) error) error {
-	t.Helper()
-	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.InitechID)
-	return env.Bus.WithinScopedPurgeTx(ctx, s, func(ts *ent.Scoped, _ events.PurgingPublisher) error {
-		return cancel(ctx, ts, contactID)
-	})
 }
 
 // ExitEnrollment ends the Contact's active Enrollment in the Automation through the automations

@@ -34,6 +34,7 @@ import (
 	apicollect "github.com/getsphericon/sphericon/internal/api/collect"
 	"github.com/getsphericon/sphericon/internal/api/collect/collecterror"
 	apiexternal "github.com/getsphericon/sphericon/internal/api/external"
+	apiforms "github.com/getsphericon/sphericon/internal/api/forms"
 	"github.com/getsphericon/sphericon/internal/api/oauth"
 	"github.com/getsphericon/sphericon/internal/api/problem"
 	externalproblem "github.com/getsphericon/sphericon/internal/api/problem/external"
@@ -171,13 +172,13 @@ func NewPublicRoutes(cfg *config.Config, db *sql.DB, site *apisite.Deps, collect
 
 	// Public browser SDK (no auth) on the Form host — embedded IIFE bundle.
 	mux.Handle("/t.js", trackerHandler())
-	mux.Handle("GET "+formDisplayPath, formDisplayHandler())
-	mux.Handle("GET "+formPrefix+"/solver.js", formSolverHandler())
-	formAPI, err := newFormAPI(collectKeys, site.OnsiteForms, site.FormSubmissions)
+	mux.Handle("GET "+paths.Forms+"/display.js", formDisplayHandler())
+	mux.Handle("GET "+paths.Forms+"/solver.js", formSolverHandler())
+	formAPI, err := apiforms.New(collectKeys, site.OnsiteForms, site.FormSubmissions)
 	if err != nil {
 		return nil, err
 	}
-	mux.Handle(formPrefix+"/", formAPI)
+	mux.Handle(paths.Forms+"/", formAPI)
 
 	// Public engagement endpoints (open pixel, click redirect, unsubscribe, a short tracked link).
 	mux.Handle(paths.Links, surfaces.Links)

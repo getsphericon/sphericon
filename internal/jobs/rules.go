@@ -27,7 +27,7 @@ type EvaluateRulesArgs struct {
 	Properties map[string]any `json:"properties,omitempty"`
 }
 
-func (EvaluateRulesArgs) Kind() string { return jobkind.RuleEvaluate.Kind }
+func (EvaluateRulesArgs) Kind() string { return "rule_evaluate_event" }
 
 // InsertOpts puts the evaluation, a consumer's job, in the events queue (ADR 0101).
 func (EvaluateRulesArgs) InsertOpts() river.InsertOpts {

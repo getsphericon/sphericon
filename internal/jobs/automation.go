@@ -32,7 +32,7 @@ type EvaluateTriggerArgs struct {
 	SendLocked bool `json:"send_locked,omitempty"`
 }
 
-func (EvaluateTriggerArgs) Kind() string { return jobkind.EvaluateTrigger.Kind }
+func (EvaluateTriggerArgs) Kind() string { return "automation_evaluate_trigger" }
 
 // InsertOpts puts the evaluation, a consumer's job, in the events queue (ADR 0101).
 func (EvaluateTriggerArgs) InsertOpts() river.InsertOpts {

@@ -35,13 +35,13 @@ func New(bus *events.Bus, usersModule *users.Module, erasure *contacterasure.Use
 
 // Prune deletes the Users that have no Verified email and no Membership and were created more than
 // retention ago, at most batch Users per transaction, and returns how many went. A zero retention
-// deletes nothing. Each batch is one purging transaction: the Users are locked and read again under
+// deletes nothing. Each batch is one transaction: the Users are locked and read again under
 // the lock (users.Module.StaleUnverifiedIn), their Internal Contacts are erased in every Workspace
 // that holds one (contacterasure.UseCase.EraseInternalIn), and then they are deleted.
 func (uc *UseCase) Prune(ctx context.Context, retention time.Duration, batch int) (int64, error) {
 	total, err := drain.Batches(batch, func() (int, error) {
 		var n int
-		err := uc.bus.WithinPurgeTx(ctx, func(tx *ent.Client) error {
+		err := uc.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
 			ids, err := uc.users.StaleUnverifiedIn(ctx, tx, retention, batch)
 			if err != nil || len(ids) == 0 {
 				return err

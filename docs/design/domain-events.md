@@ -177,14 +177,13 @@ failed work through River UI.
 - `river.queue.oldest_available_age` and `river.queue.depth`, per queue, are the lag an operator
   alerts on (`SphericonJobQueueBacklog`); they are listed with the Instance's other metrics in
   [metrics](../metrics.md).
-- **Erasure** (ADR 0021) deletes, in its own transaction, the event jobs that name the Contact by id,
-  address or phone (`QueuePurger.PurgeEventJobs`), in any state but running, and the queued webhook
-  deliveries that name it. Only the jobs of an event that names a Contact go: a Projected event, or
-  one that says so (`namesContact`, the SMS and Telegram observations); an Invitation's or a User
-  account's keeps its jobs whatever address it carries. Anonymous report jobs survive: their measurements were accepted before
-  Erasure and restore no personal fields. A running job finishes (ADR 0021, "work already running
-  finishes"): one that loads the Contact finds it gone, but the webhooks consumer and the Notify
-  Notices may still queue their sends, and a running webhook delivery keeps its retries.
+- **Erasure** (ADR 0021, "queued work is left to its workers") touches no job: an event job queued
+  or running when it commits runs. A consumer that sends about a Contact, or queues a send about
+  one, loads the Contact first and ends when it is gone: the webhooks consumer queues no delivery of
+  an event that names an erased Contact by id, and the Notices' consumer issues no Notice of a
+  Notify about one. An event that names only a Destination (a Suppression, an SMS STOP) and
+  `contact.erased` itself are delivered as published, and a queued webhook delivery carries its
+  body and goes out with its retries.
 
 ## Testing
 

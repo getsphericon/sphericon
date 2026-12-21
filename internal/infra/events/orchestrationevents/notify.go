@@ -14,7 +14,7 @@ const NameNotifyQueued = "notify.queued"
 // supplied already inert (cut, on one line, no link a mail client would follow).
 type NotifyQueued struct {
 	WorkspaceID int64 `json:"workspaceId"`
-	// ContactID names the Contact, so an Erasure purges the queued job (namesContact).
+	// ContactID names the Contact the Notice is about: Notice delivery queues none once it is erased.
 	ContactID int64 `json:"contactId"`
 	// Source is what ran.
 	Source     NotifySource `json:"source"`
@@ -38,4 +38,3 @@ const (
 func (*NotifyQueued) EventName() string  { return NameNotifyQueued }
 func (*NotifyQueued) EventVersion() int  { return 1 }
 func (e *NotifyQueued) Workspace() int64 { return e.WorkspaceID }
-func (*NotifyQueued) NamesContact()      {}

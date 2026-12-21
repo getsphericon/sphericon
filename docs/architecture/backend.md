@@ -22,7 +22,7 @@ failures. Easement refuses container imports in the core, a surface or `ee/`.
 
 ## HTTP routing
 
-**HTTP**: `internal/server/server.go` `NewPublicRoutes` mounts the four public ogen servers (the fifth,
+**HTTP**: `internal/server/server.go` `NewPublicRoutes` mounts the five public ogen servers (the sixth,
 `/service`, is served by `NewInternal` on the internal listener, which also always serves the
 edge's on-demand TLS `GET /tls/ask`, core, ADR 0038, from `internal/api/tlsask`) and the
 public endpoints (the tracked links of `internal/api/tracking`, the Ingest hook of
@@ -33,7 +33,7 @@ Problem Details surfaces return RFC 9457 `application/problem+json`.
 
 ## API surfaces
 
-**Five API surfaces**, each with its own TypeSpec spec, ogen server, handler package,
+**Six API surfaces**, each with its own TypeSpec spec, ogen server, handler package,
 and auth scheme:
 
 - `/site/*` — frontend SPA API. Auth: **JWT cookie** (issued by the `login` operation through `auth.Sessions`, ADR 0020). Handlers in `internal/api/site`.
@@ -50,6 +50,7 @@ and auth scheme:
   invalid, revoked or expired token. No handler checks a scope; /mcp inherits the check, as each tool call is
   dispatched to /api with the caller's token.
 - `/collect/*` — tracking ingestion from customer sites. Auth: **x-collect-key** header. Handlers in `internal/api/collect`.
+- `/forms/*` — the On-site forms a customer site shows and submits. Auth: the **collect key**, a field of each request. Handlers in `internal/api/forms`.
 - `/staff/*` — platform staff (the **Staff member**, ADR 0026, ADR 0063), on every Instance in both Modes and
   without a License key. Auth: its own **JWT cookie** (`STAFF_JWT`, `SPHERICON_STAFF_JWT_SECRET`) after password
   plus mandatory TOTP; without the secret the Staff sign-in is off and the whole prefix answers 404 (the `staff`

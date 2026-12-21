@@ -10,6 +10,7 @@ import (
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/rivertype"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/identity/noticedelivery"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -71,7 +72,7 @@ func (w *NoticeEventWorker) Work(ctx context.Context, job *river.Job[NoticeEvent
 		switch n.Delivery {
 		case noticedelivery.DeliveryAboutContact:
 			// A Notice about a Contact holds the Contact's values: its job names the Workspace and the
-			// Contact, so an Erasure finds it.
+			// Contact, whose erasure it checks for before it sends.
 			return SendNotifyNoticeArgs{
 				WorkspaceID: env.WorkspaceID, ContactID: n.ContactID, EventID: env.ID, To: n.To, Subject: n.Subject, Text: n.Text,
 			}
@@ -168,8 +169,8 @@ func sendNotice(ctx context.Context, sender messaging.EmailSender, job *rivertyp
 
 // SendNotifyNoticeArgs is a Notify's Notice to one Member (ADR 0125), through the System sender. It
 // is a job of the Workspace and names the Contact the Notice is about, whose values its text holds:
-// an Erasure deletes it while it is not sent (jobkind.SendNotifyNotice). It is unique on the event
-// and the address, as every Notice is.
+// its worker loads the Contact first and sends nothing once it is erased (ADR 0021). It is unique on
+// the event and the address, as every Notice is.
 type SendNotifyNoticeArgs struct {
 	jobkind.Workspace
 
@@ -180,7 +181,7 @@ type SendNotifyNoticeArgs struct {
 	Text      string `json:"text"`
 }
 
-func (SendNotifyNoticeArgs) Kind() string { return jobkind.SendNotifyNotice.Kind }
+func (SendNotifyNoticeArgs) Kind() string { return "send_notify_notice" }
 
 func (SendNotifyNoticeArgs) InsertOpts() river.InsertOpts {
 	return river.InsertOpts{UniqueOpts: river.UniqueOpts{ByArgs: true}}
@@ -189,18 +190,25 @@ func (SendNotifyNoticeArgs) InsertOpts() river.InsertOpts {
 // SendNotifyNoticeWorker sends a Notify's Notice through the System sender, as SendNoticeWorker
 // sends the others: a send the provider refuses for good ends the job, a temporary failure is
 // retried. Nothing waits for it: a Notify's Firing or Enrollment is done when the Notice is queued.
+// A Notice whose Contact is gone, erased since the Notice was queued, ends unsent.
 type SendNotifyNoticeWorker struct {
 	river.WorkerDefaults[SendNotifyNoticeArgs]
 
+	ent    *ent.Unscoped
 	sender messaging.EmailSender
 }
 
-// NewSendNotifyNoticeWorker is the worker that sends the Notify Notices through sender.
-func NewSendNotifyNoticeWorker(sender messaging.EmailSender) *SendNotifyNoticeWorker {
-	return &SendNotifyNoticeWorker{sender: sender}
+// NewSendNotifyNoticeWorker is the worker that sends the Notify Notices through sender, after it
+// finds their Contact through unscoped.
+func NewSendNotifyNoticeWorker(unscoped *ent.Unscoped, sender messaging.EmailSender) *SendNotifyNoticeWorker {
+	return &SendNotifyNoticeWorker{ent: unscoped, sender: sender}
 }
 
 func (w *SendNotifyNoticeWorker) Work(ctx context.Context, job *river.Job[SendNotifyNoticeArgs]) error {
+	s, err := contactScope(ctx, w.ent, job.Args.ContactID, job.Args.WorkspaceID)
+	if err != nil || s == nil {
+		return err // the Contact was erased after the Notice was queued: nothing about it is sent
+	}
 	message := messaging.EmailMessage{To: job.Args.To, Subject: job.Args.Subject, Text: job.Args.Text}
 	return sendNotice(ctx, w.sender, job.JobRow, message, false)
 }

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	ent "github.com/getsphericon/sphericon/ent"
 	service "github.com/getsphericon/sphericon/gen/service"
+	response "github.com/getsphericon/sphericon/internal/api/problem/response"
 	liveuse "github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	validation "github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -105,13 +106,54 @@ func (c *ConverterImpl) Code(source validation.Code) service.ProblemCode {
 	}
 	return serviceapiProblemCode
 }
-func (c *ConverterImpl) SoleOwnedWorkspaces(source []*ent.Workspace) []service.SoleOwnedWorkspace {
-	var serviceapiSoleOwnedWorkspaceList []service.SoleOwnedWorkspace
-	serviceapiSoleOwnedWorkspaceList = make([]service.SoleOwnedWorkspace, len(source))
-	for i := 0; i < len(source); i++ {
-		serviceapiSoleOwnedWorkspaceList[i] = c.pEntWorkspaceToServiceapiSoleOwnedWorkspace(source[i])
+func (c *ConverterImpl) Debug(source response.Diagnostics) service.ProblemDebug {
+	var serviceapiProblemDebug service.ProblemDebug
+	serviceapiProblemDebug.Error = source.Error
+	serviceapiProblemDebug.Stack = optNonEmpty(source.Stack)
+	serviceapiProblemDebug.RequestID = optNonEmpty(source.RequestID)
+	serviceapiProblemDebug.Method = source.Method
+	serviceapiProblemDebug.Path = source.Path
+	return serviceapiProblemDebug
+}
+func (c *ConverterImpl) Field(source response.FieldFailure) service.FieldProblem {
+	var serviceapiFieldProblem service.FieldProblem
+	serviceapiFieldProblem.Pointer = pointer(source.Path)
+	serviceapiFieldProblem.Code = c.Code(source.Code)
+	serviceapiFieldProblem.Detail = source.Detail
+	return serviceapiFieldProblem
+}
+func (c *ConverterImpl) Problem(source response.Failure) service.ProblemDetails {
+	var serviceapiProblemDetails service.ProblemDetails
+	serviceapiProblemDetails.Code = c.Code(source.Code)
+	serviceapiProblemDetails.Type = noURI()
+	serviceapiProblemDetails.Title = title(source.Status)
+	serviceapiProblemDetails.Status = optNonZero(source.Status)
+	serviceapiProblemDetails.Detail = service.NewOptStringFromPtr(source.Detail)
+	serviceapiProblemDetails.Instance = noURI()
+	if source.Fields != nil {
+		serviceapiProblemDetails.Errors = make([]service.FieldProblem, len(source.Fields))
+		for i := 0; i < len(source.Fields); i++ {
+			serviceapiProblemDetails.Errors[i] = c.Field(source.Fields[i])
+		}
 	}
-	return serviceapiSoleOwnedWorkspaceList
+	serviceapiProblemDetails.RetryAfter = service.NewOptInt32FromPtr(source.RetryAfter)
+	serviceapiProblemDetails.NextRequestAt = optTimestamp(source.NextRequestAt)
+	serviceapiProblemDetails.Via = optNonEmpty(source.Via)
+	serviceapiProblemDetails.Debug = optDebug(c, source.Debug)
+	if source.UsedBy != nil {
+		serviceapiProblemDetails.UsedBy = make([]service.UsedBy, len(source.UsedBy))
+		for j := 0; j < len(source.UsedBy); j++ {
+			serviceapiProblemDetails.UsedBy[j] = c.liveuseUserToServiceapiUsedBy(source.UsedBy[j])
+		}
+	}
+	if source.Workspaces != nil {
+		serviceapiProblemDetails.Workspaces = make([]service.SoleOwnedWorkspace, len(source.Workspaces))
+		for k := 0; k < len(source.Workspaces); k++ {
+			serviceapiProblemDetails.Workspaces[k] = c.pEntWorkspaceToServiceapiSoleOwnedWorkspace(source.Workspaces[k])
+		}
+	}
+	serviceapiProblemDetails.ServedVersions = noVersions()
+	return serviceapiProblemDetails
 }
 func (c *ConverterImpl) UsedByKind(source liveuse.Kind) service.UsedByKind {
 	var serviceapiUsedByKind service.UsedByKind
@@ -134,6 +176,14 @@ func (c *ConverterImpl) UsedByKind(source liveuse.Kind) service.UsedByKind {
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return serviceapiUsedByKind
+}
+func (c *ConverterImpl) liveuseUserToServiceapiUsedBy(source liveuse.User) service.UsedBy {
+	var serviceapiUsedBy service.UsedBy
+	serviceapiUsedBy.Kind = c.UsedByKind(source.Kind)
+	serviceapiUsedBy.ID = entityID(source.ID)
+	serviceapiUsedBy.Name = source.Name
+	serviceapiUsedBy.Count = optNonZero(source.Count)
+	return serviceapiUsedBy
 }
 func (c *ConverterImpl) pEntWorkspaceToServiceapiSoleOwnedWorkspace(source *ent.Workspace) service.SoleOwnedWorkspace {
 	var serviceapiSoleOwnedWorkspace service.SoleOwnedWorkspace

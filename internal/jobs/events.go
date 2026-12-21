@@ -12,6 +12,7 @@ import (
 	"github.com/riverqueue/river/rivertype"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/instance/activityfacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
@@ -59,7 +60,10 @@ func (WebhookEventArgs) Kind() string { return "event_webhook" }
 // WebhookEventWorker serializes an event into its public webhook body (events.WebhookDeliveryOf)
 // and hands it to the dispatcher, which queues one delivery job per enabled endpoint whose filter
 // matches. It is a raw-client entry (ADR 0017): the envelope carries only a Workspace id, so the
-// scope handed to the dispatcher is built here.
+// scope handed to the dispatcher is built here. An event that names a Contact by id is delivered
+// only while the Contact exists: one erased since the event was published gets no delivery queued
+// (ADR 0021). An event that names only a Destination, and contact.erased, have no Contact to load
+// and are delivered as published.
 type WebhookEventWorker struct {
 	river.WorkerDefaults[WebhookEventArgs]
 
@@ -79,7 +83,14 @@ func (w *WebhookEventWorker) Work(ctx context.Context, job *river.Job[WebhookEve
 	if err != nil || !allowed {
 		return err
 	}
-	return w.dispatcher.Dispatch(ctx, w.ent.Scoped(env.WorkspaceID), d)
+	s := w.ent.Scoped(env.WorkspaceID)
+	if d.ContactID != 0 {
+		exists, err := s.Contact().Query().Where(contact.ID(d.ContactID)).Exist(ctx)
+		if err != nil || !exists {
+			return err // erased after the event was published: nothing about it leaves
+		}
+	}
+	return w.dispatcher.Dispatch(ctx, s, d)
 }
 
 // evaluateTrigger is the automations consumer's job: the evaluation of the Event against the

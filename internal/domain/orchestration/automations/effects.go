@@ -3,7 +3,6 @@ package automations
 import (
 	"context"
 	"errors"
-	"fmt"
 
 	"github.com/samber/lo"
 
@@ -13,53 +12,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
-	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
-// The checks of the Set field and Notify steps (ADR 0125): what a step is held to on its own
-// (validateSetField), and what it is held to against the Workspace, at a save and at Publish
-// (checkEffects).
-
-// validateSetField checks a Set field on its own: it names a field, and its value is a literal, a
-// clear or a property of the Event the Enrollment began with, of the one a Wait for event arrived on
-// or of an HTTP step's response body, the last two of which must name their step (checkAwaitedTests
-// checks that one comes before).
-func validateSetField(st *automationstep.Step, s automationstep.SetField) error {
-	if s.Field == "" {
-		return refuseAt(st, fieldname.Field, "a set field step names the custom field it sets")
-	}
-	switch s.Value.Kind {
-	case ruleaction.Literal, ruleaction.Clear:
-	case ruleaction.Property:
-		switch s.Value.Source {
-		case conditiontree.SourceTrigger:
-		case conditiontree.SourceAwaited, conditiontree.SourceHttp:
-			if s.Value.Name == "" {
-				return refuseAt(st, validation.Nested(validation.Nested(fieldname.Value, fieldname.Subject), fieldname.Name), "a set field step copying from a wait for event or an http step names it")
-			}
-		default:
-			return refuseAt(st, validation.Nested(fieldname.Value, fieldname.Subject), "a set field step copies a property of the event the enrollment began with an awaited event or an http step's response")
-		}
-		if s.Value.Key == "" {
-			return refuseAt(st, validation.Nested(fieldname.Value, fieldname.Key), "a set field step needs the property's key")
-		}
-	default:
-		return refuseAt(st, validation.Nested(fieldname.Value, fieldname.Kind), fmt.Sprintf("unknown set field value %q", s.Value.Kind))
-	}
-	return nil
-}
-
-// validateOptOut checks a Record opt-out on its own, by the one check a Rule's Action has
-// (ruleaction.OptOutMember.Problem, ADR 0277). That an Automation it names is the Workspace's is
-// checkEffects'.
-func validateOptOut(st *automationstep.Step, s automationstep.OptOut) error {
-	if _, why := ruleaction.OptOutMember(s).Problem(); why != "" {
-		return refuse(st, why)
-	}
-	return nil
-}
+// The checks of the Set field, Notify and Record opt-out steps against the Workspace, at a save and at
+// Publish (checkEffects, ADR 0125); what a step is held to on its own is stepcheck.Each's.
 
 // checkOptOutSources refuses a Record opt-out whose Sending source is an Automation or a Topic the
 // Workspace does not have, by the one check a Rule's Action has (rules.Module.UnknownOptOutSource).

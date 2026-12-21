@@ -11,7 +11,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
@@ -28,7 +27,7 @@ func TestRuleActionEnrollsTheContactInAnAutomation(t *testing.T) {
 		Where(automationrun.AutomationID(fixtures.AutomationJobsGreetingID), automationrun.ContactID(fixtures.ContactBobID)).
 		Only(t.Context())
 	require.NoError(t, err)
-	steps := env.JobsOf(t, jobkind.RunStep.Kind)
+	steps := env.JobsOf(t, automations.RunStepArgs{}.Kind())
 	firstStep := stepJob(t, env, run.ID, 0)
 	assert.Contains(t, steps, firstStep, "the run starts stepping")
 }
@@ -84,7 +83,7 @@ func TestRuleActionSkipsAContactAlreadyEnrolled(t *testing.T) {
 	assert.Equal(t, []ruleaction.Result{{Type: ruleaction.Enroll, Status: ruleaction.Skipped, Detail: "the entry was skipped: once"}}, res)
 	after := greeting()
 	assert.ElementsMatch(t, before, after)
-	steps := env.JobsOf(t, jobkind.RunStep.Kind)
+	steps := env.JobsOf(t, automations.RunStepArgs{}.Kind())
 	assert.Empty(t, steps)
 }
 
@@ -105,7 +104,7 @@ func TestARuleEnrollmentBeginsWhenTheEventTheRuleFiredOnOccurred(t *testing.T) {
 		Only(ctx)
 	require.NoError(t, err)
 	results := f.Results
-	steps := env.JobsOf(t, jobkind.RunStep.Kind)
+	steps := env.JobsOf(t, automations.RunStepArgs{}.Kind())
 	assert.Equal(t, []ruleaction.Result{{Type: ruleaction.Enroll, Status: ruleaction.Succeeded}}, results)
 	assert.Equal(t, runstate.ProgressStateGoalReached, run.ProgressState)
 	assert.WithinDuration(t, fired.OccurredAt, run.BeganAt, time.Microsecond)

@@ -39,7 +39,7 @@ type RunStepArgs struct {
 	StepID automationstep.ID `json:"step_id"`
 }
 
-func (RunStepArgs) Kind() string { return jobkind.RunStep.Kind }
+func (RunStepArgs) Kind() string { return "automation_run_step" }
 
 // RunHTTPStepArgs is the job that makes the call of one HTTP step of one Enrollment, on a
 // queue of its own. Like RunStepArgs it names the step it expects the Enrollment to be at,
@@ -51,7 +51,7 @@ type RunHTTPStepArgs struct {
 	StepID automationstep.ID `json:"step_id"`
 }
 
-func (RunHTTPStepArgs) Kind() string { return jobkind.HTTPStep.Kind }
+func (RunHTTPStepArgs) Kind() string { return "automation_http_step" }
 
 // InsertOpts puts the call on its own queue with the retry horizon of a hook. The job is unique
 // by its args: an HTTP step makes no move of the Enrollment, so a step job delivered again while
