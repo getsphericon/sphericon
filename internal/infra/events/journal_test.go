@@ -2,7 +2,6 @@ package events_test
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"sync"
 	"testing"
@@ -47,10 +46,9 @@ func TestJournalKeepsUnconsumedFactsAndInstanceFactsWithoutTheirPersonalPayload(
 		assert.True(t, at.Equal(row.OccurredAt))
 		assert.True(t, at.Equal(row.RecordedAt))
 		assert.Empty(t, row.Inputs)
-		encoded, err := json.Marshal(row)
-		require.NoError(t, err)
+		encoded := row.String()
 		for _, secret := range []string{"@example.com", "secret-invitation-token", "private-browser", "request-with-private-data"} {
-			assert.NotContains(t, string(encoded), secret)
+			assert.NotContains(t, encoded, secret)
 		}
 	}
 }
@@ -78,9 +76,8 @@ func TestJournalSharesDuplicateAndRollbackSemanticsWithPublication(t *testing.T)
 	}))
 	require.NoError(t, env.Bus.Publish(t.Context(), fact))
 	row := env.DB.EventJournalEntry.Query().Where(eventjournalentry.Name(fact.EventName())).OnlyX(t.Context())
-	encoded, err := json.Marshal(row)
-	require.NoError(t, err)
-	assert.NotContains(t, string(encoded), fact.SourceID)
+	encoded := row.String()
+	assert.NotContains(t, encoded, fact.SourceID)
 
 	other := &internalObservation{WorkspaceID: fixtures.AcmeID, SourceID: "another-source"}
 	require.ErrorIs(t, env.Bus.WithinTx(t.Context(), func(_ *ent.Client, pub events.Publisher) error {

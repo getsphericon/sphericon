@@ -56,11 +56,12 @@ func (m *OrderHooks) recordBusinessOperation(ctx context.Context, ts *ent.Scoped
 			return storeorderprocessing.OperationRefused, identified, err
 		}
 	}
-	form, answer, answerErr := m.connections.SelectedConsentAnswer(ctx, row, operation.GetTrack().GetConsentSubmission())
+	selection, answerErr := m.connections.SelectedConsentAnswer(ctx, row, operation.GetTrack().GetConsentSubmission())
 	if answerErr != nil {
 		return "", 0, answerErr
 	}
-	if answer != nil {
+	if answer := selection.Answer; answer != nil {
+		form := selection.Form
 		in.ConsentEvidence = &confirmations.Evidence{
 			Wording: answer.GetWording(),
 			Source:  form.GetDisplayName() + " (" + form.GetId() + ")",

@@ -84,8 +84,10 @@ model MergePatchBody<Input> {
  * `/<segment>` and `/<segment>/{<resource>Id}`. Every operation can be refused with 401
  * (bearer-token auth) and 403 (a token without the scope the operation declares,
  * ADR 0061), answered with the `ApiProblem` default response. `ReadScope` gates list and get,
- * `WriteScope` create and update. Every list reads by cursor (ADR 0222): it takes `CursorQuery` and
- * answers `ListPage`, a named `CursorPage` of the resource.
+ * `WriteScope` create and update. A list takes `ListQuery` and answers `ListPage`: a resource that
+ * has moved to page numbers (ADR 0342) passes `NumberedQuery` and a named `NumberedPage` of
+ * itself, and one that has not reads by cursor (ADR 0222), the default `CursorQuery` and a named
+ * `CursorPage`. The cursor default goes when the last resource has moved.
  */
 interface ExternalListCreate<
   Resource extends {},
@@ -94,19 +96,18 @@ interface ExternalListCreate<
   WriteScope extends valueof ApiTokenScope,
   ListFilter extends {} = {},
   ListPage extends {} = CursorPage<Resource>,
-  CreateAnswer extends {} = Created<Resource>
+  CreateAnswer extends {} = Created<Resource>,
+  ListQuery extends {} = CursorQuery
 > {
-  /** List resources, newest first, a page at a time (ADR 0222) */
+  /** List resources, a page at a time */
   @list
   @listsResource(Resource)
   @get
   @autoRoute
   @requiresScopes(#[ReadScope])
-  list(
-    ...ResourceCollectionParameters<Resource>,
-    ...CursorQuery,
-    ...ListFilter,
-  ): RateLimited<ListPage> | ApiProblem;
+  list(...ResourceCollectionParameters<Resource>, ...ListQuery, ...ListFilter):
+    | RateLimited<ListPage>
+    | ApiProblem;
 
   /** Create a resource */
   @createsResource(Resource)
@@ -131,7 +132,8 @@ interface ExternalConditionalCrud<
   ReadScope extends valueof ApiTokenScope,
   WriteScope extends valueof ApiTokenScope,
   ListFilter extends {} = {},
-  ListPage extends {} = CursorPage<Resource>
+  ListPage extends {} = CursorPage<Resource>,
+  ListQuery extends {} = CursorQuery
 >
   extends ExternalListCreate<
       Resource,
@@ -140,7 +142,8 @@ interface ExternalConditionalCrud<
       WriteScope,
       ListFilter,
       ListPage,
-      CreatedETagged<Resource>
+      CreatedETagged<Resource>,
+      ListQuery
     > {
   /** Get a resource by ID. The answer's `ETag` is its Revision */
   @readsResource(Resource)
@@ -173,7 +176,8 @@ interface ExternalCrudConditional<
   WriteScope extends valueof ApiTokenScope,
   DeleteScope extends valueof ApiTokenScope,
   ListFilter extends {} = {},
-  ListPage extends {} = CursorPage<Resource>
+  ListPage extends {} = CursorPage<Resource>,
+  ListQuery extends {} = CursorQuery
 >
   extends ExternalConditionalCrud<
       Resource,
@@ -182,7 +186,8 @@ interface ExternalCrudConditional<
       ReadScope,
       WriteScope,
       ListFilter,
-      ListPage
+      ListPage,
+      ListQuery
     > {
   /** Delete a resource */
   @deletesResource(Resource)
@@ -203,7 +208,8 @@ interface ExternalCrudArchivableConditional<
   ReadScope extends valueof ApiTokenScope,
   WriteScope extends valueof ApiTokenScope,
   ListFilter extends ArchivedFilter = ArchivedFilter,
-  ListPage extends {} = CursorPage<Resource>
+  ListPage extends {} = CursorPage<Resource>,
+  ListQuery extends {} = CursorQuery
 >
   extends ExternalConditionalCrud<
       Resource,
@@ -212,7 +218,8 @@ interface ExternalCrudArchivableConditional<
       ReadScope,
       WriteScope,
       ListFilter,
-      ListPage
+      ListPage,
+      ListQuery
     > {
   /** Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it. */
   @action("archive")

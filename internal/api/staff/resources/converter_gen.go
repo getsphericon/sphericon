@@ -10,7 +10,6 @@ import (
 	signupitems "github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
 	signupswitch "github.com/getsphericon/sphericon/internal/domain/identity/signupswitch"
 	staffmembers "github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
-	instanceauditentries "github.com/getsphericon/sphericon/internal/domain/instance/instanceauditentries"
 	instancestates "github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	pagination "github.com/getsphericon/sphericon/internal/kernel/pagination"
 	totp "github.com/getsphericon/sphericon/internal/kernel/totp"
@@ -86,6 +85,15 @@ func (c *ConverterImpl) EmailFiguresToResource(source instancestates.EmailFigure
 	staffapiStaffInstanceEmailFigures.Unconfirmed = position(source.Unconfirmed)
 	return staffapiStaffInstanceEmailFigures
 }
+func (c *ConverterImpl) InstanceAuditEntriesListPage(source pagination.Page[*ent.InstanceAuditEntry]) *staff.StaffInstanceListAuditEntriesOK {
+	var staffapiStaffInstanceListAuditEntriesOK staff.StaffInstanceListAuditEntriesOK
+	staffapiStaffInstanceListAuditEntriesOK.Items = c.InstanceAuditEntriesToResources(source.Items)
+	staffapiStaffInstanceListAuditEntriesOK.Page = position(source.Page)
+	staffapiStaffInstanceListAuditEntriesOK.PageSize = position(source.PageSize)
+	staffapiStaffInstanceListAuditEntriesOK.TotalItems = position(source.TotalItems)
+	staffapiStaffInstanceListAuditEntriesOK.TotalPages = position(source.TotalPages)
+	return &staffapiStaffInstanceListAuditEntriesOK
+}
 func (c *ConverterImpl) InstanceAuditEntriesToResources(source []*ent.InstanceAuditEntry) []staff.StaffInstanceAuditEntryResource {
 	var staffapiStaffInstanceAuditEntryResourceList []staff.StaffInstanceAuditEntryResource
 	staffapiStaffInstanceAuditEntryResourceList = make([]staff.StaffInstanceAuditEntryResource, len(source))
@@ -93,12 +101,6 @@ func (c *ConverterImpl) InstanceAuditEntriesToResources(source []*ent.InstanceAu
 		staffapiStaffInstanceAuditEntryResourceList[i] = c.InstanceAuditEntryToResource(source[i])
 	}
 	return staffapiStaffInstanceAuditEntryResourceList
-}
-func (c *ConverterImpl) InstanceAuditEntryList(source instanceauditentries.Page) *staff.StaffInstanceAuditEntryList {
-	var staffapiStaffInstanceAuditEntryList staff.StaffInstanceAuditEntryList
-	staffapiStaffInstanceAuditEntryList.Items = c.InstanceAuditEntriesToResources(source.Entries)
-	staffapiStaffInstanceAuditEntryList.NextCursor = omitEmpty(source.Next)
-	return &staffapiStaffInstanceAuditEntryList
 }
 func (c *ConverterImpl) InstanceAuditEntryToResource(source *ent.InstanceAuditEntry) staff.StaffInstanceAuditEntryResource {
 	var staffapiStaffInstanceAuditEntryResource staff.StaffInstanceAuditEntryResource

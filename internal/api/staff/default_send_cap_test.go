@@ -47,7 +47,7 @@ func clearDefaultSendCap(t *testing.T, c *staffapi.Client) *staffapi.StaffDefaul
 	return change
 }
 
-func auditPage(t *testing.T, c *staffapi.Client, params staffapi.StaffInstanceListAuditEntriesParams) *staffapi.StaffInstanceAuditEntryList {
+func auditPage(t *testing.T, c *staffapi.Client, params staffapi.StaffInstanceListAuditEntriesParams) *staffapi.StaffInstanceListAuditEntriesOK {
 	t.Helper()
 	page, err := c.StaffInstanceListAuditEntries(t.Context(), params)
 	require.NoError(t, err)
@@ -80,16 +80,16 @@ func sendCapLog(t *testing.T, c *staffapi.Client) []string {
 	t.Helper()
 	var items []staffapi.StaffInstanceAuditEntryResource
 	params := staffapi.StaffInstanceListAuditEntriesParams{
-		Action: staffapi.NewOptString(string(staffapi.InstanceAuditActionInstanceDefaultSendCapChange)),
-		Limit:  staffapi.NewOptInt32(2),
+		Action:   staffapi.NewOptString(string(staffapi.InstanceAuditActionInstanceDefaultSendCapChange)),
+		PageSize: staffapi.NewOptInt32(2),
 	}
-	for {
-		page := auditPage(t, c, params)
-		items = append(items, page.Items...)
-		if page.NextCursor.IsNull() {
+	for page := int32(1); ; page++ {
+		params.Page = staffapi.NewOptInt32(page)
+		got := auditPage(t, c, params)
+		items = append(items, got.Items...)
+		if page >= got.TotalPages {
 			return diffs(t, items)
 		}
-		params.Cursor = staffapi.NewOptString(page.NextCursor.Value)
 	}
 }
 
@@ -137,7 +137,7 @@ func TestAStaffMemberSetsChangesAndClearsTheDefaultSendCap(t *testing.T) {
 		`instance.default_send_cap_change {"default_send_cap":{"from":500,"to":2000}}`,
 		`instance.default_send_cap_change {"default_send_cap":{"from":2000}}`,
 	}), sendCapLog(t, c), "each change records the old and the new value, absent where there is none")
-	newest := auditPage(t, c, staffapi.StaffInstanceListAuditEntriesParams{Limit: staffapi.NewOptInt32(3)})
+	newest := auditPage(t, c, staffapi.StaffInstanceListAuditEntriesParams{PageSize: staffapi.NewOptInt32(3)})
 	for _, e := range newest.Items {
 		assert.Equal(t, testhelper.EID[staffapi.EntityID](fixtures.StaffEnrolledID), e.Actor.Value.ID, "the signed-in Staff member is the actor")
 		assert.Equal(t, staffapi.EmailAddress(fixtures.StaffEnrolledEmail), e.Actor.Value.Email)
@@ -166,19 +166,20 @@ func TestTheInstanceAuditLogIsReadPageByPageNewestFirst(t *testing.T) {
 	c := h.console(t)
 
 	byAction := staffapi.StaffInstanceListAuditEntriesParams{
-		Action: staffapi.NewOptString(string(staffapi.InstanceAuditActionInstanceDefaultSendCapChange)),
-		Limit:  staffapi.NewOptInt32(2),
+		Action:   staffapi.NewOptString(string(staffapi.InstanceAuditActionInstanceDefaultSendCapChange)),
+		PageSize: staffapi.NewOptInt32(2),
 	}
 	first := auditPage(t, c, byAction)
-	require.False(t, first.NextCursor.IsNull())
-	byAction.Cursor = staffapi.NewOptString(first.NextCursor.Value)
+	byAction.Page = staffapi.NewOptInt32(2)
 	second := auditPage(t, c, byAction)
 
-	assert.True(t, second.NextCursor.IsNull(), "the last page has no cursor")
+	assert.EqualValues(t, 3, first.TotalItems, "the total counts the entries of the action")
+	assert.EqualValues(t, 2, first.TotalPages)
+	assert.Equal(t, first.TotalItems, second.TotalItems, "every page carries the total")
 	paged := diffs(t, append(first.Items, second.Items...))
 	assert.Equal(t, fixtureLog, paged, "the pages continue each other in order, newest first, and hold the fixtures' three entries")
 
-	_, err := c.StaffInstanceListAuditEntries(t.Context(), staffapi.StaffInstanceListAuditEntriesParams{Cursor: staffapi.NewOptString("nope")})
+	_, err := c.StaffInstanceListAuditEntries(t.Context(), staffapi.StaffInstanceListAuditEntriesParams{PageSize: staffapi.NewOptInt32(101)})
 	testhelper.StaffRefusal(t, err, http.StatusBadRequest)
 }
 

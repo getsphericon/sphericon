@@ -147,8 +147,8 @@ func TestSiteConnectionShopifyOAuthLifecycle(t *testing.T) {
 			report, err := owner.SiteConnectionsCheck(ctx, params)
 			require.NoError(t, err)
 			require.Equal(t, siteapi.ConnectionCheckStateAvailable, report.Access)
-			assert.Contains(t, report.Permissions, siteapi.ConnectionPermissionCheck{Permission: "read_customers", Availability: "available"})
-			assert.Contains(t, report.Permissions, siteapi.ConnectionPermissionCheck{Permission: "read_orders", Availability: "unavailable"})
+			assert.Empty(t, report.Features)
+			assertShopifyResourceAccess(t, report)
 
 			clock.Advance(time.Hour)
 			fixture.refreshStatus.Store(http.StatusServiceUnavailable)
@@ -297,4 +297,19 @@ func shopifyCallback(t *testing.T, account, state string) string {
 	require.NoError(t, err)
 	query.Set("hmac", hex.EncodeToString(mac.Sum(nil)))
 	return query.Encode()
+}
+
+func assertShopifyResourceAccess(t *testing.T, report *siteapi.ConnectionCheck) {
+	t.Helper()
+
+	orders := siteapi.ConnectionResourceAccess{
+		ID: "orders", Availability: siteapi.ConnectionCheckStateUnavailable,
+		Issue: siteapi.NewOptConnectionCheckIssue(siteapi.ConnectionCheckIssuePermissionDenied),
+	}
+	assert.Equal(t, []siteapi.ConnectionResourceAccess{orders}, report.SubscriptionTopics)
+	assert.ElementsMatch(t, []siteapi.ConnectionResourceAccess{
+		{ID: "customers", Availability: siteapi.ConnectionCheckStateAvailable}, orders,
+	}, report.ImportStreams)
+	assert.Contains(t, report.Permissions, siteapi.ConnectionPermissionCheck{Permission: "read_customers", Availability: "available"})
+	assert.Contains(t, report.Permissions, siteapi.ConnectionPermissionCheck{Permission: "read_orders", Availability: "unavailable"})
 }

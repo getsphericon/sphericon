@@ -8,7 +8,7 @@ use Microsoft\Kiota\Abstractions\BaseRequestBuilder;
 use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
-use Sphericon\Generated\Models\EnrollmentList;
+use Sphericon\Generated\Models\EnrollmentPage;
 use Sphericon\Generated\Models\ProblemDetails;
 
 /**
@@ -22,7 +22,7 @@ class EnrollmentsRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/automations/{automationId}/enrollments{?cursor,limit,progressState}');
+        parent::__construct($requestAdapter, [], '{+baseurl}/automations/{automationId}/enrollments{?page,pageSize,progressState}');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {
@@ -33,7 +33,7 @@ class EnrollmentsRequestBuilder extends BaseRequestBuilder
     /**
      * List an Automation's Enrollments, newest first. Needs the enrollments:read scope.
      * @param EnrollmentsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return Promise<EnrollmentList|null>
+     * @return Promise<EnrollmentPage|null>
      * @throws Exception
     */
     public function get(?EnrollmentsRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
@@ -41,7 +41,7 @@ class EnrollmentsRequestBuilder extends BaseRequestBuilder
         $errorMappings = [
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
-        return $this->requestAdapter->sendAsync($requestInfo, [EnrollmentList::class, 'createFromDiscriminatorValue'], $errorMappings);
+        return $this->requestAdapter->sendAsync($requestInfo, [EnrollmentPage::class, 'createFromDiscriminatorValue'], $errorMappings);
     }
 
     /**

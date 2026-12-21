@@ -12,7 +12,6 @@ import (
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
-	"github.com/getsphericon/sphericon/internal/domain/instance/instanceauditentries"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
@@ -61,10 +60,8 @@ type Converter interface {
 	ActivityWorkspacesListPage(source pagination.Page[*ent.Workspace]) *staffapi.StaffActivityWorkspaceList
 	SignupItemsListPage(source pagination.Page[signupitems.Item]) *staffapi.StaffSignupItemList
 	VersionsListPage(source pagination.Page[signupitems.Version]) *staffapi.StaffLegalDocumentVersionList
-	// A page of the Instance audit log: its cursor is null on the last page.
-	// goverter:map Entries Items
-	// goverter:map Next NextCursor | omitEmpty
-	InstanceAuditEntryList(source instanceauditentries.Page) *staffapi.StaffInstanceAuditEntryList
+	// A page of the Instance audit log by number (ADR 0342).
+	InstanceAuditEntriesListPage(source pagination.Page[*ent.InstanceAuditEntry]) *staffapi.StaffInstanceListAuditEntriesOK
 	EmailFiguresToResource(source instancestates.EmailFigures) staffapi.StaffInstanceEmailFigures
 	StaffMemberToResource(source *ent.StaffMember) staffapi.StaffResource
 	// The caller's own view: the Staff member of the session and when the session last confirmed

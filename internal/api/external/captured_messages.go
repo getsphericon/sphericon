@@ -14,12 +14,12 @@ import (
 // the module /site shares. Reading needs captured_messages:read, deleting captured_messages:write.
 
 // CapturedMessagesList returns the Workspace's Captured messages, newest first, without content.
-func (h *Handlers) CapturedMessagesList(ctx context.Context, params externalapi.CapturedMessagesListParams) (*externalapi.CapturedMessageList, error) {
-	page, err := h.CapturedMessages.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit), "")
+func (h *Handlers) CapturedMessagesList(ctx context.Context, params externalapi.CapturedMessagesListParams) (*externalapi.CapturedMessagePage, error) {
+	page, err := h.CapturedMessages.List(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize), "")
 	if err != nil {
 		return nil, err
 	}
-	return mapper.CapturedMessageList(page), nil
+	return mapper.CapturedMessagePage(page), nil
 }
 
 // CapturedMessagesGet returns one Captured message in full.

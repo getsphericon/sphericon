@@ -5,12 +5,12 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	providerexec "github.com/getsphericon/integrations"
 	"maps"
 	"slices"
 	"strconv"
 	"time"
 
+	providerexec "github.com/getsphericon/integrations"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 
 	"github.com/getsphericon/sphericon/ent"

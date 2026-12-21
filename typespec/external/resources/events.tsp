@@ -128,17 +128,16 @@ namespace Events {
     | ApiProblem;
 }
 
-/** A page of the Workspace's unique event actions, in alphabetical order, not newest first: an action is a name, not a row. It counts no total: follow `nextCursor` until it is null. */
-@example(#{ items: #[#{ action: "order.completed" }], nextCursor: null })
-model EventActionList is CursorPage<EventActionResource>;
+/** The Workspace's unique event actions, in alphabetical order, not newest first: an action is a name, not a row. A bounded set: every action is in one response, with no cursor and no total (ADR 0342). */
+@example(#{ items: #[#{ action: "order.completed" }] })
+model EventActionList is BoundedList<EventActionResource>;
 
 // Aligned with the site API's `/events/actions` naming.
 @route("/events/actions")
 @tag("Events")
 namespace EventActions {
   /** List unique event actions */
-  @list
   @get
   @requiresScopes(#[ApiTokenScope.eventsRead])
-  op list(...CursorQuery): RateLimited<EventActionList> | ApiProblem;
+  op list(): RateLimited<EventActionList> | ApiProblem;
 }

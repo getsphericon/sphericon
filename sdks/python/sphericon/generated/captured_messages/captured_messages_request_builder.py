@@ -14,7 +14,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 from warnings import warn
 
 if TYPE_CHECKING:
-    from ..models.captured_message_list import CapturedMessageList
+    from ..models.captured_message_page import CapturedMessagePage
     from ..models.problem_details import ProblemDetails
     from .item.with_captured_message_item_request_builder import WithCapturedMessageItemRequestBuilder
 
@@ -29,7 +29,7 @@ class CapturedMessagesRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/captured-messages{?cursor,limit}", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/captured-messages{?page,pageSize}", path_parameters)
     
     def by_captured_message_id(self,captured_message_id: str) -> WithCapturedMessageItemRequestBuilder:
         """
@@ -63,11 +63,11 @@ class CapturedMessagesRequestBuilder(BaseRequestBuilder):
             raise Exception("Http core is null") 
         return await self.request_adapter.send_no_response_content_async(request_info, error_mapping)
     
-    async def get(self,request_configuration: Optional[RequestConfiguration[CapturedMessagesRequestBuilderGetQueryParameters]] = None) -> Optional[CapturedMessageList]:
+    async def get(self,request_configuration: Optional[RequestConfiguration[CapturedMessagesRequestBuilderGetQueryParameters]] = None) -> Optional[CapturedMessagePage]:
         """
         List the Captured messages, newest first, without their content (read one for it)
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: Optional[CapturedMessageList]
+        Returns: Optional[CapturedMessagePage]
         """
         request_info = self.to_get_request_information(
             request_configuration
@@ -79,9 +79,9 @@ class CapturedMessagesRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        from ..models.captured_message_list import CapturedMessageList
+        from ..models.captured_message_page import CapturedMessagePage
 
-        return await self.request_adapter.send_async(request_info, CapturedMessageList, error_mapping)
+        return await self.request_adapter.send_async(request_info, CapturedMessagePage, error_mapping)
     
     def to_delete_request_information(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
@@ -127,11 +127,25 @@ class CapturedMessagesRequestBuilder(BaseRequestBuilder):
         """
         List the Captured messages, newest first, without their content (read one for it)
         """
-        # The `nextCursor` of the page before, opaque; absent for the first page
-        cursor: Optional[str] = None
+        def get_query_parameter(self,original_name: str) -> str:
+            """
+            Maps the query parameters names to their encoded names for the URI template parsing.
+            param original_name: The original query parameter name in the class.
+            Returns: str
+            """
+            if original_name is None:
+                raise TypeError("original_name cannot be null.")
+            if original_name == "page_size":
+                return "pageSize"
+            if original_name == "page":
+                return "page"
+            return original_name
+        
+        # The number of the page, from 1: 1 when absent. A page past the last one is empty
+        page: Optional[int] = None
 
-        # Most items on the page: 25 when absent, at most 100; a larger limit is refused
-        limit: Optional[int] = None
+        # Most items on the page: 25 when absent, at most 100; a larger size is refused
+        page_size: Optional[int] = None
 
     
     @dataclass

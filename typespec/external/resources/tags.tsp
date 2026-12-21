@@ -28,9 +28,13 @@ model TagResource {
   createdAt: Timestamp;
 }
 
-/** A page of Tags. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null. */
-@example(#{ items: #[ExampleTag], nextCursor: null })
-model TagList is CursorPage<TagResource>;
+/** A page of the Workspace's Tags, ordered by name, with the exact totals of the catalogue (ADR 0342) */
+@example(#{ items: #[ExampleTag], totalItems: 1, totalPages: 1 })
+model TagPage is NumberedPage<TagResource>;
+
+/** A page of the Tags a Contact has, ordered by name, with the exact totals of the Contact's Tags (ADR 0342) */
+@example(#{ items: #[ExampleTag], totalItems: 1, totalPages: 1 })
+model ContactTagPage is NumberedPage<TagResource>;
 
 @tag("Tags")
 namespace Tags {
@@ -40,8 +44,8 @@ namespace Tags {
   @list
   @get
   @requiresScopes(#[ApiTokenScope.contactsRead])
-  op list(...ResourceCollectionParameters<TagResource>, ...CursorQuery):
-    | RateLimited<TagList>
+  op list(...ResourceCollectionParameters<TagResource>, ...NumberedQuery):
+    | RateLimited<TagPage>
     | ApiProblem;
 
   /** List the tags a contact has */
@@ -50,8 +54,8 @@ namespace Tags {
   @list
   @get
   @requiresScopes(#[ApiTokenScope.contactsRead])
-  op listForContact(...ResourceParameters<ContactResource>, ...CursorQuery):
-    | RateLimited<TagList>
+  op listForContact(...ResourceParameters<ContactResource>, ...NumberedQuery):
+    | RateLimited<ContactTagPage>
     | ApiProblem;
 
   /** Apply a tag to a contact, creating the tag on first use. Idempotent. */

@@ -731,15 +731,6 @@ export interface AuditEntryResource {
 }
 
 /**
- * A page of Audit entries, newest first
- */
-export interface AuditEntryList {
-  items: AuditEntryResource[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
-}
-
-/**
  * What wrote a change to an authored object (ADR 0132)
  */
 export type AuthorKind = typeof AuthorKind[keyof typeof AuthorKind];
@@ -18089,15 +18080,6 @@ export interface SiteSecondFactorStatus {
   identityProofFresh: boolean;
 }
 
-/**
- * A page of the contacts a segment matches
- */
-export interface SiteSegmentContactList {
-  items: SiteContactResource[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
-}
-
 export type SiteSegmentErasureState = typeof SiteSegmentErasureState[keyof typeof SiteSegmentErasureState];
 
 
@@ -21061,14 +21043,33 @@ export type SiteAuditListParams = {
   ip?: AuditFilterIpParameter;
   /** Only entries made under this request id */
   requestId?: AuditFilterRequestIdParameter;
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * Page number (1-based)
+   * @minimum 1
+   */
+  page?: PageQueryPageParameter;
+  /**
+   * Page size
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: PageQueryPageSizeParameter;
+};
+
+/**
+ * Paginated response
+ */
+export type SiteAuditList200 = {
+  /** List of items */
+  items: AuditEntryResource[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
 };
 
 export type SiteAuditExportParams = {
@@ -21757,16 +21758,35 @@ export type SiteSegmentsList200 = {
 };
 
 export type SiteSegmentContactsListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * Page number (1-based)
+   * @minimum 1
+   */
+  page?: PageQueryPageParameter;
+  /**
+   * Page size
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: PageQueryPageSizeParameter;
   /** Contact name or email contains this text, ignoring case. */
   search?: string;
+};
+
+/**
+ * Paginated response
+ */
+export type SiteSegmentContactsList200 = {
+  /** List of items */
+  items: SiteContactResource[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
 };
 
 export type SiteSegmentVersionsListParams = {

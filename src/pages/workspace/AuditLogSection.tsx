@@ -5,7 +5,6 @@ import {
   Button,
   Code,
   DownloadTrigger,
-  EmptyState,
   Group,
   Modal,
   Stack,
@@ -26,8 +25,8 @@ import type * as z from 'zod'
 import { ActionOption } from '../../components/ActionName.tsx'
 import { AuditActionName } from '../../components/AuditActionName.tsx'
 import { CredentialNote } from '../../components/CredentialNote.tsx'
-import { CursorTable } from '../../components/CursorTable.tsx'
 import { FilterSelect } from '../../components/FilterInputs.tsx'
+import { PagedTable } from '../../components/PagedTable.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
@@ -50,11 +49,10 @@ import type {
   SiteAuditRetention,
 } from '../../generated/site-orval/models.ts'
 import {
-  getSiteAuditListSuspenseInfiniteQueryOptions,
   getSiteAuditFacetsSuspenseQueryOptions,
   getSiteAuditExportSuspenseQueryOptions,
   getSiteAuditGetRetentionSuspenseQueryOptions,
-  getSiteAuditListSuspenseQueryOptions,
+  getSiteAuditListQueryOptions,
   useSiteAuditSetRetention,
 } from '../../generated/site-orval/site-audit/site-audit.ts'
 import { useAuditActionLabel } from '../../hooks/useAuditActionLabel.ts'
@@ -67,6 +65,7 @@ import { labelledActionFilter } from '../../utils/actionFilter.ts'
 import { hasErrorStatus } from '../../utils/apiErrors.ts'
 import {
   actorValue,
+  auditListParams,
   auditQuery,
   filterActorValue,
   filterChips,
@@ -80,7 +79,6 @@ import { boundsOf } from '../../utils/bounds.ts'
 import { dayOf, daysBefore } from '../../utils/datetime.ts'
 import { displayValue } from '../../utils/displayValue.ts'
 
-const PAGE_SIZE = 25
 const RETENTION_DAYS = boundsOf(zRetentionDays)
 // The API answers 402 without an Enterprise license and 403 to a plain member; in both
 // cases the section is simply not offered.
@@ -108,6 +106,13 @@ function useActorLabel() {
 interface FilterProps {
   filter: AuditFilter
   onFilterChange: (filter: AuditFilter) => void
+}
+
+// The page of the log the route's search holds, and the move to another: a filter change is a
+// navigation that leaves the page out, which starts again from the first.
+interface PageProps extends FilterProps {
+  page: number
+  onPageChange: (page: number) => void
 }
 
 // FilterValue is a value of an entry that narrows the log to the entries sharing it.
@@ -242,25 +247,17 @@ function hasDetails(entry: AuditEntryResource) {
   return Boolean(entryDiff(entry) ?? entry.requestId ?? entry.ip)
 }
 
-function auditEntriesOptions(
-  workspaceId: string,
-  filter: AuditFilter,
-  timeZone: string | undefined,
-) {
-  return getSiteAuditListSuspenseInfiniteQueryOptions(workspaceId, {
-    ...auditQuery(filter, timeZone),
-    limit: PAGE_SIZE,
-  })
-}
-
-// AuditEntries is the log narrowed by the filter: a cursor table with the filters in its toolbar,
-// under a boundary that holds the first load. A filter is a navigation, so the rows shown stay
-// until the filtered ones are in. A refusal of the log (no license, no permission) shows nothing.
+// AuditEntries is the log narrowed by the filter: a numbered table with the filters in its toolbar,
+// under a boundary that holds the facets' first load. A filter or a page is a navigation, so the
+// rows shown stay until the next ones are in. A refusal of the log (no license, no permission)
+// shows nothing.
 function AuditEntries({
   workspaceId,
   filter,
+  page,
   onFilterChange,
-}: FilterProps & { workspaceId: string }) {
+  onPageChange,
+}: PageProps & { workspaceId: string }) {
   const { t } = useTranslation()
   return (
     <QueryBoundary
@@ -268,7 +265,13 @@ function AuditEntries({
       errorTitle={t(($) => $.settings.auditLog.loadError)}
       renderError={(error) => (isHidden(error) ? null : undefined)}
     >
-      <AuditTable workspaceId={workspaceId} filter={filter} onFilterChange={onFilterChange} />
+      <AuditTable
+        workspaceId={workspaceId}
+        filter={filter}
+        page={page}
+        onFilterChange={onFilterChange}
+        onPageChange={onPageChange}
+      />
     </QueryBoundary>
   )
 }
@@ -276,8 +279,10 @@ function AuditEntries({
 function AuditTable({
   workspaceId,
   filter,
+  page,
   onFilterChange,
-}: FilterProps & { workspaceId: string }) {
+  onPageChange,
+}: PageProps & { workspaceId: string }) {
   const { t } = useTranslation()
   const timeZone = useTimeZone()
   const facets = useSuspenseQuery(getSiteAuditFacetsSuspenseQueryOptions(workspaceId))
@@ -285,13 +290,12 @@ function AuditTable({
   const actorLabel = useActorLabel()
 
   return (
-    <CursorTable
-      striped
-      options={auditEntriesOptions(workspaceId, filter, timeZone)}
-      loadMoreLabel={t(($) => $.settings.auditLog.loadMore)}
+    <PagedTable
+      options={getSiteAuditListQueryOptions(workspaceId, auditListParams(filter, page, timeZone))}
+      onPageChange={onPageChange}
+      collection={t(($) => $.settings.nav.auditLog)}
+      showToolbarTitle={false}
       loadErrorTitle={t(($) => $.settings.auditLog.loadError)}
-      // By id, so an open entry stays open when the next page comes.
-      getRowId={(entry) => entry.id}
       // An entry with details opens them under its row, by a click on the row or its chevron, so
       // the list stays scannable. Its actor and target narrow the log to their entries.
       rowClick={{
@@ -307,16 +311,13 @@ function AuditTable({
           ),
         },
       }}
-      emptyState={
-        <EmptyState
-          title={
-            Object.keys(auditQuery(filter)).length > 0
-              ? t(($) => $.settings.auditLog.noMatches)
-              : t(($) => $.settings.auditLog.empty)
-          }
-        />
-      }
-      toolbarFilter={
+      empty={{
+        title:
+          Object.keys(auditQuery(filter)).length > 0
+            ? t(($) => $.settings.auditLog.noMatches)
+            : t(($) => $.settings.auditLog.empty),
+      }}
+      searchField={
         <FilterBar
           key={JSON.stringify([filter.from, filter.to])}
           facets={facets.data}
@@ -708,15 +709,19 @@ const NO_FILTER: AuditFilter = {}
 export function AuditLogSection({
   workspaceId,
   filter = NO_FILTER,
+  page = 1,
   onFilterChange,
+  onPageChange,
   canConfigureRetention,
 }: {
   workspaceId: string
   filter?: AuditFilter
+  page?: number
   onFilterChange: (filter: AuditFilter) => void
+  onPageChange: (page: number) => void
   canConfigureRetention: boolean
 }) {
-  const probe = useQuery(getSiteAuditListSuspenseQueryOptions(workspaceId, { limit: 1 }))
+  const probe = useQuery(getSiteAuditListQueryOptions(workspaceId, { pageSize: 1 }))
   if (isHidden(probe.error)) {
     return null
   }
@@ -725,7 +730,13 @@ export function AuditLogSection({
     <Box>
       <Stack>
         {canConfigureRetention ? <RetentionControl workspaceId={workspaceId} /> : null}
-        <AuditEntries workspaceId={workspaceId} filter={filter} onFilterChange={onFilterChange} />
+        <AuditEntries
+          workspaceId={workspaceId}
+          filter={filter}
+          page={page}
+          onFilterChange={onFilterChange}
+          onPageChange={onPageChange}
+        />
       </Stack>
     </Box>
   )

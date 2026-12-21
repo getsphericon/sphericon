@@ -89,10 +89,9 @@ model ContactResource {
   updatedAt: Timestamp;
 }
 
-/** A page of the Workspace's Contacts, newest first with the id as the tiebreaker (ADR 0222). It
- * counts no total: follow `nextCursor` until it is null. */
-@example(#{ items: #[ExampleContact], nextCursor: null })
-model ContactList is CursorPage<ContactResource>;
+/** A page of the Workspace's Contacts, ascending by id, with the exact totals of the list (ADR 0342) */
+@example(#{ items: #[ExampleContact], totalItems: 1, totalPages: 1 })
+model ContactPage is NumberedPage<ContactResource>;
 
 @tag("Contacts")
 interface Contacts
@@ -104,7 +103,8 @@ interface Contacts
       ApiTokenScope.contactsWrite,
       ApiTokenScope.contactsErase,
       {},
-      ContactList
+      ContactPage,
+      NumberedQuery
     > {}
 
 /**

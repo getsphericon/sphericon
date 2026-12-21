@@ -3637,34 +3637,6 @@ func (s *StaffAuditActorKind) UnmarshalText(data []byte) error {
 	}
 }
 
-// A page of a Workspace's Audit log, newest first.
-// Ref: #/components/schemas/StaffAuditEntryList
-type StaffAuditEntryList struct {
-	Items []StaffAuditEntryResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
-}
-
-// GetItems returns the value of Items.
-func (s *StaffAuditEntryList) GetItems() []StaffAuditEntryResource {
-	return s.Items
-}
-
-// GetNextCursor returns the value of NextCursor.
-func (s *StaffAuditEntryList) GetNextCursor() NilString {
-	return s.NextCursor
-}
-
-// SetItems sets the value of Items.
-func (s *StaffAuditEntryList) SetItems(val []StaffAuditEntryResource) {
-	s.Items = val
-}
-
-// SetNextCursor sets the value of NextCursor.
-func (s *StaffAuditEntryList) SetNextCursor(val NilString) {
-	s.NextCursor = val
-}
-
 // One immutable Audit entry of a Workspace. Secrets are never recorded; they appear as changed only.
 // Ref: #/components/schemas/StaffAuditEntryResource
 type StaffAuditEntryResource struct {
@@ -4628,6 +4600,70 @@ func (s *StaffSuspensionActorKind) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// Paginated response.
+type StaffWorkspaceAuditListOK struct {
+	// List of items.
+	Items []StaffAuditEntryResource `json:"items"`
+	// Page number (1-based).
+	Page int32 `json:"page"`
+	// Page size.
+	PageSize int32 `json:"pageSize"`
+	// Total number of elements.
+	TotalItems int32 `json:"totalItems"`
+	// Total number of pages.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *StaffWorkspaceAuditListOK) GetItems() []StaffAuditEntryResource {
+	return s.Items
+}
+
+// GetPage returns the value of Page.
+func (s *StaffWorkspaceAuditListOK) GetPage() int32 {
+	return s.Page
+}
+
+// GetPageSize returns the value of PageSize.
+func (s *StaffWorkspaceAuditListOK) GetPageSize() int32 {
+	return s.PageSize
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *StaffWorkspaceAuditListOK) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *StaffWorkspaceAuditListOK) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *StaffWorkspaceAuditListOK) SetItems(val []StaffAuditEntryResource) {
+	s.Items = val
+}
+
+// SetPage sets the value of Page.
+func (s *StaffWorkspaceAuditListOK) SetPage(val int32) {
+	s.Page = val
+}
+
+// SetPageSize sets the value of PageSize.
+func (s *StaffWorkspaceAuditListOK) SetPageSize(val int32) {
+	s.PageSize = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *StaffWorkspaceAuditListOK) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *StaffWorkspaceAuditListOK) SetTotalPages(val int32) {
+	s.TotalPages = val
 }
 
 // Whether a Workspace oversight action changed the Workspace's standing.

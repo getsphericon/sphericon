@@ -215,20 +215,23 @@
             "$ref": "#/components/parameters/AuditFilter.requestId"
           },
           {
-            "name": "cursor",
+            "name": "page",
             "in": "query",
             "required": false,
-            "description": "The `nextCursor` of the page before, opaque; absent for the first page",
+            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "default": 1
             },
             "explode": false
           },
           {
-            "name": "limit",
+            "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger limit is refused",
+            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -275,7 +278,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AuditEntryList"
+                  "$ref": "#/components/schemas/AuditEntryPage"
                 }
               }
             }
@@ -332,23 +335,26 @@
     "/automations": {
       "get": {
         "operationId": "Automations_list",
-        "description": "List resources, newest first, a page at a time (ADR 0222)",
+        "description": "List resources, a page at a time",
         "parameters": [
           {
-            "name": "cursor",
+            "name": "page",
             "in": "query",
             "required": false,
-            "description": "The `nextCursor` of the page before, opaque; absent for the first page",
+            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "default": 1
             },
             "explode": false
           },
           {
-            "name": "limit",
+            "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger limit is refused",
+            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -398,7 +404,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AutomationList"
+                  "$ref": "#/components/schemas/AutomationPage"
                 }
               }
             }
@@ -1009,20 +1015,23 @@
             "$ref": "#/components/parameters/AutomationResourceKey"
           },
           {
-            "name": "cursor",
+            "name": "page",
             "in": "query",
             "required": false,
-            "description": "The `nextCursor` of the page before, opaque; absent for the first page",
+            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "default": 1
             },
             "explode": false
           },
           {
-            "name": "limit",
+            "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger limit is refused",
+            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -1079,7 +1088,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EnrollmentList"
+                  "$ref": "#/components/schemas/EnrollmentPage"
                 }
               }
             }
@@ -1683,20 +1692,23 @@
             "$ref": "#/components/parameters/AutomationResourceKey"
           },
           {
-            "name": "cursor",
+            "name": "page",
             "in": "query",
             "required": false,
-            "description": "The `nextCursor` of the page before, opaque; absent for the first page",
+            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "default": 1
             },
             "explode": false
           },
           {
-            "name": "limit",
+            "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger limit is refused",
+            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -1753,7 +1765,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SkippedEntryList"
+                  "$ref": "#/components/schemas/SkippedEntryPage"
                 }
               }
             }
@@ -2022,20 +2034,23 @@
         "description": "List the broadcasts of every Channel, each as its summary. A broadcast is created, read and updated at `/<channel>-broadcasts` (ADR 0330).",
         "parameters": [
           {
-            "name": "cursor",
+            "name": "page",
             "in": "query",
             "required": false,
-            "description": "The `nextCursor` of the page before, opaque; absent for the first page",
+            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "default": 1
             },
             "explode": false
           },
           {
-            "name": "limit",
+            "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger limit is refused",
+            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -2088,7 +2103,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BroadcastList"
+                  "$ref": "#/components/schemas/BroadcastPage"
                 }
               }
             }
@@ -3297,20 +3312,23 @@
         "description": "List the Captured messages, newest first, without their content (read one for it)",
         "parameters": [
           {
-            "name": "cursor",
+            "name": "page",
             "in": "query",
             "required": false,
-            "description": "The `nextCursor` of the page before, opaque; absent for the first page",
+            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "default": 1
             },
             "explode": false
           },
           {
-            "name": "limit",
+            "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger limit is refused",
+            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -3357,7 +3375,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CapturedMessageList"
+                  "$ref": "#/components/schemas/CapturedMessagePage"
                 }
               }
             }
@@ -3797,20 +3815,23 @@
         "description": "List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.",
         "parameters": [
           {
-            "name": "cursor",
+            "name": "page",
             "in": "query",
             "required": false,
-            "description": "The `nextCursor` of the page before, opaque; absent for the first page",
+            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "default": 1
             },
             "explode": false
           },
           {
-            "name": "limit",
+            "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger limit is refused",
+            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -3857,7 +3878,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ConfirmationList"
+                  "$ref": "#/components/schemas/ConfirmationPage"
                 }
               }
             }
@@ -6473,23 +6494,26 @@
     "/contacts": {
       "get": {
         "operationId": "Contacts_list",
-        "description": "List resources, newest first, a page at a time (ADR 0222)",
+        "description": "List resources, a page at a time",
         "parameters": [
           {
-            "name": "cursor",
+            "name": "page",
             "in": "query",
             "required": false,
-            "description": "The `nextCursor` of the page before, opaque; absent for the first page",
+            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "default": 1
             },
             "explode": false
           },
           {
-            "name": "limit",
+            "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger limit is refused",
+            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -6536,7 +6560,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ContactList"
+                  "$ref": "#/components/schemas/ContactPage"
                 }
               }
             }
@@ -7426,20 +7450,23 @@
             "$ref": "#/components/parameters/ContactResourceKey"
           },
           {
-            "name": "cursor",
+            "name": "page",
             "in": "query",
             "required": false,
-            "description": "The `nextCursor` of the page before, opaque; absent for the first page",
+            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "default": 1
             },
             "explode": false
           },
           {
-            "name": "limit",
+            "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger limit is refused",
+            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -7486,7 +7513,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TagList"
+                  "$ref": "#/components/schemas/ContactTagPage"
                 }
               }
             }
@@ -7863,23 +7890,26 @@
     "/custom-fields": {
       "get": {
         "operationId": "CustomFields_list",
-        "description": "List the workspace's custom field definitions, newest first, a page at a time",
+        "description": "List the workspace's custom field definitions, ascending by id, a page at a time",
         "parameters": [
           {
-            "name": "cursor",
+            "name": "page",
             "in": "query",
             "required": false,
-            "description": "The `nextCursor` of the page before, opaque; absent for the first page",
+            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "default": 1
             },
             "explode": false
           },
           {
-            "name": "limit",
+            "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger limit is refused",
+            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -7926,7 +7956,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CustomFieldList"
+                  "$ref": "#/components/schemas/CustomFieldPage"
                 }
               }
             }
@@ -9167,20 +9197,23 @@
         "description": "List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.",
         "parameters": [
           {
-            "name": "cursor",
+            "name": "page",
             "in": "query",
             "required": false,
-            "description": "The `nextCursor` of the page before, opaque; absent for the first page",
+            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "default": 1
             },
             "explode": false
           },
           {
-            "name": "limit",
+            "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger limit is refused",
+            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -9227,7 +9260,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EngagementTrackingConsentList"
+                  "$ref": "#/components/schemas/EngagementTrackingConsentPage"
                 }
               }
             }
@@ -9926,32 +9959,7 @@
       "get": {
         "operationId": "EventActions_list",
         "description": "List unique event actions",
-        "parameters": [
-          {
-            "name": "cursor",
-            "in": "query",
-            "required": false,
-            "description": "The `nextCursor` of the page before, opaque; absent for the first page",
-            "schema": {
-              "type": "string"
-            },
-            "explode": false
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger limit is refused",
-            "schema": {
-              "type": "integer",
-              "format": "int32",
-              "minimum": 1,
-              "maximum": 100,
-              "default": 25
-            },
-            "explode": false
-          }
-        ],
+        "parameters": [],
         "responses": {
           "200": {
             "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
@@ -11613,23 +11621,26 @@
     "/rules": {
       "get": {
         "operationId": "Rules_list",
-        "description": "List resources, newest first, a page at a time (ADR 0222)",
+        "description": "List resources, a page at a time",
         "parameters": [
           {
-            "name": "cursor",
+            "name": "page",
             "in": "query",
             "required": false,
-            "description": "The `nextCursor` of the page before, opaque; absent for the first page",
+            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "default": 1
             },
             "explode": false
           },
           {
-            "name": "limit",
+            "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger limit is refused",
+            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -11676,7 +11687,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RuleList"
+                  "$ref": "#/components/schemas/RulePage"
                 }
               }
             }
@@ -12375,20 +12386,23 @@
             "$ref": "#/components/parameters/RuleResourceKey"
           },
           {
-            "name": "cursor",
+            "name": "page",
             "in": "query",
             "required": false,
-            "description": "The `nextCursor` of the page before, opaque; absent for the first page",
+            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "default": 1
             },
             "explode": false
           },
           {
-            "name": "limit",
+            "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger limit is refused",
+            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -12435,7 +12449,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RuleFiringList"
+                  "$ref": "#/components/schemas/RuleFiringPage"
                 }
               }
             }
@@ -12805,23 +12819,26 @@
     "/segments": {
       "get": {
         "operationId": "Segments_list",
-        "description": "List resources, newest first, a page at a time (ADR 0222)",
+        "description": "List resources, a page at a time",
         "parameters": [
           {
-            "name": "cursor",
+            "name": "page",
             "in": "query",
             "required": false,
-            "description": "The `nextCursor` of the page before, opaque; absent for the first page",
+            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "default": 1
             },
             "explode": false
           },
           {
-            "name": "limit",
+            "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger limit is refused",
+            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -12871,7 +12888,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SegmentList"
+                  "$ref": "#/components/schemas/SegmentPage"
                 }
               }
             }
@@ -13682,20 +13699,23 @@
             "$ref": "#/components/parameters/SegmentResourceKey"
           },
           {
-            "name": "cursor",
+            "name": "page",
             "in": "query",
             "required": false,
-            "description": "The `nextCursor` of the page before, opaque; absent for the first page",
+            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "default": 1
             },
             "explode": false
           },
           {
-            "name": "limit",
+            "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger limit is refused",
+            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -13742,7 +13762,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SegmentVersionList"
+                  "$ref": "#/components/schemas/SegmentVersionPage"
                 }
               }
             }
@@ -15219,20 +15239,23 @@
         "description": "List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no address filter: an address is looked up with `POST /destination-lookups`.",
         "parameters": [
           {
-            "name": "cursor",
+            "name": "page",
             "in": "query",
             "required": false,
-            "description": "The `nextCursor` of the page before, opaque; absent for the first page",
+            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "default": 1
             },
             "explode": false
           },
           {
-            "name": "limit",
+            "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger limit is refused",
+            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -15279,7 +15302,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuppressionList"
+                  "$ref": "#/components/schemas/SuppressionPage"
                 }
               }
             }
@@ -15432,20 +15455,23 @@
         "description": "List the workspace's tags",
         "parameters": [
           {
-            "name": "cursor",
+            "name": "page",
             "in": "query",
             "required": false,
-            "description": "The `nextCursor` of the page before, opaque; absent for the first page",
+            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "default": 1
             },
             "explode": false
           },
           {
-            "name": "limit",
+            "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger limit is refused",
+            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -15492,7 +15518,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TagList"
+                  "$ref": "#/components/schemas/TagPage"
                 }
               }
             }
@@ -15975,23 +16001,26 @@
     "/templates": {
       "get": {
         "operationId": "Templates_list",
-        "description": "List resources, newest first, a page at a time (ADR 0222)",
+        "description": "List resources, a page at a time",
         "parameters": [
           {
-            "name": "cursor",
+            "name": "page",
             "in": "query",
             "required": false,
-            "description": "The `nextCursor` of the page before, opaque; absent for the first page",
+            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "default": 1
             },
             "explode": false
           },
           {
-            "name": "limit",
+            "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger limit is refused",
+            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -16041,7 +16070,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TemplateList"
+                  "$ref": "#/components/schemas/TemplatePage"
                 }
               }
             }
@@ -16957,23 +16986,26 @@
     "/topics": {
       "get": {
         "operationId": "Topics_list",
-        "description": "List resources, newest first, a page at a time (ADR 0222)",
+        "description": "List resources, a page at a time",
         "parameters": [
           {
-            "name": "cursor",
+            "name": "page",
             "in": "query",
             "required": false,
-            "description": "The `nextCursor` of the page before, opaque; absent for the first page",
+            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "default": 1
             },
             "explode": false
           },
           {
-            "name": "limit",
+            "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger limit is refused",
+            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -17023,7 +17055,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TopicList"
+                  "$ref": "#/components/schemas/TopicPage"
                 }
               }
             }
@@ -18362,20 +18394,23 @@
         "description": "List the Unsubscribes that stand, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.",
         "parameters": [
           {
-            "name": "cursor",
+            "name": "page",
             "in": "query",
             "required": false,
-            "description": "The `nextCursor` of the page before, opaque; absent for the first page",
+            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "default": 1
             },
             "explode": false
           },
           {
-            "name": "limit",
+            "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger limit is refused",
+            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -18422,7 +18457,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UnsubscribeList"
+                  "$ref": "#/components/schemas/UnsubscribePage"
                 }
               }
             }
@@ -18678,7 +18713,7 @@
     "/webhooks": {
       "get": {
         "operationId": "Webhooks_list",
-        "description": "List resources, newest first, a page at a time (ADR 0222)",
+        "description": "List resources, a page at a time",
         "parameters": [
           {
             "name": "cursor",
@@ -21315,29 +21350,29 @@
         "enum": ["session", "personal_token", "agent_connection", "api_token"],
         "description": "What the actor of an audited change acted with"
       },
-      "AuditEntryList": {
+      "AuditEntryPage": {
         "type": "object",
-        "required": ["items", "nextCursor"],
+        "required": ["items", "totalItems", "totalPages"],
         "properties": {
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AuditEntryResource"
-            }
+            },
+            "description": "The items of the page, in the order of the list"
           },
-          "nextCursor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Pass as `cursor` for the next page; null on the last page"
+          "totalItems": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many items the whole list holds, whatever the page"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many pages the list holds at this `pageSize`; 0 for an empty list"
           }
         },
-        "description": "A page of Audit entries, newest first",
+        "description": "A page of Audit entries, newest first by id, with the exact total of the entries that match the filters (ADR 0342)",
         "examples": [
           {
             "items": [
@@ -21368,7 +21403,8 @@
                 "userAgent": "Mozilla/5.0"
               }
             ],
-            "nextCursor": null
+            "totalItems": 1,
+            "totalPages": 1
           }
         ]
       },
@@ -22750,79 +22786,6 @@
         "description": "One request header of an HTTP step, as a request writes it",
         "additionalProperties": false
       },
-      "AutomationList": {
-        "type": "object",
-        "required": ["items", "nextCursor"],
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AutomationResource"
-            }
-          },
-          "nextCursor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Pass as `cursor` for the next page; null on the last page"
-          }
-        },
-        "description": "A page of the Workspace's Automations. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.",
-        "examples": [
-          {
-            "items": [
-              {
-                "id": "aut_01HZX9A1B2C3D4E5F6G7H8J9K0",
-                "name": "Welcome",
-                "topicId": null,
-                "publicName": "Welcome messages",
-                "activityState": "active",
-                "live": {
-                  "number": 1,
-                  "trigger": {
-                    "kind": "event",
-                    "selection": {
-                      "kind": "system",
-                      "action": "contact.created"
-                    },
-                    "entryPolicy": "once",
-                    "cooldownHours": 1,
-                    "enrollmentKey": ""
-                  },
-                  "exitEvents": [],
-                  "goalEvent": null,
-                  "steps": {
-                    "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-                    "steps": [
-                      {
-                        "id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427",
-                        "type": "wait",
-                        "seconds": 3600
-                      },
-                      {
-                        "id": "6ba7b810-9dad-11d1-80b4-00c04fd430c8",
-                        "type": "apply_tag",
-                        "tag": "welcomed"
-                      }
-                    ]
-                  }
-                },
-                "draft": null,
-                "archivedAt": null,
-                "revision": 2,
-                "createdAt": "2026-03-14T09:00:00Z",
-                "updatedAt": "2026-03-14T09:30:00Z"
-              }
-            ],
-            "nextCursor": null
-          }
-        ]
-      },
       "AutomationMessageEventProperties": {
         "type": "object",
         "properties": {
@@ -22923,6 +22886,80 @@
           }
         },
         "description": "How many times a Record opt-out step was skipped, by reason"
+      },
+      "AutomationPage": {
+        "type": "object",
+        "required": ["items", "totalItems", "totalPages"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AutomationResource"
+            },
+            "description": "The items of the page, in the order of the list"
+          },
+          "totalItems": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many items the whole list holds, whatever the page"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many pages the list holds at this `pageSize`; 0 for an empty list"
+          }
+        },
+        "description": "A page of the Workspace's Automations, with the exact totals of the list (ADR 0342)",
+        "examples": [
+          {
+            "items": [
+              {
+                "id": "aut_01HZX9A1B2C3D4E5F6G7H8J9K0",
+                "name": "Welcome",
+                "topicId": null,
+                "publicName": "Welcome messages",
+                "activityState": "active",
+                "live": {
+                  "number": 1,
+                  "trigger": {
+                    "kind": "event",
+                    "selection": {
+                      "kind": "system",
+                      "action": "contact.created"
+                    },
+                    "entryPolicy": "once",
+                    "cooldownHours": 1,
+                    "enrollmentKey": ""
+                  },
+                  "exitEvents": [],
+                  "goalEvent": null,
+                  "steps": {
+                    "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+                    "steps": [
+                      {
+                        "id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427",
+                        "type": "wait",
+                        "seconds": 3600
+                      },
+                      {
+                        "id": "6ba7b810-9dad-11d1-80b4-00c04fd430c8",
+                        "type": "apply_tag",
+                        "tag": "welcomed"
+                      }
+                    ]
+                  }
+                },
+                "draft": null,
+                "archivedAt": null,
+                "revision": 2,
+                "createdAt": "2026-03-14T09:00:00Z",
+                "updatedAt": "2026-03-14T09:30:00Z"
+              }
+            ],
+            "totalItems": 1,
+            "totalPages": 1
+          }
+        ]
       },
       "AutomationPath": {
         "type": "object",
@@ -25453,29 +25490,29 @@
         },
         "description": "Where a broadcast is in its lifecycle: what its summary and its resource show of it"
       },
-      "BroadcastList": {
+      "BroadcastPage": {
         "type": "object",
-        "required": ["items", "nextCursor"],
+        "required": ["items", "totalItems", "totalPages"],
         "properties": {
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/BroadcastSummary"
-            }
+            },
+            "description": "The items of the page, in the order of the list"
           },
-          "nextCursor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Pass as `cursor` for the next page; null on the last page"
+          "totalItems": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many items the whole list holds, whatever the page"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many pages the list holds at this `pageSize`; 0 for an empty list"
           }
         },
-        "description": "A page of the Workspace's Broadcasts of every Channel, each as its summary. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.",
+        "description": "A page of the Workspace's Broadcasts of every Channel, each as its summary, with the exact totals of the list (ADR 0342)",
         "examples": [
           {
             "items": [
@@ -25580,7 +25617,8 @@
                 }
               }
             ],
-            "nextCursor": null
+            "totalItems": 1,
+            "totalPages": 1
           }
         ]
       },
@@ -26505,29 +26543,29 @@
         },
         "description": "One header line of a Captured message"
       },
-      "CapturedMessageList": {
+      "CapturedMessagePage": {
         "type": "object",
-        "required": ["items", "nextCursor"],
+        "required": ["items", "totalItems", "totalPages"],
         "properties": {
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CapturedMessageSummary"
-            }
+            },
+            "description": "The items of the page, in the order of the list"
           },
-          "nextCursor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Pass as `cursor` for the next page; null on the last page"
+          "totalItems": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many items the whole list holds, whatever the page"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many pages the list holds at this `pageSize`; 0 for an empty list"
           }
         },
-        "description": "A page of the Captured messages, without their content. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.",
+        "description": "A page of the Captured messages, without their content, newest first, with the exact totals of the list (ADR 0342)",
         "examples": [
           {
             "items": [
@@ -26545,7 +26583,8 @@
                 "createdAt": "2026-03-14T09:30:00Z"
               }
             ],
-            "nextCursor": null
+            "totalItems": 1,
+            "totalPages": 1
           }
         ]
       },
@@ -27131,29 +27170,29 @@
           }
         }
       },
-      "ConfirmationList": {
+      "ConfirmationPage": {
         "type": "object",
-        "required": ["items", "nextCursor"],
+        "required": ["items", "totalItems", "totalPages"],
         "properties": {
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ConfirmationResource"
-            }
+            },
+            "description": "The items of the page, in the order of the list"
           },
-          "nextCursor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Pass as `cursor` for the next page; null on the last page"
+          "totalItems": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many items the whole list holds, whatever the page"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many pages the list holds at this `pageSize`; 0 for an empty list"
           }
         },
-        "description": "A page of Confirmations. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.",
+        "description": "A page of Confirmations, newest first by id, with the exact totals of the list (ADR 0342)",
         "examples": [
           {
             "items": [
@@ -27168,7 +27207,8 @@
                 "createdAt": "2026-03-14T09:30:00Z"
               }
             ],
-            "nextCursor": null
+            "totalItems": 1,
+            "totalPages": 1
           }
         ]
       },
@@ -29922,57 +29962,6 @@
         "type": "string",
         "enum": ["set", "cleared"]
       },
-      "ContactList": {
-        "type": "object",
-        "required": ["items", "nextCursor"],
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ContactResource"
-            }
-          },
-          "nextCursor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Pass as `cursor` for the next page; null on the last page"
-          }
-        },
-        "description": "A page of the Workspace's Contacts, newest first with the id as the tiebreaker (ADR 0222). It\ncounts no total: follow `nextCursor` until it is null.",
-        "examples": [
-          {
-            "items": [
-              {
-                "id": "1042",
-                "subjectId": "user_8841",
-                "email": "ann@example.com",
-                "phone": "+14155550100",
-                "firstName": "Ann",
-                "lastName": "Lee",
-                "timeZone": "America/New_York",
-                "country": "US",
-                "locale": "en-US",
-                "birthday": "1990-05-17",
-                "city": "New York",
-                "avatar": "https://example.com/avatars/ann.png",
-                "customFields": {
-                  "plan": "pro"
-                },
-                "revision": 2,
-                "createdAt": "2026-03-01T10:00:00Z",
-                "updatedAt": "2026-03-14T09:30:00Z"
-              }
-            ],
-            "nextCursor": null
-          }
-        ]
-      },
       "ContactOptOutsCarriedHistoryEvent": {
         "type": "object",
         "required": ["action", "channel", "properties"],
@@ -30086,6 +30075,58 @@
           }
         },
         "description": "One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`."
+      },
+      "ContactPage": {
+        "type": "object",
+        "required": ["items", "totalItems", "totalPages"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContactResource"
+            },
+            "description": "The items of the page, in the order of the list"
+          },
+          "totalItems": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many items the whole list holds, whatever the page"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many pages the list holds at this `pageSize`; 0 for an empty list"
+          }
+        },
+        "description": "A page of the Workspace's Contacts, ascending by id, with the exact totals of the list (ADR 0342)",
+        "examples": [
+          {
+            "items": [
+              {
+                "id": "1042",
+                "subjectId": "user_8841",
+                "email": "ann@example.com",
+                "phone": "+14155550100",
+                "firstName": "Ann",
+                "lastName": "Lee",
+                "timeZone": "America/New_York",
+                "country": "US",
+                "locale": "en-US",
+                "birthday": "1990-05-17",
+                "city": "New York",
+                "avatar": "https://example.com/avatars/ann.png",
+                "customFields": {
+                  "plan": "pro"
+                },
+                "revision": 2,
+                "createdAt": "2026-03-01T10:00:00Z",
+                "updatedAt": "2026-03-14T09:30:00Z"
+              }
+            ],
+            "totalItems": 1,
+            "totalPages": 1
+          }
+        ]
       },
       "ContactResource": {
         "type": "object",
@@ -30300,6 +30341,43 @@
             "type": "string"
           }
         }
+      },
+      "ContactTagPage": {
+        "type": "object",
+        "required": ["items", "totalItems", "totalPages"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TagResource"
+            },
+            "description": "The items of the page, in the order of the list"
+          },
+          "totalItems": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many items the whole list holds, whatever the page"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many pages the list holds at this `pageSize`; 0 for an empty list"
+          }
+        },
+        "description": "A page of the Tags a Contact has, ordered by name, with the exact totals of the Contact's Tags (ADR 0342)",
+        "examples": [
+          {
+            "items": [
+              {
+                "id": "2201",
+                "name": "vip",
+                "createdAt": "2026-03-01T10:00:00Z"
+              }
+            ],
+            "totalItems": 1,
+            "totalPages": 1
+          }
+        ]
       },
       "ContactTagWebhookData": {
         "type": "object",
@@ -31844,29 +31922,29 @@
         "description": "A test of a Custom field of the Workspace, its key in a field of its own",
         "additionalProperties": false
       },
-      "CustomFieldList": {
+      "CustomFieldPage": {
         "type": "object",
-        "required": ["items", "nextCursor"],
+        "required": ["items", "totalItems", "totalPages"],
         "properties": {
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CustomFieldResource"
-            }
+            },
+            "description": "The items of the page, in the order of the list"
           },
-          "nextCursor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Pass as `cursor` for the next page; null on the last page"
+          "totalItems": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many items the whole list holds, whatever the page"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many pages the list holds at this `pageSize`; 0 for an empty list"
           }
         },
-        "description": "A page of Custom fields. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.",
+        "description": "A page of the Workspace's Custom fields, ascending by id, with the exact totals of the catalogue (ADR 0342)",
         "examples": [
           {
             "items": [
@@ -31887,7 +31965,8 @@
                 "updatedAt": "2026-03-01T10:00:00Z"
               }
             ],
-            "nextCursor": null
+            "totalItems": 1,
+            "totalPages": 1
           }
         ]
       },
@@ -35380,29 +35459,29 @@
         },
         "description": "The Engagement tracking consent of one Destination on one Channel (ADR 0120)"
       },
-      "EngagementTrackingConsentList": {
+      "EngagementTrackingConsentPage": {
         "type": "object",
-        "required": ["items", "nextCursor"],
+        "required": ["items", "totalItems", "totalPages"],
         "properties": {
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/EngagementTrackingConsentResource"
-            }
+            },
+            "description": "The items of the page, in the order of the list"
           },
-          "nextCursor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Pass as `cursor` for the next page; null on the last page"
+          "totalItems": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many items the whole list holds, whatever the page"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many pages the list holds at this `pageSize`; 0 for an empty list"
           }
         },
-        "description": "A page of Engagement tracking consents. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.",
+        "description": "A page of Engagement tracking consents, newest first by id, with the exact totals of the list (ADR 0342)",
         "examples": [
           {
             "items": [
@@ -35416,7 +35495,8 @@
                 "updatedAt": "2026-03-14T09:30:00Z"
               }
             ],
-            "nextCursor": null
+            "totalItems": 1,
+            "totalPages": 1
           }
         ]
       },
@@ -36136,49 +36216,6 @@
           }
         }
       },
-      "EnrollmentList": {
-        "type": "object",
-        "required": ["items", "nextCursor"],
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/EnrollmentResource"
-            }
-          },
-          "nextCursor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Pass as `cursor` for the next page; null on the last page"
-          }
-        },
-        "description": "A page of an Automation's Enrollments. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.",
-        "examples": [
-          {
-            "items": [
-              {
-                "id": "enr_01HZXA2B3C4D5E6F7G8H9J0K1M",
-                "automationId": "aut_01HZX9A1B2C3D4E5F6G7H8J9K0",
-                "contactId": "ct_01HZX8K2M4N6P8Q0R2S4T6V8W0",
-                "progressState": "active",
-                "ordinal": 1,
-                "timeline": [],
-                "awaited": [],
-                "http": [],
-                "createdAt": "2026-03-14T09:30:00Z",
-                "updatedAt": "2026-03-14T09:30:00Z"
-              }
-            ],
-            "nextCursor": null
-          }
-        ]
-      },
       "EnrollmentOccurrence": {
         "type": "object",
         "oneOf": [
@@ -36197,6 +36234,50 @@
           }
         },
         "description": "The occurrence of a date Trigger an Enrollment was made for (ADR 0126), by `recurrence`: a\ncontact is enrolled at most once per occurrence"
+      },
+      "EnrollmentPage": {
+        "type": "object",
+        "required": ["items", "totalItems", "totalPages"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EnrollmentResource"
+            },
+            "description": "The items of the page, in the order of the list"
+          },
+          "totalItems": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many items the whole list holds, whatever the page"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many pages the list holds at this `pageSize`; 0 for an empty list"
+          }
+        },
+        "description": "A page of an Automation's Enrollments, with the exact totals of the Automation's Enrollments (ADR 0342)",
+        "examples": [
+          {
+            "items": [
+              {
+                "id": "enr_01HZXA2B3C4D5E6F7G8H9J0K1M",
+                "automationId": "aut_01HZX9A1B2C3D4E5F6G7H8J9K0",
+                "contactId": "ct_01HZX8K2M4N6P8Q0R2S4T6V8W0",
+                "progressState": "active",
+                "ordinal": 1,
+                "timeline": [],
+                "awaited": [],
+                "http": [],
+                "createdAt": "2026-03-14T09:30:00Z",
+                "updatedAt": "2026-03-14T09:30:00Z"
+              }
+            ],
+            "totalItems": 1,
+            "totalPages": 1
+          }
+        ]
       },
       "EnrollmentProgressState": {
         "type": "string",
@@ -36555,35 +36636,24 @@
       },
       "EventActionList": {
         "type": "object",
-        "required": ["items", "nextCursor"],
+        "required": ["items"],
         "properties": {
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/EventActionResource"
-            }
-          },
-          "nextCursor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Pass as `cursor` for the next page; null on the last page"
+            },
+            "description": "Every item of the set"
           }
         },
-        "description": "A page of the Workspace's unique event actions, in alphabetical order, not newest first: an action is a name, not a row. It counts no total: follow `nextCursor` until it is null.",
+        "description": "The Workspace's unique event actions, in alphabetical order, not newest first: an action is a name, not a row. A bounded set: every action is in one response, with no cursor and no total (ADR 0342).",
         "examples": [
           {
             "items": [
               {
                 "action": "order.completed"
               }
-            ],
-            "nextCursor": null
+            ]
           }
         ]
       },
@@ -43995,29 +44065,29 @@
           }
         }
       },
-      "RuleFiringList": {
+      "RuleFiringPage": {
         "type": "object",
-        "required": ["items", "nextCursor"],
+        "required": ["items", "totalItems", "totalPages"],
         "properties": {
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/RuleFiringResource"
-            }
+            },
+            "description": "The items of the page, in the order of the list"
           },
-          "nextCursor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Pass as `cursor` for the next page; null on the last page"
+          "totalItems": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many items the whole list holds, whatever the page"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many pages the list holds at this `pageSize`; 0 for an empty list"
           }
         },
-        "description": "A page of a Rule's Firings. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.",
+        "description": "A page of a Rule's Firings, with the exact totals of the Rule's Firings (ADR 0342)",
         "examples": [
           {
             "items": [
@@ -44037,7 +44107,8 @@
                 "createdAt": "2026-03-14T09:31:00Z"
               }
             ],
-            "nextCursor": null
+            "totalItems": 1,
+            "totalPages": 1
           }
         ]
       },
@@ -44093,29 +44164,29 @@
         },
         "description": "One execution of a Rule for one Event, with what each Action did. Erased with the Contact."
       },
-      "RuleList": {
+      "RulePage": {
         "type": "object",
-        "required": ["items", "nextCursor"],
+        "required": ["items", "totalItems", "totalPages"],
         "properties": {
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/RuleResource"
-            }
+            },
+            "description": "The items of the page, in the order of the list"
           },
-          "nextCursor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Pass as `cursor` for the next page; null on the last page"
+          "totalItems": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many items the whole list holds, whatever the page"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many pages the list holds at this `pageSize`; 0 for an empty list"
           }
         },
-        "description": "A page of the Workspace's Rules. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.",
+        "description": "A page of the Workspace's Rules, with the exact totals of the list (ADR 0342)",
         "examples": [
           {
             "items": [
@@ -44153,7 +44224,8 @@
                 "updatedAt": "2026-03-14T09:30:00Z"
               }
             ],
-            "nextCursor": null
+            "totalItems": 1,
+            "totalPages": 1
           }
         ]
       },
@@ -44720,29 +44792,48 @@
         },
         "description": "The observation that started an Enrollment or produced a recorded skip, with the version of the Segment it was observed on (ADR 0316)."
       },
-      "SegmentList": {
+      "SegmentObservation": {
         "type": "object",
-        "required": ["items", "nextCursor"],
+        "required": ["startedAt"],
+        "properties": {
+          "startedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When this active observation started."
+          },
+          "observedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Last completed observation. Unset while the initial baseline is being established."
+          },
+          "gapAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "The most recent reset after an observation gap longer than 24 hours."
+          }
+        },
+        "description": "Observation of the current Segment Trigger. Present while that Trigger is active."
+      },
+      "SegmentPage": {
+        "type": "object",
+        "required": ["items", "totalItems", "totalPages"],
         "properties": {
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SegmentResource"
-            }
+            },
+            "description": "The items of the page, in the order of the list"
           },
-          "nextCursor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Pass as `cursor` for the next page; null on the last page"
+          "totalItems": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many items the whole list holds, whatever the page"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many pages the list holds at this `pageSize`; 0 for an empty list"
           }
         },
-        "description": "A page of the Workspace's Segments. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.",
+        "description": "A page of the Workspace's Segments, ascending by id, with the exact totals of the list (ADR 0342)",
         "examples": [
           {
             "items": [
@@ -44778,28 +44869,10 @@
                 "updatedAt": "2026-03-14T09:30:00Z"
               }
             ],
-            "nextCursor": null
+            "totalItems": 1,
+            "totalPages": 1
           }
         ]
-      },
-      "SegmentObservation": {
-        "type": "object",
-        "required": ["startedAt"],
-        "properties": {
-          "startedAt": {
-            "$ref": "#/components/schemas/Timestamp",
-            "description": "When this active observation started."
-          },
-          "observedAt": {
-            "$ref": "#/components/schemas/Timestamp",
-            "description": "Last completed observation. Unset while the initial baseline is being established."
-          },
-          "gapAt": {
-            "$ref": "#/components/schemas/Timestamp",
-            "description": "The most recent reset after an observation gap longer than 24 hours."
-          }
-        },
-        "description": "Observation of the current Segment Trigger. Present while that Trigger is active."
       },
       "SegmentRef": {
         "type": "object",
@@ -45043,33 +45116,34 @@
           }
         ]
       },
-      "SegmentVersionList": {
+      "SegmentVersionPage": {
         "type": "object",
-        "required": ["items", "nextCursor"],
+        "required": ["items", "totalItems", "totalPages"],
         "properties": {
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SegmentVersionResource"
-            }
+            },
+            "description": "The items of the page, in the order of the list"
           },
-          "nextCursor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Pass as `cursor` for the next page; null on the last page"
+          "totalItems": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many items the whole list holds, whatever the page"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many pages the list holds at this `pageSize`; 0 for an empty list"
           }
         },
-        "description": "A page of a segment's versions. Newest first (ADR 0222); it counts no total: follow `nextCursor` until it is null.",
+        "description": "A page of a segment's versions, newest first, with the exact totals of the list (ADR 0342)",
         "examples": [
           {
             "items": [],
-            "nextCursor": null
+            "totalItems": 0,
+            "totalPages": 0
           }
         ]
       },
@@ -46256,29 +46330,29 @@
         "pattern": "^(?:whsec_)?(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{4})$",
         "description": "A Standard Webhooks signing secret: a non-empty base64 key, usually prefixed `whsec_`, such as\n`whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw`."
       },
-      "SkippedEntryList": {
+      "SkippedEntryPage": {
         "type": "object",
-        "required": ["items", "nextCursor"],
+        "required": ["items", "totalItems", "totalPages"],
         "properties": {
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SkippedEntryResource"
-            }
+            },
+            "description": "The items of the page, in the order of the list"
           },
-          "nextCursor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Pass as `cursor` for the next page; null on the last page"
+          "totalItems": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many items the whole list holds, whatever the page"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many pages the list holds at this `pageSize`; 0 for an empty list"
           }
         },
-        "description": "A page of an Automation's skipped entries. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.",
+        "description": "A page of an Automation's skipped entries, with the exact totals of the Automation's skipped entries (ADR 0342)",
         "examples": [
           {
             "items": [
@@ -46291,7 +46365,8 @@
                 "createdAt": "2026-03-14T09:30:01Z"
               }
             ],
-            "nextCursor": null
+            "totalItems": 1,
+            "totalPages": 1
           }
         ]
       },
@@ -48001,29 +48076,34 @@
         },
         "description": "One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`."
       },
-      "SuppressionList": {
+      "SuppressionOrigin": {
+        "type": "string",
+        "enum": ["manual", "provider", "imported"],
+        "description": "The origin of an effective Suppression transition."
+      },
+      "SuppressionPage": {
         "type": "object",
-        "required": ["items", "nextCursor"],
+        "required": ["items", "totalItems", "totalPages"],
         "properties": {
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SuppressionResource"
-            }
+            },
+            "description": "The items of the page, in the order of the list"
           },
-          "nextCursor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Pass as `cursor` for the next page; null on the last page"
+          "totalItems": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many items the whole list holds, whatever the page"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many pages the list holds at this `pageSize`; 0 for an empty list"
           }
         },
-        "description": "A page of Suppressions, the ones that stand. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.",
+        "description": "A page of the Suppressions that stand, newest first by id, with the exact totals of the list (ADR 0342)",
         "examples": [
           {
             "items": [
@@ -48035,14 +48115,10 @@
                 "createdAt": "2026-03-14T09:30:00Z"
               }
             ],
-            "nextCursor": null
+            "totalItems": 1,
+            "totalPages": 1
           }
         ]
-      },
-      "SuppressionOrigin": {
-        "type": "string",
-        "enum": ["manual", "provider", "imported"],
-        "description": "The origin of an effective Suppression transition."
       },
       "SuppressionReason": {
         "type": "string",
@@ -48428,29 +48504,29 @@
         "description": "A test of whether a Contact has the Tag called `name`",
         "additionalProperties": false
       },
-      "TagList": {
+      "TagPage": {
         "type": "object",
-        "required": ["items", "nextCursor"],
+        "required": ["items", "totalItems", "totalPages"],
         "properties": {
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TagResource"
-            }
+            },
+            "description": "The items of the page, in the order of the list"
           },
-          "nextCursor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Pass as `cursor` for the next page; null on the last page"
+          "totalItems": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many items the whole list holds, whatever the page"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many pages the list holds at this `pageSize`; 0 for an empty list"
           }
         },
-        "description": "A page of Tags. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.",
+        "description": "A page of the Workspace's Tags, ordered by name, with the exact totals of the catalogue (ADR 0342)",
         "examples": [
           {
             "items": [
@@ -48460,7 +48536,8 @@
                 "createdAt": "2026-03-01T10:00:00Z"
               }
             ],
-            "nextCursor": null
+            "totalItems": 1,
+            "totalPages": 1
           }
         ]
       },
@@ -49944,29 +50021,29 @@
         },
         "description": "One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`."
       },
-      "TemplateList": {
+      "TemplatePage": {
         "type": "object",
-        "required": ["items", "nextCursor"],
+        "required": ["items", "totalItems", "totalPages"],
         "properties": {
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TemplateResource"
-            }
+            },
+            "description": "The items of the page, in the order of the list"
           },
-          "nextCursor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Pass as `cursor` for the next page; null on the last page"
+          "totalItems": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many items the whole list holds, whatever the page"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many pages the list holds at this `pageSize`; 0 for an empty list"
           }
         },
-        "description": "A page of the Workspace's Templates. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.",
+        "description": "A page of the Workspace's Templates, ascending by id, with the exact totals of the list (ADR 0342)",
         "examples": [
           {
             "items": [
@@ -50009,7 +50086,8 @@
                 "updatedAt": "2026-03-14T09:30:00Z"
               }
             ],
-            "nextCursor": null
+            "totalItems": 1,
+            "totalPages": 1
           }
         ]
       },
@@ -50291,29 +50369,29 @@
         ],
         "description": "Scopes only an API token can hold, never an OAuth grant"
       },
-      "TopicList": {
+      "TopicPage": {
         "type": "object",
-        "required": ["items", "nextCursor"],
+        "required": ["items", "totalItems", "totalPages"],
         "properties": {
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TopicResource"
-            }
+            },
+            "description": "The items of the page, in the order of the list"
           },
-          "nextCursor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Pass as `cursor` for the next page; null on the last page"
+          "totalItems": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many items the whole list holds, whatever the page"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many pages the list holds at this `pageSize`; 0 for an empty list"
           }
         },
-        "description": "A page of the Workspace's Topics. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.",
+        "description": "A page of the Workspace's Topics, ascending by id, with the exact totals of the list (ADR 0342)",
         "examples": [
           {
             "items": [
@@ -50326,7 +50404,8 @@
                 "updatedAt": "2026-03-14T09:30:00Z"
               }
             ],
-            "nextCursor": null
+            "totalItems": 1,
+            "totalPages": 1
           }
         ]
       },
@@ -50677,29 +50756,29 @@
         "description": "The Event that fired a Rule, whose properties a property test reads",
         "additionalProperties": false
       },
-      "UnsubscribeList": {
+      "UnsubscribePage": {
         "type": "object",
-        "required": ["items", "nextCursor"],
+        "required": ["items", "totalItems", "totalPages"],
         "properties": {
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/UnsubscribeResource"
-            }
+            },
+            "description": "The items of the page, in the order of the list"
           },
-          "nextCursor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Pass as `cursor` for the next page; null on the last page"
+          "totalItems": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many items the whole list holds, whatever the page"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many pages the list holds at this `pageSize`; 0 for an empty list"
           }
         },
-        "description": "A page of Unsubscribes. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.",
+        "description": "A page of Unsubscribes, newest first by id, with the exact totals of the list (ADR 0342)",
         "examples": [
           {
             "items": [
@@ -50713,7 +50792,8 @@
                 "createdAt": "2026-03-14T09:30:00Z"
               }
             ],
-            "nextCursor": null
+            "totalItems": 1,
+            "totalPages": 1
           }
         ]
       },

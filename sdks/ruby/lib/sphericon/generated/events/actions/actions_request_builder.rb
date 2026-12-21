@@ -14,7 +14,7 @@ module Sphericon
           # @param request_adapter The request adapter to use to execute the requests.
           # @return a void
           def initialize(path_parameters, request_adapter)
-            super(path_parameters, request_adapter, "{+baseurl}/events/actions{?cursor,limit}")
+            super(path_parameters, request_adapter, "{+baseurl}/events/actions")
           end
 
           # List unique event actions
@@ -34,7 +34,6 @@ module Sphericon
             request_info = MicrosoftKiotaAbstractions::RequestInformation.new
             unless request_configuration.nil?
               request_info.add_headers_from_raw_object(request_configuration.headers)
-              request_info.set_query_string_parameters_from_raw_object(request_configuration.query_parameters)
               request_info.add_request_options(request_configuration.options)
             end
             request_info.url_template = @url_template
@@ -51,15 +50,6 @@ module Sphericon
             raise StandardError, "raw_url cannot be null" if raw_url.nil?
 
             ActionsRequestBuilder.new(raw_url, @request_adapter)
-          end
-
-          # List unique event actions
-          class ActionsRequestBuilderGetQueryParameters
-            # The `nextCursor` of the page before, opaque; absent for the first page
-            attr_accessor :cursor
-
-            # Most items on the page: 25 when absent, at most 100; a larger limit is refused
-            attr_accessor :limit
           end
         end
       end

@@ -613,12 +613,9 @@ func (m *Module) Of(ctx context.Context, s *ent.Scoped, channel channels.Channel
 // ErrNotFound is the refusal of an Engagement tracking consent the Workspace does not have.
 var ErrNotFound = validation.NotFound("engagement tracking: consent not found", i18n.ErrorsEngagementTrackingConsentNotFound)
 
-// Page returns one page of the Workspace's recorded consents read by cursor (ADR 0222), newest
-// first with the id as the tiebreaker. A cursor no page handed out is pagination.ErrBadCursor.
-func (m *Module) Page(ctx context.Context, s *ent.Scoped, p pagination.NewestParams) (pagination.NewestPage[*ent.EngagementTrackingConsent], error) {
-	return pagination.ReadNewest(ctx, s.EngagementTrackingConsent().Query(), p, func(r *ent.EngagementTrackingConsent) pagination.Newest {
-		return pagination.NewestOf(r.CreatedAt, r.ID)
-	})
+// List returns one page of the Workspace's recorded consents, newest first by id, the one list /api reads (ADR 0342).
+func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params) (pagination.Page[*ent.EngagementTrackingConsent], error) {
+	return pagination.List(ctx, p, s.EngagementTrackingConsent().Query().Order(ent.Desc(engagementtrackingconsent.FieldID)))
 }
 
 // Read returns the recorded consent of the Workspace with the given id; ErrNotFound when it has none.

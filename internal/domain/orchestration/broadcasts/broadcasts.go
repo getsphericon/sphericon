@@ -914,13 +914,6 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, f
 	return pagination.List(ctx, p, listQuery(s, f).Order(f.Order.terms()...))
 }
 
-// Page returns one page of the Workspace's Broadcasts that f lets through, newest first with the id
-// as the tiebreaker (ADR 0222); f's order is not read. A cursor no page handed out is
-// pagination.ErrBadCursor.
-func (m *Module) Page(ctx context.Context, s *ent.Scoped, p pagination.NewestParams, f ListFilter) (pagination.NewestPage[*ent.Broadcast], error) {
-	return pagination.ReadNewest(ctx, listQuery(s, f), p, func(r *ent.Broadcast) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
-}
-
 // listQuery is the Broadcasts f lets through.
 func listQuery(s *ent.Scoped, f ListFilter) *ent.BroadcastQuery {
 	q := s.Broadcast().Query()

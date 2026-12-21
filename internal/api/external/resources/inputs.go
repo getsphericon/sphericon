@@ -20,7 +20,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	"github.com/getsphericon/sphericon/internal/domain/insights/dataexport"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
@@ -146,6 +145,9 @@ type Inputs interface {
 	// goverter:ignore Progress
 	CustomerImportSettings(source *externalapi.SetCustomerImportInput) connections.CustomerImportSettings
 
+	// goverter:map PageToken.Value PageToken
+	CustomerPreview(source *externalapi.CustomerImportPageInput) connections.CustomerPreviewInput
+
 	ConnectionCreate(input *externalapi.CreateConnectionInput) connections.CreateInput
 
 	// The first sender's Inbound adapter is set after the account exists, with `PUT /integrations/{id}`.
@@ -240,9 +242,7 @@ type Inputs interface {
 	SegmentsListFilter(source externalapi.SegmentsListParams) segments.ListFilter
 	// goverter:ignore Search
 	TopicsListFilter(source externalapi.TopicsListParams) topics.ListFilter
-	// The Audit log's query: an absent bound is unbounded and an absent filter matches every entry.
-	// goverter:map . Filter
-	AuditQuery(source externalapi.AuditEntriesListParams) auditlog.Query
+	// The Audit log's filter: an absent bound is unbounded and an absent filter matches every entry.
 	// goverter:map ActorKind | auditActorKindIn
 	// goverter:map Action | auditActionIn
 	// goverter:map From | optTimestampIn
@@ -271,8 +271,6 @@ type Inputs interface {
 	FiringsFilter(source externalapi.RuleFiringsListParams) rules.FiringsFilter
 	// goverter:map ContactID ContactID | entityIDIn
 	SkippedEntriesFilter(source externalapi.SkippedEntriesListParams) automations.SkippedEntriesFilter
-	// A page of the Contact list, read newest first after its cursor (ADR 0222).
-	ContactsPage(source externalapi.ContactsListParams) contacts.PageInput
 	// The page of a Connection's order deliveries a list reads after its cursor (ADR 0222).
 	// goverter:map Cursor | stringIn
 	// goverter:map Limit | limitIn
@@ -451,10 +449,14 @@ type Inputs interface {
 	// goverter:enum:transform value
 	ConsentChannel(source externalapi.ConsentChannel) channels.Channel
 
+	// Only the store import can attest to an existing subscription.
+	// goverter:ignore storeSubscription
+	ConfirmationEvidence(source externalapi.CreateConfirmationInput) confirmations.Evidence
 	// The consent a customer collected, with its evidence: a Confirmation's body.
 	// goverter:map . Evidence
 	Confirmation(source *externalapi.CreateConfirmationInput) confirmations.ConfirmInput
 	// The evidence of consent a batch item carries, with when it was given.
+	// goverter:ignore storeSubscription
 	ConsentEvidence(source externalapi.ImportedConsentEvidence) confirmations.Evidence
 	// An Engagement tracking observation: the provenance is the surface's, imported on /api, which
 	// the handler assigns, and so is the state, a grant or a refusal by the operation.

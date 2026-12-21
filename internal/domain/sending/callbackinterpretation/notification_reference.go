@@ -35,8 +35,9 @@ func (m *OrderHooks) resolveBusinessDelivery(ctx context.Context, s *ent.Scoped,
 	if err != nil || event == nil {
 		return false, err
 	}
-	var delivery v1.BusinessEvents
-	if err := proto.Unmarshal(event.NormalizedDelivery, &delivery); err != nil || delivery.GetNotificationReference() == nil {
+	delivery, pending := notificationDelivery(event.NormalizedDelivery)
+	if !pending {
+		// Another worker may have resolved it. processOperation checks the current bytes under the lock.
 		return true, nil
 	}
 	row, err := m.connections.BusinessEventConnection(ctx, s, event.ConnectionID)
@@ -50,6 +51,7 @@ func (m *OrderHooks) resolveBusinessDelivery(ctx context.Context, s *ent.Scoped,
 	}
 	var reason string
 	switch reply.GetIgnored() {
+	case v1.NotificationIgnoreReason_NOTIFICATION_IGNORE_REASON_UNSPECIFIED:
 	case v1.NotificationIgnoreReason_NOTIFICATION_IGNORE_REASON_NOT_FOUND:
 		reason = "not_found"
 	case v1.NotificationIgnoreReason_NOTIFICATION_IGNORE_REASON_ACCESS_DENIED:
@@ -64,17 +66,9 @@ func (m *OrderHooks) resolveBusinessDelivery(ctx context.Context, s *ent.Scoped,
 		if len(items) == 0 || len(items) > providerexec.MaxEventSourceOperations {
 			return false, errUnresolvedNotification
 		}
-		operations = businessOperations(items, strings.HasPrefix(event.DeliveryKey, orderNotificationKey))
-		for position, item := range items {
-			asOf := item.GetPropertiesAsOf()
-			if item.GetOperation() == nil ||
-				((item.GetTrack() != nil || item.GetIdentify() != nil) && item.GetOccurredAt().CheckValid() != nil) ||
-				(asOf != nil && asOf.CheckValid() != nil) {
-				return false, errUnresolvedNotification
-			}
-			if asOf != nil {
-				operations[position].PropertiesAsOf = new(asOf.AsTime())
-			}
+		operations, err = notificationOperations(items, event.DeliveryKey)
+		if err != nil {
+			return false, err
 		}
 		body, err = proto.Marshal(&v1.BusinessEvents{DeliveryId: delivery.GetDeliveryId(), Operations: items})
 		if err != nil || len(body) > inboundfacts.MaxBodyBytes {
@@ -113,4 +107,28 @@ func (m *OrderHooks) resolveBusinessDelivery(ctx context.Context, s *ent.Scoped,
 		return m.moveOrderEvent(ctx, ts, id, current.ProcessingState, storeorderprocessing.Ignored)
 	})
 	return ready, err
+}
+
+func notificationOperations(items []*v1.EventSourceResult, key string) ([]storeorderprocessing.Operation, error) {
+	operations := businessOperations(items, strings.HasPrefix(key, orderNotificationKey))
+	for position, item := range items {
+		asOf := item.GetPropertiesAsOf()
+		if item.GetOperation() == nil ||
+			((item.GetTrack() != nil || item.GetIdentify() != nil) && item.GetOccurredAt().CheckValid() != nil) ||
+			(asOf != nil && asOf.CheckValid() != nil) {
+			return nil, errUnresolvedNotification
+		}
+		if asOf != nil {
+			operations[position].PropertiesAsOf = new(asOf.AsTime())
+		}
+	}
+	return operations, nil
+}
+
+func notificationDelivery(body []byte) (*v1.BusinessEvents, bool) {
+	var delivery v1.BusinessEvents
+	if err := proto.Unmarshal(body, &delivery); err != nil {
+		return nil, false
+	}
+	return &delivery, delivery.GetNotificationReference() != nil
 }

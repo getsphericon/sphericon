@@ -1,7 +1,6 @@
 package site_test
 
 import (
-	"encoding/json"
 	"net/http"
 	"testing"
 	"time"
@@ -56,13 +55,11 @@ func TestStatingTheConsentStatementAgainKeepsTheFirstRecord(t *testing.T) {
 	first, err := stateConsent(t, env.SiteActor(t, fixtures.PostlessOwnerEmail), fixtures.PostlessID)
 	require.NoError(t, err)
 	// the entries themselves, as stored: every field of each row
-	entries := func() string {
+	entries := func() []string {
 		env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 		rows, err := env.Unscoped.AuditEntry.Query().Where(auditentry.WorkspaceID(fixtures.PostlessID), auditentry.Action("workspace.update")).All(t.Context())
 		require.NoError(t, err)
-		raw, err := json.Marshal(rows)
-		require.NoError(t, err)
-		return string(raw)
+		return lo.Map(rows, func(row *ent.AuditEntry, _ int) string { return row.String() })
 	}
 	was := entries()
 	rows := env.Unscoped.AuditEntry.Query().Where(auditentry.WorkspaceID(fixtures.PostlessID), auditentry.Action("workspace.update")).AllX(t.Context())
@@ -73,7 +70,7 @@ func TestStatingTheConsentStatementAgainKeepsTheFirstRecord(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, first, again)
-	assert.JSONEq(t, was, entries(), "a second statement writes no Audit entry and changes none")
+	assert.Equal(t, was, entries(), "a second statement writes no Audit entry and changes none")
 }
 
 // A Member may not state it.

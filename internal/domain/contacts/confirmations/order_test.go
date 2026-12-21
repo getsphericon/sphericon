@@ -22,6 +22,24 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
+func TestOnlyStoreEmailSubscriptionsCanOmitWordingAndBrand(t *testing.T) {
+	env := testhelper.Setup(t)
+	given := testhelper.Module[*confirmations.Module](env)
+	scope := env.DB.Scoped(fixtures.AcmeID)
+	_, err := given.Confirm(t.Context(), scope, confirmations.ConfirmInput{
+		Channel: channels.Email, Destination: fixtures.ContactExportSubjectEmail, Evidence: confirmations.Evidence{Source: "checkout"},
+	})
+	require.ErrorIs(t, err, confirmations.ErrWordingEmpty)
+	_, err = given.Confirm(t.Context(), scope, confirmations.ConfirmInput{
+		Channel: channels.SMS, Destination: fixtures.ContactTexterPhone, Evidence: confirmations.StoreEmailSubscription("store"),
+	})
+	require.ErrorIs(t, err, confirmations.ErrWordingEmpty)
+	_, err = given.Confirm(t.Context(), scope, confirmations.ConfirmInput{
+		Channel: channels.Email, Destination: fixtures.ContactExportSubjectEmail, Evidence: confirmations.StoreEmailSubscription(" "),
+	})
+	require.ErrorIs(t, err, confirmations.ErrSourceEmpty)
+}
+
 // Consent given before the number last withdrew it changes nothing (ADR 0154): the caller is told,
 // and the number stays unconfirmed.
 func TestAConfirmationOlderThanTheWithdrawalIsRefused(t *testing.T) {

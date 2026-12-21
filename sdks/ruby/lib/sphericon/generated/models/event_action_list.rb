@@ -5,7 +5,7 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # A page of the Workspace's unique event actions, in alphabetical order, not newest first: an action is a name, not a row. It counts no total: follow `nextCursor` until it is null.
+      # The Workspace's unique event actions, in alphabetical order, not newest first: an action is a name, not a row. A bounded set: every action is in one response, with no cursor and no total (ADR 0342).
       class EventActionList
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
@@ -23,22 +23,13 @@ module Sphericon
         # Stores model information.
         attr_accessor :backing_store
 
-        # The items property
+        # Every item of the set
         def items
           @backing_store.get("items")
         end
 
         def items=(value)
           @backing_store.set("items", value)
-        end
-
-        # Pass as `cursor` for the next page; null on the last page
-        def next_cursor
-          @backing_store.get("nextCursor")
-        end
-
-        def next_cursor=(value)
-          @backing_store.set("nextCursor", value)
         end
 
         # Instantiates a new EventActionList and sets the default values.
@@ -61,8 +52,7 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
-            "items" => ->(n) { @backing_store.set("items", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::EventActionResource.create_from_discriminator_value(pn) })) },
-            "nextCursor" => ->(n) { @backing_store.set("nextCursor", n.get_object_value(->(pn) { Sphericon::Generated::Models::EventActionListNextCursor.create_from_discriminator_value(pn) })) }
+            "items" => ->(n) { @backing_store.set("items", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::EventActionResource.create_from_discriminator_value(pn) })) }
           }
         end
 
@@ -73,7 +63,6 @@ module Sphericon
           raise StandardError, "writer cannot be null" if writer.nil?
 
           writer.write_collection_of_object_values("items", @backing_store.get("items"))
-          writer.write_object_value("nextCursor", @backing_store.get("nextCursor"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end

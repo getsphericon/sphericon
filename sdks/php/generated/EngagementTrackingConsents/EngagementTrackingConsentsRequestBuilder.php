@@ -9,7 +9,7 @@ use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\EngagementTrackingConsents\Item\WithEngagementTrackingConsentItemRequestBuilder;
-use Sphericon\Generated\Models\EngagementTrackingConsentList;
+use Sphericon\Generated\Models\EngagementTrackingConsentPage;
 use Sphericon\Generated\Models\ProblemDetails;
 
 /**
@@ -34,7 +34,7 @@ class EngagementTrackingConsentsRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/engagement-tracking-consents{?cursor,limit}');
+        parent::__construct($requestAdapter, [], '{+baseurl}/engagement-tracking-consents{?page,pageSize}');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {
@@ -45,7 +45,7 @@ class EngagementTrackingConsentsRequestBuilder extends BaseRequestBuilder
     /**
      * List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
      * @param EngagementTrackingConsentsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return Promise<EngagementTrackingConsentList|null>
+     * @return Promise<EngagementTrackingConsentPage|null>
      * @throws Exception
     */
     public function get(?EngagementTrackingConsentsRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
@@ -53,7 +53,7 @@ class EngagementTrackingConsentsRequestBuilder extends BaseRequestBuilder
         $errorMappings = [
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
-        return $this->requestAdapter->sendAsync($requestInfo, [EngagementTrackingConsentList::class, 'createFromDiscriminatorValue'], $errorMappings);
+        return $this->requestAdapter->sendAsync($requestInfo, [EngagementTrackingConsentPage::class, 'createFromDiscriminatorValue'], $errorMappings);
     }
 
     /**

@@ -67,6 +67,15 @@ func (c *StaffConverterImpl) AuditCredentialToResource(source auditlog.Credentia
 	staffeeapiAuditCredential.ClientHost = staffee.NewNilStringFromPtr(source.ClientHost)
 	return staffeeapiAuditCredential
 }
+func (c *StaffConverterImpl) AuditEntriesListPage(source pagination.Page[auditlog.View]) *staffee.StaffWorkspaceAuditListOK {
+	var staffeeapiStaffWorkspaceAuditListOK staffee.StaffWorkspaceAuditListOK
+	staffeeapiStaffWorkspaceAuditListOK.Items = c.AuditEntriesToResources(source.Items)
+	staffeeapiStaffWorkspaceAuditListOK.Page = count(source.Page)
+	staffeeapiStaffWorkspaceAuditListOK.PageSize = count(source.PageSize)
+	staffeeapiStaffWorkspaceAuditListOK.TotalItems = count(source.TotalItems)
+	staffeeapiStaffWorkspaceAuditListOK.TotalPages = count(source.TotalPages)
+	return &staffeeapiStaffWorkspaceAuditListOK
+}
 func (c *StaffConverterImpl) AuditEntriesToResources(source []auditlog.View) []staffee.StaffAuditEntryResource {
 	var staffeeapiStaffAuditEntryResourceList []staffee.StaffAuditEntryResource
 	staffeeapiStaffAuditEntryResourceList = make([]staffee.StaffAuditEntryResource, len(source))
@@ -74,12 +83,6 @@ func (c *StaffConverterImpl) AuditEntriesToResources(source []auditlog.View) []s
 		staffeeapiStaffAuditEntryResourceList[i] = c.AuditEntryToResource(source[i])
 	}
 	return staffeeapiStaffAuditEntryResourceList
-}
-func (c *StaffConverterImpl) AuditEntryList(source auditlog.Page) *staffee.StaffAuditEntryList {
-	var staffeeapiStaffAuditEntryList staffee.StaffAuditEntryList
-	staffeeapiStaffAuditEntryList.Items = c.AuditEntriesToResources(source.Entries)
-	staffeeapiStaffAuditEntryList.NextCursor = omitEmpty(source.Next)
-	return &staffeeapiStaffAuditEntryList
 }
 func (c *StaffConverterImpl) AuditEntryToResource(source auditlog.View) staffee.StaffAuditEntryResource {
 	var staffeeapiStaffAuditEntryResource staffee.StaffAuditEntryResource

@@ -30,7 +30,6 @@ import (
 	consentanswers "github.com/getsphericon/sphericon/internal/domain/identity/stateless/consentanswers"
 	users "github.com/getsphericon/sphericon/internal/domain/identity/users"
 	workspaces "github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
-	auditlog "github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	dataexport "github.com/getsphericon/sphericon/internal/domain/insights/dataexport"
 	automations "github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	broadcasts "github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
@@ -138,13 +137,6 @@ func (c *InputsImpl) AuditFilter(source site.SiteAuditListParams) events.AuditFi
 	eventsAuditFilter.IP = stringIn(source.IP)
 	eventsAuditFilter.RequestID = stringIn(source.RequestID)
 	return eventsAuditFilter
-}
-func (c *InputsImpl) AuditQuery(source site.SiteAuditListParams) auditlog.Query {
-	var auditlogQuery auditlog.Query
-	auditlogQuery.Filter = c.AuditFilter(source)
-	auditlogQuery.Cursor = stringIn(source.Cursor)
-	auditlogQuery.Limit = limitIn(source.Limit)
-	return auditlogQuery
 }
 func (c *InputsImpl) AutomationCreate(source *site.CreateAutomationInput) (automations.CreateInput, error) {
 	var automationsCreateInput automations.CreateInput
@@ -438,6 +430,15 @@ func (c *InputsImpl) ChannelStateIn(source site.ChannelState) eligibility.State 
 	}
 	return eligibilityState
 }
+func (c *InputsImpl) ConfigureReception(source *site.SiteReceptionInput) connections.ConfigureReceptionInput {
+	var connectionsConfigureReceptionInput connections.ConfigureReceptionInput
+	if source != nil {
+		connectionsConfigureReceptionInput.Settings = c.siteapiConnectionSettingsToMapStringString((*source).Settings)
+		connectionsConfigureReceptionInput.ConsentQuestions = c.siteapiConnectionSettingsToMapStringString((*source).ConsentQuestions)
+		// connectionsConfigureReceptionInput.Origin: ignore
+	}
+	return connectionsConfigureReceptionInput
+}
 func (c *InputsImpl) ConfirmationEmailSet(source *site.SiteUpdateConfirmationEmailInput) workspaces.SetConfirmationEmailInput {
 	var workspacesSetConfirmationEmailInput workspaces.SetConfirmationEmailInput
 	if source != nil {
@@ -506,6 +507,7 @@ func (c *InputsImpl) ConsentEvidence(source *site.ConsentEvidence) confirmations
 		confirmationsEvidence.Wording = (*source).Wording
 		confirmationsEvidence.Source = (*source).Source
 		confirmationsEvidence.Brand = (*source).Brand
+		// confirmationsEvidence.storeSubscription: ignore
 		// confirmationsEvidence.OccurredAt: ignore
 	}
 	return confirmationsEvidence
@@ -863,6 +865,15 @@ func (c *InputsImpl) CustomerImportSettings(source *site.SetCustomerImportInput)
 		// connectionsCustomerImportSettings.Progress: ignore
 	}
 	return connectionsCustomerImportSettings
+}
+func (c *InputsImpl) CustomerPreview(source *site.CustomerImportPageInput) connections.CustomerPreviewInput {
+	var connectionsCustomerPreviewInput connections.CustomerPreviewInput
+	if source != nil {
+		connectionsCustomerPreviewInput.SyncMode = (*source).SyncMode
+		connectionsCustomerPreviewInput.Parameters = c.siteapiImportStreamParametersToMapStringString((*source).Parameters)
+		connectionsCustomerPreviewInput.PageToken = (*source).PageToken.Value
+	}
+	return connectionsCustomerPreviewInput
 }
 func (c *InputsImpl) DateRecurrence(source site.DateRecurrence) localcalendar.Recurrence {
 	var localcalendarRecurrence localcalendar.Recurrence
@@ -1927,14 +1938,6 @@ func (c *InputsImpl) SecondFactorRequire(source *site.SiteRequireSecondFactorInp
 		// workspaceviewSetSecondFactorRequirementInput.Required: ignore
 	}
 	return workspaceviewSetSecondFactorRequirementInput
-}
-func (c *InputsImpl) SegmentContactsPage(source site.SiteSegmentContactsListParams) segments.PageInput {
-	var segmentsPageInput segments.PageInput
-	segmentsPageInput.Search = stringIn(source.Search)
-	segmentsPageInput.SegmentID = EntityKey(source.SegmentID)
-	segmentsPageInput.Cursor = stringIn(source.Cursor)
-	segmentsPageInput.Limit = limitIn(source.Limit)
-	return segmentsPageInput
 }
 func (c *InputsImpl) SegmentCreate(source *site.CreateSegmentInput) (segments.CreateInput, error) {
 	var segmentsCreateInput segments.CreateInput

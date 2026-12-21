@@ -1,5 +1,6 @@
 import { Badge, Card, Group, Stack, Tabs, Text, Title } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
+import { useNavigate } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -11,7 +12,10 @@ import { StatusLine } from '../components/StatusLine.tsx'
 import { StaffPermission } from '../generated/staff-orval/models.ts'
 import type { StaffAbuse, StaffSuspension } from '../generated/staffee-orval/models.ts'
 import { getStaffWorkspacesGetSuspenseQueryOptions } from '../generated/staffee-orval/staffmember-workspaces/staffmember-workspaces.ts'
-import { Route as consoleWorkspaceRoute } from '../routes/console/_authed/_enterprise/workspaces.$workspaceId.tsx'
+import {
+  Route as consoleWorkspaceRoute,
+  TABS,
+} from '../routes/console/_authed/_enterprise/workspaces.$workspaceId.tsx'
 import { AuditLogCard } from './AuditLogCard.tsx'
 import { DeliverabilityCard } from './deliverability.tsx'
 import { formatDateTime, formatPercent } from './format.ts'
@@ -140,6 +144,8 @@ function WorkspaceTabs({ workspaceId }: { workspaceId: string }) {
   const workspace = useSuspenseQuery(options).data
   const kind = useResourceKind('workspace')
   const canReadAuditLog = can(StaffPermission.workspace_audit_logread)
+  const navigate = useNavigate()
+  const { tab } = consoleWorkspaceRoute.useSearch()
 
   return (
     <>
@@ -152,7 +158,18 @@ function WorkspaceTabs({ workspaceId }: { workspaceId: string }) {
         </Text>
       </StatusLine>
       {/* Mount the Audit log when its tab opens to defer its separate request. */}
-      <Tabs key={workspace.id} defaultValue="overview" keepMounted={false}>
+      <Tabs
+        key={workspace.id}
+        value={tab}
+        // A new tab leaves the audit log's page and filter out of the search.
+        onChange={(next) => {
+          const picked = TABS.find((candidate) => candidate === next)
+          if (picked) {
+            void navigate({ to: '.', search: { tab: picked }, replace: true })
+          }
+        }}
+        keepMounted={false}
+      >
         <Tabs.List aria-label={workspace.name}>
           <Tabs.Tab value="overview">{t(($) => $.console.workspace.tabs.overview)}</Tabs.Tab>
           <Tabs.Tab value="sending">{t(($) => $.console.workspace.tabs.sending)}</Tabs.Tab>

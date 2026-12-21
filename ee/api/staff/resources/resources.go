@@ -74,10 +74,8 @@ type StaffConverter interface {
 	// goverter:map . SetByCurrentStaff | setByCurrentStaff
 	HoldToResource(source *ent.Hold, staffMemberID int64) staffeeapi.StaffHold
 	WorkspaceChangeToResult(source WorkspaceChange) staffeeapi.StaffWorkspaceChange
-	// A page of one Workspace's Audit log: its cursor is null on the last page.
-	// goverter:map Entries Items
-	// goverter:map Next NextCursor | omitEmpty
-	AuditEntryList(source auditlog.Page) *staffeeapi.StaffAuditEntryList
+	// A page of one Workspace's Audit log by number (ADR 0342).
+	AuditEntriesListPage(source pagination.Page[auditlog.View]) *staffeeapi.StaffWorkspaceAuditListOK
 	// goverter:context staffMemberID
 	HoldsToResources(source []*ent.Hold, staffMemberID int64) []staffeeapi.StaffHold
 

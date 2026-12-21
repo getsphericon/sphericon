@@ -9,14 +9,12 @@ import {
   queryOptions as queryOptionsBuilder,
   useMutation,
   useQuery,
-  useSuspenseInfiniteQuery,
   useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
   DefinedUseQueryResult,
-  InfiniteData,
   MutationFunction,
   QueryClient,
   QueryFunction,
@@ -26,8 +24,6 @@ import type {
   UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
-  UseSuspenseInfiniteQueryOptions,
-  UseSuspenseInfiniteQueryResult,
   UseSuspenseQueryOptions,
   UseSuspenseQueryResult
 } from '@tanstack/react-query';
@@ -36,11 +32,11 @@ import type {
   EntityId,
   HoldInput,
   ProblemDetails,
-  StaffAuditEntryList,
   StaffHold,
   StaffSendCap,
   StaffSendCapInput,
   StaffSuspendInput,
+  StaffWorkspaceAuditList200,
   StaffWorkspaceAuditListParams,
   StaffWorkspaceChange,
   StaffWorkspaceDetailResource,
@@ -468,7 +464,7 @@ export const getStaffWorkspaceAuditListUrl = (workspaceId: EntityId,
  * One Workspace's Audit log, newest first. Empty when the instance has no Audit license, since nothing is then recorded.
  */
 export const staffWorkspaceAuditList = async (workspaceId: EntityId,
-    params?: StaffWorkspaceAuditListParams, options?: RequestInit): Promise<StaffAuditEntryList> => {
+    params?: StaffWorkspaceAuditListParams, options?: RequestInit): Promise<StaffWorkspaceAuditList200> => {
 
   const res = await fetch(getStaffWorkspaceAuditListUrl(workspaceId,params),
   {
@@ -483,7 +479,7 @@ export const staffWorkspaceAuditList = async (workspaceId: EntityId,
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
   if (!res.ok) {
 
-    const err: globalThis.Error & {info?: StaffAuditEntryList, status?: number} = new globalThis.Error();
+    const err: globalThis.Error & {info?: StaffWorkspaceAuditList200, status?: number} = new globalThis.Error();
     err.status = res.status;
     try {
       err.info = body ? JSON.parse(body) : {};
@@ -492,7 +488,7 @@ export const staffWorkspaceAuditList = async (workspaceId: EntityId,
     }
     throw err;
   }
-  const data: StaffAuditEntryList = body ? JSON.parse(body) : {}
+  const data: StaffWorkspaceAuditList200 = body ? JSON.parse(body) : {}
   return data
 }
 
@@ -506,14 +502,6 @@ export const getStaffWorkspaceAuditListQueryKey = (workspaceId: EntityId,
     `/staff/workspaces/${workspaceId}/audit-entries`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof staffWorkspaceAuditList>>, globalThis.Error & { info?: ProblemDetails; status?: number }>;
-    }
-
-export const getStaffWorkspaceAuditListInfiniteQueryKey = (workspaceId: EntityId,
-    params?: StaffWorkspaceAuditListParams,) => {
-    const queryKey = [
-    'infinite', `/staff/workspaces/${workspaceId}/audit-entries`, ...(params ? [params] : [])
-    ] as const;
-    return queryKey as DataTag<typeof queryKey, InfiniteData<Awaited<ReturnType<typeof staffWorkspaceAuditList>>, StaffWorkspaceAuditListParams['cursor']>, globalThis.Error & { info?: ProblemDetails; status?: number }>;
     }
 
 
@@ -640,66 +628,6 @@ export function useStaffWorkspaceAuditListSuspense<TData = Awaited<ReturnType<ty
   const queryOptions = getStaffWorkspaceAuditListSuspenseQueryOptions(workspaceId,params,options)
 
   const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffWorkspaceAuditList>>, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getStaffWorkspaceAuditListSuspenseInfiniteQueryOptions = <TData = InfiniteData<Awaited<ReturnType<typeof staffWorkspaceAuditList>>, StaffWorkspaceAuditListParams['cursor']>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(workspaceId: EntityId,
-    params?: StaffWorkspaceAuditListParams, options?: { query?:Partial<UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof staffWorkspaceAuditList>>, TError, TData, QueryKey, StaffWorkspaceAuditListParams['cursor']>>, fetch?: RequestInit}
-) => {
-
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getStaffWorkspaceAuditListInfiniteQueryKey(workspaceId,params);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof staffWorkspaceAuditList>>, QueryKey, StaffWorkspaceAuditListParams['cursor']> = ({ signal, pageParam }) => staffWorkspaceAuditList(workspaceId,{...params, ...(pageParam != null ? { 'cursor': pageParam } : {})}, { ...(signal ? { signal } : {}), ...fetchOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof staffWorkspaceAuditList>>, TError, TData, QueryKey, StaffWorkspaceAuditListParams['cursor']> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof staffWorkspaceAuditList>>, StaffWorkspaceAuditListParams['cursor']>, TError> }
-}
-
-export type StaffWorkspaceAuditListSuspenseInfiniteQueryResult = NonNullable<Awaited<ReturnType<typeof staffWorkspaceAuditList>>>
-export type StaffWorkspaceAuditListSuspenseInfiniteQueryError = globalThis.Error & { info?: ProblemDetails; status?: number }
-
-
-/** One Workspace's Audit log, newest first. Empty when the instance has no Audit license, since nothing is then recorded. */
-export function useStaffWorkspaceAuditListSuspenseInfinite<TData = InfiniteData<Awaited<ReturnType<typeof staffWorkspaceAuditList>>, StaffWorkspaceAuditListParams['cursor']>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
- workspaceId: EntityId,
-    params: undefined |  StaffWorkspaceAuditListParams, options: { query:Partial<UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof staffWorkspaceAuditList>>, TError, TData, QueryKey, StaffWorkspaceAuditListParams['cursor']>>, fetch?: RequestInit}
- , queryClient?: QueryClient
-  ):  UseSuspenseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof staffWorkspaceAuditList>>, StaffWorkspaceAuditListParams['cursor']>, TError> }
-/** One Workspace's Audit log, newest first. Empty when the instance has no Audit license, since nothing is then recorded. */
-export function useStaffWorkspaceAuditListSuspenseInfinite<TData = InfiniteData<Awaited<ReturnType<typeof staffWorkspaceAuditList>>, StaffWorkspaceAuditListParams['cursor']>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
- workspaceId: EntityId,
-    params?: StaffWorkspaceAuditListParams, options?: { query?:Partial<UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof staffWorkspaceAuditList>>, TError, TData, QueryKey, StaffWorkspaceAuditListParams['cursor']>>, fetch?: RequestInit}
- , queryClient?: QueryClient
-  ):  UseSuspenseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof staffWorkspaceAuditList>>, StaffWorkspaceAuditListParams['cursor']>, TError> }
-/** One Workspace's Audit log, newest first. Empty when the instance has no Audit license, since nothing is then recorded. */
-export function useStaffWorkspaceAuditListSuspenseInfinite<TData = InfiniteData<Awaited<ReturnType<typeof staffWorkspaceAuditList>>, StaffWorkspaceAuditListParams['cursor']>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
- workspaceId: EntityId,
-    params?: StaffWorkspaceAuditListParams, options?: { query?:Partial<UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof staffWorkspaceAuditList>>, TError, TData, QueryKey, StaffWorkspaceAuditListParams['cursor']>>, fetch?: RequestInit}
- , queryClient?: QueryClient
-  ):  UseSuspenseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof staffWorkspaceAuditList>>, StaffWorkspaceAuditListParams['cursor']>, TError> }
-/** One Workspace's Audit log, newest first. Empty when the instance has no Audit license, since nothing is then recorded. */
-export function useStaffWorkspaceAuditListSuspenseInfinite<TData = InfiniteData<Awaited<ReturnType<typeof staffWorkspaceAuditList>>, StaffWorkspaceAuditListParams['cursor']>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
- workspaceId: EntityId,
-    params?: StaffWorkspaceAuditListParams, options?: { query?:Partial<UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof staffWorkspaceAuditList>>, TError, TData, QueryKey, StaffWorkspaceAuditListParams['cursor']>>, fetch?: RequestInit}
- , queryClient?: QueryClient
- ):  UseSuspenseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof staffWorkspaceAuditList>>, StaffWorkspaceAuditListParams['cursor']>, TError> } {
-
-  const queryOptions = getStaffWorkspaceAuditListSuspenseInfiniteQueryOptions(workspaceId,params,options)
-
-  const query = useSuspenseInfiniteQuery(queryOptions, queryClient) as  UseSuspenseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof staffWorkspaceAuditList>>, StaffWorkspaceAuditListParams['cursor']>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

@@ -52,15 +52,8 @@ func (m *OrderHooks) accept(ctx context.Context, row *ent.Connection, delivery *
 		return inboundfacts.ErrUnreadable
 	}
 	if reference != nil {
-		if !providerexec.ValidNotificationReference(reference) {
-			return inboundfacts.ErrUnreadable
-		}
-		declared, err := m.connections.ReceivesNotificationReferences(ctx, row.ProviderID)
-		if err != nil {
-			return inboundfacts.ErrUnavailable
-		}
-		if !declared {
-			return inboundfacts.ErrUnreadable
+		if err := m.checkNotificationReference(ctx, row, reference); err != nil {
+			return err
 		}
 	}
 	hasOrder := allowOrder && slices.ContainsFunc(operations, func(op *v1.EventSourceResult) bool { return op.GetOrder() != nil })
@@ -71,24 +64,7 @@ func (m *OrderHooks) accept(ctx context.Context, row *ent.Connection, delivery *
 	if err != nil || len(body) > inboundfacts.MaxBodyBytes {
 		return inboundfacts.ErrUnreadable
 	}
-	digest := sha256.New()
-	_, _ = digest.Write([]byte(receivingKey))
-	_, _ = digest.Write([]byte{0})
-	_, _ = digest.Write([]byte(delivery.GetDeliveryId()))
-	if hasOrder {
-		// An order delivery ID may be unsigned. Changed facts still reach financial conflict detection.
-		_, _ = digest.Write([]byte{0})
-		_, _ = digest.Write(body)
-	}
-	key := hex.EncodeToString(digest.Sum(nil))
-	switch {
-	case hasOrder:
-		key = "paid:" + key
-	case reference != nil && allowOrder:
-		key = orderNotificationKey + key
-	case reference != nil:
-		key = notificationKey + key
-	}
+	key := deliveryKey(receivingKey, delivery, body, hasOrder, allowOrder)
 	scope := events.Ingest(m.client.Scoped(row.WorkspaceID))
 	return m.bus.WithinWorkspaceLockEnqueueTx(ctx, scope, func(l *ent.WorkspaceLocked, _ events.Publisher, q events.Enqueuer) error {
 		ts := l.Scope()
@@ -98,8 +74,10 @@ func (m *OrderHooks) accept(ctx context.Context, row *ent.Connection, delivery *
 		} else {
 			query.Where(connection.ReceptionVerificationEncryptedEQ(row.ReceptionVerificationEncrypted))
 		}
-		if allowOrder {
+		if row.ExternalAccount != nil {
 			query.Where(connection.ExternalAccountEQ(*row.ExternalAccount))
+		} else if row.ProviderAccountID != "" {
+			query.Where(connection.ProviderAccountIDEQ(row.ProviderAccountID))
 		}
 		if receivingKey == row.ReceptionKey {
 			query.Where(connection.ReceptionKeyEQ(row.ReceptionKey))
@@ -312,8 +290,9 @@ func (m *OrderHooks) ProcessEvent(ctx context.Context, s *ent.Scoped, eventID in
 		if err != nil {
 			if exhausted {
 				recovery, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
-				defer cancel()
-				if markErr := m.markBusinessDeliveryFailed(recovery, s, eventID, position); markErr != nil {
+				markErr := m.markBusinessDeliveryFailed(recovery, s, eventID, position)
+				cancel()
+				if markErr != nil {
 					// Keep the job until it can record an outcome the Member can recover.
 					return river.JobSnooze(time.Minute)
 				}
@@ -327,9 +306,9 @@ func (m *OrderHooks) ProcessEvent(ctx context.Context, s *ent.Scoped, eventID in
 	}
 }
 
-func (m *OrderHooks) processOperation(ctx context.Context, s *ent.Scoped, eventID int64) (bool, int, error) {
-	more, position := false, -1
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+func (m *OrderHooks) processOperation(ctx context.Context, s *ent.Scoped, eventID int64) (more bool, position int, err error) {
+	position = -1
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := l.Scope()
 		event, err := pendingBusinessDelivery(ctx, ts, eventID)
 		if err != nil || event == nil {
@@ -470,4 +449,40 @@ func DeliveryKind(event *ent.StoreOrderEvent) string {
 		return "notification_reference"
 	}
 	return "business_event"
+}
+
+func deliveryKey(receivingKey string, delivery *v1.BusinessEvents, body []byte, hasOrder, allowOrder bool) string {
+	digest := sha256.New()
+	_, _ = digest.Write([]byte(receivingKey))
+	_, _ = digest.Write([]byte{0})
+	_, _ = digest.Write([]byte(delivery.GetDeliveryId()))
+	if hasOrder {
+		// An order delivery ID may be unsigned. Changed facts still reach financial conflict detection.
+		_, _ = digest.Write([]byte{0})
+		_, _ = digest.Write(body)
+	}
+	key := hex.EncodeToString(digest.Sum(nil))
+	switch {
+	case hasOrder:
+		key = "paid:" + key
+	case delivery.GetNotificationReference() != nil && allowOrder:
+		key = orderNotificationKey + key
+	case delivery.GetNotificationReference() != nil:
+		key = notificationKey + key
+	}
+	return key
+}
+
+func (m *OrderHooks) checkNotificationReference(ctx context.Context, row *ent.Connection, reference *v1.NotificationReference) error {
+	if !providerexec.ValidNotificationReference(reference) {
+		return inboundfacts.ErrUnreadable
+	}
+	declared, err := m.connections.ReceivesNotificationReferences(ctx, row.ProviderID)
+	if err != nil {
+		return inboundfacts.ErrUnavailable
+	}
+	if !declared {
+		return inboundfacts.ErrUnreadable
+	}
+	return nil
 }

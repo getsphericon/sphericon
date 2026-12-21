@@ -10,7 +10,6 @@ import {
   useInfiniteQuery,
   useMutation,
   useQuery,
-  useSuspenseInfiniteQuery,
   useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
@@ -30,8 +29,6 @@ import type {
   UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
-  UseSuspenseInfiniteQueryOptions,
-  UseSuspenseInfiniteQueryResult,
   UseSuspenseQueryOptions,
   UseSuspenseQueryResult
 } from '@tanstack/react-query';
@@ -44,7 +41,7 @@ import type {
   SiteError,
   SitePreviewSegmentInput,
   SitePreviewSegmentResult,
-  SiteSegmentContactList,
+  SiteSegmentContactsList200,
   SiteSegmentContactsListParams,
   SiteSegmentErasure,
   SiteSegmentErasureJob,
@@ -1336,17 +1333,17 @@ export const useSiteSegmentsArchive = <TError = globalThis.Error & { info?: Site
 }
 
 /**
- * List the contacts a segment matches right now, evaluated live, ascending by id, read by a
- * cursor on the contact id: a contact that joins while the pages are read neither shifts a page
- * nor comes twice. A stored condition that no longer fits the contact schema is a 400; a cursor
- * no page handed out is a 400.
+ * List the contacts a segment matches right now, evaluated live, ascending by id, a page at a
+ * time (ADR 0342). The total is the segment's member count. Membership is live, so a contact
+ * that joins or leaves while the pages are read can shift a page; the CSV export is the stable
+ * full read. A stored condition that no longer fits the contact schema is a 400.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  * @param segmentId Unique identifier
  */
 export const siteSegmentContactsList = async (workspaceId: string,
     segmentId: string,
-    params?: SiteSegmentContactsListParams, options?: RequestInit): Promise<SiteSegmentContactList> => {
+    params?: SiteSegmentContactsListParams, options?: RequestInit): Promise<SiteSegmentContactsList200> => {
 
   const res = await fetch(getSiteSegmentContactsListUrl(workspaceId,segmentId,params),
   {
@@ -1361,7 +1358,7 @@ export const siteSegmentContactsList = async (workspaceId: string,
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
   if (!res.ok) {
 
-    const err: globalThis.Error & {info?: SiteSegmentContactList, status?: number} = new globalThis.Error();
+    const err: globalThis.Error & {info?: SiteSegmentContactsList200, status?: number} = new globalThis.Error();
     err.status = res.status;
     try {
       err.info = body ? JSON.parse(body) : {};
@@ -1370,7 +1367,7 @@ export const siteSegmentContactsList = async (workspaceId: string,
     }
     throw err;
   }
-  const data: SiteSegmentContactList = body ? JSON.parse(body) : {}
+  const data: SiteSegmentContactsList200 = body ? JSON.parse(body) : {}
   return data
 }
 
@@ -1385,15 +1382,6 @@ export const getSiteSegmentContactsListQueryKey = (workspaceId: string,
     `/site/workspaces/${workspaceId}/segments/${segmentId}/contacts`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteSegmentContactsList>>, globalThis.Error & { info?: SiteError; status?: number }>;
-    }
-
-export const getSiteSegmentContactsListInfiniteQueryKey = (workspaceId: string,
-    segmentId: string,
-    params?: SiteSegmentContactsListParams,) => {
-    const queryKey = [
-    'infinite', `/site/workspaces/${workspaceId}/segments/${segmentId}/contacts`, ...(params ? [params] : [])
-    ] as const;
-    return queryKey as DataTag<typeof queryKey, InfiniteData<Awaited<ReturnType<typeof siteSegmentContactsList>>, SiteSegmentContactsListParams['cursor']>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
 
 
@@ -1422,10 +1410,10 @@ export type SiteSegmentContactsListQueryError = globalThis.Error & { info?: Site
 
 
 /**
- * List the contacts a segment matches right now, evaluated live, ascending by id, read by a
- * cursor on the contact id: a contact that joins while the pages are read neither shifts a page
- * nor comes twice. A stored condition that no longer fits the contact schema is a 400; a cursor
- * no page handed out is a 400.
+ * List the contacts a segment matches right now, evaluated live, ascending by id, a page at a
+ * time (ADR 0342). The total is the segment's member count. Membership is live, so a contact
+ * that joins or leaves while the pages are read can shift a page; the CSV export is the stable
+ * full read. A stored condition that no longer fits the contact schema is a 400.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  * @param segmentId Unique identifier
@@ -1443,10 +1431,10 @@ export function useSiteSegmentContactsList<TData = Awaited<ReturnType<typeof sit
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentContactsList>>, TError> }
 /**
- * List the contacts a segment matches right now, evaluated live, ascending by id, read by a
- * cursor on the contact id: a contact that joins while the pages are read neither shifts a page
- * nor comes twice. A stored condition that no longer fits the contact schema is a 400; a cursor
- * no page handed out is a 400.
+ * List the contacts a segment matches right now, evaluated live, ascending by id, a page at a
+ * time (ADR 0342). The total is the segment's member count. Membership is live, so a contact
+ * that joins or leaves while the pages are read can shift a page; the CSV export is the stable
+ * full read. A stored condition that no longer fits the contact schema is a 400.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  * @param segmentId Unique identifier
@@ -1464,10 +1452,10 @@ export function useSiteSegmentContactsList<TData = Awaited<ReturnType<typeof sit
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentContactsList>>, TError> }
 /**
- * List the contacts a segment matches right now, evaluated live, ascending by id, read by a
- * cursor on the contact id: a contact that joins while the pages are read neither shifts a page
- * nor comes twice. A stored condition that no longer fits the contact schema is a 400; a cursor
- * no page handed out is a 400.
+ * List the contacts a segment matches right now, evaluated live, ascending by id, a page at a
+ * time (ADR 0342). The total is the segment's member count. Membership is live, so a contact
+ * that joins or leaves while the pages are read can shift a page; the CSV export is the stable
+ * full read. A stored condition that no longer fits the contact schema is a 400.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  * @param segmentId Unique identifier
@@ -1479,10 +1467,10 @@ export function useSiteSegmentContactsList<TData = Awaited<ReturnType<typeof sit
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentContactsList>>, TError> }
 /**
- * List the contacts a segment matches right now, evaluated live, ascending by id, read by a
- * cursor on the contact id: a contact that joins while the pages are read neither shifts a page
- * nor comes twice. A stored condition that no longer fits the contact schema is a 400; a cursor
- * no page handed out is a 400.
+ * List the contacts a segment matches right now, evaluated live, ascending by id, a page at a
+ * time (ADR 0342). The total is the segment's member count. Membership is live, so a contact
+ * that joins or leaves while the pages are read can shift a page; the CSV export is the stable
+ * full read. A stored condition that no longer fits the contact schema is a 400.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  * @param segmentId Unique identifier
@@ -1531,10 +1519,10 @@ export type SiteSegmentContactsListSuspenseQueryError = globalThis.Error & { inf
 
 
 /**
- * List the contacts a segment matches right now, evaluated live, ascending by id, read by a
- * cursor on the contact id: a contact that joins while the pages are read neither shifts a page
- * nor comes twice. A stored condition that no longer fits the contact schema is a 400; a cursor
- * no page handed out is a 400.
+ * List the contacts a segment matches right now, evaluated live, ascending by id, a page at a
+ * time (ADR 0342). The total is the segment's member count. Membership is live, so a contact
+ * that joins or leaves while the pages are read can shift a page; the CSV export is the stable
+ * full read. A stored condition that no longer fits the contact schema is a 400.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  * @param segmentId Unique identifier
@@ -1546,10 +1534,10 @@ export function useSiteSegmentContactsListSuspense<TData = Awaited<ReturnType<ty
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentContactsList>>, TError> }
 /**
- * List the contacts a segment matches right now, evaluated live, ascending by id, read by a
- * cursor on the contact id: a contact that joins while the pages are read neither shifts a page
- * nor comes twice. A stored condition that no longer fits the contact schema is a 400; a cursor
- * no page handed out is a 400.
+ * List the contacts a segment matches right now, evaluated live, ascending by id, a page at a
+ * time (ADR 0342). The total is the segment's member count. Membership is live, so a contact
+ * that joins or leaves while the pages are read can shift a page; the CSV export is the stable
+ * full read. A stored condition that no longer fits the contact schema is a 400.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  * @param segmentId Unique identifier
@@ -1561,10 +1549,10 @@ export function useSiteSegmentContactsListSuspense<TData = Awaited<ReturnType<ty
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentContactsList>>, TError> }
 /**
- * List the contacts a segment matches right now, evaluated live, ascending by id, read by a
- * cursor on the contact id: a contact that joins while the pages are read neither shifts a page
- * nor comes twice. A stored condition that no longer fits the contact schema is a 400; a cursor
- * no page handed out is a 400.
+ * List the contacts a segment matches right now, evaluated live, ascending by id, a page at a
+ * time (ADR 0342). The total is the segment's member count. Membership is live, so a contact
+ * that joins or leaves while the pages are read can shift a page; the CSV export is the stable
+ * full read. A stored condition that no longer fits the contact schema is a 400.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  * @param segmentId Unique identifier
@@ -1576,10 +1564,10 @@ export function useSiteSegmentContactsListSuspense<TData = Awaited<ReturnType<ty
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentContactsList>>, TError> }
 /**
- * List the contacts a segment matches right now, evaluated live, ascending by id, read by a
- * cursor on the contact id: a contact that joins while the pages are read neither shifts a page
- * nor comes twice. A stored condition that no longer fits the contact schema is a 400; a cursor
- * no page handed out is a 400.
+ * List the contacts a segment matches right now, evaluated live, ascending by id, a page at a
+ * time (ADR 0342). The total is the segment's member count. Membership is live, so a contact
+ * that joins or leaves while the pages are read can shift a page; the CSV export is the stable
+ * full read. A stored condition that no longer fits the contact schema is a 400.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  * @param segmentId Unique identifier
@@ -1594,103 +1582,6 @@ export function useSiteSegmentContactsListSuspense<TData = Awaited<ReturnType<ty
   const queryOptions = getSiteSegmentContactsListSuspenseQueryOptions(workspaceId,segmentId,params,options)
 
   const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentContactsList>>, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getSiteSegmentContactsListSuspenseInfiniteQueryOptions = <TData = InfiniteData<Awaited<ReturnType<typeof siteSegmentContactsList>>, SiteSegmentContactsListParams['cursor']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
-    segmentId: string,
-    params?: SiteSegmentContactsListParams, options?: { query?:Partial<UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof siteSegmentContactsList>>, TError, TData, QueryKey, SiteSegmentContactsListParams['cursor']>>, fetch?: RequestInit}
-) => {
-
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getSiteSegmentContactsListInfiniteQueryKey(workspaceId,segmentId,params);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteSegmentContactsList>>, QueryKey, SiteSegmentContactsListParams['cursor']> = ({ signal, pageParam }) => siteSegmentContactsList(workspaceId,segmentId,{...params, ...(pageParam != null ? { 'cursor': pageParam } : {})}, { ...(signal ? { signal } : {}), ...fetchOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof siteSegmentContactsList>>, TError, TData, QueryKey, SiteSegmentContactsListParams['cursor']> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteSegmentContactsList>>, SiteSegmentContactsListParams['cursor']>, TError> }
-}
-
-export type SiteSegmentContactsListSuspenseInfiniteQueryResult = NonNullable<Awaited<ReturnType<typeof siteSegmentContactsList>>>
-export type SiteSegmentContactsListSuspenseInfiniteQueryError = globalThis.Error & { info?: SiteError; status?: number }
-
-
-/**
- * List the contacts a segment matches right now, evaluated live, ascending by id, read by a
- * cursor on the contact id: a contact that joins while the pages are read neither shifts a page
- * nor comes twice. A stored condition that no longer fits the contact schema is a 400; a cursor
- * no page handed out is a 400.
- * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
- * workspace resources (ADR 0043)
- * @param segmentId Unique identifier
- */
-export function useSiteSegmentContactsListSuspenseInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteSegmentContactsList>>, SiteSegmentContactsListParams['cursor']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: string,
-    segmentId: string,
-    params: undefined |  SiteSegmentContactsListParams, options: { query:Partial<UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof siteSegmentContactsList>>, TError, TData, QueryKey, SiteSegmentContactsListParams['cursor']>>, fetch?: RequestInit}
- , queryClient?: QueryClient
-  ):  UseSuspenseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteSegmentContactsList>>, SiteSegmentContactsListParams['cursor']>, TError> }
-/**
- * List the contacts a segment matches right now, evaluated live, ascending by id, read by a
- * cursor on the contact id: a contact that joins while the pages are read neither shifts a page
- * nor comes twice. A stored condition that no longer fits the contact schema is a 400; a cursor
- * no page handed out is a 400.
- * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
- * workspace resources (ADR 0043)
- * @param segmentId Unique identifier
- */
-export function useSiteSegmentContactsListSuspenseInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteSegmentContactsList>>, SiteSegmentContactsListParams['cursor']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: string,
-    segmentId: string,
-    params?: SiteSegmentContactsListParams, options?: { query?:Partial<UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof siteSegmentContactsList>>, TError, TData, QueryKey, SiteSegmentContactsListParams['cursor']>>, fetch?: RequestInit}
- , queryClient?: QueryClient
-  ):  UseSuspenseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteSegmentContactsList>>, SiteSegmentContactsListParams['cursor']>, TError> }
-/**
- * List the contacts a segment matches right now, evaluated live, ascending by id, read by a
- * cursor on the contact id: a contact that joins while the pages are read neither shifts a page
- * nor comes twice. A stored condition that no longer fits the contact schema is a 400; a cursor
- * no page handed out is a 400.
- * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
- * workspace resources (ADR 0043)
- * @param segmentId Unique identifier
- */
-export function useSiteSegmentContactsListSuspenseInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteSegmentContactsList>>, SiteSegmentContactsListParams['cursor']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: string,
-    segmentId: string,
-    params?: SiteSegmentContactsListParams, options?: { query?:Partial<UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof siteSegmentContactsList>>, TError, TData, QueryKey, SiteSegmentContactsListParams['cursor']>>, fetch?: RequestInit}
- , queryClient?: QueryClient
-  ):  UseSuspenseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteSegmentContactsList>>, SiteSegmentContactsListParams['cursor']>, TError> }
-/**
- * List the contacts a segment matches right now, evaluated live, ascending by id, read by a
- * cursor on the contact id: a contact that joins while the pages are read neither shifts a page
- * nor comes twice. A stored condition that no longer fits the contact schema is a 400; a cursor
- * no page handed out is a 400.
- * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
- * workspace resources (ADR 0043)
- * @param segmentId Unique identifier
- */
-export function useSiteSegmentContactsListSuspenseInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteSegmentContactsList>>, SiteSegmentContactsListParams['cursor']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: string,
-    segmentId: string,
-    params?: SiteSegmentContactsListParams, options?: { query?:Partial<UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof siteSegmentContactsList>>, TError, TData, QueryKey, SiteSegmentContactsListParams['cursor']>>, fetch?: RequestInit}
- , queryClient?: QueryClient
- ):  UseSuspenseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteSegmentContactsList>>, SiteSegmentContactsListParams['cursor']>, TError> } {
-
-  const queryOptions = getSiteSegmentContactsListSuspenseInfiniteQueryOptions(workspaceId,segmentId,params,options)
-
-  const query = useSuspenseInfiniteQuery(queryOptions, queryClient) as  UseSuspenseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteSegmentContactsList>>, SiteSegmentContactsListParams['cursor']>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

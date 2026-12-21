@@ -32,22 +32,22 @@ func TestForgettingTheCustomerKeepsTheOrderWithoutThem(t *testing.T) {
 	// A field a later contract may add, say the customer's name.
 	body = protowire.AppendString(protowire.AppendTag(body, 99, protowire.BytesType), "Buyer Name")
 
-	digest, named := ordercustomer.Of(1, order.Email)
+	digest, named := ordercustomer.Of(1, order.GetEmail())
 	require.True(t, named)
 	forgotten, remaining, ok := callbackinterpretation.ForgetOrderCustomer(1, digest, body)
 
 	require.True(t, ok)
 	var batch v1.BusinessEvents
 	require.NoError(t, proto.Unmarshal(forgotten, &batch))
-	var ids []string
+	ids := make([]string, 0, len(batch.GetOperations()))
 	for _, operation := range batch.GetOperations() {
 		ids = append(ids, operation.GetOrder().GetExternalId())
 	}
 	require.Equal(t, []string{"order-1", "other"}, ids)
-	kept := batch.Operations[0].GetOrder()
+	kept := batch.GetOperations()[0].GetOrder()
 	require.NotNil(t, kept)
-	assert.True(t, proto.Equal(other, batch.Operations[1].GetOrder()))
-	otherDigest, _ := ordercustomer.Of(1, other.Email)
+	assert.True(t, proto.Equal(other, batch.GetOperations()[1].GetOrder()))
+	otherDigest, _ := ordercustomer.Of(1, other.GetEmail())
 	assert.Equal(t, []string{otherDigest}, remaining)
 	want := &v1.Order{
 		ExternalId: "order-1", OccurredAt: "2026-12-01T10:00:00Z", Currency: "USD", Total: "9.00",

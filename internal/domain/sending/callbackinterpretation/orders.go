@@ -56,7 +56,7 @@ func (m *OrderHooks) ReceiveDirect(ctx context.Context, rawID string, in Callbac
 			return Answer{}, ErrNoHook
 		}
 	}
-	settings, headers, err := m.connections.ReceptionVerification(ctx, row)
+	verification, err := m.connections.ReceptionVerification(ctx, row)
 	if err != nil || m.callbacks == nil {
 		return Answer{}, inboundfacts.ErrUnavailable
 	}
@@ -66,13 +66,13 @@ func (m *OrderHooks) ReceiveDirect(ctx context.Context, rawID string, in Callbac
 	}
 	req := &v1.VerifyCallbackRequest{
 		ProviderId: string(row.ProviderID), Method: in.Method, Url: in.URL, Body: in.Body,
-		Oauth: oauth, Settings: settings, Headers: callbackHeaders(in.Header, headers),
+		Oauth: oauth, Settings: verification.Settings, Headers: callbackHeaders(in.Header, verification.Headers),
 	}
 	return m.verifyBusinessEvents(ctx, row, req, in.Key)
 }
 
 func callbackHeaders(original http.Header, names []string) []*v1.CallbackHeader {
-	var result []*v1.CallbackHeader
+	result := make([]*v1.CallbackHeader, 0, len(names))
 	for _, name := range names {
 		header := &v1.CallbackHeader{Name: name}
 		for _, value := range original.Values(name) {

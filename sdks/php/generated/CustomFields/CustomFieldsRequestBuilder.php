@@ -9,7 +9,7 @@ use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\CustomFields\Item\WithCustomFieldItemRequestBuilder;
-use Sphericon\Generated\Models\CustomFieldList;
+use Sphericon\Generated\Models\CustomFieldPage;
 use Sphericon\Generated\Models\ProblemDetails;
 
 /**
@@ -34,7 +34,7 @@ class CustomFieldsRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/custom-fields{?cursor,limit}');
+        parent::__construct($requestAdapter, [], '{+baseurl}/custom-fields{?page,pageSize}');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {
@@ -43,9 +43,9 @@ class CustomFieldsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List the workspace's custom field definitions, newest first, a page at a time
+     * List the workspace's custom field definitions, ascending by id, a page at a time
      * @param CustomFieldsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return Promise<CustomFieldList|null>
+     * @return Promise<CustomFieldPage|null>
      * @throws Exception
     */
     public function get(?CustomFieldsRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
@@ -53,11 +53,11 @@ class CustomFieldsRequestBuilder extends BaseRequestBuilder
         $errorMappings = [
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
-        return $this->requestAdapter->sendAsync($requestInfo, [CustomFieldList::class, 'createFromDiscriminatorValue'], $errorMappings);
+        return $this->requestAdapter->sendAsync($requestInfo, [CustomFieldPage::class, 'createFromDiscriminatorValue'], $errorMappings);
     }
 
     /**
-     * List the workspace's custom field definitions, newest first, a page at a time
+     * List the workspace's custom field definitions, ascending by id, a page at a time
      * @param CustomFieldsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */

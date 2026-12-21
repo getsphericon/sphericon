@@ -72,7 +72,7 @@ type Result struct {
 
 // ForwardedExecutor discovers and normalizes input with the selected adapter's declared settings version.
 type ForwardedExecutor interface {
-	ListProviders(context.Context) ([]*v1.ProviderManifest, error)
+	ListProviders(ctx context.Context) ([]*v1.ProviderManifest, error)
 	providerexec.EventSourceNormalizer
 }
 

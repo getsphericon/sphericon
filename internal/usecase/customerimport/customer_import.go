@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
@@ -44,20 +45,16 @@ type Preview struct {
 	NextPageToken string
 }
 
-func (u *UseCase) Preview(ctx context.Context, s *ent.Scoped, id int64, streamID, mode string, params map[string]string, cursor string) (Preview, error) {
-	settings, err := u.connections.CustomerImportSettings(ctx, s, id, streamID)
+func (u *UseCase) Preview(ctx context.Context, s *ent.Scoped, target connections.ImportTarget, in connections.CustomerPreviewInput) (Preview, error) {
+	settings, err := u.connections.CustomerImportSettings(ctx, s, target.ConnectionID, target.StreamID)
 	if err != nil {
 		return Preview{}, err
 	}
-	checkpoint, err := base64.RawURLEncoding.DecodeString(cursor)
-	if err != nil {
-		return Preview{}, connections.ErrCustomerImportSettings
-	}
-	page, binding, err := u.connections.PreviewCustomerImport(ctx, s, id, streamID,
-		connections.CustomerImportSettings{SyncMode: mode, Parameters: params}, string(checkpoint))
+	result, err := u.connections.PreviewCustomerImport(ctx, s, target, in)
 	if err != nil {
 		return Preview{}, err
 	}
+	page, binding := result.Page, result.Binding
 	store := accountIdentity(binding, page)
 	examples := make(map[string]string, len(connections.CustomerImportFields))
 	for _, field := range connections.CustomerImportFields {
@@ -81,12 +78,8 @@ func (u *UseCase) Preview(ctx context.Context, s *ent.Scoped, id int64, streamID
 	return preview, nil
 }
 
-func (u *UseCase) Save(ctx context.Context, s *ent.Scoped, id int64, streamID string, settings connections.CustomerImportSettings) (connections.CustomerImportSettings, error) {
-	return u.connections.SaveCustomerImportSettings(ctx, s, id, streamID, settings)
-}
-
-func (u *UseCase) Run(ctx context.Context, s *ent.Scoped, id int64, streamID string, restart bool) (importstream.Progress, error) {
-	return u.connections.RunImportPage(ctx, s, id, streamID, v1.ImportReader_IMPORT_READER_CUSTOMERS, restart, u.prepare)
+func (u *UseCase) Run(ctx context.Context, s *ent.Scoped, run connections.ImportRun) (importstream.Progress, error) {
+	return u.connections.RunImportPage(ctx, s, connections.ImportPageInput{Run: run, Reader: v1.ImportReader_IMPORT_READER_CUSTOMERS, Prepare: u.prepare})
 }
 
 func (u *UseCase) prepare(ctx context.Context, binding connections.AccountBinding, settings importstream.Settings, page *v1.ReadImportPageResponse) (func(context.Context, *ent.Scoped, *importstream.Progress) error, error) {
@@ -96,7 +89,7 @@ func (u *UseCase) prepare(ctx context.Context, binding connections.AccountBindin
 	for _, operation := range page.GetOperations() {
 		customer := operation.GetCustomer()
 		if customer == nil {
-			return nil, connections.ErrCustomerImportSettings
+			return nil, validation.Refuse("customer import: expected a customer operation", i18n.ErrorsProviderSettingsInvalid)
 		}
 		if customer.GetExternalId() == "" {
 			skipped++
@@ -201,7 +194,7 @@ func (s storeIdentity) intake(subject string, customer *v1.Customer, settings im
 	in.CustomFields = values
 	result := contacts.IntakeInput{UpsertInput: in}
 	if subscription := customer.GetEmailSubscription(); in.Email != nil && subscription != nil {
-		evidence := confirmations.Evidence{Source: s.provider}
+		evidence := confirmations.StoreEmailSubscription(s.provider)
 		if recorded := subscription.GetRecordedAt(); recorded != nil && recorded.IsValid() {
 			evidence.OccurredAt = recorded.AsTime()
 		}

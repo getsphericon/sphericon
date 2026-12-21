@@ -13,6 +13,7 @@ import "./transport/system-event-catalogue.tsp";
 import "./transport/instance-activity.tsp";
 import "./transport/money.tsp";
 import "./transport/cursor-pages.tsp";
+import "./transport/numbered-pages.tsp";
 import "./transport/errors.tsp";
 import "./api-version.tsp";
 import "./transport/versions.tsp";
