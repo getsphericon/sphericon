@@ -124,7 +124,7 @@ func TestSiteSegmentTriggerRefusesAFollowedVersionItCannotObserve(t *testing.T) 
 		Revision: asRead(created.Revision), Trigger: siteapi.NewOptAutomationTriggerInput(selected),
 	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: ws, AutomationId: created.ID})
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, []string{`the "attribute" condition is unavailable for Segment entry`},
+	assert.Equal(t, `the "attribute" condition is unavailable for Segment entry`,
 		map[string]string(refused.Fields)["trigger.condition.entries[0]"])
 	_, err = c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: created.Revision},
 		siteapi.SiteAutomationsPublishParams{WorkspaceId: ws, AutomationId: created.ID})

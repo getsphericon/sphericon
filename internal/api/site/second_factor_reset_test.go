@@ -71,9 +71,9 @@ func TestSecondFactorResetOfAMemberOfAnotherWorkspaceIsRefused(t *testing.T) {
 
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	detail := map[string]string(problem.Fields)["member"]
-	require.Equal(t, []string{"this member also belongs to other workspaces where you may not reset their second factor: " +
-		"ask an owner there or the administrator of this Sphericon instance"}, detail)
-	assert.NotContains(t, detail[0], fixtures.UmbrellaName)
+	require.Equal(t, "this member also belongs to other workspaces where you may not reset their second factor: "+
+		"ask an owner there or the administrator of this Sphericon instance", detail)
+	assert.NotContains(t, detail, fixtures.UmbrellaName)
 	st, err := testhelper.Module[*secondfactors.Module](env).Status(t.Context(), fixtures.SecondFactorSamID)
 	require.NoError(t, err)
 	assert.True(t, st.Enabled)

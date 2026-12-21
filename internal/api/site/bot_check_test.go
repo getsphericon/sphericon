@@ -19,6 +19,18 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
+const (
+	botCheckFailedMessage      = "the bot check failed: try again with a new check"
+	botCheckUnavailableMessage = "the bot check could not be made right now: try again in a moment"
+)
+
+func botCheckMessage(t *testing.T, raw []byte) string {
+	t.Helper()
+	var reply siteapi.SiteError
+	require.NoError(t, json.Unmarshal(raw, &reply))
+	return reply.Form.Value
+}
+
 // guardedEnv is an Instance with the operator's Turnstile keys set, pointed at a fake siteverify.
 func guardedEnv(t *testing.T, opts ...testhelper.Option) (*testhelper.TestEnv, *testhelper.FakeTurnstile) {
 	t.Helper()
@@ -71,8 +83,8 @@ func TestASignUpWhoseBotCheckFailsAnswersBotCheckFailedAndWritesNothing(t *testi
 			rec := signUpWithToken(t, env, "grace@example.com", token)
 
 			require.Equal(t, http.StatusBadRequest, rec.Code, rec.Body.String())
-			code := problemCode(t, rec.Body.Bytes())
-			assert.Equal(t, "bot_check_failed", code)
+			message := botCheckMessage(t, rec.Body.Bytes())
+			assert.Equal(t, botCheckFailedMessage, message)
 			nobodyHolds(t, env, "grace@example.com")
 		})
 	}
@@ -83,8 +95,8 @@ func TestTheBotCheckRunsBeforeTheAddressCheck(t *testing.T) {
 
 	rec := signUpWithToken(t, env, "bot@mailinator.com", "")
 
-	code := problemCode(t, rec.Body.Bytes())
-	assert.Equal(t, "bot_check_failed", code, "a disposable address is not told to a visitor who failed the check")
+	message := botCheckMessage(t, rec.Body.Bytes())
+	assert.Equal(t, botCheckFailedMessage, message, "a disposable address is not told to a visitor who failed the check")
 }
 
 func TestASignUpWhenTheVendorDoesNotAnswerIsRefusedWithRetryAfter(t *testing.T) {
@@ -102,8 +114,8 @@ func TestASignUpWhenTheVendorDoesNotAnswerIsRefusedWithRetryAfter(t *testing.T) 
 			rec := signUpWithToken(t, env, "grace@example.com", token)
 
 			require.Equal(t, http.StatusServiceUnavailable, rec.Code, rec.Body.String())
-			code := problemCode(t, rec.Body.Bytes())
-			assert.Equal(t, "bot_check_unavailable", code)
+			message := botCheckMessage(t, rec.Body.Bytes())
+			assert.Equal(t, botCheckUnavailableMessage, message)
 			assert.NotEmpty(t, rec.Header().Get("Retry-After"))
 			nobodyHolds(t, env, "grace@example.com")
 		})
@@ -120,8 +132,8 @@ func TestASignUpWhoseTokenTheVendorRefusesWithA4xxAnswersBotCheckFailed(t *testi
 	rec := signUpWithToken(t, env, "grace@example.com", token)
 
 	require.Equal(t, http.StatusBadRequest, rec.Code, rec.Body.String())
-	code := problemCode(t, rec.Body.Bytes())
-	assert.Equal(t, "bot_check_failed", code)
+	message := botCheckMessage(t, rec.Body.Bytes())
+	assert.Equal(t, botCheckFailedMessage, message)
 	nobodyHolds(t, env, "grace@example.com")
 }
 
@@ -135,8 +147,8 @@ func TestASignUpWhenTheOperatorsSecretIsWrongIsRefusedAsUnavailable(t *testing.T
 	rec := signUpWithToken(t, env, "grace@example.com", token)
 
 	require.Equal(t, http.StatusServiceUnavailable, rec.Code, rec.Body.String())
-	code := problemCode(t, rec.Body.Bytes())
-	assert.Equal(t, "bot_check_unavailable", code)
+	message := botCheckMessage(t, rec.Body.Bytes())
+	assert.Equal(t, botCheckUnavailableMessage, message)
 	nobodyHolds(t, env, "grace@example.com")
 }
 
@@ -245,8 +257,8 @@ func TestTheResendAndTheRecoveryWhoseBotCheckFailsAnswerBotCheckFailedAndMailNot
 				rec := g.send(t, env, token)
 
 				require.Equal(t, http.StatusBadRequest, rec.Code, "%s: %s", reason, rec.Body.String())
-				code := problemCode(t, rec.Body.Bytes())
-				assert.Equal(t, "bot_check_failed", code, reason)
+				message := botCheckMessage(t, rec.Body.Bytes())
+				assert.Equal(t, botCheckFailedMessage, message, reason)
 				assert.Empty(t, env.SystemMail.Messages(), reason)
 			}
 		})
@@ -274,8 +286,8 @@ func TestTheResendAndTheRecoveryWhenTheVendorDoesNotAnswerAreRefusedWithRetryAft
 			rec := g.send(t, env, token)
 
 			require.Equal(t, http.StatusServiceUnavailable, rec.Code, rec.Body.String())
-			code := problemCode(t, rec.Body.Bytes())
-			assert.Equal(t, "bot_check_unavailable", code)
+			message := botCheckMessage(t, rec.Body.Bytes())
+			assert.Equal(t, botCheckUnavailableMessage, message)
 			assert.NotEmpty(t, rec.Header().Get("Retry-After"))
 			assert.Empty(t, env.SystemMail.Messages())
 		})
