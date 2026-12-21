@@ -25,8 +25,14 @@ such as a company's deal or an account's subscription.
   not the adapter's to decide. Accounts and companies are a separate future decision.
 - **A Contact for someone new.** A live Business event that names a person by email or subject_id
   the Workspace does not know creates a Contact, with the Contact source `data_source` and no
-  consent. Orders follow the same rule. No marketing reaches that Contact until a Confirmation
-  or another consent rule allows it.
+  consent. Orders follow the same rule.
+- **No marketing email without a recorded consent.** A Contact whose Contact source is
+  `data_source` gets marketing email only once it has a Confirmation of any provenance, even when
+  the Workspace uses single opt-in: an address a service collected for a ticket, an invoice or a
+  CRM record was not given for marketing. A store's own record that the customer subscribed, or a
+  consent answer a source reports under ADR 0343, is an `imported` Confirmation. No Confirmation
+  request goes out on its own: asking someone who never consented is itself unsolicited mail.
+  Transactional messages are not affected.
 - **A claim.** The Identify of a Business event is a claim, never proven, whatever the signature.
   The signature proves that the service sent the delivery, not that the address in it belongs to
   the person: anyone can open a ticket with someone else's email. It finds or creates the Contact,
@@ -43,6 +49,10 @@ such as a company's deal or an account's subscription.
 - Proven trust for a signed delivery. Rejected: a ticket carrying another Contact's subject_id
   and a new email would replace that Contact's address.
 - Let the adapter declare which fields its service verifies. Deferred until a service needs it.
+- Let a Contact from a Data source receive marketing email under single opt-in, as Contacts from
+  the tracker or the API do. Rejected: the person gave the address for something else. Platforms
+  that create such people as not marketable until a consent is recorded were followed, not those
+  that mail them by default.
 - Create Contacts from a Backfill too, or let the Member choose at import. Rejected: years of
   history would add people nobody has heard from for a long time, and importing people already has
   its own explicit stream.

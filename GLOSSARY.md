@@ -470,7 +470,8 @@ layers — never by a single flag on the Contact: (1) (C, D) in Suppression → 
 unsubscribed from _everything_ → never; (3) (C, D) unsubscribed from S → never; (4) the Contact is in the Workspace's **Control group** → never;
 (5) (C, D) has no Confirmation where one is required → never (the one positive layer, evaluated last
 so the negatives always dominate); (6) otherwise, send. A Confirmation is always required on SMS and
-WhatsApp, and on email only when the workspace requires confirmed opt-in; on Telegram and web push
+WhatsApp, on email for a Contact whose Contact source is `data_source`, and otherwise on email only
+when the workspace requires confirmed opt-in; on Telegram and web push
 the Binding is the opt-in (the person started the bot or allowed notifications), and on mobile
 push the external push service holds it; on `site` none is required. The rule has a mode, named by the message: a marketing
 message meets every layer with its Sending source; a Transactional message (email only) skips
