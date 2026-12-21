@@ -29,6 +29,13 @@ func orderRevenue(op string, amount int64, currency string) leaf {
 	return leaf{"kind": "order", "test": leaf{"measure": "revenue", "operator": op, "amount": amount, "currency": currency}}
 }
 
+// orderCountWithin is a test of how many Orders the Contact placed in the last withinDays days.
+func orderCountWithin(op string, times, withinDays int) leaf {
+	l := orderCount(op, times)
+	l["test"].(leaf)["withinDays"] = withinDays
+	return l
+}
+
 // compiledSQL is the statement a Contact query of the Workspace ws runs for the Condition of l, and
 // its arguments.
 func compiledSQL(t *testing.T, env *testhelper.TestEnv, ws int64, l leaf) (query string, args []any) {
@@ -89,13 +96,6 @@ func TestSubqueriesFilterOnTheWorkspace(t *testing.T) {
 			}
 		})
 	}
-}
-
-// orderCountWithin is a test of how many Orders the Contact placed in the last withinDays days.
-func orderCountWithin(op string, times, withinDays int) leaf {
-	l := orderCount(op, times)
-	l["test"].(leaf)["withinDays"] = withinDays
-	return l
 }
 
 // A count stops reading at its bound: at least N reads at most N of the Contact's Events and at
@@ -197,12 +197,14 @@ func TestConditionCountsOnlyItsWorkspace(t *testing.T) {
 		"an order revenue": {orderRevenue("atLeast", 1, "USD"), []int64{fixtures.ContactAliceID}},
 		"the last Order":   {orderLast(withinLast(100000)), []int64{fixtures.ContactAliceID}},
 	} {
-		assert.ElementsMatch(t, tc.own, matching(fixtures.AcmeID, fixtures.AcmeID, acme, tc.leaf), name)
-		assert.Empty(t, matching(fixtures.GlobexID, fixtures.AcmeID, acme, tc.leaf), name+" compiled in Globex")
+		own, other := matching(fixtures.AcmeID, fixtures.AcmeID, acme, tc.leaf), matching(fixtures.GlobexID, fixtures.AcmeID, acme, tc.leaf)
+		assert.ElementsMatch(t, tc.own, own, name)
+		assert.Empty(t, other, name+" compiled in Globex")
 	}
 
 	massive := []int64{fixtures.MassiveAnnID, fixtures.MassiveBobID, fixtures.MassiveCaraID}
 	viewed := eventLeaf("page_view", "atLeast", 1, 0)
-	assert.Equal(t, []int64{fixtures.MassiveAnnID}, matching(fixtures.MassiveID, fixtures.MassiveID, massive, viewed))
-	assert.Empty(t, matching(fixtures.AcmeID, fixtures.MassiveID, massive, viewed), "page_view compiled in Acme")
+	own, other := matching(fixtures.MassiveID, fixtures.MassiveID, massive, viewed), matching(fixtures.AcmeID, fixtures.MassiveID, massive, viewed)
+	assert.Equal(t, []int64{fixtures.MassiveAnnID}, own)
+	assert.Empty(t, other, "page_view compiled in Acme")
 }

@@ -178,10 +178,11 @@ func decodeLine(f *conditiontree.LineFilter) (*Path, error) {
 	return &path, nil
 }
 
-// ordersOf selects from the Contact s's Orders in the Workspace ws that are not cancelled, whose
-// placement passes placed (nil for any) and that have a line the path line holds on (nil for any),
-// as the rows of columns. Each table is read by its Workspace as well, which leads its indexes.
-func ordersOf(s *sql.Selector, ws int64, placed func(*sql.Selector) *sql.Predicate, line *Path, columns ...string) *sql.Selector {
+// ordersOf selects from the Contact s's Orders that are not cancelled, whose placement passes
+// placed (nil for any) and that have a line the path line holds on (nil for any), as the rows of
+// columns. Each table is read by the scope's Workspace as well, which leads its indexes.
+func (c *compiler) ordersOf(s *sql.Selector, placed func(*sql.Selector) *sql.Predicate, line *Path, columns ...string) *sql.Selector {
+	ws := c.s.WorkspaceID()
 	orders := sql.Dialect(s.Dialect()).Select(columns...).From(sql.Table(order.Table))
 	orders.Where(sql.And(
 		sql.EQ(orders.C(order.FieldWorkspaceID), ws),
@@ -241,9 +242,9 @@ func (c *compiler) placedIn(withinDays *int) func(*sql.Selector) *sql.Predicate 
 
 // orderCount is: the Contact has at least (or at most) times Orders placed in the window.
 func (c *compiler) orderCount(l orderCountLeaf) predicate.Contact {
-	placed, ws := c.placedIn(l.withinDays), c.s.WorkspaceID()
+	placed := c.placedIn(l.withinDays)
 	return predicate.Contact(func(s *sql.Selector) {
-		s.Where(l.count.holds(ordersOf(s, ws, placed, l.line, order.FieldID), l.times))
+		s.Where(l.count.holds(c.ordersOf(s, placed, l.line, order.FieldID), l.times))
 	})
 }
 
@@ -254,7 +255,7 @@ func (c *compiler) orderCount(l orderCountLeaf) predicate.Contact {
 func (c *compiler) orderRevenue(l orderRevenueLeaf) predicate.Contact {
 	placed, ws := c.placedIn(l.withinDays), c.s.WorkspaceID()
 	return predicate.Contact(func(s *sql.Selector) {
-		orders := ordersOf(s, ws, placed, l.line, order.FieldID)
+		orders := c.ordersOf(s, placed, l.line, order.FieldID)
 		orders.Where(sql.EQ(orders.C(order.FieldCurrency), l.currency))
 		movements := sql.Dialect(s.Dialect()).Select(sql.Sum(ordermovement.FieldAmount)).From(sql.Table(ordermovement.Table))
 		movements.Where(sql.And(
@@ -284,13 +285,12 @@ func (c *compiler) orderLast(ctx context.Context, l orderLastLeaf) (predicate.Co
 	default:
 		return nil, fmt.Errorf("unsupported test %T for the last Order", l.when)
 	}
-	ws := c.s.WorkspaceID()
 	return predicate.Contact(func(s *sql.Selector) {
-		recent := sql.Exists(ordersOf(s, ws, placedSince(since), l.line, order.FieldID))
+		recent := sql.Exists(c.ordersOf(s, placedSince(since), l.line, order.FieldID))
 		if !before {
 			s.Where(recent)
 			return
 		}
-		s.Where(sql.And(sql.Exists(ordersOf(s, ws, nil, l.line, order.FieldID)), sql.Not(recent)))
+		s.Where(sql.And(sql.Exists(c.ordersOf(s, nil, l.line, order.FieldID)), sql.Not(recent)))
 	}), nil
 }

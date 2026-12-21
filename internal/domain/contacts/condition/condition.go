@@ -520,6 +520,7 @@ func (c eventCount) sum(selected *sql.Selector, aggregate string, bound any) *sq
 func atLeast(rows *sql.Selector, n int) *sql.Predicate {
 	switch {
 	case n <= 0:
+		// An order count may ask for at least 0, which every Contact holds.
 		return sql.Not(sql.False())
 	case n == 1:
 		return sql.Exists(rows)
@@ -612,11 +613,11 @@ func (c *compiler) event(ctx context.Context, l eventCountLeaf) (predicate.Conta
 	if !engagement || c.counted {
 		return predicate.Contact(func(s *sql.Selector) { s.Where(counted(s)) }), nil
 	}
-	row, err := c.workspace(ctx)
+	workspace, err := c.workspace(ctx)
 	if err != nil {
 		return nil, err
 	}
-	dflt := row.EngagementTrackingDefault
+	dflt := workspace.EngagementTrackingDefault
 	return predicate.Contact(func(s *sql.Selector) {
 		unknowns := make([]*sql.Predicate, 0, len(l.channels))
 		for _, channel := range l.channels {
