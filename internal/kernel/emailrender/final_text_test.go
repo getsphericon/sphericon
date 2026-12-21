@@ -192,3 +192,20 @@ func FuzzFinalHTMLToText(f *testing.F) {
 		assert.NotContains(t, text, hiddenMarker)
 	})
 }
+
+// A list keeps its items apart in the text part, each on a line of its own behind a dash, as the
+// reader sees it in the HTML.
+func TestHTMLToTextMarksTheItemsOfAList(t *testing.T) {
+	for name, markup := range map[string]string{
+		"a bulleted list": `<p>Bring</p><ul><li>Tea</li><li>Cake</li></ul><p>Thanks</p>`,
+		"a numbered list": `<p>Bring</p><ol><li>Tea</li><li>Cake</li></ol><p>Thanks</p>`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			text := emailrender.HTMLToText(markup)
+			final := emailrender.FinalHTMLToText(markup)
+
+			assert.Equal(t, "Bring\r\n\r\n\r\n- Tea\r\n- Cake\r\n\r\n\r\nThanks", strings.TrimSpace(text))
+			assert.Equal(t, text, final)
+		})
+	}
+}

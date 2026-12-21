@@ -97,7 +97,8 @@ func toText(markup string, final bool) string {
 // rawText is html2text's reading of the markup once its tree is prepared; markup that does not
 // parse is read as it is.
 func rawText(markup string, final bool) string {
-	var opts []html2text.Option
+	// A list item reads behind a dash, as the HTML shows it behind a bullet or a number.
+	opts := []html2text.Option{html2text.WithListSupport()}
 	if final {
 		opts = append(opts, html2text.WithLinksInnerText())
 	}
