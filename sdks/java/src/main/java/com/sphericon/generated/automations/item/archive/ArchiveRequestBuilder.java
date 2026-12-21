@@ -38,6 +38,7 @@ public class ArchiveRequestBuilder extends BaseRequestBuilder {
     /**
      * Archive an automation: it leaves the list, enrolls nobody (an active one is deactivated) and keeps its enrollments. It can be unarchived, inactive. Refused with 409 while it has active enrollments or an active rule enrolls contacts in it (`usedBy` names them).
      * @return a {@link AutomationResource}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -48,12 +49,14 @@ public class ArchiveRequestBuilder extends BaseRequestBuilder {
      * Archive an automation: it leaves the list, enrolls nobody (an active one is deactivated) and keeps its enrollments. It can be unarchived, inactive. Refused with 409 while it has active enrollments or an active rule enrolls contacts in it (`usedBy` names them).
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link AutomationResource}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
     public AutomationResource post(@jakarta.annotation.Nullable final java.util.function.Consumer<PostRequestConfiguration> requestConfiguration) {
         final RequestInformation requestInfo = toPostRequestInformation(requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, AutomationResource::createFromDiscriminatorValue);
     }

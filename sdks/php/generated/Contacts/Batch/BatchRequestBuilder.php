@@ -41,6 +41,7 @@ class BatchRequestBuilder extends BaseRequestBuilder
     public function post(UpsertContactsInput $body, ?BatchRequestBuilderPostRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toPostRequestInformation($body, $requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [UpsertContactsResult::class, 'createFromDiscriminatorValue'], $errorMappings);

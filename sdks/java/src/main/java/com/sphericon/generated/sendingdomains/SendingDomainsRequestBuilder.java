@@ -63,6 +63,7 @@ public class SendingDomainsRequestBuilder extends BaseRequestBuilder {
     /**
      * List resources with pagination
      * @return a {@link SendingDomainList}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -73,12 +74,14 @@ public class SendingDomainsRequestBuilder extends BaseRequestBuilder {
      * List resources with pagination
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link SendingDomainList}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
     public SendingDomainList get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
         final RequestInformation requestInfo = toGetRequestInformation(requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, SendingDomainList::createFromDiscriminatorValue);
     }
@@ -86,6 +89,7 @@ public class SendingDomainsRequestBuilder extends BaseRequestBuilder {
      * Create a resource
      * @param body Add a Sending domain; mints the DKIM keypair and returns the DNS records to publish.
      * @return a {@link SendingDomainResource}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -97,6 +101,7 @@ public class SendingDomainsRequestBuilder extends BaseRequestBuilder {
      * @param body Add a Sending domain; mints the DKIM keypair and returns the DNS records to publish.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link SendingDomainResource}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -104,6 +109,7 @@ public class SendingDomainsRequestBuilder extends BaseRequestBuilder {
         Objects.requireNonNull(body);
         final RequestInformation requestInfo = toPostRequestInformation(body, requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, SendingDomainResource::createFromDiscriminatorValue);
     }

@@ -11,7 +11,7 @@ import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
 import com.sphericon.generated.models.CreateTemplateInput;
 import com.sphericon.generated.models.ProblemDetails;
-import com.sphericon.generated.models.TemplatePage;
+import com.sphericon.generated.models.TemplateList;
 import com.sphericon.generated.models.TemplatePurpose;
 import com.sphericon.generated.models.TemplateResource;
 import com.sphericon.generated.templates.item.WithTemplateItemRequestBuilder;
@@ -42,7 +42,7 @@ public class TemplatesRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public TemplatesRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/templates{?page,pageSize,purpose*}", pathParameters);
+        super(requestAdapter, "{+baseurl}/templates{?cursor,limit,purpose*}", pathParameters);
     }
     /**
      * Instantiates a new {@link TemplatesRequestBuilder} and sets the default values.
@@ -50,34 +50,38 @@ public class TemplatesRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public TemplatesRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/templates{?page,pageSize,purpose*}", rawUrl);
+        super(requestAdapter, "{+baseurl}/templates{?cursor,limit,purpose*}", rawUrl);
     }
     /**
-     * List resources, a page at a time
-     * @return a {@link TemplatePage}
+     * List resources, newest first, a page at a time (ADR 0222)
+     * @return a {@link TemplateList}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public TemplatePage get() {
+    public TemplateList get() {
         return get(null);
     }
     /**
-     * List resources, a page at a time
+     * List resources, newest first, a page at a time (ADR 0222)
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return a {@link TemplatePage}
+     * @return a {@link TemplateList}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public TemplatePage get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
+    public TemplateList get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
         final RequestInformation requestInfo = toGetRequestInformation(requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
-        return this.requestAdapter.send(requestInfo, errorMapping, TemplatePage::createFromDiscriminatorValue);
+        return this.requestAdapter.send(requestInfo, errorMapping, TemplateList::createFromDiscriminatorValue);
     }
     /**
      * Create a resource
      * @param body Request body for creating a template
      * @return a {@link TemplateResource}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -89,6 +93,7 @@ public class TemplatesRequestBuilder extends BaseRequestBuilder {
      * @param body Request body for creating a template
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link TemplateResource}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -96,11 +101,12 @@ public class TemplatesRequestBuilder extends BaseRequestBuilder {
         Objects.requireNonNull(body);
         final RequestInformation requestInfo = toPostRequestInformation(body, requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, TemplateResource::createFromDiscriminatorValue);
     }
     /**
-     * List resources, a page at a time
+     * List resources, newest first, a page at a time (ADR 0222)
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
@@ -108,7 +114,7 @@ public class TemplatesRequestBuilder extends BaseRequestBuilder {
         return toGetRequestInformation(null);
     }
     /**
-     * List resources, a page at a time
+     * List resources, newest first, a page at a time (ADR 0222)
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */
@@ -154,20 +160,20 @@ public class TemplatesRequestBuilder extends BaseRequestBuilder {
         return new TemplatesRequestBuilder(rawUrl, requestAdapter);
     }
     /**
-     * List resources, a page at a time
+     * List resources, newest first, a page at a time (ADR 0222)
      */
     @jakarta.annotation.Generated("com.microsoft.kiota")
     public class GetQueryParameters implements QueryParameters {
         /**
-         * The number of the page, from 1: 1 when absent. A page past the last one is empty
+         * The `nextCursor` of the page before, opaque; absent for the first page
          */
         @jakarta.annotation.Nullable
-        public Integer page;
+        public String cursor;
         /**
-         * Most items on the page: 25 when absent, at most 100; a larger size is refused
+         * Most items on the page: 25 when absent, at most 100; a larger limit is refused
          */
         @jakarta.annotation.Nullable
-        public Integer pageSize;
+        public Integer limit;
         /**
          * Keeps the templates made for any of these purposes; every purpose when absent
          */
@@ -180,8 +186,8 @@ public class TemplatesRequestBuilder extends BaseRequestBuilder {
         @jakarta.annotation.Nonnull
         public Map<String, Object> toQueryParameters() {
             final Map<String, Object> allQueryParams = new HashMap();
-            allQueryParams.put("page", page);
-            allQueryParams.put("pageSize", pageSize);
+            allQueryParams.put("cursor", cursor);
+            allQueryParams.put("limit", limit);
             allQueryParams.put("purpose", purpose);
             return allQueryParams;
         }

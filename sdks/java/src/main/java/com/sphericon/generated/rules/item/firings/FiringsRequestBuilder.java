@@ -10,7 +10,7 @@ import com.microsoft.kiota.RequestOption;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
 import com.sphericon.generated.models.ProblemDetails;
-import com.sphericon.generated.models.RuleFiringPage;
+import com.sphericon.generated.models.RuleFiringList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
@@ -26,7 +26,7 @@ public class FiringsRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public FiringsRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/rules/{ruleId}/firings{?page,pageSize}", pathParameters);
+        super(requestAdapter, "{+baseurl}/rules/{ruleId}/firings{?cursor,limit}", pathParameters);
     }
     /**
      * Instantiates a new {@link FiringsRequestBuilder} and sets the default values.
@@ -34,29 +34,32 @@ public class FiringsRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public FiringsRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/rules/{ruleId}/firings{?page,pageSize}", rawUrl);
+        super(requestAdapter, "{+baseurl}/rules/{ruleId}/firings{?cursor,limit}", rawUrl);
     }
     /**
      * List a Rule&apos;s Firings, newest first. Needs the automations:read scope.
-     * @return a {@link RuleFiringPage}
+     * @return a {@link RuleFiringList}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public RuleFiringPage get() {
+    public RuleFiringList get() {
         return get(null);
     }
     /**
      * List a Rule&apos;s Firings, newest first. Needs the automations:read scope.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return a {@link RuleFiringPage}
+     * @return a {@link RuleFiringList}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public RuleFiringPage get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
+    public RuleFiringList get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
         final RequestInformation requestInfo = toGetRequestInformation(requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
-        return this.requestAdapter.send(requestInfo, errorMapping, RuleFiringPage::createFromDiscriminatorValue);
+        return this.requestAdapter.send(requestInfo, errorMapping, RuleFiringList::createFromDiscriminatorValue);
     }
     /**
      * List a Rule&apos;s Firings, newest first. Needs the automations:read scope.
@@ -94,15 +97,15 @@ public class FiringsRequestBuilder extends BaseRequestBuilder {
     @jakarta.annotation.Generated("com.microsoft.kiota")
     public class GetQueryParameters implements QueryParameters {
         /**
-         * The number of the page, from 1: 1 when absent. A page past the last one is empty
+         * The `nextCursor` of the page before, opaque; absent for the first page
          */
         @jakarta.annotation.Nullable
-        public Integer page;
+        public String cursor;
         /**
-         * Most items on the page: 25 when absent, at most 100; a larger size is refused
+         * Most items on the page: 25 when absent, at most 100; a larger limit is refused
          */
         @jakarta.annotation.Nullable
-        public Integer pageSize;
+        public Integer limit;
         /**
          * Extracts the query parameters into a map for the URI template parsing.
          * @return a {@link Map<String, Object>}
@@ -110,8 +113,8 @@ public class FiringsRequestBuilder extends BaseRequestBuilder {
         @jakarta.annotation.Nonnull
         public Map<String, Object> toQueryParameters() {
             final Map<String, Object> allQueryParams = new HashMap();
-            allQueryParams.put("page", page);
-            allQueryParams.put("pageSize", pageSize);
+            allQueryParams.put("cursor", cursor);
+            allQueryParams.put("limit", limit);
             return allQueryParams;
         }
     }

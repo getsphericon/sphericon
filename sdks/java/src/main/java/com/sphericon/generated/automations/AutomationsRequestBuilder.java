@@ -10,7 +10,7 @@ import com.microsoft.kiota.RequestOption;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
 import com.sphericon.generated.automations.item.WithAutomationItemRequestBuilder;
-import com.sphericon.generated.models.AutomationPage;
+import com.sphericon.generated.models.AutomationList;
 import com.sphericon.generated.models.AutomationResource;
 import com.sphericon.generated.models.CreateAutomationInput;
 import com.sphericon.generated.models.ProblemDetails;
@@ -41,7 +41,7 @@ public class AutomationsRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public AutomationsRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/automations{?archived,page,pageSize}", pathParameters);
+        super(requestAdapter, "{+baseurl}/automations{?archived,cursor,limit}", pathParameters);
     }
     /**
      * Instantiates a new {@link AutomationsRequestBuilder} and sets the default values.
@@ -49,34 +49,38 @@ public class AutomationsRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public AutomationsRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/automations{?archived,page,pageSize}", rawUrl);
+        super(requestAdapter, "{+baseurl}/automations{?archived,cursor,limit}", rawUrl);
     }
     /**
-     * List resources, a page at a time
-     * @return a {@link AutomationPage}
+     * List resources, newest first, a page at a time (ADR 0222)
+     * @return a {@link AutomationList}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public AutomationPage get() {
+    public AutomationList get() {
         return get(null);
     }
     /**
-     * List resources, a page at a time
+     * List resources, newest first, a page at a time (ADR 0222)
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return a {@link AutomationPage}
+     * @return a {@link AutomationList}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public AutomationPage get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
+    public AutomationList get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
         final RequestInformation requestInfo = toGetRequestInformation(requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
-        return this.requestAdapter.send(requestInfo, errorMapping, AutomationPage::createFromDiscriminatorValue);
+        return this.requestAdapter.send(requestInfo, errorMapping, AutomationList::createFromDiscriminatorValue);
     }
     /**
      * Create an inactive Automation. Selecting a Segment Trigger also requires segments:read.
      * @param body Request body for creating an automation (always created inactive)
      * @return a {@link AutomationResource}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -88,6 +92,7 @@ public class AutomationsRequestBuilder extends BaseRequestBuilder {
      * @param body Request body for creating an automation (always created inactive)
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link AutomationResource}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -95,11 +100,12 @@ public class AutomationsRequestBuilder extends BaseRequestBuilder {
         Objects.requireNonNull(body);
         final RequestInformation requestInfo = toPostRequestInformation(body, requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, AutomationResource::createFromDiscriminatorValue);
     }
     /**
-     * List resources, a page at a time
+     * List resources, newest first, a page at a time (ADR 0222)
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
@@ -107,7 +113,7 @@ public class AutomationsRequestBuilder extends BaseRequestBuilder {
         return toGetRequestInformation(null);
     }
     /**
-     * List resources, a page at a time
+     * List resources, newest first, a page at a time (ADR 0222)
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */
@@ -153,7 +159,7 @@ public class AutomationsRequestBuilder extends BaseRequestBuilder {
         return new AutomationsRequestBuilder(rawUrl, requestAdapter);
     }
     /**
-     * List resources, a page at a time
+     * List resources, newest first, a page at a time (ADR 0222)
      */
     @jakarta.annotation.Generated("com.microsoft.kiota")
     public class GetQueryParameters implements QueryParameters {
@@ -163,15 +169,15 @@ public class AutomationsRequestBuilder extends BaseRequestBuilder {
         @jakarta.annotation.Nullable
         public Boolean archived;
         /**
-         * The number of the page, from 1: 1 when absent. A page past the last one is empty
+         * The `nextCursor` of the page before, opaque; absent for the first page
          */
         @jakarta.annotation.Nullable
-        public Integer page;
+        public String cursor;
         /**
-         * Most items on the page: 25 when absent, at most 100; a larger size is refused
+         * Most items on the page: 25 when absent, at most 100; a larger limit is refused
          */
         @jakarta.annotation.Nullable
-        public Integer pageSize;
+        public Integer limit;
         /**
          * Extracts the query parameters into a map for the URI template parsing.
          * @return a {@link Map<String, Object>}
@@ -180,8 +186,8 @@ public class AutomationsRequestBuilder extends BaseRequestBuilder {
         public Map<String, Object> toQueryParameters() {
             final Map<String, Object> allQueryParams = new HashMap();
             allQueryParams.put("archived", archived);
-            allQueryParams.put("page", page);
-            allQueryParams.put("pageSize", pageSize);
+            allQueryParams.put("cursor", cursor);
+            allQueryParams.put("limit", limit);
             return allQueryParams;
         }
     }

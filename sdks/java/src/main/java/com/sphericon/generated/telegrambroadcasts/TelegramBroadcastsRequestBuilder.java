@@ -53,6 +53,7 @@ public class TelegramBroadcastsRequestBuilder extends BaseRequestBuilder {
      * Create a draft Telegram broadcast
      * @param body Request body for creating a Telegram broadcast: an omitted field takes its default
      * @return a {@link TelegramBroadcastResource}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -64,6 +65,7 @@ public class TelegramBroadcastsRequestBuilder extends BaseRequestBuilder {
      * @param body Request body for creating a Telegram broadcast: an omitted field takes its default
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link TelegramBroadcastResource}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -71,6 +73,7 @@ public class TelegramBroadcastsRequestBuilder extends BaseRequestBuilder {
         Objects.requireNonNull(body);
         final RequestInformation requestInfo = toPostRequestInformation(body, requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, TelegramBroadcastResource::createFromDiscriminatorValue);
     }

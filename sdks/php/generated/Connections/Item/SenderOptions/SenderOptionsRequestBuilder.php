@@ -41,6 +41,7 @@ class SenderOptionsRequestBuilder extends BaseRequestBuilder
     public function post(ConnectionOptionsInput $body, ?SenderOptionsRequestBuilderPostRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toPostRequestInformation($body, $requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [ConnectionOptionsPage::class, 'createFromDiscriminatorValue'], $errorMappings);

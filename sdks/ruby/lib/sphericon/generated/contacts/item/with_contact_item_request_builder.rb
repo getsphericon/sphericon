@@ -53,6 +53,7 @@ module Sphericon
           def delete(request_configuration = nil)
             request_info = to_delete_request_information(request_configuration)
             error_mapping = {}
+            error_mapping["429"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
             error_mapping["XXX"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
             @request_adapter.send_no_response_content_async(request_info, error_mapping)
           end
@@ -63,6 +64,7 @@ module Sphericon
           def get(request_configuration = nil)
             request_info = to_get_request_information(request_configuration)
             error_mapping = {}
+            error_mapping["429"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
             error_mapping["XXX"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
             @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::ContactResource.create_from_discriminator_value(pn) }, error_mapping)
           end
@@ -76,6 +78,9 @@ module Sphericon
 
             request_info = to_patch_request_information(body, request_configuration)
             error_mapping = {}
+            error_mapping["412"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
+            error_mapping["428"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
+            error_mapping["429"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
             error_mapping["XXX"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
             @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::ContactResource.create_from_discriminator_value(pn) }, error_mapping)
           end

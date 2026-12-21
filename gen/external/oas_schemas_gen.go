@@ -121,6 +121,9 @@ func (s *APITokenInfo) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
 }
 
+func (*APITokenInfo) meGetRes()     {}
+func (*APITokenInfo) tokensGetRes() {}
+
 // A page of the Workspace's API tokens, newest first with the id as the tiebreaker (ADR 0222); it
 // counts no total: follow `nextCursor` until it is null.
 // Ref: #/components/schemas/ApiTokenList
@@ -149,6 +152,8 @@ func (s *APITokenList) SetItems(val []APITokenInfo) {
 func (s *APITokenList) SetNextCursor(val NilString) {
 	s.NextCursor = val
 }
+
+func (*APITokenList) tokensListRes() {}
 
 // Every API token scope: the one vocabulary of the external API.
 // Ref: #/components/schemas/ApiTokenScope
@@ -1791,6 +1796,8 @@ func (s *AttentionList) GetItems() []AttentionItem {
 func (s *AttentionList) SetItems(val []AttentionItem) {
 	s.Items = val
 }
+
+func (*AttentionList) attentionGetRes() {}
 
 // The object that needs attention, by `type`.
 // Ref: #/components/schemas/AttentionObject
@@ -3799,47 +3806,35 @@ func (s *AuditCredentialKind) UnmarshalText(data []byte) error {
 	}
 }
 
-// A page of Audit entries, newest first by id, with the exact total of the entries that match the
-// filters (ADR 0342).
-// Ref: #/components/schemas/AuditEntryPage
-type AuditEntryPage struct {
-	// The items of the page, in the order of the list.
+// A page of Audit entries, newest first.
+// Ref: #/components/schemas/AuditEntryList
+type AuditEntryList struct {
 	Items []AuditEntryResource `json:"items"`
-	// How many items the whole list holds, whatever the page.
-	TotalItems int32 `json:"totalItems"`
-	// How many pages the list holds at this `pageSize`; 0 for an empty list.
-	TotalPages int32 `json:"totalPages"`
+	// Pass as `cursor` for the next page; null on the last page.
+	NextCursor NilString `json:"nextCursor"`
 }
 
 // GetItems returns the value of Items.
-func (s *AuditEntryPage) GetItems() []AuditEntryResource {
+func (s *AuditEntryList) GetItems() []AuditEntryResource {
 	return s.Items
 }
 
-// GetTotalItems returns the value of TotalItems.
-func (s *AuditEntryPage) GetTotalItems() int32 {
-	return s.TotalItems
-}
-
-// GetTotalPages returns the value of TotalPages.
-func (s *AuditEntryPage) GetTotalPages() int32 {
-	return s.TotalPages
+// GetNextCursor returns the value of NextCursor.
+func (s *AuditEntryList) GetNextCursor() NilString {
+	return s.NextCursor
 }
 
 // SetItems sets the value of Items.
-func (s *AuditEntryPage) SetItems(val []AuditEntryResource) {
+func (s *AuditEntryList) SetItems(val []AuditEntryResource) {
 	s.Items = val
 }
 
-// SetTotalItems sets the value of TotalItems.
-func (s *AuditEntryPage) SetTotalItems(val int32) {
-	s.TotalItems = val
+// SetNextCursor sets the value of NextCursor.
+func (s *AuditEntryList) SetNextCursor(val NilString) {
+	s.NextCursor = val
 }
 
-// SetTotalPages sets the value of TotalPages.
-func (s *AuditEntryPage) SetTotalPages(val int32) {
-	s.TotalPages = val
-}
+func (*AuditEntryList) auditEntriesListRes() {}
 
 // One immutable Audit entry (Enterprise).
 // Ref: #/components/schemas/AuditEntryResource
@@ -4441,6 +4436,8 @@ func (s *AutomationDraftReview) SetHosts(val []ReviewHost) {
 func (s *AutomationDraftReview) SetStructuralWarnings(val []AutomationStructuralWarning) {
 	s.StructuralWarnings = val
 }
+
+func (*AutomationDraftReview) automationsReviewRes() {}
 
 // Email delivery and engagement for this Automation.
 // Ref: #/components/schemas/AutomationEmailFigures
@@ -6101,6 +6098,37 @@ func (s *AutomationHTTPHeaderInput) SetValue(val OptString) {
 	s.Value = val
 }
 
+// A page of the Workspace's Automations. Newest first with the id as the tiebreaker (ADR 0222); it
+// counts no total: follow `nextCursor` until it is null.
+// Ref: #/components/schemas/AutomationList
+type AutomationList struct {
+	Items []AutomationResource `json:"items"`
+	// Pass as `cursor` for the next page; null on the last page.
+	NextCursor NilString `json:"nextCursor"`
+}
+
+// GetItems returns the value of Items.
+func (s *AutomationList) GetItems() []AutomationResource {
+	return s.Items
+}
+
+// GetNextCursor returns the value of NextCursor.
+func (s *AutomationList) GetNextCursor() NilString {
+	return s.NextCursor
+}
+
+// SetItems sets the value of Items.
+func (s *AutomationList) SetItems(val []AutomationResource) {
+	s.Items = val
+}
+
+// SetNextCursor sets the value of NextCursor.
+func (s *AutomationList) SetNextCursor(val NilString) {
+	s.NextCursor = val
+}
+
+func (*AutomationList) automationsListRes() {}
+
 // What one Notify step did in the current period, over every version that had it.
 // Ref: #/components/schemas/AutomationNotifyFigures
 type AutomationNotifyFigures struct {
@@ -6276,47 +6304,6 @@ func (s *AutomationOptOutSkippedCounts) GetNoDestination() int32 {
 // SetNoDestination sets the value of NoDestination.
 func (s *AutomationOptOutSkippedCounts) SetNoDestination(val int32) {
 	s.NoDestination = val
-}
-
-// A page of the Workspace's Automations, with the exact totals of the list (ADR 0342).
-// Ref: #/components/schemas/AutomationPage
-type AutomationPage struct {
-	// The items of the page, in the order of the list.
-	Items []AutomationResource `json:"items"`
-	// How many items the whole list holds, whatever the page.
-	TotalItems int32 `json:"totalItems"`
-	// How many pages the list holds at this `pageSize`; 0 for an empty list.
-	TotalPages int32 `json:"totalPages"`
-}
-
-// GetItems returns the value of Items.
-func (s *AutomationPage) GetItems() []AutomationResource {
-	return s.Items
-}
-
-// GetTotalItems returns the value of TotalItems.
-func (s *AutomationPage) GetTotalItems() int32 {
-	return s.TotalItems
-}
-
-// GetTotalPages returns the value of TotalPages.
-func (s *AutomationPage) GetTotalPages() int32 {
-	return s.TotalPages
-}
-
-// SetItems sets the value of Items.
-func (s *AutomationPage) SetItems(val []AutomationResource) {
-	s.Items = val
-}
-
-// SetTotalItems sets the value of TotalItems.
-func (s *AutomationPage) SetTotalItems(val int32) {
-	s.TotalItems = val
-}
-
-// SetTotalPages sets the value of TotalPages.
-func (s *AutomationPage) SetTotalPages(val int32) {
-	s.TotalPages = val
 }
 
 // A path of Steps, in the order an Enrollment walks them. A version's Steps are its root path.
@@ -6788,6 +6775,8 @@ func (s *AutomationReport) SetSplits(val []AutomationSplitFigures) {
 	s.Splits = val
 }
 
+func (*AutomationReport) automationsReportRes() {}
+
 // The length of the period an automation's results are read over, in Report days (ADR 0057), today
 // included.
 // Ref: #/components/schemas/AutomationReportPeriod
@@ -7048,6 +7037,8 @@ func (s *AutomationResourceHeaders) SetLocation(val string) {
 func (s *AutomationResourceHeaders) SetResponse(val AutomationResource) {
 	s.Response = val
 }
+
+func (*AutomationResourceHeaders) automationsCreateRes() {}
 
 // An automation's results over a period of Report days, read from its enrollments, with the period
 // just before it to compare with.
@@ -10701,6 +10692,38 @@ func (s *AutomationsGetOKHeaders) SetResponse(val AutomationResource) {
 	s.Response = val
 }
 
+func (*AutomationsGetOKHeaders) automationsArchiveRes()    {}
+func (*AutomationsGetOKHeaders) automationsDeactivateRes() {}
+func (*AutomationsGetOKHeaders) automationsGetRes()        {}
+func (*AutomationsGetOKHeaders) automationsPublishRes()    {}
+func (*AutomationsGetOKHeaders) automationsRevertRes()     {}
+func (*AutomationsGetOKHeaders) automationsUnarchiveRes()  {}
+func (*AutomationsGetOKHeaders) automationsUpdateRes()     {}
+
+type AutomationsPublishPreconditionFailed ProblemDetails
+
+func (*AutomationsPublishPreconditionFailed) automationsPublishRes() {}
+
+type AutomationsPublishPreconditionRequired ProblemDetails
+
+func (*AutomationsPublishPreconditionRequired) automationsPublishRes() {}
+
+type AutomationsRevertPreconditionFailed ProblemDetails
+
+func (*AutomationsRevertPreconditionFailed) automationsRevertRes() {}
+
+type AutomationsRevertPreconditionRequired ProblemDetails
+
+func (*AutomationsRevertPreconditionRequired) automationsRevertRes() {}
+
+type AutomationsUpdatePreconditionFailed ProblemDetails
+
+func (*AutomationsUpdatePreconditionFailed) automationsUpdateRes() {}
+
+type AutomationsUpdatePreconditionRequired ProblemDetails
+
+func (*AutomationsUpdatePreconditionRequired) automationsUpdateRes() {}
+
 // A Wait for event waits for an Event one of its Event matchers matches, on the Contact its Condition,
 // if any, holds for (ADR 0124, ADR 0180).
 // Ref: #/components/schemas/AwaitedEvent
@@ -13506,6 +13529,8 @@ func (s *BrandKitResourceHeaders) SetResponse(val BrandKitResource) {
 	s.Response = val
 }
 
+func (*BrandKitResourceHeaders) brandKitGetRes() {}
+
 // The Channel a Broadcast sends on, fixed when it is created (ADR 0080).
 // Ref: #/components/schemas/BroadcastChannel
 type BroadcastChannel string
@@ -13750,47 +13775,36 @@ func (s *BroadcastFigures) SetFailureRate(val float32) {
 	s.FailureRate = val
 }
 
-// A page of the Workspace's Broadcasts of every Channel, each as its summary, with the exact totals of
-// the list (ADR 0342).
-// Ref: #/components/schemas/BroadcastPage
-type BroadcastPage struct {
-	// The items of the page, in the order of the list.
+// A page of the Workspace's Broadcasts of every Channel, each as its summary. Newest first with the id
+// as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
+// Ref: #/components/schemas/BroadcastList
+type BroadcastList struct {
 	Items []BroadcastSummary `json:"items"`
-	// How many items the whole list holds, whatever the page.
-	TotalItems int32 `json:"totalItems"`
-	// How many pages the list holds at this `pageSize`; 0 for an empty list.
-	TotalPages int32 `json:"totalPages"`
+	// Pass as `cursor` for the next page; null on the last page.
+	NextCursor NilString `json:"nextCursor"`
 }
 
 // GetItems returns the value of Items.
-func (s *BroadcastPage) GetItems() []BroadcastSummary {
+func (s *BroadcastList) GetItems() []BroadcastSummary {
 	return s.Items
 }
 
-// GetTotalItems returns the value of TotalItems.
-func (s *BroadcastPage) GetTotalItems() int32 {
-	return s.TotalItems
-}
-
-// GetTotalPages returns the value of TotalPages.
-func (s *BroadcastPage) GetTotalPages() int32 {
-	return s.TotalPages
+// GetNextCursor returns the value of NextCursor.
+func (s *BroadcastList) GetNextCursor() NilString {
+	return s.NextCursor
 }
 
 // SetItems sets the value of Items.
-func (s *BroadcastPage) SetItems(val []BroadcastSummary) {
+func (s *BroadcastList) SetItems(val []BroadcastSummary) {
 	s.Items = val
 }
 
-// SetTotalItems sets the value of TotalItems.
-func (s *BroadcastPage) SetTotalItems(val int32) {
-	s.TotalItems = val
+// SetNextCursor sets the value of NextCursor.
+func (s *BroadcastList) SetNextCursor(val NilString) {
+	s.NextCursor = val
 }
 
-// SetTotalPages sets the value of TotalPages.
-func (s *BroadcastPage) SetTotalPages(val int32) {
-	s.TotalPages = val
-}
+func (*BroadcastList) broadcastsListRes() {}
 
 // Delivery report of a broadcast, per Channel (ADR 0080). A figure the broadcast's Channel does not
 // report is null, never zero: Telegram reports no delivered, opened, bounced or complained count and
@@ -14181,6 +14195,8 @@ func (s *BroadcastReport) SetNotYetDueCount(val int32) {
 	s.NotYetDueCount = val
 }
 
+func (*BroadcastReport) broadcastsReportRes() {}
+
 // What a person approves when they schedule or send a broadcast (ADR 0132, ADR 0272): who wrote it
 // since it was last scheduled or sent, who last changed its segment, how many recipients it would take
 // and every reason Schedule would refuse it now. It is answered for any broadcast that can be read,
@@ -14279,6 +14295,8 @@ func (s *BroadcastReview) SetRefusals(val []ReviewRefusal) {
 func (s *BroadcastReview) SetWarnings(val []ReviewWarning) {
 	s.Warnings = val
 }
+
+func (*BroadcastReview) broadcastsReviewRes() {}
 
 // A Broadcast's schedule, by `kind`: the moment it sends at, or the local time it sends at in each
 // Recipient's time zone (ADR 0157).
@@ -14785,8 +14803,43 @@ func (s *BroadcastSummaryHeaders) SetResponse(val BroadcastSummary) {
 	s.Response = val
 }
 
+func (*BroadcastSummaryHeaders) broadcastsArchiveRes()    {}
+func (*BroadcastSummaryHeaders) broadcastsCancelRes()     {}
+func (*BroadcastSummaryHeaders) broadcastsGetRes()        {}
+func (*BroadcastSummaryHeaders) broadcastsGetSegmentRes() {}
+func (*BroadcastSummaryHeaders) broadcastsScheduleRes()   {}
+func (*BroadcastSummaryHeaders) broadcastsSetSegmentRes() {}
+func (*BroadcastSummaryHeaders) broadcastsUnarchiveRes()  {}
+func (*BroadcastSummaryHeaders) broadcastsUnscheduleRes() {}
+
 // BroadcastsDeleteSegmentNoContent is response for BroadcastsDeleteSegment operation.
 type BroadcastsDeleteSegmentNoContent struct{}
+
+func (*BroadcastsDeleteSegmentNoContent) broadcastsDeleteSegmentRes() {}
+
+type BroadcastsDeleteSegmentPreconditionFailed ProblemDetails
+
+func (*BroadcastsDeleteSegmentPreconditionFailed) broadcastsDeleteSegmentRes() {}
+
+type BroadcastsDeleteSegmentPreconditionRequired ProblemDetails
+
+func (*BroadcastsDeleteSegmentPreconditionRequired) broadcastsDeleteSegmentRes() {}
+
+type BroadcastsSchedulePreconditionFailed ProblemDetails
+
+func (*BroadcastsSchedulePreconditionFailed) broadcastsScheduleRes() {}
+
+type BroadcastsSchedulePreconditionRequired ProblemDetails
+
+func (*BroadcastsSchedulePreconditionRequired) broadcastsScheduleRes() {}
+
+type BroadcastsSetSegmentPreconditionFailed ProblemDetails
+
+func (*BroadcastsSetSegmentPreconditionFailed) broadcastsSetSegmentRes() {}
+
+type BroadcastsSetSegmentPreconditionRequired ProblemDetails
+
+func (*BroadcastsSetSegmentPreconditionRequired) broadcastsSetSegmentRes() {}
 
 // Safe diagnostic for one operation, in the order received.
 // Ref: #/components/schemas/BusinessOperation
@@ -15049,47 +15102,36 @@ func (s *CapturedMessageHeader) SetValue(val string) {
 	s.Value = val
 }
 
-// A page of the Captured messages, without their content, newest first, with the exact totals of the
-// list (ADR 0342).
-// Ref: #/components/schemas/CapturedMessagePage
-type CapturedMessagePage struct {
-	// The items of the page, in the order of the list.
+// A page of the Captured messages, without their content. Newest first with the id as the tiebreaker
+// (ADR 0222); it counts no total: follow `nextCursor` until it is null.
+// Ref: #/components/schemas/CapturedMessageList
+type CapturedMessageList struct {
 	Items []CapturedMessageSummary `json:"items"`
-	// How many items the whole list holds, whatever the page.
-	TotalItems int32 `json:"totalItems"`
-	// How many pages the list holds at this `pageSize`; 0 for an empty list.
-	TotalPages int32 `json:"totalPages"`
+	// Pass as `cursor` for the next page; null on the last page.
+	NextCursor NilString `json:"nextCursor"`
 }
 
 // GetItems returns the value of Items.
-func (s *CapturedMessagePage) GetItems() []CapturedMessageSummary {
+func (s *CapturedMessageList) GetItems() []CapturedMessageSummary {
 	return s.Items
 }
 
-// GetTotalItems returns the value of TotalItems.
-func (s *CapturedMessagePage) GetTotalItems() int32 {
-	return s.TotalItems
-}
-
-// GetTotalPages returns the value of TotalPages.
-func (s *CapturedMessagePage) GetTotalPages() int32 {
-	return s.TotalPages
+// GetNextCursor returns the value of NextCursor.
+func (s *CapturedMessageList) GetNextCursor() NilString {
+	return s.NextCursor
 }
 
 // SetItems sets the value of Items.
-func (s *CapturedMessagePage) SetItems(val []CapturedMessageSummary) {
+func (s *CapturedMessageList) SetItems(val []CapturedMessageSummary) {
 	s.Items = val
 }
 
-// SetTotalItems sets the value of TotalItems.
-func (s *CapturedMessagePage) SetTotalItems(val int32) {
-	s.TotalItems = val
+// SetNextCursor sets the value of NextCursor.
+func (s *CapturedMessageList) SetNextCursor(val NilString) {
+	s.NextCursor = val
 }
 
-// SetTotalPages sets the value of TotalPages.
-func (s *CapturedMessagePage) SetTotalPages(val int32) {
-	s.TotalPages = val
-}
+func (*CapturedMessageList) capturedMessagesListRes() {}
 
 // A message a Test inbox kept instead of sending it out: what the recipient would have received.
 // Ref: #/components/schemas/CapturedMessageResource
@@ -15276,6 +15318,8 @@ func (s *CapturedMessageResource) SetHeaders(val []CapturedMessageHeader) {
 func (s *CapturedMessageResource) SetLinks(val []string) {
 	s.Links = val
 }
+
+func (*CapturedMessageResource) capturedMessagesGetRes() {}
 
 // A Captured message as the list shows it: without the content.
 // Ref: #/components/schemas/CapturedMessageSummary
@@ -15482,8 +15526,12 @@ func (s *CapturedMessageSurface) UnmarshalText(data []byte) error {
 // CapturedMessagesDeleteAllNoContent is response for CapturedMessagesDeleteAll operation.
 type CapturedMessagesDeleteAllNoContent struct{}
 
+func (*CapturedMessagesDeleteAllNoContent) capturedMessagesDeleteAllRes() {}
+
 // CapturedMessagesDeleteNoContent is response for CapturedMessagesDelete operation.
 type CapturedMessagesDeleteNoContent struct{}
+
+func (*CapturedMessagesDeleteNoContent) capturedMessagesDeleteRes() {}
 
 // A Contact's consent on one Channel it has, or had, a Destination on.
 // Ref: #/components/schemas/ChannelConsent
@@ -16320,46 +16368,36 @@ func (s *ConditionTruth) UnmarshalText(data []byte) error {
 	}
 }
 
-// A page of Confirmations, newest first by id, with the exact totals of the list (ADR 0342).
-// Ref: #/components/schemas/ConfirmationPage
-type ConfirmationPage struct {
-	// The items of the page, in the order of the list.
+// A page of Confirmations. Newest first with the id as the tiebreaker (ADR 0222); it counts no total:
+// follow `nextCursor` until it is null.
+// Ref: #/components/schemas/ConfirmationList
+type ConfirmationList struct {
 	Items []ConfirmationResource `json:"items"`
-	// How many items the whole list holds, whatever the page.
-	TotalItems int32 `json:"totalItems"`
-	// How many pages the list holds at this `pageSize`; 0 for an empty list.
-	TotalPages int32 `json:"totalPages"`
+	// Pass as `cursor` for the next page; null on the last page.
+	NextCursor NilString `json:"nextCursor"`
 }
 
 // GetItems returns the value of Items.
-func (s *ConfirmationPage) GetItems() []ConfirmationResource {
+func (s *ConfirmationList) GetItems() []ConfirmationResource {
 	return s.Items
 }
 
-// GetTotalItems returns the value of TotalItems.
-func (s *ConfirmationPage) GetTotalItems() int32 {
-	return s.TotalItems
-}
-
-// GetTotalPages returns the value of TotalPages.
-func (s *ConfirmationPage) GetTotalPages() int32 {
-	return s.TotalPages
+// GetNextCursor returns the value of NextCursor.
+func (s *ConfirmationList) GetNextCursor() NilString {
+	return s.NextCursor
 }
 
 // SetItems sets the value of Items.
-func (s *ConfirmationPage) SetItems(val []ConfirmationResource) {
+func (s *ConfirmationList) SetItems(val []ConfirmationResource) {
 	s.Items = val
 }
 
-// SetTotalItems sets the value of TotalItems.
-func (s *ConfirmationPage) SetTotalItems(val int32) {
-	s.TotalItems = val
+// SetNextCursor sets the value of NextCursor.
+func (s *ConfirmationList) SetNextCursor(val NilString) {
+	s.NextCursor = val
 }
 
-// SetTotalPages sets the value of TotalPages.
-func (s *ConfirmationPage) SetTotalPages(val int32) {
-	s.TotalPages = val
-}
+func (*ConfirmationList) confirmationsListRes() {}
 
 // How a Confirmation was obtained, strongest first: a double opt-in (the person clicked the link), a
 // keyword (the person texted START), imported (consent an API client or an import collected itself,
@@ -16490,6 +16528,8 @@ func (s *ConfirmationRequestResult) SetOutcome(val ConfirmationRequestOutcome) {
 	s.Outcome = val
 }
 
+func (*ConfirmationRequestResult) confirmationRequestsCreateRes() {}
+
 // A recorded consent of a destination on a Channel (ADR 0077): on `sms` a text goes only to a number
 // that has one.
 // Ref: #/components/schemas/ConfirmationResource
@@ -16592,6 +16632,8 @@ func (s *ConfirmationResource) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
 }
 
+func (*ConfirmationResource) confirmationsGetRes() {}
+
 // ConfirmationResourceHeaders wraps ConfirmationResource with response headers.
 type ConfirmationResourceHeaders struct {
 	Location string
@@ -16617,6 +16659,8 @@ func (s *ConfirmationResourceHeaders) SetLocation(val string) {
 func (s *ConfirmationResourceHeaders) SetResponse(val ConfirmationResource) {
 	s.Response = val
 }
+
+func (*ConfirmationResourceHeaders) confirmationsCreateRes() {}
 
 // Ref: #/components/schemas/ConnectionAccountBalance
 type ConnectionAccountBalance struct {
@@ -16716,6 +16760,8 @@ func (s *ConnectionCheck) SetWarnings(val []SenderWarning) {
 func (s *ConnectionCheck) SetAccountBalance(val OptConnectionAccountBalance) {
 	s.AccountBalance = val
 }
+
+func (*ConnectionCheck) connectionsCheckRes() {}
 
 // What an account check found standing in the account's way.
 // Ref: #/components/schemas/ConnectionCheckIssue
@@ -16859,6 +16905,8 @@ func (s *ConnectionDependencies) SetTopicSubscriptions(val bool) {
 	s.TopicSubscriptions = val
 }
 
+func (*ConnectionDependencies) connectionsDependenciesRes() {}
+
 // Ref: #/components/schemas/ConnectionFeatureCheck
 type ConnectionFeatureCheck struct {
 	Capability   ProviderCapability   `json:"capability"`
@@ -16989,6 +17037,8 @@ func (s *ConnectionList) SetNextCursor(val NilString) {
 	s.NextCursor = val
 }
 
+func (*ConnectionList) connectionsListRes() {}
+
 // Ref: #/components/schemas/ConnectionOption
 type ConnectionOption struct {
 	Value string `json:"value"`
@@ -17102,6 +17152,8 @@ func (s *ConnectionOptionsPage) SetOptions(val []ConnectionOption) {
 func (s *ConnectionOptionsPage) SetNextPageToken(val string) {
 	s.NextPageToken = val
 }
+
+func (*ConnectionOptionsPage) connectionsSenderOptionsRes() {}
 
 // Ref: #/components/schemas/ConnectionPermissionCheck
 type ConnectionPermissionCheck struct {
@@ -17293,6 +17345,11 @@ func (s *ConnectionResource) SetStanding(val ConnectionStanding) {
 	s.Standing = val
 }
 
+func (*ConnectionResource) connectionsGetRes()    {}
+func (*ConnectionResource) connectionsPauseRes()  {}
+func (*ConnectionResource) connectionsResumeRes() {}
+func (*ConnectionResource) connectionsUpdateRes() {}
+
 // ConnectionResourceHeaders wraps ConnectionResource with response headers.
 type ConnectionResourceHeaders struct {
 	Location string
@@ -17318,6 +17375,8 @@ func (s *ConnectionResourceHeaders) SetLocation(val string) {
 func (s *ConnectionResourceHeaders) SetResponse(val ConnectionResource) {
 	s.Response = val
 }
+
+func (*ConnectionResourceHeaders) connectionsCreateRes() {}
 
 // A sending route that still depends on the Connection.
 // Ref: #/components/schemas/ConnectionSender
@@ -17537,11 +17596,17 @@ func (s *ConnectionStandingWarning) UnmarshalText(data []byte) error {
 // ConnectionsDeleteAuthorizationNoContent is response for ConnectionsDeleteAuthorization operation.
 type ConnectionsDeleteAuthorizationNoContent struct{}
 
+func (*ConnectionsDeleteAuthorizationNoContent) connectionsDeleteAuthorizationRes() {}
+
 // ConnectionsDeleteNoContent is response for ConnectionsDelete operation.
 type ConnectionsDeleteNoContent struct{}
 
+func (*ConnectionsDeleteNoContent) connectionsDeleteRes() {}
+
 // ConnectionsRetryStoreOrderEventNoContent is response for ConnectionsRetryStoreOrderEvent operation.
 type ConnectionsRetryStoreOrderEventNoContent struct{}
+
+func (*ConnectionsRetryStoreOrderEventNoContent) connectionsRetryStoreOrderEventRes() {}
 
 // An Automation the consent read names, archived or not.
 // Ref: #/components/schemas/ConsentAutomation
@@ -18346,6 +18411,8 @@ func (s *ContactConsent) SetBroadcasts(val []ConsentBroadcast) {
 func (s *ContactConsent) SetTopics(val []ConsentTopic) {
 	s.Topics = val
 }
+
+func (*ContactConsent) contactConsentsGetRes() {}
 
 type ContactDataExportsCreateOKApplicationOctetStream struct {
 	Data io.Reader
@@ -19791,46 +19858,36 @@ func (s *ContactExportVisitor) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
 }
 
-// A page of the Workspace's Contacts, ascending by id, with the exact totals of the list (ADR 0342).
-// Ref: #/components/schemas/ContactPage
-type ContactPage struct {
-	// The items of the page, in the order of the list.
+// A page of the Workspace's Contacts, newest first with the id as the tiebreaker (ADR 0222). It counts
+// no total: follow `nextCursor` until it is null.
+// Ref: #/components/schemas/ContactList
+type ContactList struct {
 	Items []ContactResource `json:"items"`
-	// How many items the whole list holds, whatever the page.
-	TotalItems int32 `json:"totalItems"`
-	// How many pages the list holds at this `pageSize`; 0 for an empty list.
-	TotalPages int32 `json:"totalPages"`
+	// Pass as `cursor` for the next page; null on the last page.
+	NextCursor NilString `json:"nextCursor"`
 }
 
 // GetItems returns the value of Items.
-func (s *ContactPage) GetItems() []ContactResource {
+func (s *ContactList) GetItems() []ContactResource {
 	return s.Items
 }
 
-// GetTotalItems returns the value of TotalItems.
-func (s *ContactPage) GetTotalItems() int32 {
-	return s.TotalItems
-}
-
-// GetTotalPages returns the value of TotalPages.
-func (s *ContactPage) GetTotalPages() int32 {
-	return s.TotalPages
+// GetNextCursor returns the value of NextCursor.
+func (s *ContactList) GetNextCursor() NilString {
+	return s.NextCursor
 }
 
 // SetItems sets the value of Items.
-func (s *ContactPage) SetItems(val []ContactResource) {
+func (s *ContactList) SetItems(val []ContactResource) {
 	s.Items = val
 }
 
-// SetTotalItems sets the value of TotalItems.
-func (s *ContactPage) SetTotalItems(val int32) {
-	s.TotalItems = val
+// SetNextCursor sets the value of NextCursor.
+func (s *ContactList) SetNextCursor(val NilString) {
+	s.NextCursor = val
 }
 
-// SetTotalPages sets the value of TotalPages.
-func (s *ContactPage) SetTotalPages(val int32) {
-	s.TotalPages = val
-}
+func (*ContactList) contactsListRes() {}
 
 // Contact resource.
 // Ref: #/components/schemas/ContactResource
@@ -20068,50 +20125,12 @@ func (s *ContactResourceHeaders) SetResponse(val ContactResource) {
 	s.Response = val
 }
 
-// A page of the Tags a Contact has, ordered by name, with the exact totals of the Contact's Tags (ADR
-// 0342).
-// Ref: #/components/schemas/ContactTagPage
-type ContactTagPage struct {
-	// The items of the page, in the order of the list.
-	Items []TagResource `json:"items"`
-	// How many items the whole list holds, whatever the page.
-	TotalItems int32 `json:"totalItems"`
-	// How many pages the list holds at this `pageSize`; 0 for an empty list.
-	TotalPages int32 `json:"totalPages"`
-}
-
-// GetItems returns the value of Items.
-func (s *ContactTagPage) GetItems() []TagResource {
-	return s.Items
-}
-
-// GetTotalItems returns the value of TotalItems.
-func (s *ContactTagPage) GetTotalItems() int32 {
-	return s.TotalItems
-}
-
-// GetTotalPages returns the value of TotalPages.
-func (s *ContactTagPage) GetTotalPages() int32 {
-	return s.TotalPages
-}
-
-// SetItems sets the value of Items.
-func (s *ContactTagPage) SetItems(val []TagResource) {
-	s.Items = val
-}
-
-// SetTotalItems sets the value of TotalItems.
-func (s *ContactTagPage) SetTotalItems(val int32) {
-	s.TotalItems = val
-}
-
-// SetTotalPages sets the value of TotalPages.
-func (s *ContactTagPage) SetTotalPages(val int32) {
-	s.TotalPages = val
-}
+func (*ContactResourceHeaders) contactsCreateRes() {}
 
 // ContactsDeleteNoContent is response for ContactsDelete operation.
 type ContactsDeleteNoContent struct{}
+
+func (*ContactsDeleteNoContent) contactsDeleteRes() {}
 
 // ContactsGetOKHeaders wraps ContactResource with response headers.
 type ContactsGetOKHeaders struct {
@@ -20138,6 +20157,17 @@ func (s *ContactsGetOKHeaders) SetETag(val string) {
 func (s *ContactsGetOKHeaders) SetResponse(val ContactResource) {
 	s.Response = val
 }
+
+func (*ContactsGetOKHeaders) contactsGetRes()    {}
+func (*ContactsGetOKHeaders) contactsUpdateRes() {}
+
+type ContactsUpdatePreconditionFailed ProblemDetails
+
+func (*ContactsUpdatePreconditionFailed) contactsUpdateRes() {}
+
+type ContactsUpdatePreconditionRequired ProblemDetails
+
+func (*ContactsUpdatePreconditionRequired) contactsUpdateRes() {}
 
 // One figure of a Control group period, for the Control group and for the rest of the Contacts: the
 // difference is the rest's minus the Control group's, which is what the marketing adds, with its 95%
@@ -20344,6 +20374,8 @@ func (s *ControlGroupReport) GetPeriods() []ControlGroupPeriodReport {
 func (s *ControlGroupReport) SetPeriods(val []ControlGroupPeriodReport) {
 	s.Periods = val
 }
+
+func (*ControlGroupReport) workspaceControlGroupReportRes() {}
 
 type ControlGroupShare int32
 
@@ -20967,6 +20999,9 @@ func (s *CreateAPITokenResponseHeaders) SetLocation(val string) {
 func (s *CreateAPITokenResponseHeaders) SetResponse(val CreateAPITokenResponse) {
 	s.Response = val
 }
+
+func (*CreateAPITokenResponseHeaders) initialTokensCreateRes() {}
+func (*CreateAPITokenResponseHeaders) tokensCreateRes()        {}
 
 // Request body for creating an automation (always created inactive).
 // Ref: #/components/schemas/CreateAutomationInput
@@ -22381,47 +22416,36 @@ func (s *CustomFieldLeafKind) UnmarshalText(data []byte) error {
 	}
 }
 
-// A page of the Workspace's Custom fields, ascending by id, with the exact totals of the catalogue
-// (ADR 0342).
-// Ref: #/components/schemas/CustomFieldPage
-type CustomFieldPage struct {
-	// The items of the page, in the order of the list.
+// A page of Custom fields. Newest first with the id as the tiebreaker (ADR 0222); it counts no total:
+// follow `nextCursor` until it is null.
+// Ref: #/components/schemas/CustomFieldList
+type CustomFieldList struct {
 	Items []CustomFieldResource `json:"items"`
-	// How many items the whole list holds, whatever the page.
-	TotalItems int32 `json:"totalItems"`
-	// How many pages the list holds at this `pageSize`; 0 for an empty list.
-	TotalPages int32 `json:"totalPages"`
+	// Pass as `cursor` for the next page; null on the last page.
+	NextCursor NilString `json:"nextCursor"`
 }
 
 // GetItems returns the value of Items.
-func (s *CustomFieldPage) GetItems() []CustomFieldResource {
+func (s *CustomFieldList) GetItems() []CustomFieldResource {
 	return s.Items
 }
 
-// GetTotalItems returns the value of TotalItems.
-func (s *CustomFieldPage) GetTotalItems() int32 {
-	return s.TotalItems
-}
-
-// GetTotalPages returns the value of TotalPages.
-func (s *CustomFieldPage) GetTotalPages() int32 {
-	return s.TotalPages
+// GetNextCursor returns the value of NextCursor.
+func (s *CustomFieldList) GetNextCursor() NilString {
+	return s.NextCursor
 }
 
 // SetItems sets the value of Items.
-func (s *CustomFieldPage) SetItems(val []CustomFieldResource) {
+func (s *CustomFieldList) SetItems(val []CustomFieldResource) {
 	s.Items = val
 }
 
-// SetTotalItems sets the value of TotalItems.
-func (s *CustomFieldPage) SetTotalItems(val int32) {
-	s.TotalItems = val
+// SetNextCursor sets the value of NextCursor.
+func (s *CustomFieldList) SetNextCursor(val NilString) {
+	s.NextCursor = val
 }
 
-// SetTotalPages sets the value of TotalPages.
-func (s *CustomFieldPage) SetTotalPages(val int32) {
-	s.TotalPages = val
-}
+func (*CustomFieldList) customFieldsListRes() {}
 
 // Custom field definition: a typed, named Contact attribute (ADR 0006).
 // Ref: #/components/schemas/CustomFieldResource
@@ -22550,6 +22574,9 @@ func (s *CustomFieldResourceHeaders) SetETag(val string) {
 func (s *CustomFieldResourceHeaders) SetResponse(val CustomFieldResource) {
 	s.Response = val
 }
+
+func (*CustomFieldResourceHeaders) customFieldsGetRes()    {}
+func (*CustomFieldResourceHeaders) customFieldsUpdateRes() {}
 
 // What a Custom field test asks of the field's value, by `kind`. Which tests and operators a field
 // takes depends on its type, which the Custom field lists as `conditionTests`; a test the type does
@@ -22961,6 +22988,16 @@ func (s *CustomFieldUnreadCount) SetCount(val int32) {
 	s.Count = val
 }
 
+func (*CustomFieldUnreadCount) customFieldsUnreadCountRes() {}
+
+type CustomFieldsUpdatePreconditionFailed ProblemDetails
+
+func (*CustomFieldsUpdatePreconditionFailed) customFieldsUpdateRes() {}
+
+type CustomFieldsUpdatePreconditionRequired ProblemDetails
+
+func (*CustomFieldsUpdatePreconditionRequired) customFieldsUpdateRes() {}
+
 // A customer action in a customer-owned namespace.
 // Ref: #/components/schemas/CustomerEventSelection
 type CustomerEventSelection struct {
@@ -23229,6 +23266,8 @@ func (s *CustomerImportPage) SetSkipped(val int64) {
 	s.Skipped = val
 }
 
+func (*CustomerImportPage) connectionsRunCustomerImportRes() {}
+
 // Ref: #/components/schemas/CustomerImportPageInput
 type CustomerImportPageInput struct {
 	SyncMode   string                 `json:"syncMode"`
@@ -23303,6 +23342,8 @@ func (s *CustomerImportPreview) SetNextPageToken(val string) {
 	s.NextPageToken = val
 }
 
+func (*CustomerImportPreview) connectionsCreateCustomerImportPreviewRes() {}
+
 // Selection and saved progress of a Connection's customer Import stream.
 // Ref: #/components/schemas/CustomerImportSettings
 type CustomerImportSettings struct {
@@ -23362,6 +23403,9 @@ func (s *CustomerImportSettings) SetParameters(val ImportStreamParameters) {
 func (s *CustomerImportSettings) SetProgress(val CustomerImportPage) {
 	s.Progress = val
 }
+
+func (*CustomerImportSettings) connectionsGetCustomerImportRes()    {}
+func (*CustomerImportSettings) connectionsUpdateCustomerImportRes() {}
 
 // A customer action in a customer-owned namespace.
 // Ref: #/components/schemas/CustomerWebhookSelectionInput
@@ -24205,6 +24249,8 @@ func (s *DestinationState) SetEngagementTracking(val EngagementTrackingConsent) 
 	s.EngagementTracking = val
 }
 
+func (*DestinationState) destinationLookupsCreateRes() {}
+
 // The Suppression standing on a Destination: why, and since when.
 // Ref: #/components/schemas/DestinationSuppression
 type DestinationSuppression struct {
@@ -24303,6 +24349,8 @@ func (s *DryRunHTTPStepResult) SetErrorKind(val OptAutomationHTTPErrorKind) {
 func (s *DryRunHTTPStepResult) SetDetail(val OptString) {
 	s.Detail = val
 }
+
+func (*DryRunHTTPStepResult) hTTPStepPreviewsCreateRes() {}
 
 // Request body for dry-running a Rule on a stored Event.
 // Ref: #/components/schemas/DryRunRuleInput
@@ -25361,6 +25409,8 @@ func (s *EmailBroadcastResourceHeaders) SetResponse(val EmailBroadcastResource) 
 	s.Response = val
 }
 
+func (*EmailBroadcastResourceHeaders) emailBroadcastsCreateRes() {}
+
 // EmailBroadcastsGetOKHeaders wraps EmailBroadcastResource with response headers.
 type EmailBroadcastsGetOKHeaders struct {
 	ETag     string
@@ -25386,6 +25436,17 @@ func (s *EmailBroadcastsGetOKHeaders) SetETag(val string) {
 func (s *EmailBroadcastsGetOKHeaders) SetResponse(val EmailBroadcastResource) {
 	s.Response = val
 }
+
+func (*EmailBroadcastsGetOKHeaders) emailBroadcastsGetRes()    {}
+func (*EmailBroadcastsGetOKHeaders) emailBroadcastsUpdateRes() {}
+
+type EmailBroadcastsUpdatePreconditionFailed ProblemDetails
+
+func (*EmailBroadcastsUpdatePreconditionFailed) emailBroadcastsUpdateRes() {}
+
+type EmailBroadcastsUpdatePreconditionRequired ProblemDetails
+
+func (*EmailBroadcastsUpdatePreconditionRequired) emailBroadcastsUpdateRes() {}
 
 // The email's document and style described to an agent (ADR 0218): what it writes as `doc` and `style`.
 // Ref: #/components/schemas/EmailSchemaResult
@@ -25441,6 +25502,8 @@ func (s *EmailSchemaResult) SetRules(val []string) {
 func (s *EmailSchemaResult) SetExample(val []EmailBlock) {
 	s.Example = val
 }
+
+func (*EmailSchemaResult) emailSchemaGetRes() {}
 
 // A Step that sends an email through the Integration it names.
 // Ref: #/components/schemas/EmailStep
@@ -25964,47 +26027,36 @@ func (s *EngagementTrackingConsent) SetUpdatedAt(val NilTimestamp) {
 	s.UpdatedAt = val
 }
 
-// A page of Engagement tracking consents, newest first by id, with the exact totals of the list (ADR
-// 0342).
-// Ref: #/components/schemas/EngagementTrackingConsentPage
-type EngagementTrackingConsentPage struct {
-	// The items of the page, in the order of the list.
+// A page of Engagement tracking consents. Newest first with the id as the tiebreaker (ADR 0222); it
+// counts no total: follow `nextCursor` until it is null.
+// Ref: #/components/schemas/EngagementTrackingConsentList
+type EngagementTrackingConsentList struct {
 	Items []EngagementTrackingConsentResource `json:"items"`
-	// How many items the whole list holds, whatever the page.
-	TotalItems int32 `json:"totalItems"`
-	// How many pages the list holds at this `pageSize`; 0 for an empty list.
-	TotalPages int32 `json:"totalPages"`
+	// Pass as `cursor` for the next page; null on the last page.
+	NextCursor NilString `json:"nextCursor"`
 }
 
 // GetItems returns the value of Items.
-func (s *EngagementTrackingConsentPage) GetItems() []EngagementTrackingConsentResource {
+func (s *EngagementTrackingConsentList) GetItems() []EngagementTrackingConsentResource {
 	return s.Items
 }
 
-// GetTotalItems returns the value of TotalItems.
-func (s *EngagementTrackingConsentPage) GetTotalItems() int32 {
-	return s.TotalItems
-}
-
-// GetTotalPages returns the value of TotalPages.
-func (s *EngagementTrackingConsentPage) GetTotalPages() int32 {
-	return s.TotalPages
+// GetNextCursor returns the value of NextCursor.
+func (s *EngagementTrackingConsentList) GetNextCursor() NilString {
+	return s.NextCursor
 }
 
 // SetItems sets the value of Items.
-func (s *EngagementTrackingConsentPage) SetItems(val []EngagementTrackingConsentResource) {
+func (s *EngagementTrackingConsentList) SetItems(val []EngagementTrackingConsentResource) {
 	s.Items = val
 }
 
-// SetTotalItems sets the value of TotalItems.
-func (s *EngagementTrackingConsentPage) SetTotalItems(val int32) {
-	s.TotalItems = val
+// SetNextCursor sets the value of NextCursor.
+func (s *EngagementTrackingConsentList) SetNextCursor(val NilString) {
+	s.NextCursor = val
 }
 
-// SetTotalPages sets the value of TotalPages.
-func (s *EngagementTrackingConsentPage) SetTotalPages(val int32) {
-	s.TotalPages = val
-}
+func (*EngagementTrackingConsentList) engagementTrackingListRes() {}
 
 // An Engagement tracking consent as it is recorded (ADR 0120): the row the lookup and the Workspace's
 // default read.
@@ -26096,6 +26148,8 @@ func (s *EngagementTrackingConsentResource) SetCreatedAt(val Timestamp) {
 func (s *EngagementTrackingConsentResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
 }
+
+func (*EngagementTrackingConsentResource) engagementTrackingGetRes() {}
 
 // Whether a Destination's opens and clicks are tracked.
 // Ref: #/components/schemas/EngagementTrackingDecision
@@ -27313,6 +27367,37 @@ func (s *EnrollmentFailureKind) UnmarshalText(data []byte) error {
 	}
 }
 
+// A page of an Automation's Enrollments. Newest first with the id as the tiebreaker (ADR 0222); it
+// counts no total: follow `nextCursor` until it is null.
+// Ref: #/components/schemas/EnrollmentList
+type EnrollmentList struct {
+	Items []EnrollmentResource `json:"items"`
+	// Pass as `cursor` for the next page; null on the last page.
+	NextCursor NilString `json:"nextCursor"`
+}
+
+// GetItems returns the value of Items.
+func (s *EnrollmentList) GetItems() []EnrollmentResource {
+	return s.Items
+}
+
+// GetNextCursor returns the value of NextCursor.
+func (s *EnrollmentList) GetNextCursor() NilString {
+	return s.NextCursor
+}
+
+// SetItems sets the value of Items.
+func (s *EnrollmentList) SetItems(val []EnrollmentResource) {
+	s.Items = val
+}
+
+// SetNextCursor sets the value of NextCursor.
+func (s *EnrollmentList) SetNextCursor(val NilString) {
+	s.NextCursor = val
+}
+
+func (*EnrollmentList) enrollmentsListRes() {}
+
 // The occurrence of a date Trigger an Enrollment was made for (ADR 0126), by `recurrence`: a contact
 // is enrolled at most once per occurrence.
 // Ref: #/components/schemas/EnrollmentOccurrence
@@ -27397,48 +27482,6 @@ func NewOnceEnrollmentOccurrenceEnrollmentOccurrenceSum(v OnceEnrollmentOccurren
 	var s EnrollmentOccurrenceSum
 	s.SetOnceEnrollmentOccurrence(v)
 	return s
-}
-
-// A page of an Automation's Enrollments, with the exact totals of the Automation's Enrollments (ADR
-// 0342).
-// Ref: #/components/schemas/EnrollmentPage
-type EnrollmentPage struct {
-	// The items of the page, in the order of the list.
-	Items []EnrollmentResource `json:"items"`
-	// How many items the whole list holds, whatever the page.
-	TotalItems int32 `json:"totalItems"`
-	// How many pages the list holds at this `pageSize`; 0 for an empty list.
-	TotalPages int32 `json:"totalPages"`
-}
-
-// GetItems returns the value of Items.
-func (s *EnrollmentPage) GetItems() []EnrollmentResource {
-	return s.Items
-}
-
-// GetTotalItems returns the value of TotalItems.
-func (s *EnrollmentPage) GetTotalItems() int32 {
-	return s.TotalItems
-}
-
-// GetTotalPages returns the value of TotalPages.
-func (s *EnrollmentPage) GetTotalPages() int32 {
-	return s.TotalPages
-}
-
-// SetItems sets the value of Items.
-func (s *EnrollmentPage) SetItems(val []EnrollmentResource) {
-	s.Items = val
-}
-
-// SetTotalItems sets the value of TotalItems.
-func (s *EnrollmentPage) SetTotalItems(val int32) {
-	s.TotalItems = val
-}
-
-// SetTotalPages sets the value of TotalPages.
-func (s *EnrollmentPage) SetTotalPages(val int32) {
-	s.TotalPages = val
 }
 
 // Where a Contact is in an Automation.
@@ -27772,6 +27815,8 @@ func (s *EnrollmentResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
 }
 
+func (*EnrollmentResource) enrollmentsGetRes() {}
+
 // An Enrollment's recorded path and final state.
 // Ref: #/components/schemas/EnrollmentTimeline
 type EnrollmentTimeline struct {
@@ -27855,6 +27900,8 @@ func (s *EnrollmentTimeline) SetEndedAt(val OptTimestamp) {
 func (s *EnrollmentTimeline) SetFailure(val OptEnrollmentFailure) {
 	s.Failure = val
 }
+
+func (*EnrollmentTimeline) enrollmentsTimelineRes() {}
 
 // A Step the Enrollment reached, in the order it reached it.
 // Ref: #/components/schemas/EnrollmentTimelineStep
@@ -28228,12 +28275,13 @@ func (s *EntryVerdict) UnmarshalText(data []byte) error {
 	}
 }
 
-// The Workspace's unique event actions, in alphabetical order, not newest first: an action is a name,
-// not a row. A bounded set: every action is in one response, with no cursor and no total (ADR 0342).
+// A page of the Workspace's unique event actions, in alphabetical order, not newest first: an action
+// is a name, not a row. It counts no total: follow `nextCursor` until it is null.
 // Ref: #/components/schemas/EventActionList
 type EventActionList struct {
-	// Every item of the set.
 	Items []EventActionResource `json:"items"`
+	// Pass as `cursor` for the next page; null on the last page.
+	NextCursor NilString `json:"nextCursor"`
 }
 
 // GetItems returns the value of Items.
@@ -28241,10 +28289,22 @@ func (s *EventActionList) GetItems() []EventActionResource {
 	return s.Items
 }
 
+// GetNextCursor returns the value of NextCursor.
+func (s *EventActionList) GetNextCursor() NilString {
+	return s.NextCursor
+}
+
 // SetItems sets the value of Items.
 func (s *EventActionList) SetItems(val []EventActionResource) {
 	s.Items = val
 }
+
+// SetNextCursor sets the value of NextCursor.
+func (s *EventActionList) SetNextCursor(val NilString) {
+	s.NextCursor = val
+}
+
+func (*EventActionList) eventActionsListRes() {}
 
 // Distinct event action.
 // Ref: #/components/schemas/EventActionResource
@@ -28992,6 +29052,8 @@ func (s *EventImportProgress) SetSkipped(val int64) {
 	s.Skipped = val
 }
 
+func (*EventImportProgress) connectionsRunEventImportRes() {}
+
 // Saved configuration and progress of a historical Event stream.
 // Ref: #/components/schemas/EventImportSettings
 type EventImportSettings struct {
@@ -29029,6 +29091,9 @@ func (s *EventImportSettings) SetParameters(val ImportStreamParameters) {
 func (s *EventImportSettings) SetProgress(val EventImportProgress) {
 	s.Progress = val
 }
+
+func (*EventImportSettings) connectionsGetEventImportRes()    {}
+func (*EventImportSettings) connectionsUpdateEventImportRes() {}
 
 // Event payload.
 // Ref: #/components/schemas/EventInput
@@ -32399,6 +32464,8 @@ func (s *IntegrationList) SetNextCursor(val NilString) {
 	s.NextCursor = val
 }
 
+func (*IntegrationList) integrationsListRes() {}
+
 // The upstream settings that determine the available resources.
 // Ref: #/components/schemas/IntegrationOptionDependencies
 type IntegrationOptionDependencies map[string]string
@@ -32659,8 +32726,12 @@ func (s *IntegrationResourceHeaders) SetResponse(val IntegrationResource) {
 	s.Response = val
 }
 
+func (*IntegrationResourceHeaders) integrationsCreateRes() {}
+
 // IntegrationsDeleteNoContent is response for IntegrationsDelete operation.
 type IntegrationsDeleteNoContent struct{}
+
+func (*IntegrationsDeleteNoContent) integrationsDeleteRes() {}
 
 // IntegrationsGetOKHeaders wraps IntegrationResource with response headers.
 type IntegrationsGetOKHeaders struct {
@@ -32687,6 +32758,18 @@ func (s *IntegrationsGetOKHeaders) SetETag(val string) {
 func (s *IntegrationsGetOKHeaders) SetResponse(val IntegrationResource) {
 	s.Response = val
 }
+
+func (*IntegrationsGetOKHeaders) integrationsGetRes()           {}
+func (*IntegrationsGetOKHeaders) integrationsRegenerateKeyRes() {}
+func (*IntegrationsGetOKHeaders) integrationsUpdateRes()        {}
+
+type IntegrationsUpdatePreconditionFailed ProblemDetails
+
+func (*IntegrationsUpdatePreconditionFailed) integrationsUpdateRes() {}
+
+type IntegrationsUpdatePreconditionRequired ProblemDetails
+
+func (*IntegrationsUpdatePreconditionRequired) integrationsUpdateRes() {}
 
 // Request body for issuing a Telegram start link.
 // Ref: #/components/schemas/IssueTelegramStartLinkInput
@@ -32834,6 +32917,8 @@ func (s *LiftUnsubscribeResult) GetLifted() bool {
 func (s *LiftUnsubscribeResult) SetLifted(val bool) {
 	s.Lifted = val
 }
+
+func (*LiftUnsubscribeResult) unsubscribeLiftsCreateRes() {}
 
 // The filter of an `order` test (ADR 0162, ADR 0180): the Event filter's tests over the keys of one
 // line of an Order. An Order passes when one of its lines matches.
@@ -33655,6 +33740,8 @@ func (s *LintEmailResult) SetErrors(val []LintFinding) {
 func (s *LintEmailResult) SetWarnings(val []LintFinding) {
 	s.Warnings = val
 }
+
+func (*LintEmailResult) emailLintReportsCreateRes() {}
 
 // One finding of the lint over a message's rendered HTML. `message` is fixed text of the server;
 // `element` and `detail` quote the message and are untrusted data.
@@ -34639,6 +34726,9 @@ func (s *MessageResource) SetDeliveredAt(val NilTimestamp) {
 func (s *MessageResource) SetBouncedAt(val NilTimestamp) {
 	s.BouncedAt = val
 }
+
+func (*MessageResource) emailsSendRes()  {}
+func (*MessageResource) messagesGetRes() {}
 
 // The Orders credited to one Broadcast or Automation and the net revenue of their Movements (ADR
 // 0064), in the Reporting currency, read from the Movements and never stored: a refund lowers `amount`
@@ -47395,6 +47485,9 @@ func (s *OrderImportProgress) SetProcessed(val int64) {
 	s.Processed = val
 }
 
+func (*OrderImportProgress) connectionsGetOrderImportRes() {}
+func (*OrderImportProgress) connectionsRunOrderImportRes() {}
+
 // A test of when a Contact's last Order was placed: a Contact with no Order, or only cancelled ones,
 // matches none of them (ADR 0162).
 // Ref: #/components/schemas/OrderLastTest
@@ -48493,6 +48586,8 @@ func (s *PathPreviewResult) SetNextOccurrence(val OptTimestamp) {
 func (s *PathPreviewResult) SetKeyValue(val OptString) {
 	s.KeyValue = val
 }
+
+func (*PathPreviewResult) automationPathPreviewsPreviewRes() {}
 
 // The message and sending verdict a send Step would have.
 // Ref: #/components/schemas/PathPreviewSend
@@ -49897,6 +49992,8 @@ func (s *PreferenceLinkResource) SetExpiresAt(val Timestamp) {
 	s.ExpiresAt = val
 }
 
+func (*PreferenceLinkResource) preferenceLinksCreateRes() {}
+
 // Whether a value is set.
 // Ref: #/components/schemas/PresenceOperator
 type PresenceOperator string
@@ -50204,6 +50301,8 @@ func (s *PreviewSegmentResult) SetRecipients(val OptInt32) {
 	s.Recipients = val
 }
 
+func (*PreviewSegmentResult) segmentsPreviewRes() {}
+
 // Ref: #/components/schemas/PreviewSendVerdict
 type PreviewSendVerdict string
 
@@ -50353,6 +50452,8 @@ func (*PrivacyDataExportsCreateOKApplicationOctetStreamHeaders) privacyDataExpor
 
 // PrivacyErasuresCreateNoContent is response for PrivacyErasuresCreate operation.
 type PrivacyErasuresCreateNoContent struct{}
+
+func (*PrivacyErasuresCreateNoContent) privacyErasuresCreateRes() {}
 
 // The email address a Privacy request names. It travels in the body: no address is ever put in a URL
 // (ADR 0222, ADR 0330).
@@ -50980,6 +51081,189 @@ func (s *ProblemDetailsStatusCodeWithHeaders) SetResponse(val ProblemDetails) {
 	s.Response = val
 }
 
+func (*ProblemDetailsStatusCodeWithHeaders) attentionGetRes()                           {}
+func (*ProblemDetailsStatusCodeWithHeaders) auditEntriesListRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) automationPathPreviewsPreviewRes()          {}
+func (*ProblemDetailsStatusCodeWithHeaders) automationsArchiveRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) automationsCreateRes()                      {}
+func (*ProblemDetailsStatusCodeWithHeaders) automationsDeactivateRes()                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) automationsGetRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) automationsListRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) automationsPublishRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) automationsReportRes()                      {}
+func (*ProblemDetailsStatusCodeWithHeaders) automationsRevertRes()                      {}
+func (*ProblemDetailsStatusCodeWithHeaders) automationsReviewRes()                      {}
+func (*ProblemDetailsStatusCodeWithHeaders) automationsUnarchiveRes()                   {}
+func (*ProblemDetailsStatusCodeWithHeaders) automationsUpdateRes()                      {}
+func (*ProblemDetailsStatusCodeWithHeaders) brandKitGetRes()                            {}
+func (*ProblemDetailsStatusCodeWithHeaders) broadcastsArchiveRes()                      {}
+func (*ProblemDetailsStatusCodeWithHeaders) broadcastsCancelRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) broadcastsDeleteSegmentRes()                {}
+func (*ProblemDetailsStatusCodeWithHeaders) broadcastsGetRes()                          {}
+func (*ProblemDetailsStatusCodeWithHeaders) broadcastsGetSegmentRes()                   {}
+func (*ProblemDetailsStatusCodeWithHeaders) broadcastsListRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) broadcastsReportRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) broadcastsReviewRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) broadcastsScheduleRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) broadcastsSetSegmentRes()                   {}
+func (*ProblemDetailsStatusCodeWithHeaders) broadcastsUnarchiveRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) broadcastsUnscheduleRes()                   {}
+func (*ProblemDetailsStatusCodeWithHeaders) capturedMessagesDeleteAllRes()              {}
+func (*ProblemDetailsStatusCodeWithHeaders) capturedMessagesDeleteRes()                 {}
+func (*ProblemDetailsStatusCodeWithHeaders) capturedMessagesGetRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) capturedMessagesListRes()                   {}
+func (*ProblemDetailsStatusCodeWithHeaders) confirmationRequestsCreateRes()             {}
+func (*ProblemDetailsStatusCodeWithHeaders) confirmationsCreateRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) confirmationsGetRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) confirmationsListRes()                      {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsCatalogRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsCheckRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsCreateCustomerImportPreviewRes() {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsCreateRes()                      {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsDeleteAuthorizationRes()         {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsDeleteRes()                      {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsDependenciesRes()                {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsGetCustomerImportRes()           {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsGetEventImportRes()              {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsGetOrderImportRes()              {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsGetRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsListRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsListStoreOrderEventsRes()        {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsListTopicSubscriptionsRes()      {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsPauseRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsResumeRes()                      {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsRetryStoreOrderEventRes()        {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsRunCustomerImportRes()           {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsRunEventImportRes()              {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsRunOrderImportRes()              {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsSenderOptionsRes()               {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsUpdateCustomerImportRes()        {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsUpdateEventImportRes()           {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsUpdateRes()                      {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsUpdateTopicSubscriptionRes()     {}
+func (*ProblemDetailsStatusCodeWithHeaders) contactConsentsGetRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) contactDataExportsCreateRes()               {}
+func (*ProblemDetailsStatusCodeWithHeaders) contactsBatchUpsertRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) contactsCreateRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) contactsDeleteRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) contactsGetRes()                            {}
+func (*ProblemDetailsStatusCodeWithHeaders) contactsListRes()                           {}
+func (*ProblemDetailsStatusCodeWithHeaders) contactsUpdateRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) customFieldsGetRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) customFieldsListRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) customFieldsUnreadCountRes()                {}
+func (*ProblemDetailsStatusCodeWithHeaders) customFieldsUpdateRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) destinationLookupsCreateRes()               {}
+func (*ProblemDetailsStatusCodeWithHeaders) emailBroadcastsCreateRes()                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) emailBroadcastsGetRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) emailBroadcastsTestSendRes()                {}
+func (*ProblemDetailsStatusCodeWithHeaders) emailBroadcastsUpdateRes()                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) emailLintReportsCreateRes()                 {}
+func (*ProblemDetailsStatusCodeWithHeaders) emailSchemaGetRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) emailsSendRes()                             {}
+func (*ProblemDetailsStatusCodeWithHeaders) engagementTrackingGetRes()                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) engagementTrackingGrantsCreateRes()         {}
+func (*ProblemDetailsStatusCodeWithHeaders) engagementTrackingListRes()                 {}
+func (*ProblemDetailsStatusCodeWithHeaders) engagementTrackingRefusalsCreateRes()       {}
+func (*ProblemDetailsStatusCodeWithHeaders) enrollmentsGetRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) enrollmentsListRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) enrollmentsTimelineRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) eventActionsListRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) eventsCreateRes()                           {}
+func (*ProblemDetailsStatusCodeWithHeaders) firingPreviewsCreateRes()                   {}
+func (*ProblemDetailsStatusCodeWithHeaders) hTTPStepPreviewsCreateRes()                 {}
+func (*ProblemDetailsStatusCodeWithHeaders) initialTokensCreateRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) integrationsCreateRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) integrationsDeleteRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) integrationsGetRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) integrationsListRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) integrationsRegenerateKeyRes()              {}
+func (*ProblemDetailsStatusCodeWithHeaders) integrationsUpdateRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) meGetRes()                                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) messagesGetRes()                            {}
+func (*ProblemDetailsStatusCodeWithHeaders) preferenceLinksCreateRes()                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) privacyDataExportsCreateRes()               {}
+func (*ProblemDetailsStatusCodeWithHeaders) privacyErasuresCreateRes()                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) ruleFiringsListRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) rulesCreateRes()                            {}
+func (*ProblemDetailsStatusCodeWithHeaders) rulesDeactivateRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) rulesDeleteRes()                            {}
+func (*ProblemDetailsStatusCodeWithHeaders) rulesGetRes()                               {}
+func (*ProblemDetailsStatusCodeWithHeaders) rulesListRes()                              {}
+func (*ProblemDetailsStatusCodeWithHeaders) rulesPublishRes()                           {}
+func (*ProblemDetailsStatusCodeWithHeaders) rulesRevertRes()                            {}
+func (*ProblemDetailsStatusCodeWithHeaders) rulesReviewRes()                            {}
+func (*ProblemDetailsStatusCodeWithHeaders) rulesUpdateRes()                            {}
+func (*ProblemDetailsStatusCodeWithHeaders) sMSBroadcastsCreateRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) sMSBroadcastsGetRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) sMSBroadcastsTestSendRes()                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) sMSBroadcastsUpdateRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) segmentUsesListRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) segmentVersionsGetRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) segmentVersionsListRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) segmentsArchiveRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) segmentsCreateRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) segmentsGetRes()                            {}
+func (*ProblemDetailsStatusCodeWithHeaders) segmentsListRes()                           {}
+func (*ProblemDetailsStatusCodeWithHeaders) segmentsPreviewRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) segmentsUnarchiveRes()                      {}
+func (*ProblemDetailsStatusCodeWithHeaders) segmentsUpdateRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) sendingDomainRatesListRes()                 {}
+func (*ProblemDetailsStatusCodeWithHeaders) sendingDomainsCreateRes()                   {}
+func (*ProblemDetailsStatusCodeWithHeaders) sendingDomainsDeleteRes()                   {}
+func (*ProblemDetailsStatusCodeWithHeaders) sendingDomainsGetRes()                      {}
+func (*ProblemDetailsStatusCodeWithHeaders) sendingDomainsListRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) sendingDomainsUpdateRes()                   {}
+func (*ProblemDetailsStatusCodeWithHeaders) sendingDomainsVerifyRes()                   {}
+func (*ProblemDetailsStatusCodeWithHeaders) skippedEntriesListRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) suppressionsCreateRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) suppressionsGetRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) suppressionsListRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) tagsApplyRes()                              {}
+func (*ProblemDetailsStatusCodeWithHeaders) tagsDeleteRes()                             {}
+func (*ProblemDetailsStatusCodeWithHeaders) tagsListForContactRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) tagsListRes()                               {}
+func (*ProblemDetailsStatusCodeWithHeaders) tagsRemoveRes()                             {}
+func (*ProblemDetailsStatusCodeWithHeaders) telegramBroadcastsCreateRes()               {}
+func (*ProblemDetailsStatusCodeWithHeaders) telegramBroadcastsGetRes()                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) telegramBroadcastsUpdateRes()               {}
+func (*ProblemDetailsStatusCodeWithHeaders) telegramStartLinksIssueRes()                {}
+func (*ProblemDetailsStatusCodeWithHeaders) templatesCreateRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) templatesDeleteRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) templatesGetRes()                           {}
+func (*ProblemDetailsStatusCodeWithHeaders) templatesListRes()                          {}
+func (*ProblemDetailsStatusCodeWithHeaders) templatesUpdateRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) tokensCreateRes()                           {}
+func (*ProblemDetailsStatusCodeWithHeaders) tokensDeleteRes()                           {}
+func (*ProblemDetailsStatusCodeWithHeaders) tokensGetRes()                              {}
+func (*ProblemDetailsStatusCodeWithHeaders) tokensListRes()                             {}
+func (*ProblemDetailsStatusCodeWithHeaders) topicsArchiveRes()                          {}
+func (*ProblemDetailsStatusCodeWithHeaders) topicsCreateRes()                           {}
+func (*ProblemDetailsStatusCodeWithHeaders) topicsGetRes()                              {}
+func (*ProblemDetailsStatusCodeWithHeaders) topicsListRes()                             {}
+func (*ProblemDetailsStatusCodeWithHeaders) topicsUnarchiveRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) topicsUpdateRes()                           {}
+func (*ProblemDetailsStatusCodeWithHeaders) trackingDomainsCreateRes()                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) trackingDomainsGetRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) trackingDomainsListRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) trackingDomainsRemoveRes()                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) trackingDomainsVerifyRes()                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) unsubscribeLiftsCreateRes()                 {}
+func (*ProblemDetailsStatusCodeWithHeaders) unsubscribesCreateRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) unsubscribesGetRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) unsubscribesListRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) visitorsDeleteRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) webhooksCreateRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) webhooksDeleteRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) webhooksGetRes()                            {}
+func (*ProblemDetailsStatusCodeWithHeaders) webhooksListRes()                           {}
+func (*ProblemDetailsStatusCodeWithHeaders) webhooksRegenerateSecretRes()               {}
+func (*ProblemDetailsStatusCodeWithHeaders) webhooksTestRes()                           {}
+func (*ProblemDetailsStatusCodeWithHeaders) webhooksUpdateRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) workspaceControlGroupReportRes()            {}
+func (*ProblemDetailsStatusCodeWithHeaders) workspaceGetRes()                           {}
+func (*ProblemDetailsStatusCodeWithHeaders) workspaceSendingRulesRes()                  {}
+
 // What a property test asks of the property's value, by `kind`. A key the Event lacks fails every
 // test; a text test fails on a value that is not text; set holds for a text value and notSet for an
 // explicit null.
@@ -51424,6 +51708,8 @@ func (s *ProviderCatalogList) GetItems() []ProviderCatalogEntry {
 func (s *ProviderCatalogList) SetItems(val []ProviderCatalogEntry) {
 	s.Items = val
 }
+
+func (*ProviderCatalogList) connectionsCatalogRes() {}
 
 // What a Provider serves, as the catalog groups it.
 // Ref: #/components/schemas/ProviderCategory
@@ -52128,6 +52414,8 @@ func (s *RecordEventsResult) SetResults(val []EventResult) {
 	s.Results = val
 }
 
+func (*RecordEventsResult) eventsCreateRes() {}
+
 // An Action that records an Unsubscribe of the Contact's own Destination on a Channel from a Sending
 // source (ADR 0277), exactly as an opt-out by any other route does: covered email sends are skipped, a
 // Confirmation that `everything` withdraws is withdrawn, and the same Events follow. Its `via` is
@@ -52532,6 +52820,9 @@ func (s *RecordedEngagementTrackingConsentHeaders) SetLocation(val string) {
 func (s *RecordedEngagementTrackingConsentHeaders) SetResponse(val RecordedEngagementTrackingConsent) {
 	s.Response = val
 }
+
+func (*RecordedEngagementTrackingConsentHeaders) engagementTrackingGrantsCreateRes()   {}
+func (*RecordedEngagementTrackingConsentHeaders) engagementTrackingRefusalsCreateRes() {}
 
 // An Action that removes a Tag from the Contact.
 // Ref: #/components/schemas/RemoveTagAction
@@ -54636,6 +54927,8 @@ func (s *RuleDraftReview) SetHosts(val []ReviewHost) {
 	s.Hosts = val
 }
 
+func (*RuleDraftReview) rulesReviewRes() {}
+
 // One Action a Rule would run, described without running it.
 // Ref: #/components/schemas/RuleDryRunAction
 type RuleDryRunAction struct {
@@ -54764,6 +55057,8 @@ func (s *RuleDryRunResource) SetOutcome(val RuleDryRunOutcome) {
 func (s *RuleDryRunResource) SetActions(val []RuleDryRunAction) {
 	s.Actions = val
 }
+
+func (*RuleDryRunResource) firingPreviewsCreateRes() {}
 
 // Ref: #/components/schemas/RuleEventSelection
 type RuleEventSelection struct {
@@ -54989,46 +55284,36 @@ func NewInstanceActivityEventSelectionRuleEventSelectionSum(v InstanceActivityEv
 	return s
 }
 
-// A page of a Rule's Firings, with the exact totals of the Rule's Firings (ADR 0342).
-// Ref: #/components/schemas/RuleFiringPage
-type RuleFiringPage struct {
-	// The items of the page, in the order of the list.
+// A page of a Rule's Firings. Newest first with the id as the tiebreaker (ADR 0222); it counts no
+// total: follow `nextCursor` until it is null.
+// Ref: #/components/schemas/RuleFiringList
+type RuleFiringList struct {
 	Items []RuleFiringResource `json:"items"`
-	// How many items the whole list holds, whatever the page.
-	TotalItems int32 `json:"totalItems"`
-	// How many pages the list holds at this `pageSize`; 0 for an empty list.
-	TotalPages int32 `json:"totalPages"`
+	// Pass as `cursor` for the next page; null on the last page.
+	NextCursor NilString `json:"nextCursor"`
 }
 
 // GetItems returns the value of Items.
-func (s *RuleFiringPage) GetItems() []RuleFiringResource {
+func (s *RuleFiringList) GetItems() []RuleFiringResource {
 	return s.Items
 }
 
-// GetTotalItems returns the value of TotalItems.
-func (s *RuleFiringPage) GetTotalItems() int32 {
-	return s.TotalItems
-}
-
-// GetTotalPages returns the value of TotalPages.
-func (s *RuleFiringPage) GetTotalPages() int32 {
-	return s.TotalPages
+// GetNextCursor returns the value of NextCursor.
+func (s *RuleFiringList) GetNextCursor() NilString {
+	return s.NextCursor
 }
 
 // SetItems sets the value of Items.
-func (s *RuleFiringPage) SetItems(val []RuleFiringResource) {
+func (s *RuleFiringList) SetItems(val []RuleFiringResource) {
 	s.Items = val
 }
 
-// SetTotalItems sets the value of TotalItems.
-func (s *RuleFiringPage) SetTotalItems(val int32) {
-	s.TotalItems = val
+// SetNextCursor sets the value of NextCursor.
+func (s *RuleFiringList) SetNextCursor(val NilString) {
+	s.NextCursor = val
 }
 
-// SetTotalPages sets the value of TotalPages.
-func (s *RuleFiringPage) SetTotalPages(val int32) {
-	s.TotalPages = val
-}
+func (*RuleFiringList) ruleFiringsListRes() {}
 
 // One execution of a Rule for one Event, with what each Action did. Erased with the Contact.
 // Ref: #/components/schemas/RuleFiringResource
@@ -55131,46 +55416,36 @@ func (s *RuleFiringResource) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
 }
 
-// A page of the Workspace's Rules, with the exact totals of the list (ADR 0342).
-// Ref: #/components/schemas/RulePage
-type RulePage struct {
-	// The items of the page, in the order of the list.
+// A page of the Workspace's Rules. Newest first with the id as the tiebreaker (ADR 0222); it counts no
+// total: follow `nextCursor` until it is null.
+// Ref: #/components/schemas/RuleList
+type RuleList struct {
 	Items []RuleResource `json:"items"`
-	// How many items the whole list holds, whatever the page.
-	TotalItems int32 `json:"totalItems"`
-	// How many pages the list holds at this `pageSize`; 0 for an empty list.
-	TotalPages int32 `json:"totalPages"`
+	// Pass as `cursor` for the next page; null on the last page.
+	NextCursor NilString `json:"nextCursor"`
 }
 
 // GetItems returns the value of Items.
-func (s *RulePage) GetItems() []RuleResource {
+func (s *RuleList) GetItems() []RuleResource {
 	return s.Items
 }
 
-// GetTotalItems returns the value of TotalItems.
-func (s *RulePage) GetTotalItems() int32 {
-	return s.TotalItems
-}
-
-// GetTotalPages returns the value of TotalPages.
-func (s *RulePage) GetTotalPages() int32 {
-	return s.TotalPages
+// GetNextCursor returns the value of NextCursor.
+func (s *RuleList) GetNextCursor() NilString {
+	return s.NextCursor
 }
 
 // SetItems sets the value of Items.
-func (s *RulePage) SetItems(val []RuleResource) {
+func (s *RuleList) SetItems(val []RuleResource) {
 	s.Items = val
 }
 
-// SetTotalItems sets the value of TotalItems.
-func (s *RulePage) SetTotalItems(val int32) {
-	s.TotalItems = val
+// SetNextCursor sets the value of NextCursor.
+func (s *RuleList) SetNextCursor(val NilString) {
+	s.NextCursor = val
 }
 
-// SetTotalPages sets the value of TotalPages.
-func (s *RulePage) SetTotalPages(val int32) {
-	s.TotalPages = val
-}
+func (*RuleList) rulesListRes() {}
 
 // A test of one property of an Event: whose it is in `of`, its key in a field of its own, so a key
 // holding a dot is one key.
@@ -55626,6 +55901,8 @@ func (s *RuleResourceHeaders) SetLocation(val string) {
 func (s *RuleResourceHeaders) SetResponse(val RuleResource) {
 	s.Response = val
 }
+
+func (*RuleResourceHeaders) rulesCreateRes() {}
 
 // A System Event chosen to fire a Rule. Omitted Channels select all applicable Channels.
 // Ref: #/components/schemas/RuleSystemEventSelection
@@ -56120,6 +56397,8 @@ func (s *RuleVersion) SetActions(val []RuleAction) {
 // RulesDeleteNoContent is response for RulesDelete operation.
 type RulesDeleteNoContent struct{}
 
+func (*RulesDeleteNoContent) rulesDeleteRes() {}
+
 // RulesGetOKHeaders wraps RuleResource with response headers.
 type RulesGetOKHeaders struct {
 	ETag     string
@@ -56145,6 +56424,36 @@ func (s *RulesGetOKHeaders) SetETag(val string) {
 func (s *RulesGetOKHeaders) SetResponse(val RuleResource) {
 	s.Response = val
 }
+
+func (*RulesGetOKHeaders) rulesDeactivateRes() {}
+func (*RulesGetOKHeaders) rulesGetRes()        {}
+func (*RulesGetOKHeaders) rulesPublishRes()    {}
+func (*RulesGetOKHeaders) rulesRevertRes()     {}
+func (*RulesGetOKHeaders) rulesUpdateRes()     {}
+
+type RulesPublishPreconditionFailed ProblemDetails
+
+func (*RulesPublishPreconditionFailed) rulesPublishRes() {}
+
+type RulesPublishPreconditionRequired ProblemDetails
+
+func (*RulesPublishPreconditionRequired) rulesPublishRes() {}
+
+type RulesRevertPreconditionFailed ProblemDetails
+
+func (*RulesRevertPreconditionFailed) rulesRevertRes() {}
+
+type RulesRevertPreconditionRequired ProblemDetails
+
+func (*RulesRevertPreconditionRequired) rulesRevertRes() {}
+
+type RulesUpdatePreconditionFailed ProblemDetails
+
+func (*RulesUpdatePreconditionFailed) rulesUpdateRes() {}
+
+type RulesUpdatePreconditionRequired ProblemDetails
+
+func (*RulesUpdatePreconditionRequired) rulesUpdateRes() {}
 
 // Ref: #/components/schemas/RunCustomerImportInput
 type RunCustomerImportInput struct {
@@ -56639,6 +56948,8 @@ func (s *SMSBroadcastResourceHeaders) SetResponse(val SMSBroadcastResource) {
 	s.Response = val
 }
 
+func (*SMSBroadcastResourceHeaders) sMSBroadcastsCreateRes() {}
+
 // SMSBroadcastsGetOKHeaders wraps SMSBroadcastResource with response headers.
 type SMSBroadcastsGetOKHeaders struct {
 	ETag     string
@@ -56665,8 +56976,21 @@ func (s *SMSBroadcastsGetOKHeaders) SetResponse(val SMSBroadcastResource) {
 	s.Response = val
 }
 
+func (*SMSBroadcastsGetOKHeaders) sMSBroadcastsGetRes()    {}
+func (*SMSBroadcastsGetOKHeaders) sMSBroadcastsUpdateRes() {}
+
 // SMSBroadcastsTestSendNoContent is response for SMSBroadcastsTestSend operation.
 type SMSBroadcastsTestSendNoContent struct{}
+
+func (*SMSBroadcastsTestSendNoContent) sMSBroadcastsTestSendRes() {}
+
+type SMSBroadcastsUpdatePreconditionFailed ProblemDetails
+
+func (*SMSBroadcastsUpdatePreconditionFailed) sMSBroadcastsUpdateRes() {}
+
+type SMSBroadcastsUpdatePreconditionRequired ProblemDetails
+
+func (*SMSBroadcastsUpdatePreconditionRequired) sMSBroadcastsUpdateRes() {}
 
 // A Step that sends an SMS through the Integration it names.
 // Ref: #/components/schemas/SmsStep
@@ -57651,6 +57975,37 @@ func (s *SegmentEnrollmentEntry) SetObservedAt(val Timestamp) {
 	s.ObservedAt = val
 }
 
+// A page of the Workspace's Segments. Newest first with the id as the tiebreaker (ADR 0222); it counts
+// no total: follow `nextCursor` until it is null.
+// Ref: #/components/schemas/SegmentList
+type SegmentList struct {
+	Items []SegmentResource `json:"items"`
+	// Pass as `cursor` for the next page; null on the last page.
+	NextCursor NilString `json:"nextCursor"`
+}
+
+// GetItems returns the value of Items.
+func (s *SegmentList) GetItems() []SegmentResource {
+	return s.Items
+}
+
+// GetNextCursor returns the value of NextCursor.
+func (s *SegmentList) GetNextCursor() NilString {
+	return s.NextCursor
+}
+
+// SetItems sets the value of Items.
+func (s *SegmentList) SetItems(val []SegmentResource) {
+	s.Items = val
+}
+
+// SetNextCursor sets the value of NextCursor.
+func (s *SegmentList) SetNextCursor(val NilString) {
+	s.NextCursor = val
+}
+
+func (*SegmentList) segmentsListRes() {}
+
 // Observation of the current Segment Trigger. Present while that Trigger is active.
 // Ref: #/components/schemas/SegmentObservation
 type SegmentObservation struct {
@@ -57690,47 +58045,6 @@ func (s *SegmentObservation) SetObservedAt(val OptTimestamp) {
 // SetGapAt sets the value of GapAt.
 func (s *SegmentObservation) SetGapAt(val OptTimestamp) {
 	s.GapAt = val
-}
-
-// A page of the Workspace's Segments, ascending by id, with the exact totals of the list (ADR 0342).
-// Ref: #/components/schemas/SegmentPage
-type SegmentPage struct {
-	// The items of the page, in the order of the list.
-	Items []SegmentResource `json:"items"`
-	// How many items the whole list holds, whatever the page.
-	TotalItems int32 `json:"totalItems"`
-	// How many pages the list holds at this `pageSize`; 0 for an empty list.
-	TotalPages int32 `json:"totalPages"`
-}
-
-// GetItems returns the value of Items.
-func (s *SegmentPage) GetItems() []SegmentResource {
-	return s.Items
-}
-
-// GetTotalItems returns the value of TotalItems.
-func (s *SegmentPage) GetTotalItems() int32 {
-	return s.TotalItems
-}
-
-// GetTotalPages returns the value of TotalPages.
-func (s *SegmentPage) GetTotalPages() int32 {
-	return s.TotalPages
-}
-
-// SetItems sets the value of Items.
-func (s *SegmentPage) SetItems(val []SegmentResource) {
-	s.Items = val
-}
-
-// SetTotalItems sets the value of TotalItems.
-func (s *SegmentPage) SetTotalItems(val int32) {
-	s.TotalItems = val
-}
-
-// SetTotalPages sets the value of TotalPages.
-func (s *SegmentPage) SetTotalPages(val int32) {
-	s.TotalPages = val
 }
 
 // A segment as a use of it names it (ADR 0316): a broadcast's audience or an automation's Segment
@@ -57941,6 +58255,8 @@ func (s *SegmentResourceHeaders) SetLocation(val string) {
 func (s *SegmentResourceHeaders) SetResponse(val SegmentResource) {
 	s.Response = val
 }
+
+func (*SegmentResourceHeaders) segmentsCreateRes() {}
 
 // A Trigger that enrolls a Contact when it enters a saved Segment (ADR 0303, ADR 0316). It keeps no
 // copy of the segment: the live version observes the segment version it pinned at Publish, and a draft
@@ -58212,46 +58528,38 @@ func (s *SegmentUseList) SetItems(val []SegmentUse) {
 	s.Items = val
 }
 
-// A page of a segment's versions, newest first, with the exact totals of the list (ADR 0342).
-// Ref: #/components/schemas/SegmentVersionPage
-type SegmentVersionPage struct {
-	// The items of the page, in the order of the list.
+func (*SegmentUseList) segmentUsesListRes() {}
+
+// A page of a segment's versions. Newest first (ADR 0222); it counts no total: follow `nextCursor`
+// until it is null.
+// Ref: #/components/schemas/SegmentVersionList
+type SegmentVersionList struct {
 	Items []SegmentVersionResource `json:"items"`
-	// How many items the whole list holds, whatever the page.
-	TotalItems int32 `json:"totalItems"`
-	// How many pages the list holds at this `pageSize`; 0 for an empty list.
-	TotalPages int32 `json:"totalPages"`
+	// Pass as `cursor` for the next page; null on the last page.
+	NextCursor NilString `json:"nextCursor"`
 }
 
 // GetItems returns the value of Items.
-func (s *SegmentVersionPage) GetItems() []SegmentVersionResource {
+func (s *SegmentVersionList) GetItems() []SegmentVersionResource {
 	return s.Items
 }
 
-// GetTotalItems returns the value of TotalItems.
-func (s *SegmentVersionPage) GetTotalItems() int32 {
-	return s.TotalItems
-}
-
-// GetTotalPages returns the value of TotalPages.
-func (s *SegmentVersionPage) GetTotalPages() int32 {
-	return s.TotalPages
+// GetNextCursor returns the value of NextCursor.
+func (s *SegmentVersionList) GetNextCursor() NilString {
+	return s.NextCursor
 }
 
 // SetItems sets the value of Items.
-func (s *SegmentVersionPage) SetItems(val []SegmentVersionResource) {
+func (s *SegmentVersionList) SetItems(val []SegmentVersionResource) {
 	s.Items = val
 }
 
-// SetTotalItems sets the value of TotalItems.
-func (s *SegmentVersionPage) SetTotalItems(val int32) {
-	s.TotalItems = val
+// SetNextCursor sets the value of NextCursor.
+func (s *SegmentVersionList) SetNextCursor(val NilString) {
+	s.NextCursor = val
 }
 
-// SetTotalPages sets the value of TotalPages.
-func (s *SegmentVersionPage) SetTotalPages(val int32) {
-	s.TotalPages = val
-}
+func (*SegmentVersionList) segmentVersionsListRes() {}
 
 // One state of a segment's condition (ADR 0316): immutable, numbered from 1 within the segment. Saving
 // a changed condition makes the next one; a rename, an archive and a save that changes nothing make
@@ -58309,6 +58617,8 @@ func (s *SegmentVersionResource) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
 }
 
+func (*SegmentVersionResource) segmentVersionsGetRes() {}
+
 // SegmentsGetOKHeaders wraps SegmentResource with response headers.
 type SegmentsGetOKHeaders struct {
 	ETag     string
@@ -58334,6 +58644,19 @@ func (s *SegmentsGetOKHeaders) SetETag(val string) {
 func (s *SegmentsGetOKHeaders) SetResponse(val SegmentResource) {
 	s.Response = val
 }
+
+func (*SegmentsGetOKHeaders) segmentsArchiveRes()   {}
+func (*SegmentsGetOKHeaders) segmentsGetRes()       {}
+func (*SegmentsGetOKHeaders) segmentsUnarchiveRes() {}
+func (*SegmentsGetOKHeaders) segmentsUpdateRes()    {}
+
+type SegmentsUpdatePreconditionFailed ProblemDetails
+
+func (*SegmentsUpdatePreconditionFailed) segmentsUpdateRes() {}
+
+type SegmentsUpdatePreconditionRequired ProblemDetails
+
+func (*SegmentsUpdatePreconditionRequired) segmentsUpdateRes() {}
 
 // The Workspace's Send cap (ADR 0067): the most messages it may send per rolling 24 hours across all
 // its Integrations, Transactional included. The platform sets it; the Workspace only reads it. Sends
@@ -58692,6 +59015,8 @@ func (s *SendingDomainList) SetNextCursor(val NilString) {
 	s.NextCursor = val
 }
 
+func (*SendingDomainList) sendingDomainsListRes() {}
+
 // The custom MAIL FROM reported by the Provider.
 // Ref: #/components/schemas/SendingDomainMailFrom
 type SendingDomainMailFrom struct {
@@ -58749,6 +59074,8 @@ func (s *SendingDomainRatesList) GetItems() []SendingDomainRatesResource {
 func (s *SendingDomainRatesList) SetItems(val []SendingDomainRatesResource) {
 	s.Items = val
 }
+
+func (*SendingDomainRatesList) sendingDomainRatesListRes() {}
 
 // Complaint and bounce rates of one Sending domain over a trailing window (ADR 0011). Complaint rate
 // is complaints / deliveries, both to the mailbox providers that report complaints (Outlook.com and
@@ -59054,6 +59381,10 @@ func (s *SendingDomainResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
 }
 
+func (*SendingDomainResource) sendingDomainsGetRes()    {}
+func (*SendingDomainResource) sendingDomainsUpdateRes() {}
+func (*SendingDomainResource) sendingDomainsVerifyRes() {}
+
 // SendingDomainResourceHeaders wraps SendingDomainResource with response headers.
 type SendingDomainResourceHeaders struct {
 	Location string
@@ -59080,8 +59411,12 @@ func (s *SendingDomainResourceHeaders) SetResponse(val SendingDomainResource) {
 	s.Response = val
 }
 
+func (*SendingDomainResourceHeaders) sendingDomainsCreateRes() {}
+
 // SendingDomainsDeleteNoContent is response for SendingDomainsDelete operation.
 type SendingDomainsDeleteNoContent struct{}
+
+func (*SendingDomainsDeleteNoContent) sendingDomainsDeleteRes() {}
 
 // The Workspace's sending rules: its Frequency caps and its Sending windows. A new Workspace has three
 // marketing texts per 1440 minutes on SMS and an SMS window of 8:00 to 20:00 every day. The Workspace
@@ -59113,6 +59448,8 @@ func (s *SendingRules) SetFrequencyCaps(val []FrequencyCap) {
 func (s *SendingRules) SetSendingWindows(val []SendingWindow) {
 	s.SendingWindows = val
 }
+
+func (*SendingRules) workspaceSendingRulesRes() {}
 
 // A Sending source, the unit a Destination opts out of: a kind and, for `automation`, the Automation's
 // id, for `topic`, the Topic's id.
@@ -60953,47 +61290,36 @@ func (s *SetTrackingDomainInput) SetHost(val string) {
 
 type SigningSecret string
 
-// A page of an Automation's skipped entries, with the exact totals of the Automation's skipped entries
-// (ADR 0342).
-// Ref: #/components/schemas/SkippedEntryPage
-type SkippedEntryPage struct {
-	// The items of the page, in the order of the list.
+// A page of an Automation's skipped entries. Newest first with the id as the tiebreaker (ADR 0222); it
+// counts no total: follow `nextCursor` until it is null.
+// Ref: #/components/schemas/SkippedEntryList
+type SkippedEntryList struct {
 	Items []SkippedEntryResource `json:"items"`
-	// How many items the whole list holds, whatever the page.
-	TotalItems int32 `json:"totalItems"`
-	// How many pages the list holds at this `pageSize`; 0 for an empty list.
-	TotalPages int32 `json:"totalPages"`
+	// Pass as `cursor` for the next page; null on the last page.
+	NextCursor NilString `json:"nextCursor"`
 }
 
 // GetItems returns the value of Items.
-func (s *SkippedEntryPage) GetItems() []SkippedEntryResource {
+func (s *SkippedEntryList) GetItems() []SkippedEntryResource {
 	return s.Items
 }
 
-// GetTotalItems returns the value of TotalItems.
-func (s *SkippedEntryPage) GetTotalItems() int32 {
-	return s.TotalItems
-}
-
-// GetTotalPages returns the value of TotalPages.
-func (s *SkippedEntryPage) GetTotalPages() int32 {
-	return s.TotalPages
+// GetNextCursor returns the value of NextCursor.
+func (s *SkippedEntryList) GetNextCursor() NilString {
+	return s.NextCursor
 }
 
 // SetItems sets the value of Items.
-func (s *SkippedEntryPage) SetItems(val []SkippedEntryResource) {
+func (s *SkippedEntryList) SetItems(val []SkippedEntryResource) {
 	s.Items = val
 }
 
-// SetTotalItems sets the value of TotalItems.
-func (s *SkippedEntryPage) SetTotalItems(val int32) {
-	s.TotalItems = val
+// SetNextCursor sets the value of NextCursor.
+func (s *SkippedEntryList) SetNextCursor(val NilString) {
+	s.NextCursor = val
 }
 
-// SetTotalPages sets the value of TotalPages.
-func (s *SkippedEntryPage) SetTotalPages(val int32) {
-	s.TotalPages = val
-}
+func (*SkippedEntryList) skippedEntriesListRes() {}
 
 // Why an entry into an automation was skipped, by the first entry check that refused it (ADR 0127, ADR
 // 0165), in their order: `no_enrollment_key` (the automation has an Enrollment key and the triggering
@@ -63454,6 +63780,8 @@ func (s *StoreOrderEventHistory) SetNextCursor(val NilString) {
 	s.NextCursor = val
 }
 
+func (*StoreOrderEventHistory) connectionsListStoreOrderEventsRes() {}
+
 // Outcome of one verified store order delivery.
 // Ref: #/components/schemas/StoreOrderEventOutcome
 type StoreOrderEventOutcome string
@@ -63582,47 +63910,36 @@ func (s *SuppressionChannel) UnmarshalText(data []byte) error {
 	}
 }
 
-// A page of the Suppressions that stand, newest first by id, with the exact totals of the list (ADR
-// 0342).
-// Ref: #/components/schemas/SuppressionPage
-type SuppressionPage struct {
-	// The items of the page, in the order of the list.
+// A page of Suppressions, the ones that stand. Newest first with the id as the tiebreaker (ADR 0222);
+// it counts no total: follow `nextCursor` until it is null.
+// Ref: #/components/schemas/SuppressionList
+type SuppressionList struct {
 	Items []SuppressionResource `json:"items"`
-	// How many items the whole list holds, whatever the page.
-	TotalItems int32 `json:"totalItems"`
-	// How many pages the list holds at this `pageSize`; 0 for an empty list.
-	TotalPages int32 `json:"totalPages"`
+	// Pass as `cursor` for the next page; null on the last page.
+	NextCursor NilString `json:"nextCursor"`
 }
 
 // GetItems returns the value of Items.
-func (s *SuppressionPage) GetItems() []SuppressionResource {
+func (s *SuppressionList) GetItems() []SuppressionResource {
 	return s.Items
 }
 
-// GetTotalItems returns the value of TotalItems.
-func (s *SuppressionPage) GetTotalItems() int32 {
-	return s.TotalItems
-}
-
-// GetTotalPages returns the value of TotalPages.
-func (s *SuppressionPage) GetTotalPages() int32 {
-	return s.TotalPages
+// GetNextCursor returns the value of NextCursor.
+func (s *SuppressionList) GetNextCursor() NilString {
+	return s.NextCursor
 }
 
 // SetItems sets the value of Items.
-func (s *SuppressionPage) SetItems(val []SuppressionResource) {
+func (s *SuppressionList) SetItems(val []SuppressionResource) {
 	s.Items = val
 }
 
-// SetTotalItems sets the value of TotalItems.
-func (s *SuppressionPage) SetTotalItems(val int32) {
-	s.TotalItems = val
+// SetNextCursor sets the value of NextCursor.
+func (s *SuppressionList) SetNextCursor(val NilString) {
+	s.NextCursor = val
 }
 
-// SetTotalPages sets the value of TotalPages.
-func (s *SuppressionPage) SetTotalPages(val int32) {
-	s.TotalPages = val
-}
+func (*SuppressionList) suppressionsListRes() {}
 
 // Why a destination is on the suppression (do-not-send) list. An Unsubscribe is not a suppression: it
 // is a separate, per-source opt-out.
@@ -63748,6 +64065,8 @@ func (s *SuppressionResource) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
 }
 
+func (*SuppressionResource) suppressionsGetRes() {}
+
 // SuppressionResourceHeaders wraps SuppressionResource with response headers.
 type SuppressionResourceHeaders struct {
 	Location string
@@ -63773,6 +64092,8 @@ func (s *SuppressionResourceHeaders) SetLocation(val string) {
 func (s *SuppressionResourceHeaders) SetResponse(val SuppressionResource) {
 	s.Response = val
 }
+
+func (*SuppressionResourceHeaders) suppressionsCreateRes() {}
 
 // The action of an Event that Sphericon records.
 // Ref: #/components/schemas/SystemEventAction
@@ -64410,46 +64731,37 @@ func (s *TagLeafKind) UnmarshalText(data []byte) error {
 	}
 }
 
-// A page of the Workspace's Tags, ordered by name, with the exact totals of the catalogue (ADR 0342).
-// Ref: #/components/schemas/TagPage
-type TagPage struct {
-	// The items of the page, in the order of the list.
+// A page of Tags. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow
+// `nextCursor` until it is null.
+// Ref: #/components/schemas/TagList
+type TagList struct {
 	Items []TagResource `json:"items"`
-	// How many items the whole list holds, whatever the page.
-	TotalItems int32 `json:"totalItems"`
-	// How many pages the list holds at this `pageSize`; 0 for an empty list.
-	TotalPages int32 `json:"totalPages"`
+	// Pass as `cursor` for the next page; null on the last page.
+	NextCursor NilString `json:"nextCursor"`
 }
 
 // GetItems returns the value of Items.
-func (s *TagPage) GetItems() []TagResource {
+func (s *TagList) GetItems() []TagResource {
 	return s.Items
 }
 
-// GetTotalItems returns the value of TotalItems.
-func (s *TagPage) GetTotalItems() int32 {
-	return s.TotalItems
-}
-
-// GetTotalPages returns the value of TotalPages.
-func (s *TagPage) GetTotalPages() int32 {
-	return s.TotalPages
+// GetNextCursor returns the value of NextCursor.
+func (s *TagList) GetNextCursor() NilString {
+	return s.NextCursor
 }
 
 // SetItems sets the value of Items.
-func (s *TagPage) SetItems(val []TagResource) {
+func (s *TagList) SetItems(val []TagResource) {
 	s.Items = val
 }
 
-// SetTotalItems sets the value of TotalItems.
-func (s *TagPage) SetTotalItems(val int32) {
-	s.TotalItems = val
+// SetNextCursor sets the value of NextCursor.
+func (s *TagList) SetNextCursor(val NilString) {
+	s.NextCursor = val
 }
 
-// SetTotalPages sets the value of TotalPages.
-func (s *TagPage) SetTotalPages(val int32) {
-	s.TotalPages = val
-}
+func (*TagList) tagsListForContactRes() {}
+func (*TagList) tagsListRes()           {}
 
 // Ref: #/components/schemas/TagResource
 type TagResource struct {
@@ -64491,11 +64803,17 @@ func (s *TagResource) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
 }
 
+func (*TagResource) tagsApplyRes() {}
+
 // TagsDeleteNoContent is response for TagsDelete operation.
 type TagsDeleteNoContent struct{}
 
+func (*TagsDeleteNoContent) tagsDeleteRes() {}
+
 // TagsRemoveNoContent is response for TagsRemove operation.
 type TagsRemoveNoContent struct{}
+
+func (*TagsRemoveNoContent) tagsRemoveRes() {}
 
 // Telegram's content of a Broadcast as stored.
 // Ref: #/components/schemas/TelegramBroadcastContent
@@ -64993,6 +65311,8 @@ func (s *TelegramBroadcastResourceHeaders) SetResponse(val TelegramBroadcastReso
 	s.Response = val
 }
 
+func (*TelegramBroadcastResourceHeaders) telegramBroadcastsCreateRes() {}
+
 // TelegramBroadcastsGetOKHeaders wraps TelegramBroadcastResource with response headers.
 type TelegramBroadcastsGetOKHeaders struct {
 	ETag     string
@@ -65018,6 +65338,17 @@ func (s *TelegramBroadcastsGetOKHeaders) SetETag(val string) {
 func (s *TelegramBroadcastsGetOKHeaders) SetResponse(val TelegramBroadcastResource) {
 	s.Response = val
 }
+
+func (*TelegramBroadcastsGetOKHeaders) telegramBroadcastsGetRes()    {}
+func (*TelegramBroadcastsGetOKHeaders) telegramBroadcastsUpdateRes() {}
+
+type TelegramBroadcastsUpdatePreconditionFailed ProblemDetails
+
+func (*TelegramBroadcastsUpdatePreconditionFailed) telegramBroadcastsUpdateRes() {}
+
+type TelegramBroadcastsUpdatePreconditionRequired ProblemDetails
+
+func (*TelegramBroadcastsUpdatePreconditionRequired) telegramBroadcastsUpdateRes() {}
 
 // A link button under a Telegram message: an inline URL button on a row of its own.
 // Ref: #/components/schemas/TelegramButton
@@ -65107,6 +65438,8 @@ func (s *TelegramStartLinkResource) SetURL(val string) {
 func (s *TelegramStartLinkResource) SetExpiresAt(val Timestamp) {
 	s.ExpiresAt = val
 }
+
+func (*TelegramStartLinkResource) telegramStartLinksIssueRes() {}
 
 // A Step that sends a Telegram message through the Integration it names.
 // Ref: #/components/schemas/TelegramStep
@@ -65382,46 +65715,36 @@ func (s *TelegramStepType) UnmarshalText(data []byte) error {
 	}
 }
 
-// A page of the Workspace's Templates, ascending by id, with the exact totals of the list (ADR 0342).
-// Ref: #/components/schemas/TemplatePage
-type TemplatePage struct {
-	// The items of the page, in the order of the list.
+// A page of the Workspace's Templates. Newest first with the id as the tiebreaker (ADR 0222); it
+// counts no total: follow `nextCursor` until it is null.
+// Ref: #/components/schemas/TemplateList
+type TemplateList struct {
 	Items []TemplateResource `json:"items"`
-	// How many items the whole list holds, whatever the page.
-	TotalItems int32 `json:"totalItems"`
-	// How many pages the list holds at this `pageSize`; 0 for an empty list.
-	TotalPages int32 `json:"totalPages"`
+	// Pass as `cursor` for the next page; null on the last page.
+	NextCursor NilString `json:"nextCursor"`
 }
 
 // GetItems returns the value of Items.
-func (s *TemplatePage) GetItems() []TemplateResource {
+func (s *TemplateList) GetItems() []TemplateResource {
 	return s.Items
 }
 
-// GetTotalItems returns the value of TotalItems.
-func (s *TemplatePage) GetTotalItems() int32 {
-	return s.TotalItems
-}
-
-// GetTotalPages returns the value of TotalPages.
-func (s *TemplatePage) GetTotalPages() int32 {
-	return s.TotalPages
+// GetNextCursor returns the value of NextCursor.
+func (s *TemplateList) GetNextCursor() NilString {
+	return s.NextCursor
 }
 
 // SetItems sets the value of Items.
-func (s *TemplatePage) SetItems(val []TemplateResource) {
+func (s *TemplateList) SetItems(val []TemplateResource) {
 	s.Items = val
 }
 
-// SetTotalItems sets the value of TotalItems.
-func (s *TemplatePage) SetTotalItems(val int32) {
-	s.TotalItems = val
+// SetNextCursor sets the value of NextCursor.
+func (s *TemplateList) SetNextCursor(val NilString) {
+	s.NextCursor = val
 }
 
-// SetTotalPages sets the value of TotalPages.
-func (s *TemplatePage) SetTotalPages(val int32) {
-	s.TotalPages = val
-}
+func (*TemplateList) templatesListRes() {}
 
 // What an email Template is for, chosen when it is created and never changed (ADR 0255).
 // Ref: #/components/schemas/TemplatePurpose
@@ -65657,8 +65980,12 @@ func (s *TemplateResourceHeaders) SetResponse(val TemplateResource) {
 	s.Response = val
 }
 
+func (*TemplateResourceHeaders) templatesCreateRes() {}
+
 // TemplatesDeleteNoContent is response for TemplatesDelete operation.
 type TemplatesDeleteNoContent struct{}
+
+func (*TemplatesDeleteNoContent) templatesDeleteRes() {}
 
 // TemplatesGetOKHeaders wraps TemplateResource with response headers.
 type TemplatesGetOKHeaders struct {
@@ -65685,6 +66012,17 @@ func (s *TemplatesGetOKHeaders) SetETag(val string) {
 func (s *TemplatesGetOKHeaders) SetResponse(val TemplateResource) {
 	s.Response = val
 }
+
+func (*TemplatesGetOKHeaders) templatesGetRes()    {}
+func (*TemplatesGetOKHeaders) templatesUpdateRes() {}
+
+type TemplatesUpdatePreconditionFailed ProblemDetails
+
+func (*TemplatesUpdatePreconditionFailed) templatesUpdateRes() {}
+
+type TemplatesUpdatePreconditionRequired ProblemDetails
+
+func (*TemplatesUpdatePreconditionRequired) templatesUpdateRes() {}
 
 // Request body for the Test send of an email broadcast.
 // Ref: #/components/schemas/TestSendEmailBroadcastInput
@@ -65747,6 +66085,8 @@ func (s *TestSendEmailBroadcastResult) SetSender(val TestSendSender) {
 func (s *TestSendEmailBroadcastResult) SetCaptured(val bool) {
 	s.Captured = val
 }
+
+func (*TestSendEmailBroadcastResult) emailBroadcastsTestSendRes() {}
 
 // Request body for the Test send of an SMS broadcast.
 // Ref: #/components/schemas/TestSendSmsBroadcastInput
@@ -66042,46 +66382,38 @@ type Timestamp time.Time
 // TokensDeleteNoContent is response for TokensDelete operation.
 type TokensDeleteNoContent struct{}
 
-// A page of the Workspace's Topics, ascending by id, with the exact totals of the list (ADR 0342).
-// Ref: #/components/schemas/TopicPage
-type TopicPage struct {
-	// The items of the page, in the order of the list.
+func (*TokensDeleteNoContent) tokensDeleteRes() {}
+
+// A page of the Workspace's Topics. Newest first with the id as the tiebreaker (ADR 0222); it counts
+// no total: follow `nextCursor` until it is null.
+// Ref: #/components/schemas/TopicList
+type TopicList struct {
 	Items []TopicResource `json:"items"`
-	// How many items the whole list holds, whatever the page.
-	TotalItems int32 `json:"totalItems"`
-	// How many pages the list holds at this `pageSize`; 0 for an empty list.
-	TotalPages int32 `json:"totalPages"`
+	// Pass as `cursor` for the next page; null on the last page.
+	NextCursor NilString `json:"nextCursor"`
 }
 
 // GetItems returns the value of Items.
-func (s *TopicPage) GetItems() []TopicResource {
+func (s *TopicList) GetItems() []TopicResource {
 	return s.Items
 }
 
-// GetTotalItems returns the value of TotalItems.
-func (s *TopicPage) GetTotalItems() int32 {
-	return s.TotalItems
-}
-
-// GetTotalPages returns the value of TotalPages.
-func (s *TopicPage) GetTotalPages() int32 {
-	return s.TotalPages
+// GetNextCursor returns the value of NextCursor.
+func (s *TopicList) GetNextCursor() NilString {
+	return s.NextCursor
 }
 
 // SetItems sets the value of Items.
-func (s *TopicPage) SetItems(val []TopicResource) {
+func (s *TopicList) SetItems(val []TopicResource) {
 	s.Items = val
 }
 
-// SetTotalItems sets the value of TotalItems.
-func (s *TopicPage) SetTotalItems(val int32) {
-	s.TotalItems = val
+// SetNextCursor sets the value of NextCursor.
+func (s *TopicList) SetNextCursor(val NilString) {
+	s.NextCursor = val
 }
 
-// SetTotalPages sets the value of TotalPages.
-func (s *TopicPage) SetTotalPages(val int32) {
-	s.TotalPages = val
-}
+func (*TopicList) topicsListRes() {}
 
 // Topic resource: a subject a person can leave as a whole, named for the people who read it (ADR 0276).
 // Ref: #/components/schemas/TopicResource
@@ -66198,6 +66530,8 @@ func (s *TopicResourceHeaders) SetResponse(val TopicResource) {
 	s.Response = val
 }
 
+func (*TopicResourceHeaders) topicsCreateRes() {}
+
 // The desired settings and last confirmed state of a topic.
 // Ref: #/components/schemas/TopicSubscription
 type TopicSubscription struct {
@@ -66313,6 +66647,8 @@ func (s *TopicSubscription) SetCanRemove(val bool) {
 	s.CanRemove = val
 }
 
+func (*TopicSubscription) connectionsUpdateTopicSubscriptionRes() {}
+
 // Ref: #/components/schemas/TopicSubscriptionChange
 type TopicSubscriptionChange struct {
 	Active     bool               `json:"active"`
@@ -66353,6 +66689,8 @@ func (s *TopicSubscriptionList) GetItems() []TopicSubscription {
 func (s *TopicSubscriptionList) SetItems(val []TopicSubscription) {
 	s.Items = val
 }
+
+func (*TopicSubscriptionList) connectionsListTopicSubscriptionsRes() {}
 
 // Ref: #/components/schemas/TopicSubscriptionState
 type TopicSubscriptionState string
@@ -66436,6 +66774,19 @@ func (s *TopicsGetOKHeaders) SetResponse(val TopicResource) {
 	s.Response = val
 }
 
+func (*TopicsGetOKHeaders) topicsArchiveRes()   {}
+func (*TopicsGetOKHeaders) topicsGetRes()       {}
+func (*TopicsGetOKHeaders) topicsUnarchiveRes() {}
+func (*TopicsGetOKHeaders) topicsUpdateRes()    {}
+
+type TopicsUpdatePreconditionFailed ProblemDetails
+
+func (*TopicsUpdatePreconditionFailed) topicsUpdateRes() {}
+
+type TopicsUpdatePreconditionRequired ProblemDetails
+
+func (*TopicsUpdatePreconditionRequired) topicsUpdateRes() {}
+
 // The Workspace's Tracking domains by role: a bounded set (a current one, a replacement and the few it
 // retired), so every one is in one response, with no cursor and no total.
 // Ref: #/components/schemas/TrackingDomainList
@@ -66453,6 +66804,8 @@ func (s *TrackingDomainList) GetItems() []TrackingDomainResource {
 func (s *TrackingDomainList) SetItems(val []TrackingDomainResource) {
 	s.Items = val
 }
+
+func (*TrackingDomainList) trackingDomainsListRes() {}
 
 // A Tracking domain of the Workspace (ADR 0071): a host of its own on which the links of its mail and
 // the first-party tracker are served.
@@ -66605,6 +66958,9 @@ func (s *TrackingDomainResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
 }
 
+func (*TrackingDomainResource) trackingDomainsGetRes()    {}
+func (*TrackingDomainResource) trackingDomainsVerifyRes() {}
+
 // TrackingDomainResourceHeaders wraps TrackingDomainResource with response headers.
 type TrackingDomainResourceHeaders struct {
 	Location string
@@ -66630,6 +66986,8 @@ func (s *TrackingDomainResourceHeaders) SetLocation(val string) {
 func (s *TrackingDomainResourceHeaders) SetResponse(val TrackingDomainResource) {
 	s.Response = val
 }
+
+func (*TrackingDomainResourceHeaders) trackingDomainsCreateRes() {}
 
 // What a Tracking domain does for the Workspace (ADR 0071): `current` is used for new mail and the
 // snippet while it is `serving`; `replacement` takes over once it is `serving`; `retired` serves only
@@ -66737,6 +67095,8 @@ func (s *TrackingDomainServingState) UnmarshalText(data []byte) error {
 
 // TrackingDomainsRemoveNoContent is response for TrackingDomainsRemove operation.
 type TrackingDomainsRemoveNoContent struct{}
+
+func (*TrackingDomainsRemoveNoContent) trackingDomainsRemoveRes() {}
 
 // Why a Tracking domain is held back although its records may be right: `host_taken` means another
 // Workspace already has this host verified (ADR 0038).
@@ -66875,46 +67235,36 @@ func (s *TriggerSourceKind) UnmarshalText(data []byte) error {
 	}
 }
 
-// A page of Unsubscribes, newest first by id, with the exact totals of the list (ADR 0342).
-// Ref: #/components/schemas/UnsubscribePage
-type UnsubscribePage struct {
-	// The items of the page, in the order of the list.
+// A page of Unsubscribes. Newest first with the id as the tiebreaker (ADR 0222); it counts no total:
+// follow `nextCursor` until it is null.
+// Ref: #/components/schemas/UnsubscribeList
+type UnsubscribeList struct {
 	Items []UnsubscribeResource `json:"items"`
-	// How many items the whole list holds, whatever the page.
-	TotalItems int32 `json:"totalItems"`
-	// How many pages the list holds at this `pageSize`; 0 for an empty list.
-	TotalPages int32 `json:"totalPages"`
+	// Pass as `cursor` for the next page; null on the last page.
+	NextCursor NilString `json:"nextCursor"`
 }
 
 // GetItems returns the value of Items.
-func (s *UnsubscribePage) GetItems() []UnsubscribeResource {
+func (s *UnsubscribeList) GetItems() []UnsubscribeResource {
 	return s.Items
 }
 
-// GetTotalItems returns the value of TotalItems.
-func (s *UnsubscribePage) GetTotalItems() int32 {
-	return s.TotalItems
-}
-
-// GetTotalPages returns the value of TotalPages.
-func (s *UnsubscribePage) GetTotalPages() int32 {
-	return s.TotalPages
+// GetNextCursor returns the value of NextCursor.
+func (s *UnsubscribeList) GetNextCursor() NilString {
+	return s.NextCursor
 }
 
 // SetItems sets the value of Items.
-func (s *UnsubscribePage) SetItems(val []UnsubscribeResource) {
+func (s *UnsubscribeList) SetItems(val []UnsubscribeResource) {
 	s.Items = val
 }
 
-// SetTotalItems sets the value of TotalItems.
-func (s *UnsubscribePage) SetTotalItems(val int32) {
-	s.TotalItems = val
+// SetNextCursor sets the value of NextCursor.
+func (s *UnsubscribeList) SetNextCursor(val NilString) {
+	s.NextCursor = val
 }
 
-// SetTotalPages sets the value of TotalPages.
-func (s *UnsubscribePage) SetTotalPages(val int32) {
-	s.TotalPages = val
-}
+func (*UnsubscribeList) unsubscribesListRes() {}
 
 // A per-sending-source opt-out of marketing.
 // Ref: #/components/schemas/UnsubscribeResource
@@ -66982,6 +67332,8 @@ func (s *UnsubscribeResource) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
 }
 
+func (*UnsubscribeResource) unsubscribesGetRes() {}
+
 // UnsubscribeResourceHeaders wraps UnsubscribeResource with response headers.
 type UnsubscribeResourceHeaders struct {
 	Location string
@@ -67007,6 +67359,8 @@ func (s *UnsubscribeResourceHeaders) SetLocation(val string) {
 func (s *UnsubscribeResourceHeaders) SetResponse(val UnsubscribeResource) {
 	s.Response = val
 }
+
+func (*UnsubscribeResourceHeaders) unsubscribesCreateRes() {}
 
 // Request body for updating an automation. The name changes at once; the trigger, exit and goal events
 // and the steps write the draft (ADR 0065): omitted fields keep the draft's, else the live version's,
@@ -68115,6 +68469,8 @@ func (s *UpsertContactsResult) SetResults(val []ContactBatchItemResult) {
 	s.Results = val
 }
 
+func (*UpsertContactsResult) contactsBatchUpsertRes() {}
+
 // A row that uses the one a removal was refused for: what a client shows to say what to change first.
 // Ref: #/components/schemas/UsedBy
 type UsedBy struct {
@@ -68252,6 +68608,8 @@ type VersionNumber int
 
 // VisitorsDeleteNoContent is response for VisitorsDelete operation.
 type VisitorsDeleteNoContent struct{}
+
+func (*VisitorsDeleteNoContent) visitorsDeleteRes() {}
 
 // An Event matcher that a Wait for event awaits (ADR 0124).
 // Ref: #/components/schemas/WaitEventMatcher
@@ -71260,6 +71618,8 @@ func (s *WebhookList) SetNextCursor(val NilString) {
 	s.NextCursor = val
 }
 
+func (*WebhookList) webhooksListRes() {}
+
 // Operational Events available by explicit subscription.
 // Ref: #/components/schemas/WebhookOperationalAction
 type WebhookOperationalAction string
@@ -71503,6 +71863,8 @@ func (s *WebhookResourceHeaders) SetResponse(val WebhookResource) {
 	s.Response = val
 }
 
+func (*WebhookResourceHeaders) webhooksCreateRes() {}
+
 // What the receiver answered to a test delivery. The endpoint's failure state is not touched.
 // Ref: #/components/schemas/WebhookTestResult
 type WebhookTestResult struct {
@@ -71544,8 +71906,12 @@ func (s *WebhookTestResult) SetKind(val OptWebhookErrorKind) {
 	s.Kind = val
 }
 
+func (*WebhookTestResult) webhooksTestRes() {}
+
 // WebhooksDeleteNoContent is response for WebhooksDelete operation.
 type WebhooksDeleteNoContent struct{}
+
+func (*WebhooksDeleteNoContent) webhooksDeleteRes() {}
 
 // WebhooksGetOKHeaders wraps WebhookResource with response headers.
 type WebhooksGetOKHeaders struct {
@@ -71572,6 +71938,18 @@ func (s *WebhooksGetOKHeaders) SetETag(val string) {
 func (s *WebhooksGetOKHeaders) SetResponse(val WebhookResource) {
 	s.Response = val
 }
+
+func (*WebhooksGetOKHeaders) webhooksGetRes()              {}
+func (*WebhooksGetOKHeaders) webhooksRegenerateSecretRes() {}
+func (*WebhooksGetOKHeaders) webhooksUpdateRes()           {}
+
+type WebhooksUpdatePreconditionFailed ProblemDetails
+
+func (*WebhooksUpdatePreconditionFailed) webhooksUpdateRes() {}
+
+type WebhooksUpdatePreconditionRequired ProblemDetails
+
+func (*WebhooksUpdatePreconditionRequired) webhooksUpdateRes() {}
 
 // A day of the week, by its ISO name in lower case.
 // Ref: #/components/schemas/Weekday
@@ -71953,6 +72331,8 @@ func (s *WorkspaceResourceHeaders) SetETag(val string) {
 func (s *WorkspaceResourceHeaders) SetResponse(val WorkspaceResource) {
 	s.Response = val
 }
+
+func (*WorkspaceResourceHeaders) workspaceGetRes() {}
 
 // The occurrence of a yearly date Trigger an Enrollment was made for: its anniversary year.
 // Ref: #/components/schemas/YearlyEnrollmentOccurrence

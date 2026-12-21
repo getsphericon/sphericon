@@ -11,7 +11,7 @@ import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
 import com.sphericon.generated.models.AuditAction;
 import com.sphericon.generated.models.AuditActorKind;
-import com.sphericon.generated.models.AuditEntryPage;
+import com.sphericon.generated.models.AuditEntryList;
 import com.sphericon.generated.models.ProblemDetails;
 import java.time.OffsetDateTime;
 import java.util.Collection;
@@ -29,7 +29,7 @@ public class AuditEntriesRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public AuditEntriesRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/audit-entries{?action,actorId,actorKind,from,ip,page,pageSize,requestId,targetId,targetType,to}", pathParameters);
+        super(requestAdapter, "{+baseurl}/audit-entries{?action,actorId,actorKind,cursor,from,ip,limit,requestId,targetId,targetType,to}", pathParameters);
     }
     /**
      * Instantiates a new {@link AuditEntriesRequestBuilder} and sets the default values.
@@ -37,29 +37,32 @@ public class AuditEntriesRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public AuditEntriesRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/audit-entries{?action,actorId,actorKind,from,ip,page,pageSize,requestId,targetId,targetType,to}", rawUrl);
+        super(requestAdapter, "{+baseurl}/audit-entries{?action,actorId,actorKind,cursor,from,ip,limit,requestId,targetId,targetType,to}", rawUrl);
     }
     /**
      * List the Workspace&apos;s Audit log, newest first (Enterprise; needs the `audit:read` scope)
-     * @return a {@link AuditEntryPage}
+     * @return a {@link AuditEntryList}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public AuditEntryPage get() {
+    public AuditEntryList get() {
         return get(null);
     }
     /**
      * List the Workspace&apos;s Audit log, newest first (Enterprise; needs the `audit:read` scope)
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return a {@link AuditEntryPage}
+     * @return a {@link AuditEntryList}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public AuditEntryPage get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
+    public AuditEntryList get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
         final RequestInformation requestInfo = toGetRequestInformation(requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
-        return this.requestAdapter.send(requestInfo, errorMapping, AuditEntryPage::createFromDiscriminatorValue);
+        return this.requestAdapter.send(requestInfo, errorMapping, AuditEntryList::createFromDiscriminatorValue);
     }
     /**
      * List the Workspace&apos;s Audit log, newest first (Enterprise; needs the `audit:read` scope)
@@ -112,6 +115,11 @@ public class AuditEntriesRequestBuilder extends BaseRequestBuilder {
         @jakarta.annotation.Nullable
         public AuditActorKind actorKind;
         /**
+         * The `nextCursor` of the page before, opaque; absent for the first page
+         */
+        @jakarta.annotation.Nullable
+        public String cursor;
+        /**
          * Only entries at or after this time
          */
         @jakarta.annotation.Nullable
@@ -122,15 +130,10 @@ public class AuditEntriesRequestBuilder extends BaseRequestBuilder {
         @jakarta.annotation.Nullable
         public String ip;
         /**
-         * The number of the page, from 1: 1 when absent. A page past the last one is empty
+         * Most items on the page: 25 when absent, at most 100; a larger limit is refused
          */
         @jakarta.annotation.Nullable
-        public Integer page;
-        /**
-         * Most items on the page: 25 when absent, at most 100; a larger size is refused
-         */
-        @jakarta.annotation.Nullable
-        public Integer pageSize;
+        public Integer limit;
         /**
          * Only entries made under this request id
          */
@@ -161,10 +164,10 @@ public class AuditEntriesRequestBuilder extends BaseRequestBuilder {
             allQueryParams.put("action", action);
             allQueryParams.put("actorKind", actorKind);
             allQueryParams.put("actorId", actorId);
+            allQueryParams.put("cursor", cursor);
             allQueryParams.put("from", from);
             allQueryParams.put("ip", ip);
-            allQueryParams.put("page", page);
-            allQueryParams.put("pageSize", pageSize);
+            allQueryParams.put("limit", limit);
             allQueryParams.put("requestId", requestId);
             allQueryParams.put("targetId", targetId);
             allQueryParams.put("targetType", targetType);

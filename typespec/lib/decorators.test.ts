@@ -124,6 +124,37 @@ await test('every success response of /api declares the RateLimit and RateLimit-
   await assertDiagnostics('ratelimit-headers.tsp')
 })
 
+await test('@derivedErrors derives 429 from the rate-limit headers and 412 and 428 from If-Match', async () => {
+  const program = await assertDiagnostics('derived-errors.tsp')
+  const [record] = await getOpenAPI3(program, { 'openapi-versions': ['3.2.0'] })
+  assert.ok(record && !record.versioned, 'no document emitted')
+  const statuses = (path: string, verb: 'get' | 'patch' | 'post') => {
+    const operation = record.document.paths[path]?.[verb]
+    assert.ok(operation, `no operation ${verb} ${path}`)
+    return Object.keys(operation.responses ?? {})
+  }
+  // Without If-Match: the 429 and the default, no 412 or 428.
+  assert.deepEqual(statuses('/contacts', 'get'), ['200', '429', 'default'])
+  // With If-Match: all three.
+  assert.deepEqual(statuses('/contacts/{contactId}', 'patch'), [
+    '200',
+    '412',
+    '428',
+    '429',
+    'default',
+  ])
+  // Not limited, no If-Match: nothing derived.
+  assert.deepEqual(statuses('/ping', 'post'), ['204', 'default'])
+  const limited = record.document.paths['/contacts']?.get?.responses?.['429']
+  assert.ok(limited && !('$ref' in limited))
+  assert.deepEqual(
+    ['Retry-After', 'RateLimit', 'RateLimit-Policy'].filter(
+      (h) => limited.headers?.[h] === undefined,
+    ),
+    [],
+  )
+})
+
 await test('a raw @extension of a decorator key or additionalProperties is refused once per declaration, any other kept', async () => {
   const program = await assertDiagnostics('raw.tsp')
   assert.equal(extension(program, 'Fixture.Contact.email', 'x-something-else'), true)

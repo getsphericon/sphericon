@@ -40,6 +40,7 @@ public class DestinationLookupsRequestBuilder extends BaseRequestBuilder {
      * Look up the state of a Destination by its address, which travels in the body so that nopersonal data is in a URL: its Suppression, its Confirmation, its Unsubscribes and itsEngagement tracking consent in one answer. It works for an address no Contact holds, such asone suppressed before the person signed up, and it answers the rows the send path reads. Itonly reads and takes no `Idempotency-Key`.
      * @param body Request body for looking up a Destination: the address travels in the body, never in a URL
      * @return a {@link DestinationState}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -51,6 +52,7 @@ public class DestinationLookupsRequestBuilder extends BaseRequestBuilder {
      * @param body Request body for looking up a Destination: the address travels in the body, never in a URL
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link DestinationState}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -58,6 +60,7 @@ public class DestinationLookupsRequestBuilder extends BaseRequestBuilder {
         Objects.requireNonNull(body);
         final RequestInformation requestInfo = toPostRequestInformation(body, requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, DestinationState::createFromDiscriminatorValue);
     }

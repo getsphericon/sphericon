@@ -56,6 +56,7 @@ class CustomerImportRequestBuilder extends BaseRequestBuilder
     public function get(?CustomerImportRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toGetRequestInformation($requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [CustomerImportSettings::class, 'createFromDiscriminatorValue'], $errorMappings);
@@ -71,6 +72,7 @@ class CustomerImportRequestBuilder extends BaseRequestBuilder
     public function patch(SetCustomerImportInput $body, ?CustomerImportRequestBuilderPatchRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toPatchRequestInformation($body, $requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [CustomerImportSettings::class, 'createFromDiscriminatorValue'], $errorMappings);
