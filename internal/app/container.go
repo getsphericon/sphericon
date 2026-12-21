@@ -1729,7 +1729,6 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 // externalDeps is what the /api handlers are built from.
 func externalDeps(i do.Injector) (apiexternal.Deps, error) {
 	return apiexternal.Deps{
-		Outbound:       do.MustInvoke[*outboundmessages.Module](i),
 		Shared:         do.MustInvoke[apisurface.Shared](i),
 		EventRecording: do.MustInvoke[*eventrecording.Module](i),
 		Idempotency:    do.MustInvoke[*idempotencykeys.Module](i),

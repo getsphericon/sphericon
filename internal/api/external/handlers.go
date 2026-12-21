@@ -5,8 +5,6 @@ package external
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
-
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/external/resources"
 	externalproblem "github.com/getsphericon/sphericon/internal/api/problem/external"
@@ -42,7 +40,6 @@ type Deps struct {
 	surface.Shared
 
 	EventRecording *eventrecording.Module
-	Outbound       *outboundmessages.Module
 	// Idempotency keeps the first answer of a request that carries an Idempotency-Key (Idempotency,
 	// ADR 0222).
 	Idempotency *idempotencykeys.Module
