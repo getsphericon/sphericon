@@ -111,6 +111,7 @@ model CustomFieldList is CursorPage<CustomFieldResource>;
 })
 model SendingDomainRatesList is BoundedList<SendingDomainRatesResource>;
 
+// The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it. The routes of its operations extend it.
 @route("/custom-fields")
 @tag("Custom fields")
 namespace CustomFields {
@@ -155,6 +156,7 @@ namespace CustomFields {
   ): RateLimited<CustomFieldUnreadCount> | ApiProblem;
 }
 
+// The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it. The routes of its operations extend it.
 @route("/sending-domains/rates")
 @tag("Sending domains")
 namespace SendingDomainRates {

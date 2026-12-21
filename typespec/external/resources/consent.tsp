@@ -190,6 +190,7 @@ namespace Suppressions {
   ): RateLimited<SuppressionResource> | ApiProblem;
 }
 
+// The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it. The routes of its operations extend it.
 @route("/unsubscribe-lifts")
 @tag("Consent")
 namespace UnsubscribeLifts {
@@ -213,6 +214,7 @@ namespace UnsubscribeLifts {
     | ApiProblem;
 }
 
+// The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it. The routes of its operations extend it.
 @route("/unsubscribes")
 @tag("Consent")
 namespace Unsubscribes {
@@ -293,6 +295,7 @@ namespace PreferenceLinks {
     | ApiProblem;
 }
 
+// The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it. The routes of its operations extend it.
 @route("/confirmations")
 @tag("Consent")
 namespace Confirmations {
@@ -464,6 +467,7 @@ namespace EngagementTrackingGrants {
   ): Created<RecordedEngagementTrackingConsent> | ApiProblem;
 }
 
+// The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it. The routes of its operations extend it.
 @route("/engagement-tracking-refusals")
 @tag("Consent")
 namespace EngagementTrackingRefusals {
@@ -486,6 +490,7 @@ namespace EngagementTrackingRefusals {
 @tag("Consent")
 namespace EngagementTracking {
   /** List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`. */
+  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
   @route("/engagement-tracking-consents")
   @list
   @get
@@ -495,6 +500,7 @@ namespace EngagementTracking {
     | ApiProblem;
 
   /** Read an Engagement tracking consent by its id, the one a create answered */
+  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
   @route("/engagement-tracking-consents/{engagementTrackingConsentId}")
   @get
   @requiresScopes(#[ApiTokenScope.contactsRead])
@@ -544,6 +550,7 @@ model DestinationState {
   engagementTracking: EngagementTrackingConsent;
 }
 
+// The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it. The routes of its operations extend it.
 @route("/destination-lookups")
 @tag("Consent")
 namespace DestinationLookups {

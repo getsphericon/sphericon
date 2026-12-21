@@ -193,6 +193,7 @@ namespace SiteSegmentErasures {
   ): SiteSegmentErasure | SiteErrorResponse;
 }
 
+// The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it. The routes of its operations extend it.
 @route("/workspaces/{workspaceId}/segment-erasures/{erasureId}")
 @tag("Site Segments")
 namespace SiteSegmentErasureJobs {
@@ -225,6 +226,7 @@ namespace SiteSegmentVersions {
 
   /** Read one version of a segment by its number */
   @get
+  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
   @route("/workspaces/{workspaceId}/segments/{segmentId}/versions/{number}")
   @requiresPermissions(#[])
   op get(

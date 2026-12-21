@@ -156,6 +156,7 @@ namespace SiteEventSources {
 
   /** Create a named input with its first Key, creating the platform source when needed. */
   @post
+  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
   @route("/workspaces/{workspaceId}/event-sources/{platform}/inputs")
   @requiresPermissions(#[Permission.eventSourcesManage])
   op addInput(

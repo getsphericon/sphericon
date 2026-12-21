@@ -599,6 +599,7 @@ namespace SiteContactImports {
 
   /** Read an import: its progress state, its mapping and how far its run is */
   @get
+  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
   @route("/workspaces/{workspaceId}/contact-imports/{importId}")
   @requiresPermissions(#[Permission.contactsImport])
   op get(@path workspaceId: EntityId, @path importId: EntityId):
@@ -612,6 +613,7 @@ namespace SiteContactImports {
    * refusal column recording a Suppression needs `suppressions:manage` (403).
    */
   @put
+  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
   @route("/workspaces/{workspaceId}/contact-imports/{importId}/mapping")
   @requiresPermissions(#[Permission.contactsImport])
   op saveMapping(
@@ -622,6 +624,7 @@ namespace SiteContactImports {
 
   /** Preview the saved mapping over the file, writing nothing */
   @get
+  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
   @route("/workspaces/{workspaceId}/contact-imports/{importId}/preview")
   @requiresPermissions(#[Permission.contactsImport])
   op preview(@path workspaceId: EntityId, @path importId: EntityId):
@@ -639,6 +642,7 @@ namespace SiteContactImports {
    * its last batch after a restart, and ends `failed` when its job's tries are spent.
    */
   @post
+  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
   @route("/workspaces/{workspaceId}/contact-imports/{importId}/run")
   @requiresPermissions(#[Permission.contactsImport])
   op run(@path workspaceId: EntityId, @path importId: EntityId):
@@ -651,6 +655,7 @@ namespace SiteContactImports {
    * asked to stop already, is refused (409).
    */
   @post
+  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
   @route("/workspaces/{workspaceId}/contact-imports/{importId}/cancel")
   @requiresPermissions(#[Permission.contactsImport])
   op cancel(@path workspaceId: EntityId, @path importId: EntityId):
@@ -659,6 +664,7 @@ namespace SiteContactImports {
 
   /** A link to the refused rows' report, good once, for this session, for a minute */
   @post
+  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
   @route("/workspaces/{workspaceId}/contact-imports/{importId}/report-links")
   @requiresPermissions(#[Permission.contactsImport])
   op reportLink(@path workspaceId: EntityId, @path importId: EntityId):
@@ -671,6 +677,7 @@ namespace SiteContactImports {
    * once, in the session that asked for it, within a minute (400 otherwise).
    */
   @get
+  // A link a browser follows from a mail or a one-time download, which keeps its path (ADR 0036, ADR 0330).
   @route("/workspaces/{workspaceId}/contact-imports/{importId}/report/{token}")
   @requiresPermissions(#[Permission.contactsImport])
   op report(

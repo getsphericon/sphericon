@@ -260,6 +260,7 @@ model StaffWorkspaceChange {
 }
 
 @tag("StaffMember Workspaces")
+// The Staff Enterprise surface has no resource model with a `@key`: its nouns are hand-written (ADR 0330).  The routes of its operations extend it.
 @route("/workspaces")
 namespace StaffWorkspaces {
   /** List all Workspaces, newest first, optionally narrowed by an id or name search */

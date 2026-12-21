@@ -88,6 +88,7 @@ model StaffSignupSurveyCounts {
 }
 
 @tag("StaffMember Sign-up survey")
+// The Staff Enterprise surface has no resource model with a `@key`: its nouns are hand-written (ADR 0330).  The routes of its operations extend it.
 @route("/sign-up-survey")
 namespace StaffSignUpSurvey {
   /** The Sign-up survey answers, counted per question. Read only. */

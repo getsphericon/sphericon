@@ -43,6 +43,7 @@ model ServiceTrackingHostFeedPage is FeedPage<
 >;
 
 @tag("Service Domains")
+// A path the control plane calls on the internal listener, with no resource model to `@key`.  The routes of its operations extend it.
 @route("/domains/changes")
 namespace ServiceTrackingHostFeed {
   /** The changes of Tracking domain hosts since an opaque cursor, in the order they were

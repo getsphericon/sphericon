@@ -42,6 +42,7 @@ model ServiceIdentityResource {
 }
 
 @tag("Service Identity")
+// A path the control plane calls on the internal listener, with no resource model to `@key`.  The routes of its operations extend it.
 @route("/identity")
 namespace ServiceIdentity {
   /** The calling credential's own name, scopes and expiry */

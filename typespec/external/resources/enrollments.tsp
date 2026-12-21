@@ -27,6 +27,7 @@ namespace Enrollments {
 
   /** Get one Enrollment. Needs the enrollments:read scope. */
   @get
+  // The resource model is shared with another surface, whose key `@key` cannot rename for this one alone, so the path is hand-written.
   @route("/enrollments/{enrollmentId}")
   @requiresScopes(#[ApiTokenScope.enrollmentsRead])
   op get(
@@ -36,6 +37,7 @@ namespace Enrollments {
 
   /** Read an Enrollment's recorded path. Needs the automations:read scope. */
   @get
+  // The resource model is shared with another surface, whose key `@key` cannot rename for this one alone, so the path is hand-written.
   @route("/enrollments/{enrollmentId}/timeline")
   @requiresScopes(#[ApiTokenScope.automationsRead])
   op timeline(

@@ -66,6 +66,7 @@ namespace SiteJoinDomains {
    * its record is still published, otherwise the domain moves here. 400 when the record is
    * not found, 409 when a concurrent check changed the domain first. */
   @post
+  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
   @route("/workspaces/{workspaceId}/join-domains/{joinDomainId}/verify")
   @requiresPermissions(#[Permission.joinDomainsManage])
   op verify(@path workspaceId: EntityId, @path joinDomainId: EntityId):
@@ -74,6 +75,7 @@ namespace SiteJoinDomains {
 
   /** Remove a Join domain (owner and admin only): only the claim goes, no Membership is touched. */
   @delete
+  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
   @route("/workspaces/{workspaceId}/join-domains/{joinDomainId}")
   @requiresPermissions(#[Permission.joinDomainsManage])
   op remove(@path workspaceId: EntityId, @path joinDomainId: EntityId):

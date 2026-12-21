@@ -90,6 +90,7 @@ namespace SiteContactCsvExports {
    * Audit log as it starts. Owners and admins only.
    */
   @get
+  // A link a browser follows from a mail or a one-time download, which keeps its path (ADR 0036, ADR 0330).
   @route("/workspaces/{workspaceId}/csv-exports/{token}")
   @requiresPermissions(#[Permission.contactsExport])
   op download(

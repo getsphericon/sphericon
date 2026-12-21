@@ -56,6 +56,7 @@ model SiteAnalyticsTelegramReport {
 namespace SiteAnalytics {
   /** The Telegram report: what the Workspace's Telegram messages did over the range */
   @get
+  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
   @route("/telegram")
   @requiresPermissions(#[])
   op telegramReport(

@@ -32,6 +32,7 @@ model TagList is CursorPage<TagResource>;
 @tag("Tags")
 namespace Tags {
   /** List the workspace's tags */
+  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
   @route("/tags")
   @list
   @get
@@ -61,6 +62,7 @@ namespace Tags {
   ): RateLimited<TagResource> | ApiProblem;
 
   /** Delete a tag from the catalogue, unless a segment rule or an automation step names it. The 409 names the users. */
+  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
   @route("/tags/{tagId}")
   @delete
   @requiresScopes(#[ApiTokenScope.contactsWrite])
@@ -71,6 +73,7 @@ namespace Tags {
   ): NoContentRateLimited | ApiProblem;
 
   /** Remove a tag from a contact by the tag's id. Idempotent for a tag the contact does not have; the tag stays in the catalogue. A tag the Workspace does not hold is 404. */
+  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
   @route("/contacts/{contactId}/tags/{tagId}")
   @delete
   @requiresScopes(#[ApiTokenScope.contactsWrite])

@@ -272,6 +272,7 @@ model UpsertContactsResult {
   results: ContactBatchItemResult[];
 }
 
+// The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it. The routes of its operations extend it.
 @route("/contacts/batch")
 @tag("Contacts")
 namespace ContactsBatch {
@@ -326,6 +327,7 @@ namespace ContactDataExports {
     | ApiProblem;
 }
 
+// The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it. The routes of its operations extend it.
 @route("/privacy-data-exports")
 @tag("Contacts")
 namespace PrivacyDataExports {
@@ -346,6 +348,7 @@ namespace PrivacyDataExports {
     | ApiProblem;
 }
 
+// The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it. The routes of its operations extend it.
 @route("/privacy-erasures")
 @tag("Contacts")
 namespace PrivacyErasures {
@@ -362,6 +365,7 @@ namespace PrivacyErasures {
     | ApiProblem;
 }
 
+// The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it. The routes of its operations extend it.
 @route("/visitors/{visitorId}")
 @tag("Contacts")
 namespace Visitors {

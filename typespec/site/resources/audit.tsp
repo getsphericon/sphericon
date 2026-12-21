@@ -55,12 +55,14 @@ namespace SiteAudit {
 
   /** The actors, actions and target types that occur in the Audit log, for its filter (Enterprise; owner and admin only) */
   @get
+  // A noun two levels under its owner: `@action` names one segment, so `@autoRoute` cannot build it.
   @route("/workspaces/{workspaceId}/audit-entries/facets")
   @requiresPermissions(#[Permission.auditRead])
   op facets(@path workspaceId: EntityId): SiteAuditFacets | SiteErrorResponse;
 
   /** Export the Audit log as CSV, newest first, narrowed by the same filter as the list (Enterprise; owner and admin only) */
   @get
+  // A noun two levels under its owner: `@action` names one segment, so `@autoRoute` cannot build it.
   @route("/workspaces/{workspaceId}/audit-entries/export")
   @requiresPermissions(#[Permission.auditRead])
   op export(@path workspaceId: EntityId, ...AuditFilter):
@@ -73,6 +75,7 @@ namespace SiteAudit {
 
   /** Read the Audit log retention window (Enterprise; owner and admin only) */
   @get
+  // A noun two levels under its owner: `@action` names one segment, so `@autoRoute` cannot build it.
   @route("/workspaces/{workspaceId}/audit-entries/retention")
   @requiresPermissions(#[Permission.auditConfigure])
   op getRetention(@path workspaceId: EntityId):
@@ -81,6 +84,7 @@ namespace SiteAudit {
 
   /** Set or clear the Audit log retention window; recorded as an Audit entry (Enterprise; owner and admin only) */
   @put
+  // A noun two levels under its owner: `@action` names one segment, so `@autoRoute` cannot build it.
   @route("/workspaces/{workspaceId}/audit-entries/retention")
   @requiresPermissions(#[Permission.auditConfigure])
   op setRetention(

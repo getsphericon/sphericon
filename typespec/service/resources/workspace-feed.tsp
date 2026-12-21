@@ -46,6 +46,7 @@ model ServiceWorkspaceFeedPage is FeedPage<
 >;
 
 @tag("Service Workspaces")
+// A path the control plane calls on the internal listener, with no resource model to `@key`.  The routes of its operations extend it.
 @route("/workspaces/changes")
 namespace ServiceWorkspaceFeed {
   /** The Workspaces created or changed since an opaque cursor, each with all of its

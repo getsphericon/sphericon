@@ -25,6 +25,7 @@ namespace Connections {
 
   /** Discover the effective Provider implementations on this Instance. Connections that require browser authorization are set up in the console. */
   @get
+  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
   @route("/provider-catalog")
   @requiresScopes(#[ApiTokenScope.integrationsRead])
   op catalog(): RateLimited<ProviderCatalogList> | ApiProblem;
@@ -247,6 +248,7 @@ namespace Connections {
 
   /** Requeue a store order delivery that exhausted its processing retries. */
   @post
+  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
   @route("/order-events/{orderEventId}/retry")
   @requiresScopes(#[ApiTokenScope.integrationsWrite])
   @effect(Effect.change)

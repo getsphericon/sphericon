@@ -12,6 +12,7 @@ model StaffMemberList {
   items: StaffMemberResource[];
 }
 
+// The Staff surface has no resource model with a `@key`: its nouns are hand-written (ADR 0330).  The routes of its operations extend it.
 @route("/members")
 @tag("Staff Members")
 namespace StaffMembers {

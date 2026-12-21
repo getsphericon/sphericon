@@ -33,6 +33,7 @@ model CollectEventsInput {
   events: CollectEventInput[];
 }
 
+// An ingestion path: the tracker and the Telegram bot post to a fixed URL, with no resource id.  The routes of its operations extend it.
 @route("/events")
 @tag("Collect")
 namespace CollectEvents {

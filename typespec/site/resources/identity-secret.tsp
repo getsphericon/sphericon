@@ -26,6 +26,7 @@ namespace SiteIdentitySecret {
   /** Generate the identity secret, or replace it: the one before stops verifying at once, and the
    * new one is in the response. Owners and admins only */
   @post
+  // A noun two levels under its owner: `@action` names one segment, so `@autoRoute` cannot build it.
   @route("/workspaces/{workspaceId}/identity-secret/regenerate")
   @requiresPermissions(#[Permission.tokensManage])
   op regenerate(@path workspaceId: EntityId):

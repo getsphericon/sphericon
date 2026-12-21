@@ -104,6 +104,7 @@ model StaffLegalDocumentPublishInput {
   label: LegalDocumentLabel;
 }
 
+// The Staff surface has no resource model with a `@key`: its nouns are hand-written (ADR 0330).  The routes of its operations extend it.
 @route("/sign-up-items")
 @tag("StaffMember Signup Items")
 namespace StaffSignUpItems {

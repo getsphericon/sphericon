@@ -69,6 +69,7 @@ model StaffActivationConfirmInput {
   code: string;
 }
 
+// The Staff surface has no resource model with a `@key`: its nouns are hand-written (ADR 0330).  The routes of its operations extend it.
 @route("/invitations")
 @tag("Staff Invitations")
 namespace StaffInvitations {
@@ -106,6 +107,7 @@ namespace StaffInvitations {
 namespace StaffActivation {
   /** Identify the fixed recipient of a valid invitation link. */
   @post
+  // The Staff surface has no resource model with a `@key`: its nouns are hand-written (ADR 0330).
   @route("/activation-lookups")
   @useAuth(NoAuth)
   @rateLimited("login")
@@ -115,6 +117,7 @@ namespace StaffActivation {
 
   /** Choose a password and receive the authenticator key to confirm. */
   @post
+  // The Staff surface has no resource model with a `@key`: its nouns are hand-written (ADR 0330).
   @route("/activations")
   @useAuth(NoAuth)
   @rateLimited("login")
@@ -124,6 +127,7 @@ namespace StaffActivation {
 
   /** Confirm a current authenticator code and start a Staff session. */
   @post
+  // The Staff surface has no resource model with a `@key`: its nouns are hand-written (ADR 0330).
   @route("/activation-confirmations")
   @useAuth(NoAuth)
   @rateLimited("login")

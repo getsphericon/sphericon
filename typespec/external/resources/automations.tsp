@@ -139,6 +139,7 @@ interface Automations
   ): ETagged<AutomationResource> | ApiProblem;
 }
 
+// The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it. The routes of its operations extend it.
 @route("/http-step-previews")
 @tag("Automations")
 namespace HttpStepPreviews {

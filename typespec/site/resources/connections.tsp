@@ -175,6 +175,7 @@ namespace SiteConnections {
   ): ConnectionOptionsPage | SiteErrorResponse;
 
   /** Read the sender choices the given access would offer, before any account is saved: nothing is stored. */
+  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
   @route("/workspaces/{workspaceId}/connection-previews/sender-options")
   @post
   @requiresPermissions(#[Permission.integrationsManage])
@@ -298,6 +299,7 @@ model SiteProviderCatalogEntry {
 
 namespace SiteConnections {
   /** Fetch an installed adapter's catalog logo. */
+  // A noun two levels under its owner: `@action` names one segment, so `@autoRoute` cannot build it.
   @route("/workspaces/{workspaceId}/provider-catalog/logos/{hash}")
   @get
   @requiresPermissions(#[])
@@ -321,6 +323,7 @@ namespace SiteConnections {
     | SiteErrorResponse;
 
   /** Discover the effective Provider implementations on this Instance. */
+  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
   @route("/workspaces/{workspaceId}/provider-catalog")
   @get
   @requiresPermissions(#[])
@@ -351,6 +354,7 @@ model SiteCompleteConnectionOAuthInput {
 
 namespace SiteConnections {
   /** Start authorizing a Provider account: answers where to send the browser. */
+  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
   @route("/workspaces/{workspaceId}/oauth-attempts")
   @post
   @requiresPermissions(#[Permission.integrationsManage])
@@ -360,6 +364,7 @@ namespace SiteConnections {
   ): SiteConnectionOAuthRedirect | SiteErrorResponse;
 
   /** Finish an attempt with the query the Provider's redirect carried, and save the Connection. */
+  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
   @route("/workspaces/{workspaceId}/oauth-attempt-completions")
   @post
   @requiresPermissions(#[Permission.integrationsManage])
@@ -463,6 +468,7 @@ namespace SiteConnections {
   ): StoreOrderEventHistory | SiteErrorResponse;
 
   /** Requeue a store order delivery that exhausted its processing retries. An order delivery has its own id, so it is addressed on its own: its list stays under the Connection. */
+  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
   @route("/workspaces/{workspaceId}/order-events/{orderEventId}/retry")
   @post
   @requiresPermissions(#[Permission.integrationsManage])
@@ -472,6 +478,7 @@ namespace SiteConnections {
   ): NoContentResponse | SiteErrorResponse;
 
   /** Drop a failed store order delivery without applying it; its order data is deleted. Addressed on its own like a retry. */
+  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
   @route("/workspaces/{workspaceId}/order-events/{orderEventId}/discard")
   @post
   @requiresPermissions(#[Permission.integrationsManage])
@@ -481,6 +488,7 @@ namespace SiteConnections {
   ): NoContentResponse | SiteErrorResponse;
 
   /** Acknowledge a Conflict, keeping the fact already accepted. */
+  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
   @route("/workspaces/{workspaceId}/order-events/{orderEventId}/acknowledge")
   @post
   @requiresPermissions(#[Permission.integrationsManage])

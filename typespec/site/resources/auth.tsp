@@ -253,6 +253,7 @@ namespace SiteAuth {
    * not answer. */
   @useAuth(NoAuth)
   @post
+  // A singleton of the signed-in caller (`/me`, `/session`) or a sign-in step: it has no id to `@key`, so `@autoRoute` cannot build it.
   @route("/sign-ups")
   @rateLimited("signup")
   op signUpsCreate(@body body: SiteSignUpInput):
@@ -276,6 +277,7 @@ namespace SiteAuth {
    * `email_verification_required`, with no challenge or session. */
   @useAuth(NoAuth)
   @post
+  // A singleton of the signed-in caller (`/me`, `/session`) or a sign-in step: it has no id to `@key`, so `@autoRoute` cannot build it.
   @route("/session")
   @rateLimited("login")
   op sessionCreate(@body body: SiteLoginInput):
@@ -296,6 +298,7 @@ namespace SiteAuth {
    * while its delay runs (ADR 0020, ADR 0025). */
   @useAuth(NoAuth)
   @post
+  // A singleton of the signed-in caller (`/me`, `/session`) or a sign-in step: it has no id to `@key`, so `@autoRoute` cannot build it.
   @route("/session/second-factor")
   @rateLimited("login")
   op sessionSecondFactorCreate(@body body: SiteLoginSecondFactorInput):
@@ -314,6 +317,7 @@ namespace SiteAuth {
    * pages. Public; empty when none is configured. */
   @useAuth(NoAuth)
   @get
+  // A singleton of the signed-in caller (`/me`, `/session`) or a sign-in step: it has no id to `@key`, so `@autoRoute` cannot build it.
   @route("/sign-in-providers")
   op signInProvidersList():
     | {
@@ -329,6 +333,7 @@ namespace SiteAuth {
    * is dropped. 404 for a provider that is not configured. */
   @useAuth(NoAuth)
   @get
+  // A singleton of the signed-in caller (`/me`, `/session`) or a sign-in step: it has no id to `@key`, so `@autoRoute` cannot build it.
   @route("/sign-in-providers/{provider}/authorization")
   op signInProviderAuthorizationGet(
     @path provider: string,
@@ -370,6 +375,7 @@ namespace SiteAuth {
    * stray visit reaches the handler and gets the same redirect as any other refusal. */
   @useAuth(NoAuth)
   @get
+  // An OAuth callback a Provider redirects the browser to: a fixed URL, not a resource.
   @route("/sign-in-providers/{provider}/callback")
   op signInProviderCallback(
     @path provider: string,
@@ -406,6 +412,7 @@ namespace SiteAuth {
    * an expired, completed, declined or forged one answers 400. */
   @useAuth(NoAuth)
   @get
+  // A singleton of the signed-in caller (`/me`, `/session`) or a sign-in step: it has no id to `@key`, so `@autoRoute` cannot build it.
   @route("/pending-sign-up")
   op pendingSignUpGet(@query reference: string):
     | SitePendingSignup
@@ -420,6 +427,7 @@ namespace SiteAuth {
    * and so does one whose address or provider account was taken meanwhile. */
   @useAuth(NoAuth)
   @post
+  // A singleton of the signed-in caller (`/me`, `/session`) or a sign-in step: it has no id to `@key`, so `@autoRoute` cannot build it.
   @route("/pending-sign-up/accept")
   op pendingSignUpAccept(@body body: SiteSigninPendingSubmitInput):
     | {
@@ -434,6 +442,7 @@ namespace SiteAuth {
    * token that names nothing any more. */
   @useAuth(NoAuth)
   @post
+  // A singleton of the signed-in caller (`/me`, `/session`) or a sign-in step: it has no id to `@key`, so `@autoRoute` cannot build it.
   @route("/pending-sign-up/decline")
   op pendingSignUpDecline(@body body: SiteSigninPendingDeclineInput):
     | NoContentResponse
@@ -442,6 +451,7 @@ namespace SiteAuth {
   /** End the session on this browser: clears the session cookie. */
   @useAuth(NoAuth)
   @delete
+  // A singleton of the signed-in caller (`/me`, `/session`) or a sign-in step: it has no id to `@key`, so `@autoRoute` cannot build it.
   @route("/session")
   op sessionDelete():
     | {
@@ -458,6 +468,7 @@ namespace SiteAuth {
    * exist. Answers 429 over the per-IP limit. */
   @useAuth(NoAuth)
   @post
+  // A singleton of the signed-in caller (`/me`, `/session`) or a sign-in step: it has no id to `@key`, so `@autoRoute` cannot build it.
   @route("/password-resets")
   @rateLimited("forgot_password")
   op passwordResetsCreate(@body body: SiteForgotPasswordInput):
@@ -468,6 +479,7 @@ namespace SiteAuth {
    * with the field error; an invalid or expired token answers 400. */
   @useAuth(NoAuth)
   @put
+  // A singleton of the signed-in caller (`/me`, `/session`) or a sign-in step: it has no id to `@key`, so `@autoRoute` cannot build it.
   @route("/password")
   @rateLimited("human")
   op passwordUpdate(@body body: SiteResetPasswordInput):
@@ -486,6 +498,7 @@ namespace SiteAuth {
    * Rate limited by the human-endpoint limit. */
   @useAuth(NoAuth)
   @post
+  // A singleton of the signed-in caller (`/me`, `/session`) or a sign-in step: it has no id to `@key`, so `@autoRoute` cannot build it.
   @route("/email-verifications")
   @rateLimited("human")
   op emailVerificationsCreate(
@@ -513,6 +526,7 @@ namespace SiteAuth {
    * When verification is off, the per-address budget is silent and acceptance carries no `nextRequestAt`. */
   @useAuth(NoAuth)
   @post
+  // A singleton of the signed-in caller (`/me`, `/session`) or a sign-in step: it has no id to `@key`, so `@autoRoute` cannot build it.
   @route("/verification-emails")
   @rateLimited("human")
   op verificationEmailsCreate(
@@ -536,6 +550,7 @@ namespace SiteAuth {
    * response. The link alone never starts a session. */
   @useAuth(NoAuth)
   @post
+  // A singleton of the signed-in caller (`/me`, `/session`) or a sign-in step: it has no id to `@key`, so `@autoRoute` cannot build it.
   @route("/email-change-confirmations")
   op emailChangeConfirmationsCreate(
     /** The confirming browser's session, if any */
@@ -554,6 +569,7 @@ namespace SiteAuth {
   /** Restore the former login address, end every session and remove the password. */
   @useAuth(NoAuth)
   @post
+  // A singleton of the signed-in caller (`/me`, `/session`) or a sign-in step: it has no id to `@key`, so `@autoRoute` cannot build it.
   @route("/email-change-reversals")
   op emailChangeReversalsCreate(@body body: SiteUndoEmailChangeInput):
     | OkResponse
@@ -565,6 +581,7 @@ namespace SiteAuth {
    * whose identity is gone answers 400. */
   @useAuth(NoAuth)
   @post
+  // A singleton of the signed-in caller (`/me`, `/session`) or a sign-in step: it has no id to `@key`, so `@autoRoute` cannot build it.
   @route("/linked-identity-revocations")
   op linkedIdentityRevocationsCreate(@body body: SiteSigninNotMeInput):
     | OkResponse

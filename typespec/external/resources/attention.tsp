@@ -129,6 +129,7 @@ model AttentionList {
   items: AttentionItem[];
 }
 
+// The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it. The routes of its operations extend it.
 @route("/attention")
 @tag("Attention")
 namespace Attention {

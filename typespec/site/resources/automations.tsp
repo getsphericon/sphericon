@@ -335,6 +335,7 @@ model SavedEnrollmentTarget {
   unavailableReason: EnrollmentTargetUnavailableReason | null;
 }
 
+// The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it. The routes of its operations extend it.
 @route("/workspaces/{workspaceId}/automations/enrollment-targets")
 @tag("Site Automations")
 namespace SiteAutomationEnrollmentTargets {

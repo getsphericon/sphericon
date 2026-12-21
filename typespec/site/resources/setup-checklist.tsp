@@ -60,6 +60,7 @@ namespace SiteSetupChecklist {
 
   /** Dismiss the checklist for the calling Member */
   @post
+  // A noun two levels under its owner: `@action` names one segment, so `@autoRoute` cannot build it.
   @route("/workspaces/{workspaceId}/setup-checklist/dismiss")
   @requiresPermissions(#[])
   op dismiss(@path workspaceId: EntityId):

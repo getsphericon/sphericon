@@ -223,6 +223,7 @@ model StaffInstanceTelemetryInput {
   enabled: boolean;
 }
 
+// A singleton of the Instance: it has no id to `@key`, so `@autoRoute` cannot build it. The routes of its operations extend it.
 @route("/instance")
 @tag("StaffMember Instance")
 namespace StaffInstance {

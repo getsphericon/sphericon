@@ -5,6 +5,7 @@ namespace Sphericon;
 /** The database schema of a development server (ADR 0033), which starts on a database that has
  * not run its migrations and answers every request 503 with code `migrations_pending` until
  * they run. */
+// The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it. The routes of its operations extend it.
 @route("/schema")
 @tag("Site Schema")
 namespace SiteSchema {

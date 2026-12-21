@@ -39,6 +39,7 @@ model StaffJobQueueList {
 }
 
 @tag("StaffMember Jobs")
+// The Staff surface has no resource model with a `@key`: its nouns are hand-written (ADR 0330).  The routes of its operations extend it.
 @route("/job-queue")
 namespace StaffJobs {
   /** List jobs in the Instance queue, newest first. */

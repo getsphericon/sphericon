@@ -28,6 +28,7 @@ namespace SiteEnrollments {
 
   /** Get one Enrollment */
   @get
+  // The resource model is shared with another surface, whose key `@key` cannot rename for this one alone, so the path is hand-written.
   @route("/workspaces/{workspaceId}/enrollments/{enrollmentId}")
   @requiresPermissions(#[])
   op get(@path workspaceId: EntityId, @path enrollmentId: EntityId):

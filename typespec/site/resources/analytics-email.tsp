@@ -137,6 +137,7 @@ model SiteAnalyticsOpensByHour {
 namespace SiteAnalytics {
   /** The email report: what the Workspace's emails did over the range */
   @get
+  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
   @route("/email")
   @requiresPermissions(#[])
   op emailReport(
@@ -148,6 +149,7 @@ namespace SiteAnalytics {
 
   /** A page of the email report: human opens by hour of day and day of week in the Workspace time zone */
   @get
+  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
   @route("/email/opens-by-hour")
   @requiresPermissions(#[])
   op opensByHour(
@@ -159,6 +161,7 @@ namespace SiteAnalytics {
 
   /** A page of the email report: the Complaint and Bounce rates of each Sending domain over the range, and the emails sent in it by Mailbox provider */
   @get
+  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
   @route("/email/deliverability")
   @requiresPermissions(#[])
   op deliverability(

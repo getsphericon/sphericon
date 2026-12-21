@@ -50,6 +50,7 @@ namespace SiteTags {
   ): SiteTagResource | SiteErrorResponse;
 
   /** Delete a tag from the catalogue, unless a segment rule or an automation step names it */
+  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
   @route("/workspaces/{workspaceId}/tags/{tagId}")
   @delete
   @requiresPermissions(#[])
@@ -58,6 +59,7 @@ namespace SiteTags {
     | SiteErrorResponse;
 
   /** Remove a tag from a contact. Idempotent; the tag stays in the catalogue. */
+  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
   @route("/workspaces/{workspaceId}/contacts/{contactId}/tags/{tagId}")
   @delete
   @requiresPermissions(#[])

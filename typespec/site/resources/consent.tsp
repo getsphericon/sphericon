@@ -7,6 +7,7 @@ namespace Sphericon;
 // links themselves (GET /e/u/{token}, GET /e/confirm/{token}) stay outside this
 // contract: they only redirect to the SPA pages that call these operations.
 
+// Links a browser follows from a mail, each carrying its token, which keep their paths (ADR 0036, ADR 0330); the routes of its operations extend it.
 @route("/confirmations")
 @tag("Site Consent")
 namespace SitePublicConfirmations {
@@ -191,6 +192,7 @@ model SitePreferenceResult {
   test: boolean;
 }
 
+// Links a browser follows from a mail, each carrying its token, which keep their paths (ADR 0036, ADR 0330); the routes of its operations extend it.
 @route("/preferences")
 @tag("Site Consent")
 namespace SitePublicPreferences {

@@ -45,6 +45,7 @@ namespace SiteAuth {
    * a Passkey can be bound to. */
   @useAuth(NoAuth)
   @post
+  // A singleton of the signed-in caller (`/me`, `/session`) or a sign-in step: it has no id to `@key`, so `@autoRoute` cannot build it.
   @route("/session/passkey-challenge")
   op sessionPasskeyChallengeCreate():
     | {
@@ -66,6 +67,7 @@ namespace SiteAuth {
    * answer is 429 (ADR 0025). */
   @useAuth(NoAuth)
   @post
+  // A singleton of the signed-in caller (`/me`, `/session`) or a sign-in step: it has no id to `@key`, so `@autoRoute` cannot build it.
   @route("/session/passkey")
   @rateLimited("login")
   op sessionPasskeyCreate(

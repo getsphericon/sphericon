@@ -131,6 +131,7 @@ model FormSubmitInput {
 }
 
 /** The current Tracker policy and published display rules. */
+// A path the embedded form script calls on the public forms host, with no resource id.
 @route("/config")
 @get
 op formConfigRead(
@@ -139,6 +140,7 @@ op formConfigRead(
 ): FormConfigResponse | NotModifiedResponse | Problem;
 
 /** The content of a live On-site form version. */
+// A path the embedded form script calls on the public forms host, with no resource id.
 @route("/content")
 @get
 op formContentRead(
@@ -149,6 +151,7 @@ op formContentRead(
 ): FormContentResponse | NotModifiedResponse | Problem;
 
 /** Resolve eligible forms for this Visitor and the versions the browser received. */
+// A path the embedded form script calls on the public forms host, with no resource id.
 @route("/audience-grants")
 @post
 op formAudienceGrantCreate(@body body: FormAudienceGrantInput):
@@ -156,6 +159,7 @@ op formAudienceGrantCreate(@body body: FormAudienceGrantInput):
   | Problem;
 
 /** Record that the Visitor refused Tracker consent; the answer holds no personal audience. */
+// A path the embedded form script calls on the public forms host, with no resource id.
 @route("/audience-refusals")
 @post
 op formAudienceRefusalCreate(@body body: FormAudienceRefusalInput):
@@ -163,6 +167,7 @@ op formAudienceRefusalCreate(@body body: FormAudienceRefusalInput):
   | Problem;
 
 /** Issue a signed ALTCHA challenge for a filling of one version of a form. */
+// A path the embedded form script calls on the public forms host, with no resource id.
 @route("/challenge")
 @get
 op formChallengeCreate(
@@ -187,6 +192,7 @@ model FormSubmission {
 /** Accept answers against the displayed version once per filling, or offer an email suggestion
  * (the outcome of one `200`), or refuse the email as typed with a field error (an address new to
  * the Workspace at a domain that cannot receive mail). */
+// A path the embedded form script calls on the public forms host, with no resource id.
 @route("/submissions")
 @post
 op formSubmissionCreate(@body body: FormSubmitInput): FormSubmission | Problem;
@@ -210,6 +216,7 @@ model FormPreviewContent {
 }
 
 /** Read a saved draft with a valid preview reference, without caching. */
+// A path the embedded form script calls on the public forms host, with no resource id.
 @route("/preview")
 @post
 op formPreviewRead(@body body: FormPreviewInput): FormPreviewContent | Problem;

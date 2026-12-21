@@ -72,6 +72,7 @@ namespace SiteBrandKit {
    * new Templates and never touches one that exists or a message already written. Answers 400
    * until the Brand kit has been saved. */
   @post
+  // A noun two levels under its owner: `@action` names one segment, so `@autoRoute` cannot build it.
   @route("/workspaces/{workspaceId}/brand-kit/starter-templates")
   @requiresPermissions(#[Permission.brandKitManage])
   op recreateStarterTemplates(@path workspaceId: EntityId):

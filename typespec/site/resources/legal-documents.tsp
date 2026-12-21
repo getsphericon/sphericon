@@ -57,6 +57,7 @@ namespace SiteLegalDocuments {
    * version's label. Public; empty when the Instance has none. */
   @useAuth(NoAuth)
   @get
+  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
   @route("/sign-up-items")
   op signUpItemsList():
     | {
@@ -69,6 +70,7 @@ namespace SiteLegalDocuments {
    * for an unknown or deleted item and for one with no published version. */
   @useAuth(NoAuth)
   @get
+  // The path is hand-written: no resource model with a `@key` names this noun, so `@autoRoute` cannot build it.
   @route("/legal-documents/{key}")
   op get(@path key: SignupItemKey): SiteLegalDocument | SiteErrorResponse;
 }

@@ -94,6 +94,7 @@ model SiteDeletionLinkProofInput {
   code?: string;
 }
 
+// A singleton of the signed-in caller (`/me`, `/session`) or a sign-in step: it has no id to `@key`, so `@autoRoute` cannot build it. The routes of its operations extend it.
 @route("/me")
 @tag("Site User")
 namespace SiteUser {
