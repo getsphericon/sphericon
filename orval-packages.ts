@@ -1,11 +1,11 @@
-import { defineConfig } from 'orval'
+import type { Options } from 'orval'
 
 const analytics = {
   tsconfig: './packages/analytics/tsconfig.json',
   packageJson: './packages/analytics/package.json',
 }
 
-export default defineConfig({
+export default {
   external: {
     input: './openapi/external.openapi.json',
     output: {
@@ -77,4 +77,4 @@ export default defineConfig({
       schemas: { path: './libs/email-editor/editor/src/generated/models.ts', mode: 'single' },
     },
   },
-})
+} satisfies Record<string, Options>

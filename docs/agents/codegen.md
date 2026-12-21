@@ -6,16 +6,15 @@ never edited by hand, is [`.gitattributes`](../../.gitattributes) (`linguist-gen
 ```
 typespec/{site,external,collect,forms,staff,staffee,service,telemetry}   ──tsp compile──▶  openapi/*.openapi.json
   openapi/site      ──ogen──▶ gen/site       (Go server)
-  openapi/site      ──Orval──▶ src/generated/site-orval (Site Topics Fetch, React Query, Zod and MSW)
-  openapi/site      ──openapi-ts──▶ src/generated/site (other Site tags)
-  openapi/site      ──openapi-ts──▶ libs/email-editor/editor/src/generated (EmailBlock and MessageStyle with their value types)
-  openapi/external  ──ogen──▶ gen/external    (Go server, `ogen.external.yml`; its document embedded as `externalapi.SpecJSON`, which MCP projects)  ──openapi-ts──▶ packages/node/src/generated/external (TS client + SDK, `@sphericon/node`, private)
+  openapi/site      ──Orval──▶ src/generated/site-orval (Fetch, React Query, Zod and MSW)
+  openapi/site      ──Orval──▶ libs/email-editor/editor/src/generated (EmailBlock and MessageStyle with their value types)
+  openapi/external  ──ogen──▶ gen/external    (Go server, `ogen.external.yml`; its document embedded as `externalapi.SpecJSON`, which MCP projects)  ──Orval──▶ packages/node/src/generated/external (TS client + SDK, `@sphericon/node`, private)
   openapi/external  ──ogen (client only)──▶ sdks/go/generated
   openapi/external  ──Kiota──▶ SDKs in sdks/{php,java,csharp,python,ruby}
-  openapi/collect   ──ogen──▶ gen/collect     (Go server)  ──openapi-ts──▶ packages/analytics/src/generated/collect (types only)
-  openapi/forms     ──ogen──▶ gen/forms      (Go server)   ──openapi-ts──▶ packages/analytics/src/generated/forms (types and generated operation paths)
-  openapi/staff  ──ogen──▶ gen/staff    (Go server, core)  ──openapi-ts──▶ src/generated/staff (TS client + react-query + zod)
-  openapi/staffee ──ogen──▶ gen/staffee (Go server, the console's Enterprise sections)  ──openapi-ts──▶ src/generated/staffee (TS client + react-query + zod)
+  openapi/collect   ──ogen──▶ gen/collect     (Go server)  ──Orval──▶ packages/analytics/src/generated/collect (Fetch client and models)
+  openapi/forms     ──ogen──▶ gen/forms      (Go server)   ──Orval──▶ packages/analytics/src/generated/forms (Fetch client and models)
+  openapi/staff  ──ogen──▶ gen/staff    (Go server, core)  ──Orval──▶ src/generated/staff-orval (TS client + react-query + zod)
+  openapi/staffee ──ogen──▶ gen/staffee (Go server, the console's Enterprise sections)  ──Orval──▶ src/generated/staffee-orval (TS client + react-query + zod)
   openapi/service   ──ogen──▶ gen/service     (Go server, internal listener only, with the `staff` license)
   openapi/telemetry ──ogen──▶ gen/telemetry   (Go client only, `ogen.telemetry.yml`; its document embedded as `telemetryapi.SpecJSON`, checked by `internal/telemetryschema`)
 src/routes/**       ──tsr generate──▶ src/routeTree.gen.ts   (TanStack Router file-based route tree)
@@ -46,7 +45,7 @@ openapi/site (`SiteOnsiteFormDevice`, `FormVisitKind`, `SiteOnsiteFormPriority`,
 openapi/external (`ErasureIdentifierKind`, `ErasureRequesterKind` enums) ──tools/scopegen──▶ internal/infra/events/contactevents/erasure_kinds_gen.go (each type and its constants, which the contact.erased event and its webhook payload carry)
 openapi/site (`SystemEventAction` enum) ──tools/scopegen──▶ internal/vocabulary/systemevent/actions_gen.go (an untyped constant per System event action and the `Actions` list, which the bus registry and the ent schema's retention predicate name); the files are `scopegen.Tables`
 openapi/site (`SystemHistoryEvent` variants and `x-system-event` policies) ──scopegen + generate-system-events.ts──▶ internal/vocabulary/systemevent/catalogue_gen.go and src/generated/systemEvents.ts (the action, Channel, filter and Erasure decisions read by Go and the console)
-openapi/site (`ReservedActionPrefix` enum, the namespaces a customer's Event action may not start with) ──tools/scopegen / openapi-ts──▶ internal/vocabulary/systemevent/reserved_gen.go and `ReservedActionPrefix` in src/generated/site/types.gen.ts (read by `ReservedAction` and `isCustomerEventAction`)
+openapi/site (`ReservedActionPrefix` enum, the namespaces a customer's Event action may not start with) ──tools/scopegen / Orval──▶ internal/vocabulary/systemevent/reserved_gen.go and `ReservedActionPrefix` in src/generated/site-orval/models.ts (read by `ReservedAction` and `isCustomerEventAction`)
 openapi/external (`ProblemCode` enum) ──tools/scopegen──▶ internal/kernel/validation/codes_gen.go (`Code`, a constant per problem code and the `Codes` list: the code a module marks its refusal with, `RefusalError.Coded`, which internal/api/problem copies to the answer)
 openapi/external (`x-statuses` on the `ProblemCode` enum, from `@problemStatuses`, `@status` and `@generic`) ──tools/scopegen──▶ internal/api/problem/response/status_gen.go (`statusCodes`: the generic code of each HTTP status; the one place a code's status is stated is the contract)
 openapi/site (the Condition's vocabulary: `ConditionCombinator`, `ContactAttribute` and the operator enums; the discriminators of each place's entry union, each leaf's test union and the property source union) ──tools/scopegen──▶ internal/vocabulary/conditiontree/{combinator,attribute,operators,kinds}_gen.go (a type, its constants and its list per enum, and what each place and leaf admits, which `internal/domain/contacts/condition` decodes a stored Condition by)
@@ -232,7 +231,7 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
   namespace (/site, /api, /staff and its Enterprise sections) makes `$onValidate` close every model
   reachable from its request bodies, through properties, arrays, unions and a spread body:
   `additionalProperties: false`, from which ogen generates a decoder that refuses an unexpected
-  field and openapi-ts a `z.strictObject`. The closing is appended to each model's decorators, so
+  field. The closing is appended to each model's decorators, so
   the copy versioning makes of /api's types is closed too. A map whose keys are data (`JsonObject`, a
   WebAuthn response) is declared `@openMap` and left open; any other map, an
   anonymous model and a model in an `extends` chain in a request body fail the compile, as none can

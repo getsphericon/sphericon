@@ -602,12 +602,11 @@ depends = ["update:npm", "update:go"]
 
 ["update:npm"]
 # BlockNote upgrades separately (ADR 0218). The editor and the Go renderer share its document format.
-# openapi-ts stays on its pinned next channel: stable still needs the TypeScript package, which breaks under TS7.
 # Upgrade Playwright together with both pinned CI images (check:playwright-image).
 # TanStack Query stays on 5.108.8: the useInfiniteQuery overloads 5.108.9 added (TanStack/query#12843) leave
 # TQueryFnData unresolved where a call spreads the generated *InfiniteOptions, and tsc fails.
 # --workspaces --root takes the packages/* and demo/* manifests along with the root one.
-run = "pnpm exec ncu -u --workspaces --root --reject '@blocknote/*,@hey-api/openapi-ts,playwright,@tanstack/react-query,@tanstack/react-query-devtools,@tanstack/eslint-plugin-query' && pnpm update -r"
+run = "pnpm exec ncu -u --workspaces --root --reject '@blocknote/*,playwright,@tanstack/react-query,@tanstack/react-query-devtools,@tanstack/eslint-plugin-query' && pnpm update -r"
 
 ["update:go"]
 # Both modules: the root and tools/analyzers, which has a go.mod of its own. Only the modules go.mod
@@ -675,11 +674,9 @@ depends = [
 ]
 
 ["generate:openapi"]
-description = "OpenAPI -> TS clients, Channel capabilities for System events, and form paths"
+description = "OpenAPI -> TS clients and Channel capabilities for System events"
 run = [
-  "pnpm exec openapi-ts -f openapi-ts.config.ts",
   "pnpm exec orval --config orval.config.ts",
-  "node mise/scripts/generate-form-paths.ts",
   "node mise/scripts/generate-system-events.ts",
 ]
 

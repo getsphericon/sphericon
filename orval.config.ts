@@ -2,6 +2,8 @@ import { defineConfig, defineTransformer } from 'orval'
 import type { OverrideOutput } from 'orval'
 import { z } from 'zod'
 
+import packages from './orval-packages.ts'
+
 // Orval otherwise treats the OpenAPI 3.2 CSV upload as text and Zod's default
 // email rule excludes internationalized domains accepted by the server (ADR 0244).
 const browserInput = defineTransformer((document) => {
@@ -67,6 +69,7 @@ function browserClient(name: ConsoleSurface, operations: OverrideOutput['operati
 }
 
 export default defineConfig({
+  ...packages,
   ...browserClient('site', {
     SiteSendingWindowForecasts_create: readPost,
     SiteAutomations_checkUnknownPath: readPost,

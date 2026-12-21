@@ -1338,7 +1338,7 @@ unowned:
   - commitlint.config.ts
   - i18next.config.ts
   - knip.ts
-  - openapi-ts.config.ts
+  - orval-packages.ts
   - orval.config.ts
   - oxfmt.config.ts
   - oxlint.config.ts

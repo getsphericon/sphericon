@@ -16,7 +16,7 @@ function contractOperations(surface: string) {
     .filter((operation) => operation.operationId !== undefined)
 }
 
-// Hey API and Orval turn separators in operation IDs into different identifier casing.
+// The generated identifiers drop separators and normalize the operation ID's casing.
 function operationName(id: string) {
   return id.replaceAll('_', '').toLowerCase()
 }
@@ -36,7 +36,7 @@ function expectOperations(actual: string[], operations: Operation[]) {
   )
 }
 
-const sdkOperation = /^[ \t]*export const (\w+) =/gm
+const sdkOperation = /^[ \t]*(?:export )?const (\w+) = async /gm
 
 await Promise.all(
   ['site', 'staff', 'staffee'].map(async (surface) =>
@@ -61,6 +61,7 @@ await Promise.all(
 )
 
 const sdkOutputs = [
+  ['forms', 'packages/analytics/src/generated/forms'],
   ['collect', 'packages/analytics/src/generated/collect'],
   ['external', 'packages/node/src/generated/external'],
 ] as const
@@ -69,28 +70,18 @@ await Promise.all(
   sdkOutputs.map(async ([surface, output]) =>
     test(`the generated ${surface} SDK covers every operation once`, () => {
       expectOperations(
-        exportedNames([join(output, 'sdk.gen.ts')], sdkOperation),
+        exportedNames([join(output, 'client.ts')], sdkOperation),
         contractOperations(surface),
       )
     }),
   ),
 )
 
-await test('the tracker form types cover every form operation', () => {
-  expectOperations(
-    exportedNames(
-      ['packages/analytics/src/generated/forms/types.gen.ts'],
-      /^export type (\w+)Data =/gm,
-    ),
-    contractOperations('forms'),
-  )
-})
-
 await test('the editor contract contains only reusable document types', () => {
   const dir = 'libs/email-editor/editor/src/generated'
-  assert.deepEqual(readdirSync(dir).toSorted(), ['index.ts', 'types.gen.ts'])
+  assert.deepEqual(readdirSync(dir).toSorted(), ['models.ts'])
   assert.deepEqual(
-    exportedNames([join(dir, 'types.gen.ts')], /^export type (\w+) =/gm).toSorted(),
-    ['clientoptions', 'emailblock', 'fontfamily', 'hexcolor', 'messagestyle'],
+    exportedNames([join(dir, 'models.ts')], /^export (?:type|interface) (\w+) /gm).toSorted(),
+    ['emailblock', 'fontfamily', 'hexcolor', 'messagestyle'],
   )
 })
