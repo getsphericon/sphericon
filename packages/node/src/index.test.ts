@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest'
 
-import { ApiVersion, authMeGet, configure, contactsUpdate } from './index.ts'
+import { ApiVersion, meGet, configure, contactsUpdate } from './index.ts'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -12,7 +12,7 @@ test('every call names the configured token and the API version the SDK was gene
   })
   configure({ baseUrl: 'https://api.example.test', token: 'secret' })
 
-  await authMeGet()
+  await meGet()
 
   expect(
     seen.map((request) => ({
@@ -60,7 +60,7 @@ test('HTTP refusals preserve Problem Details, the API version and the retry dela
     ),
   )
 
-  const result = await authMeGet()
+  const result = await meGet()
   expect(result.status).toBe(429)
   expect(result.data).toEqual(problem)
   expect(result.headers.get('Sphericon-Version')).toBe('2026-12-10')
