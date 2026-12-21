@@ -35,8 +35,8 @@ type PreferencePage struct {
 }
 
 // NewPreferencePage builds the page's source and consent reads and the actions it offers.
-func NewPreferencePage(link *Link, out *outboundmessages.Module, automations *automations.Module, consent *contactconsent.Module, topics *topics.Module, actions *preferenceactions.Module) *PreferencePage {
-	return &PreferencePage{link: link, out: out, automations: automations, consent: consent, topics: topics, actions: actions}
+func NewPreferencePage(link *Link, out *outboundmessages.Module, enrollments *automations.Module, consent *contactconsent.Module, sourceTopics *topics.Module, actions *preferenceactions.Module) *PreferencePage {
+	return &PreferencePage{link: link, out: out, automations: enrollments, consent: consent, topics: sourceTopics, actions: actions}
 }
 
 // MaskedDestination is the public label of a Destination. Its construction never retains the

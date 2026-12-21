@@ -29,8 +29,8 @@ type Hand struct {
 }
 
 // NewHand builds recording for an opt-out by hand and lifting an API-recorded opt-out.
-func NewHand(stops *channelstop.Module, unsubs *unsubscribes.Module, returns *unsubscribes.Returns, consent *contactconsent.Module, topics *topics.Module, automations *automations.Module) *Hand {
-	return &Hand{stops: stops, unsubs: unsubs, returns: returns, consent: consent, topics: topics, automations: automations}
+func NewHand(stops *channelstop.Module, unsubs *unsubscribes.Module, returns *unsubscribes.Returns, consent *contactconsent.Module, sourceTopics *topics.Module, enrollments *automations.Module) *Hand {
+	return &Hand{stops: stops, unsubs: unsubs, returns: returns, consent: consent, topics: sourceTopics, automations: enrollments}
 }
 
 // Intake: opt-outs recorded by an authenticated caller (an API token, an agent over MCP) rather

@@ -81,9 +81,9 @@ type Module struct {
 }
 
 // New builds the module over the bus its requests queue their jobs through, the budget that limits
-// them, the Outbound send their emails go through and the Instance clock.
-func New(bus *events.Bus, budget Budget, out *outboundmessages.Module, confirmations *confirmations.Module, now func() time.Time) *Module {
-	return &Module{bus: bus, budget: budget, out: out, eligibility: eligibility.New(), confirmations: confirmations, now: now}
+// them, Outbound send, Confirmation recording and the Instance clock.
+func New(bus *events.Bus, budget Budget, out *outboundmessages.Module, records *confirmations.Module, now func() time.Time) *Module {
+	return &Module{bus: bus, budget: budget, out: out, eligibility: eligibility.New(), confirmations: records, now: now}
 }
 
 // AskByWorkspace is a Confirmation request a Member, the API or MCP makes for the Contact
