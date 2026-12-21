@@ -427,10 +427,6 @@ linters:
         linters:
           - revive
         text: '^argument-limit:'
-      - path: ^internal/infra/webhook/[^/]+\.go$
-        linters:
-          - revive
-        text: '^argument-limit:'
       - path: ^internal/jobs/[^/]+\.go$
         linters:
           - revive
