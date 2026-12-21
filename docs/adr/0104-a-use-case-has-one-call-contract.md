@@ -5,7 +5,7 @@ status: accepted
 > **Extended by [[0167-a-domain-operation-has-the-call-contract-of-a-use-case]]:** the domain
 > modules follow the same contract, checked by the same analyzer.
 >
-> **Amended by [[0337-a-long-operation-keeps-its-state-in-a-per-call-type-and-a-constructor-is-split-by-role]]:**
+> **Amended by [[0338-a-long-operation-keeps-its-state-in-a-per-call-type-and-a-constructor-is-split-by-role]]:**
 > a use case package may export several role types, each built by its own `New<Role>`.
 
 # A use case has one call contract
