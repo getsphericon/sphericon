@@ -40,6 +40,7 @@ func TestExternalConnectionRefusesCredentialsTheProviderRejects(t *testing.T) {
 		Name:          "Refused account",
 		ProviderId:    "vonage",
 		Authorization: externalapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "wrong-secret"},
+		Sender:        firstSenderOf("vonage", externalapi.IntegrationChannelSMS, externalapi.SenderValues{"from": "Acme"}),
 	}, externalapi.ConnectionsCreateParams{})
 	problem := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 

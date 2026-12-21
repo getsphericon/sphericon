@@ -26898,6 +26898,22 @@
         },
         "description": "The User an author is or acts for"
       },
+      "AuthorizeConnectionInput": {
+        "type": "object",
+        "required": ["name", "providerId", "authorization"],
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "providerId": {
+            "type": "string"
+          },
+          "authorization": {
+            "$ref": "#/components/schemas/ConnectionSettings"
+          }
+        },
+        "description": "The account half of a new Connection: its name, Provider and authorization."
+      },
       "AutomationActivityState": {
         "type": "string",
         "enum": ["active", "inactive"],
@@ -34242,32 +34258,6 @@
           }
         ],
         "additionalProperties": false
-      },
-      "CreateConnectionInput": {
-        "type": "object",
-        "required": ["name", "providerId", "authorization"],
-        "properties": {
-          "name": {
-            "$ref": "#/components/schemas/Name"
-          },
-          "providerId": {
-            "type": "string"
-          },
-          "authorization": {
-            "$ref": "#/components/schemas/ConnectionSettings"
-          }
-        },
-        "description": "Authorize a Provider account without enabling a sender.",
-        "examples": [
-          {
-            "name": "SMS account",
-            "providerId": "example-sms",
-            "authorization": {
-              "apiKey": "example-key",
-              "apiSecret": "example-secret"
-            }
-          }
-        ]
       },
       "CreateContactInput": {
         "type": "object",

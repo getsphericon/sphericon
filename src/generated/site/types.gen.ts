@@ -705,6 +705,15 @@ export type AuthorUser = {
 };
 
 /**
+ * The account half of a new Connection: its name, Provider and authorization.
+ */
+export type AuthorizeConnectionInput = {
+  name: Name;
+  providerId: string;
+  authorization: ConnectionSettings;
+};
+
+/**
  * Whether an automation acts: active enrolls Contacts, inactive enrolls nobody. Which version is live is
  * the live and draft of the automation, not this state.
  */
@@ -5364,15 +5373,6 @@ export type CreateAutomationInput = {
    * The version's Steps: its root path
    */
   steps?: AutomationPathInput;
-};
-
-/**
- * Authorize a Provider account without enabling a sender.
- */
-export type CreateConnectionInput = {
-  name: Name;
-  providerId: string;
-  authorization: ConnectionSettings;
 };
 
 /**

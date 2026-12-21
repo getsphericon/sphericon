@@ -20,19 +20,18 @@ func (w *Workspace) CreateMailpitIntegration() {
 		Authorization: externalapi.ConnectionSettings{
 			"host": w.env.mailpit.SMTPHost, "port": strconv.Itoa(w.env.mailpit.SMTPPort),
 		},
+		Sender: externalapi.NewOptFirstSenderInput(externalapi.FirstSenderInput{
+			Name:      "mailpit",
+			IsDefault: externalapi.NewOptBool(true),
+			Config: externalapi.FirstSenderConfigInput{OneOf: externalapi.NewFirstSenderGenericConfigFirstSenderConfigInputSum(
+				externalapi.FirstSenderGenericConfig{
+					Kind: externalapi.FirstSenderGenericConfigKindGeneric, ProviderId: "smtp", Channel: externalapi.IntegrationChannelEmail,
+					Values: externalapi.SenderValues{"from": w.FromEmail, "fromName": w.FromName},
+				},
+			)},
+		}),
 	}, externalapi.ConnectionsCreateParams{})
-	connection := ok[externalapi.ConnectionResourceHeaders](w.t, "create Mailpit Connection", account, err)
-	cfg := externalapi.GenericConfigInput{
-		Kind: externalapi.GenericConfigInputKindGeneric, ProviderId: "smtp", Channel: externalapi.IntegrationChannelEmail,
-		ConnectionId: externalapi.NewOptEntityId(connection.Response.ID),
-		Values:       externalapi.SenderValues{"from": w.FromEmail, "fromName": w.FromName},
-	}
-	res, err := w.api.IntegrationsCreate(ctx, &externalapi.CreateIntegrationInput{
-		Name:      "mailpit",
-		IsDefault: externalapi.NewOptBool(true),
-		Config:    externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewGenericConfigInputCreateIntegrationConfigInputSum(cfg)},
-	}, externalapi.IntegrationsCreateParams{})
-	ok[externalapi.IntegrationResourceHeaders](w.t, "create integration", res, err)
+	ok[externalapi.ConnectionResourceHeaders](w.t, "create Mailpit Connection and its default sender", account, err)
 }
 
 // AddVerifiedSendingDomain creates the unique Sending domain, publishes the DKIM and DMARC

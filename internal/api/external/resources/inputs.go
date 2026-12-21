@@ -119,6 +119,7 @@ import (
 // goverter:extend maxPerSecondPtrIn
 // goverter:extend maxPerDayPtrIn
 // goverter:extend integrationCreateConfigIn
+// goverter:extend firstSenderConfigIn
 // goverter:extend integrationConfigPatch
 // goverter:extend timestampIn
 // goverter:extend optTimestampIn
@@ -150,6 +151,10 @@ type Inputs interface {
 
 	// goverter:map ProviderId ProviderID
 	ConnectionCreate(input *externalapi.CreateConnectionInput) connections.CreateInput
+
+	// The first sender's Inbound adapter is set after the account exists, with `PUT /integrations/{id}`.
+	// goverter:ignore Inbound
+	FirstSenderCreate(source externalapi.FirstSenderInput) (integrations.CreateInput, error)
 	// goverter:map Dependencies.Value Dependencies
 	ConnectionOptions(input *externalapi.ConnectionOptionsInput) connections.SenderOptionsInput
 
@@ -1287,6 +1292,17 @@ var errUnknownProvider = errors.New("unsupported provider")
 func integrationConfigIn(c Inputs, in externalapi.IntegrationConfigInput) (integrations.ConfigInput, error) {
 	if in.OneOf.Type == externalapi.GenericConfigInputIntegrationConfigInputSum {
 		return genericConfigIn(c, in.OneOf.GenericConfigInput), nil
+	}
+	return integrations.ConfigInput{}, errUnknownProvider
+}
+
+// firstSenderConfigIn maps the settings of an account's first sender, supplied before its Connection exists.
+func firstSenderConfigIn(c Inputs, in externalapi.FirstSenderConfigInput) (integrations.ConfigInput, error) {
+	if in.OneOf.Type == externalapi.FirstSenderGenericConfigFirstSenderConfigInputSum {
+		cfg := in.OneOf.FirstSenderGenericConfig
+		return integrations.ConfigInput{Generic: &integrations.GenericConfig{
+			ProviderID: providers.ID(cfg.ProviderId), Channel: c.IntegrationChannelIn(cfg.Channel), Values: cfg.Values,
+		}}, nil
 	}
 	return integrations.ConfigInput{}, errUnknownProvider
 }

@@ -38,8 +38,8 @@ module Sphericon
           @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::ConnectionList.create_from_discriminator_value(pn) }, error_mapping)
         end
 
-        # Save an account's authorization. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save.
-        # @param body Authorize a Provider account without enabling a sender.
+        # Save an account's authorization and its first sender in one write. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save. An account of a Provider that sends needs its first `sender`: without one the answer is 400 with a field error at `/sender`, as for a sender the Provider or its use schema refuses, and nothing is saved. An account of a Provider that sends nothing (a store, an event source) takes no sender.
+        # @param body Authorize a Provider account and save its first sender in one write. Later senders of the account are added with `POST /integrations`.
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
         # @return a Fiber of connection_resource
         def post(body, request_configuration = nil)
@@ -68,8 +68,8 @@ module Sphericon
           request_info
         end
 
-        # Save an account's authorization. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save.
-        # @param body Authorize a Provider account without enabling a sender.
+        # Save an account's authorization and its first sender in one write. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save. An account of a Provider that sends needs its first `sender`: without one the answer is 400 with a field error at `/sender`, as for a sender the Provider or its use schema refuses, and nothing is saved. An account of a Provider that sends nothing (a store, an event source) takes no sender.
+        # @param body Authorize a Provider account and save its first sender in one write. Later senders of the account are added with `POST /integrations`.
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
         # @return a request_information
         def to_post_request_information(body, request_configuration = nil)

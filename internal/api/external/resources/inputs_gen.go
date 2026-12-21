@@ -692,6 +692,21 @@ func (c *InputsImpl) FiringsFilter(source external.RuleFiringsListParams) rules.
 	// rulesFiringsFilter.Search: ignore
 	return rulesFiringsFilter
 }
+func (c *InputsImpl) FirstSenderCreate(source external.FirstSenderInput) (integrations.CreateInput, error) {
+	var integrationsCreateInput integrations.CreateInput
+	integrationsCreateInput.Name = c.externalapiNameToString(source.Name)
+	integrationsCreateInput.Enabled = boolPtrIn(source.Enabled)
+	integrationsCreateInput.IsDefault = boolIn(source.IsDefault)
+	integrationsCreateInput.MaxPerSecond = maxPerSecondPtrIn(source.MaxPerSecond)
+	integrationsCreateInput.MaxPerDay = maxPerDayPtrIn(source.MaxPerDay)
+	integrationsConfigInput, err := firstSenderConfigIn(c, source.Config)
+	if err != nil {
+		return integrationsCreateInput, err
+	}
+	integrationsCreateInput.Config = integrationsConfigInput
+	// integrationsCreateInput.Inbound: ignore
+	return integrationsCreateInput, nil
+}
 func (c *InputsImpl) HttpActionCall(source external.HttpActionInput) httpspec.Call {
 	var httpspecCall httpspec.Call
 	httpspecCall.URL = stringIn(source.URL)

@@ -7,11 +7,12 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
     from .connection_settings import ConnectionSettings
+    from .first_sender_input import FirstSenderInput
 
 @dataclass
 class CreateConnectionInput(BackedModel, Parsable):
     """
-    Authorize a Provider account without enabling a sender.
+    Authorize a Provider account and save its first sender in one write. Later senders of the account are added with `POST /integrations`.
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -22,6 +23,8 @@ class CreateConnectionInput(BackedModel, Parsable):
     name: Optional[str] = None
     # The providerId property
     provider_id: Optional[str] = None
+    # The first sender of a new account: a sender whose Connection is the account the request creates.
+    sender: Optional[FirstSenderInput] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> CreateConnectionInput:
@@ -40,13 +43,16 @@ class CreateConnectionInput(BackedModel, Parsable):
         Returns: dict[str, Callable[[ParseNode], None]]
         """
         from .connection_settings import ConnectionSettings
+        from .first_sender_input import FirstSenderInput
 
         from .connection_settings import ConnectionSettings
+        from .first_sender_input import FirstSenderInput
 
         fields: dict[str, Callable[[Any], None]] = {
             "authorization": lambda n : setattr(self, 'authorization', n.get_object_value(ConnectionSettings)),
             "name": lambda n : setattr(self, 'name', n.get_str_value()),
             "providerId": lambda n : setattr(self, 'provider_id', n.get_str_value()),
+            "sender": lambda n : setattr(self, 'sender', n.get_object_value(FirstSenderInput)),
         }
         return fields
     
@@ -61,5 +67,6 @@ class CreateConnectionInput(BackedModel, Parsable):
         writer.write_object_value("authorization", self.authorization)
         writer.write_str_value("name", self.name)
         writer.write_str_value("providerId", self.provider_id)
+        writer.write_object_value("sender", self.sender)
     
 
