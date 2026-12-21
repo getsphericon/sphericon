@@ -1,7 +1,6 @@
 package mapping
 
 import (
-	"encoding/json"
 	"net/http"
 	"time"
 
@@ -11,52 +10,51 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
-// Legacy is the common Problem Details wire format still used by Staff, forms, collection, and
-// service endpoints. No generated driver type participates in rendering it.
-type Legacy struct {
-	Code          validation.Code `json:"code"`
-	Title         OptionalString  `json:"title,omitzero"`
-	Status        OptionalInt32   `json:"status,omitzero"`
-	Type          OptionalString  `json:"type,omitzero"`
-	Instance      OptionalString  `json:"instance,omitzero"`
-	Detail        OptionalString  `json:"detail,omitzero"`
-	Errors        []Field         `json:"errors,omitempty"`
-	RetryAfter    OptionalInt32   `json:"retryAfter,omitzero"`
-	NextRequestAt OptionalTime    `json:"nextRequestAt,omitzero"`
-	Via           OptionalString  `json:"via,omitzero"`
-	Debug         OptionalDebug   `json:"debug,omitzero"`
-	UsedBy        []UsedBy        `json:"usedBy,omitempty"`
-	Workspaces    []Workspace     `json:"workspaces,omitempty"`
+// Members are the values used by the generated Problem Details converters.
+type Members struct {
+	Code          validation.Code
+	Title         OptionalString
+	Status        OptionalInt32
+	Type          OptionalString
+	Instance      OptionalString
+	Detail        OptionalString
+	Errors        []Field
+	RetryAfter    OptionalInt32
+	NextRequestAt OptionalTime
+	Via           OptionalString
+	Debug         OptionalDebug
+	UsedBy        []UsedBy
+	Workspaces    []Workspace
 }
 
 // Field records a refused input and its JSON Pointer.
 type Field struct {
-	Pointer string          `json:"pointer"`
-	Code    validation.Code `json:"code"`
-	Detail  string          `json:"detail"`
+	Pointer string
+	Code    validation.Code
+	Detail  string
 }
 
 // UsedBy identifies a row that blocks a removal.
 type UsedBy struct {
-	Kind  liveuse.Kind  `json:"kind"`
-	ID    string        `json:"id"`
-	Name  string        `json:"name"`
-	Count OptionalInt32 `json:"count,omitzero"`
+	Kind  liveuse.Kind
+	ID    string
+	Name  string
+	Count OptionalInt32
 }
 
 // Workspace identifies a Workspace whose sole Owner is the departing User.
 type Workspace struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
+	ID   string
+	Name string
 }
 
 // Debug carries the details shown by the development instance.
 type Debug struct {
-	Error     string         `json:"error"`
-	Stack     OptionalString `json:"stack,omitzero"`
-	RequestID OptionalString `json:"requestId,omitzero"`
-	Method    string         `json:"method"`
-	Path      string         `json:"path"`
+	Error     string
+	Stack     OptionalString
+	RequestID OptionalString
+	Method    string
+	Path      string
 }
 
 // Optional distinguishes an omitted response member from a present zero value.
@@ -64,12 +62,6 @@ type Optional[T any] struct {
 	Value T
 	Set   bool
 }
-
-// IsZero reports whether the response should omit this member.
-func (o Optional[T]) IsZero() bool { return !o.Set }
-
-// MarshalJSON encodes a present member in its wire format.
-func (o Optional[T]) MarshalJSON() ([]byte, error) { return json.Marshal(o.Value) }
 
 type (
 	OptionalString = Optional[string]
@@ -85,9 +77,9 @@ func optional[T any](p *T) Optional[T] {
 	return Optional[T]{Value: *p, Set: true}
 }
 
-// NewLegacy renders the shared legacy envelope from a classified failure.
-func NewLegacy(f response.Failure) *Legacy {
-	p := &Legacy{
+// ProblemMembers prepares a classified failure for a Problem Details converter.
+func ProblemMembers(f response.Failure) *Members {
+	p := &Members{
 		Code: f.Code, Status: optional(new(narrow.Int32(f.Status))),
 		Title: optional(new(http.StatusText(f.Status))), Detail: optional(f.Detail),
 		RetryAfter: optional(f.RetryAfter), NextRequestAt: optional(f.NextRequestAt),
@@ -128,10 +120,4 @@ func NewLegacy(f response.Failure) *Legacy {
 		p.Workspaces = append(p.Workspaces, Workspace{ID: entityID(ws.ID), Name: ws.Name})
 	}
 	return p
-}
-
-// MarshalJSON encodes the legacy Problem Details body.
-func (p Legacy) MarshalJSON() ([]byte, error) {
-	type wire Legacy
-	return json.Marshal(wire(p))
 }

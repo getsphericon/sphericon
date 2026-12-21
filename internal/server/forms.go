@@ -37,7 +37,7 @@ var _ formsapi.Handler = formHandlers{}
 
 func newFormAPI(keys *auth.CollectSecurityHandler, forms *onsiteforms.Module, submissions *onsiteforms.Submissions) (http.Handler, error) {
 	srv, err := formsapi.NewServer(formHandlers{keys: keys, forms: forms, submissions: submissions, resources: &formresources.ConverterImpl{}},
-		formsapi.WithPathPrefix(formPrefix), formsapi.WithErrorHandler(problem.ErrorHandler),
+		formsapi.WithPathPrefix(formPrefix), formsapi.WithErrorHandler(problem.FormsErrorHandler),
 	)
 	if err != nil {
 		return nil, err

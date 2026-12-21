@@ -16,7 +16,7 @@ import (
 
 func entityID(key int64) string { return convert.ID[string](key) }
 
-// Converter maps the legacy envelope to each remaining Problem Details contract.
+// Converter maps the common members to each remaining Problem Details contract.
 //
 // goverter:converter
 // goverter:matchIgnoreCase
@@ -29,11 +29,11 @@ func entityID(key int64) string { return convert.ID[string](key) }
 // goverter:extend serviceTimestamp
 // goverter:useZeroValueOnPointerInconsistency
 type Converter interface {
-	Collect(source *Legacy) collectapi.ProblemDetails
-	Forms(source *Legacy) formsapi.ProblemDetails
-	Staff(source *Legacy) staffapi.ProblemDetails
-	Staffee(source *Legacy) staffeeapi.ProblemDetails
-	Service(source *Legacy) serviceapi.ProblemDetails
+	Collect(source *Members) collectapi.ProblemDetails
+	Forms(source *Members) formsapi.ProblemDetails
+	Staff(source *Members) staffapi.ProblemDetails
+	Staffee(source *Members) staffeeapi.ProblemDetails
+	Service(source *Members) serviceapi.ProblemDetails
 
 	// goverter:enum:transform value
 	CollectCode(source validation.Code) collectapi.ProblemCode

@@ -17,7 +17,7 @@ import (
 
 type ConverterImpl struct{}
 
-func (c *ConverterImpl) Collect(source *Legacy) collect.ProblemDetails {
+func (c *ConverterImpl) Collect(source *Members) collect.ProblemDetails {
 	var collectapiProblemDetails collect.ProblemDetails
 	if source != nil {
 		collectapiProblemDetails.Code = c.CollectCode((*source).Code)
@@ -165,7 +165,7 @@ func (c *ConverterImpl) CollectUsedByKind(source liveuse.Kind) collect.UsedByKin
 	}
 	return collectapiUsedByKind
 }
-func (c *ConverterImpl) Forms(source *Legacy) forms.ProblemDetails {
+func (c *ConverterImpl) Forms(source *Members) forms.ProblemDetails {
 	var formsapiProblemDetails forms.ProblemDetails
 	if source != nil {
 		formsapiProblemDetails.Code = c.FormsCode((*source).Code)
@@ -313,7 +313,7 @@ func (c *ConverterImpl) FormsUsedByKind(source liveuse.Kind) forms.UsedByKind {
 	}
 	return formsapiUsedByKind
 }
-func (c *ConverterImpl) Service(source *Legacy) service.ProblemDetails {
+func (c *ConverterImpl) Service(source *Members) service.ProblemDetails {
 	var serviceapiProblemDetails service.ProblemDetails
 	if source != nil {
 		serviceapiProblemDetails.Code = c.ServiceCode((*source).Code)
@@ -461,7 +461,7 @@ func (c *ConverterImpl) ServiceUsedByKind(source liveuse.Kind) service.UsedByKin
 	}
 	return serviceapiUsedByKind
 }
-func (c *ConverterImpl) Staff(source *Legacy) staff.ProblemDetails {
+func (c *ConverterImpl) Staff(source *Members) staff.ProblemDetails {
 	var staffapiProblemDetails staff.ProblemDetails
 	if source != nil {
 		staffapiProblemDetails.Code = c.StaffCode((*source).Code)
@@ -609,7 +609,7 @@ func (c *ConverterImpl) StaffUsedByKind(source liveuse.Kind) staff.UsedByKind {
 	}
 	return staffapiUsedByKind
 }
-func (c *ConverterImpl) Staffee(source *Legacy) staffee.ProblemDetails {
+func (c *ConverterImpl) Staffee(source *Members) staffee.ProblemDetails {
 	var staffeeapiProblemDetails staffee.ProblemDetails
 	if source != nil {
 		staffeeapiProblemDetails.Code = c.StaffeeCode((*source).Code)

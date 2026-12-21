@@ -34,49 +34,33 @@ func StatusCode(status int) validation.Code            { return response.StatusC
 
 var mapper mapping.Converter = &mapping.ConverterImpl{}
 
-// Of renders a classified failure for an endpoint with the legacy Problem Details format.
-func Of(ctx context.Context, err error) (int, *mapping.Legacy) {
-	failure := response.Of(ctx, err)
-	return failure.Status, mapping.NewLegacy(failure)
-}
-
-// Body renders a plain legacy failure with the generic code for status.
-func Body(status int, detail string) *mapping.Legacy {
-	return mapping.NewLegacy(response.Body(status, detail))
-}
-
-// WriteFailure sends the legacy body for a classified failure.
+// WriteFailure serves shared HTTP middleware and hand-written endpoints. Forms provides the
+// generated common Problem Details representation for these responses.
 func WriteFailure(ctx context.Context, w http.ResponseWriter, f response.Failure) {
-	Write(ctx, w, f.Status, mapping.NewLegacy(f))
+	p := mapper.Forms(mapping.ProblemMembers(f))
+	response.SetRetryAfter(w, f.RetryAfter)
+	response.Write(ctx, w, f.Status, &p)
 }
 
-// WriteRateLimited sends a legacy 429 with the wait provided by the limiter.
+// WriteRateLimited sends a 429 with the wait provided by the limiter.
 func WriteRateLimited(ctx context.Context, w http.ResponseWriter) {
 	WriteFailure(ctx, w, response.RateLimited(w.Header()))
 }
 
-// ErrorHandler renders errors detected by an ogen server using the legacy contract.
+// ErrorHandler renders errors on hand-written endpoints.
 func ErrorHandler(ctx context.Context, w http.ResponseWriter, _ *http.Request, err error) {
 	WriteFailure(ctx, w, response.Of(ctx, err))
 }
 
-// Write sends a legacy body and preserves any retry header.
-func Write(ctx context.Context, w http.ResponseWriter, status int, body *mapping.Legacy) {
-	if body.RetryAfter.Set {
-		response.SetRetryAfter(w, &body.RetryAfter.Value)
-	}
-	response.Write(ctx, w, status, body)
-}
-
-// WriteDetail sends the legacy body for a status and message.
+// WriteDetail sends a Problem Details body for a status and message.
 func WriteDetail(ctx context.Context, w http.ResponseWriter, status int, detail string) {
-	Write(ctx, w, status, Body(status, detail))
+	WriteFailure(ctx, w, response.Body(status, detail))
 }
 
 // Forms renders the common Problem on the Form host.
 func Forms(ctx context.Context, err error) *formsapi.ProblemDetailsStatusCodeWithHeaders {
-	status, body := Of(ctx, err)
-	return &formsapi.ProblemDetailsStatusCodeWithHeaders{StatusCode: status, Response: mapper.Forms(body)}
+	f := response.Of(ctx, err)
+	return &formsapi.ProblemDetailsStatusCodeWithHeaders{StatusCode: f.Status, Response: mapper.Forms(mapping.ProblemMembers(f))}
 }
 
 // Collect is the NewError of /collect, which also tells its client to retry: a database that
@@ -84,29 +68,69 @@ func Forms(ctx context.Context, err error) *formsapi.ProblemDetailsStatusCodeWit
 // Retry-After, because a retried event is counted once (clientEventId) and a client can send it
 // again safely whether or not the first attempt took effect.
 func Collect(ctx context.Context, err error) *collectapi.ProblemDetailsStatusCodeWithHeaders {
-	status, body := http.StatusServiceUnavailable, Body(http.StatusServiceUnavailable, "database unavailable, retry later")
+	f := response.Body(http.StatusServiceUnavailable, "database unavailable, retry later")
 	if dbpkg.IsUnavailable(err) || dbpkg.IsConnectionLost(err) {
 		response.SetRetryHeader(ctx, CollectRetryAfter)
 	} else {
-		status, body = Of(ctx, err)
+		f = response.Of(ctx, err)
 	}
-	return &collectapi.ProblemDetailsStatusCodeWithHeaders{StatusCode: status, Response: mapper.Collect(body)}
+	return &collectapi.ProblemDetailsStatusCodeWithHeaders{StatusCode: f.Status, Response: mapper.Collect(mapping.ProblemMembers(f))}
 }
 
 // Staff is the NewError of the core Staff surface.
 func Staff(ctx context.Context, err error) *staffapi.ProblemDetailsStatusCodeWithHeaders {
-	status, body := Of(ctx, err)
-	return &staffapi.ProblemDetailsStatusCodeWithHeaders{StatusCode: status, Response: mapper.Staff(body)}
+	f := response.Of(ctx, err)
+	return &staffapi.ProblemDetailsStatusCodeWithHeaders{StatusCode: f.Status, Response: mapper.Staff(mapping.ProblemMembers(f))}
 }
 
 // Staffee is the NewError of the Staff console's Enterprise sections.
 func Staffee(ctx context.Context, err error) *staffeeapi.ProblemDetailsStatusCodeWithHeaders {
-	status, body := Of(ctx, err)
-	return &staffeeapi.ProblemDetailsStatusCodeWithHeaders{StatusCode: status, Response: mapper.Staffee(body)}
+	f := response.Of(ctx, err)
+	return &staffeeapi.ProblemDetailsStatusCodeWithHeaders{StatusCode: f.Status, Response: mapper.Staffee(mapping.ProblemMembers(f))}
 }
 
 // Service is the NewError of the service endpoints.
 func Service(ctx context.Context, err error) *serviceapi.ProblemDetailsStatusCodeWithHeaders {
-	status, body := Of(ctx, err)
-	return &serviceapi.ProblemDetailsStatusCodeWithHeaders{StatusCode: status, Response: mapper.Service(body)}
+	f := response.Of(ctx, err)
+	return &serviceapi.ProblemDetailsStatusCodeWithHeaders{StatusCode: f.Status, Response: mapper.Service(mapping.ProblemMembers(f))}
+}
+
+// FormsErrorHandler renders errors found by the generated Forms server.
+func FormsErrorHandler(ctx context.Context, w http.ResponseWriter, _ *http.Request, err error) {
+	f := response.Of(ctx, err)
+	p := mapper.Forms(mapping.ProblemMembers(f))
+	response.SetRetryAfter(w, f.RetryAfter)
+	response.Write(ctx, w, f.Status, &p)
+}
+
+// CollectErrorHandler renders errors found by the generated Collect server.
+func CollectErrorHandler(ctx context.Context, w http.ResponseWriter, _ *http.Request, err error) {
+	f := response.Of(ctx, err)
+	p := mapper.Collect(mapping.ProblemMembers(f))
+	response.SetRetryAfter(w, f.RetryAfter)
+	response.Write(ctx, w, f.Status, &p)
+}
+
+// StaffErrorHandler renders errors found by the generated Staff server.
+func StaffErrorHandler(ctx context.Context, w http.ResponseWriter, _ *http.Request, err error) {
+	f := response.Of(ctx, err)
+	p := mapper.Staff(mapping.ProblemMembers(f))
+	response.SetRetryAfter(w, f.RetryAfter)
+	response.Write(ctx, w, f.Status, &p)
+}
+
+// StaffeeErrorHandler renders errors found by the generated Staffee server.
+func StaffeeErrorHandler(ctx context.Context, w http.ResponseWriter, _ *http.Request, err error) {
+	f := response.Of(ctx, err)
+	p := mapper.Staffee(mapping.ProblemMembers(f))
+	response.SetRetryAfter(w, f.RetryAfter)
+	response.Write(ctx, w, f.Status, &p)
+}
+
+// ServiceErrorHandler renders errors found by the generated Service server.
+func ServiceErrorHandler(ctx context.Context, w http.ResponseWriter, _ *http.Request, err error) {
+	f := response.Of(ctx, err)
+	p := mapper.Service(mapping.ProblemMembers(f))
+	response.SetRetryAfter(w, f.RetryAfter)
+	response.Write(ctx, w, f.Status, &p)
 }

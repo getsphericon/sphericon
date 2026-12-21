@@ -158,7 +158,7 @@ func New(cfg *config.Config, db *sql.DB, schema PendingMigrations, site *apisite
 		collectKeys,
 		collectapi.WithPathPrefix(paths.Collect),
 		collectapi.WithMiddleware(observer.observeTracking),
-		collectapi.WithErrorHandler(problem.ErrorHandler),
+		collectapi.WithErrorHandler(problem.CollectErrorHandler),
 	)
 	if err != nil {
 		return nil, err
@@ -284,13 +284,13 @@ func NewStaffAPI(members *staffmembers.Module, items *signupitems.Module, inst *
 	}
 	rest := http.NotFoundHandler()
 	if sections != nil {
-		h, err := sections.Server(staffeeapi.WithErrorHandler(problem.ErrorHandler))
+		h, err := sections.Server(staffeeapi.WithErrorHandler(problem.StaffeeErrorHandler))
 		if err != nil {
 			return nil, err
 		}
 		rest = problem.Middleware[staffeeapi.Handler](h)
 	}
-	srv, err := core.Server(staffapi.WithErrorHandler(problem.ErrorHandler), staffapi.WithNotFound(rest.ServeHTTP))
+	srv, err := core.Server(staffapi.WithErrorHandler(problem.StaffErrorHandler), staffapi.WithNotFound(rest.ServeHTTP))
 	if err != nil {
 		return nil, err
 	}
@@ -327,7 +327,7 @@ func NewInternal(cfg *config.Config, tlsAsk http.Handler, limiter *ratelimit.Lim
 	mux := http.NewServeMux()
 	mux.Handle("GET "+paths.TLSAsk, tlsAsk)
 	if surface != nil {
-		srv, err := surface.Server(serviceapi.WithErrorHandler(problem.ErrorHandler))
+		srv, err := surface.Server(serviceapi.WithErrorHandler(problem.ServiceErrorHandler))
 		if err != nil {
 			return nil, err
 		}

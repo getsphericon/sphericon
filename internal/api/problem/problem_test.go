@@ -12,6 +12,7 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/problem"
 	externalproblem "github.com/getsphericon/sphericon/internal/api/problem/external"
+	"github.com/getsphericon/sphericon/internal/api/problem/response"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -112,6 +113,6 @@ func TestEveryStatusHasACode(t *testing.T) {
 		http.StatusTooManyRequests, http.StatusInternalServerError, http.StatusBadGateway, http.StatusServiceUnavailable,
 	} {
 		assert.Contains(t, validation.Codes, problem.StatusCode(status), "status %d", status)
-		assert.Equal(t, string(problem.StatusCode(status)), string(problem.Body(status, "x").Code), "status %d", status)
+		assert.Equal(t, string(problem.StatusCode(status)), string(response.Body(status, "x").Code), "status %d", status)
 	}
 }

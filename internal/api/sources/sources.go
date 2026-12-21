@@ -17,8 +17,11 @@ package sources
 import (
 	"net/http"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/problem"
+	"github.com/getsphericon/sphericon/internal/api/problem/response"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsourceintake"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/kernel/applink"
@@ -67,11 +70,11 @@ func (h *handler) serve(platform eventsources.Platform, mode eventsourceintake.M
 		return
 	}
 	if answer.Refusal != nil {
-		status, detail := problem.Of(ctx, answer.Refusal)
-		if status != http.StatusBadRequest {
-			detail = problem.Body(http.StatusBadRequest, detail.Detail.Value)
+		failure := response.Of(ctx, answer.Refusal)
+		if failure.Status != http.StatusBadRequest {
+			failure = response.Body(http.StatusBadRequest, lo.FromPtr(failure.Detail))
 		}
-		problem.Write(ctx, w, http.StatusBadRequest, detail)
+		problem.WriteFailure(ctx, w, failure)
 		return
 	}
 	w.WriteHeader(http.StatusOK)

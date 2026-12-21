@@ -6,8 +6,8 @@ import (
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 
-	"github.com/getsphericon/sphericon/internal/api/problem"
-	"github.com/getsphericon/sphericon/internal/api/problem/mapping"
+	externalapi "github.com/getsphericon/sphericon/gen/external"
+	externalproblem "github.com/getsphericon/sphericon/internal/api/problem/external"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -24,8 +24,8 @@ func TestAPointerEscapesTheTildeAndTheSlashOfAKey(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			err := &validation.FieldsError{Fields: []validation.FieldRefusal{{Name: tc.field, Messages: []string{"bad"}}}}
-			_, body := problem.Of(t.Context(), err)
-			assert.Equal(t, []string{tc.want}, lo.Map(body.Errors, func(f mapping.Field, _ int) string { return f.Pointer }))
+			body := externalproblem.NewError(t.Context(), err).Response
+			assert.Equal(t, []string{tc.want}, lo.Map(body.Errors, func(f externalapi.FieldProblem, _ int) string { return f.Pointer }))
 		})
 	}
 }
