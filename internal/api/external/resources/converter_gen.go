@@ -2057,9 +2057,9 @@ func (c *ConverterImpl) CustomerImportModeToResource(source customerimportmode.M
 }
 func (c *ConverterImpl) CustomerImportPageToResource(source importstream.Progress) external.CustomerImportPage {
 	var externalapiCustomerImportPage external.CustomerImportPage
-	externalapiCustomerImportPage.Started = source.Started
-	externalapiCustomerImportPage.Complete = source.Complete
-	externalapiCustomerImportPage.Failed = source.Failed
+	externalapiCustomerImportPage.Started = importStarted(source.Phase)
+	externalapiCustomerImportPage.Complete = importComplete(source.Phase)
+	externalapiCustomerImportPage.Failed = importFailed(source.Phase)
 	externalapiCustomerImportPage.Created = source.Created
 	externalapiCustomerImportPage.Updated = source.Updated
 	externalapiCustomerImportPage.Skipped = source.Skipped
@@ -2615,9 +2615,9 @@ func (c *ConverterImpl) EventActionList(source pagination.NewestPage[string]) *e
 }
 func (c *ConverterImpl) EventImportProgressToResource(source importstream.Progress) external.EventImportProgress {
 	var externalapiEventImportProgress external.EventImportProgress
-	externalapiEventImportProgress.Started = source.Started
-	externalapiEventImportProgress.Complete = source.Complete
-	externalapiEventImportProgress.Failed = source.Failed
+	externalapiEventImportProgress.Started = importStarted(source.Phase)
+	externalapiEventImportProgress.Complete = importComplete(source.Phase)
+	externalapiEventImportProgress.Failed = importFailed(source.Phase)
 	externalapiEventImportProgress.Recorded = source.Created
 	externalapiEventImportProgress.Skipped = source.Skipped
 	return externalapiEventImportProgress
@@ -3166,12 +3166,14 @@ func (c *ConverterImpl) OptionToResource(source providercatalog.ResourceOption) 
 	externalapiConnectionOption.Label = source.Label
 	return externalapiConnectionOption
 }
-func (c *ConverterImpl) OrderImportProgressToResource(source importstream.Progress) external.OrderImportProgress {
+func (c *ConverterImpl) OrderImportProgressToResource(source connections.OrderImportProgress) external.OrderImportProgress {
 	var externalapiOrderImportProgress external.OrderImportProgress
-	externalapiOrderImportProgress.Started = source.Started
-	externalapiOrderImportProgress.Complete = source.Complete
-	externalapiOrderImportProgress.Failed = source.Failed
-	externalapiOrderImportProgress.Processed = source.Processed
+	externalapiOrderImportProgress.SyncMode = source.SyncMode
+	externalapiOrderImportProgress.Parameters = c.mapStringStringToExternalapiImportStreamParameters(source.Parameters)
+	externalapiOrderImportProgress.Started = importStarted(source.Progress.Phase)
+	externalapiOrderImportProgress.Complete = importComplete(source.Progress.Phase)
+	externalapiOrderImportProgress.Failed = importFailed(source.Progress.Phase)
+	externalapiOrderImportProgress.Processed = source.Progress.Processed
 	return externalapiOrderImportProgress
 }
 func (c *ConverterImpl) OutboundMessageToExport(source *ent.OutboundMessage) external.ContactExportOutboundMessage {
@@ -3391,8 +3393,6 @@ func (c *ConverterImpl) PreviewVerdictToResource(source outboundmessages.Preview
 func (c *ConverterImpl) ProviderCapabilityToResource(source providercatalog.Capability) external.ProviderCapability {
 	var externalapiProviderCapability external.ProviderCapability
 	switch source {
-	case providercatalog.CapabilityBusinessEvents:
-		externalapiProviderCapability = external.ProviderCapabilityBusinessEvents
 	case providercatalog.CapabilityDeliveryCallbacks:
 		externalapiProviderCapability = external.ProviderCapabilityDeliveryCallbacks
 	case providercatalog.CapabilityEmailSend:

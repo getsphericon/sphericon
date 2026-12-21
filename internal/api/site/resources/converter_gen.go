@@ -2995,9 +2995,9 @@ func (c *ConverterImpl) CustomerImportModeToResource(source customerimportmode.M
 }
 func (c *ConverterImpl) CustomerImportPageToResource(source importstream.Progress) site.CustomerImportPage {
 	var siteapiCustomerImportPage site.CustomerImportPage
-	siteapiCustomerImportPage.Started = source.Started
-	siteapiCustomerImportPage.Complete = source.Complete
-	siteapiCustomerImportPage.Failed = source.Failed
+	siteapiCustomerImportPage.Started = importStarted(source.Phase)
+	siteapiCustomerImportPage.Complete = importComplete(source.Phase)
+	siteapiCustomerImportPage.Failed = importFailed(source.Phase)
 	siteapiCustomerImportPage.Created = source.Created
 	siteapiCustomerImportPage.Updated = source.Updated
 	siteapiCustomerImportPage.Skipped = source.Skipped
@@ -3787,9 +3787,9 @@ func (c *ConverterImpl) EventBroadcastReferenceToResource(source eventlog.Broadc
 }
 func (c *ConverterImpl) EventImportProgressToResource(source importstream.Progress) site.EventImportProgress {
 	var siteapiEventImportProgress site.EventImportProgress
-	siteapiEventImportProgress.Started = source.Started
-	siteapiEventImportProgress.Complete = source.Complete
-	siteapiEventImportProgress.Failed = source.Failed
+	siteapiEventImportProgress.Started = importStarted(source.Phase)
+	siteapiEventImportProgress.Complete = importComplete(source.Phase)
+	siteapiEventImportProgress.Failed = importFailed(source.Phase)
 	siteapiEventImportProgress.Recorded = source.Created
 	siteapiEventImportProgress.Skipped = source.Skipped
 	return siteapiEventImportProgress
@@ -5184,12 +5184,14 @@ func (c *ConverterImpl) OrderFeedToResource(source orderorigin.Feed) site.OrderF
 	}
 	return siteapiOrderFeed
 }
-func (c *ConverterImpl) OrderImportProgressToResource(source importstream.Progress) site.OrderImportProgress {
+func (c *ConverterImpl) OrderImportProgressToResource(source connections.OrderImportProgress) site.OrderImportProgress {
 	var siteapiOrderImportProgress site.OrderImportProgress
-	siteapiOrderImportProgress.Started = source.Started
-	siteapiOrderImportProgress.Complete = source.Complete
-	siteapiOrderImportProgress.Failed = source.Failed
-	siteapiOrderImportProgress.Processed = source.Processed
+	siteapiOrderImportProgress.SyncMode = source.SyncMode
+	siteapiOrderImportProgress.Parameters = c.mapStringStringToSiteapiImportStreamParameters(source.Parameters)
+	siteapiOrderImportProgress.Started = importStarted(source.Progress.Phase)
+	siteapiOrderImportProgress.Complete = importComplete(source.Progress.Phase)
+	siteapiOrderImportProgress.Failed = importFailed(source.Progress.Phase)
+	siteapiOrderImportProgress.Processed = source.Progress.Processed
 	return siteapiOrderImportProgress
 }
 func (c *ConverterImpl) OutboundMessageToExport(source *ent.OutboundMessage) site.ContactExportOutboundMessage {
@@ -5812,8 +5814,6 @@ func (c *ConverterImpl) PreviewVerdictToResource(source outboundmessages.Preview
 func (c *ConverterImpl) ProviderCapabilityToResource(source providercatalog.Capability) site.ProviderCapability {
 	var siteapiProviderCapability site.ProviderCapability
 	switch source {
-	case providercatalog.CapabilityBusinessEvents:
-		siteapiProviderCapability = site.ProviderCapabilityBusinessEvents
 	case providercatalog.CapabilityDeliveryCallbacks:
 		siteapiProviderCapability = site.ProviderCapabilityDeliveryCallbacks
 	case providercatalog.CapabilityEmailSend:
