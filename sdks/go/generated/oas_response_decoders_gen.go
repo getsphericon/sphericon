@@ -446,7 +446,7 @@ func decodeAttentionGetResponse(resp *http.Response) (res *AttentionListHeaders,
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeAuditEntriesListResponse(resp *http.Response) (res *AuditEntryPageHeaders, _ error) {
+func decodeAuditEntriesListResponse(resp *http.Response) (res *AuditEntryListHeaders, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -462,7 +462,7 @@ func decodeAuditEntriesListResponse(resp *http.Response) (res *AuditEntryPageHea
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response AuditEntryPage
+			var response AuditEntryList
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -488,7 +488,7 @@ func decodeAuditEntriesListResponse(resp *http.Response) (res *AuditEntryPageHea
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper AuditEntryPageHeaders
+			var wrapper AuditEntryListHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "Idempotent-Replayed" header.
@@ -3192,7 +3192,7 @@ func decodeAutomationsGetResponse(resp *http.Response) (res *AutomationsGetOKHea
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeAutomationsListResponse(resp *http.Response) (res *AutomationPageHeaders, _ error) {
+func decodeAutomationsListResponse(resp *http.Response) (res *AutomationListHeaders, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -3208,7 +3208,7 @@ func decodeAutomationsListResponse(resp *http.Response) (res *AutomationPageHead
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response AutomationPage
+			var response AutomationList
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -3234,7 +3234,7 @@ func decodeAutomationsListResponse(resp *http.Response) (res *AutomationPageHead
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper AutomationPageHeaders
+			var wrapper AutomationListHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "Idempotent-Replayed" header.
@@ -9041,7 +9041,7 @@ func decodeBroadcastsGetSegmentResponse(resp *http.Response) (res *BroadcastSumm
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeBroadcastsListResponse(resp *http.Response) (res *BroadcastPageHeaders, _ error) {
+func decodeBroadcastsListResponse(resp *http.Response) (res *BroadcastListHeaders, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -9057,7 +9057,7 @@ func decodeBroadcastsListResponse(resp *http.Response) (res *BroadcastPageHeader
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response BroadcastPage
+			var response BroadcastList
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -9083,7 +9083,7 @@ func decodeBroadcastsListResponse(resp *http.Response) (res *BroadcastPageHeader
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper BroadcastPageHeaders
+			var wrapper BroadcastListHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "Idempotent-Replayed" header.
@@ -13395,7 +13395,7 @@ func decodeCapturedMessagesGetResponse(resp *http.Response) (res *CapturedMessag
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeCapturedMessagesListResponse(resp *http.Response) (res *CapturedMessagePageHeaders, _ error) {
+func decodeCapturedMessagesListResponse(resp *http.Response) (res *CapturedMessageListHeaders, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -13411,7 +13411,7 @@ func decodeCapturedMessagesListResponse(resp *http.Response) (res *CapturedMessa
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response CapturedMessagePage
+			var response CapturedMessageList
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -13437,7 +13437,7 @@ func decodeCapturedMessagesListResponse(resp *http.Response) (res *CapturedMessa
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper CapturedMessagePageHeaders
+			var wrapper CapturedMessageListHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "Idempotent-Replayed" header.
@@ -15151,7 +15151,7 @@ func decodeConfirmationsGetResponse(resp *http.Response) (res *ConfirmationsGetO
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeConfirmationsListResponse(resp *http.Response) (res *ConfirmationPageHeaders, _ error) {
+func decodeConfirmationsListResponse(resp *http.Response) (res *ConfirmationListHeaders, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -15167,7 +15167,7 @@ func decodeConfirmationsListResponse(resp *http.Response) (res *ConfirmationPage
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ConfirmationPage
+			var response ConfirmationList
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -15193,438 +15193,7 @@ func decodeConfirmationsListResponse(resp *http.Response) (res *ConfirmationPage
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ConfirmationPageHeaders
-			wrapper.Response = response
-			h := uri.NewHeaderDecoder(resp.Header)
-			// Parse "Idempotent-Replayed" header.
-			{
-				cfg := uri.HeaderParameterDecodingConfig{
-					Name:    "Idempotent-Replayed",
-					Explode: false,
-				}
-				if err := func() error {
-					if err := h.HasParam(cfg); err == nil {
-						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotIdempotentReplayedVal bool
-							if err := func() error {
-								val, err := d.DecodeValue()
-								if err != nil {
-									return err
-								}
-
-								c, err := conv.ToBool(val)
-								if err != nil {
-									return err
-								}
-
-								wrapperDotIdempotentReplayedVal = c
-								return nil
-							}(); err != nil {
-								return err
-							}
-							wrapper.IdempotentReplayed.SetTo(wrapperDotIdempotentReplayedVal)
-							return nil
-						}); err != nil {
-							return err
-						}
-					}
-					return nil
-				}(); err != nil {
-					return res, errors.Wrap(err, "parse Idempotent-Replayed header")
-				}
-			}
-			// Parse "RateLimit" header.
-			{
-				cfg := uri.HeaderParameterDecodingConfig{
-					Name:    "RateLimit",
-					Explode: false,
-				}
-				if err := func() error {
-					if err := h.HasParam(cfg); err == nil {
-						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotRateLimitVal string
-							if err := func() error {
-								val, err := d.DecodeValue()
-								if err != nil {
-									return err
-								}
-
-								c, err := conv.ToString(val)
-								if err != nil {
-									return err
-								}
-
-								wrapperDotRateLimitVal = c
-								return nil
-							}(); err != nil {
-								return err
-							}
-							wrapper.RateLimit.SetTo(wrapperDotRateLimitVal)
-							return nil
-						}); err != nil {
-							return err
-						}
-					}
-					return nil
-				}(); err != nil {
-					return res, errors.Wrap(err, "parse RateLimit header")
-				}
-			}
-			// Parse "RateLimit-Policy" header.
-			{
-				cfg := uri.HeaderParameterDecodingConfig{
-					Name:    "RateLimit-Policy",
-					Explode: false,
-				}
-				if err := func() error {
-					if err := h.HasParam(cfg); err == nil {
-						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotRateLimitPolicyVal string
-							if err := func() error {
-								val, err := d.DecodeValue()
-								if err != nil {
-									return err
-								}
-
-								c, err := conv.ToString(val)
-								if err != nil {
-									return err
-								}
-
-								wrapperDotRateLimitPolicyVal = c
-								return nil
-							}(); err != nil {
-								return err
-							}
-							wrapper.RateLimitPolicy.SetTo(wrapperDotRateLimitPolicyVal)
-							return nil
-						}); err != nil {
-							return err
-						}
-					}
-					return nil
-				}(); err != nil {
-					return res, errors.Wrap(err, "parse RateLimit-Policy header")
-				}
-			}
-			// Parse "Sphericon-Version" header.
-			{
-				cfg := uri.HeaderParameterDecodingConfig{
-					Name:    "Sphericon-Version",
-					Explode: false,
-				}
-				if err := func() error {
-					if err := h.HasParam(cfg); err == nil {
-						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal APIVersion
-							if err := func() error {
-								val, err := d.DecodeValue()
-								if err != nil {
-									return err
-								}
-
-								c, err := conv.ToString(val)
-								if err != nil {
-									return err
-								}
-
-								wrapperDotSphericonVersionVal = APIVersion(c)
-								return nil
-							}(); err != nil {
-								return err
-							}
-							wrapper.SphericonVersion.SetTo(wrapperDotSphericonVersionVal)
-							return nil
-						}); err != nil {
-							return err
-						}
-						if err := func() error {
-							if value, ok := wrapper.SphericonVersion.Get(); ok {
-								if err := func() error {
-									if err := value.Validate(); err != nil {
-										return err
-									}
-									return nil
-								}(); err != nil {
-									return err
-								}
-							}
-							return nil
-						}(); err != nil {
-							return err
-						}
-					}
-					return nil
-				}(); err != nil {
-					return res, errors.Wrap(err, "parse Sphericon-Version header")
-				}
-			}
-			return &wrapper, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
-	}
-	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/problem+json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response ProblemDetails
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
-			}
-			// Validate response.
-			if err := func() error {
-				if err := response.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return res, errors.Wrap(err, "validate")
-			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
-			wrapper.Response = response
-			wrapper.StatusCode = resp.StatusCode
-			h := uri.NewHeaderDecoder(resp.Header)
-			// Parse "RateLimit" header.
-			{
-				cfg := uri.HeaderParameterDecodingConfig{
-					Name:    "RateLimit",
-					Explode: false,
-				}
-				if err := func() error {
-					if err := h.HasParam(cfg); err == nil {
-						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotRateLimitVal string
-							if err := func() error {
-								val, err := d.DecodeValue()
-								if err != nil {
-									return err
-								}
-
-								c, err := conv.ToString(val)
-								if err != nil {
-									return err
-								}
-
-								wrapperDotRateLimitVal = c
-								return nil
-							}(); err != nil {
-								return err
-							}
-							wrapper.RateLimit.SetTo(wrapperDotRateLimitVal)
-							return nil
-						}); err != nil {
-							return err
-						}
-					}
-					return nil
-				}(); err != nil {
-					return res, errors.Wrap(err, "parse RateLimit header")
-				}
-			}
-			// Parse "RateLimit-Policy" header.
-			{
-				cfg := uri.HeaderParameterDecodingConfig{
-					Name:    "RateLimit-Policy",
-					Explode: false,
-				}
-				if err := func() error {
-					if err := h.HasParam(cfg); err == nil {
-						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotRateLimitPolicyVal string
-							if err := func() error {
-								val, err := d.DecodeValue()
-								if err != nil {
-									return err
-								}
-
-								c, err := conv.ToString(val)
-								if err != nil {
-									return err
-								}
-
-								wrapperDotRateLimitPolicyVal = c
-								return nil
-							}(); err != nil {
-								return err
-							}
-							wrapper.RateLimitPolicy.SetTo(wrapperDotRateLimitPolicyVal)
-							return nil
-						}); err != nil {
-							return err
-						}
-					}
-					return nil
-				}(); err != nil {
-					return res, errors.Wrap(err, "parse RateLimit-Policy header")
-				}
-			}
-			// Parse "Retry-After" header.
-			{
-				cfg := uri.HeaderParameterDecodingConfig{
-					Name:    "Retry-After",
-					Explode: false,
-				}
-				if err := func() error {
-					if err := h.HasParam(cfg); err == nil {
-						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotRetryAfterVal int32
-							if err := func() error {
-								val, err := d.DecodeValue()
-								if err != nil {
-									return err
-								}
-
-								c, err := conv.ToInt32(val)
-								if err != nil {
-									return err
-								}
-
-								wrapperDotRetryAfterVal = c
-								return nil
-							}(); err != nil {
-								return err
-							}
-							wrapper.RetryAfter.SetTo(wrapperDotRetryAfterVal)
-							return nil
-						}); err != nil {
-							return err
-						}
-					}
-					return nil
-				}(); err != nil {
-					return res, errors.Wrap(err, "parse Retry-After header")
-				}
-			}
-			// Parse "Sphericon-Version" header.
-			{
-				cfg := uri.HeaderParameterDecodingConfig{
-					Name:    "Sphericon-Version",
-					Explode: false,
-				}
-				if err := func() error {
-					if err := h.HasParam(cfg); err == nil {
-						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal APIVersion
-							if err := func() error {
-								val, err := d.DecodeValue()
-								if err != nil {
-									return err
-								}
-
-								c, err := conv.ToString(val)
-								if err != nil {
-									return err
-								}
-
-								wrapperDotSphericonVersionVal = APIVersion(c)
-								return nil
-							}(); err != nil {
-								return err
-							}
-							wrapper.SphericonVersion.SetTo(wrapperDotSphericonVersionVal)
-							return nil
-						}); err != nil {
-							return err
-						}
-						if err := func() error {
-							if value, ok := wrapper.SphericonVersion.Get(); ok {
-								if err := func() error {
-									if err := value.Validate(); err != nil {
-										return err
-									}
-									return nil
-								}(); err != nil {
-									return err
-								}
-							}
-							return nil
-						}(); err != nil {
-							return err
-						}
-					}
-					return nil
-				}(); err != nil {
-					return res, errors.Wrap(err, "parse Sphericon-Version header")
-				}
-			}
-			return &wrapper, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
-	}()
-	if err != nil {
-		return res, errors.Wrapf(err, "default (code %d)", resp.StatusCode)
-	}
-	return res, errors.Wrap(defRes, "error")
-}
-
-func decodeConnectionsCatalogResponse(resp *http.Response) (res *ProviderCatalogListHeaders, _ error) {
-	switch resp.StatusCode {
-	case 200:
-		// Code 200.
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response ProviderCatalogList
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
-			}
-			// Validate response.
-			if err := func() error {
-				if err := response.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return res, errors.Wrap(err, "validate")
-			}
-			var wrapper ProviderCatalogListHeaders
+			var wrapper ConfirmationListHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "Idempotent-Replayed" header.
@@ -28844,7 +28413,7 @@ func decodeContactsGetResponse(resp *http.Response) (res *ContactsGetOKHeaders, 
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeContactsListResponse(resp *http.Response) (res *ContactPageHeaders, _ error) {
+func decodeContactsListResponse(resp *http.Response) (res *ContactListHeaders, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -28860,7 +28429,7 @@ func decodeContactsListResponse(resp *http.Response) (res *ContactPageHeaders, _
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ContactPage
+			var response ContactList
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -28886,7 +28455,7 @@ func decodeContactsListResponse(resp *http.Response) (res *ContactPageHeaders, _
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ContactPageHeaders
+			var wrapper ContactListHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "Idempotent-Replayed" header.
@@ -30201,7 +29770,7 @@ func decodeCustomFieldsGetResponse(resp *http.Response) (res *CustomFieldResourc
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeCustomFieldsListResponse(resp *http.Response) (res *CustomFieldPageHeaders, _ error) {
+func decodeCustomFieldsListResponse(resp *http.Response) (res *CustomFieldListHeaders, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -30217,7 +29786,7 @@ func decodeCustomFieldsListResponse(resp *http.Response) (res *CustomFieldPageHe
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response CustomFieldPage
+			var response CustomFieldList
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -30243,7 +29812,7 @@ func decodeCustomFieldsListResponse(resp *http.Response) (res *CustomFieldPageHe
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper CustomFieldPageHeaders
+			var wrapper CustomFieldListHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "Idempotent-Replayed" header.
@@ -35987,7 +35556,7 @@ func decodeEngagementTrackingGrantsCreateResponse(resp *http.Response) (res *Rec
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeEngagementTrackingListResponse(resp *http.Response) (res *EngagementTrackingConsentPageHeaders, _ error) {
+func decodeEngagementTrackingListResponse(resp *http.Response) (res *EngagementTrackingConsentListHeaders, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -36003,7 +35572,7 @@ func decodeEngagementTrackingListResponse(resp *http.Response) (res *EngagementT
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response EngagementTrackingConsentPage
+			var response EngagementTrackingConsentList
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -36029,7 +35598,7 @@ func decodeEngagementTrackingListResponse(resp *http.Response) (res *EngagementT
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper EngagementTrackingConsentPageHeaders
+			var wrapper EngagementTrackingConsentListHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "Idempotent-Replayed" header.
@@ -37312,7 +36881,7 @@ func decodeEnrollmentsGetResponse(resp *http.Response) (res *EnrollmentResourceH
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeEnrollmentsListResponse(resp *http.Response) (res *EnrollmentPageHeaders, _ error) {
+func decodeEnrollmentsListResponse(resp *http.Response) (res *EnrollmentListHeaders, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -37328,7 +36897,7 @@ func decodeEnrollmentsListResponse(resp *http.Response) (res *EnrollmentPageHead
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response EnrollmentPage
+			var response EnrollmentList
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -37354,7 +36923,7 @@ func decodeEnrollmentsListResponse(resp *http.Response) (res *EnrollmentPageHead
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper EnrollmentPageHeaders
+			var wrapper EnrollmentListHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "Idempotent-Replayed" header.
@@ -45164,7 +44733,7 @@ func decodePrivacyErasuresCreateResponse(resp *http.Response) (res *PrivacyErasu
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeRuleFiringsListResponse(resp *http.Response) (res *RuleFiringPageHeaders, _ error) {
+func decodeProvidersListResponse(resp *http.Response) (res *ProviderCatalogListHeaders, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -45180,7 +44749,7 @@ func decodeRuleFiringsListResponse(resp *http.Response) (res *RuleFiringPageHead
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response RuleFiringPage
+			var response ProviderCatalogList
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -45206,7 +44775,438 @@ func decodeRuleFiringsListResponse(resp *http.Response) (res *RuleFiringPageHead
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper RuleFiringPageHeaders
+			var wrapper ProviderCatalogListHeaders
+			wrapper.Response = response
+			h := uri.NewHeaderDecoder(resp.Header)
+			// Parse "Idempotent-Replayed" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "Idempotent-Replayed",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							var wrapperDotIdempotentReplayedVal bool
+							if err := func() error {
+								val, err := d.DecodeValue()
+								if err != nil {
+									return err
+								}
+
+								c, err := conv.ToBool(val)
+								if err != nil {
+									return err
+								}
+
+								wrapperDotIdempotentReplayedVal = c
+								return nil
+							}(); err != nil {
+								return err
+							}
+							wrapper.IdempotentReplayed.SetTo(wrapperDotIdempotentReplayedVal)
+							return nil
+						}); err != nil {
+							return err
+						}
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse Idempotent-Replayed header")
+				}
+			}
+			// Parse "RateLimit" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "RateLimit",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							var wrapperDotRateLimitVal string
+							if err := func() error {
+								val, err := d.DecodeValue()
+								if err != nil {
+									return err
+								}
+
+								c, err := conv.ToString(val)
+								if err != nil {
+									return err
+								}
+
+								wrapperDotRateLimitVal = c
+								return nil
+							}(); err != nil {
+								return err
+							}
+							wrapper.RateLimit.SetTo(wrapperDotRateLimitVal)
+							return nil
+						}); err != nil {
+							return err
+						}
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse RateLimit header")
+				}
+			}
+			// Parse "RateLimit-Policy" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "RateLimit-Policy",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							var wrapperDotRateLimitPolicyVal string
+							if err := func() error {
+								val, err := d.DecodeValue()
+								if err != nil {
+									return err
+								}
+
+								c, err := conv.ToString(val)
+								if err != nil {
+									return err
+								}
+
+								wrapperDotRateLimitPolicyVal = c
+								return nil
+							}(); err != nil {
+								return err
+							}
+							wrapper.RateLimitPolicy.SetTo(wrapperDotRateLimitPolicyVal)
+							return nil
+						}); err != nil {
+							return err
+						}
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse RateLimit-Policy header")
+				}
+			}
+			// Parse "Sphericon-Version" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "Sphericon-Version",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							var wrapperDotSphericonVersionVal APIVersion
+							if err := func() error {
+								val, err := d.DecodeValue()
+								if err != nil {
+									return err
+								}
+
+								c, err := conv.ToString(val)
+								if err != nil {
+									return err
+								}
+
+								wrapperDotSphericonVersionVal = APIVersion(c)
+								return nil
+							}(); err != nil {
+								return err
+							}
+							wrapper.SphericonVersion.SetTo(wrapperDotSphericonVersionVal)
+							return nil
+						}); err != nil {
+							return err
+						}
+						if err := func() error {
+							if value, ok := wrapper.SphericonVersion.Get(); ok {
+								if err := func() error {
+									if err := value.Validate(); err != nil {
+										return err
+									}
+									return nil
+								}(); err != nil {
+									return err
+								}
+							}
+							return nil
+						}(); err != nil {
+							return err
+						}
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse Sphericon-Version header")
+				}
+			}
+			return &wrapper, nil
+		default:
+			return res, validate.InvalidContentType(ct)
+		}
+	}
+	// Convenient error response.
+	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
+		if err != nil {
+			return res, errors.Wrap(err, "parse media type")
+		}
+		switch {
+		case ct == "application/problem+json":
+			buf, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return res, err
+			}
+			d := jx.DecodeBytes(buf)
+
+			var response ProblemDetails
+			if err := func() error {
+				if err := response.Decode(d); err != nil {
+					return err
+				}
+				if err := d.Skip(); err != io.EOF {
+					return errors.New("unexpected trailing data")
+				}
+				return nil
+			}(); err != nil {
+				err = &ogenerrors.DecodeBodyError{
+					ContentType: ct,
+					Body:        buf,
+					Err:         err,
+				}
+				return res, err
+			}
+			// Validate response.
+			if err := func() error {
+				if err := response.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return res, errors.Wrap(err, "validate")
+			}
+			var wrapper ProblemDetailsStatusCodeWithHeaders
+			wrapper.Response = response
+			wrapper.StatusCode = resp.StatusCode
+			h := uri.NewHeaderDecoder(resp.Header)
+			// Parse "RateLimit" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "RateLimit",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							var wrapperDotRateLimitVal string
+							if err := func() error {
+								val, err := d.DecodeValue()
+								if err != nil {
+									return err
+								}
+
+								c, err := conv.ToString(val)
+								if err != nil {
+									return err
+								}
+
+								wrapperDotRateLimitVal = c
+								return nil
+							}(); err != nil {
+								return err
+							}
+							wrapper.RateLimit.SetTo(wrapperDotRateLimitVal)
+							return nil
+						}); err != nil {
+							return err
+						}
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse RateLimit header")
+				}
+			}
+			// Parse "RateLimit-Policy" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "RateLimit-Policy",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							var wrapperDotRateLimitPolicyVal string
+							if err := func() error {
+								val, err := d.DecodeValue()
+								if err != nil {
+									return err
+								}
+
+								c, err := conv.ToString(val)
+								if err != nil {
+									return err
+								}
+
+								wrapperDotRateLimitPolicyVal = c
+								return nil
+							}(); err != nil {
+								return err
+							}
+							wrapper.RateLimitPolicy.SetTo(wrapperDotRateLimitPolicyVal)
+							return nil
+						}); err != nil {
+							return err
+						}
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse RateLimit-Policy header")
+				}
+			}
+			// Parse "Retry-After" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "Retry-After",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							var wrapperDotRetryAfterVal int32
+							if err := func() error {
+								val, err := d.DecodeValue()
+								if err != nil {
+									return err
+								}
+
+								c, err := conv.ToInt32(val)
+								if err != nil {
+									return err
+								}
+
+								wrapperDotRetryAfterVal = c
+								return nil
+							}(); err != nil {
+								return err
+							}
+							wrapper.RetryAfter.SetTo(wrapperDotRetryAfterVal)
+							return nil
+						}); err != nil {
+							return err
+						}
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse Retry-After header")
+				}
+			}
+			// Parse "Sphericon-Version" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "Sphericon-Version",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							var wrapperDotSphericonVersionVal APIVersion
+							if err := func() error {
+								val, err := d.DecodeValue()
+								if err != nil {
+									return err
+								}
+
+								c, err := conv.ToString(val)
+								if err != nil {
+									return err
+								}
+
+								wrapperDotSphericonVersionVal = APIVersion(c)
+								return nil
+							}(); err != nil {
+								return err
+							}
+							wrapper.SphericonVersion.SetTo(wrapperDotSphericonVersionVal)
+							return nil
+						}); err != nil {
+							return err
+						}
+						if err := func() error {
+							if value, ok := wrapper.SphericonVersion.Get(); ok {
+								if err := func() error {
+									if err := value.Validate(); err != nil {
+										return err
+									}
+									return nil
+								}(); err != nil {
+									return err
+								}
+							}
+							return nil
+						}(); err != nil {
+							return err
+						}
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse Sphericon-Version header")
+				}
+			}
+			return &wrapper, nil
+		default:
+			return res, validate.InvalidContentType(ct)
+		}
+	}()
+	if err != nil {
+		return res, errors.Wrapf(err, "default (code %d)", resp.StatusCode)
+	}
+	return res, errors.Wrap(defRes, "error")
+}
+
+func decodeRuleFiringsListResponse(resp *http.Response) (res *RuleFiringListHeaders, _ error) {
+	switch resp.StatusCode {
+	case 200:
+		// Code 200.
+		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
+		if err != nil {
+			return res, errors.Wrap(err, "parse media type")
+		}
+		switch {
+		case ct == "application/json":
+			buf, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return res, err
+			}
+			d := jx.DecodeBytes(buf)
+
+			var response RuleFiringList
+			if err := func() error {
+				if err := response.Decode(d); err != nil {
+					return err
+				}
+				if err := d.Skip(); err != io.EOF {
+					return errors.New("unexpected trailing data")
+				}
+				return nil
+			}(); err != nil {
+				err = &ogenerrors.DecodeBodyError{
+					ContentType: ct,
+					Body:        buf,
+					Err:         err,
+				}
+				return res, err
+			}
+			// Validate response.
+			if err := func() error {
+				if err := response.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return res, errors.Wrap(err, "validate")
+			}
+			var wrapper RuleFiringListHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "Idempotent-Replayed" header.
@@ -47405,7 +47405,7 @@ func decodeRulesGetResponse(resp *http.Response) (res *RulesGetOKHeaders, _ erro
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeRulesListResponse(resp *http.Response) (res *RulePageHeaders, _ error) {
+func decodeRulesListResponse(resp *http.Response) (res *RuleListHeaders, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -47421,7 +47421,7 @@ func decodeRulesListResponse(resp *http.Response) (res *RulePageHeaders, _ error
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response RulePage
+			var response RuleList
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -47447,7 +47447,7 @@ func decodeRulesListResponse(resp *http.Response) (res *RulePageHeaders, _ error
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper RulePageHeaders
+			var wrapper RuleListHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "Idempotent-Replayed" header.
@@ -52328,7 +52328,7 @@ func decodeSegmentVersionsGetResponse(resp *http.Response) (res *SegmentVersionR
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeSegmentVersionsListResponse(resp *http.Response) (res *SegmentVersionPageHeaders, _ error) {
+func decodeSegmentVersionsListResponse(resp *http.Response) (res *SegmentVersionListHeaders, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -52344,7 +52344,7 @@ func decodeSegmentVersionsListResponse(resp *http.Response) (res *SegmentVersion
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response SegmentVersionPage
+			var response SegmentVersionList
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -52370,7 +52370,7 @@ func decodeSegmentVersionsListResponse(resp *http.Response) (res *SegmentVersion
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper SegmentVersionPageHeaders
+			var wrapper SegmentVersionListHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "Idempotent-Replayed" header.
@@ -54180,7 +54180,7 @@ func decodeSegmentsGetResponse(resp *http.Response) (res *SegmentsGetOKHeaders, 
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeSegmentsListResponse(resp *http.Response) (res *SegmentPageHeaders, _ error) {
+func decodeSegmentsListResponse(resp *http.Response) (res *SegmentListHeaders, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -54196,7 +54196,7 @@ func decodeSegmentsListResponse(resp *http.Response) (res *SegmentPageHeaders, _
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response SegmentPage
+			var response SegmentList
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -54222,7 +54222,7 @@ func decodeSegmentsListResponse(resp *http.Response) (res *SegmentPageHeaders, _
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper SegmentPageHeaders
+			var wrapper SegmentListHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "Idempotent-Replayed" header.
@@ -58966,7 +58966,7 @@ func decodeSendingDomainsVerifyResponse(resp *http.Response) (res *SendingDomain
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeSkippedEntriesListResponse(resp *http.Response) (res *SkippedEntryPageHeaders, _ error) {
+func decodeSkippedEntriesListResponse(resp *http.Response) (res *SkippedEntryListHeaders, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -58982,7 +58982,7 @@ func decodeSkippedEntriesListResponse(resp *http.Response) (res *SkippedEntryPag
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response SkippedEntryPage
+			var response SkippedEntryList
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -59008,7 +59008,7 @@ func decodeSkippedEntriesListResponse(resp *http.Response) (res *SkippedEntryPag
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper SkippedEntryPageHeaders
+			var wrapper SkippedEntryListHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "Idempotent-Replayed" header.
@@ -60291,7 +60291,7 @@ func decodeSuppressionsGetResponse(resp *http.Response) (res *SuppressionsGetOKH
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeSuppressionsListResponse(resp *http.Response) (res *SuppressionPageHeaders, _ error) {
+func decodeSuppressionsListResponse(resp *http.Response) (res *SuppressionListHeaders, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -60307,7 +60307,7 @@ func decodeSuppressionsListResponse(resp *http.Response) (res *SuppressionPageHe
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response SuppressionPage
+			var response SuppressionList
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -60333,7 +60333,7 @@ func decodeSuppressionsListResponse(resp *http.Response) (res *SuppressionPageHe
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper SuppressionPageHeaders
+			var wrapper SuppressionListHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "Idempotent-Replayed" header.
@@ -61542,7 +61542,7 @@ func decodeTagsDeleteResponse(resp *http.Response) (res *TagsDeleteNoContent, _ 
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeTagsListResponse(resp *http.Response) (res *TagPageHeaders, _ error) {
+func decodeTagsListResponse(resp *http.Response) (res *TagListHeaders, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -61558,7 +61558,7 @@ func decodeTagsListResponse(resp *http.Response) (res *TagPageHeaders, _ error) 
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response TagPage
+			var response TagList
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -61584,7 +61584,7 @@ func decodeTagsListResponse(resp *http.Response) (res *TagPageHeaders, _ error) 
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper TagPageHeaders
+			var wrapper TagListHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "Idempotent-Replayed" header.
@@ -61973,7 +61973,7 @@ func decodeTagsListResponse(resp *http.Response) (res *TagPageHeaders, _ error) 
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeTagsListForContactResponse(resp *http.Response) (res *ContactTagPageHeaders, _ error) {
+func decodeTagsListForContactResponse(resp *http.Response) (res *TagListHeaders, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -61989,7 +61989,7 @@ func decodeTagsListForContactResponse(resp *http.Response) (res *ContactTagPageH
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ContactTagPage
+			var response TagList
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -62015,7 +62015,7 @@ func decodeTagsListForContactResponse(resp *http.Response) (res *ContactTagPageH
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ContactTagPageHeaders
+			var wrapper TagListHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "Idempotent-Replayed" header.
@@ -65983,7 +65983,7 @@ func decodeTemplatesGetResponse(resp *http.Response) (res *TemplatesGetOKHeaders
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeTemplatesListResponse(resp *http.Response) (res *TemplatePageHeaders, _ error) {
+func decodeTemplatesListResponse(resp *http.Response) (res *TemplateListHeaders, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -65999,7 +65999,7 @@ func decodeTemplatesListResponse(resp *http.Response) (res *TemplatePageHeaders,
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response TemplatePage
+			var response TemplateList
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -66025,7 +66025,7 @@ func decodeTemplatesListResponse(resp *http.Response) (res *TemplatePageHeaders,
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper TemplatePageHeaders
+			var wrapper TemplateListHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "Idempotent-Replayed" header.
@@ -70012,7 +70012,7 @@ func decodeTopicsGetResponse(resp *http.Response) (res *TopicsGetOKHeaders, _ er
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeTopicsListResponse(resp *http.Response) (res *TopicPageHeaders, _ error) {
+func decodeTopicsListResponse(resp *http.Response) (res *TopicListHeaders, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -70028,7 +70028,7 @@ func decodeTopicsListResponse(resp *http.Response) (res *TopicPageHeaders, _ err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response TopicPage
+			var response TopicList
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -70054,7 +70054,7 @@ func decodeTopicsListResponse(resp *http.Response) (res *TopicPageHeaders, _ err
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper TopicPageHeaders
+			var wrapper TopicListHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "Idempotent-Replayed" header.
@@ -74830,7 +74830,7 @@ func decodeUnsubscribesGetResponse(resp *http.Response) (res *UnsubscribesGetOKH
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeUnsubscribesListResponse(resp *http.Response) (res *UnsubscribePageHeaders, _ error) {
+func decodeUnsubscribesListResponse(resp *http.Response) (res *UnsubscribeListHeaders, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -74846,7 +74846,7 @@ func decodeUnsubscribesListResponse(resp *http.Response) (res *UnsubscribePageHe
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response UnsubscribePage
+			var response UnsubscribeList
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -74872,7 +74872,7 @@ func decodeUnsubscribesListResponse(resp *http.Response) (res *UnsubscribePageHe
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper UnsubscribePageHeaders
+			var wrapper UnsubscribeListHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "Idempotent-Replayed" header.

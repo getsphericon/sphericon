@@ -17,22 +17,22 @@ if TYPE_CHECKING:
     from ..models.problem_details import ProblemDetails
     from ..models.provider_catalog_list import ProviderCatalogList
 
-class ProviderCatalogRequestBuilder(BaseRequestBuilder):
+class ProvidersRequestBuilder(BaseRequestBuilder):
     """
-    Builds and executes requests for operations under /provider-catalog
+    Builds and executes requests for operations under /providers
     """
     def __init__(self,request_adapter: RequestAdapter, path_parameters: Union[str, dict[str, Any]]) -> None:
         """
-        Instantiates a new ProviderCatalogRequestBuilder and sets the default values.
+        Instantiates a new ProvidersRequestBuilder and sets the default values.
         param path_parameters: The raw url or the url-template parameters for the request.
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/provider-catalog", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/providers", path_parameters)
     
     async def get(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[ProviderCatalogList]:
         """
-        Discover the effective Provider implementations on this Instance. Connections that require browser authorization are set up in the console.
+        Discover the effective Provider implementations on this Instance, every one in one response: a bounded set, with no cursor and no total. Connections that require browser authorization are set up in the console.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[ProviderCatalogList]
         """
@@ -52,7 +52,7 @@ class ProviderCatalogRequestBuilder(BaseRequestBuilder):
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Discover the effective Provider implementations on this Instance. Connections that require browser authorization are set up in the console.
+        Discover the effective Provider implementations on this Instance, every one in one response: a bounded set, with no cursor and no total. Connections that require browser authorization are set up in the console.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
@@ -61,18 +61,18 @@ class ProviderCatalogRequestBuilder(BaseRequestBuilder):
         request_info.headers.try_add("Accept", "application/json")
         return request_info
     
-    def with_url(self,raw_url: str) -> ProviderCatalogRequestBuilder:
+    def with_url(self,raw_url: str) -> ProvidersRequestBuilder:
         """
         Returns a request builder with the provided arbitrary URL. Using this method means any other path or query parameters are ignored.
         param raw_url: The raw URL to use for the request builder.
-        Returns: ProviderCatalogRequestBuilder
+        Returns: ProvidersRequestBuilder
         """
         if raw_url is None:
             raise TypeError("raw_url cannot be null.")
-        return ProviderCatalogRequestBuilder(self.request_adapter, raw_url)
+        return ProvidersRequestBuilder(self.request_adapter, raw_url)
     
     @dataclass
-    class ProviderCatalogRequestBuilderGetRequestConfiguration(RequestConfiguration[QueryParameters]):
+    class ProvidersRequestBuilderGetRequestConfiguration(RequestConfiguration[QueryParameters]):
         """
         Configuration for the request such as headers, query parameters, and middleware options.
         """

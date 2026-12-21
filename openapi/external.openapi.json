@@ -43,6 +43,9 @@
       "name": "Connections"
     },
     {
+      "name": "Providers"
+    },
+    {
       "name": "Tracking domains"
     },
     {
@@ -11526,10 +11529,10 @@
         "x-required-scopes": ["contacts:erase"]
       }
     },
-    "/provider-catalog": {
+    "/providers": {
       "get": {
-        "operationId": "Connections_catalog",
-        "description": "Discover the effective Provider implementations on this Instance. Connections that require browser authorization are set up in the console.",
+        "operationId": "Providers_list",
+        "description": "Discover the effective Provider implementations on this Instance, every one in one response: a bounded set, with no cursor and no total. Connections that require browser authorization are set up in the console.",
         "parameters": [],
         "responses": {
           "200": {
@@ -11614,7 +11617,7 @@
             }
           }
         },
-        "tags": ["Connections"],
+        "tags": ["Providers"],
         "x-required-scopes": ["integrations:read"]
       }
     },
