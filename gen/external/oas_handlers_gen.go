@@ -1676,7 +1676,7 @@ func (s *Server) handleAutomationsListRequest(args [0]string, argsEscaped bool, 
 
 	var rawBody []byte
 
-	var response *AutomationList
+	var response *AutomationPage
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -1687,13 +1687,13 @@ func (s *Server) handleAutomationsListRequest(args [0]string, argsEscaped bool, 
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "cursor",
+					Name: "page",
 					In:   "query",
-				}: params.Cursor,
+				}: params.Page,
 				{
-					Name: "limit",
+					Name: "pageSize",
 					In:   "query",
-				}: params.Limit,
+				}: params.PageSize,
 				{
 					Name: "archived",
 					In:   "query",
@@ -1706,7 +1706,7 @@ func (s *Server) handleAutomationsListRequest(args [0]string, argsEscaped bool, 
 		type (
 			Request  = struct{}
 			Params   = AutomationsListParams
-			Response = *AutomationList
+			Response = *AutomationPage
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -4429,7 +4429,7 @@ func (s *Server) handleBroadcastsListRequest(args [0]string, argsEscaped bool, w
 
 	var rawBody []byte
 
-	var response *BroadcastList
+	var response *BroadcastPage
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -4440,13 +4440,13 @@ func (s *Server) handleBroadcastsListRequest(args [0]string, argsEscaped bool, w
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "cursor",
+					Name: "page",
 					In:   "query",
-				}: params.Cursor,
+				}: params.Page,
 				{
-					Name: "limit",
+					Name: "pageSize",
 					In:   "query",
-				}: params.Limit,
+				}: params.PageSize,
 				{
 					Name: "archived",
 					In:   "query",
@@ -4463,7 +4463,7 @@ func (s *Server) handleBroadcastsListRequest(args [0]string, argsEscaped bool, w
 		type (
 			Request  = struct{}
 			Params   = BroadcastsListParams
-			Response = *BroadcastList
+			Response = *BroadcastPage
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -7414,7 +7414,7 @@ func (s *Server) handleConfirmationsListRequest(args [0]string, argsEscaped bool
 
 	var rawBody []byte
 
-	var response *ConfirmationList
+	var response *ConfirmationPage
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -7425,13 +7425,13 @@ func (s *Server) handleConfirmationsListRequest(args [0]string, argsEscaped bool
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "cursor",
+					Name: "page",
 					In:   "query",
-				}: params.Cursor,
+				}: params.Page,
 				{
-					Name: "limit",
+					Name: "pageSize",
 					In:   "query",
-				}: params.Limit,
+				}: params.PageSize,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -7440,7 +7440,7 @@ func (s *Server) handleConfirmationsListRequest(args [0]string, argsEscaped bool
 		type (
 			Request  = struct{}
 			Params   = ConfirmationsListParams
-			Response = *ConfirmationList
+			Response = *ConfirmationPage
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -14260,7 +14260,7 @@ func (s *Server) handleContactsListRequest(args [0]string, argsEscaped bool, w h
 
 	var rawBody []byte
 
-	var response *ContactList
+	var response *ContactPage
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -14271,13 +14271,13 @@ func (s *Server) handleContactsListRequest(args [0]string, argsEscaped bool, w h
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "cursor",
+					Name: "page",
 					In:   "query",
-				}: params.Cursor,
+				}: params.Page,
 				{
-					Name: "limit",
+					Name: "pageSize",
 					In:   "query",
-				}: params.Limit,
+				}: params.PageSize,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -14286,7 +14286,7 @@ func (s *Server) handleContactsListRequest(args [0]string, argsEscaped bool, w h
 		type (
 			Request  = struct{}
 			Params   = ContactsListParams
-			Response = *ContactList
+			Response = *ContactPage
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -14763,7 +14763,7 @@ func (s *Server) handleCustomFieldsGetRequest(args [1]string, argsEscaped bool, 
 
 // handleCustomFieldsListRequest handles CustomFields_list operation.
 //
-// List the workspace's custom field definitions, newest first, a page at a time.
+// List the workspace's custom field definitions, ascending by id, a page at a time.
 //
 // GET /custom-fields
 func (s *Server) handleCustomFieldsListRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -14900,7 +14900,7 @@ func (s *Server) handleCustomFieldsListRequest(args [0]string, argsEscaped bool,
 
 	var rawBody []byte
 
-	var response *CustomFieldList
+	var response *CustomFieldPage
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -14911,13 +14911,13 @@ func (s *Server) handleCustomFieldsListRequest(args [0]string, argsEscaped bool,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "cursor",
+					Name: "page",
 					In:   "query",
-				}: params.Cursor,
+				}: params.Page,
 				{
-					Name: "limit",
+					Name: "pageSize",
 					In:   "query",
-				}: params.Limit,
+				}: params.PageSize,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -14926,7 +14926,7 @@ func (s *Server) handleCustomFieldsListRequest(args [0]string, argsEscaped bool,
 		type (
 			Request  = struct{}
 			Params   = CustomFieldsListParams
-			Response = *CustomFieldList
+			Response = *CustomFieldPage
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -17707,7 +17707,7 @@ func (s *Server) handleEngagementTrackingListRequest(args [0]string, argsEscaped
 
 	var rawBody []byte
 
-	var response *EngagementTrackingConsentList
+	var response *EngagementTrackingConsentPage
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -17718,13 +17718,13 @@ func (s *Server) handleEngagementTrackingListRequest(args [0]string, argsEscaped
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "cursor",
+					Name: "page",
 					In:   "query",
-				}: params.Cursor,
+				}: params.Page,
 				{
-					Name: "limit",
+					Name: "pageSize",
 					In:   "query",
-				}: params.Limit,
+				}: params.PageSize,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -17733,7 +17733,7 @@ func (s *Server) handleEngagementTrackingListRequest(args [0]string, argsEscaped
 		type (
 			Request  = struct{}
 			Params   = EngagementTrackingListParams
-			Response = *EngagementTrackingConsentList
+			Response = *EngagementTrackingConsentPage
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -18346,7 +18346,7 @@ func (s *Server) handleEnrollmentsListRequest(args [1]string, argsEscaped bool, 
 
 	var rawBody []byte
 
-	var response *EnrollmentList
+	var response *EnrollmentPage
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -18361,13 +18361,13 @@ func (s *Server) handleEnrollmentsListRequest(args [1]string, argsEscaped bool, 
 					In:   "path",
 				}: params.AutomationID,
 				{
-					Name: "cursor",
+					Name: "page",
 					In:   "query",
-				}: params.Cursor,
+				}: params.Page,
 				{
-					Name: "limit",
+					Name: "pageSize",
 					In:   "query",
-				}: params.Limit,
+				}: params.PageSize,
 				{
 					Name: "progressState",
 					In:   "query",
@@ -18380,7 +18380,7 @@ func (s *Server) handleEnrollmentsListRequest(args [1]string, argsEscaped bool, 
 		type (
 			Request  = struct{}
 			Params   = EnrollmentsListParams
-			Response = *EnrollmentList
+			Response = *EnrollmentPage
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -22162,7 +22162,7 @@ func (s *Server) handleRuleFiringsListRequest(args [1]string, argsEscaped bool, 
 
 	var rawBody []byte
 
-	var response *RuleFiringList
+	var response *RuleFiringPage
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -22177,13 +22177,13 @@ func (s *Server) handleRuleFiringsListRequest(args [1]string, argsEscaped bool, 
 					In:   "path",
 				}: params.RuleID,
 				{
-					Name: "cursor",
+					Name: "page",
 					In:   "query",
-				}: params.Cursor,
+				}: params.Page,
 				{
-					Name: "limit",
+					Name: "pageSize",
 					In:   "query",
-				}: params.Limit,
+				}: params.PageSize,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -22192,7 +22192,7 @@ func (s *Server) handleRuleFiringsListRequest(args [1]string, argsEscaped bool, 
 		type (
 			Request  = struct{}
 			Params   = RuleFiringsListParams
-			Response = *RuleFiringList
+			Response = *RuleFiringPage
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -23215,7 +23215,7 @@ func (s *Server) handleRulesListRequest(args [0]string, argsEscaped bool, w http
 
 	var rawBody []byte
 
-	var response *RuleList
+	var response *RulePage
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -23226,13 +23226,13 @@ func (s *Server) handleRulesListRequest(args [0]string, argsEscaped bool, w http
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "cursor",
+					Name: "page",
 					In:   "query",
-				}: params.Cursor,
+				}: params.Page,
 				{
-					Name: "limit",
+					Name: "pageSize",
 					In:   "query",
-				}: params.Limit,
+				}: params.PageSize,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -23241,7 +23241,7 @@ func (s *Server) handleRulesListRequest(args [0]string, argsEscaped bool, w http
 		type (
 			Request  = struct{}
 			Params   = RulesListParams
-			Response = *RuleList
+			Response = *RulePage
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -28774,7 +28774,7 @@ func (s *Server) handleSkippedEntriesListRequest(args [1]string, argsEscaped boo
 
 	var rawBody []byte
 
-	var response *SkippedEntryList
+	var response *SkippedEntryPage
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -28789,13 +28789,13 @@ func (s *Server) handleSkippedEntriesListRequest(args [1]string, argsEscaped boo
 					In:   "path",
 				}: params.AutomationID,
 				{
-					Name: "cursor",
+					Name: "page",
 					In:   "query",
-				}: params.Cursor,
+				}: params.Page,
 				{
-					Name: "limit",
+					Name: "pageSize",
 					In:   "query",
-				}: params.Limit,
+				}: params.PageSize,
 				{
 					Name: "contactId",
 					In:   "query",
@@ -28808,7 +28808,7 @@ func (s *Server) handleSkippedEntriesListRequest(args [1]string, argsEscaped boo
 		type (
 			Request  = struct{}
 			Params   = SkippedEntriesListParams
-			Response = *SkippedEntryList
+			Response = *SkippedEntryPage
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -29420,7 +29420,7 @@ func (s *Server) handleSuppressionsListRequest(args [0]string, argsEscaped bool,
 
 	var rawBody []byte
 
-	var response *SuppressionList
+	var response *SuppressionPage
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -29431,13 +29431,13 @@ func (s *Server) handleSuppressionsListRequest(args [0]string, argsEscaped bool,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "cursor",
+					Name: "page",
 					In:   "query",
-				}: params.Cursor,
+				}: params.Page,
 				{
-					Name: "limit",
+					Name: "pageSize",
 					In:   "query",
-				}: params.Limit,
+				}: params.PageSize,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -29446,7 +29446,7 @@ func (s *Server) handleSuppressionsListRequest(args [0]string, argsEscaped bool,
 		type (
 			Request  = struct{}
 			Params   = SuppressionsListParams
-			Response = *SuppressionList
+			Response = *SuppressionPage
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -30269,7 +30269,7 @@ func (s *Server) handleTagsListForContactRequest(args [1]string, argsEscaped boo
 
 	var rawBody []byte
 
-	var response *TagList
+	var response *ContactTagPage
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -30284,13 +30284,13 @@ func (s *Server) handleTagsListForContactRequest(args [1]string, argsEscaped boo
 					In:   "path",
 				}: params.ContactID,
 				{
-					Name: "cursor",
+					Name: "page",
 					In:   "query",
-				}: params.Cursor,
+				}: params.Page,
 				{
-					Name: "limit",
+					Name: "pageSize",
 					In:   "query",
-				}: params.Limit,
+				}: params.PageSize,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -30299,7 +30299,7 @@ func (s *Server) handleTagsListForContactRequest(args [1]string, argsEscaped boo
 		type (
 			Request  = struct{}
 			Params   = TagsListForContactParams
-			Response = *TagList
+			Response = *ContactTagPage
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -36467,7 +36467,7 @@ func (s *Server) handleUnsubscribesListRequest(args [0]string, argsEscaped bool,
 
 	var rawBody []byte
 
-	var response *UnsubscribeList
+	var response *UnsubscribePage
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -36478,13 +36478,13 @@ func (s *Server) handleUnsubscribesListRequest(args [0]string, argsEscaped bool,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "cursor",
+					Name: "page",
 					In:   "query",
-				}: params.Cursor,
+				}: params.Page,
 				{
-					Name: "limit",
+					Name: "pageSize",
 					In:   "query",
-				}: params.Limit,
+				}: params.PageSize,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -36493,7 +36493,7 @@ func (s *Server) handleUnsubscribesListRequest(args [0]string, argsEscaped bool,
 		type (
 			Request  = struct{}
 			Params   = UnsubscribesListParams
-			Response = *UnsubscribeList
+			Response = *UnsubscribePage
 		)
 		response, err = middleware.HookMiddleware[
 			Request,

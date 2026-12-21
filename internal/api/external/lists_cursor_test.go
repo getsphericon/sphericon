@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"net/http"
 	"testing"
-	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -46,68 +45,12 @@ func sxCursor(t *testing.T, env *testhelper.TestEnv, scope apitokens.Scope) *ext
 
 func TestExternalListsPageByCursorWithNoRowSkippedOrRepeated(t *testing.T) {
 	env := testhelper.Setup(t)
-	t.Run("Automations", func(t *testing.T) {
-		c := sxCursor(t, env, apitokens.ScopeAutomationsRead)
-		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.AutomationList, error) {
-			return c.AutomationsList(t.Context(), externalapi.AutomationsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
-		}, func(it externalapi.AutomationResource) externalapi.EntityID { return it.ID },
-			fixtures.SxCursorAutomationCID, fixtures.SxCursorAutomationBID, fixtures.SxCursorAutomationAID)
-	})
-	t.Run("Enrollments", func(t *testing.T) {
-		c := sxCursor(t, env, apitokens.ScopeEnrollmentsRead)
-		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.EnrollmentList, error) {
-			return c.EnrollmentsList(t.Context(), externalapi.EnrollmentsListParams{AutomationID: entityIDString(fixtures.SxCursorAutomationAID), Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
-		}, func(it externalapi.EnrollmentResource) externalapi.EntityID { return it.ID },
-			fixtures.SxCursorRunCID, fixtures.SxCursorRunBID, fixtures.SxCursorRunAID)
-	})
-	t.Run("Skipped entries", func(t *testing.T) {
-		c := sxCursor(t, env, apitokens.ScopeAutomationsRead)
-		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.SkippedEntryList, error) {
-			return c.SkippedEntriesList(t.Context(), externalapi.SkippedEntriesListParams{AutomationID: entityIDString(fixtures.SxCursorAutomationAID), Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
-		}, func(it externalapi.SkippedEntryResource) externalapi.EntityID { return it.ID },
-			fixtures.SxCursorSkippedBID, fixtures.SxCursorSkippedAID)
-	})
-	t.Run("Broadcasts", func(t *testing.T) {
-		c := sxCursor(t, env, apitokens.ScopeBroadcastsRead)
-		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.BroadcastList, error) {
-			return c.BroadcastsList(t.Context(), externalapi.BroadcastsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
-		}, func(it externalapi.BroadcastSummary) externalapi.EntityID { return it.ID },
-			fixtures.SxCursorBroadcastBID, fixtures.SxCursorBroadcastAID)
-	})
-	t.Run("Tags of a Contact", func(t *testing.T) {
-		c := sxCursor(t, env, apitokens.ScopeContactsRead)
-		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.TagList, error) {
-			return c.TagsListForContact(t.Context(), externalapi.TagsListForContactParams{ContactID: entityIDString(fixtures.SxCursorContactAID), Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
-		}, func(it externalapi.TagResource) externalapi.EntityID { return it.ID },
-			fixtures.SxCursorTagBID, fixtures.SxCursorTagAID)
-	})
 	t.Run("Integrations", func(t *testing.T) {
 		c := sxCursor(t, env, apitokens.ScopeIntegrationsRead)
 		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.IntegrationList, error) {
 			return c.IntegrationsList(t.Context(), externalapi.IntegrationsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
 		}, func(it externalapi.IntegrationResource) externalapi.EntityID { return it.ID },
 			fixtures.SxCursorSmtpID, fixtures.SxCursorInboxID)
-	})
-	t.Run("Rules", func(t *testing.T) {
-		c := sxCursor(t, env, apitokens.ScopeAutomationsRead)
-		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.RuleList, error) {
-			return c.RulesList(t.Context(), externalapi.RulesListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
-		}, func(it externalapi.RuleResource) externalapi.EntityID { return it.ID },
-			fixtures.SxCursorRuleBID, fixtures.SxCursorRuleAID)
-	})
-	t.Run("Rule firings", func(t *testing.T) {
-		c := sxCursor(t, env, apitokens.ScopeAutomationsRead)
-		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.RuleFiringList, error) {
-			return c.RuleFiringsList(t.Context(), externalapi.RuleFiringsListParams{RuleID: entityIDString(fixtures.SxCursorRuleAID), Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
-		}, func(it externalapi.RuleFiringResource) externalapi.EntityID { return it.ID },
-			fixtures.SxCursorFiringBID, fixtures.SxCursorFiringAID)
-	})
-	t.Run("Custom fields", func(t *testing.T) {
-		c := sxCursor(t, env, apitokens.ScopeCustomFieldsRead)
-		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.CustomFieldList, error) {
-			return c.CustomFieldsList(t.Context(), externalapi.CustomFieldsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
-		}, func(it externalapi.CustomFieldResource) externalapi.EntityID { return it.ID },
-			fixtures.SxCursorFieldBID, fixtures.SxCursorFieldAID)
 	})
 	t.Run("Sending domains", func(t *testing.T) {
 		c := sxCursor(t, env, apitokens.ScopeSendingDomainsRead)
@@ -141,29 +84,11 @@ func TestExternalListsRefuseALimitOverTheMaximumAndACursorNoPageHandedOut(t *tes
 	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeWebhooksRead, apitokens.ScopeTokensRead)
 	ctx := t.Context()
 	bad := externalapi.NewOptString("not a cursor!")
-	tooMany := externalapi.NewOptInt32(101)
 
-	_, err := c.AutomationsList(ctx, externalapi.AutomationsListParams{Limit: tooMany})
-	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-	_, err = c.AutomationsList(ctx, externalapi.AutomationsListParams{Cursor: bad})
-	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-	_, err = c.WebhooksList(ctx, externalapi.WebhooksListParams{Cursor: bad})
+	_, err := c.WebhooksList(ctx, externalapi.WebhooksListParams{Cursor: bad})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	_, err = c.TokensList(ctx, externalapi.TokensListParams{Cursor: bad})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-}
-
-// A list reads newest first: the Rules the fixtures created at one instant follow each other by id,
-// highest first, and a page of one never repeats the row a page before held.
-func TestExternalRulesListsNewestFirst(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead)
-
-	list, err := c.RulesList(t.Context(), externalapi.RulesListParams{})
-	require.NoError(t, err)
-
-	times := lo.Map(list.Items, func(it externalapi.RuleResource, _ int) int64 { return time.Time(it.CreatedAt).UnixMicro() })
-	assert.IsNonIncreasing(t, times)
 }
 
 // A bounded set (an aggregate with a row per Sending domain) answers every item

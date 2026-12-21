@@ -60,7 +60,7 @@ type Handler interface {
 	// List resources, a page at a time.
 	//
 	// GET /automations
-	AutomationsList(ctx context.Context, params AutomationsListParams) (*AutomationList, error)
+	AutomationsList(ctx context.Context, params AutomationsListParams) (*AutomationPage, error)
 	// AutomationsPublish implements Automations_publish operation.
 	//
 	// Publish an automation, conditional on `If-Match` (`428` without it, `412` when the automation has
@@ -174,7 +174,7 @@ type Handler interface {
 	// at `/<channel>-broadcasts` (ADR 0330).
 	//
 	// GET /broadcasts
-	BroadcastsList(ctx context.Context, params BroadcastsListParams) (*BroadcastList, error)
+	BroadcastsList(ctx context.Context, params BroadcastsListParams) (*BroadcastPage, error)
 	// BroadcastsReport implements Broadcasts_report operation.
 	//
 	// Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue
@@ -301,7 +301,7 @@ type Handler interface {
 	// with `POST /destination-lookups`.
 	//
 	// GET /confirmations
-	ConfirmationsList(ctx context.Context, params ConfirmationsListParams) (*ConfirmationList, error)
+	ConfirmationsList(ctx context.Context, params ConfirmationsListParams) (*ConfirmationPage, error)
 	// ConnectionsCatalog implements Connections_catalog operation.
 	//
 	// Discover the effective Provider implementations on this Instance. Connections that require browser
@@ -519,7 +519,7 @@ type Handler interface {
 	// List resources, a page at a time.
 	//
 	// GET /contacts
-	ContactsList(ctx context.Context, params ContactsListParams) (*ContactList, error)
+	ContactsList(ctx context.Context, params ContactsListParams) (*ContactPage, error)
 	// ContactsUpdate implements Contacts_update operation.
 	//
 	// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
@@ -535,10 +535,10 @@ type Handler interface {
 	CustomFieldsGet(ctx context.Context, params CustomFieldsGetParams) (*CustomFieldResourceHeaders, error)
 	// CustomFieldsList implements CustomFields_list operation.
 	//
-	// List the workspace's custom field definitions, newest first, a page at a time.
+	// List the workspace's custom field definitions, ascending by id, a page at a time.
 	//
 	// GET /custom-fields
-	CustomFieldsList(ctx context.Context, params CustomFieldsListParams) (*CustomFieldList, error)
+	CustomFieldsList(ctx context.Context, params CustomFieldsListParams) (*CustomFieldPage, error)
 	// CustomFieldsUnreadCount implements CustomFields_unreadCount operation.
 	//
 	// Count the Contacts whose stored value for the field a candidate type does not read: what a retype to
@@ -658,7 +658,7 @@ type Handler interface {
 	// filter: an address is looked up with `POST /destination-lookups`.
 	//
 	// GET /engagement-tracking-consents
-	EngagementTrackingList(ctx context.Context, params EngagementTrackingListParams) (*EngagementTrackingConsentList, error)
+	EngagementTrackingList(ctx context.Context, params EngagementTrackingListParams) (*EngagementTrackingConsentPage, error)
 	// EngagementTrackingRefusalsCreate implements EngagementTrackingRefusals_create operation.
 	//
 	// Record that a destination refused to have its opens and clicks tracked, as an `imported` consent
@@ -680,7 +680,7 @@ type Handler interface {
 	// List an Automation's Enrollments, newest first. Needs the enrollments:read scope.
 	//
 	// GET /automations/{automationId}/enrollments
-	EnrollmentsList(ctx context.Context, params EnrollmentsListParams) (*EnrollmentList, error)
+	EnrollmentsList(ctx context.Context, params EnrollmentsListParams) (*EnrollmentPage, error)
 	// EnrollmentsTimeline implements Enrollments_timeline operation.
 	//
 	// Read an Enrollment's recorded path. Needs the automations:read scope.
@@ -810,7 +810,7 @@ type Handler interface {
 	// List a Rule's Firings, newest first. Needs the automations:read scope.
 	//
 	// GET /rules/{ruleId}/firings
-	RuleFiringsList(ctx context.Context, params RuleFiringsListParams) (*RuleFiringList, error)
+	RuleFiringsList(ctx context.Context, params RuleFiringsListParams) (*RuleFiringPage, error)
 	// RulesCreate implements Rules_create operation.
 	//
 	// Create a resource.
@@ -840,7 +840,7 @@ type Handler interface {
 	// List resources, a page at a time.
 	//
 	// GET /rules
-	RulesList(ctx context.Context, params RulesListParams) (*RuleList, error)
+	RulesList(ctx context.Context, params RulesListParams) (*RulePage, error)
 	// RulesPublish implements Rules_publish operation.
 	//
 	// Publish a Rule, conditional on `If-Match` (`428` without it, `412` when the Rule has moved): its
@@ -1025,7 +1025,7 @@ type Handler interface {
 	// its reason. Needs the automations:read scope.
 	//
 	// GET /automations/{automationId}/skipped-entries
-	SkippedEntriesList(ctx context.Context, params SkippedEntriesListParams) (*SkippedEntryList, error)
+	SkippedEntriesList(ctx context.Context, params SkippedEntriesListParams) (*SkippedEntryPage, error)
 	// SuppressionsCreate implements Suppressions_create operation.
 	//
 	// Suppress a destination so no surface sends to it (a manual Suppression). Idempotent: an
@@ -1046,7 +1046,7 @@ type Handler interface {
 	// address filter: an address is looked up with `POST /destination-lookups`.
 	//
 	// GET /suppressions
-	SuppressionsList(ctx context.Context, params SuppressionsListParams) (*SuppressionList, error)
+	SuppressionsList(ctx context.Context, params SuppressionsListParams) (*SuppressionPage, error)
 	// TagsApply implements Tags_apply operation.
 	//
 	// Apply a tag to a contact, creating the tag on first use. Idempotent.
@@ -1071,7 +1071,7 @@ type Handler interface {
 	// List the tags a contact has.
 	//
 	// GET /contacts/{contactId}/tags
-	TagsListForContact(ctx context.Context, params TagsListForContactParams) (*TagList, error)
+	TagsListForContact(ctx context.Context, params TagsListForContactParams) (*ContactTagPage, error)
 	// TagsRemove implements Tags_remove operation.
 	//
 	// Remove a tag from a contact by the tag's id. Idempotent for a tag the contact does not have; the tag
@@ -1278,7 +1278,7 @@ type Handler interface {
 	// looked up with `POST /destination-lookups`.
 	//
 	// GET /unsubscribes
-	UnsubscribesList(ctx context.Context, params UnsubscribesListParams) (*UnsubscribeList, error)
+	UnsubscribesList(ctx context.Context, params UnsubscribesListParams) (*UnsubscribePage, error)
 	// VisitorsDelete implements Visitors_delete operation.
 	//
 	// Erase an anonymous visitor and its events (GDPR Art. 17), named by the id the tracker or a customer

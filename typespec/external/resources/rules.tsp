@@ -45,9 +45,9 @@ model RuleResource {
   updatedAt: Timestamp;
 }
 
-/** A page of the Workspace's Rules. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null. */
-@example(#{ items: #[ruleExample], nextCursor: null })
-model RuleList is CursorPage<RuleResource>;
+/** A page of the Workspace's Rules, with the exact totals of the list (ADR 0342) */
+@example(#{ items: #[ruleExample], totalItems: 1, totalPages: 1 })
+model RulePage is NumberedPage<RuleResource>;
 
 @tag("Rules")
 interface Rules
@@ -59,7 +59,8 @@ interface Rules
       ApiTokenScope.automationsWrite,
       ApiTokenScope.automationsWrite,
       {},
-      RuleList
+      RulePage,
+      NumberedQuery
     > {
   /** Publish a Rule, conditional on `If-Match` (`428` without it, `412` when the Rule has moved): its draft becomes live, or with no draft its live version is resumed, and an inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 409 with neither draft nor live version. Needs the automations:publish scope. */
   @action("publish")
@@ -102,9 +103,9 @@ interface Rules
     | ApiProblem;
 }
 
-/** A page of a Rule's Firings. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null. */
-@example(#{ items: #[ruleFiringExample], nextCursor: null })
-model RuleFiringList is CursorPage<RuleFiringResource>;
+/** A page of a Rule's Firings, with the exact totals of the Rule's Firings (ADR 0342) */
+@example(#{ items: #[ruleFiringExample], totalItems: 1, totalPages: 1 })
+model RuleFiringPage is NumberedPage<RuleFiringResource>;
 
 @tag("Rules")
 namespace FiringPreviews {
@@ -127,8 +128,8 @@ namespace RuleFirings {
   @requiresScopes(#[ApiTokenScope.automationsRead])
   @action("firings")
   @autoRoute
-  op list(...ResourceParameters<RuleResource>, ...CursorQuery):
-    | RateLimited<RuleFiringList>
+  op list(...ResourceParameters<RuleResource>, ...NumberedQuery):
+    | RateLimited<RuleFiringPage>
     | ApiProblem;
 }
 

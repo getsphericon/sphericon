@@ -477,9 +477,9 @@ model BroadcastsListFilter {
   @query channel?: BroadcastChannel;
 }
 
-/** A page of the Workspace's Broadcasts of every Channel, each as its summary. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null. */
+/** A page of the Workspace's Broadcasts of every Channel, each as its summary, with the exact totals of the list (ADR 0342) */
 @example(EXAMPLE_BROADCAST_LIST)
-model BroadcastList is CursorPage<BroadcastSummary>;
+model BroadcastPage is NumberedPage<BroadcastSummary>;
 
 /** A broadcast is archived, never deleted (ADR 0100). An archived broadcast is read-only until it
  * is unarchived: an update, a change of its Segment or a schedule of one is a 409. */
@@ -493,9 +493,9 @@ interface Broadcasts {
   @requiresScopes(#[ApiTokenScope.broadcastsRead])
   list(
     ...ResourceCollectionParameters<BroadcastSummary>,
-    ...CursorQuery,
+    ...NumberedQuery,
     ...BroadcastsListFilter,
-  ): RateLimited<BroadcastList> | ApiProblem;
+  ): RateLimited<BroadcastPage> | ApiProblem;
 
   /** Read a broadcast of any Channel as its summary: its Channel, lifecycle and figures, without its content, which `/<channel>-broadcasts/{broadcastId}` answers. The answer's `ETag` is its Revision */
   @readsResource(BroadcastSummary)
@@ -763,9 +763,10 @@ const EXAMPLE_BROADCAST_SUMMARY: BroadcastSummary = #{
 };
 
 /** An example page of broadcasts */
-const EXAMPLE_BROADCAST_LIST: BroadcastList = #{
+const EXAMPLE_BROADCAST_LIST: BroadcastPage = #{
   items: #[EXAMPLE_BROADCAST_SUMMARY],
-  nextCursor: null,
+  totalItems: 1,
+  totalPages: 1,
 };
 
 /** An example email broadcast, a draft */

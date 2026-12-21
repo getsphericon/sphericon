@@ -10,14 +10,14 @@ use Sphericon\Generated\Models\EnrollmentProgressState;
 class EnrollmentsRequestBuilderGetQueryParameters 
 {
     /**
-     * @var string|null $cursor The `nextCursor` of the page before, opaque; absent for the first page
+     * @var int|null $page The number of the page, from 1: 1 when absent. A page past the last one is empty
     */
-    public ?string $cursor = null;
+    public ?int $page = null;
     
     /**
-     * @var int|null $limit Most items on the page: 25 when absent, at most 100; a larger limit is refused
+     * @var int|null $pageSize Most items on the page: 25 when absent, at most 100; a larger size is refused
     */
-    public ?int $limit = null;
+    public ?int $pageSize = null;
     
     /**
      * @var EnrollmentProgressState|null $progressState Only Enrollments in this progress state
@@ -26,13 +26,13 @@ class EnrollmentsRequestBuilderGetQueryParameters
     
     /**
      * Instantiates a new EnrollmentsRequestBuilderGetQueryParameters and sets the default values.
-     * @param string|null $cursor The `nextCursor` of the page before, opaque; absent for the first page
-     * @param int|null $limit Most items on the page: 25 when absent, at most 100; a larger limit is refused
+     * @param int|null $page The number of the page, from 1: 1 when absent. A page past the last one is empty
+     * @param int|null $pageSize Most items on the page: 25 when absent, at most 100; a larger size is refused
      * @param EnrollmentProgressState|null $progressState Only Enrollments in this progress state
     */
-    public function __construct(?string $cursor = null, ?int $limit = null, ?EnrollmentProgressState $progressState = null) {
-        $this->cursor = $cursor;
-        $this->limit = $limit;
+    public function __construct(?int $page = null, ?int $pageSize = null, ?EnrollmentProgressState $progressState = null) {
+        $this->page = $page;
+        $this->pageSize = $pageSize;
         $this->progressState = $progressState;
     }
 

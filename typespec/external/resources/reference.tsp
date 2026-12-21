@@ -96,9 +96,9 @@ model SendingDomainRatesResource {
   senderRejectionRate: RateTriple;
 }
 
-/** A page of Custom fields. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null. */
-@example(#{ items: #[ExampleCustomField], nextCursor: null })
-model CustomFieldList is CursorPage<CustomFieldResource>;
+/** A page of the Workspace's Custom fields, ascending by id, with the exact totals of the catalogue (ADR 0342) */
+@example(#{ items: #[ExampleCustomField], totalItems: 1, totalPages: 1 })
+model CustomFieldPage is NumberedPage<CustomFieldResource>;
 
 /** The Sending domains' rates: one row per Sending domain, every row in one response (ADR 0222). */
 @example(#{
@@ -118,7 +118,7 @@ model SendingDomainRatesList is BoundedList<SendingDomainRatesResource>;
 
 @tag("Custom fields")
 namespace CustomFields {
-  /** List the workspace's custom field definitions, newest first, a page at a time */
+  /** List the workspace's custom field definitions, ascending by id, a page at a time */
   @list
   @get
   @requiresScopes(#[ApiTokenScope.customFieldsRead])
@@ -126,8 +126,8 @@ namespace CustomFields {
   @autoRoute
   op list(
     ...ResourceCollectionParameters<CustomFieldResource>,
-    ...CursorQuery,
-  ): RateLimited<CustomFieldList> | ApiProblem;
+    ...NumberedQuery,
+  ): RateLimited<CustomFieldPage> | ApiProblem;
 
   /** Get a custom field by ID. The answer's `ETag` is its Revision */
   @autoRoute

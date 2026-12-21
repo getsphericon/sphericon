@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -77,6 +78,97 @@ func TestExternalListsPageByNumberWithNoRowSkippedOrRepeated(t *testing.T) {
 		}, func(it externalapi.AuditEntryResource) externalapi.EntityID { return it.ID },
 			fixtures.SxCursorAuditBID, fixtures.SxCursorAuditAID)
 	})
+	t.Run("Automations", func(t *testing.T) {
+		c := sxCursor(t, env, apitokens.ScopeAutomationsRead)
+		assertPagedByNumber(t, func(page, pageSize int32) (*externalapi.AutomationPage, error) {
+			return c.AutomationsList(t.Context(), externalapi.AutomationsListParams{Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(pageSize)})
+		}, func(it externalapi.AutomationResource) externalapi.EntityID { return it.ID },
+			fixtures.SxCursorAutomationCID, fixtures.SxCursorAutomationBID, fixtures.SxCursorAutomationAID)
+	})
+	t.Run("Enrollments", func(t *testing.T) {
+		c := sxCursor(t, env, apitokens.ScopeEnrollmentsRead)
+		assertPagedByNumber(t, func(page, pageSize int32) (*externalapi.EnrollmentPage, error) {
+			return c.EnrollmentsList(t.Context(), externalapi.EnrollmentsListParams{AutomationID: entityIDString(fixtures.SxCursorAutomationAID), Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(pageSize)})
+		}, func(it externalapi.EnrollmentResource) externalapi.EntityID { return it.ID },
+			fixtures.SxCursorRunCID, fixtures.SxCursorRunBID, fixtures.SxCursorRunAID)
+	})
+	t.Run("Skipped entries", func(t *testing.T) {
+		c := sxCursor(t, env, apitokens.ScopeAutomationsRead)
+		assertPagedByNumber(t, func(page, pageSize int32) (*externalapi.SkippedEntryPage, error) {
+			return c.SkippedEntriesList(t.Context(), externalapi.SkippedEntriesListParams{AutomationID: entityIDString(fixtures.SxCursorAutomationAID), Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(pageSize)})
+		}, func(it externalapi.SkippedEntryResource) externalapi.EntityID { return it.ID },
+			fixtures.SxCursorSkippedBID, fixtures.SxCursorSkippedAID)
+	})
+	t.Run("Broadcasts", func(t *testing.T) {
+		c := sxCursor(t, env, apitokens.ScopeBroadcastsRead)
+		assertPagedByNumber(t, func(page, pageSize int32) (*externalapi.BroadcastPage, error) {
+			return c.BroadcastsList(t.Context(), externalapi.BroadcastsListParams{Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(pageSize)})
+		}, func(it externalapi.BroadcastSummary) externalapi.EntityID { return it.ID },
+			fixtures.SxCursorBroadcastBID, fixtures.SxCursorBroadcastAID)
+	})
+	t.Run("Rules", func(t *testing.T) {
+		c := sxCursor(t, env, apitokens.ScopeAutomationsRead)
+		assertPagedByNumber(t, func(page, pageSize int32) (*externalapi.RulePage, error) {
+			return c.RulesList(t.Context(), externalapi.RulesListParams{Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(pageSize)})
+		}, func(it externalapi.RuleResource) externalapi.EntityID { return it.ID },
+			fixtures.SxCursorRuleBID, fixtures.SxCursorRuleAID)
+	})
+	t.Run("Rule firings", func(t *testing.T) {
+		c := sxCursor(t, env, apitokens.ScopeAutomationsRead)
+		assertPagedByNumber(t, func(page, pageSize int32) (*externalapi.RuleFiringPage, error) {
+			return c.RuleFiringsList(t.Context(), externalapi.RuleFiringsListParams{RuleID: entityIDString(fixtures.SxCursorRuleAID), Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(pageSize)})
+		}, func(it externalapi.RuleFiringResource) externalapi.EntityID { return it.ID },
+			fixtures.SxCursorFiringBID, fixtures.SxCursorFiringAID)
+	})
+	t.Run("Contacts", func(t *testing.T) {
+		c := sxCursor(t, env, apitokens.ScopeContactsRead)
+		assertPagedByNumber(t, func(page, pageSize int32) (*externalapi.ContactPage, error) {
+			return c.ContactsList(t.Context(), externalapi.ContactsListParams{Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(pageSize)})
+		}, func(it externalapi.ContactResource) externalapi.EntityID { return it.ID },
+			fixtures.SxCursorContactAID, fixtures.SxCursorContactBID, fixtures.SxCursorContactCID)
+	})
+	t.Run("Tags of a Contact", func(t *testing.T) {
+		c := sxCursor(t, env, apitokens.ScopeContactsRead)
+		assertPagedByNumber(t, func(page, pageSize int32) (*externalapi.ContactTagPage, error) {
+			return c.TagsListForContact(t.Context(), externalapi.TagsListForContactParams{ContactID: entityIDString(fixtures.SxCursorContactAID), Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(pageSize)})
+		}, func(it externalapi.TagResource) externalapi.EntityID { return it.ID },
+			fixtures.SxCursorTagAID, fixtures.SxCursorTagBID)
+	})
+	t.Run("Custom fields", func(t *testing.T) {
+		c := sxCursor(t, env, apitokens.ScopeCustomFieldsRead)
+		assertPagedByNumber(t, func(page, pageSize int32) (*externalapi.CustomFieldPage, error) {
+			return c.CustomFieldsList(t.Context(), externalapi.CustomFieldsListParams{Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(pageSize)})
+		}, func(it externalapi.CustomFieldResource) externalapi.EntityID { return it.ID },
+			fixtures.SxCursorFieldAID, fixtures.SxCursorFieldBID)
+	})
+	t.Run("Suppressions", func(t *testing.T) {
+		c := sxCursor(t, env, apitokens.ScopeContactsRead)
+		assertPagedByNumber(t, func(page, pageSize int32) (*externalapi.SuppressionPage, error) {
+			return c.SuppressionsList(t.Context(), externalapi.SuppressionsListParams{Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(pageSize)})
+		}, func(it externalapi.SuppressionResource) externalapi.EntityID { return it.ID },
+			fixtures.SxCursorSuppressionCID, fixtures.SxCursorSuppressionBID, fixtures.SxCursorSuppressionAID)
+	})
+	t.Run("Unsubscribes", func(t *testing.T) {
+		c := sxCursor(t, env, apitokens.ScopeContactsRead)
+		assertPagedByNumber(t, func(page, pageSize int32) (*externalapi.UnsubscribePage, error) {
+			return c.UnsubscribesList(t.Context(), externalapi.UnsubscribesListParams{Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(pageSize)})
+		}, func(it externalapi.UnsubscribeResource) externalapi.EntityID { return it.ID },
+			fixtures.SxCursorUnsubscribeCID, fixtures.SxCursorUnsubscribeBID, fixtures.SxCursorUnsubscribeAID)
+	})
+	t.Run("Confirmations", func(t *testing.T) {
+		c := sxCursor(t, env, apitokens.ScopeContactsRead)
+		assertPagedByNumber(t, func(page, pageSize int32) (*externalapi.ConfirmationPage, error) {
+			return c.ConfirmationsList(t.Context(), externalapi.ConfirmationsListParams{Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(pageSize)})
+		}, func(it externalapi.ConfirmationResource) externalapi.EntityID { return it.ID },
+			fixtures.SxCursorConfirmationCID, fixtures.SxCursorConfirmationBID, fixtures.SxCursorConfirmationAID)
+	})
+	t.Run("Engagement tracking consents", func(t *testing.T) {
+		c := sxCursor(t, env, apitokens.ScopeContactsRead)
+		assertPagedByNumber(t, func(page, pageSize int32) (*externalapi.EngagementTrackingConsentPage, error) {
+			return c.EngagementTrackingList(t.Context(), externalapi.EngagementTrackingListParams{Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(pageSize)})
+		}, func(it externalapi.EngagementTrackingConsentResource) externalapi.EntityID { return it.ID },
+			fixtures.SxCursorTrackingCID, fixtures.SxCursorTrackingBID, fixtures.SxCursorTrackingAID)
+	})
 	t.Run("Segments", func(t *testing.T) {
 		c := sxCursor(t, env, apitokens.ScopeSegmentsRead)
 		assertPagedByNumber(t, func(page, pageSize int32) (*externalapi.SegmentPage, error) {
@@ -104,7 +196,7 @@ func TestExternalListsPageByNumberWithNoRowSkippedOrRepeated(t *testing.T) {
 // another page (ADR 0342).
 func TestExternalListsRefuseAPageOutOfBounds(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeAuditRead)
+	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeCustomFieldsRead, apitokens.ScopeAuditRead)
 
 	_, err := c.TagsList(t.Context(), externalapi.TagsListParams{PageSize: externalapi.NewOptInt32(101)})
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
@@ -119,6 +211,82 @@ func TestExternalListsRefuseAPageOutOfBounds(t *testing.T) {
 	_, err = c.AuditEntriesList(t.Context(), externalapi.AuditEntriesListParams{Page: externalapi.NewOptInt32(0)})
 	refused = testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.NotEmpty(t, refused.Errors, "a field error names the page")
+
+	automations := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeEnrollmentsRead, apitokens.ScopeBroadcastsRead)
+	automationID := entityIDString(fixtures.AutomationWelcomeSeriesID)
+	ruleID := entityIDString(fixtures.RuleBabelHookID)
+	tooBig, zero := externalapi.NewOptInt32(101), externalapi.NewOptInt32(0)
+	for name, list := range map[string]func(page, pageSize externalapi.OptInt32) error{
+		"Automations": func(page, pageSize externalapi.OptInt32) error {
+			_, err := automations.AutomationsList(t.Context(), externalapi.AutomationsListParams{Page: page, PageSize: pageSize})
+			return err
+		},
+		"Enrollments": func(page, pageSize externalapi.OptInt32) error {
+			_, err := automations.EnrollmentsList(t.Context(), externalapi.EnrollmentsListParams{AutomationID: automationID, Page: page, PageSize: pageSize})
+			return err
+		},
+		"Skipped entries": func(page, pageSize externalapi.OptInt32) error {
+			_, err := automations.SkippedEntriesList(t.Context(), externalapi.SkippedEntriesListParams{AutomationID: automationID, Page: page, PageSize: pageSize})
+			return err
+		},
+		"Rules": func(page, pageSize externalapi.OptInt32) error {
+			_, err := automations.RulesList(t.Context(), externalapi.RulesListParams{Page: page, PageSize: pageSize})
+			return err
+		},
+		"Rule firings": func(page, pageSize externalapi.OptInt32) error {
+			_, err := automations.RuleFiringsList(t.Context(), externalapi.RuleFiringsListParams{RuleID: ruleID, Page: page, PageSize: pageSize})
+			return err
+		},
+		"Broadcasts": func(page, pageSize externalapi.OptInt32) error {
+			_, err := automations.BroadcastsList(t.Context(), externalapi.BroadcastsListParams{Page: page, PageSize: pageSize})
+			return err
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			refused := testhelper.ExternalRefusal(t, list(externalapi.OptInt32{}, tooBig), http.StatusBadRequest)
+			assert.NotEmpty(t, refused.Errors, "a field error names the page size")
+			refused = testhelper.ExternalRefusal(t, list(zero, externalapi.OptInt32{}), http.StatusBadRequest)
+			assert.NotEmpty(t, refused.Errors, "a field error names the page")
+		})
+	}
+
+	for name, list := range map[string]func(page, pageSize externalapi.OptInt32) error{
+		"Contacts": func(page, pageSize externalapi.OptInt32) error {
+			_, err := c.ContactsList(t.Context(), externalapi.ContactsListParams{Page: page, PageSize: pageSize})
+			return err
+		},
+		"Tags of a Contact": func(page, pageSize externalapi.OptInt32) error {
+			_, err := c.TagsListForContact(t.Context(), externalapi.TagsListForContactParams{ContactID: entityIDString(fixtures.ContactAliceID), Page: page, PageSize: pageSize})
+			return err
+		},
+		"Custom fields": func(page, pageSize externalapi.OptInt32) error {
+			_, err := c.CustomFieldsList(t.Context(), externalapi.CustomFieldsListParams{Page: page, PageSize: pageSize})
+			return err
+		},
+		"Suppressions": func(page, pageSize externalapi.OptInt32) error {
+			_, err := c.SuppressionsList(t.Context(), externalapi.SuppressionsListParams{Page: page, PageSize: pageSize})
+			return err
+		},
+		"Unsubscribes": func(page, pageSize externalapi.OptInt32) error {
+			_, err := c.UnsubscribesList(t.Context(), externalapi.UnsubscribesListParams{Page: page, PageSize: pageSize})
+			return err
+		},
+		"Confirmations": func(page, pageSize externalapi.OptInt32) error {
+			_, err := c.ConfirmationsList(t.Context(), externalapi.ConfirmationsListParams{Page: page, PageSize: pageSize})
+			return err
+		},
+		"Engagement tracking consents": func(page, pageSize externalapi.OptInt32) error {
+			_, err := c.EngagementTrackingList(t.Context(), externalapi.EngagementTrackingListParams{Page: page, PageSize: pageSize})
+			return err
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			refused := testhelper.ExternalRefusal(t, list(externalapi.OptInt32{}, externalapi.NewOptInt32(101)), http.StatusBadRequest)
+			assert.NotEmpty(t, refused.Errors, "a field error names the page size")
+			refused = testhelper.ExternalRefusal(t, list(externalapi.NewOptInt32(0), externalapi.OptInt32{}), http.StatusBadRequest)
+			assert.NotEmpty(t, refused.Errors, "a field error names the page")
+		})
+	}
 
 	// The page and page size of every other list that pages by number are bounded by the same contract.
 	for name, list := range map[string]func(externalapi.OptInt32, externalapi.OptInt32) error{
@@ -149,5 +317,66 @@ func TestExternalListsRefuseAPageOutOfBounds(t *testing.T) {
 			refused = testhelper.ExternalRefusal(t, list(externalapi.NewOptInt32(0), externalapi.OptInt32{}), http.StatusBadRequest)
 			assert.NotEmpty(t, refused.Errors, "a field error names the page")
 		})
+	}
+}
+
+// /api and /site answer the same Automations, Rules, Broadcasts, Enrollments and Skipped entries in
+// the same order for the same page, with the same totals (ADR 0342): both read the module's one list.
+func TestExternalOrchestrationListsAreInTheOrderOfTheConsole(t *testing.T) {
+	env := testhelper.Setup(t)
+	api := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeEnrollmentsRead, apitokens.ScopeBroadcastsRead)
+	console := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	automationID := entityIDString(fixtures.AutomationWelcomeSeriesID)
+	ctx := t.Context()
+
+	for _, page := range []int32{1, 2, 3} {
+		apiPage, sitePage := externalapi.NewOptInt32(page), siteapi.NewOptInt32(page)
+		apiSize, siteSize := externalapi.NewOptInt32(2), siteapi.NewOptInt32(2)
+
+		automations, err := api.AutomationsList(ctx, externalapi.AutomationsListParams{Page: apiPage, PageSize: apiSize})
+		require.NoError(t, err)
+		siteAutomations, err := console.SiteAutomationsList(ctx, siteapi.SiteAutomationsListParams{WorkspaceID: workspaceID, Page: sitePage, PageSize: siteSize})
+		require.NoError(t, err)
+		assert.Equal(t, lo.Map(siteAutomations.Items, func(it siteapi.SiteAutomationResource, _ int) string { return string(it.ID) }),
+			lo.Map(automations.Items, func(it externalapi.AutomationResource, _ int) string { return string(it.ID) }), "automations, page %d", page)
+		assert.Equal(t, siteAutomations.TotalItems, automations.TotalItems)
+		assert.Equal(t, siteAutomations.TotalPages, automations.TotalPages)
+
+		rules, err := api.RulesList(ctx, externalapi.RulesListParams{Page: apiPage, PageSize: apiSize})
+		require.NoError(t, err)
+		siteRules, err := console.SiteRulesList(ctx, siteapi.SiteRulesListParams{WorkspaceID: workspaceID, Page: sitePage, PageSize: siteSize})
+		require.NoError(t, err)
+		assert.Equal(t, lo.Map(siteRules.Items, func(it siteapi.SiteRuleResource, _ int) string { return string(it.ID) }),
+			lo.Map(rules.Items, func(it externalapi.RuleResource, _ int) string { return string(it.ID) }), "rules, page %d", page)
+		assert.Equal(t, siteRules.TotalItems, rules.TotalItems)
+		assert.Equal(t, siteRules.TotalPages, rules.TotalPages)
+
+		broadcasts, err := api.BroadcastsList(ctx, externalapi.BroadcastsListParams{Page: apiPage, PageSize: apiSize})
+		require.NoError(t, err)
+		siteBroadcasts, err := console.SiteBroadcastsList(ctx, siteapi.SiteBroadcastsListParams{WorkspaceID: workspaceID, Page: sitePage, PageSize: siteSize})
+		require.NoError(t, err)
+		assert.Equal(t, lo.Map(siteBroadcasts.Items, func(it siteapi.SiteBroadcastSummary, _ int) string { return string(it.ID) }),
+			lo.Map(broadcasts.Items, func(it externalapi.BroadcastSummary, _ int) string { return string(it.ID) }), "broadcasts, page %d", page)
+		assert.Equal(t, siteBroadcasts.TotalItems, broadcasts.TotalItems)
+		assert.Equal(t, siteBroadcasts.TotalPages, broadcasts.TotalPages)
+
+		enrollments, err := api.EnrollmentsList(ctx, externalapi.EnrollmentsListParams{AutomationID: automationID, Page: apiPage, PageSize: apiSize})
+		require.NoError(t, err)
+		siteEnrollments, err := console.SiteEnrollmentsList(ctx, siteapi.SiteEnrollmentsListParams{WorkspaceID: workspaceID, AutomationID: siteapi.EntityID(automationID), Page: sitePage, PageSize: siteSize})
+		require.NoError(t, err)
+		assert.Equal(t, lo.Map(siteEnrollments.Items, func(it siteapi.EnrollmentResource, _ int) string { return string(it.ID) }),
+			lo.Map(enrollments.Items, func(it externalapi.EnrollmentResource, _ int) string { return string(it.ID) }), "enrollments, page %d", page)
+		assert.Equal(t, siteEnrollments.TotalItems, enrollments.TotalItems, "the totals count the Automation's Enrollments")
+		assert.Equal(t, siteEnrollments.TotalPages, enrollments.TotalPages)
+
+		skipped, err := api.SkippedEntriesList(ctx, externalapi.SkippedEntriesListParams{AutomationID: automationID, Page: apiPage, PageSize: apiSize})
+		require.NoError(t, err)
+		siteSkipped, err := console.SiteSkippedEntriesList(ctx, siteapi.SiteSkippedEntriesListParams{WorkspaceID: workspaceID, AutomationID: siteapi.EntityID(automationID), Page: sitePage, PageSize: siteSize})
+		require.NoError(t, err)
+		assert.Equal(t, lo.Map(siteSkipped.Items, func(it siteapi.SkippedEntryResource, _ int) string { return string(it.ID) }),
+			lo.Map(skipped.Items, func(it externalapi.SkippedEntryResource, _ int) string { return string(it.ID) }), "skipped entries, page %d", page)
+		assert.Equal(t, siteSkipped.TotalItems, skipped.TotalItems, "the totals count the Automation's skipped entries")
+		assert.Equal(t, siteSkipped.TotalPages, skipped.TotalPages)
 	}
 }

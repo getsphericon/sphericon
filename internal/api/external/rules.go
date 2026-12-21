@@ -5,9 +5,11 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/api/external/resources"
 
+	"github.com/getsphericon/sphericon/ent"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/problem/response"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -15,12 +17,13 @@ import (
 // and authoring (Deactivate included) take automations:read and automations:write, and
 // publishing takes the send-class automations:publish (ADR 0016, ADR 0065).
 
-func (h *Handlers) RulesList(ctx context.Context, params externalapi.RulesListParams) (*externalapi.RuleList, error) {
-	page, err := h.Rules.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit), "")
+func (h *Handlers) RulesList(ctx context.Context, params externalapi.RulesListParams) (*externalapi.RulePage, error) {
+	// The module's one list, the one /site's Rules list reads, in its default order (ADR 0342).
+	listed, err := h.Rules.List(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize), rules.ListFilter{})
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.RuleList(page)
+	res, err := mapper.RulePage(listed.Map(func(l rules.Listed) *ent.Rule { return l.Rule }))
 	if err != nil {
 		return nil, err
 	}
@@ -117,12 +120,12 @@ func (h *Handlers) FiringPreviewsCreate(ctx context.Context, req *externalapi.Dr
 }
 
 // RuleFiringsList lists a Rule's Firings, newest first.
-func (h *Handlers) RuleFiringsList(ctx context.Context, params externalapi.RuleFiringsListParams) (*externalapi.RuleFiringList, error) {
-	page, err := h.Rules.FiringsPage(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit), inputs.FiringsFilter(params))
+func (h *Handlers) RuleFiringsList(ctx context.Context, params externalapi.RuleFiringsListParams) (*externalapi.RuleFiringPage, error) {
+	page, err := h.Rules.Firings(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize), inputs.FiringsFilter(params))
 	if err != nil {
 		return nil, err
 	}
-	return mapper.RuleFiringList(page), nil
+	return mapper.RuleFiringPage(page), nil
 }
 
 // RulesReview reads what publishing the Rule would approve (ADR 0132): the authors of its draft

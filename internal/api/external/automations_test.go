@@ -15,23 +15,24 @@ import (
 )
 
 // The SxCursor Workspace holds three Automations and an archived one: the list serves the three newest
-// first and leaves the archived one out, and a page of one starts with the newest and hands out a cursor.
+// first and leaves the archived one out, and a page of one starts with the newest and counts the rest in its totals.
 func TestExternalAutomationsListNewestFirstWithoutTheArchived(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.SxCursorID, apitokens.ScopeAutomationsRead))
 
-	list, err := c.AutomationsList(ctx, externalapi.AutomationsListParams{Limit: externalapi.NewOptInt32(100)})
+	list, err := c.AutomationsList(ctx, externalapi.AutomationsListParams{PageSize: externalapi.NewOptInt32(100)})
 	require.NoError(t, err)
 	listedIDs := lo.Map(list.Items, func(a externalapi.AutomationResource, _ int) int64 { return testhelper.Key(a.ID) })
 	assert.Equal(t, []int64{fixtures.SxCursorAutomationCID, fixtures.SxCursorAutomationBID, fixtures.SxCursorAutomationAID}, listedIDs,
 		"the Automations, newest first, with the archived one left out")
 
-	first, err := c.AutomationsList(ctx, externalapi.AutomationsListParams{Limit: externalapi.NewOptInt32(1)})
+	first, err := c.AutomationsList(ctx, externalapi.AutomationsListParams{PageSize: externalapi.NewOptInt32(1)})
 	require.NoError(t, err)
 	firstIDs := lo.Map(first.Items, func(a externalapi.AutomationResource, _ int) int64 { return testhelper.Key(a.ID) })
 	assert.Equal(t, []int64{fixtures.SxCursorAutomationCID}, firstIDs, "a page of one is the newest")
-	assert.False(t, first.NextCursor.Null, "more follow")
+	assert.Equal(t, int32(3), first.TotalItems, "the totals count the three kept Automations")
+	assert.Equal(t, int32(3), first.TotalPages)
 }
 
 // Fixture automation AutomationWelcomeSeries is active with email, wait, email steps live and a
