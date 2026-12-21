@@ -183,14 +183,41 @@ type UseCase struct {
 	eventSources *eventsources.Module
 }
 
-// New is the use case: out is the send path, which says which Send cap applies (ADR 0067) and whether marketing
-// email lacks its postal address (ADR 0156); catalogue, senders, domains and integs answer what of
-// the Broadcasts, the Automations, the Sending domains and the Integrations needs attention; notifier
-// reads when the Workspace's Notify cap was reached; rates reads the Sender rejections of the Sending
-// domains by Mailbox provider; sources reads the Quiet Event sources; and now is the Instance clock. The observer reads Workspace standing from holds and records observations
-// with observation, while endpoints say who subscribes, in a transaction of the bus.
-func New(rates *reputation.Module, out *outboundmessages.Module, catalogue *broadcasts.Module, senders *automations.Module, domains *sendingdomains.Module, integs *integrations.Module, accounts *connections.Module, standing *holds.Holds, endpoints *webhookendpoints.Module, observation *attentionobservation.Module, bus *events.Bus, notifier *notifies.Module, sources *eventsources.Module, now func() time.Time) *UseCase {
-	return &UseCase{reputation: rates, notifies: notifier, holds: standing, endpoints: endpoints, observation: observation, bus: bus, now: now, out: out, broadcasts: catalogue, automations: senders, domains: domains, integrations: integs, connections: accounts, eventSources: sources}
+// AttentionReaders are the modules that report their own Needs attention signals and
+// the Workspace standing used when observing changes.
+type AttentionReaders struct {
+	Reputation       *reputation.Module
+	OutboundMessages *outboundmessages.Module
+	Broadcasts       *broadcasts.Module
+	Automations      *automations.Module
+	SendingDomains   *sendingdomains.Module
+	Integrations     *integrations.Module
+	Connections      *connections.Module
+	Holds            *holds.Holds
+	WebhookEndpoints *webhookendpoints.Module
+	Notifies         *notifies.Module
+	EventSources     *eventsources.Module
+}
+
+// New builds the report over its readers and the Instance clock. It records observations
+// for subscribed Webhook endpoints in a transaction of the bus.
+func New(readers AttentionReaders, observation *attentionobservation.Module, bus *events.Bus, now func() time.Time) *UseCase {
+	return &UseCase{
+		reputation:   readers.Reputation,
+		out:          readers.OutboundMessages,
+		broadcasts:   readers.Broadcasts,
+		automations:  readers.Automations,
+		domains:      readers.SendingDomains,
+		integrations: readers.Integrations,
+		connections:  readers.Connections,
+		holds:        readers.Holds,
+		endpoints:    readers.WebhookEndpoints,
+		notifies:     readers.Notifies,
+		eventSources: readers.EventSources,
+		observation:  observation,
+		bus:          bus,
+		now:          now,
+	}
 }
 
 // Items is what needs attention in the Workspace behind s, most urgent first and, within a

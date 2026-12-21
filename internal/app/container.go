@@ -1513,7 +1513,19 @@ var usecasePackage = do.Package(
 		return datasources.New(do.MustInvoke[*providercatalog.Module](i), do.MustInvoke[*eventsources.Module](i), do.MustInvoke[*connections.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*needsattentionreport.UseCase, error) {
-		return needsattentionreport.New(do.MustInvoke[*reputation.Module](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*broadcasts.Module](i), do.MustInvoke[*automations.Module](i), do.MustInvoke[*sendingdomains.Module](i), do.MustInvoke[*integrations.Module](i), do.MustInvoke[*connections.Module](i), do.MustInvoke[*holds.Holds](i), do.MustInvoke[*webhookendpoints.Module](i), do.MustInvoke[*attentionobservation.Module](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*notifies.Module](i), do.MustInvoke[*eventsources.Module](i), do.MustInvoke[Clock](i)), nil
+		return needsattentionreport.New(needsattentionreport.AttentionReaders{
+			Reputation:       do.MustInvoke[*reputation.Module](i),
+			OutboundMessages: do.MustInvoke[*outboundmessages.Module](i),
+			Broadcasts:       do.MustInvoke[*broadcasts.Module](i),
+			Automations:      do.MustInvoke[*automations.Module](i),
+			SendingDomains:   do.MustInvoke[*sendingdomains.Module](i),
+			Integrations:     do.MustInvoke[*integrations.Module](i),
+			Connections:      do.MustInvoke[*connections.Module](i),
+			Holds:            do.MustInvoke[*holds.Holds](i),
+			WebhookEndpoints: do.MustInvoke[*webhookendpoints.Module](i),
+			Notifies:         do.MustInvoke[*notifies.Module](i),
+			EventSources:     do.MustInvoke[*eventsources.Module](i),
+		}, do.MustInvoke[*attentionobservation.Module](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// The Workspace view: the Workspace summary and the operations of a member that answer with it
 	// (a use case, ADR 0111), creating a Verified User's Workspace among them: on an Instance that
