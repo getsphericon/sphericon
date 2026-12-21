@@ -112,6 +112,11 @@ export function SignupSurveyPage() {
     validators: {
       onDynamic: signupSurveySchema,
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> => {
+        // Next validates the visible fields with the submit trigger. Only Finish
+        // submits the form, even if every required question already has an answer.
+        if (!formApi.state.isSubmitting) {
+          return undefined
+        }
         // Parsing narrows the answers to the request's types once validation has passed.
         try {
           await submit.mutateAsync({ data: signupSurveySchema.parse(value) })

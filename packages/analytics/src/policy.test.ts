@@ -15,9 +15,10 @@ afterEach(() => {
 })
 
 function policy(required: boolean, age = 0) {
-  return Object.assign(new Response(null, { headers: { Age: String(age) } }), {
-    json: async () => Promise.resolve({ requireTrackerConsent: required, forms: [] }),
-  })
+  return Response.json(
+    { requireTrackerConsent: required, forms: [] },
+    { headers: { Age: String(age) } },
+  )
 }
 
 test('refreshes empty Workspace configuration by cache age and recovers on a visible page', async () => {

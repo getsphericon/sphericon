@@ -1113,11 +1113,9 @@ test('a refusal during lookup wins over the off default and discards buffered ac
   tracker.track('before-refusal')
   tracker.setTrackerConsent('denied')
 
-  const json = vi.fn<() => Promise<{ requireTrackerConsent: boolean; forms: [] }>>(async () =>
-    Promise.resolve({ requireTrackerConsent: false, forms: [] }),
-  )
-  policy.resolve(Object.assign(new Response(), { json }))
-  await vi.waitFor(() => expect(json).toHaveBeenCalled())
+  const response = Response.json({ requireTrackerConsent: false, forms: [] })
+  policy.resolve(response)
+  await vi.waitFor(() => expect(response.bodyUsed).toBe(true))
   await vi.advanceTimersByTimeAsync(200)
 
   expect(tracker.getTrackerConsent()).toBe('denied')
