@@ -3,52 +3,62 @@ import { z } from 'zod'
 import { SiteError as zSiteError } from '../generated/site-orval/forms.ts'
 import { SiteErrorCode } from '../generated/site-orval/models.ts'
 import type { SiteReviewRefusal, SiteError } from '../generated/site-orval/models.ts'
-import { ProblemDetails as zProblemDetails } from '../generated/staff-orval/forms.ts'
+import { ProblemDetails as zStaffProblem } from '../generated/staff-orval/forms.ts'
+import { ProblemDetails as zStaffEEProblem } from '../generated/staffee-orval/forms.ts'
 
 // The Site clients keep the HTTP status alongside the parsed body.
 const zSiteFailure = zSiteError.extend({ status: z.number().optional() })
 
-export function getSiteError(error: unknown) {
+function httpStatus(error: unknown) {
   if (error instanceof Error && 'status' in error && typeof error.status === 'number') {
-    const parsed = zSiteError.safeParse('info' in error ? error.info : undefined)
-    if (parsed.success) {
-      return { ...parsed.data, status: error.status }
-    }
-    return getStaffProblem(error) ? undefined : { fields: {}, status: error.status }
+    return error.status
+  }
+  return undefined
+}
+
+function responseBody(error: unknown) {
+  return error instanceof Error && 'info' in error ? error.info : undefined
+}
+
+export function getSiteError(error: unknown) {
+  const status = httpStatus(error)
+  if (status !== undefined) {
+    const parsed = zSiteError.safeParse(responseBody(error))
+    return parsed.success ? { ...parsed.data, status } : undefined
   }
   const parsed = zSiteFailure.safeParse(error)
   return parsed.success ? parsed.data : undefined
 }
 
 export function getStaffProblem(error: unknown) {
-  if (!(error instanceof Error) || !('info' in error)) {
-    return undefined
-  }
-  const parsed = zProblemDetails.safeParse(error.info)
-  if (parsed.success) {
-    const status =
-      'status' in error && typeof error.status === 'number' ? error.status : parsed.data.status
-    return { ...parsed.data, ...(status === undefined ? {} : { status }) }
-  }
-  return undefined
+  const parsed = zStaffProblem.safeParse(responseBody(error))
+  return parsed.success
+    ? { ...parsed.data, status: httpStatus(error) ?? parsed.data.status }
+    : undefined
+}
+
+function getStaffEEProblem(error: unknown) {
+  const parsed = zStaffEEProblem.safeParse(responseBody(error))
+  return parsed.success
+    ? { ...parsed.data, status: httpStatus(error) ?? parsed.data.status }
+    : undefined
+}
+
+function getConsoleStaffProblem(error: unknown) {
+  return getStaffEEProblem(error) ?? getStaffProblem(error)
 }
 
 export function hasStaffErrorStatus(error: unknown, statuses: readonly number[]) {
-  return (
-    error instanceof Error &&
-    'status' in error &&
-    typeof error.status === 'number' &&
-    statuses.includes(error.status)
-  )
+  return statuses.includes(httpStatus(error) ?? 0)
 }
 
-// Match the HTTP status recorded by the Site client.
+// Match the HTTP status recorded by the Site client, including on an unreadable response body.
 export function hasErrorStatus(error: unknown, statuses: readonly number[]) {
-  return statuses.includes(getSiteError(error)?.status ?? 0)
+  return statuses.includes(httpStatus(error) ?? getSiteError(error)?.status ?? 0)
 }
 
 export function isForbiddenError(error: unknown) {
-  return getSiteError(error)?.status === 403
+  return hasErrorStatus(error, [403])
 }
 
 // Match a distinction used by a Site recovery flow.
@@ -88,7 +98,7 @@ export function isMigrationsPendingError(error: unknown) {
 
 // Both consoles use HTTP 429 for a rate limit (ADR 0025).
 export function isRateLimitedError(error: unknown) {
-  return hasErrorStatus(error, [429]) || hasStaffErrorStatus(error, [429])
+  return hasErrorStatus(error, [429])
 }
 
 // How long a 429 asks the caller to wait (`retryAfter`, the body twin of the Retry-After
@@ -96,7 +106,7 @@ export function isRateLimitedError(error: unknown) {
 // Undefined when the error is not a 429 or carries no wait. Screens pick their own localized
 // sentence from it.
 export function getRateLimitWait(error: unknown) {
-  const problem = getSiteError(error) ?? getStaffProblem(error)
+  const problem = getSiteError(error) ?? getConsoleStaffProblem(error)
   const seconds = problem?.retryAfter
   if (problem?.status !== 429 || seconds === undefined || seconds <= 0) {
     return undefined
@@ -113,7 +123,7 @@ export function getProblemMessage(error: unknown) {
   if (site) {
     return site.form
   }
-  const staff = getStaffProblem(error)
+  const staff = getConsoleStaffProblem(error)
   return staff?.detail ?? staff?.title
 }
 
@@ -137,16 +147,17 @@ export function getProblemStatusLine(error: unknown) {
   if (site?.status !== undefined) {
     return String(site.status)
   }
-  const staff = getStaffProblem(error)
+  const staff = getConsoleStaffProblem(error)
   if (staff?.status !== undefined) {
     return staff.title ? `${staff.status} ${staff.title}` : String(staff.status)
   }
-  return undefined
+  const status = httpStatus(error)
+  return status === undefined ? undefined : String(status)
 }
 
 // The diagnostic block a development instance can send on the Staff surface.
 export function getProblemDebug(error: unknown) {
-  return getStaffProblem(error)?.debug
+  return getConsoleStaffProblem(error)?.debug
 }
 
 // The rows that use the one a refused removal named (the `usedBy` member of a 409, ADR 0049),
@@ -177,7 +188,7 @@ export function getSiteFieldErrors(error: unknown) {
 
 // Staff Problem Details identifies fields with JSON Pointers.
 export function getStaffFieldErrors(error: unknown) {
-  const listed = getStaffProblem(error)?.errors
+  const listed = getConsoleStaffProblem(error)?.errors
   if (listed === undefined || listed.length === 0) {
     return undefined
   }

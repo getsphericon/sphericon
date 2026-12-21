@@ -5,10 +5,10 @@ package mapping
 
 import (
 	"fmt"
+	ent "github.com/getsphericon/sphericon/ent"
 	staffee "github.com/getsphericon/sphericon/gen/staffee"
-	mapping "github.com/getsphericon/sphericon/internal/api/problem/mapping"
+	liveuse "github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	validation "github.com/getsphericon/sphericon/internal/kernel/validation"
-	"time"
 )
 
 type ConverterImpl struct{}
@@ -105,91 +105,41 @@ func (c *ConverterImpl) Code(source validation.Code) staffee.ProblemCode {
 	}
 	return staffeeapiProblemCode
 }
-func (c *ConverterImpl) Problem(source *mapping.Members) staffee.ProblemDetails {
-	var staffeeapiProblemDetails staffee.ProblemDetails
-	if source != nil {
-		staffeeapiProblemDetails.Code = c.Code((*source).Code)
-		staffeeapiProblemDetails.Type = c.mappingOptionalToStaffeeapiOptString((*source).Type)
-		staffeeapiProblemDetails.Title = c.mappingOptionalToStaffeeapiOptString((*source).Title)
-		staffeeapiProblemDetails.Status = c.mappingOptionalToStaffeeapiOptInt32((*source).Status)
-		staffeeapiProblemDetails.Detail = c.mappingOptionalToStaffeeapiOptString((*source).Detail)
-		staffeeapiProblemDetails.Instance = c.mappingOptionalToStaffeeapiOptString((*source).Instance)
-		if (*source).Errors != nil {
-			staffeeapiProblemDetails.Errors = make([]staffee.FieldProblem, len((*source).Errors))
-			for i := 0; i < len((*source).Errors); i++ {
-				staffeeapiProblemDetails.Errors[i] = c.mappingFieldToStaffeeapiFieldProblem((*source).Errors[i])
-			}
-		}
-		staffeeapiProblemDetails.RetryAfter = c.mappingOptionalToStaffeeapiOptInt32((*source).RetryAfter)
-		staffeeapiProblemDetails.NextRequestAt = c.mappingOptionalToStaffeeapiOptTimestamp((*source).NextRequestAt)
-		staffeeapiProblemDetails.Via = c.mappingOptionalToStaffeeapiOptString((*source).Via)
-		staffeeapiProblemDetails.Debug = c.mappingOptionalToStaffeeapiOptProblemDebug((*source).Debug)
-		if (*source).UsedBy != nil {
-			staffeeapiProblemDetails.UsedBy = make([]staffee.UsedBy, len((*source).UsedBy))
-			for j := 0; j < len((*source).UsedBy); j++ {
-				staffeeapiProblemDetails.UsedBy[j] = c.mappingUsedByToStaffeeapiUsedBy((*source).UsedBy[j])
-			}
-		}
-		if (*source).Workspaces != nil {
-			staffeeapiProblemDetails.Workspaces = make([]staffee.SoleOwnedWorkspace, len((*source).Workspaces))
-			for k := 0; k < len((*source).Workspaces); k++ {
-				staffeeapiProblemDetails.Workspaces[k] = c.mappingWorkspaceToStaffeeapiSoleOwnedWorkspace((*source).Workspaces[k])
-			}
-		}
+func (c *ConverterImpl) SoleOwnedWorkspaces(source []*ent.Workspace) []staffee.SoleOwnedWorkspace {
+	var staffeeapiSoleOwnedWorkspaceList []staffee.SoleOwnedWorkspace
+	staffeeapiSoleOwnedWorkspaceList = make([]staffee.SoleOwnedWorkspace, len(source))
+	for i := 0; i < len(source); i++ {
+		staffeeapiSoleOwnedWorkspaceList[i] = c.pEntWorkspaceToStaffeeapiSoleOwnedWorkspace(source[i])
 	}
-	return staffeeapiProblemDetails
+	return staffeeapiSoleOwnedWorkspaceList
 }
-func (c *ConverterImpl) mappingDebugToStaffeeapiProblemDebug(source mapping.Debug) staffee.ProblemDebug {
-	var staffeeapiProblemDebug staffee.ProblemDebug
-	staffeeapiProblemDebug.Error = source.Error
-	staffeeapiProblemDebug.Stack = c.mappingOptionalToStaffeeapiOptString(source.Stack)
-	staffeeapiProblemDebug.RequestID = c.mappingOptionalToStaffeeapiOptString(source.RequestID)
-	staffeeapiProblemDebug.Method = source.Method
-	staffeeapiProblemDebug.Path = source.Path
-	return staffeeapiProblemDebug
+func (c *ConverterImpl) UsedByKind(source liveuse.Kind) staffee.UsedByKind {
+	var staffeeapiUsedByKind staffee.UsedByKind
+	switch source {
+	case liveuse.Automation:
+		staffeeapiUsedByKind = staffee.UsedByKindAutomation
+	case liveuse.Broadcast:
+		staffeeapiUsedByKind = staffee.UsedByKindBroadcast
+	case liveuse.Enrollment:
+		staffeeapiUsedByKind = staffee.UsedByKindEnrollment
+	case liveuse.OnsiteForm:
+		staffeeapiUsedByKind = staffee.UsedByKindOnsiteForm
+	case liveuse.Rule:
+		staffeeapiUsedByKind = staffee.UsedByKindRule
+	case liveuse.Segment:
+		staffeeapiUsedByKind = staffee.UsedByKindSegment
+	case liveuse.SegmentErasure:
+		staffeeapiUsedByKind = staffee.UsedByKindSegmentErasure
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return staffeeapiUsedByKind
 }
-func (c *ConverterImpl) mappingFieldToStaffeeapiFieldProblem(source mapping.Field) staffee.FieldProblem {
-	var staffeeapiFieldProblem staffee.FieldProblem
-	staffeeapiFieldProblem.Pointer = source.Pointer
-	staffeeapiFieldProblem.Code = c.Code(source.Code)
-	staffeeapiFieldProblem.Detail = source.Detail
-	return staffeeapiFieldProblem
-}
-func (c *ConverterImpl) mappingOptionalToStaffeeapiOptInt32(source mapping.Optional[int32]) staffee.OptInt32 {
-	var staffeeapiOptInt32 staffee.OptInt32
-	staffeeapiOptInt32.Value = source.Value
-	staffeeapiOptInt32.Set = source.Set
-	return staffeeapiOptInt32
-}
-func (c *ConverterImpl) mappingOptionalToStaffeeapiOptProblemDebug(source mapping.Optional[mapping.Debug]) staffee.OptProblemDebug {
-	var staffeeapiOptProblemDebug staffee.OptProblemDebug
-	staffeeapiOptProblemDebug.Value = c.mappingDebugToStaffeeapiProblemDebug(source.Value)
-	staffeeapiOptProblemDebug.Set = source.Set
-	return staffeeapiOptProblemDebug
-}
-func (c *ConverterImpl) mappingOptionalToStaffeeapiOptString(source mapping.Optional[string]) staffee.OptString {
-	var staffeeapiOptString staffee.OptString
-	staffeeapiOptString.Value = source.Value
-	staffeeapiOptString.Set = source.Set
-	return staffeeapiOptString
-}
-func (c *ConverterImpl) mappingOptionalToStaffeeapiOptTimestamp(source mapping.Optional[time.Time]) staffee.OptTimestamp {
-	var staffeeapiOptTimestamp staffee.OptTimestamp
-	staffeeapiOptTimestamp.Value = timestamp(source.Value)
-	staffeeapiOptTimestamp.Set = source.Set
-	return staffeeapiOptTimestamp
-}
-func (c *ConverterImpl) mappingUsedByToStaffeeapiUsedBy(source mapping.UsedBy) staffee.UsedBy {
-	var staffeeapiUsedBy staffee.UsedBy
-	staffeeapiUsedBy.Kind = usedByKind(source.Kind)
-	staffeeapiUsedBy.ID = staffee.EntityID(source.ID)
-	staffeeapiUsedBy.Name = source.Name
-	staffeeapiUsedBy.Count = c.mappingOptionalToStaffeeapiOptInt32(source.Count)
-	return staffeeapiUsedBy
-}
-func (c *ConverterImpl) mappingWorkspaceToStaffeeapiSoleOwnedWorkspace(source mapping.Workspace) staffee.SoleOwnedWorkspace {
+func (c *ConverterImpl) pEntWorkspaceToStaffeeapiSoleOwnedWorkspace(source *ent.Workspace) staffee.SoleOwnedWorkspace {
 	var staffeeapiSoleOwnedWorkspace staffee.SoleOwnedWorkspace
-	staffeeapiSoleOwnedWorkspace.ID = staffee.EntityID(source.ID)
-	staffeeapiSoleOwnedWorkspace.Name = source.Name
+	if source != nil {
+		staffeeapiSoleOwnedWorkspace.ID = entityID((*source).ID)
+		staffeeapiSoleOwnedWorkspace.Name = (*source).Name
+	}
 	return staffeeapiSoleOwnedWorkspace
 }

@@ -5,10 +5,10 @@ package mapping
 
 import (
 	"fmt"
+	ent "github.com/getsphericon/sphericon/ent"
 	staff "github.com/getsphericon/sphericon/gen/staff"
-	mapping "github.com/getsphericon/sphericon/internal/api/problem/mapping"
+	liveuse "github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	validation "github.com/getsphericon/sphericon/internal/kernel/validation"
-	"time"
 )
 
 type ConverterImpl struct{}
@@ -105,91 +105,41 @@ func (c *ConverterImpl) Code(source validation.Code) staff.ProblemCode {
 	}
 	return staffapiProblemCode
 }
-func (c *ConverterImpl) Problem(source *mapping.Members) staff.ProblemDetails {
-	var staffapiProblemDetails staff.ProblemDetails
-	if source != nil {
-		staffapiProblemDetails.Code = c.Code((*source).Code)
-		staffapiProblemDetails.Type = c.mappingOptionalToStaffapiOptString((*source).Type)
-		staffapiProblemDetails.Title = c.mappingOptionalToStaffapiOptString((*source).Title)
-		staffapiProblemDetails.Status = c.mappingOptionalToStaffapiOptInt32((*source).Status)
-		staffapiProblemDetails.Detail = c.mappingOptionalToStaffapiOptString((*source).Detail)
-		staffapiProblemDetails.Instance = c.mappingOptionalToStaffapiOptString((*source).Instance)
-		if (*source).Errors != nil {
-			staffapiProblemDetails.Errors = make([]staff.FieldProblem, len((*source).Errors))
-			for i := 0; i < len((*source).Errors); i++ {
-				staffapiProblemDetails.Errors[i] = c.mappingFieldToStaffapiFieldProblem((*source).Errors[i])
-			}
-		}
-		staffapiProblemDetails.RetryAfter = c.mappingOptionalToStaffapiOptInt32((*source).RetryAfter)
-		staffapiProblemDetails.NextRequestAt = c.mappingOptionalToStaffapiOptTimestamp((*source).NextRequestAt)
-		staffapiProblemDetails.Via = c.mappingOptionalToStaffapiOptString((*source).Via)
-		staffapiProblemDetails.Debug = c.mappingOptionalToStaffapiOptProblemDebug((*source).Debug)
-		if (*source).UsedBy != nil {
-			staffapiProblemDetails.UsedBy = make([]staff.UsedBy, len((*source).UsedBy))
-			for j := 0; j < len((*source).UsedBy); j++ {
-				staffapiProblemDetails.UsedBy[j] = c.mappingUsedByToStaffapiUsedBy((*source).UsedBy[j])
-			}
-		}
-		if (*source).Workspaces != nil {
-			staffapiProblemDetails.Workspaces = make([]staff.SoleOwnedWorkspace, len((*source).Workspaces))
-			for k := 0; k < len((*source).Workspaces); k++ {
-				staffapiProblemDetails.Workspaces[k] = c.mappingWorkspaceToStaffapiSoleOwnedWorkspace((*source).Workspaces[k])
-			}
-		}
+func (c *ConverterImpl) SoleOwnedWorkspaces(source []*ent.Workspace) []staff.SoleOwnedWorkspace {
+	var staffapiSoleOwnedWorkspaceList []staff.SoleOwnedWorkspace
+	staffapiSoleOwnedWorkspaceList = make([]staff.SoleOwnedWorkspace, len(source))
+	for i := 0; i < len(source); i++ {
+		staffapiSoleOwnedWorkspaceList[i] = c.pEntWorkspaceToStaffapiSoleOwnedWorkspace(source[i])
 	}
-	return staffapiProblemDetails
+	return staffapiSoleOwnedWorkspaceList
 }
-func (c *ConverterImpl) mappingDebugToStaffapiProblemDebug(source mapping.Debug) staff.ProblemDebug {
-	var staffapiProblemDebug staff.ProblemDebug
-	staffapiProblemDebug.Error = source.Error
-	staffapiProblemDebug.Stack = c.mappingOptionalToStaffapiOptString(source.Stack)
-	staffapiProblemDebug.RequestID = c.mappingOptionalToStaffapiOptString(source.RequestID)
-	staffapiProblemDebug.Method = source.Method
-	staffapiProblemDebug.Path = source.Path
-	return staffapiProblemDebug
+func (c *ConverterImpl) UsedByKind(source liveuse.Kind) staff.UsedByKind {
+	var staffapiUsedByKind staff.UsedByKind
+	switch source {
+	case liveuse.Automation:
+		staffapiUsedByKind = staff.UsedByKindAutomation
+	case liveuse.Broadcast:
+		staffapiUsedByKind = staff.UsedByKindBroadcast
+	case liveuse.Enrollment:
+		staffapiUsedByKind = staff.UsedByKindEnrollment
+	case liveuse.OnsiteForm:
+		staffapiUsedByKind = staff.UsedByKindOnsiteForm
+	case liveuse.Rule:
+		staffapiUsedByKind = staff.UsedByKindRule
+	case liveuse.Segment:
+		staffapiUsedByKind = staff.UsedByKindSegment
+	case liveuse.SegmentErasure:
+		staffapiUsedByKind = staff.UsedByKindSegmentErasure
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return staffapiUsedByKind
 }
-func (c *ConverterImpl) mappingFieldToStaffapiFieldProblem(source mapping.Field) staff.FieldProblem {
-	var staffapiFieldProblem staff.FieldProblem
-	staffapiFieldProblem.Pointer = source.Pointer
-	staffapiFieldProblem.Code = c.Code(source.Code)
-	staffapiFieldProblem.Detail = source.Detail
-	return staffapiFieldProblem
-}
-func (c *ConverterImpl) mappingOptionalToStaffapiOptInt32(source mapping.Optional[int32]) staff.OptInt32 {
-	var staffapiOptInt32 staff.OptInt32
-	staffapiOptInt32.Value = source.Value
-	staffapiOptInt32.Set = source.Set
-	return staffapiOptInt32
-}
-func (c *ConverterImpl) mappingOptionalToStaffapiOptProblemDebug(source mapping.Optional[mapping.Debug]) staff.OptProblemDebug {
-	var staffapiOptProblemDebug staff.OptProblemDebug
-	staffapiOptProblemDebug.Value = c.mappingDebugToStaffapiProblemDebug(source.Value)
-	staffapiOptProblemDebug.Set = source.Set
-	return staffapiOptProblemDebug
-}
-func (c *ConverterImpl) mappingOptionalToStaffapiOptString(source mapping.Optional[string]) staff.OptString {
-	var staffapiOptString staff.OptString
-	staffapiOptString.Value = source.Value
-	staffapiOptString.Set = source.Set
-	return staffapiOptString
-}
-func (c *ConverterImpl) mappingOptionalToStaffapiOptTimestamp(source mapping.Optional[time.Time]) staff.OptTimestamp {
-	var staffapiOptTimestamp staff.OptTimestamp
-	staffapiOptTimestamp.Value = timestamp(source.Value)
-	staffapiOptTimestamp.Set = source.Set
-	return staffapiOptTimestamp
-}
-func (c *ConverterImpl) mappingUsedByToStaffapiUsedBy(source mapping.UsedBy) staff.UsedBy {
-	var staffapiUsedBy staff.UsedBy
-	staffapiUsedBy.Kind = usedByKind(source.Kind)
-	staffapiUsedBy.ID = staff.EntityID(source.ID)
-	staffapiUsedBy.Name = source.Name
-	staffapiUsedBy.Count = c.mappingOptionalToStaffapiOptInt32(source.Count)
-	return staffapiUsedBy
-}
-func (c *ConverterImpl) mappingWorkspaceToStaffapiSoleOwnedWorkspace(source mapping.Workspace) staff.SoleOwnedWorkspace {
+func (c *ConverterImpl) pEntWorkspaceToStaffapiSoleOwnedWorkspace(source *ent.Workspace) staff.SoleOwnedWorkspace {
 	var staffapiSoleOwnedWorkspace staff.SoleOwnedWorkspace
-	staffapiSoleOwnedWorkspace.ID = staff.EntityID(source.ID)
-	staffapiSoleOwnedWorkspace.Name = source.Name
+	if source != nil {
+		staffapiSoleOwnedWorkspace.ID = entityID((*source).ID)
+		staffapiSoleOwnedWorkspace.Name = (*source).Name
+	}
 	return staffapiSoleOwnedWorkspace
 }

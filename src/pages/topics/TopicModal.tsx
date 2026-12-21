@@ -8,16 +8,18 @@ import { placeRefusals, submitRefusal } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
-import { SiteTopicsCreateBody, SiteTopicsUpdateBody } from '../../generated/site-orval/forms.ts'
+import {
+  SiteTopicsCreateBody,
+  SiteTopicsCreateResponse,
+  SiteTopicsUpdateBody,
+} from '../../generated/site-orval/forms.ts'
 import type { SiteTopicResource } from '../../generated/site-orval/models.ts'
 import {
   useSiteTopicsCreate,
   useSiteTopicsUpdate,
 } from '../../generated/site-orval/site-topics/site-topics.ts'
-import { useApiErrorMessage } from '../../hooks/useApiErrorMessage.ts'
-import { useNotify } from '../../hooks/useNotify.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
-import { isSecondFactorRequiredError } from '../../utils/apiErrors.ts'
 
 type TopicToRename = Pick<SiteTopicResource, 'id' | 'name'>
 
@@ -30,8 +32,7 @@ export function TopicModal({
 }) {
   const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
-  const notify = useNotify()
-  const apiErrorMessage = useApiErrorMessage()
+  const feedback = useMutationFeedback()
   const [confirmClose, setConfirmClose] = useState(false)
   const create = useSiteTopicsCreate()
   const rename = useSiteTopicsUpdate()
@@ -44,25 +45,17 @@ export function TopicModal({
           if (topic) {
             await rename.mutateAsync({ workspaceId, topicId: topic.id, data: value })
           } else {
-            await create.mutateAsync({ workspaceId, data: value })
+            SiteTopicsCreateResponse.parse(await create.mutateAsync({ workspaceId, data: value }))
           }
           onClose()
           return undefined
         } catch (error) {
-          const refusal = placeRefusals(formApi, error)
-          if (refusal.unplaced !== undefined && !isSecondFactorRequiredError(error)) {
-            notify({
-              outcome: 'error',
-              title: t(($) => $.alerts.topicSaveErrorTitle),
-              message:
-                refusal.unplacedMessage ??
-                apiErrorMessage(
-                  error,
-                  t(($) => $.notifications.errorMessage),
-                ),
-            })
-          }
-          return submitRefusal(refusal)
+          feedback.error(
+            error,
+            t(($) => $.alerts.topicSaveErrorTitle),
+            formApi,
+          )
+          return submitRefusal(placeRefusals(formApi, error))
         }
       },
     },

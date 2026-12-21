@@ -28,3 +28,7 @@ files:
 ignores:
   - '**/*_test.go'
   - '**/*_gen.go'
+  # These surface adapters render the refusal that the handler returns.
+  - internal/api/staff/stafferror/mapping/mapping.go
+  - ee/api/service/serviceerror/mapping/mapping.go
+  - ee/api/staff/staffeeerror/mapping/mapping.go

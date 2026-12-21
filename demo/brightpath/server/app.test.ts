@@ -1,4 +1,4 @@
-import { configure } from '@sphericon/node'
+import { ApiVersion, configure, contactsUpdate } from '@sphericon/node'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import { createApp } from './app.ts'
@@ -72,4 +72,43 @@ test('Enroll upserts the Contact and records purchase with the email and subject
       },
     },
   ])
+})
+
+test('the external SDK keeps conditional requests and refusal headers', async () => {
+  const version = Object.values(ApiVersion).at(-1)
+  if (version === undefined) {
+    throw new Error('Expected a generated API version')
+  }
+  const refusal = { code: 'rate_limited', status: 429, detail: 'Retry later' }
+  const fetcher = vi.fn<typeof fetch>(async () =>
+    Promise.resolve(
+      Response.json(refusal, {
+        status: 429,
+        headers: {
+          'Content-Type': 'application/problem+json',
+          'Retry-After': '30',
+          'Sphericon-Version': version,
+        },
+      }),
+    ),
+  )
+  vi.stubGlobal('fetch', fetcher)
+
+  const result = await contactsUpdate('42', { firstName: 'Maya' }, { 'If-Match': '"5"' })
+
+  expect(fetcher).toHaveBeenCalledOnce()
+  const call = fetcher.mock.calls[0]
+  if (!call) {
+    throw new Error('Expected an external API request')
+  }
+  const request = new Request(...call)
+  expect(request.url).toBe('https://api.test/contacts/42')
+  expect(request.method).toBe('PATCH')
+  expect(request.headers.get('Authorization')).toBe('Bearer demo-token')
+  expect(request.headers.get('If-Match')).toBe('"5"')
+  expect(request.headers.get('Sphericon-Version')).toBe(version)
+  expect(result.status).toBe(429)
+  expect(result.data).toEqual(refusal)
+  expect(result.headers.get('Retry-After')).toBe('30')
+  expect(result.headers.get('Sphericon-Version')).toBe(version)
 })

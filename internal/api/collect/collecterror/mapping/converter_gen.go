@@ -5,10 +5,10 @@ package mapping
 
 import (
 	"fmt"
+	ent "github.com/getsphericon/sphericon/ent"
 	collect "github.com/getsphericon/sphericon/gen/collect"
-	mapping "github.com/getsphericon/sphericon/internal/api/problem/mapping"
+	liveuse "github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	validation "github.com/getsphericon/sphericon/internal/kernel/validation"
-	"time"
 )
 
 type ConverterImpl struct{}
@@ -105,91 +105,41 @@ func (c *ConverterImpl) Code(source validation.Code) collect.ProblemCode {
 	}
 	return collectapiProblemCode
 }
-func (c *ConverterImpl) Problem(source *mapping.Members) collect.ProblemDetails {
-	var collectapiProblemDetails collect.ProblemDetails
-	if source != nil {
-		collectapiProblemDetails.Code = c.Code((*source).Code)
-		collectapiProblemDetails.Type = c.mappingOptionalToCollectapiOptString((*source).Type)
-		collectapiProblemDetails.Title = c.mappingOptionalToCollectapiOptString((*source).Title)
-		collectapiProblemDetails.Status = c.mappingOptionalToCollectapiOptInt32((*source).Status)
-		collectapiProblemDetails.Detail = c.mappingOptionalToCollectapiOptString((*source).Detail)
-		collectapiProblemDetails.Instance = c.mappingOptionalToCollectapiOptString((*source).Instance)
-		if (*source).Errors != nil {
-			collectapiProblemDetails.Errors = make([]collect.FieldProblem, len((*source).Errors))
-			for i := 0; i < len((*source).Errors); i++ {
-				collectapiProblemDetails.Errors[i] = c.mappingFieldToCollectapiFieldProblem((*source).Errors[i])
-			}
-		}
-		collectapiProblemDetails.RetryAfter = c.mappingOptionalToCollectapiOptInt32((*source).RetryAfter)
-		collectapiProblemDetails.NextRequestAt = c.mappingOptionalToCollectapiOptTimestamp((*source).NextRequestAt)
-		collectapiProblemDetails.Via = c.mappingOptionalToCollectapiOptString((*source).Via)
-		collectapiProblemDetails.Debug = c.mappingOptionalToCollectapiOptProblemDebug((*source).Debug)
-		if (*source).UsedBy != nil {
-			collectapiProblemDetails.UsedBy = make([]collect.UsedBy, len((*source).UsedBy))
-			for j := 0; j < len((*source).UsedBy); j++ {
-				collectapiProblemDetails.UsedBy[j] = c.mappingUsedByToCollectapiUsedBy((*source).UsedBy[j])
-			}
-		}
-		if (*source).Workspaces != nil {
-			collectapiProblemDetails.Workspaces = make([]collect.SoleOwnedWorkspace, len((*source).Workspaces))
-			for k := 0; k < len((*source).Workspaces); k++ {
-				collectapiProblemDetails.Workspaces[k] = c.mappingWorkspaceToCollectapiSoleOwnedWorkspace((*source).Workspaces[k])
-			}
-		}
+func (c *ConverterImpl) SoleOwnedWorkspaces(source []*ent.Workspace) []collect.SoleOwnedWorkspace {
+	var collectapiSoleOwnedWorkspaceList []collect.SoleOwnedWorkspace
+	collectapiSoleOwnedWorkspaceList = make([]collect.SoleOwnedWorkspace, len(source))
+	for i := 0; i < len(source); i++ {
+		collectapiSoleOwnedWorkspaceList[i] = c.pEntWorkspaceToCollectapiSoleOwnedWorkspace(source[i])
 	}
-	return collectapiProblemDetails
+	return collectapiSoleOwnedWorkspaceList
 }
-func (c *ConverterImpl) mappingDebugToCollectapiProblemDebug(source mapping.Debug) collect.ProblemDebug {
-	var collectapiProblemDebug collect.ProblemDebug
-	collectapiProblemDebug.Error = source.Error
-	collectapiProblemDebug.Stack = c.mappingOptionalToCollectapiOptString(source.Stack)
-	collectapiProblemDebug.RequestID = c.mappingOptionalToCollectapiOptString(source.RequestID)
-	collectapiProblemDebug.Method = source.Method
-	collectapiProblemDebug.Path = source.Path
-	return collectapiProblemDebug
+func (c *ConverterImpl) UsedByKind(source liveuse.Kind) collect.UsedByKind {
+	var collectapiUsedByKind collect.UsedByKind
+	switch source {
+	case liveuse.Automation:
+		collectapiUsedByKind = collect.UsedByKindAutomation
+	case liveuse.Broadcast:
+		collectapiUsedByKind = collect.UsedByKindBroadcast
+	case liveuse.Enrollment:
+		collectapiUsedByKind = collect.UsedByKindEnrollment
+	case liveuse.OnsiteForm:
+		collectapiUsedByKind = collect.UsedByKindOnsiteForm
+	case liveuse.Rule:
+		collectapiUsedByKind = collect.UsedByKindRule
+	case liveuse.Segment:
+		collectapiUsedByKind = collect.UsedByKindSegment
+	case liveuse.SegmentErasure:
+		collectapiUsedByKind = collect.UsedByKindSegmentErasure
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return collectapiUsedByKind
 }
-func (c *ConverterImpl) mappingFieldToCollectapiFieldProblem(source mapping.Field) collect.FieldProblem {
-	var collectapiFieldProblem collect.FieldProblem
-	collectapiFieldProblem.Pointer = source.Pointer
-	collectapiFieldProblem.Code = c.Code(source.Code)
-	collectapiFieldProblem.Detail = source.Detail
-	return collectapiFieldProblem
-}
-func (c *ConverterImpl) mappingOptionalToCollectapiOptInt32(source mapping.Optional[int32]) collect.OptInt32 {
-	var collectapiOptInt32 collect.OptInt32
-	collectapiOptInt32.Value = source.Value
-	collectapiOptInt32.Set = source.Set
-	return collectapiOptInt32
-}
-func (c *ConverterImpl) mappingOptionalToCollectapiOptProblemDebug(source mapping.Optional[mapping.Debug]) collect.OptProblemDebug {
-	var collectapiOptProblemDebug collect.OptProblemDebug
-	collectapiOptProblemDebug.Value = c.mappingDebugToCollectapiProblemDebug(source.Value)
-	collectapiOptProblemDebug.Set = source.Set
-	return collectapiOptProblemDebug
-}
-func (c *ConverterImpl) mappingOptionalToCollectapiOptString(source mapping.Optional[string]) collect.OptString {
-	var collectapiOptString collect.OptString
-	collectapiOptString.Value = source.Value
-	collectapiOptString.Set = source.Set
-	return collectapiOptString
-}
-func (c *ConverterImpl) mappingOptionalToCollectapiOptTimestamp(source mapping.Optional[time.Time]) collect.OptTimestamp {
-	var collectapiOptTimestamp collect.OptTimestamp
-	collectapiOptTimestamp.Value = timestamp(source.Value)
-	collectapiOptTimestamp.Set = source.Set
-	return collectapiOptTimestamp
-}
-func (c *ConverterImpl) mappingUsedByToCollectapiUsedBy(source mapping.UsedBy) collect.UsedBy {
-	var collectapiUsedBy collect.UsedBy
-	collectapiUsedBy.Kind = usedByKind(source.Kind)
-	collectapiUsedBy.ID = collect.EntityID(source.ID)
-	collectapiUsedBy.Name = source.Name
-	collectapiUsedBy.Count = c.mappingOptionalToCollectapiOptInt32(source.Count)
-	return collectapiUsedBy
-}
-func (c *ConverterImpl) mappingWorkspaceToCollectapiSoleOwnedWorkspace(source mapping.Workspace) collect.SoleOwnedWorkspace {
+func (c *ConverterImpl) pEntWorkspaceToCollectapiSoleOwnedWorkspace(source *ent.Workspace) collect.SoleOwnedWorkspace {
 	var collectapiSoleOwnedWorkspace collect.SoleOwnedWorkspace
-	collectapiSoleOwnedWorkspace.ID = collect.EntityID(source.ID)
-	collectapiSoleOwnedWorkspace.Name = source.Name
+	if source != nil {
+		collectapiSoleOwnedWorkspace.ID = entityID((*source).ID)
+		collectapiSoleOwnedWorkspace.Name = (*source).Name
+	}
 	return collectapiSoleOwnedWorkspace
 }

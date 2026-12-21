@@ -90,6 +90,23 @@ test('creates a topic from its name and refreshes the list', async () => {
   await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
 })
 
+test('an empty create response keeps the dialog open and reports the failure', async () => {
+  worker.use(
+    getSiteTopicsListMockHandler(page([])),
+    http.post(getSiteTopicsCreateUrl(WORKSPACE_ID), () => new HttpResponse(null, { status: 201 })),
+  )
+  const { screen } = await renderWithRouter(<TopicsListPage />, LIST_ROUTE)
+
+  await screen.getByRole('button', { name: 'Add topic' }).first().click()
+  const dialog = screen.getByRole('dialog')
+  const name = dialog.getByLabelText(/^Name/)
+  await name.fill('Promotions')
+  await dialog.getByRole('button', { name: 'Save' }).click()
+
+  await expect.element(screen.getByText('Failed to save topic')).toBeVisible()
+  await expect.element(name).toHaveValue('Promotions')
+})
+
 test('a duplicate name stays in the dialog and can be corrected', async () => {
   let listed = [PROMOTIONS]
   const taken = 'a topic named "Promotions" already exists: choose another name'
@@ -118,7 +135,7 @@ test('a duplicate name stays in the dialog and can be corrected', async () => {
   await expect.element(dialog.getByText(taken)).toBeVisible()
   await expect.element(name).toHaveValue(PROMOTIONS.name)
   await name.fill('Offers')
-  await expect.element(name).not.toHaveAttribute('aria-invalid')
+  await expect.element(dialog.getByText(taken, { exact: true })).not.toBeInTheDocument()
   await save.click()
 
   await expect.element(dialog).not.toBeInTheDocument()
@@ -157,7 +174,7 @@ test('a refusal shows the general and unmatched messages alongside the field err
     .toBeVisible()
 
   await name.fill('Offers')
-  await expect.element(name).not.toHaveAttribute('aria-invalid')
+  await expect.element(dialog.getByText(taken, { exact: true })).not.toBeInTheDocument()
 })
 
 test('confirming a dirty dialog close protects the typed name', async () => {

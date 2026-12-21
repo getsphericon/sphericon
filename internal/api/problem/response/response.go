@@ -174,6 +174,7 @@ func decide(ctx context.Context, ex *exchange, err error) Failure {
 	code := http.StatusInternalServerError
 	mbe, tooBig := errors.AsType[*http.MaxBytesError](err)
 	oe, fromOgen := errors.AsType[ogenerrors.Error](err)
+	outsideWorkspace := errors.Is(err, ent.ErrNotInWorkspace)
 	switch {
 	case tooBig:
 		code = http.StatusRequestEntityTooLarge
@@ -182,7 +183,7 @@ func decide(ctx context.Context, ex *exchange, err error) Failure {
 	case errors.Is(err, lifecycle.ErrInvalidTransition):
 		// A move the entity's lifecycle refuses, or lost to a concurrent writer (ADR 0046).
 		code = http.StatusConflict
-	case errors.Is(err, ent.ErrNotInWorkspace):
+	case outsideWorkspace:
 		// A reference id from another Workspace (the scoped client's ErrNotInWorkspace, ADR 0017):
 		// an input the request holds that does not stand.
 		code = http.StatusBadRequest
@@ -194,6 +195,9 @@ func decide(ctx context.Context, ex *exchange, err error) Failure {
 	if code < http.StatusInternalServerError {
 		// The client gets this text as the problem's detail; the log keeps it beside the access line.
 		p.Detail = new(err.Error())
+		if outsideWorkspace {
+			p.Detail = new("A referenced resource is unavailable in this Workspace.")
+		}
 		if tooBig {
 			// A body over its cap says the cap, so the client knows how much to send at most (a
 			// CSV import's file, which it may split).

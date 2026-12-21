@@ -5,10 +5,10 @@ package mapping
 
 import (
 	"fmt"
+	ent "github.com/getsphericon/sphericon/ent"
 	forms "github.com/getsphericon/sphericon/gen/forms"
-	mapping "github.com/getsphericon/sphericon/internal/api/problem/mapping"
+	liveuse "github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	validation "github.com/getsphericon/sphericon/internal/kernel/validation"
-	"time"
 )
 
 type ConverterImpl struct{}
@@ -105,91 +105,41 @@ func (c *ConverterImpl) Code(source validation.Code) forms.ProblemCode {
 	}
 	return formsapiProblemCode
 }
-func (c *ConverterImpl) Problem(source *mapping.Members) forms.ProblemDetails {
-	var formsapiProblemDetails forms.ProblemDetails
-	if source != nil {
-		formsapiProblemDetails.Code = c.Code((*source).Code)
-		formsapiProblemDetails.Type = c.mappingOptionalToFormsapiOptString((*source).Type)
-		formsapiProblemDetails.Title = c.mappingOptionalToFormsapiOptString((*source).Title)
-		formsapiProblemDetails.Status = c.mappingOptionalToFormsapiOptInt32((*source).Status)
-		formsapiProblemDetails.Detail = c.mappingOptionalToFormsapiOptString((*source).Detail)
-		formsapiProblemDetails.Instance = c.mappingOptionalToFormsapiOptString((*source).Instance)
-		if (*source).Errors != nil {
-			formsapiProblemDetails.Errors = make([]forms.FieldProblem, len((*source).Errors))
-			for i := 0; i < len((*source).Errors); i++ {
-				formsapiProblemDetails.Errors[i] = c.mappingFieldToFormsapiFieldProblem((*source).Errors[i])
-			}
-		}
-		formsapiProblemDetails.RetryAfter = c.mappingOptionalToFormsapiOptInt32((*source).RetryAfter)
-		formsapiProblemDetails.NextRequestAt = c.mappingOptionalToFormsapiOptTimestamp((*source).NextRequestAt)
-		formsapiProblemDetails.Via = c.mappingOptionalToFormsapiOptString((*source).Via)
-		formsapiProblemDetails.Debug = c.mappingOptionalToFormsapiOptProblemDebug((*source).Debug)
-		if (*source).UsedBy != nil {
-			formsapiProblemDetails.UsedBy = make([]forms.UsedBy, len((*source).UsedBy))
-			for j := 0; j < len((*source).UsedBy); j++ {
-				formsapiProblemDetails.UsedBy[j] = c.mappingUsedByToFormsapiUsedBy((*source).UsedBy[j])
-			}
-		}
-		if (*source).Workspaces != nil {
-			formsapiProblemDetails.Workspaces = make([]forms.SoleOwnedWorkspace, len((*source).Workspaces))
-			for k := 0; k < len((*source).Workspaces); k++ {
-				formsapiProblemDetails.Workspaces[k] = c.mappingWorkspaceToFormsapiSoleOwnedWorkspace((*source).Workspaces[k])
-			}
-		}
+func (c *ConverterImpl) SoleOwnedWorkspaces(source []*ent.Workspace) []forms.SoleOwnedWorkspace {
+	var formsapiSoleOwnedWorkspaceList []forms.SoleOwnedWorkspace
+	formsapiSoleOwnedWorkspaceList = make([]forms.SoleOwnedWorkspace, len(source))
+	for i := 0; i < len(source); i++ {
+		formsapiSoleOwnedWorkspaceList[i] = c.pEntWorkspaceToFormsapiSoleOwnedWorkspace(source[i])
 	}
-	return formsapiProblemDetails
+	return formsapiSoleOwnedWorkspaceList
 }
-func (c *ConverterImpl) mappingDebugToFormsapiProblemDebug(source mapping.Debug) forms.ProblemDebug {
-	var formsapiProblemDebug forms.ProblemDebug
-	formsapiProblemDebug.Error = source.Error
-	formsapiProblemDebug.Stack = c.mappingOptionalToFormsapiOptString(source.Stack)
-	formsapiProblemDebug.RequestID = c.mappingOptionalToFormsapiOptString(source.RequestID)
-	formsapiProblemDebug.Method = source.Method
-	formsapiProblemDebug.Path = source.Path
-	return formsapiProblemDebug
+func (c *ConverterImpl) UsedByKind(source liveuse.Kind) forms.UsedByKind {
+	var formsapiUsedByKind forms.UsedByKind
+	switch source {
+	case liveuse.Automation:
+		formsapiUsedByKind = forms.UsedByKindAutomation
+	case liveuse.Broadcast:
+		formsapiUsedByKind = forms.UsedByKindBroadcast
+	case liveuse.Enrollment:
+		formsapiUsedByKind = forms.UsedByKindEnrollment
+	case liveuse.OnsiteForm:
+		formsapiUsedByKind = forms.UsedByKindOnsiteForm
+	case liveuse.Rule:
+		formsapiUsedByKind = forms.UsedByKindRule
+	case liveuse.Segment:
+		formsapiUsedByKind = forms.UsedByKindSegment
+	case liveuse.SegmentErasure:
+		formsapiUsedByKind = forms.UsedByKindSegmentErasure
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return formsapiUsedByKind
 }
-func (c *ConverterImpl) mappingFieldToFormsapiFieldProblem(source mapping.Field) forms.FieldProblem {
-	var formsapiFieldProblem forms.FieldProblem
-	formsapiFieldProblem.Pointer = source.Pointer
-	formsapiFieldProblem.Code = c.Code(source.Code)
-	formsapiFieldProblem.Detail = source.Detail
-	return formsapiFieldProblem
-}
-func (c *ConverterImpl) mappingOptionalToFormsapiOptInt32(source mapping.Optional[int32]) forms.OptInt32 {
-	var formsapiOptInt32 forms.OptInt32
-	formsapiOptInt32.Value = source.Value
-	formsapiOptInt32.Set = source.Set
-	return formsapiOptInt32
-}
-func (c *ConverterImpl) mappingOptionalToFormsapiOptProblemDebug(source mapping.Optional[mapping.Debug]) forms.OptProblemDebug {
-	var formsapiOptProblemDebug forms.OptProblemDebug
-	formsapiOptProblemDebug.Value = c.mappingDebugToFormsapiProblemDebug(source.Value)
-	formsapiOptProblemDebug.Set = source.Set
-	return formsapiOptProblemDebug
-}
-func (c *ConverterImpl) mappingOptionalToFormsapiOptString(source mapping.Optional[string]) forms.OptString {
-	var formsapiOptString forms.OptString
-	formsapiOptString.Value = source.Value
-	formsapiOptString.Set = source.Set
-	return formsapiOptString
-}
-func (c *ConverterImpl) mappingOptionalToFormsapiOptTimestamp(source mapping.Optional[time.Time]) forms.OptTimestamp {
-	var formsapiOptTimestamp forms.OptTimestamp
-	formsapiOptTimestamp.Value = timestamp(source.Value)
-	formsapiOptTimestamp.Set = source.Set
-	return formsapiOptTimestamp
-}
-func (c *ConverterImpl) mappingUsedByToFormsapiUsedBy(source mapping.UsedBy) forms.UsedBy {
-	var formsapiUsedBy forms.UsedBy
-	formsapiUsedBy.Kind = usedByKind(source.Kind)
-	formsapiUsedBy.ID = forms.EntityID(source.ID)
-	formsapiUsedBy.Name = source.Name
-	formsapiUsedBy.Count = c.mappingOptionalToFormsapiOptInt32(source.Count)
-	return formsapiUsedBy
-}
-func (c *ConverterImpl) mappingWorkspaceToFormsapiSoleOwnedWorkspace(source mapping.Workspace) forms.SoleOwnedWorkspace {
+func (c *ConverterImpl) pEntWorkspaceToFormsapiSoleOwnedWorkspace(source *ent.Workspace) forms.SoleOwnedWorkspace {
 	var formsapiSoleOwnedWorkspace forms.SoleOwnedWorkspace
-	formsapiSoleOwnedWorkspace.ID = forms.EntityID(source.ID)
-	formsapiSoleOwnedWorkspace.Name = source.Name
+	if source != nil {
+		formsapiSoleOwnedWorkspace.ID = entityID((*source).ID)
+		formsapiSoleOwnedWorkspace.Name = (*source).Name
+	}
 	return formsapiSoleOwnedWorkspace
 }

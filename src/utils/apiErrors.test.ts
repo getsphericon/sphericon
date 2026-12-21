@@ -99,14 +99,17 @@ describe('field refusals', () => {
   })
 
   test('reads Staff field pointers for the Staff forms', () => {
-    const error = {
-      code: 'invalid_request',
+    const error = Object.assign(new Error(), {
       status: 400,
-      errors: [
-        { pointer: '/entries/1/name', code: 'invalid_value', detail: 'written twice' },
-        { pointer: '/a~1b/c~0d', code: 'invalid_value', detail: 'escaped' },
-      ],
-    }
+      info: {
+        code: 'invalid_request',
+        status: 400,
+        errors: [
+          { pointer: '/entries/1/name', code: 'invalid_value', detail: 'written twice' },
+          { pointer: '/a~1b/c~0d', code: 'invalid_value', detail: 'escaped' },
+        ],
+      },
+    })
     expect(getStaffFieldErrors(error)).toEqual({
       'entries[1].name': ['written twice'],
       'a/b.c~d': ['escaped'],

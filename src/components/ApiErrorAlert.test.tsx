@@ -6,7 +6,7 @@ import { ApiErrorAlert } from './ApiErrorAlert.tsx'
 test('renders the resolved error message and title', async () => {
   const screen = await renderWithProviders(
     <ApiErrorAlert
-      error={{ code: 'internal_error', detail: 'Something broke' }}
+      error={{ fields: {}, form: 'Something broke' }}
       title="Oops"
       fallback="fallback"
     />,

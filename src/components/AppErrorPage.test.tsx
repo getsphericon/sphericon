@@ -30,18 +30,21 @@ test('falls back to a plain sentence for an error with no problem body', async (
 })
 
 test('shows a Staff diagnostic in a development instance', async () => {
-  const error = {
+  const error = Object.assign(new Error(), {
     status: 500,
-    title: 'Internal Server Error',
-    code: 'internal_error',
-    debug: {
-      error: 'nil pointer dereference',
-      stack: 'goroutine 7 [running]:\nmain.handler()',
-      requestId: '01ABC',
-      method: 'GET',
-      path: '/staff/jobs',
+    info: {
+      status: 500,
+      title: 'Internal Server Error',
+      code: 'internal_error',
+      debug: {
+        error: 'nil pointer dereference',
+        stack: 'goroutine 7 [running]:\nmain.handler()',
+        requestId: '01ABC',
+        method: 'GET',
+        path: '/staff/jobs',
+      },
     },
-  }
+  })
   const { screen } = await renderWithRouter(<AppErrorPage error={error} />)
 
   await expect.element(screen.getByText('nil pointer dereference')).toBeInTheDocument()

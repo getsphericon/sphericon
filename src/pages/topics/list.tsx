@@ -16,15 +16,13 @@ import {
   useSiteTopicsArchive,
   useSiteTopicsUnarchive,
 } from '../../generated/site-orval/site-topics/site-topics.ts'
-import { useApiErrorMessage } from '../../hooks/useApiErrorMessage.ts'
-import { useNotify } from '../../hooks/useNotify.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as automationsReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
 import {
   Route as topicsRoute,
   topicListParams,
 } from '../../routes/workspaces/$workspaceId/topics/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
-import { isSecondFactorRequiredError } from '../../utils/apiErrors.ts'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { TopicModal } from './TopicModal.tsx'
 
@@ -39,35 +37,22 @@ export function TopicsListPage() {
   const routeNavigate = topicsRoute.useNavigate()
   const [editing, setEditing] = useState<Editing>(null)
 
-  const notify = useNotify()
-  const apiErrorMessage = useApiErrorMessage()
-  const showError = (title: string, error: unknown) => {
-    if (!isSecondFactorRequiredError(error)) {
-      notify({
-        outcome: 'error',
-        title,
-        message: apiErrorMessage(
-          error,
-          t(($) => $.notifications.errorMessage),
-        ),
-      })
-    }
-  }
+  const feedback = useMutationFeedback()
   const archiveTopic = useSiteTopicsArchive({
     mutation: {
       onError: (error) =>
-        showError(
-          t(($) => $.alerts.topicArchiveErrorTitle),
+        feedback.error(
           error,
+          t(($) => $.alerts.topicArchiveErrorTitle),
         ),
     },
   })
   const restoreTopic = useSiteTopicsUnarchive({
     mutation: {
       onError: (error) =>
-        showError(
-          t(($) => $.alerts.topicRestoreErrorTitle),
+        feedback.error(
           error,
+          t(($) => $.alerts.topicRestoreErrorTitle),
         ),
     },
   })

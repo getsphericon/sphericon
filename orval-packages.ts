@@ -27,7 +27,8 @@ export default {
             'Sphericon-Version': '${externalConfig.version}',
           },
         },
-        fetch: { forceSuccessResponse: true },
+        // The SDK exposes HTTP refusals with their status, body, and retry/version headers.
+        fetch: { forceSuccessResponse: false },
       },
     },
   },

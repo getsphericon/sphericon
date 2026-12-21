@@ -36,8 +36,9 @@ against, so an instance that upgrades does not change what your server is answer
 ## Call the API
 
 Each operation of the API is one function named after it: `contactsBatchUpsert`, `eventsCreate`,
-`emailsSend`, `segmentsList` and so on. A successful call returns `{ data, status, headers }`.
-An HTTP refusal throws with the HTTP `status` and RFC 7807 Problem Details in `info`.
+`emailsSend`, `segmentsList` and so on. A call returns `{ data, status, headers }`. For an HTTP refusal, `data`
+contains RFC 9457 Problem Details. The response headers include `Sphericon-Version`
+and, when the server asks for a retry, `Retry-After`.
 
 ```ts
 import { contactsBatchUpsert, contactsList, eventsCreate } from '@sphericon/node'
@@ -56,7 +57,10 @@ await eventsCreate({
   ],
 })
 
-const { data } = await contactsList({ limit: 50 })
+const { data, status, headers } = await contactsList({ limit: 50 })
+if (status !== 200) {
+  console.error(data.detail, headers.get('Retry-After'))
+}
 ```
 
 The request and response types of every operation are exported too, such as `UpsertContactsInput`

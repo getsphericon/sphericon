@@ -36,7 +36,6 @@ func TestOfPlacesEachPackageInItsTier(t *testing.T) {
 		"internal/domain/contacts/tags":   tier.Domain,
 		"ee/domain/insights/auditentries": tier.Domain,
 		"internal/api/auth":               tier.Driver,
-		"internal/api/problem/mapping":    tier.Driver,
 		"internal/infra/events":           tier.None,
 		"internal/kernel/batch":           tier.None,
 		"internal/serverless":             tier.None,

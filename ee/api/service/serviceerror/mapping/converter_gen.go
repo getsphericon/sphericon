@@ -5,10 +5,10 @@ package mapping
 
 import (
 	"fmt"
+	ent "github.com/getsphericon/sphericon/ent"
 	service "github.com/getsphericon/sphericon/gen/service"
-	mapping "github.com/getsphericon/sphericon/internal/api/problem/mapping"
+	liveuse "github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	validation "github.com/getsphericon/sphericon/internal/kernel/validation"
-	"time"
 )
 
 type ConverterImpl struct{}
@@ -105,91 +105,41 @@ func (c *ConverterImpl) Code(source validation.Code) service.ProblemCode {
 	}
 	return serviceapiProblemCode
 }
-func (c *ConverterImpl) Problem(source *mapping.Members) service.ProblemDetails {
-	var serviceapiProblemDetails service.ProblemDetails
-	if source != nil {
-		serviceapiProblemDetails.Code = c.Code((*source).Code)
-		serviceapiProblemDetails.Type = c.mappingOptionalToServiceapiOptString((*source).Type)
-		serviceapiProblemDetails.Title = c.mappingOptionalToServiceapiOptString((*source).Title)
-		serviceapiProblemDetails.Status = c.mappingOptionalToServiceapiOptInt32((*source).Status)
-		serviceapiProblemDetails.Detail = c.mappingOptionalToServiceapiOptString((*source).Detail)
-		serviceapiProblemDetails.Instance = c.mappingOptionalToServiceapiOptString((*source).Instance)
-		if (*source).Errors != nil {
-			serviceapiProblemDetails.Errors = make([]service.FieldProblem, len((*source).Errors))
-			for i := 0; i < len((*source).Errors); i++ {
-				serviceapiProblemDetails.Errors[i] = c.mappingFieldToServiceapiFieldProblem((*source).Errors[i])
-			}
-		}
-		serviceapiProblemDetails.RetryAfter = c.mappingOptionalToServiceapiOptInt32((*source).RetryAfter)
-		serviceapiProblemDetails.NextRequestAt = c.mappingOptionalToServiceapiOptTimestamp((*source).NextRequestAt)
-		serviceapiProblemDetails.Via = c.mappingOptionalToServiceapiOptString((*source).Via)
-		serviceapiProblemDetails.Debug = c.mappingOptionalToServiceapiOptProblemDebug((*source).Debug)
-		if (*source).UsedBy != nil {
-			serviceapiProblemDetails.UsedBy = make([]service.UsedBy, len((*source).UsedBy))
-			for j := 0; j < len((*source).UsedBy); j++ {
-				serviceapiProblemDetails.UsedBy[j] = c.mappingUsedByToServiceapiUsedBy((*source).UsedBy[j])
-			}
-		}
-		if (*source).Workspaces != nil {
-			serviceapiProblemDetails.Workspaces = make([]service.SoleOwnedWorkspace, len((*source).Workspaces))
-			for k := 0; k < len((*source).Workspaces); k++ {
-				serviceapiProblemDetails.Workspaces[k] = c.mappingWorkspaceToServiceapiSoleOwnedWorkspace((*source).Workspaces[k])
-			}
-		}
+func (c *ConverterImpl) SoleOwnedWorkspaces(source []*ent.Workspace) []service.SoleOwnedWorkspace {
+	var serviceapiSoleOwnedWorkspaceList []service.SoleOwnedWorkspace
+	serviceapiSoleOwnedWorkspaceList = make([]service.SoleOwnedWorkspace, len(source))
+	for i := 0; i < len(source); i++ {
+		serviceapiSoleOwnedWorkspaceList[i] = c.pEntWorkspaceToServiceapiSoleOwnedWorkspace(source[i])
 	}
-	return serviceapiProblemDetails
+	return serviceapiSoleOwnedWorkspaceList
 }
-func (c *ConverterImpl) mappingDebugToServiceapiProblemDebug(source mapping.Debug) service.ProblemDebug {
-	var serviceapiProblemDebug service.ProblemDebug
-	serviceapiProblemDebug.Error = source.Error
-	serviceapiProblemDebug.Stack = c.mappingOptionalToServiceapiOptString(source.Stack)
-	serviceapiProblemDebug.RequestID = c.mappingOptionalToServiceapiOptString(source.RequestID)
-	serviceapiProblemDebug.Method = source.Method
-	serviceapiProblemDebug.Path = source.Path
-	return serviceapiProblemDebug
+func (c *ConverterImpl) UsedByKind(source liveuse.Kind) service.UsedByKind {
+	var serviceapiUsedByKind service.UsedByKind
+	switch source {
+	case liveuse.Automation:
+		serviceapiUsedByKind = service.UsedByKindAutomation
+	case liveuse.Broadcast:
+		serviceapiUsedByKind = service.UsedByKindBroadcast
+	case liveuse.Enrollment:
+		serviceapiUsedByKind = service.UsedByKindEnrollment
+	case liveuse.OnsiteForm:
+		serviceapiUsedByKind = service.UsedByKindOnsiteForm
+	case liveuse.Rule:
+		serviceapiUsedByKind = service.UsedByKindRule
+	case liveuse.Segment:
+		serviceapiUsedByKind = service.UsedByKindSegment
+	case liveuse.SegmentErasure:
+		serviceapiUsedByKind = service.UsedByKindSegmentErasure
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return serviceapiUsedByKind
 }
-func (c *ConverterImpl) mappingFieldToServiceapiFieldProblem(source mapping.Field) service.FieldProblem {
-	var serviceapiFieldProblem service.FieldProblem
-	serviceapiFieldProblem.Pointer = source.Pointer
-	serviceapiFieldProblem.Code = c.Code(source.Code)
-	serviceapiFieldProblem.Detail = source.Detail
-	return serviceapiFieldProblem
-}
-func (c *ConverterImpl) mappingOptionalToServiceapiOptInt32(source mapping.Optional[int32]) service.OptInt32 {
-	var serviceapiOptInt32 service.OptInt32
-	serviceapiOptInt32.Value = source.Value
-	serviceapiOptInt32.Set = source.Set
-	return serviceapiOptInt32
-}
-func (c *ConverterImpl) mappingOptionalToServiceapiOptProblemDebug(source mapping.Optional[mapping.Debug]) service.OptProblemDebug {
-	var serviceapiOptProblemDebug service.OptProblemDebug
-	serviceapiOptProblemDebug.Value = c.mappingDebugToServiceapiProblemDebug(source.Value)
-	serviceapiOptProblemDebug.Set = source.Set
-	return serviceapiOptProblemDebug
-}
-func (c *ConverterImpl) mappingOptionalToServiceapiOptString(source mapping.Optional[string]) service.OptString {
-	var serviceapiOptString service.OptString
-	serviceapiOptString.Value = source.Value
-	serviceapiOptString.Set = source.Set
-	return serviceapiOptString
-}
-func (c *ConverterImpl) mappingOptionalToServiceapiOptTimestamp(source mapping.Optional[time.Time]) service.OptTimestamp {
-	var serviceapiOptTimestamp service.OptTimestamp
-	serviceapiOptTimestamp.Value = timestamp(source.Value)
-	serviceapiOptTimestamp.Set = source.Set
-	return serviceapiOptTimestamp
-}
-func (c *ConverterImpl) mappingUsedByToServiceapiUsedBy(source mapping.UsedBy) service.UsedBy {
-	var serviceapiUsedBy service.UsedBy
-	serviceapiUsedBy.Kind = usedByKind(source.Kind)
-	serviceapiUsedBy.ID = service.EntityID(source.ID)
-	serviceapiUsedBy.Name = source.Name
-	serviceapiUsedBy.Count = c.mappingOptionalToServiceapiOptInt32(source.Count)
-	return serviceapiUsedBy
-}
-func (c *ConverterImpl) mappingWorkspaceToServiceapiSoleOwnedWorkspace(source mapping.Workspace) service.SoleOwnedWorkspace {
+func (c *ConverterImpl) pEntWorkspaceToServiceapiSoleOwnedWorkspace(source *ent.Workspace) service.SoleOwnedWorkspace {
 	var serviceapiSoleOwnedWorkspace service.SoleOwnedWorkspace
-	serviceapiSoleOwnedWorkspace.ID = service.EntityID(source.ID)
-	serviceapiSoleOwnedWorkspace.Name = source.Name
+	if source != nil {
+		serviceapiSoleOwnedWorkspace.ID = entityID((*source).ID)
+		serviceapiSoleOwnedWorkspace.Name = (*source).Name
+	}
 	return serviceapiSoleOwnedWorkspace
 }
