@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/stepcheck"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -194,7 +195,7 @@ func checkAwaitedTests(steps automationstep.Path) error {
 		switch p := st.Payload.(type) {
 		case automationstep.Branch:
 			for i, path := range p.Paths {
-				at := pathField(i, fieldname.Condition)
+				at := stepcheck.PathField(i, fieldname.Condition)
 				if field, why := awaitedProblem(steps, st.ID, path.Condition.Group, "the branch"); why != "" {
 					return refuseAt(st, validation.Nested(at, field), fmt.Sprintf("path %d: %s", i+1, why))
 				}
