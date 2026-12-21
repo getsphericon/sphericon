@@ -1,8 +1,8 @@
 // `@everyOperationDeclares("rateLimitHeaders")`, as /api declares it: every success response of an
 // operation declares the `RateLimit` and `RateLimit-Policy` headers (ADR 0222).
 import "@typespec/http";
-import "../../common/scalars.tsp";
-import "../../common/errors.tsp";
+import "../../external/transport/scalars.tsp";
+import "../../external/transport/errors.tsp";
 import "../../external/api-version.tsp";
 
 using TypeSpec.Http;

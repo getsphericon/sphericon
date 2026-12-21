@@ -1,5 +1,5 @@
 import "@typespec/http";
-import "../common/live-use.tsp";
+import "./transport/live-use.tsp";
 
 using TypeSpec.Http;
 

@@ -1,4 +1,4 @@
-import "../../common/rates.tsp";
+import "../transport/rates.tsp";
 
 using TypeSpec.Http;
 using TypeSpec.Rest;

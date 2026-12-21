@@ -1,4 +1,4 @@
-import "../../common/signup-survey.tsp";
+import "../transport/signup-survey.tsp";
 
 using TypeSpec.Http;
 

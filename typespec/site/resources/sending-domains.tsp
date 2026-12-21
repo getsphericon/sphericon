@@ -5,7 +5,7 @@ using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 
-// The resource is common/sending-domains.tsp's; /site addresses it under the Workspace.
+// The Site addresses the Sending domain defined in its transport contract under the Workspace.
 @@parentResource(SendingDomainResource, SiteWorkspaceResource);
 
 /** Change a Sending domain's default `Reply-To` (ADR 0257). Verification is untouched. */

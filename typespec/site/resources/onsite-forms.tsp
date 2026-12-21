@@ -1,4 +1,4 @@
-import "../../common/onsite-form-display.tsp";
+import "../transport/onsite-form-display.tsp";
 
 using TypeSpec.Http;
 using TypeSpec.Rest;

@@ -1,4 +1,4 @@
-import "../../common/cursor-pages.tsp";
+import "../transport/cursor-pages.tsp";
 
 using TypeSpec.Http;
 using TypeSpec.Rest;

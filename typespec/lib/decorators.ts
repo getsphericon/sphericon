@@ -1,6 +1,5 @@
-// The contract decorators (docs/agents/codegen.md, "Contract decorators"). `main.tsp`,
-// `common/permissions.tsp`, `common/scopes.tsp` and the Service's `identity.tsp` declare them;
-// this file implements them. Each one checks its arguments at `tsp compile` (and in the editor),
+// The contract decorators (docs/agents/codegen.md, "Contract decorators"). Declarations live
+// in `main.tsp` and the types of each owning surface. Each one checks its arguments at `tsp compile` (and in the editor),
 // then writes the `x-*` extension the Go readers of the OpenAPI documents read (tools/scopegen,
 // internal/mcpserver), exactly as a raw `@extension` wrote it. `$onValidate` checks what spans
 // the contract: what each operation of a surface must declare, that no raw `@extension` writes
@@ -1067,9 +1066,6 @@ function checksOf(program: Program): Record<Rule, Check> {
       )
         ? [{ code: 'rate-limit-headers-missing' }]
         : [],
-    // Every operation answers its errors with the Problem (`common/errors.tsp`), an `@error` model
-    // with no status code, which the emitter writes as the `default` response (ADR 0103). A model
-    // that is the Problem and declares more headers (`ApiProblem`) is the Problem.
     siteError: ({ responses }) => {
       const failures = responses.filter(
         ({ statusCodes }) =>
@@ -1082,6 +1078,9 @@ function checksOf(program: Program): Record<Rule, Check> {
         ? []
         : [{ code: 'site-error-missing' }]
     },
+    // Every operation answers its errors with its surface's Problem, an `@error` model
+    // with no status code, which the emitter writes as the `default` response (ADR 0103). A model
+    // that is the Problem and declares more headers (`ApiProblem`) is the Problem.
     problem: ({ responses }) =>
       responses.some(
         (response) =>

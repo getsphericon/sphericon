@@ -1,5 +1,5 @@
 import "@typespec/openapi";
-import "../lib/main.tsp";
+import "../../lib/main.tsp";
 
 using TypeSpec.OpenAPI;
 

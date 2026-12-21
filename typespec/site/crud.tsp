@@ -1,7 +1,7 @@
 import "@typespec/http";
 import "@typespec/rest";
 import "@typespec/openapi";
-import "../common/archived-filter.tsp";
+import "./transport/archived-filter.tsp";
 
 using TypeSpec.Http;
 using TypeSpec.Rest;

@@ -1,8 +1,8 @@
 import "@typespec/http";
 import "@typespec/openapi";
-import "../common/scalars.tsp";
-import "../common/errors.tsp";
-import "../common/onsite-form-display.tsp";
+import "./transport/scalars.tsp";
+import "./transport/errors.tsp";
+import "./transport/onsite-form-display.tsp";
 
 using TypeSpec.Http;
 using TypeSpec.OpenAPI;

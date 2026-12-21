@@ -7,7 +7,7 @@ namespace Sphericon;
 
 // --- Output config (secrets redacted; never echo passwords/keys) ---
 
-// The input config (carries secrets; write-only) is common/integrations.tsp.
+// The input config (carries secrets; write-only) is external/transport/integrations.tsp.
 
 // --- Resource + request bodies ---
 

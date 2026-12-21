@@ -1,6 +1,5 @@
 import "@typespec/http";
-import "../../common/scalars.tsp";
-import "../../common/errors.tsp";
+import "../../site/transport/scalars.tsp";
 import "../../site/errors.tsp";
 
 using TypeSpec.Http;
@@ -13,6 +12,11 @@ namespace Fixture;
 @route("/topics")
 @get
 op topics(): string[] | SiteErrorResponse;
+
+@error
+model Problem {
+  @body body: { message: string };
+}
 
 // expect-next-line: sphericon/site-error-missing
 @route("/other-default")

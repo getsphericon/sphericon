@@ -1,6 +1,6 @@
 // `@everyOperationDeclares("workspacePermissions")`, as /site declares it.
 import "@typespec/http";
-import "../../common/permissions.tsp";
+import "../../site/transport/permissions.tsp";
 
 using TypeSpec.Http;
 using Sphericon;

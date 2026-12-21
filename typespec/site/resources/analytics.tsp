@@ -1,6 +1,6 @@
-import "../../common/rates.tsp";
-import "../../common/mailbox-providers.tsp";
-import "../../common/abuse.tsp";
+import "../transport/rates.tsp";
+import "../transport/mailbox-providers.tsp";
+import "../transport/abuse.tsp";
 
 using TypeSpec.Http;
 using TypeSpec.OpenAPI;

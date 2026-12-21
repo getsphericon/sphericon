@@ -1,5 +1,5 @@
 // @grantable and @grantedWith.
-import "../../common/scopes.tsp";
+import "../../external/transport/scopes.tsp";
 
 using Sphericon;
 

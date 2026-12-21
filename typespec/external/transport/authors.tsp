@@ -1,4 +1,4 @@
-import "../lib/main.tsp";
+import "../../lib/main.tsp";
 
 // The author and review vocabulary shared by /site and /api (ADR 0132).
 

@@ -2,9 +2,9 @@
 // 0191): it is the one model, or the model or null, and anything else is refused.
 import "../main.tsp";
 
-import "../../common/scalars.tsp";
-import "../../common/money.tsp";
-import "../../common/engagement.tsp";
+import "../../site/transport/scalars.tsp";
+import "../../site/transport/money.tsp";
+import "../../site/transport/engagement.tsp";
 
 using Sphericon;
 
