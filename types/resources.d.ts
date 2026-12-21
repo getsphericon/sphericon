@@ -5163,7 +5163,7 @@ export default interface Resources {
       "automations": "Automations",
       "broadcasts": "Broadcasts",
       "choices": {
-        "archived": "This topic is archived. Choose a kept topic to use it for sending.",
+        "archived": "This topic is archived. Choose a kept topic.",
         "clear": "Clear topic",
         "empty": "No matching topics",
         "fieldLabel": "Topic",
