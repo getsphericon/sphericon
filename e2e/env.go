@@ -127,6 +127,8 @@ func Boot() (_ *Env, _ func(), err error) {
 		"SPHERICON_STAFF_JWT_SECRET":         "e2e-staff-secret-distinct-from-the-site-one",
 		"SPHERICON_INTERNAL_ADDR":            fmt.Sprintf("127.0.0.1:%d", internalPort),
 		"SPHERICON_TRACKING_CNAME_TARGET":    "edge.sphericon.e2e.test",
+		// The listener serves TLS (serveTLS): the public URL takes its address and keeps this scheme.
+		"SPHERICON_APP_URL": "https://127.0.0.1",
 		// The suite polls freely: every per-policy rate limit is off (0), so a test client never
 		// trips a budget (ADR 0025).
 		"SPHERICON_RATE_LIMIT_HUMAN_PER_MINUTE":                     "0",
@@ -154,8 +156,13 @@ func Boot() (_ *Env, _ func(), err error) {
 	}
 
 	// The listener comes first: the public URL (SPHERICON_APP_URL) is derived from its address.
-	ln, err := (&net.ListenConfig{}).Listen(ctx, "tcp", "127.0.0.1:0")
+	plain, err := (&net.ListenConfig{}).Listen(ctx, "tcp", "127.0.0.1:0")
 	if err != nil {
+		return nil, nil, err
+	}
+	ln, err := serveTLS(plain)
+	if err != nil {
+		cleanup.Close(plain, "listener")
 		return nil, nil, err
 	}
 	testEnv := &Env{}

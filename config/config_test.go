@@ -1,6 +1,7 @@
 package config_test
 
 import (
+	"net"
 	"os"
 	"path/filepath"
 	"testing"
@@ -276,4 +277,19 @@ func TestConfigLoadTurnstileKeysBothSetOrBothEmpty(t *testing.T) {
 	cfg, err = config.Load(config.EnvTest)
 	require.NoError(t, err)
 	require.True(t, cfg.Turnstile.Enabled())
+}
+
+// A listener the caller opened takes the host and port of the public URL; its scheme stays the
+// configured one, so a caller that serves TLS on it says so through SPHERICON_APP_URL.
+func TestUseListenerKeepsTheConfiguredScheme(t *testing.T) {
+	addr := &net.TCPAddr{IP: net.IPv4(127, 0, 0, 1), Port: 4321}
+	for _, tc := range []struct{ configured, want origin.Origin }{
+		{"http://localhost:3000", "http://127.0.0.1:4321"},
+		{"https://example.com", "https://127.0.0.1:4321"},
+	} {
+		cfg := config.Config{AppURL: tc.configured}
+		cfg.UseListener(addr)
+		require.Equal(t, tc.want, cfg.AppURL)
+		require.Equal(t, "4321", cfg.Port)
+	}
 }
