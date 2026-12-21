@@ -1263,11 +1263,12 @@ func (c *ConverterImpl) CallbackSetupToResource(source messaging.CallbackSetup) 
 	}
 	return externalapiCallbackSetup
 }
-func (c *ConverterImpl) CapturedMessageList(source pagination.NewestPage[*ent.CapturedMessage]) *external.CapturedMessageList {
-	var externalapiCapturedMessageList external.CapturedMessageList
-	externalapiCapturedMessageList.Items = c.CapturedMessagesToSummaries(source.Items)
-	externalapiCapturedMessageList.NextCursor = omitEmpty(source.Next)
-	return &externalapiCapturedMessageList
+func (c *ConverterImpl) CapturedMessagePage(source pagination.Page[*ent.CapturedMessage]) *external.CapturedMessagePage {
+	var externalapiCapturedMessagePage external.CapturedMessagePage
+	externalapiCapturedMessagePage.Items = c.CapturedMessagesToSummaries(source.Items)
+	externalapiCapturedMessagePage.TotalItems = count(source.TotalItems)
+	externalapiCapturedMessagePage.TotalPages = count(source.TotalPages)
+	return &externalapiCapturedMessagePage
 }
 func (c *ConverterImpl) CapturedMessageSurfaceToResource(source capturedsurface.Surface) external.CapturedMessageSurface {
 	var externalapiCapturedMessageSurface external.CapturedMessageSurface
@@ -3844,15 +3845,16 @@ func (c *ConverterImpl) SegmentETagged(source *ent.Segment) (external.SegmentsGe
 	}
 	return externalapiSegmentsGetOKHeaders, nil
 }
-func (c *ConverterImpl) SegmentList(source pagination.NewestPage[*ent.Segment]) (*external.SegmentList, error) {
-	var externalapiSegmentList external.SegmentList
+func (c *ConverterImpl) SegmentPage(source pagination.Page[*ent.Segment]) (*external.SegmentPage, error) {
+	var externalapiSegmentPage external.SegmentPage
 	externalapiSegmentResourceList, err := c.SegmentsToResources(source.Items)
 	if err != nil {
 		return nil, err
 	}
-	externalapiSegmentList.Items = externalapiSegmentResourceList
-	externalapiSegmentList.NextCursor = omitEmpty(source.Next)
-	return &externalapiSegmentList, nil
+	externalapiSegmentPage.Items = externalapiSegmentResourceList
+	externalapiSegmentPage.TotalItems = count(source.TotalItems)
+	externalapiSegmentPage.TotalPages = count(source.TotalPages)
+	return &externalapiSegmentPage, nil
 }
 func (c *ConverterImpl) SegmentPreviewToResource(source segments.Counts) external.PreviewSegmentResult {
 	var externalapiPreviewSegmentResult external.PreviewSegmentResult
@@ -3910,18 +3912,19 @@ func (c *ConverterImpl) SegmentUsesToResources(source []segmentuses.Use) []exter
 	}
 	return externalapiSegmentUseList
 }
-func (c *ConverterImpl) SegmentVersionList(source pagination.NewestPage[*ent.SegmentVersion]) (*external.SegmentVersionList, error) {
-	var externalapiSegmentVersionList external.SegmentVersionList
-	externalapiSegmentVersionList.Items = make([]external.SegmentVersionResource, len(source.Items))
+func (c *ConverterImpl) SegmentVersionPage(source pagination.Page[*ent.SegmentVersion]) (*external.SegmentVersionPage, error) {
+	var externalapiSegmentVersionPage external.SegmentVersionPage
+	externalapiSegmentVersionPage.Items = make([]external.SegmentVersionResource, len(source.Items))
 	for i := 0; i < len(source.Items); i++ {
 		externalapiSegmentVersionResource, err := c.SegmentVersionToResource(source.Items[i])
 		if err != nil {
 			return nil, err
 		}
-		externalapiSegmentVersionList.Items[i] = externalapiSegmentVersionResource
+		externalapiSegmentVersionPage.Items[i] = externalapiSegmentVersionResource
 	}
-	externalapiSegmentVersionList.NextCursor = omitEmpty(source.Next)
-	return &externalapiSegmentVersionList, nil
+	externalapiSegmentVersionPage.TotalItems = count(source.TotalItems)
+	externalapiSegmentVersionPage.TotalPages = count(source.TotalPages)
+	return &externalapiSegmentVersionPage, nil
 }
 func (c *ConverterImpl) SegmentVersionToResource(source *ent.SegmentVersion) (external.SegmentVersionResource, error) {
 	var externalapiSegmentVersionResource external.SegmentVersionResource
@@ -4804,11 +4807,12 @@ func (c *ConverterImpl) TemplateETagged(source *ent.EmailTemplate) external.Temp
 	}
 	return externalapiTemplatesGetOKHeaders
 }
-func (c *ConverterImpl) TemplateList(source pagination.NewestPage[*ent.EmailTemplate]) *external.TemplateList {
-	var externalapiTemplateList external.TemplateList
-	externalapiTemplateList.Items = c.EmailTemplatesToResources(source.Items)
-	externalapiTemplateList.NextCursor = omitEmpty(source.Next)
-	return &externalapiTemplateList
+func (c *ConverterImpl) TemplatePage(source pagination.Page[*ent.EmailTemplate]) *external.TemplatePage {
+	var externalapiTemplatePage external.TemplatePage
+	externalapiTemplatePage.Items = c.EmailTemplatesToResources(source.Items)
+	externalapiTemplatePage.TotalItems = count(source.TotalItems)
+	externalapiTemplatePage.TotalPages = count(source.TotalPages)
+	return &externalapiTemplatePage
 }
 func (c *ConverterImpl) TemplatePurposeToResource(source templatepurpose.Purpose) external.TemplatePurpose {
 	var externalapiTemplatePurpose external.TemplatePurpose
@@ -4911,14 +4915,15 @@ func (c *ConverterImpl) TopicETagged(source *ent.Topic) (external.TopicsGetOKHea
 	}
 	return externalapiTopicsGetOKHeaders, nil
 }
-func (c *ConverterImpl) TopicList(source pagination.NewestPage[*ent.Topic]) *external.TopicList {
-	var externalapiTopicList external.TopicList
-	externalapiTopicList.Items = make([]external.TopicResource, len(source.Items))
+func (c *ConverterImpl) TopicPage(source pagination.Page[*ent.Topic]) *external.TopicPage {
+	var externalapiTopicPage external.TopicPage
+	externalapiTopicPage.Items = make([]external.TopicResource, len(source.Items))
 	for i := 0; i < len(source.Items); i++ {
-		externalapiTopicList.Items[i] = c.TopicToResource(source.Items[i])
+		externalapiTopicPage.Items[i] = c.TopicToResource(source.Items[i])
 	}
-	externalapiTopicList.NextCursor = omitEmpty(source.Next)
-	return &externalapiTopicList
+	externalapiTopicPage.TotalItems = count(source.TotalItems)
+	externalapiTopicPage.TotalPages = count(source.TotalPages)
+	return &externalapiTopicPage
 }
 func (c *ConverterImpl) TopicToResource(source *ent.Topic) external.TopicResource {
 	var externalapiTopicResource external.TopicResource

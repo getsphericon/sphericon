@@ -15636,91 +15636,104 @@ func (s *CapturedMessageHeader) SetValue(val string) {
 	s.Value = val
 }
 
-// A page of the Captured messages, without their content. Newest first with the id as the tiebreaker
-// (ADR 0222); it counts no total: follow `nextCursor` until it is null.
-// Ref: #/components/schemas/CapturedMessageList
-type CapturedMessageList struct {
+// A page of the Captured messages, without their content, newest first, with the exact totals of the
+// list (ADR 0342).
+// Ref: #/components/schemas/CapturedMessagePage
+type CapturedMessagePage struct {
+	// The items of the page, in the order of the list.
 	Items []CapturedMessageSummary `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
 }
 
 // GetItems returns the value of Items.
-func (s *CapturedMessageList) GetItems() []CapturedMessageSummary {
+func (s *CapturedMessagePage) GetItems() []CapturedMessageSummary {
 	return s.Items
 }
 
-// GetNextCursor returns the value of NextCursor.
-func (s *CapturedMessageList) GetNextCursor() NilString {
-	return s.NextCursor
+// GetTotalItems returns the value of TotalItems.
+func (s *CapturedMessagePage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *CapturedMessagePage) GetTotalPages() int32 {
+	return s.TotalPages
 }
 
 // SetItems sets the value of Items.
-func (s *CapturedMessageList) SetItems(val []CapturedMessageSummary) {
+func (s *CapturedMessagePage) SetItems(val []CapturedMessageSummary) {
 	s.Items = val
 }
 
-// SetNextCursor sets the value of NextCursor.
-func (s *CapturedMessageList) SetNextCursor(val NilString) {
-	s.NextCursor = val
+// SetTotalItems sets the value of TotalItems.
+func (s *CapturedMessagePage) SetTotalItems(val int32) {
+	s.TotalItems = val
 }
 
-// CapturedMessageListHeaders wraps CapturedMessageList with response headers.
-type CapturedMessageListHeaders struct {
+// SetTotalPages sets the value of TotalPages.
+func (s *CapturedMessagePage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// CapturedMessagePageHeaders wraps CapturedMessagePage with response headers.
+type CapturedMessagePageHeaders struct {
 	IdempotentReplayed OptBool
 	RateLimit          OptString
 	RateLimitPolicy    OptString
 	SphericonVersion   OptAPIVersion
-	Response           CapturedMessageList
+	Response           CapturedMessagePage
 }
 
 // GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *CapturedMessageListHeaders) GetIdempotentReplayed() OptBool {
+func (s *CapturedMessagePageHeaders) GetIdempotentReplayed() OptBool {
 	return s.IdempotentReplayed
 }
 
 // GetRateLimit returns the value of RateLimit.
-func (s *CapturedMessageListHeaders) GetRateLimit() OptString {
+func (s *CapturedMessagePageHeaders) GetRateLimit() OptString {
 	return s.RateLimit
 }
 
 // GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *CapturedMessageListHeaders) GetRateLimitPolicy() OptString {
+func (s *CapturedMessagePageHeaders) GetRateLimitPolicy() OptString {
 	return s.RateLimitPolicy
 }
 
 // GetSphericonVersion returns the value of SphericonVersion.
-func (s *CapturedMessageListHeaders) GetSphericonVersion() OptAPIVersion {
+func (s *CapturedMessagePageHeaders) GetSphericonVersion() OptAPIVersion {
 	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
-func (s *CapturedMessageListHeaders) GetResponse() CapturedMessageList {
+func (s *CapturedMessagePageHeaders) GetResponse() CapturedMessagePage {
 	return s.Response
 }
 
 // SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *CapturedMessageListHeaders) SetIdempotentReplayed(val OptBool) {
+func (s *CapturedMessagePageHeaders) SetIdempotentReplayed(val OptBool) {
 	s.IdempotentReplayed = val
 }
 
 // SetRateLimit sets the value of RateLimit.
-func (s *CapturedMessageListHeaders) SetRateLimit(val OptString) {
+func (s *CapturedMessagePageHeaders) SetRateLimit(val OptString) {
 	s.RateLimit = val
 }
 
 // SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *CapturedMessageListHeaders) SetRateLimitPolicy(val OptString) {
+func (s *CapturedMessagePageHeaders) SetRateLimitPolicy(val OptString) {
 	s.RateLimitPolicy = val
 }
 
 // SetSphericonVersion sets the value of SphericonVersion.
-func (s *CapturedMessageListHeaders) SetSphericonVersion(val OptAPIVersion) {
+func (s *CapturedMessagePageHeaders) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
-func (s *CapturedMessageListHeaders) SetResponse(val CapturedMessageList) {
+func (s *CapturedMessagePageHeaders) SetResponse(val CapturedMessagePage) {
 	s.Response = val
 }
 
@@ -61600,94 +61613,6 @@ func (s *SegmentEnrollmentEntry) SetObservedAt(val Timestamp) {
 	s.ObservedAt = val
 }
 
-// A page of the Workspace's Segments. Newest first with the id as the tiebreaker (ADR 0222); it counts
-// no total: follow `nextCursor` until it is null.
-// Ref: #/components/schemas/SegmentList
-type SegmentList struct {
-	Items []SegmentResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
-}
-
-// GetItems returns the value of Items.
-func (s *SegmentList) GetItems() []SegmentResource {
-	return s.Items
-}
-
-// GetNextCursor returns the value of NextCursor.
-func (s *SegmentList) GetNextCursor() NilString {
-	return s.NextCursor
-}
-
-// SetItems sets the value of Items.
-func (s *SegmentList) SetItems(val []SegmentResource) {
-	s.Items = val
-}
-
-// SetNextCursor sets the value of NextCursor.
-func (s *SegmentList) SetNextCursor(val NilString) {
-	s.NextCursor = val
-}
-
-// SegmentListHeaders wraps SegmentList with response headers.
-type SegmentListHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptAPIVersion
-	Response           SegmentList
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *SegmentListHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *SegmentListHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *SegmentListHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *SegmentListHeaders) GetSphericonVersion() OptAPIVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *SegmentListHeaders) GetResponse() SegmentList {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *SegmentListHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *SegmentListHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *SegmentListHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *SegmentListHeaders) SetSphericonVersion(val OptAPIVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *SegmentListHeaders) SetResponse(val SegmentList) {
-	s.Response = val
-}
-
 // Observation of the current Segment Trigger. Present while that Trigger is active.
 // Ref: #/components/schemas/SegmentObservation
 type SegmentObservation struct {
@@ -61727,6 +61652,106 @@ func (s *SegmentObservation) SetObservedAt(val OptTimestamp) {
 // SetGapAt sets the value of GapAt.
 func (s *SegmentObservation) SetGapAt(val OptTimestamp) {
 	s.GapAt = val
+}
+
+// A page of the Workspace's Segments, ascending by id, with the exact totals of the list (ADR 0342).
+// Ref: #/components/schemas/SegmentPage
+type SegmentPage struct {
+	// The items of the page, in the order of the list.
+	Items []SegmentResource `json:"items"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *SegmentPage) GetItems() []SegmentResource {
+	return s.Items
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *SegmentPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *SegmentPage) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *SegmentPage) SetItems(val []SegmentResource) {
+	s.Items = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *SegmentPage) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *SegmentPage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// SegmentPageHeaders wraps SegmentPage with response headers.
+type SegmentPageHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+	Response           SegmentPage
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *SegmentPageHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *SegmentPageHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *SegmentPageHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *SegmentPageHeaders) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *SegmentPageHeaders) GetResponse() SegmentPage {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *SegmentPageHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *SegmentPageHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *SegmentPageHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *SegmentPageHeaders) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *SegmentPageHeaders) SetResponse(val SegmentPage) {
+	s.Response = val
 }
 
 // A segment as a use of it names it (ADR 0316): a broadcast's audience or an automation's Segment
@@ -62311,91 +62336,103 @@ func (s *SegmentUseListHeaders) SetResponse(val SegmentUseList) {
 	s.Response = val
 }
 
-// A page of a segment's versions. Newest first (ADR 0222); it counts no total: follow `nextCursor`
-// until it is null.
-// Ref: #/components/schemas/SegmentVersionList
-type SegmentVersionList struct {
+// A page of a segment's versions, newest first, with the exact totals of the list (ADR 0342).
+// Ref: #/components/schemas/SegmentVersionPage
+type SegmentVersionPage struct {
+	// The items of the page, in the order of the list.
 	Items []SegmentVersionResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
 }
 
 // GetItems returns the value of Items.
-func (s *SegmentVersionList) GetItems() []SegmentVersionResource {
+func (s *SegmentVersionPage) GetItems() []SegmentVersionResource {
 	return s.Items
 }
 
-// GetNextCursor returns the value of NextCursor.
-func (s *SegmentVersionList) GetNextCursor() NilString {
-	return s.NextCursor
+// GetTotalItems returns the value of TotalItems.
+func (s *SegmentVersionPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *SegmentVersionPage) GetTotalPages() int32 {
+	return s.TotalPages
 }
 
 // SetItems sets the value of Items.
-func (s *SegmentVersionList) SetItems(val []SegmentVersionResource) {
+func (s *SegmentVersionPage) SetItems(val []SegmentVersionResource) {
 	s.Items = val
 }
 
-// SetNextCursor sets the value of NextCursor.
-func (s *SegmentVersionList) SetNextCursor(val NilString) {
-	s.NextCursor = val
+// SetTotalItems sets the value of TotalItems.
+func (s *SegmentVersionPage) SetTotalItems(val int32) {
+	s.TotalItems = val
 }
 
-// SegmentVersionListHeaders wraps SegmentVersionList with response headers.
-type SegmentVersionListHeaders struct {
+// SetTotalPages sets the value of TotalPages.
+func (s *SegmentVersionPage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// SegmentVersionPageHeaders wraps SegmentVersionPage with response headers.
+type SegmentVersionPageHeaders struct {
 	IdempotentReplayed OptBool
 	RateLimit          OptString
 	RateLimitPolicy    OptString
 	SphericonVersion   OptAPIVersion
-	Response           SegmentVersionList
+	Response           SegmentVersionPage
 }
 
 // GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *SegmentVersionListHeaders) GetIdempotentReplayed() OptBool {
+func (s *SegmentVersionPageHeaders) GetIdempotentReplayed() OptBool {
 	return s.IdempotentReplayed
 }
 
 // GetRateLimit returns the value of RateLimit.
-func (s *SegmentVersionListHeaders) GetRateLimit() OptString {
+func (s *SegmentVersionPageHeaders) GetRateLimit() OptString {
 	return s.RateLimit
 }
 
 // GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *SegmentVersionListHeaders) GetRateLimitPolicy() OptString {
+func (s *SegmentVersionPageHeaders) GetRateLimitPolicy() OptString {
 	return s.RateLimitPolicy
 }
 
 // GetSphericonVersion returns the value of SphericonVersion.
-func (s *SegmentVersionListHeaders) GetSphericonVersion() OptAPIVersion {
+func (s *SegmentVersionPageHeaders) GetSphericonVersion() OptAPIVersion {
 	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
-func (s *SegmentVersionListHeaders) GetResponse() SegmentVersionList {
+func (s *SegmentVersionPageHeaders) GetResponse() SegmentVersionPage {
 	return s.Response
 }
 
 // SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *SegmentVersionListHeaders) SetIdempotentReplayed(val OptBool) {
+func (s *SegmentVersionPageHeaders) SetIdempotentReplayed(val OptBool) {
 	s.IdempotentReplayed = val
 }
 
 // SetRateLimit sets the value of RateLimit.
-func (s *SegmentVersionListHeaders) SetRateLimit(val OptString) {
+func (s *SegmentVersionPageHeaders) SetRateLimit(val OptString) {
 	s.RateLimit = val
 }
 
 // SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *SegmentVersionListHeaders) SetRateLimitPolicy(val OptString) {
+func (s *SegmentVersionPageHeaders) SetRateLimitPolicy(val OptString) {
 	s.RateLimitPolicy = val
 }
 
 // SetSphericonVersion sets the value of SphericonVersion.
-func (s *SegmentVersionListHeaders) SetSphericonVersion(val OptAPIVersion) {
+func (s *SegmentVersionPageHeaders) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
-func (s *SegmentVersionListHeaders) SetResponse(val SegmentVersionList) {
+func (s *SegmentVersionPageHeaders) SetResponse(val SegmentVersionPage) {
 	s.Response = val
 }
 
@@ -70586,91 +70623,103 @@ func (s *TelegramStepType) UnmarshalText(data []byte) error {
 	}
 }
 
-// A page of the Workspace's Templates. Newest first with the id as the tiebreaker (ADR 0222); it
-// counts no total: follow `nextCursor` until it is null.
-// Ref: #/components/schemas/TemplateList
-type TemplateList struct {
+// A page of the Workspace's Templates, ascending by id, with the exact totals of the list (ADR 0342).
+// Ref: #/components/schemas/TemplatePage
+type TemplatePage struct {
+	// The items of the page, in the order of the list.
 	Items []TemplateResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
 }
 
 // GetItems returns the value of Items.
-func (s *TemplateList) GetItems() []TemplateResource {
+func (s *TemplatePage) GetItems() []TemplateResource {
 	return s.Items
 }
 
-// GetNextCursor returns the value of NextCursor.
-func (s *TemplateList) GetNextCursor() NilString {
-	return s.NextCursor
+// GetTotalItems returns the value of TotalItems.
+func (s *TemplatePage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *TemplatePage) GetTotalPages() int32 {
+	return s.TotalPages
 }
 
 // SetItems sets the value of Items.
-func (s *TemplateList) SetItems(val []TemplateResource) {
+func (s *TemplatePage) SetItems(val []TemplateResource) {
 	s.Items = val
 }
 
-// SetNextCursor sets the value of NextCursor.
-func (s *TemplateList) SetNextCursor(val NilString) {
-	s.NextCursor = val
+// SetTotalItems sets the value of TotalItems.
+func (s *TemplatePage) SetTotalItems(val int32) {
+	s.TotalItems = val
 }
 
-// TemplateListHeaders wraps TemplateList with response headers.
-type TemplateListHeaders struct {
+// SetTotalPages sets the value of TotalPages.
+func (s *TemplatePage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// TemplatePageHeaders wraps TemplatePage with response headers.
+type TemplatePageHeaders struct {
 	IdempotentReplayed OptBool
 	RateLimit          OptString
 	RateLimitPolicy    OptString
 	SphericonVersion   OptAPIVersion
-	Response           TemplateList
+	Response           TemplatePage
 }
 
 // GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *TemplateListHeaders) GetIdempotentReplayed() OptBool {
+func (s *TemplatePageHeaders) GetIdempotentReplayed() OptBool {
 	return s.IdempotentReplayed
 }
 
 // GetRateLimit returns the value of RateLimit.
-func (s *TemplateListHeaders) GetRateLimit() OptString {
+func (s *TemplatePageHeaders) GetRateLimit() OptString {
 	return s.RateLimit
 }
 
 // GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *TemplateListHeaders) GetRateLimitPolicy() OptString {
+func (s *TemplatePageHeaders) GetRateLimitPolicy() OptString {
 	return s.RateLimitPolicy
 }
 
 // GetSphericonVersion returns the value of SphericonVersion.
-func (s *TemplateListHeaders) GetSphericonVersion() OptAPIVersion {
+func (s *TemplatePageHeaders) GetSphericonVersion() OptAPIVersion {
 	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
-func (s *TemplateListHeaders) GetResponse() TemplateList {
+func (s *TemplatePageHeaders) GetResponse() TemplatePage {
 	return s.Response
 }
 
 // SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *TemplateListHeaders) SetIdempotentReplayed(val OptBool) {
+func (s *TemplatePageHeaders) SetIdempotentReplayed(val OptBool) {
 	s.IdempotentReplayed = val
 }
 
 // SetRateLimit sets the value of RateLimit.
-func (s *TemplateListHeaders) SetRateLimit(val OptString) {
+func (s *TemplatePageHeaders) SetRateLimit(val OptString) {
 	s.RateLimit = val
 }
 
 // SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *TemplateListHeaders) SetRateLimitPolicy(val OptString) {
+func (s *TemplatePageHeaders) SetRateLimitPolicy(val OptString) {
 	s.RateLimitPolicy = val
 }
 
 // SetSphericonVersion sets the value of SphericonVersion.
-func (s *TemplateListHeaders) SetSphericonVersion(val OptAPIVersion) {
+func (s *TemplatePageHeaders) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
-func (s *TemplateListHeaders) SetResponse(val TemplateList) {
+func (s *TemplatePageHeaders) SetResponse(val TemplatePage) {
 	s.Response = val
 }
 
@@ -71530,91 +71579,103 @@ func (s *TokensDeleteNoContent) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
 
-// A page of the Workspace's Topics. Newest first with the id as the tiebreaker (ADR 0222); it counts
-// no total: follow `nextCursor` until it is null.
-// Ref: #/components/schemas/TopicList
-type TopicList struct {
+// A page of the Workspace's Topics, ascending by id, with the exact totals of the list (ADR 0342).
+// Ref: #/components/schemas/TopicPage
+type TopicPage struct {
+	// The items of the page, in the order of the list.
 	Items []TopicResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
 }
 
 // GetItems returns the value of Items.
-func (s *TopicList) GetItems() []TopicResource {
+func (s *TopicPage) GetItems() []TopicResource {
 	return s.Items
 }
 
-// GetNextCursor returns the value of NextCursor.
-func (s *TopicList) GetNextCursor() NilString {
-	return s.NextCursor
+// GetTotalItems returns the value of TotalItems.
+func (s *TopicPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *TopicPage) GetTotalPages() int32 {
+	return s.TotalPages
 }
 
 // SetItems sets the value of Items.
-func (s *TopicList) SetItems(val []TopicResource) {
+func (s *TopicPage) SetItems(val []TopicResource) {
 	s.Items = val
 }
 
-// SetNextCursor sets the value of NextCursor.
-func (s *TopicList) SetNextCursor(val NilString) {
-	s.NextCursor = val
+// SetTotalItems sets the value of TotalItems.
+func (s *TopicPage) SetTotalItems(val int32) {
+	s.TotalItems = val
 }
 
-// TopicListHeaders wraps TopicList with response headers.
-type TopicListHeaders struct {
+// SetTotalPages sets the value of TotalPages.
+func (s *TopicPage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// TopicPageHeaders wraps TopicPage with response headers.
+type TopicPageHeaders struct {
 	IdempotentReplayed OptBool
 	RateLimit          OptString
 	RateLimitPolicy    OptString
 	SphericonVersion   OptAPIVersion
-	Response           TopicList
+	Response           TopicPage
 }
 
 // GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *TopicListHeaders) GetIdempotentReplayed() OptBool {
+func (s *TopicPageHeaders) GetIdempotentReplayed() OptBool {
 	return s.IdempotentReplayed
 }
 
 // GetRateLimit returns the value of RateLimit.
-func (s *TopicListHeaders) GetRateLimit() OptString {
+func (s *TopicPageHeaders) GetRateLimit() OptString {
 	return s.RateLimit
 }
 
 // GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *TopicListHeaders) GetRateLimitPolicy() OptString {
+func (s *TopicPageHeaders) GetRateLimitPolicy() OptString {
 	return s.RateLimitPolicy
 }
 
 // GetSphericonVersion returns the value of SphericonVersion.
-func (s *TopicListHeaders) GetSphericonVersion() OptAPIVersion {
+func (s *TopicPageHeaders) GetSphericonVersion() OptAPIVersion {
 	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
-func (s *TopicListHeaders) GetResponse() TopicList {
+func (s *TopicPageHeaders) GetResponse() TopicPage {
 	return s.Response
 }
 
 // SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *TopicListHeaders) SetIdempotentReplayed(val OptBool) {
+func (s *TopicPageHeaders) SetIdempotentReplayed(val OptBool) {
 	s.IdempotentReplayed = val
 }
 
 // SetRateLimit sets the value of RateLimit.
-func (s *TopicListHeaders) SetRateLimit(val OptString) {
+func (s *TopicPageHeaders) SetRateLimit(val OptString) {
 	s.RateLimit = val
 }
 
 // SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *TopicListHeaders) SetRateLimitPolicy(val OptString) {
+func (s *TopicPageHeaders) SetRateLimitPolicy(val OptString) {
 	s.RateLimitPolicy = val
 }
 
 // SetSphericonVersion sets the value of SphericonVersion.
-func (s *TopicListHeaders) SetSphericonVersion(val OptAPIVersion) {
+func (s *TopicPageHeaders) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
-func (s *TopicListHeaders) SetResponse(val TopicList) {
+func (s *TopicPageHeaders) SetResponse(val TopicPage) {
 	s.Response = val
 }
 

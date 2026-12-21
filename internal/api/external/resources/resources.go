@@ -963,8 +963,8 @@ type Converter interface {
 	// A version's author is the one that made it, with both its times the version's (ADR 0316).
 	// goverter:map . Author | versionAuthor
 	SegmentVersionToResource(source *ent.SegmentVersion) (externalapi.SegmentVersionResource, error)
-	// goverter:map Next NextCursor | omitEmpty
-	SegmentVersionList(source pagination.NewestPage[*ent.SegmentVersion]) (*externalapi.SegmentVersionList, error)
+	// A list read by number (ADR 0342) is the module's pagination.Page, which maps whole.
+	SegmentVersionPage(source pagination.Page[*ent.SegmentVersion]) (*externalapi.SegmentVersionPage, error)
 	// The Template is read with its authors loaded (`WithAuthors`, ADR 0132).
 	// goverter:map Edges.Authors Authors | templateAuthors
 	EmailTemplateToResource(source *ent.EmailTemplate) externalapi.TemplateResource
@@ -1404,12 +1404,9 @@ type Converter interface {
 	// nextCursor, null on the last page.
 	// goverter:map Next NextCursor | omitEmpty
 	ContactList(source pagination.NewestPage[*ent.Contact]) *externalapi.ContactList
-	// goverter:map Next NextCursor | omitEmpty
-	SegmentList(source pagination.NewestPage[*ent.Segment]) (*externalapi.SegmentList, error)
-	// goverter:map Next NextCursor | omitEmpty
-	TopicList(source pagination.NewestPage[*ent.Topic]) *externalapi.TopicList
-	// goverter:map Next NextCursor | omitEmpty
-	TemplateList(source pagination.NewestPage[*ent.EmailTemplate]) *externalapi.TemplateList
+	SegmentPage(source pagination.Page[*ent.Segment]) (*externalapi.SegmentPage, error)
+	TopicPage(source pagination.Page[*ent.Topic]) *externalapi.TopicPage
+	TemplatePage(source pagination.Page[*ent.EmailTemplate]) *externalapi.TemplatePage
 	// goverter:map Next NextCursor | omitEmpty
 	// goverter:skipCopySameType
 	BroadcastList(source pagination.NewestPage[externalapi.BroadcastSummary]) *externalapi.BroadcastList
@@ -1423,8 +1420,7 @@ type Converter interface {
 	RuleList(source pagination.NewestPage[*ent.Rule]) (*externalapi.RuleList, error)
 	// goverter:map Next NextCursor | omitEmpty
 	RuleFiringList(source pagination.NewestPage[*ent.RuleFiring]) *externalapi.RuleFiringList
-	// goverter:map Next NextCursor | omitEmpty
-	CapturedMessageList(source pagination.NewestPage[*ent.CapturedMessage]) *externalapi.CapturedMessageList
+	CapturedMessagePage(source pagination.Page[*ent.CapturedMessage]) *externalapi.CapturedMessagePage
 	// goverter:map Next NextCursor | omitEmpty
 	TagList(source pagination.NewestPage[*ent.Tag]) *externalapi.TagList
 	// A list read by number (ADR 0342) is the module's pagination.Page, which maps whole: the

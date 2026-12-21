@@ -10,12 +10,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
-func (h *Handlers) SegmentsList(ctx context.Context, params externalapi.SegmentsListParams) (*externalapi.SegmentList, error) {
-	page, err := h.Segments.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit), inputs.SegmentsListFilter(params))
+func (h *Handlers) SegmentsList(ctx context.Context, params externalapi.SegmentsListParams) (*externalapi.SegmentPage, error) {
+	page, err := h.Segments.List(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize), inputs.SegmentsListFilter(params))
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.SegmentList(page)
+	res, err := mapper.SegmentPage(page)
 	if err != nil {
 		return nil, err
 	}
@@ -97,13 +97,13 @@ func (h *Handlers) SegmentsPreview(ctx context.Context, req *externalapi.Preview
 	return &result, nil
 }
 
-// SegmentVersionsList lists a Segment's versions, newest first, by cursor (ADR 0316).
-func (h *Handlers) SegmentVersionsList(ctx context.Context, params externalapi.SegmentVersionsListParams) (*externalapi.SegmentVersionList, error) {
-	page, err := h.Segments.VersionsPage(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.SegmentID), pagination.NewestParamsOf(params.Cursor, params.Limit))
+// SegmentVersionsList lists a Segment's versions, newest first, by page number (ADR 0316, ADR 0342).
+func (h *Handlers) SegmentVersionsList(ctx context.Context, params externalapi.SegmentVersionsListParams) (*externalapi.SegmentVersionPage, error) {
+	page, err := h.Segments.Versions(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.SegmentID), pagination.ParamsOf(params.Page, params.PageSize))
 	if err != nil {
 		return nil, err
 	}
-	return mapper.SegmentVersionList(page)
+	return mapper.SegmentVersionPage(page)
 }
 
 // SegmentVersionsGet reads one version of a Segment by its number.

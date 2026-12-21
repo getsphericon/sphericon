@@ -349,16 +349,9 @@ type ListFilter struct {
 }
 
 // List returns one page of the Workspace's Segments with their authors, ascending by id: the kept
-// ones, or with archived the archived ones.
+// ones, or with archived the archived ones: the one list /site and /api both read (ADR 0342).
 func (s *Module) List(ctx context.Context, ws *ent.Scoped, p pagination.Params, filter ListFilter) (pagination.Page[*ent.Segment], error) {
 	return pagination.List(ctx, p, listQuery(ws, filter).Order(ent.Asc(segment.FieldID)))
-}
-
-// Page returns one page of the Workspace's Segments with their authors, newest first with the id as
-// the tiebreaker (ADR 0222): the kept ones, or with archived the archived ones. A cursor no page
-// handed out is pagination.ErrBadCursor.
-func (s *Module) Page(ctx context.Context, ws *ent.Scoped, p pagination.NewestParams, filter ListFilter) (pagination.NewestPage[*ent.Segment], error) {
-	return pagination.ReadNewest(ctx, listQuery(ws, filter), p, func(r *ent.Segment) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
 }
 
 // listQuery is the Segments filter lets through, with their authors.

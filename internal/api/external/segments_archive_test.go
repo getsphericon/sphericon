@@ -18,7 +18,7 @@ import (
 func listedSegmentIDs(t *testing.T, c *externalapi.Client, archived bool) []externalapi.EntityID {
 	t.Helper()
 	list, err := c.SegmentsList(t.Context(), externalapi.SegmentsListParams{
-		Limit:    externalapi.NewOptInt32(100),
+		PageSize: externalapi.NewOptInt32(100),
 		Archived: externalapi.NewOptBool(archived),
 	})
 	require.NoError(t, err)

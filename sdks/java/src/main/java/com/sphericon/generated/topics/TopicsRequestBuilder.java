@@ -11,7 +11,7 @@ import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
 import com.sphericon.generated.models.CreateTopicInput;
 import com.sphericon.generated.models.ProblemDetails;
-import com.sphericon.generated.models.TopicList;
+import com.sphericon.generated.models.TopicPage;
 import com.sphericon.generated.models.TopicResource;
 import com.sphericon.generated.topics.item.WithTopicItemRequestBuilder;
 import java.util.Collection;
@@ -41,7 +41,7 @@ public class TopicsRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public TopicsRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/topics{?archived,cursor,limit}", pathParameters);
+        super(requestAdapter, "{+baseurl}/topics{?archived,page,pageSize}", pathParameters);
     }
     /**
      * Instantiates a new {@link TopicsRequestBuilder} and sets the default values.
@@ -49,29 +49,29 @@ public class TopicsRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public TopicsRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/topics{?archived,cursor,limit}", rawUrl);
+        super(requestAdapter, "{+baseurl}/topics{?archived,page,pageSize}", rawUrl);
     }
     /**
      * List resources, a page at a time
-     * @return a {@link TopicList}
+     * @return a {@link TopicPage}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public TopicList get() {
+    public TopicPage get() {
         return get(null);
     }
     /**
      * List resources, a page at a time
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return a {@link TopicList}
+     * @return a {@link TopicPage}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public TopicList get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
+    public TopicPage get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
         final RequestInformation requestInfo = toGetRequestInformation(requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
-        return this.requestAdapter.send(requestInfo, errorMapping, TopicList::createFromDiscriminatorValue);
+        return this.requestAdapter.send(requestInfo, errorMapping, TopicPage::createFromDiscriminatorValue);
     }
     /**
      * Create a resource
@@ -163,15 +163,15 @@ public class TopicsRequestBuilder extends BaseRequestBuilder {
         @jakarta.annotation.Nullable
         public Boolean archived;
         /**
-         * The `nextCursor` of the page before, opaque; absent for the first page
+         * The number of the page, from 1: 1 when absent. A page past the last one is empty
          */
         @jakarta.annotation.Nullable
-        public String cursor;
+        public Integer page;
         /**
-         * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+         * Most items on the page: 25 when absent, at most 100; a larger size is refused
          */
         @jakarta.annotation.Nullable
-        public Integer limit;
+        public Integer pageSize;
         /**
          * Extracts the query parameters into a map for the URI template parsing.
          * @return a {@link Map<String, Object>}
@@ -180,8 +180,8 @@ public class TopicsRequestBuilder extends BaseRequestBuilder {
         public Map<String, Object> toQueryParameters() {
             final Map<String, Object> allQueryParams = new HashMap();
             allQueryParams.put("archived", archived);
-            allQueryParams.put("cursor", cursor);
-            allQueryParams.put("limit", limit);
+            allQueryParams.put("page", page);
+            allQueryParams.put("pageSize", pageSize);
             return allQueryParams;
         }
     }

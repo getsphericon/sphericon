@@ -16,7 +16,8 @@ import (
 var ErrVersionNotFound = validation.NotFound("segments: segment version not found", i18n.ErrorsSegmentVersionNotFound)
 
 // Versions returns one page of a Segment's versions, newest first (ADR 0316): archived Segment's
-// included, since an archive does not touch its versions. An unknown Segment is ErrNotFound.
+// included, since an archive does not touch its versions. An unknown Segment is ErrNotFound. The one
+// list /site and /api both read (ADR 0342).
 func (s *Module) Versions(ctx context.Context, ws *ent.Scoped, segmentID int64, p pagination.Params) (pagination.Page[*ent.SegmentVersion], error) {
 	if err := s.exists(ctx, ws, segmentID); err != nil {
 		return pagination.Page[*ent.SegmentVersion]{}, err
@@ -24,17 +25,6 @@ func (s *Module) Versions(ctx context.Context, ws *ent.Scoped, segmentID int64, 
 	q := ws.SegmentVersion().Query().Where(segmentversion.SegmentID(segmentID)).
 		Order(ent.Desc(segmentversion.FieldNumber))
 	return pagination.List(ctx, p, q)
-}
-
-// VersionsPage returns one page of a Segment's versions, newest first, read by the cursor a page
-// before handed out (ADR 0222). An unknown Segment is ErrNotFound; a cursor no page handed out is
-// pagination.ErrBadCursor.
-func (s *Module) VersionsPage(ctx context.Context, ws *ent.Scoped, segmentID int64, p pagination.NewestParams) (pagination.NewestPage[*ent.SegmentVersion], error) {
-	if err := s.exists(ctx, ws, segmentID); err != nil {
-		return pagination.NewestPage[*ent.SegmentVersion]{}, err
-	}
-	q := ws.SegmentVersion().Query().Where(segmentversion.SegmentID(segmentID))
-	return pagination.ReadNewest(ctx, q, p, func(r *ent.SegmentVersion) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
 }
 
 // Version returns the version of a Segment by its number. An unknown Segment is ErrNotFound and an
