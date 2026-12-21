@@ -24,7 +24,7 @@ use Sphericon\Generated\Confirmations\ConfirmationsRequestBuilder;
 use Sphericon\Generated\Connections\ConnectionsRequestBuilder;
 use Sphericon\Generated\Contacts\ContactsRequestBuilder;
 use Sphericon\Generated\CustomFields\CustomFieldsRequestBuilder;
-use Sphericon\Generated\Destinations\DestinationsRequestBuilder;
+use Sphericon\Generated\DestinationLookups\DestinationLookupsRequestBuilder;
 use Sphericon\Generated\EmailBroadcasts\EmailBroadcastsRequestBuilder;
 use Sphericon\Generated\EmailLintReports\EmailLintReportsRequestBuilder;
 use Sphericon\Generated\Emails\EmailsRequestBuilder;
@@ -40,6 +40,8 @@ use Sphericon\Generated\Me\MeRequestBuilder;
 use Sphericon\Generated\Messages\MessagesRequestBuilder;
 use Sphericon\Generated\OrderEvents\OrderEventsRequestBuilder;
 use Sphericon\Generated\PreferenceLinks\PreferenceLinksRequestBuilder;
+use Sphericon\Generated\PrivacyDataExports\PrivacyDataExportsRequestBuilder;
+use Sphericon\Generated\PrivacyErasures\PrivacyErasuresRequestBuilder;
 use Sphericon\Generated\ProviderCatalog\ProviderCatalogRequestBuilder;
 use Sphericon\Generated\Rules\RulesRequestBuilder;
 use Sphericon\Generated\Segments\SegmentsRequestBuilder;
@@ -52,7 +54,9 @@ use Sphericon\Generated\Templates\TemplatesRequestBuilder;
 use Sphericon\Generated\Tokens\TokensRequestBuilder;
 use Sphericon\Generated\Topics\TopicsRequestBuilder;
 use Sphericon\Generated\TrackingDomains\TrackingDomainsRequestBuilder;
+use Sphericon\Generated\UnsubscribeLifts\UnsubscribeLiftsRequestBuilder;
 use Sphericon\Generated\Unsubscribes\UnsubscribesRequestBuilder;
+use Sphericon\Generated\Visitors\VisitorsRequestBuilder;
 use Sphericon\Generated\Webhooks\WebhooksRequestBuilder;
 use Sphericon\Generated\Workspace\WorkspaceRequestBuilder;
 
@@ -132,10 +136,10 @@ class ApiClient extends BaseRequestBuilder
     }
     
     /**
-     * The destinations property
+     * The destinationLookups property
     */
-    public function destinations(): DestinationsRequestBuilder {
-        return new DestinationsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    public function destinationLookups(): DestinationLookupsRequestBuilder {
+        return new DestinationLookupsRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**
@@ -244,6 +248,20 @@ class ApiClient extends BaseRequestBuilder
     }
     
     /**
+     * The privacyDataExports property
+    */
+    public function privacyDataExports(): PrivacyDataExportsRequestBuilder {
+        return new PrivacyDataExportsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The privacyErasures property
+    */
+    public function privacyErasures(): PrivacyErasuresRequestBuilder {
+        return new PrivacyErasuresRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
      * The providerCatalog property
     */
     public function providerCatalog(): ProviderCatalogRequestBuilder {
@@ -328,10 +346,24 @@ class ApiClient extends BaseRequestBuilder
     }
     
     /**
+     * The unsubscribeLifts property
+    */
+    public function unsubscribeLifts(): UnsubscribeLiftsRequestBuilder {
+        return new UnsubscribeLiftsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
      * The unsubscribes property
     */
     public function unsubscribes(): UnsubscribesRequestBuilder {
         return new UnsubscribesRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The visitors property
+    */
+    public function visitors(): VisitorsRequestBuilder {
+        return new VisitorsRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**

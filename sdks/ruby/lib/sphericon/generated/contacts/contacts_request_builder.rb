@@ -3,8 +3,6 @@
 require "microsoft_kiota_abstractions"
 require_relative "../models/models"
 require_relative "./batch/batch_request_builder"
-require_relative "./erasures/erasures_request_builder"
-require_relative "./exports/exports_request_builder"
 require_relative "./item/with_contact_item_request_builder"
 
 module Sphericon
@@ -15,16 +13,6 @@ module Sphericon
         # The batch property
         def batch
           Sphericon::Generated::Contacts::Batch::BatchRequestBuilder.new(@path_parameters, @request_adapter)
-        end
-
-        # The erasures property
-        def erasures
-          Sphericon::Generated::Contacts::Erasures::ErasuresRequestBuilder.new(@path_parameters, @request_adapter)
-        end
-
-        # The exports property
-        def exports
-          Sphericon::Generated::Contacts::Exports::ExportsRequestBuilder.new(@path_parameters, @request_adapter)
         end
 
         # Gets an item from the Sphericon::Generated.contacts.item collection

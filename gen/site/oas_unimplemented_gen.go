@@ -785,7 +785,7 @@ func (UnimplementedHandler) SiteCapturedMessagesDelete(ctx context.Context, para
 //
 // Delete every Captured message of the workspace. Every member may delete.
 //
-// DELETE /workspaces/{workspaceId}/captured-messages/all
+// DELETE /workspaces/{workspaceId}/captured-messages
 func (UnimplementedHandler) SiteCapturedMessagesDeleteAll(ctx context.Context, params SiteCapturedMessagesDeleteAllParams) error {
 	return ht.ErrNotImplemented
 }
@@ -1094,7 +1094,7 @@ func (UnimplementedHandler) SiteContactConsentsGet(ctx context.Context, params S
 // no file is kept. The query takes the Contacts list's filter, which narrows the contacts, the
 // segment's when one is named. An unknown segment is a 404, no column a 400. Owners and admins only.
 //
-// POST /workspaces/{workspaceId}/contact-exports
+// POST /workspaces/{workspaceId}/csv-exports
 func (UnimplementedHandler) SiteContactCsvExportsCreate(ctx context.Context, req *SiteContactCsvExportInput, params SiteContactCsvExportsCreateParams) (r *SiteContactCsvExportLink, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -1105,8 +1105,17 @@ func (UnimplementedHandler) SiteContactCsvExportsCreate(ctx context.Context, req
 // it, within a minute of being issued; any other is a 400. The export is recorded in the Audit log as
 // it starts. Owners and admins only.
 //
-// GET /workspaces/{workspaceId}/contact-exports/{token}
+// GET /workspaces/{workspaceId}/csv-exports/{token}
 func (UnimplementedHandler) SiteContactCsvExportsDownload(ctx context.Context, params SiteContactCsvExportsDownloadParams) (r *SiteContactCsvExportsDownloadOKHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteContactDataExportsCreate implements SiteContactDataExports_create operation.
+//
+// Export everything held about one contact as a streamed JSON download. Owners and admins only.
+//
+// POST /workspaces/{workspaceId}/contacts/{contactId}/data-exports
+func (UnimplementedHandler) SiteContactDataExportsCreate(ctx context.Context, params SiteContactDataExportsCreateParams) (r SiteContactDataExportsCreateRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1213,6 +1222,15 @@ func (UnimplementedHandler) SiteContactOptOutsCreate(ctx context.Context, req *C
 	return ht.ErrNotImplemented
 }
 
+// SiteContactTimelinesGet implements SiteContactTimelines_get operation.
+//
+// The last 30 report days of one Contact's events, by occurrence and action.
+//
+// GET /workspaces/{workspaceId}/contacts/{contactId}/timeline
+func (UnimplementedHandler) SiteContactTimelinesGet(ctx context.Context, params SiteContactTimelinesGetParams) (r *SiteContactTimeline, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteContactsCreate implements SiteContacts_create operation.
 //
 // Create a resource from the site UI.
@@ -1232,28 +1250,6 @@ func (UnimplementedHandler) SiteContactsDelete(ctx context.Context, params SiteC
 	return ht.ErrNotImplemented
 }
 
-// SiteContactsErase implements SiteContacts_erase operation.
-//
-// Erase by email address (GDPR Art. 17, a Privacy request), the same Erasure as deleting a contact:
-// personal data is removed, delivery records to the address are anonymized (also when no contact holds
-// it) and opt-outs survive. Answers 404 when neither a contact nor delivery records hold the address.
-// Owner or admin only.
-//
-// DELETE /workspaces/{workspaceId}/contacts/erase
-func (UnimplementedHandler) SiteContactsErase(ctx context.Context, params SiteContactsEraseParams) error {
-	return ht.ErrNotImplemented
-}
-
-// SiteContactsExport implements SiteContacts_export operation.
-//
-// Export everything held about one contact as a streamed JSON download. Identify the contact by
-// exactly one of `id` or `email`. Owners and admins only.
-//
-// POST /workspaces/{workspaceId}/contacts/export
-func (UnimplementedHandler) SiteContactsExport(ctx context.Context, params SiteContactsExportParams) (r SiteContactsExportRes, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // SiteContactsGet implements SiteContacts_get operation.
 //
 // Get a resource by ID for the site UI.
@@ -1269,17 +1265,6 @@ func (UnimplementedHandler) SiteContactsGet(ctx context.Context, params SiteCont
 //
 // GET /workspaces/{workspaceId}/contacts
 func (UnimplementedHandler) SiteContactsList(ctx context.Context, params SiteContactsListParams) (r *SiteContactsListOK, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// SiteContactsLookup implements SiteContacts_lookup operation.
-//
-// Look up what the Workspace holds for one email address or phone number (a Privacy request): counts,
-// and the opt-outs, Suppressions and tracking refusals that still stand for it. An address nothing
-// holds answers with zeros and empty lists, not 404. Owner or admin only.
-//
-// GET /workspaces/{workspaceId}/contacts/lookup
-func (UnimplementedHandler) SiteContactsLookup(ctx context.Context, params SiteContactsLookupParams) (r *SiteContactHoldings, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1572,15 +1557,6 @@ func (UnimplementedHandler) SiteEventSourcesUpdate(ctx context.Context, req *Sit
 //
 // GET /workspaces/{workspaceId}/events/actions
 func (UnimplementedHandler) SiteEventsActions(ctx context.Context, params SiteEventsActionsParams) (r *SiteEventActionsResult, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// SiteEventsContactTimeline implements SiteEvents_contactTimeline operation.
-//
-// The last 30 report days of one Contact's events, by occurrence and action.
-//
-// GET /workspaces/{workspaceId}/events/contact-timeline
-func (UnimplementedHandler) SiteEventsContactTimeline(ctx context.Context, params SiteEventsContactTimelineParams) (r *SiteContactTimeline, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -2262,6 +2238,40 @@ func (UnimplementedHandler) SitePostalAddressFormatsGet(ctx context.Context, par
 //
 // GET /postal-address-formats
 func (UnimplementedHandler) SitePostalAddressFormatsListCountries(ctx context.Context) (r *PostalAddressCountries, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SitePrivacyDataExportsCreate implements SitePrivacyDataExports_create operation.
+//
+// Export everything held about the contact that holds one email address (a Privacy request) as a
+// streamed JSON download, as the export of a contact by id does. Owners and admins only.
+//
+// POST /workspaces/{workspaceId}/privacy-data-exports
+func (UnimplementedHandler) SitePrivacyDataExportsCreate(ctx context.Context, req *SitePrivacyRequestInput, params SitePrivacyDataExportsCreateParams) (r SitePrivacyDataExportsCreateRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SitePrivacyErasuresCreate implements SitePrivacyErasures_create operation.
+//
+// Erase by email address (GDPR Art. 17, a Privacy request), the same Erasure as deleting a contact:
+// personal data is removed, delivery records to the address are anonymized (also when no contact holds
+// it) and opt-outs survive. Answers 404 when neither a contact nor delivery records hold the address.
+// Owner or admin only.
+//
+// POST /workspaces/{workspaceId}/privacy-erasures
+func (UnimplementedHandler) SitePrivacyErasuresCreate(ctx context.Context, req *SitePrivacyRequestInput, params SitePrivacyErasuresCreateParams) error {
+	return ht.ErrNotImplemented
+}
+
+// SitePrivacyLookupsCreate implements SitePrivacyLookups_create operation.
+//
+// Look up what the Workspace holds for one email address or phone number (a Privacy request): counts,
+// and the opt-outs, Suppressions and tracking refusals that still stand for it. An address nothing
+// holds answers with zeros and empty lists, not 404. The address travels in the body, so that no
+// personal data is in a URL. It reads and stores nothing. Owner or admin only.
+//
+// POST /workspaces/{workspaceId}/privacy-lookups
+func (UnimplementedHandler) SitePrivacyLookupsCreate(ctx context.Context, req *SitePrivacyLookupInput, params SitePrivacyLookupsCreateParams) (r *SiteContactHoldings, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

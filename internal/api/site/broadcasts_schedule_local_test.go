@@ -19,6 +19,7 @@ import (
 func TestSiteScheduleReadsTheTimeOnTheWorkspaceClock(t *testing.T) {
 	env := testhelper.Setup(t)
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	// test writes: the Workspace's time zone is the clock the schedule is read on: the test sets it before scheduling
 	_, err := testhelper.SetTimezone(t, john, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), "America/New_York")
 	require.NoError(t, err)
 

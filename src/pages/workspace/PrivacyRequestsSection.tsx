@@ -1,6 +1,6 @@
 import { Box, Button, DownloadTrigger, Group, Modal, Stack, Text, Title } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -11,12 +11,10 @@ import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
-import {
-  siteContactsEraseMutation,
-  siteContactsLookupOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+import { sitePrivacyErasuresCreateMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { sitePrivacyLookupsCreate } from '../../generated/site/sdk.gen.ts'
 import type { SiteContactHoldings } from '../../generated/site/types.gen.ts'
-import { zSiteContactsLookupQuery } from '../../generated/site/zod.gen.ts'
+import { zSitePrivacyLookupsCreateBody } from '../../generated/site/zod.gen.ts'
 import { useApiErrorMessage } from '../../hooks/useApiErrorMessage.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { exportRefused, useContactExport } from '../../hooks/useContactExport.ts'
@@ -24,6 +22,25 @@ import { useNotify } from '../../hooks/useNotify.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { hasErrorStatus } from '../../utils/apiErrors.ts'
 import { StandingRefusals } from './StandingRefusals.tsx'
+
+// The lookup of a Privacy request is a read that travels as a POST, so that the address is in the
+// body and no URL: its own query key and function stand in for the generated options, which a POST
+// has none of.
+function privacyLookupOptions(workspaceId: string, address: string) {
+  return queryOptions({
+    queryKey: ['privacy-lookup', workspaceId, address],
+    queryFn: async ({ signal }): Promise<SiteContactHoldings> => {
+      const { data } = await sitePrivacyLookupsCreate({
+        path: { workspaceId },
+        body: { address },
+        signal,
+        throwOnError: true,
+      })
+      return data
+    },
+    retry: false,
+  })
+}
 
 // The two decisions the lookup drives. Erase is possible exactly while Erasure would find
 // something: a Contact, delivery records or captured messages hold the address (kept
@@ -61,7 +78,7 @@ function EraseAction({
   const confirm = useConfirmation()
   const apiErrorMessage = useApiErrorMessage()
   const erase = useMutation({
-    ...siteContactsEraseMutation(),
+    ...sitePrivacyErasuresCreateMutation(),
     onSuccess: () => {
       notify({
         outcome: 'success',
@@ -96,7 +113,7 @@ function EraseAction({
           title: t(($) => $.settings.privacy.eraseConfirmTitle, { email }),
           description: t(($) => $.settings.privacy.eraseConfirmDescription),
           confirmLabel: t(($) => $.contacts.erase),
-          onConfirm: () => erase.mutate({ path: { workspaceId }, query: { email } }),
+          onConfirm: () => erase.mutate({ path: { workspaceId }, body: { email } }),
         })
       }
     >
@@ -143,9 +160,7 @@ function LookupResult({
         <Title order={5}>{t(($) => $.settings.privacy.standingTitle)}</Title>
         <StandingRefusals
           held={held}
-          refreshQueryKey={
-            siteContactsLookupOptions({ path: { workspaceId }, query: { address: email } }).queryKey
-          }
+          refreshQueryKey={privacyLookupOptions(workspaceId, email).queryKey}
         />
       </Stack>
     </Stack>
@@ -197,7 +212,7 @@ function EmailHoldings({
   )
 }
 
-type LookupValues = z.input<typeof zSiteContactsLookupQuery>
+type LookupValues = z.input<typeof zSitePrivacyLookupsCreateBody>
 
 // PrivacyLookup answers the first step of a Privacy request: type the address or the phone number
 // the person wrote from and see what the Workspace holds for it. The address is a small form of
@@ -213,7 +228,7 @@ function PrivacyLookup({ workspaceId }: { workspaceId: string }) {
   const form = useAppForm({
     defaultValues: start,
     validators: {
-      onDynamic: zSiteContactsLookupQuery,
+      onDynamic: zSitePrivacyLookupsCreateBody,
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
         refusedBy(formApi, lookUp(value)),
     },
@@ -221,8 +236,8 @@ function PrivacyLookup({ workspaceId }: { workspaceId: string }) {
   const lookupMutation = useResourceMutation({
     // A read the person's submit makes: it fills the lookup's query, which shows the result.
     mutation: {
-      mutationFn: async (query: LookupValues) =>
-        queryClient.query(siteContactsLookupOptions({ path: { workspaceId }, query })),
+      mutationFn: async (values: LookupValues) =>
+        queryClient.query(privacyLookupOptions(workspaceId, values.address)),
     },
     invalidate: false,
     errorTitle: t(($) => $.settings.privacy.lookupError),
@@ -236,7 +251,7 @@ function PrivacyLookup({ workspaceId }: { workspaceId: string }) {
     setAddress(looked)
   }
   const lookup = useQuery({
-    ...siteContactsLookupOptions({ path: { workspaceId }, query: { address } }),
+    ...privacyLookupOptions(workspaceId, address),
     enabled: address !== '',
     retry: false,
   })

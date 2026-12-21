@@ -329,14 +329,14 @@ func WorkspacesWorkspaceIdContactsContactIdEvents(workspaceId, contactId string)
 	return applink.NewEndpoint("/workspaces/{workspaceId}/contacts/{contactId}/events").Link(workspaceId, contactId)
 }
 
-// WorkspacesWorkspaceIdContactsImport is the link of the app's page /workspaces/$workspaceId/contacts/import.
-func WorkspacesWorkspaceIdContactsImport(workspaceId string) applink.Link {
-	return applink.NewEndpoint("/workspaces/{workspaceId}/contacts/import").Link(workspaceId)
-}
-
 // WorkspacesWorkspaceIdContactsImportsImportId is the link of the app's page /workspaces/$workspaceId/contacts/imports/$importId.
 func WorkspacesWorkspaceIdContactsImportsImportId(workspaceId, importId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/contacts/imports/{importId}").Link(workspaceId, importId)
+}
+
+// WorkspacesWorkspaceIdContactsImportsNew is the link of the app's page /workspaces/$workspaceId/contacts/imports/new.
+func WorkspacesWorkspaceIdContactsImportsNew(workspaceId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/contacts/imports/new").Link(workspaceId)
 }
 
 // WorkspacesWorkspaceIdCustomFields is the link of the app's page /workspaces/$workspaceId/custom-fields.

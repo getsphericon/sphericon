@@ -154,7 +154,7 @@ model CreateConfirmationInput {
 
 // Consent narrows through /api and MCP, and widens only by the evidence of consent the customer
 // collected (ADR 0016, 0077): there is deliberately no operation to resubscribe, to lift an opt-out
-// or to lift a suppression. Do not add one. The one exception is `Unsubscribes.lift` (ADR 0270): it
+// or to lift a suppression. Do not add one. The one exception is `UnsubscribeLifts.create` (ADR 0270): it
 // lifts an email opt-out an API token recorded, and it is no MCP tool.
 @route("/suppressions")
 @tag("Consent")
@@ -173,7 +173,7 @@ namespace Suppressions {
     | Created<SuppressionResource>
     | ApiProblem;
 
-  /** List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no address filter: an address is looked up with `POST /destinations/lookup`. */
+  /** List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no address filter: an address is looked up with `POST /destination-lookups`. */
   @list
   @get
   @requiresScopes(#[ApiTokenScope.contactsRead])
@@ -189,25 +189,9 @@ namespace Suppressions {
   ): RateLimited<SuppressionResource> | ApiProblem;
 }
 
-@route("/unsubscribes")
+@route("/unsubscribe-lifts")
 @tag("Consent")
-namespace Unsubscribes {
-  /**
-   * Record that a destination unsubscribed from a sending source, for an opt-out that reached you
-   * by any route. On `email` the request names the `sendingSource` the person left: `broadcasts`,
-   * an Automation, a Topic, or `everything`. On `telegram` and `sms` it is `everything`
-   * and may be left out. Idempotent. An opt-out recorded by an
-   * API token has the `via` `api`, which `POST /unsubscribes/lift` can lift; one an Agent connection
-   * records is `manual`. A later opt-out by any other route replaces the `via` of a standing `api`
-   * one and counts no second unsubscribe. Lifting a Suppression is not available through the API.
-   */
-  @post
-  @requiresScopes(#[ApiTokenScope.contactsWrite])
-  @effect(Effect.create)
-  op create(...IdempotencyKeyHeader, @body body: CreateUnsubscribeInput):
-    | Created<UnsubscribeResource>
-    | ApiProblem;
-
+namespace UnsubscribeLifts {
   /**
    * Lift the email opt-out you recorded (ADR 0270), for the box a person ticks again in your own
    * account page. The body names the Channel (`email` only), the address and the Sending source
@@ -221,14 +205,33 @@ namespace Unsubscribes {
    * consent observations (ADR 0154) at the time of the call. It is not an MCP tool.
    */
   @post
-  @route("/lift")
   @requiresScopes(#[ApiTokenScope.contactsWrite])
   @effect(Effect.change)
-  op lift(...IdempotencyKeyHeader, @body body: CreateUnsubscribeInput):
+  op create(...IdempotencyKeyHeader, @body body: CreateUnsubscribeInput):
     | RateLimited<LiftUnsubscribeResult>
     | ApiProblem;
+}
 
-  /** List the Unsubscribes that stand, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`. */
+@route("/unsubscribes")
+@tag("Consent")
+namespace Unsubscribes {
+  /**
+   * Record that a destination unsubscribed from a sending source, for an opt-out that reached you
+   * by any route. On `email` the request names the `sendingSource` the person left: `broadcasts`,
+   * an Automation, a Topic, or `everything`. On `telegram` and `sms` it is `everything`
+   * and may be left out. Idempotent. An opt-out recorded by an
+   * API token has the `via` `api`, which `POST /unsubscribe-lifts` can lift; one an Agent connection
+   * records is `manual`. A later opt-out by any other route replaces the `via` of a standing `api`
+   * one and counts no second unsubscribe. Lifting a Suppression is not available through the API.
+   */
+  @post
+  @requiresScopes(#[ApiTokenScope.contactsWrite])
+  @effect(Effect.create)
+  op create(...IdempotencyKeyHeader, @body body: CreateUnsubscribeInput):
+    | Created<UnsubscribeResource>
+    | ApiProblem;
+
+  /** List the Unsubscribes that stand, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`. */
   @list
   @get
   @requiresScopes(#[ApiTokenScope.contactsRead])
@@ -309,7 +312,7 @@ namespace Confirmations {
     | Created<ConfirmationResource>
     | ApiProblem;
 
-  /** List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`. */
+  /** List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`. */
   @list
   @get
   @requiresScopes(#[ApiTokenScope.contactsRead])
@@ -485,7 +488,7 @@ namespace EngagementTrackingRefusals {
 
 @tag("Consent")
 namespace EngagementTracking {
-  /** List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`. */
+  /** List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`. */
   @route("/engagement-tracking-consents")
   @list
   @get
@@ -544,9 +547,9 @@ model DestinationState {
   engagementTracking: EngagementTrackingConsent;
 }
 
-@route("/destinations")
+@route("/destination-lookups")
 @tag("Consent")
-namespace Destinations {
+namespace DestinationLookups {
   /**
    * Look up the state of a Destination by its address, which travels in the body so that no
    * personal data is in a URL: its Suppression, its Confirmation, its Unsubscribes and its
@@ -554,11 +557,10 @@ namespace Destinations {
    * one suppressed before the person signed up, and it answers the rows the send path reads. It
    * only reads and takes no `Idempotency-Key`.
    */
-  @route("/lookup")
   @post
   @requiresScopes(#[ApiTokenScope.contactsRead])
   @effect(Effect.read)
-  op lookup(@body body: LookupDestinationInput):
+  op create(@body body: LookupDestinationInput):
     | RateLimited<DestinationState>
     | ApiProblem;
 }

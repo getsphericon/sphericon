@@ -255,48 +255,56 @@ interface SiteContacts
       #[Permission.contactsErase],
       SiteContactsListFilter,
       SiteContactListItem
-    > {
+    > {}
+
+@@doc(
+  SiteContacts.delete,
+  "Erase a contact (GDPR Art. 17): its personal data is removed, delivery records are anonymized and its opt-outs survive. Owner or admin only."
+);
+
+/** The email address a Privacy request names. It travels in the body, never in a URL (ADR 0330). */
+model SitePrivacyRequestInput {
   /**
-   * Export everything held about one contact as a streamed JSON download.
-   * Identify the contact by exactly one of `id` or `email`. Owners and admins only.
+   * The email address, as typed. The schema checks no format: the server trims and lowercases it,
+   * and refuses it (400) unless it is a single plain address.
    */
-  @collectionAction(SiteContactResource, "export")
-  @autoRoute
-  @requiresPermissions(#[Permission.contactsExport])
-  export(
-    ...ResourceCollectionParameters<SiteContactResource>,
+  @minLength(1)
+  @maxLength(320)
+  email: string;
+}
 
-    /** The contact's id */
-    @query id?: EntityId,
+/** The email address or phone number a Privacy request lookup names */
+model SitePrivacyLookupInput {
+  /**
+   * The email address or the phone number, as typed. The schema checks no format: the server
+   * reads a value with an `@` as an email address, trimmed and lowercased, and any other as a
+   * phone number with its country code, and refuses it (400) unless it is a single plain address
+   * or a valid number.
+   */
+  @minLength(1)
+  @maxLength(320)
+  address: string;
+}
 
-    /** The contact's email address */
-    @query email?: EmailAddress,
-  ): ContactExportDownload | ContactExportTypedDownload | Problem;
-
+@route("/workspaces/{workspaceId}/privacy-lookups")
+@tag("Site Contacts")
+namespace SitePrivacyLookups {
   /**
    * Look up what the Workspace holds for one email address or phone number (a Privacy request):
    * counts, and the opt-outs, Suppressions and tracking refusals that still stand for it. An address
-   * nothing holds answers with zeros and empty lists, not 404. Owner or admin only.
+   * nothing holds answers with zeros and empty lists, not 404. The address travels in the body, so
+   * that no personal data is in a URL. It reads and stores nothing. Owner or admin only.
    */
-  @get
-  @collectionAction(SiteContactResource, "lookup")
-  @autoRoute
+  @post
   @requiresPermissions(#[Permission.contactsErase])
-  lookup(
-    ...ResourceCollectionParameters<SiteContactResource>,
+  op create(@path workspaceId: EntityId, @body body: SitePrivacyLookupInput):
+    | SiteContactHoldings
+    | Problem;
+}
 
-    /**
-     * The email address or the phone number, as typed. The schema checks no format: the server
-     * reads a value with an `@` as an email address, trimmed and lowercased, and any other as a
-     * phone number with its country code, and refuses it (400) unless it is a single plain address
-     * or a valid number.
-     */
-    @minLength(1)
-    @maxLength(320)
-    @query
-    address: string,
-  ): SiteContactHoldings | Problem;
-
+@route("/workspaces/{workspaceId}/privacy-erasures")
+@tag("Site Contacts")
+namespace SitePrivacyErasures {
   /**
    * Erase by email address (GDPR Art. 17, a Privacy request), the same Erasure as
    * deleting a contact: personal data is removed, delivery records to the address
@@ -304,22 +312,39 @@ interface SiteContacts
    * 404 when neither a contact nor delivery records hold the address. Owner or
    * admin only.
    */
-  @delete
-  @collectionAction(SiteContactResource, "erase")
-  @autoRoute
+  @post
   @requiresPermissions(#[Permission.contactsErase])
-  erase(
-    ...ResourceCollectionParameters<SiteContactResource>,
-
-    /**
-     * The email address to erase, as typed. The schema checks no format: the server trims and
-     * lowercases it, and refuses it (400) unless it is a single plain address.
-     */
-    @maxLength(320) @query email: string,
-  ): NoContentResponse | Problem;
+  op create(@path workspaceId: EntityId, @body body: SitePrivacyRequestInput):
+    | NoContentResponse
+    | Problem;
 }
 
-@@doc(
-  SiteContacts.delete,
-  "Erase a contact (GDPR Art. 17): its personal data is removed, delivery records are anonymized and its opt-outs survive. Owner or admin only."
-);
+@route("/workspaces/{workspaceId}/privacy-data-exports")
+@tag("Site Contacts")
+namespace SitePrivacyDataExports {
+  /**
+   * Export everything held about the contact that holds one email address (a Privacy request) as a
+   * streamed JSON download, as the export of a contact by id does. Owners and admins only.
+   */
+  @post
+  @requiresPermissions(#[Permission.contactsExport])
+  op create(@path workspaceId: EntityId, @body body: SitePrivacyRequestInput):
+    | ContactExportDownload
+    | Problem;
+}
+
+@route("/workspaces/{workspaceId}/contacts/{contactId}/data-exports")
+@tag("Site Contacts")
+namespace SiteContactDataExports {
+  /**
+   * Export everything held about one contact as a streamed JSON download. Owners and admins only.
+   */
+  @post
+  @requiresPermissions(#[Permission.contactsExport])
+  op create(
+    @path workspaceId: EntityId,
+
+    /** The id of the contact */
+    @path contactId: EntityId,
+  ): ContactExportDownload | Problem;
+}

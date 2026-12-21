@@ -593,10 +593,10 @@ func (c *InputsImpl) ContactCsvExportFollow(source site.SiteContactCsvExportsDow
 	// contactsexportOpenInput.Session: ignore
 	return contactsexportOpenInput
 }
-func (c *InputsImpl) ContactExport(source site.SiteContactsExportParams) dataexport.OpenInput {
+func (c *InputsImpl) ContactDataExport(source site.SiteContactDataExportsCreateParams) dataexport.OpenInput {
 	var dataexportOpenInput dataexport.OpenInput
-	dataexportOpenInput.ID = entityIDPtrIn(source.ID)
-	dataexportOpenInput.Email = emailPtrIn(source.Email)
+	dataexportOpenInput.ID = entityKeyPtrIn(source.ContactId)
+	// dataexportOpenInput.Email: ignore
 	return dataexportOpenInput
 }
 func (c *InputsImpl) ContactImportConsentChannelIn(source site.ContactImportConsentChannel) channels.Channel {
@@ -1651,6 +1651,15 @@ func (c *InputsImpl) PreviewWaitOutcome(source site.PreviewWaitOutcome) automati
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return automationsWaitOutcome
+}
+func (c *InputsImpl) PrivacyDataExport(source *site.SitePrivacyRequestInput) dataexport.OpenInput {
+	var dataexportOpenInput dataexport.OpenInput
+	if source != nil {
+		// dataexportOpenInput.ID: ignore
+		pString := (*source).Email
+		dataexportOpenInput.Email = &pString
+	}
+	return dataexportOpenInput
 }
 func (c *InputsImpl) ProfileChange(source *site.SiteUpdateMeInput) users.ProfileChange {
 	var usersProfileChange users.ProfileChange

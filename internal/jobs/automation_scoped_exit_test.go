@@ -244,7 +244,7 @@ func TestReturningToATopicRestoresLaterEmailWithoutRevivingAnExitedEnrollment(t 
 
 	now = now.Add(time.Minute)
 	// test writes: lift precisely the Topic opt-out before the next email is due.
-	lifted, err := api.UnsubscribesLift(ctx, body, externalapi.UnsubscribesLiftParams{})
+	lifted, err := api.UnsubscribeLiftsCreate(ctx, body, externalapi.UnsubscribeLiftsCreateParams{})
 	require.NoError(t, err)
 	require.True(t, lifted.Lifted)
 	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})

@@ -28,7 +28,7 @@ module Sphericon
           super(path_parameters, request_adapter, "{+baseurl}/engagement-tracking-consents{?cursor,limit}")
         end
 
-        # List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+        # List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
         # @return a Fiber of engagement_tracking_consent_list
         def get(request_configuration = nil)
@@ -38,7 +38,7 @@ module Sphericon
           @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::EngagementTrackingConsentList.create_from_discriminator_value(pn) }, error_mapping)
         end
 
-        # List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+        # List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
         # @return a request_information
         def to_get_request_information(request_configuration = nil)
@@ -64,7 +64,7 @@ module Sphericon
           EngagementTrackingConsentsRequestBuilder.new(raw_url, @request_adapter)
         end
 
-        # List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+        # List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
         class EngagementTrackingConsentsRequestBuilderGetQueryParameters
           # The `nextCursor` of the page before, opaque; absent for the first page
           attr_accessor :cursor

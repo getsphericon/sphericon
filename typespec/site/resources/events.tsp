@@ -159,17 +159,6 @@ namespace SiteEvents {
     @query includeMachine?: boolean,
   ): Page<SiteEventResource> | Problem;
 
-  /** The last 30 report days of one Contact's events, by occurrence and action. */
-  @collectionAction(SiteEventResource, "contact-timeline")
-  @get
-  @autoRoute
-  @requiresPermissions(#[])
-  op contactTimeline(
-    ...ResourceCollectionParameters<SiteEventResource>,
-    @query contactId: EntityId,
-    @query includeMachine?: boolean,
-  ): SiteContactTimeline | Problem;
-
   /** Distinct event actions in the workspace, sorted — powers the segment builder */
   @collectionAction(SiteEventResource, "actions")
   @get
@@ -254,4 +243,20 @@ namespace SiteLiveEvents {
     @query outcome?: SiteTrackingOutcome,
     @query identifier?: string,
   ): Page<SiteTrackingAttempt> | Problem;
+}
+
+@route("/workspaces/{workspaceId}/contacts/{contactId}/timeline")
+@tag("Site Events")
+namespace SiteContactTimelines {
+  /** The last 30 report days of one Contact's events, by occurrence and action. */
+  @get
+  @requiresPermissions(#[])
+  op get(
+    @path workspaceId: EntityId,
+
+    /** The id of the contact */
+    @path contactId: EntityId,
+
+    @query includeMachine?: boolean,
+  ): SiteContactTimeline | Problem;
 }

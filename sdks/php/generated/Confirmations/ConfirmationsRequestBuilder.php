@@ -45,7 +45,7 @@ class ConfirmationsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+     * List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
      * @param ConfirmationsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<ConfirmationList|null>
      * @throws Exception
@@ -74,7 +74,7 @@ class ConfirmationsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+     * List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
      * @param ConfirmationsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */

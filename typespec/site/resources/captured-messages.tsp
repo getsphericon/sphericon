@@ -109,11 +109,8 @@ namespace SiteCapturedMessages {
     | Problem;
 
   /** Delete every Captured message of the workspace. Every member may delete. */
-  @collectionAction(SiteCapturedMessageResource, "all")
+  @route("/workspaces/{workspaceId}/captured-messages")
   @delete
-  @autoRoute
   @requiresPermissions(#[])
-  op deleteAll(...ResourceCollectionParameters<SiteCapturedMessageResource>):
-    | NoContentResponse
-    | Problem;
+  op deleteAll(@path workspaceId: EntityId): NoContentResponse | Problem;
 }

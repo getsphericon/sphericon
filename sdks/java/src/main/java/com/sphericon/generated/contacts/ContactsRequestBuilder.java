@@ -10,8 +10,6 @@ import com.microsoft.kiota.RequestOption;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
 import com.sphericon.generated.contacts.batch.BatchRequestBuilder;
-import com.sphericon.generated.contacts.erasures.ErasuresRequestBuilder;
-import com.sphericon.generated.contacts.exports.ExportsRequestBuilder;
 import com.sphericon.generated.contacts.item.WithContactItemRequestBuilder;
 import com.sphericon.generated.models.ContactList;
 import com.sphericon.generated.models.ContactResource;
@@ -33,22 +31,6 @@ public class ContactsRequestBuilder extends BaseRequestBuilder {
     @jakarta.annotation.Nonnull
     public BatchRequestBuilder batch() {
         return new BatchRequestBuilder(pathParameters, requestAdapter);
-    }
-    /**
-     * The erasures property
-     * @return a {@link ErasuresRequestBuilder}
-     */
-    @jakarta.annotation.Nonnull
-    public ErasuresRequestBuilder erasures() {
-        return new ErasuresRequestBuilder(pathParameters, requestAdapter);
-    }
-    /**
-     * The exports property
-     * @return a {@link ExportsRequestBuilder}
-     */
-    @jakarta.annotation.Nonnull
-    public ExportsRequestBuilder exports() {
-        return new ExportsRequestBuilder(pathParameters, requestAdapter);
     }
     /**
      * Gets an item from the com.sphericon.generated.contacts.item collection

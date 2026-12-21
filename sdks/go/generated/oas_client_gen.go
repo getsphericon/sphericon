@@ -349,7 +349,7 @@ type Invoker interface {
 	// ConfirmationsList invokes Confirmations_list operation.
 	//
 	// List the Confirmations, a page at a time. The list has no address filter: an address is looked up
-	// with `POST /destinations/lookup`.
+	// with `POST /destination-lookups`.
 	//
 	// GET /confirmations
 	ConfirmationsList(ctx context.Context, params ConfirmationsListParams) (*ConfirmationListHeaders, error)
@@ -515,24 +515,15 @@ type Invoker interface {
 	//
 	// GET /contacts/{contactId}/consent
 	ContactConsentsGet(ctx context.Context, params ContactConsentsGetParams) (*ContactConsentHeaders, error)
-	// ContactErasuresCreate invokes ContactErasures_create operation.
-	//
-	// Erase a contact by `id`, by `email` (also anonymizes delivery records to an address that never had a
-	// contact) or by `visitorId` (an anonymous visitor and its events), exactly one of the three, named in
-	// the body (GDPR Art. 17; ADR 0222). The same rules as deleting by id apply. Requires the
-	// contacts:erase scope.
-	//
-	// POST /contacts/erasures
-	ContactErasuresCreate(ctx context.Context, request *ContactErasureInput, params ContactErasuresCreateParams) (*ContactErasuresCreateNoContent, error)
-	// ContactExportsCreate invokes ContactExports_create operation.
+	// ContactDataExportsCreate invokes ContactDataExports_create operation.
 	//
 	// Export everything held about one contact as a streamed JSON download: the contact, its custom
 	// fields, tags, visitors, all events, its opt-outs (unsubscribes, suppressions, confirmations) and
-	// delivery metadata. Rendered message bodies are not included. The body names the contact by exactly
-	// one of `id` or `email`: no address is ever put in a URL (ADR 0222).
+	// delivery metadata. Rendered message bodies are not included. The download is `application/json`, a
+	// `ContactExportDocument`.
 	//
-	// POST /contacts/exports
-	ContactExportsCreate(ctx context.Context, request *ContactExportInput, params ContactExportsCreateParams) (ContactExportsCreateRes, error)
+	// POST /contacts/{contactId}/data-exports
+	ContactDataExportsCreate(ctx context.Context, params ContactDataExportsCreateParams) (*ContactExportDocumentHeaders, error)
 	// ContactsBatchUpsert invokes ContactsBatch_upsert operation.
 	//
 	// Upsert up to 1000 contacts by alias keys; a failing item does not affect the others. An item that
@@ -602,7 +593,7 @@ type Invoker interface {
 	//
 	// PATCH /custom-fields/{customFieldId}
 	CustomFieldsUpdate(ctx context.Context, request *UpdateCustomFieldInput, params CustomFieldsUpdateParams) (*CustomFieldResourceHeaders, error)
-	// DestinationsLookup invokes Destinations_lookup operation.
+	// DestinationLookupsCreate invokes DestinationLookups_create operation.
 	//
 	// Look up the state of a Destination by its address, which travels in the body so that no personal
 	// data is in a URL: its Suppression, its Confirmation, its Unsubscribes and its Engagement tracking
@@ -610,8 +601,8 @@ type Invoker interface {
 	// person signed up, and it answers the rows the send path reads. It only reads and takes no
 	// `Idempotency-Key`.
 	//
-	// POST /destinations/lookup
-	DestinationsLookup(ctx context.Context, request *LookupDestinationInput) (*DestinationStateHeaders, error)
+	// POST /destination-lookups
+	DestinationLookupsCreate(ctx context.Context, request *LookupDestinationInput) (*DestinationStateHeaders, error)
 	// EmailBroadcastsCreate invokes EmailBroadcasts_create operation.
 	//
 	// Create a draft email broadcast.
@@ -702,7 +693,7 @@ type Invoker interface {
 	// EngagementTrackingList invokes EngagementTracking_list operation.
 	//
 	// List the Engagement tracking consents that are recorded, a page at a time. The list has no address
-	// filter: an address is looked up with `POST /destinations/lookup`.
+	// filter: an address is looked up with `POST /destination-lookups`.
 	//
 	// GET /engagement-tracking-consents
 	EngagementTrackingList(ctx context.Context, params EngagementTrackingListParams) (*EngagementTrackingConsentListHeaders, error)
@@ -809,6 +800,22 @@ type Invoker interface {
 	//
 	// POST /preference-links
 	PreferenceLinksCreate(ctx context.Context, request *CreatePreferenceLinkInput, params PreferenceLinksCreateParams) (*PreferenceLinkResourceHeaders, error)
+	// PrivacyDataExportsCreate invokes PrivacyDataExports_create operation.
+	//
+	// Export everything held about the contact that holds one email address (a Privacy request), as
+	// `POST /contacts/{contactId}/data-exports` does. The address travels in the body, so that no personal
+	// data is in a URL (ADR 0222). It answers 404 when no contact holds the address.
+	//
+	// POST /privacy-data-exports
+	PrivacyDataExportsCreate(ctx context.Context, request *PrivacyRequestInput) (*ContactExportDocumentHeaders, error)
+	// PrivacyErasuresCreate invokes PrivacyErasures_create operation.
+	//
+	// Erase by email address (GDPR Art. 17, a Privacy request): the same Erasure as deleting the contact
+	// that holds it, and it also anonymizes delivery records to an address that never had a contact. The
+	// address travels in the body (ADR 0222). Requires the contacts:erase scope.
+	//
+	// POST /privacy-erasures
+	PrivacyErasuresCreate(ctx context.Context, request *PrivacyRequestInput, params PrivacyErasuresCreateParams) (*PrivacyErasuresCreateNoContent, error)
 	// RuleFiringsList invokes RuleFirings_list operation.
 	//
 	// List a Rule's Firings, newest first. Needs the automations:read scope.
@@ -1054,7 +1061,7 @@ type Invoker interface {
 	// SuppressionsList invokes Suppressions_list operation.
 	//
 	// List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no
-	// address filter: an address is looked up with `POST /destinations/lookup`.
+	// address filter: an address is looked up with `POST /destination-lookups`.
 	//
 	// GET /suppressions
 	SuppressionsList(ctx context.Context, params SuppressionsListParams) (*SuppressionListHeaders, error)
@@ -1225,25 +1232,7 @@ type Invoker interface {
 	//
 	// POST /tracking-domains/{trackingDomainId}/verify
 	TrackingDomainsVerify(ctx context.Context, params TrackingDomainsVerifyParams) (*TrackingDomainsGetOKHeaders, error)
-	// UnsubscribesCreate invokes Unsubscribes_create operation.
-	//
-	// Record that a destination unsubscribed from a sending source, for an opt-out that reached you by any
-	// route. On `email` the request names the `sendingSource` the person left: `broadcasts`, an
-	// Automation, a Topic, or `everything`. On `telegram` and `sms` it is `everything` and may be left
-	// out. Idempotent. An opt-out recorded by an API token has the `via` `api`, which
-	// `POST /unsubscribes/lift` can lift; one an Agent connection records is `manual`. A later opt-out by
-	// any other route replaces the `via` of a standing `api` one and counts no second unsubscribe. Lifting
-	// a Suppression is not available through the API.
-	//
-	// POST /unsubscribes
-	UnsubscribesCreate(ctx context.Context, request *CreateUnsubscribeInput, params UnsubscribesCreateParams) (*UnsubscribeResourceHeaders, error)
-	// UnsubscribesGet invokes Unsubscribes_get operation.
-	//
-	// Read an Unsubscribe by its id, the one a create answered.
-	//
-	// GET /unsubscribes/{unsubscribeId}
-	UnsubscribesGet(ctx context.Context, params UnsubscribesGetParams) (*UnsubscribesGetOKHeaders, error)
-	// UnsubscribesLift invokes Unsubscribes_lift operation.
+	// UnsubscribeLiftsCreate invokes UnsubscribeLifts_create operation.
 	//
 	// Lift the email opt-out you recorded (ADR 0270), for the box a person ticks again in your own account
 	// page. The body names the Channel (`email` only), the address and the Sending source (`broadcasts` if
@@ -1256,15 +1245,40 @@ type Invoker interface {
 	// leaves a Broadcast's unsubscribe count as it was. The lift takes the place of the opt-out in the
 	// order of consent observations (ADR 0154) at the time of the call. It is not an MCP tool.
 	//
-	// POST /unsubscribes/lift
-	UnsubscribesLift(ctx context.Context, request *CreateUnsubscribeInput, params UnsubscribesLiftParams) (*LiftUnsubscribeResultHeaders, error)
+	// POST /unsubscribe-lifts
+	UnsubscribeLiftsCreate(ctx context.Context, request *CreateUnsubscribeInput, params UnsubscribeLiftsCreateParams) (*LiftUnsubscribeResultHeaders, error)
+	// UnsubscribesCreate invokes Unsubscribes_create operation.
+	//
+	// Record that a destination unsubscribed from a sending source, for an opt-out that reached you by any
+	// route. On `email` the request names the `sendingSource` the person left: `broadcasts`, an
+	// Automation, a Topic, or `everything`. On `telegram` and `sms` it is `everything` and may be left
+	// out. Idempotent. An opt-out recorded by an API token has the `via` `api`, which
+	// `POST /unsubscribe-lifts` can lift; one an Agent connection records is `manual`. A later opt-out by
+	// any other route replaces the `via` of a standing `api` one and counts no second unsubscribe. Lifting
+	// a Suppression is not available through the API.
+	//
+	// POST /unsubscribes
+	UnsubscribesCreate(ctx context.Context, request *CreateUnsubscribeInput, params UnsubscribesCreateParams) (*UnsubscribeResourceHeaders, error)
+	// UnsubscribesGet invokes Unsubscribes_get operation.
+	//
+	// Read an Unsubscribe by its id, the one a create answered.
+	//
+	// GET /unsubscribes/{unsubscribeId}
+	UnsubscribesGet(ctx context.Context, params UnsubscribesGetParams) (*UnsubscribesGetOKHeaders, error)
 	// UnsubscribesList invokes Unsubscribes_list operation.
 	//
 	// List the Unsubscribes that stand, a page at a time. The list has no address filter: an address is
-	// looked up with `POST /destinations/lookup`.
+	// looked up with `POST /destination-lookups`.
 	//
 	// GET /unsubscribes
 	UnsubscribesList(ctx context.Context, params UnsubscribesListParams) (*UnsubscribeListHeaders, error)
+	// VisitorsDelete invokes Visitors_delete operation.
+	//
+	// Erase an anonymous visitor and its events (GDPR Art. 17), named by the id the tracker or a customer
+	// data platform gave it. It needs no contact. Requires the contacts:erase scope.
+	//
+	// DELETE /visitors/{visitorId}
+	VisitorsDelete(ctx context.Context, params VisitorsDeleteParams) (*VisitorsDeleteNoContent, error)
 	// WebhooksCreate invokes Webhooks_create operation.
 	//
 	// Create a webhook endpoint. Selecting Suppression events also requires suppressions:write.
@@ -7186,7 +7200,7 @@ func (c *Client) sendConfirmationsGet(ctx context.Context, params ConfirmationsG
 // ConfirmationsList invokes Confirmations_list operation.
 //
 // List the Confirmations, a page at a time. The list has no address filter: an address is looked up
-// with `POST /destinations/lookup`.
+// with `POST /destination-lookups`.
 //
 // GET /confirmations
 func (c *Client) ConfirmationsList(ctx context.Context, params ConfirmationsListParams) (*ConfirmationListHeaders, error) {
@@ -10706,160 +10720,24 @@ func (c *Client) sendContactConsentsGet(ctx context.Context, params ContactConse
 	return result, nil
 }
 
-// ContactErasuresCreate invokes ContactErasures_create operation.
-//
-// Erase a contact by `id`, by `email` (also anonymizes delivery records to an address that never had a
-// contact) or by `visitorId` (an anonymous visitor and its events), exactly one of the three, named in
-// the body (GDPR Art. 17; ADR 0222). The same rules as deleting by id apply. Requires the
-// contacts:erase scope.
-//
-// POST /contacts/erasures
-func (c *Client) ContactErasuresCreate(ctx context.Context, request *ContactErasureInput, params ContactErasuresCreateParams) (*ContactErasuresCreateNoContent, error) {
-	res, err := c.sendContactErasuresCreate(ctx, request, params)
-	return res, err
-}
-
-func (c *Client) sendContactErasuresCreate(ctx context.Context, request *ContactErasureInput, params ContactErasuresCreateParams) (res *ContactErasuresCreateNoContent, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("ContactErasures_create"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/contacts/erasures"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, ContactErasuresCreateOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [1]string
-	pathParts[0] = "/contacts/erasures"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeContactErasuresCreateRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	stage = "EncodeHeaderParams"
-	h := uri.NewHeaderEncoder(r.Header)
-	{
-		cfg := uri.HeaderParameterEncodingConfig{
-			Name:    "Idempotency-Key",
-			Explode: false,
-		}
-		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.IdempotencyKey.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode header")
-		}
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, ContactErasuresCreateOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"BearerAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeContactErasuresCreateResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// ContactExportsCreate invokes ContactExports_create operation.
+// ContactDataExportsCreate invokes ContactDataExports_create operation.
 //
 // Export everything held about one contact as a streamed JSON download: the contact, its custom
 // fields, tags, visitors, all events, its opt-outs (unsubscribes, suppressions, confirmations) and
-// delivery metadata. Rendered message bodies are not included. The body names the contact by exactly
-// one of `id` or `email`: no address is ever put in a URL (ADR 0222).
+// delivery metadata. Rendered message bodies are not included. The download is `application/json`, a
+// `ContactExportDocument`.
 //
-// POST /contacts/exports
-func (c *Client) ContactExportsCreate(ctx context.Context, request *ContactExportInput, params ContactExportsCreateParams) (ContactExportsCreateRes, error) {
-	res, err := c.sendContactExportsCreate(ctx, request, params)
+// POST /contacts/{contactId}/data-exports
+func (c *Client) ContactDataExportsCreate(ctx context.Context, params ContactDataExportsCreateParams) (*ContactExportDocumentHeaders, error) {
+	res, err := c.sendContactDataExportsCreate(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendContactExportsCreate(ctx context.Context, request *ContactExportInput, params ContactExportsCreateParams) (res ContactExportsCreateRes, err error) {
+func (c *Client) sendContactDataExportsCreate(ctx context.Context, params ContactDataExportsCreateParams) (res *ContactExportDocumentHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("ContactExports_create"),
+		otelogen.OperationID("ContactDataExports_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/contacts/exports"),
+		semconv.URLTemplateKey.String("/contacts/{contactId}/data-exports"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -10875,7 +10753,7 @@ func (c *Client) sendContactExportsCreate(ctx context.Context, request *ContactE
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, ContactExportsCreateOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, ContactDataExportsCreateOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -10892,8 +10770,30 @@ func (c *Client) sendContactExportsCreate(ctx context.Context, request *ContactE
 
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [1]string
-	pathParts[0] = "/contacts/exports"
+	var pathParts [3]string
+	pathParts[0] = "/contacts/"
+	{
+		// Encode "contactId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "contactId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.ContactId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/data-exports"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -10901,30 +10801,13 @@ func (c *Client) sendContactExportsCreate(ctx context.Context, request *ContactE
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
-	if err := encodeContactExportsCreateRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	stage = "EncodeHeaderParams"
-	h := uri.NewHeaderEncoder(r.Header)
-	{
-		cfg := uri.HeaderParameterEncodingConfig{
-			Name:    "Accept",
-			Explode: false,
-		}
-		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-			return params.Accept.EncodeURI(e)
-		}); err != nil {
-			return res, errors.Wrap(err, "encode header")
-		}
-	}
 
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
 			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, ContactExportsCreateOperation, r); {
+			switch err := c.securityBearerAuth(ctx, ContactDataExportsCreateOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -10967,7 +10850,7 @@ func (c *Client) sendContactExportsCreate(ctx context.Context, request *ContactE
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeContactExportsCreateResponse(resp)
+	result, err := decodeContactDataExportsCreateResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -12409,7 +12292,7 @@ func (c *Client) sendCustomFieldsUpdate(ctx context.Context, request *UpdateCust
 	return result, nil
 }
 
-// DestinationsLookup invokes Destinations_lookup operation.
+// DestinationLookupsCreate invokes DestinationLookups_create operation.
 //
 // Look up the state of a Destination by its address, which travels in the body so that no personal
 // data is in a URL: its Suppression, its Confirmation, its Unsubscribes and its Engagement tracking
@@ -12417,17 +12300,17 @@ func (c *Client) sendCustomFieldsUpdate(ctx context.Context, request *UpdateCust
 // person signed up, and it answers the rows the send path reads. It only reads and takes no
 // `Idempotency-Key`.
 //
-// POST /destinations/lookup
-func (c *Client) DestinationsLookup(ctx context.Context, request *LookupDestinationInput) (*DestinationStateHeaders, error) {
-	res, err := c.sendDestinationsLookup(ctx, request)
+// POST /destination-lookups
+func (c *Client) DestinationLookupsCreate(ctx context.Context, request *LookupDestinationInput) (*DestinationStateHeaders, error) {
+	res, err := c.sendDestinationLookupsCreate(ctx, request)
 	return res, err
 }
 
-func (c *Client) sendDestinationsLookup(ctx context.Context, request *LookupDestinationInput) (res *DestinationStateHeaders, err error) {
+func (c *Client) sendDestinationLookupsCreate(ctx context.Context, request *LookupDestinationInput) (res *DestinationStateHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("Destinations_lookup"),
+		otelogen.OperationID("DestinationLookups_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/destinations/lookup"),
+		semconv.URLTemplateKey.String("/destination-lookups"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -12443,7 +12326,7 @@ func (c *Client) sendDestinationsLookup(ctx context.Context, request *LookupDest
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, DestinationsLookupOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, DestinationLookupsCreateOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -12461,7 +12344,7 @@ func (c *Client) sendDestinationsLookup(ctx context.Context, request *LookupDest
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
 	var pathParts [1]string
-	pathParts[0] = "/destinations/lookup"
+	pathParts[0] = "/destination-lookups"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -12469,7 +12352,7 @@ func (c *Client) sendDestinationsLookup(ctx context.Context, request *LookupDest
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
-	if err := encodeDestinationsLookupRequest(request, r); err != nil {
+	if err := encodeDestinationLookupsCreateRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
 	}
 
@@ -12478,7 +12361,7 @@ func (c *Client) sendDestinationsLookup(ctx context.Context, request *LookupDest
 		var satisfied bitset
 		{
 			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, DestinationsLookupOperation, r); {
+			switch err := c.securityBearerAuth(ctx, DestinationLookupsCreateOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -12521,7 +12404,7 @@ func (c *Client) sendDestinationsLookup(ctx context.Context, request *LookupDest
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeDestinationsLookupResponse(resp)
+	result, err := decodeDestinationLookupsCreateResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -13767,7 +13650,7 @@ func (c *Client) sendEngagementTrackingGrantsCreate(ctx context.Context, request
 // EngagementTrackingList invokes EngagementTracking_list operation.
 //
 // List the Engagement tracking consents that are recorded, a page at a time. The list has no address
-// filter: an address is looked up with `POST /destinations/lookup`.
+// filter: an address is looked up with `POST /destination-lookups`.
 //
 // GET /engagement-tracking-consents
 func (c *Client) EngagementTrackingList(ctx context.Context, params EngagementTrackingListParams) (*EngagementTrackingConsentListHeaders, error) {
@@ -15926,6 +15809,259 @@ func (c *Client) sendPreferenceLinksCreate(ctx context.Context, request *CreateP
 
 	stage = "DecodeResponse"
 	result, err := decodePreferenceLinksCreateResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// PrivacyDataExportsCreate invokes PrivacyDataExports_create operation.
+//
+// Export everything held about the contact that holds one email address (a Privacy request), as
+// `POST /contacts/{contactId}/data-exports` does. The address travels in the body, so that no personal
+// data is in a URL (ADR 0222). It answers 404 when no contact holds the address.
+//
+// POST /privacy-data-exports
+func (c *Client) PrivacyDataExportsCreate(ctx context.Context, request *PrivacyRequestInput) (*ContactExportDocumentHeaders, error) {
+	res, err := c.sendPrivacyDataExportsCreate(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendPrivacyDataExportsCreate(ctx context.Context, request *PrivacyRequestInput) (res *ContactExportDocumentHeaders, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("PrivacyDataExports_create"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/privacy-data-exports"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, PrivacyDataExportsCreateOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/privacy-data-exports"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodePrivacyDataExportsCreateRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, PrivacyDataExportsCreateOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodePrivacyDataExportsCreateResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// PrivacyErasuresCreate invokes PrivacyErasures_create operation.
+//
+// Erase by email address (GDPR Art. 17, a Privacy request): the same Erasure as deleting the contact
+// that holds it, and it also anonymizes delivery records to an address that never had a contact. The
+// address travels in the body (ADR 0222). Requires the contacts:erase scope.
+//
+// POST /privacy-erasures
+func (c *Client) PrivacyErasuresCreate(ctx context.Context, request *PrivacyRequestInput, params PrivacyErasuresCreateParams) (*PrivacyErasuresCreateNoContent, error) {
+	res, err := c.sendPrivacyErasuresCreate(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendPrivacyErasuresCreate(ctx context.Context, request *PrivacyRequestInput, params PrivacyErasuresCreateParams) (res *PrivacyErasuresCreateNoContent, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("PrivacyErasures_create"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/privacy-erasures"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, PrivacyErasuresCreateOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/privacy-erasures"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodePrivacyErasuresCreateRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, PrivacyErasuresCreateOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodePrivacyErasuresCreateResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -21073,7 +21209,7 @@ func (c *Client) sendSuppressionsGet(ctx context.Context, params SuppressionsGet
 // SuppressionsList invokes Suppressions_list operation.
 //
 // List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no
-// address filter: an address is looked up with `POST /destinations/lookup`.
+// address filter: an address is looked up with `POST /destination-lookups`.
 //
 // GET /suppressions
 func (c *Client) SuppressionsList(ctx context.Context, params SuppressionsListParams) (*SuppressionListHeaders, error) {
@@ -24866,13 +25002,155 @@ func (c *Client) sendTrackingDomainsVerify(ctx context.Context, params TrackingD
 	return result, nil
 }
 
+// UnsubscribeLiftsCreate invokes UnsubscribeLifts_create operation.
+//
+// Lift the email opt-out you recorded (ADR 0270), for the box a person ticks again in your own account
+// page. The body names the Channel (`email` only), the address and the Sending source (`broadcasts` if
+// omitted). The lift only applies to that source. For example, lifting `broadcasts` leaves an
+// `everything` opt-out standing. It lifts an opt-out whose `via` is `api` only: one with another `via`
+// is a 409 `unsubscribe_not_liftable` whose `via` says how the person stopped. None standing is a
+// success that lifted nothing (`lifted` false), so a retry is safe. It lifts no Suppression and
+// records no Confirmation: a Workspace that requires confirmed opt-in still needs one for an address
+// that left everything. It publishes `email.resubscribed` with the `via` `api`, enrolls nobody and
+// leaves a Broadcast's unsubscribe count as it was. The lift takes the place of the opt-out in the
+// order of consent observations (ADR 0154) at the time of the call. It is not an MCP tool.
+//
+// POST /unsubscribe-lifts
+func (c *Client) UnsubscribeLiftsCreate(ctx context.Context, request *CreateUnsubscribeInput, params UnsubscribeLiftsCreateParams) (*LiftUnsubscribeResultHeaders, error) {
+	res, err := c.sendUnsubscribeLiftsCreate(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendUnsubscribeLiftsCreate(ctx context.Context, request *CreateUnsubscribeInput, params UnsubscribeLiftsCreateParams) (res *LiftUnsubscribeResultHeaders, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("UnsubscribeLifts_create"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/unsubscribe-lifts"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, UnsubscribeLiftsCreateOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/unsubscribe-lifts"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeUnsubscribeLiftsCreateRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, UnsubscribeLiftsCreateOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeUnsubscribeLiftsCreateResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // UnsubscribesCreate invokes Unsubscribes_create operation.
 //
 // Record that a destination unsubscribed from a sending source, for an opt-out that reached you by any
 // route. On `email` the request names the `sendingSource` the person left: `broadcasts`, an
 // Automation, a Topic, or `everything`. On `telegram` and `sms` it is `everything` and may be left
 // out. Idempotent. An opt-out recorded by an API token has the `via` `api`, which
-// `POST /unsubscribes/lift` can lift; one an Agent connection records is `manual`. A later opt-out by
+// `POST /unsubscribe-lifts` can lift; one an Agent connection records is `manual`. A later opt-out by
 // any other route replaces the `via` of a standing `api` one and counts no second unsubscribe. Lifting
 // a Suppression is not available through the API.
 //
@@ -25139,152 +25417,10 @@ func (c *Client) sendUnsubscribesGet(ctx context.Context, params UnsubscribesGet
 	return result, nil
 }
 
-// UnsubscribesLift invokes Unsubscribes_lift operation.
-//
-// Lift the email opt-out you recorded (ADR 0270), for the box a person ticks again in your own account
-// page. The body names the Channel (`email` only), the address and the Sending source (`broadcasts` if
-// omitted). The lift only applies to that source. For example, lifting `broadcasts` leaves an
-// `everything` opt-out standing. It lifts an opt-out whose `via` is `api` only: one with another `via`
-// is a 409 `unsubscribe_not_liftable` whose `via` says how the person stopped. None standing is a
-// success that lifted nothing (`lifted` false), so a retry is safe. It lifts no Suppression and
-// records no Confirmation: a Workspace that requires confirmed opt-in still needs one for an address
-// that left everything. It publishes `email.resubscribed` with the `via` `api`, enrolls nobody and
-// leaves a Broadcast's unsubscribe count as it was. The lift takes the place of the opt-out in the
-// order of consent observations (ADR 0154) at the time of the call. It is not an MCP tool.
-//
-// POST /unsubscribes/lift
-func (c *Client) UnsubscribesLift(ctx context.Context, request *CreateUnsubscribeInput, params UnsubscribesLiftParams) (*LiftUnsubscribeResultHeaders, error) {
-	res, err := c.sendUnsubscribesLift(ctx, request, params)
-	return res, err
-}
-
-func (c *Client) sendUnsubscribesLift(ctx context.Context, request *CreateUnsubscribeInput, params UnsubscribesLiftParams) (res *LiftUnsubscribeResultHeaders, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("Unsubscribes_lift"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/unsubscribes/lift"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, UnsubscribesLiftOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [1]string
-	pathParts[0] = "/unsubscribes/lift"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeUnsubscribesLiftRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	stage = "EncodeHeaderParams"
-	h := uri.NewHeaderEncoder(r.Header)
-	{
-		cfg := uri.HeaderParameterEncodingConfig{
-			Name:    "Idempotency-Key",
-			Explode: false,
-		}
-		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.IdempotencyKey.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode header")
-		}
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, UnsubscribesLiftOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"BearerAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeUnsubscribesLiftResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
 // UnsubscribesList invokes Unsubscribes_list operation.
 //
 // List the Unsubscribes that stand, a page at a time. The list has no address filter: an address is
-// looked up with `POST /destinations/lookup`.
+// looked up with `POST /destination-lookups`.
 //
 // GET /unsubscribes
 func (c *Client) UnsubscribesList(ctx context.Context, params UnsubscribesListParams) (*UnsubscribeListHeaders, error) {
@@ -25426,6 +25562,159 @@ func (c *Client) sendUnsubscribesList(ctx context.Context, params UnsubscribesLi
 
 	stage = "DecodeResponse"
 	result, err := decodeUnsubscribesListResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// VisitorsDelete invokes Visitors_delete operation.
+//
+// Erase an anonymous visitor and its events (GDPR Art. 17), named by the id the tracker or a customer
+// data platform gave it. It needs no contact. Requires the contacts:erase scope.
+//
+// DELETE /visitors/{visitorId}
+func (c *Client) VisitorsDelete(ctx context.Context, params VisitorsDeleteParams) (*VisitorsDeleteNoContent, error) {
+	res, err := c.sendVisitorsDelete(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendVisitorsDelete(ctx context.Context, params VisitorsDeleteParams) (res *VisitorsDeleteNoContent, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("Visitors_delete"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.URLTemplateKey.String("/visitors/{visitorId}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, VisitorsDeleteOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [2]string
+	pathParts[0] = "/visitors/"
+	{
+		// Encode "visitorId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "visitorId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.VisitorId))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "visitorNamespace" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "visitorNamespace",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.VisitorNamespace.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "DELETE", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, VisitorsDeleteOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeVisitorsDeleteResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

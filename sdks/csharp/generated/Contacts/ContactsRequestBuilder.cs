@@ -4,8 +4,6 @@ using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
 using Sphericon.Generated.Contacts.Batch;
-using Sphericon.Generated.Contacts.Erasures;
-using Sphericon.Generated.Contacts.Exports;
 using Sphericon.Generated.Contacts.Item;
 using Sphericon.Generated.Models;
 using System.Collections.Generic;
@@ -25,16 +23,6 @@ namespace Sphericon.Generated.Contacts
         public global::Sphericon.Generated.Contacts.Batch.BatchRequestBuilder Batch
         {
             get => new global::Sphericon.Generated.Contacts.Batch.BatchRequestBuilder(PathParameters, RequestAdapter);
-        }
-        /// <summary>The erasures property</summary>
-        public global::Sphericon.Generated.Contacts.Erasures.ErasuresRequestBuilder Erasures
-        {
-            get => new global::Sphericon.Generated.Contacts.Erasures.ErasuresRequestBuilder(PathParameters, RequestAdapter);
-        }
-        /// <summary>The exports property</summary>
-        public global::Sphericon.Generated.Contacts.Exports.ExportsRequestBuilder Exports
-        {
-            get => new global::Sphericon.Generated.Contacts.Exports.ExportsRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>Gets an item from the Sphericon.Generated.contacts.item collection</summary>
         /// <param name="position">Unique identifier</param>

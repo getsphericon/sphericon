@@ -93,7 +93,7 @@ var (
 	}
 	changeViaPost = []string{
 		"automations_archive", "automations_deactivate", "automations_revert", "automations_unarchive",
-		"broadcasts_archive", "broadcasts_cancel", "broadcasts_unarchive", "contact_erasures_create", "contacts_upsert_batch", "engagement_tracking_grants_create", "engagement_tracking_refusals_create",
+		"broadcasts_archive", "broadcasts_cancel", "broadcasts_unarchive", "privacy_erasures_create", "contacts_upsert_batch", "engagement_tracking_grants_create", "engagement_tracking_refusals_create",
 		"connections_pause", "connections_resume", "connections_retry_store_order_event", "connections_run_customer_import", "connections_run_order_import",
 		"rules_deactivate", "rules_revert", "segments_archive", "segments_unarchive", "sending_domains_verify",
 		"topics_archive", "topics_unarchive", "tracking_domains_verify", "webhooks_regenerate_secret",
@@ -644,7 +644,7 @@ func TestMCPContactDeleteNeedsTheEraseScope(t *testing.T) {
 	id := testhelper.ID(fixtures.ContactAliceID)
 	res := call(t, s, "contacts_delete", map[string]any{"contactId": id})
 	assert.True(t, res.IsError, "contacts:write is not contacts:erase")
-	res = call(t, s, "contact_erasures_create", map[string]any{"email": fixtures.ContactAliceEmail})
+	res = call(t, s, "privacy_erasures_create", map[string]any{"email": fixtures.ContactAliceEmail})
 	assert.True(t, res.IsError)
 
 	res = call(t, s, "contacts_get", map[string]any{"contactId": id})

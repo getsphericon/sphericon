@@ -16642,7 +16642,8 @@ func (s *ContactExportDocumentHeaders) SetResponse(val ContactExportDocument) {
 	s.Response = val
 }
 
-func (*ContactExportDocumentHeaders) siteContactsExportRes() {}
+func (*ContactExportDocumentHeaders) siteContactDataExportsCreateRes() {}
+func (*ContactExportDocumentHeaders) sitePrivacyDataExportsCreateRes() {}
 
 // An event tracked for the contact or its visitors.
 // Ref: #/components/schemas/ContactExportEvent
@@ -46649,71 +46650,6 @@ func (o OptEditableSenderSettings) Ptr() *EditableSenderSettings {
 	return &v
 }
 
-// NewOptEmailAddress returns new OptEmailAddress with value set to v.
-func NewOptEmailAddress(v EmailAddress) OptEmailAddress {
-	return OptEmailAddress{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptEmailAddress is optional EmailAddress.
-type OptEmailAddress struct {
-	Value EmailAddress
-	Set   bool
-}
-
-// IsSet returns true if OptEmailAddress was set.
-func (o OptEmailAddress) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptEmailAddress) Reset() {
-	var v EmailAddress
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptEmailAddress) SetTo(v EmailAddress) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptEmailAddress) Get() (v EmailAddress, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptEmailAddress) Or(d EmailAddress) EmailAddress {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptEmailAddressFromPtr returns new OptEmailAddress with value set to *v.
-//
-// A nil v is not set.
-func NewOptEmailAddressFromPtr(v *EmailAddress) OptEmailAddress {
-	if v == nil {
-		return OptEmailAddress{}
-	}
-	return NewOptEmailAddress(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptEmailAddress) Ptr() *EmailAddress {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
 // NewOptEmailBroadcastContentInput returns new OptEmailBroadcastContentInput with value set to v.
 func NewOptEmailBroadcastContentInput(v EmailBroadcastContentInput) OptEmailBroadcastContentInput {
 	return OptEmailBroadcastContentInput{
@@ -73234,6 +73170,49 @@ func (s *SiteContactCsvExportsDownloadOKHeaders) SetResponse(val SiteContactCsvE
 	s.Response = val
 }
 
+type SiteContactDataExportsCreateOKApplicationOctetStream struct {
+	Data io.Reader
+}
+
+// Read reads data from the Data reader.
+//
+// Kept to satisfy the io.Reader interface.
+func (s SiteContactDataExportsCreateOKApplicationOctetStream) Read(p []byte) (n int, err error) {
+	if s.Data == nil {
+		return 0, io.EOF
+	}
+	return s.Data.Read(p)
+}
+
+// SiteContactDataExportsCreateOKApplicationOctetStreamHeaders wraps SiteContactDataExportsCreateOKApplicationOctetStream with response headers.
+type SiteContactDataExportsCreateOKApplicationOctetStreamHeaders struct {
+	ContentDisposition string
+	Response           SiteContactDataExportsCreateOKApplicationOctetStream
+}
+
+// GetContentDisposition returns the value of ContentDisposition.
+func (s *SiteContactDataExportsCreateOKApplicationOctetStreamHeaders) GetContentDisposition() string {
+	return s.ContentDisposition
+}
+
+// GetResponse returns the value of Response.
+func (s *SiteContactDataExportsCreateOKApplicationOctetStreamHeaders) GetResponse() SiteContactDataExportsCreateOKApplicationOctetStream {
+	return s.Response
+}
+
+// SetContentDisposition sets the value of ContentDisposition.
+func (s *SiteContactDataExportsCreateOKApplicationOctetStreamHeaders) SetContentDisposition(val string) {
+	s.ContentDisposition = val
+}
+
+// SetResponse sets the value of Response.
+func (s *SiteContactDataExportsCreateOKApplicationOctetStreamHeaders) SetResponse(val SiteContactDataExportsCreateOKApplicationOctetStream) {
+	s.Response = val
+}
+
+func (*SiteContactDataExportsCreateOKApplicationOctetStreamHeaders) siteContactDataExportsCreateRes() {
+}
+
 // What a Workspace holds for one email address or phone number (a Privacy request lookup): counts, and
 // the refusals that still stand for it, which outlive an Erasure (ADR 0141). Nothing held is all
 // zeros, empty lists and `contactHeld: false`. A phone number is matched as it is and by its hash, the
@@ -74220,51 +74199,6 @@ func (s *SiteContactTimelinePoint) SetCount(val int32) {
 
 // SiteContactsDeleteNoContent is response for SiteContactsDelete operation.
 type SiteContactsDeleteNoContent struct{}
-
-// SiteContactsEraseNoContent is response for SiteContactsErase operation.
-type SiteContactsEraseNoContent struct{}
-
-type SiteContactsExportOKApplicationOctetStream struct {
-	Data io.Reader
-}
-
-// Read reads data from the Data reader.
-//
-// Kept to satisfy the io.Reader interface.
-func (s SiteContactsExportOKApplicationOctetStream) Read(p []byte) (n int, err error) {
-	if s.Data == nil {
-		return 0, io.EOF
-	}
-	return s.Data.Read(p)
-}
-
-// SiteContactsExportOKApplicationOctetStreamHeaders wraps SiteContactsExportOKApplicationOctetStream with response headers.
-type SiteContactsExportOKApplicationOctetStreamHeaders struct {
-	ContentDisposition string
-	Response           SiteContactsExportOKApplicationOctetStream
-}
-
-// GetContentDisposition returns the value of ContentDisposition.
-func (s *SiteContactsExportOKApplicationOctetStreamHeaders) GetContentDisposition() string {
-	return s.ContentDisposition
-}
-
-// GetResponse returns the value of Response.
-func (s *SiteContactsExportOKApplicationOctetStreamHeaders) GetResponse() SiteContactsExportOKApplicationOctetStream {
-	return s.Response
-}
-
-// SetContentDisposition sets the value of ContentDisposition.
-func (s *SiteContactsExportOKApplicationOctetStreamHeaders) SetContentDisposition(val string) {
-	s.ContentDisposition = val
-}
-
-// SetResponse sets the value of Response.
-func (s *SiteContactsExportOKApplicationOctetStreamHeaders) SetResponse(val SiteContactsExportOKApplicationOctetStream) {
-	s.Response = val
-}
-
-func (*SiteContactsExportOKApplicationOctetStreamHeaders) siteContactsExportRes() {}
 
 // Paginated response.
 type SiteContactsListOK struct {
@@ -84628,6 +84562,89 @@ func (s *SitePreviewTelegramResult) GetText() string {
 // SetText sets the value of Text.
 func (s *SitePreviewTelegramResult) SetText(val string) {
 	s.Text = val
+}
+
+type SitePrivacyDataExportsCreateOKApplicationOctetStream struct {
+	Data io.Reader
+}
+
+// Read reads data from the Data reader.
+//
+// Kept to satisfy the io.Reader interface.
+func (s SitePrivacyDataExportsCreateOKApplicationOctetStream) Read(p []byte) (n int, err error) {
+	if s.Data == nil {
+		return 0, io.EOF
+	}
+	return s.Data.Read(p)
+}
+
+// SitePrivacyDataExportsCreateOKApplicationOctetStreamHeaders wraps SitePrivacyDataExportsCreateOKApplicationOctetStream with response headers.
+type SitePrivacyDataExportsCreateOKApplicationOctetStreamHeaders struct {
+	ContentDisposition string
+	Response           SitePrivacyDataExportsCreateOKApplicationOctetStream
+}
+
+// GetContentDisposition returns the value of ContentDisposition.
+func (s *SitePrivacyDataExportsCreateOKApplicationOctetStreamHeaders) GetContentDisposition() string {
+	return s.ContentDisposition
+}
+
+// GetResponse returns the value of Response.
+func (s *SitePrivacyDataExportsCreateOKApplicationOctetStreamHeaders) GetResponse() SitePrivacyDataExportsCreateOKApplicationOctetStream {
+	return s.Response
+}
+
+// SetContentDisposition sets the value of ContentDisposition.
+func (s *SitePrivacyDataExportsCreateOKApplicationOctetStreamHeaders) SetContentDisposition(val string) {
+	s.ContentDisposition = val
+}
+
+// SetResponse sets the value of Response.
+func (s *SitePrivacyDataExportsCreateOKApplicationOctetStreamHeaders) SetResponse(val SitePrivacyDataExportsCreateOKApplicationOctetStream) {
+	s.Response = val
+}
+
+func (*SitePrivacyDataExportsCreateOKApplicationOctetStreamHeaders) sitePrivacyDataExportsCreateRes() {
+}
+
+// SitePrivacyErasuresCreateNoContent is response for SitePrivacyErasuresCreate operation.
+type SitePrivacyErasuresCreateNoContent struct{}
+
+// The email address or phone number a Privacy request lookup names.
+// Ref: #/components/schemas/SitePrivacyLookupInput
+type SitePrivacyLookupInput struct {
+	// The email address or the phone number, as typed. The schema checks no format: the server reads a
+	// value with an `@` as an email address, trimmed and lowercased, and any other as a phone number with
+	// its country code, and refuses it (400) unless it is a single plain address or a valid number.
+	Address string `json:"address"`
+}
+
+// GetAddress returns the value of Address.
+func (s *SitePrivacyLookupInput) GetAddress() string {
+	return s.Address
+}
+
+// SetAddress sets the value of Address.
+func (s *SitePrivacyLookupInput) SetAddress(val string) {
+	s.Address = val
+}
+
+// The email address a Privacy request names. It travels in the body, never in a URL (ADR 0330).
+// Ref: #/components/schemas/SitePrivacyRequestInput
+type SitePrivacyRequestInput struct {
+	// The email address, as typed. The schema checks no format: the server trims and lowercases it, and
+	// refuses it (400) unless it is a single plain address.
+	Email string `json:"email"`
+}
+
+// GetEmail returns the value of Email.
+func (s *SitePrivacyRequestInput) GetEmail() string {
+	return s.Email
+}
+
+// SetEmail sets the value of Email.
+func (s *SitePrivacyRequestInput) SetEmail(val string) {
+	s.Email = val
 }
 
 // Ref: #/components/schemas/SiteProviderCatalogEntry

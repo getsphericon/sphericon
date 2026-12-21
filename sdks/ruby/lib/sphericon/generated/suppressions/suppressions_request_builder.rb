@@ -28,7 +28,7 @@ module Sphericon
           super(path_parameters, request_adapter, "{+baseurl}/suppressions{?cursor,limit}")
         end
 
-        # List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+        # List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no address filter: an address is looked up with `POST /destination-lookups`.
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
         # @return a Fiber of suppression_list
         def get(request_configuration = nil)
@@ -51,7 +51,7 @@ module Sphericon
           @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::SuppressionResource.create_from_discriminator_value(pn) }, error_mapping)
         end
 
-        # List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+        # List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no address filter: an address is looked up with `POST /destination-lookups`.
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
         # @return a request_information
         def to_get_request_information(request_configuration = nil)
@@ -97,7 +97,7 @@ module Sphericon
           SuppressionsRequestBuilder.new(raw_url, @request_adapter)
         end
 
-        # List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+        # List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no address filter: an address is looked up with `POST /destination-lookups`.
         class SuppressionsRequestBuilderGetQueryParameters
           # The `nextCursor` of the page before, opaque; absent for the first page
           attr_accessor :cursor

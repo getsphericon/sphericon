@@ -33,6 +33,7 @@ func TestSiteWorkspaceSettingOnAnOldRevisionWritesOverANewerOne(t *testing.T) {
 	ctx := t.Context()
 	acme := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	read := acmeRevision(t, env)
+	// test writes: this write moves the Workspace past the revision already read: the stale write that follows is the test
 	_, err := testhelper.SetTimezone(t, c, acme, "Europe/Berlin")
 	require.NoError(t, err)
 

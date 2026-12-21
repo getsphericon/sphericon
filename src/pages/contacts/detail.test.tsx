@@ -5,12 +5,12 @@ import { page as browserPage } from 'vitest/browser'
 import {
   handleSiteContactConsentsGet,
   handleSiteContactsDelete,
-  handleSiteContactsExport,
+  handleSiteContactDataExportsCreate,
   handleSiteContactsGet,
   handleSiteEngagementTrackingGrantsCreate,
   handleSiteEngagementTrackingRefusalsCreate,
   handleSiteEventsList,
-  handleSiteEventsContactTimeline,
+  handleSiteContactTimelinesGet,
   handleSiteIntegrationsList,
   handleSiteSmsConsentsConfirm,
   handleSiteContactOptOutsCreate,
@@ -80,7 +80,7 @@ const ADA: SiteContactResource = {
 beforeEach(() => {
   worker.use(
     holding([]),
-    handleSiteEventsContactTimeline({ body: { days: [], points: [] } }),
+    handleSiteContactTimelinesGet({ body: { days: [], points: [] } }),
     handleSiteTelegramListBindings({ body: [] }),
     handleSiteContactConsentsGet({ body: NO_CONSENT }),
     handleSiteIntegrationsList({ body: [] }),
@@ -122,9 +122,8 @@ test('the timeline shows daily counts even when the selected log page is empty',
   worker.use(
     handleSiteContactsGet({ body: ADA }),
     NO_EVENTS,
-    handleSiteEventsContactTimeline(({ request }) => {
+    handleSiteContactTimelinesGet(({ request }) => {
       const query = new URL(request.url).searchParams
-      expect(query.get('contactId')).toBe(testId(9))
       expect(query.get('includeMachine')).toBe('true')
       expect(query.has('page')).toBe(false)
       return HttpResponse.json({
@@ -463,7 +462,7 @@ test('exporting a contact saves the document under the filename the server sugge
     handleSiteContactsGet({ body: ADA }),
     NO_EVENTS,
     holding(['contacts:export']),
-    handleSiteContactsExport(() =>
+    handleSiteContactDataExportsCreate(() =>
       HttpResponse.json(
         { id: testId(9) },
         {

@@ -112,7 +112,7 @@ func TestExternalDestinationLookupAnswersTheStateOfAnAddressWithAndWithoutAConta
 	ctx := t.Context()
 	lookup := func(channel externalapi.ConsentChannel, destination string) *externalapi.DestinationState {
 		t.Helper()
-		state, err := c.DestinationsLookup(ctx, &externalapi.LookupDestinationInput{Channel: externalapi.NewOptConsentChannel(channel), Destination: destination})
+		state, err := c.DestinationLookupsCreate(ctx, &externalapi.LookupDestinationInput{Channel: externalapi.NewOptConsentChannel(channel), Destination: destination})
 		require.NoError(t, err)
 		return state
 	}
@@ -167,7 +167,7 @@ func TestExternalDestinationLookupAnswersTheStateOfAnAddressWithAndWithoutAConta
 	})
 
 	t.Run("an address that is none", func(t *testing.T) {
-		_, err := c.DestinationsLookup(ctx, &externalapi.LookupDestinationInput{Destination: "not an address"})
+		_, err := c.DestinationLookupsCreate(ctx, &externalapi.LookupDestinationInput{Destination: "not an address"})
 		testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	})
 }

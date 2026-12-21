@@ -328,7 +328,7 @@ type Handler interface {
 	// ConfirmationsList implements Confirmations_list operation.
 	//
 	// List the Confirmations, a page at a time. The list has no address filter: an address is looked up
-	// with `POST /destinations/lookup`.
+	// with `POST /destination-lookups`.
 	//
 	// GET /confirmations
 	ConfirmationsList(ctx context.Context, params ConfirmationsListParams) (*ConfirmationList, error)
@@ -494,24 +494,15 @@ type Handler interface {
 	//
 	// GET /contacts/{contactId}/consent
 	ContactConsentsGet(ctx context.Context, params ContactConsentsGetParams) (*ContactConsent, error)
-	// ContactErasuresCreate implements ContactErasures_create operation.
-	//
-	// Erase a contact by `id`, by `email` (also anonymizes delivery records to an address that never had a
-	// contact) or by `visitorId` (an anonymous visitor and its events), exactly one of the three, named in
-	// the body (GDPR Art. 17; ADR 0222). The same rules as deleting by id apply. Requires the
-	// contacts:erase scope.
-	//
-	// POST /contacts/erasures
-	ContactErasuresCreate(ctx context.Context, req *ContactErasureInput, params ContactErasuresCreateParams) error
-	// ContactExportsCreate implements ContactExports_create operation.
+	// ContactDataExportsCreate implements ContactDataExports_create operation.
 	//
 	// Export everything held about one contact as a streamed JSON download: the contact, its custom
 	// fields, tags, visitors, all events, its opt-outs (unsubscribes, suppressions, confirmations) and
-	// delivery metadata. Rendered message bodies are not included. The body names the contact by exactly
-	// one of `id` or `email`: no address is ever put in a URL (ADR 0222).
+	// delivery metadata. Rendered message bodies are not included. The download is `application/json`, a
+	// `ContactExportDocument`.
 	//
-	// POST /contacts/exports
-	ContactExportsCreate(ctx context.Context, req *ContactExportInput, params ContactExportsCreateParams) (ContactExportsCreateRes, error)
+	// POST /contacts/{contactId}/data-exports
+	ContactDataExportsCreate(ctx context.Context, params ContactDataExportsCreateParams) (ContactDataExportsCreateRes, error)
 	// ContactsBatchUpsert implements ContactsBatch_upsert operation.
 	//
 	// Upsert up to 1000 contacts by alias keys; a failing item does not affect the others. An item that
@@ -581,7 +572,7 @@ type Handler interface {
 	//
 	// PATCH /custom-fields/{customFieldId}
 	CustomFieldsUpdate(ctx context.Context, req *UpdateCustomFieldInput, params CustomFieldsUpdateParams) (*CustomFieldResourceHeaders, error)
-	// DestinationsLookup implements Destinations_lookup operation.
+	// DestinationLookupsCreate implements DestinationLookups_create operation.
 	//
 	// Look up the state of a Destination by its address, which travels in the body so that no personal
 	// data is in a URL: its Suppression, its Confirmation, its Unsubscribes and its Engagement tracking
@@ -589,8 +580,8 @@ type Handler interface {
 	// person signed up, and it answers the rows the send path reads. It only reads and takes no
 	// `Idempotency-Key`.
 	//
-	// POST /destinations/lookup
-	DestinationsLookup(ctx context.Context, req *LookupDestinationInput) (*DestinationState, error)
+	// POST /destination-lookups
+	DestinationLookupsCreate(ctx context.Context, req *LookupDestinationInput) (*DestinationState, error)
 	// EmailBroadcastsCreate implements EmailBroadcasts_create operation.
 	//
 	// Create a draft email broadcast.
@@ -681,7 +672,7 @@ type Handler interface {
 	// EngagementTrackingList implements EngagementTracking_list operation.
 	//
 	// List the Engagement tracking consents that are recorded, a page at a time. The list has no address
-	// filter: an address is looked up with `POST /destinations/lookup`.
+	// filter: an address is looked up with `POST /destination-lookups`.
 	//
 	// GET /engagement-tracking-consents
 	EngagementTrackingList(ctx context.Context, params EngagementTrackingListParams) (*EngagementTrackingConsentList, error)
@@ -788,6 +779,22 @@ type Handler interface {
 	//
 	// POST /preference-links
 	PreferenceLinksCreate(ctx context.Context, req *CreatePreferenceLinkInput, params PreferenceLinksCreateParams) (*PreferenceLinkResource, error)
+	// PrivacyDataExportsCreate implements PrivacyDataExports_create operation.
+	//
+	// Export everything held about the contact that holds one email address (a Privacy request), as
+	// `POST /contacts/{contactId}/data-exports` does. The address travels in the body, so that no personal
+	// data is in a URL (ADR 0222). It answers 404 when no contact holds the address.
+	//
+	// POST /privacy-data-exports
+	PrivacyDataExportsCreate(ctx context.Context, req *PrivacyRequestInput, params PrivacyDataExportsCreateParams) (PrivacyDataExportsCreateRes, error)
+	// PrivacyErasuresCreate implements PrivacyErasures_create operation.
+	//
+	// Erase by email address (GDPR Art. 17, a Privacy request): the same Erasure as deleting the contact
+	// that holds it, and it also anonymizes delivery records to an address that never had a contact. The
+	// address travels in the body (ADR 0222). Requires the contacts:erase scope.
+	//
+	// POST /privacy-erasures
+	PrivacyErasuresCreate(ctx context.Context, req *PrivacyRequestInput, params PrivacyErasuresCreateParams) error
 	// RuleFiringsList implements RuleFirings_list operation.
 	//
 	// List a Rule's Firings, newest first. Needs the automations:read scope.
@@ -1033,7 +1040,7 @@ type Handler interface {
 	// SuppressionsList implements Suppressions_list operation.
 	//
 	// List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no
-	// address filter: an address is looked up with `POST /destinations/lookup`.
+	// address filter: an address is looked up with `POST /destination-lookups`.
 	//
 	// GET /suppressions
 	SuppressionsList(ctx context.Context, params SuppressionsListParams) (*SuppressionList, error)
@@ -1204,25 +1211,7 @@ type Handler interface {
 	//
 	// POST /tracking-domains/{trackingDomainId}/verify
 	TrackingDomainsVerify(ctx context.Context, params TrackingDomainsVerifyParams) (*TrackingDomainResource, error)
-	// UnsubscribesCreate implements Unsubscribes_create operation.
-	//
-	// Record that a destination unsubscribed from a sending source, for an opt-out that reached you by any
-	// route. On `email` the request names the `sendingSource` the person left: `broadcasts`, an
-	// Automation, a Topic, or `everything`. On `telegram` and `sms` it is `everything` and may be left
-	// out. Idempotent. An opt-out recorded by an API token has the `via` `api`, which
-	// `POST /unsubscribes/lift` can lift; one an Agent connection records is `manual`. A later opt-out by
-	// any other route replaces the `via` of a standing `api` one and counts no second unsubscribe. Lifting
-	// a Suppression is not available through the API.
-	//
-	// POST /unsubscribes
-	UnsubscribesCreate(ctx context.Context, req *CreateUnsubscribeInput, params UnsubscribesCreateParams) (*UnsubscribeResourceHeaders, error)
-	// UnsubscribesGet implements Unsubscribes_get operation.
-	//
-	// Read an Unsubscribe by its id, the one a create answered.
-	//
-	// GET /unsubscribes/{unsubscribeId}
-	UnsubscribesGet(ctx context.Context, params UnsubscribesGetParams) (*UnsubscribeResource, error)
-	// UnsubscribesLift implements Unsubscribes_lift operation.
+	// UnsubscribeLiftsCreate implements UnsubscribeLifts_create operation.
 	//
 	// Lift the email opt-out you recorded (ADR 0270), for the box a person ticks again in your own account
 	// page. The body names the Channel (`email` only), the address and the Sending source (`broadcasts` if
@@ -1235,15 +1224,40 @@ type Handler interface {
 	// leaves a Broadcast's unsubscribe count as it was. The lift takes the place of the opt-out in the
 	// order of consent observations (ADR 0154) at the time of the call. It is not an MCP tool.
 	//
-	// POST /unsubscribes/lift
-	UnsubscribesLift(ctx context.Context, req *CreateUnsubscribeInput, params UnsubscribesLiftParams) (*LiftUnsubscribeResult, error)
+	// POST /unsubscribe-lifts
+	UnsubscribeLiftsCreate(ctx context.Context, req *CreateUnsubscribeInput, params UnsubscribeLiftsCreateParams) (*LiftUnsubscribeResult, error)
+	// UnsubscribesCreate implements Unsubscribes_create operation.
+	//
+	// Record that a destination unsubscribed from a sending source, for an opt-out that reached you by any
+	// route. On `email` the request names the `sendingSource` the person left: `broadcasts`, an
+	// Automation, a Topic, or `everything`. On `telegram` and `sms` it is `everything` and may be left
+	// out. Idempotent. An opt-out recorded by an API token has the `via` `api`, which
+	// `POST /unsubscribe-lifts` can lift; one an Agent connection records is `manual`. A later opt-out by
+	// any other route replaces the `via` of a standing `api` one and counts no second unsubscribe. Lifting
+	// a Suppression is not available through the API.
+	//
+	// POST /unsubscribes
+	UnsubscribesCreate(ctx context.Context, req *CreateUnsubscribeInput, params UnsubscribesCreateParams) (*UnsubscribeResourceHeaders, error)
+	// UnsubscribesGet implements Unsubscribes_get operation.
+	//
+	// Read an Unsubscribe by its id, the one a create answered.
+	//
+	// GET /unsubscribes/{unsubscribeId}
+	UnsubscribesGet(ctx context.Context, params UnsubscribesGetParams) (*UnsubscribeResource, error)
 	// UnsubscribesList implements Unsubscribes_list operation.
 	//
 	// List the Unsubscribes that stand, a page at a time. The list has no address filter: an address is
-	// looked up with `POST /destinations/lookup`.
+	// looked up with `POST /destination-lookups`.
 	//
 	// GET /unsubscribes
 	UnsubscribesList(ctx context.Context, params UnsubscribesListParams) (*UnsubscribeList, error)
+	// VisitorsDelete implements Visitors_delete operation.
+	//
+	// Erase an anonymous visitor and its events (GDPR Art. 17), named by the id the tracker or a customer
+	// data platform gave it. It needs no contact. Requires the contacts:erase scope.
+	//
+	// DELETE /visitors/{visitorId}
+	VisitorsDelete(ctx context.Context, params VisitorsDeleteParams) error
 	// WebhooksCreate implements Webhooks_create operation.
 	//
 	// Create a webhook endpoint. Selecting Suppression events also requires suppressions:write.

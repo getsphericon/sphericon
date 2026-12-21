@@ -14,8 +14,8 @@ import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { siteContactImportsUploadMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { zSiteContactImportsUploadBody } from '../../generated/site/zod.gen.ts'
-import { Route as importRoute } from '../../routes/workspaces/$workspaceId/contacts/import.tsx'
 import { Route as importPageRoute } from '../../routes/workspaces/$workspaceId/contacts/imports/$importId.tsx'
+import { Route as importRoute } from '../../routes/workspaces/$workspaceId/contacts/imports/new.tsx'
 
 // The upload's form (ADR 0203): its body is the file whole, which the form holds as its one field.
 const uploadSchema = z.object({ file: chosen(zSiteContactImportsUploadBody) })

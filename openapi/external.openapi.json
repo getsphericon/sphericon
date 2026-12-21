@@ -3617,7 +3617,7 @@
       },
       "get": {
         "operationId": "Confirmations_list",
-        "description": "List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.",
+        "description": "List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.",
         "parameters": [
           {
             "name": "cursor",
@@ -6400,214 +6400,6 @@
         }
       }
     },
-    "/contacts/erasures": {
-      "post": {
-        "operationId": "ContactErasures_create",
-        "description": "Erase a contact by `id`, by `email` (also anonymizes delivery records to an address that\nnever had a contact) or by `visitorId` (an anonymous visitor and its events), exactly one of\nthe three, named in the body (GDPR Art. 17; ADR 0222). The same rules as deleting by id\napply. Requires the contacts:erase scope.",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/IdempotencyKeyHeader"
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "A `204` that declares the API's headers",
-            "headers": {
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              },
-              "Idempotent-Replayed": {
-                "required": false,
-                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
-                "schema": {
-                  "type": "boolean"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Contacts"],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ContactErasureInput"
-              }
-            }
-          }
-        },
-        "x-effect": "remove",
-        "x-required-scopes": ["contacts:erase"]
-      }
-    },
-    "/contacts/exports": {
-      "post": {
-        "operationId": "ContactExports_create",
-        "description": "Export everything held about one contact as a streamed JSON download: the\ncontact, its custom fields, tags, visitors, all events, its opt-outs\n(unsubscribes, suppressions, confirmations) and delivery metadata. Rendered\nmessage bodies are not included. The body names the contact by exactly one of\n`id` or `email`: no address is ever put in a URL (ADR 0222).",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "The download of `ContactExportDownload` with the rate limit headers",
-            "headers": {
-              "Content-Disposition": {
-                "required": true,
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              }
-            },
-            "content": {
-              "application/octet-stream": {
-                "schema": {
-                  "contentMediaType": "application/octet-stream"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ContactExportDocument"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Contacts"],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ContactExportInput"
-              }
-            }
-          }
-        },
-        "x-effect": "read",
-        "x-required-permissions": ["contacts:erase"],
-        "x-required-scopes": ["contacts:export"]
-      }
-    },
     "/contacts/{contactId}": {
       "get": {
         "operationId": "Contacts_get",
@@ -7123,6 +6915,108 @@
         },
         "tags": ["Consent"],
         "x-required-scopes": ["contacts:read"]
+      }
+    },
+    "/contacts/{contactId}/data-exports": {
+      "post": {
+        "operationId": "ContactDataExports_create",
+        "description": "Export everything held about one contact as a streamed JSON download: the\ncontact, its custom fields, tags, visitors, all events, its opt-outs\n(unsubscribes, suppressions, confirmations) and delivery metadata. Rendered\nmessage bodies are not included. The download is `application/json`, a\n`ContactExportDocument`.",
+        "parameters": [
+          {
+            "name": "contactId",
+            "in": "path",
+            "required": true,
+            "description": "The id of the contact",
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The download of `ContactExportDownload` with the rate limit headers",
+            "headers": {
+              "Content-Disposition": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactExportDocument"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Contacts"],
+        "x-effect": "read",
+        "x-required-scopes": ["contacts:export"]
       }
     },
     "/contacts/{contactId}/tags": {
@@ -8048,9 +7942,9 @@
         "x-required-scopes": ["custom_fields:read"]
       }
     },
-    "/destinations/lookup": {
+    "/destination-lookups": {
       "post": {
-        "operationId": "Destinations_lookup",
+        "operationId": "DestinationLookups_create",
         "description": "Look up the state of a Destination by its address, which travels in the body so that no\npersonal data is in a URL: its Suppression, its Confirmation, its Unsubscribes and its\nEngagement tracking consent in one answer. It works for an address no Contact holds, such as\none suppressed before the person signed up, and it answers the rows the send path reads. It\nonly reads and takes no `Idempotency-Key`.",
         "parameters": [],
         "responses": {
@@ -8911,7 +8805,7 @@
     "/engagement-tracking-consents": {
       "get": {
         "operationId": "EngagementTracking_list",
-        "description": "List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.",
+        "description": "List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.",
         "parameters": [
           {
             "name": "cursor",
@@ -11063,6 +10957,209 @@
         "x-mcp": {
           "hidden": true
         }
+      }
+    },
+    "/privacy-data-exports": {
+      "post": {
+        "operationId": "PrivacyDataExports_create",
+        "description": "Export everything held about the contact that holds one email address (a Privacy request), as\n`POST /contacts/{contactId}/data-exports` does. The address travels in the body, so that no\npersonal data is in a URL (ADR 0222). It answers 404 when no contact holds the address.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The download of `ContactExportDownload` with the rate limit headers",
+            "headers": {
+              "Content-Disposition": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactExportDocument"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Contacts"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrivacyRequestInput"
+              }
+            }
+          }
+        },
+        "x-effect": "read",
+        "x-required-permissions": ["contacts:erase"],
+        "x-required-scopes": ["contacts:export"]
+      }
+    },
+    "/privacy-erasures": {
+      "post": {
+        "operationId": "PrivacyErasures_create",
+        "description": "Erase by email address (GDPR Art. 17, a Privacy request): the same Erasure as deleting the\ncontact that holds it, and it also anonymizes delivery records to an address that never had a\ncontact. The address travels in the body (ADR 0222). Requires the contacts:erase scope.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "A `204` that declares the API's headers",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Contacts"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrivacyRequestInput"
+              }
+            }
+          }
+        },
+        "x-effect": "remove",
+        "x-required-scopes": ["contacts:erase"]
       }
     },
     "/provider-catalog": {
@@ -14787,7 +14884,7 @@
       },
       "get": {
         "operationId": "Suppressions_list",
-        "description": "List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no address filter: an address is looked up with `POST /destinations/lookup`.",
+        "description": "List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no address filter: an address is looked up with `POST /destination-lookups`.",
         "parameters": [
           {
             "name": "cursor",
@@ -17717,10 +17814,120 @@
         "x-required-scopes": ["tracking_domains:write"]
       }
     },
+    "/unsubscribe-lifts": {
+      "post": {
+        "operationId": "UnsubscribeLifts_create",
+        "description": "Lift the email opt-out you recorded (ADR 0270), for the box a person ticks again in your own\naccount page. The body names the Channel (`email` only), the address and the Sending source\n(`broadcasts` if omitted). The lift only applies to that source. For example, lifting\n`broadcasts` leaves an `everything` opt-out standing. It lifts an opt-out whose `via` is `api` only: one with another `via` is a 409\n`unsubscribe_not_liftable` whose `via` says how the person stopped. None standing is a success\nthat lifted nothing (`lifted` false), so a retry is safe. It lifts no Suppression and records no\nConfirmation: a Workspace that requires confirmed opt-in still needs one for an address that left\neverything. It publishes `email.resubscribed` with the `via` `api`, enrolls nobody and leaves a\nBroadcast's unsubscribe count as it was. The lift takes the place of the opt-out in the order of\nconsent observations (ADR 0154) at the time of the call. It is not an MCP tool.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiftUnsubscribeResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Consent"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUnsubscribeInput"
+              }
+            }
+          }
+        },
+        "x-effect": "change",
+        "x-required-scopes": ["contacts:write"],
+        "x-mcp": {
+          "hidden": true
+        }
+      }
+    },
     "/unsubscribes": {
       "post": {
         "operationId": "Unsubscribes_create",
-        "description": "Record that a destination unsubscribed from a sending source, for an opt-out that reached you\nby any route. On `email` the request names the `sendingSource` the person left: `broadcasts`,\nan Automation, a Topic, or `everything`. On `telegram` and `sms` it is `everything`\nand may be left out. Idempotent. An opt-out recorded by an\nAPI token has the `via` `api`, which `POST /unsubscribes/lift` can lift; one an Agent connection\nrecords is `manual`. A later opt-out by any other route replaces the `via` of a standing `api`\none and counts no second unsubscribe. Lifting a Suppression is not available through the API.",
+        "description": "Record that a destination unsubscribed from a sending source, for an opt-out that reached you\nby any route. On `email` the request names the `sendingSource` the person left: `broadcasts`,\nan Automation, a Topic, or `everything`. On `telegram` and `sms` it is `everything`\nand may be left out. Idempotent. An opt-out recorded by an\nAPI token has the `via` `api`, which `POST /unsubscribe-lifts` can lift; one an Agent connection\nrecords is `manual`. A later opt-out by any other route replaces the `via` of a standing `api`\none and counts no second unsubscribe. Lifting a Suppression is not available through the API.",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -17832,7 +18039,7 @@
       },
       "get": {
         "operationId": "Unsubscribes_list",
-        "description": "List the Unsubscribes that stand, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`.",
+        "description": "List the Unsubscribes that stand, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.",
         "parameters": [
           {
             "name": "cursor",
@@ -17946,116 +18153,6 @@
         "x-required-scopes": ["contacts:read"]
       }
     },
-    "/unsubscribes/lift": {
-      "post": {
-        "operationId": "Unsubscribes_lift",
-        "description": "Lift the email opt-out you recorded (ADR 0270), for the box a person ticks again in your own\naccount page. The body names the Channel (`email` only), the address and the Sending source\n(`broadcasts` if omitted). The lift only applies to that source. For example, lifting\n`broadcasts` leaves an `everything` opt-out standing. It lifts an opt-out whose `via` is `api` only: one with another `via` is a 409\n`unsubscribe_not_liftable` whose `via` says how the person stopped. None standing is a success\nthat lifted nothing (`lifted` false), so a retry is safe. It lifts no Suppression and records no\nConfirmation: a Workspace that requires confirmed opt-in still needs one for an address that left\neverything. It publishes `email.resubscribed` with the `via` `api`, enrolls nobody and leaves a\nBroadcast's unsubscribe count as it was. The lift takes the place of the opt-out in the order of\nconsent observations (ADR 0154) at the time of the call. It is not an MCP tool.",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/IdempotencyKeyHeader"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
-            "headers": {
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              },
-              "Idempotent-Replayed": {
-                "required": false,
-                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
-                "schema": {
-                  "type": "boolean"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LiftUnsubscribeResult"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Consent"],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateUnsubscribeInput"
-              }
-            }
-          }
-        },
-        "x-effect": "change",
-        "x-required-scopes": ["contacts:write"],
-        "x-mcp": {
-          "hidden": true
-        }
-      }
-    },
     "/unsubscribes/{unsubscribeId}": {
       "get": {
         "operationId": "Unsubscribes_get",
@@ -18156,6 +18253,112 @@
         },
         "tags": ["Consent"],
         "x-required-scopes": ["contacts:read"]
+      }
+    },
+    "/visitors/{visitorId}": {
+      "delete": {
+        "operationId": "Visitors_delete",
+        "description": "Erase an anonymous visitor and its events (GDPR Art. 17), named by the id the tracker or a\ncustomer data platform gave it. It needs no contact. Requires the contacts:erase scope.",
+        "parameters": [
+          {
+            "name": "visitorId",
+            "in": "path",
+            "required": true,
+            "description": "The anonymous visitor id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "visitorNamespace",
+            "in": "query",
+            "required": false,
+            "description": "Whose id `visitorId` is: the tracker's (the default) or a customer data platform's. The same text in two namespaces is two visitors; a platform with no Event source in the Workspace names nothing",
+            "schema": {
+              "type": "string"
+            },
+            "explode": false
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "A `204` that declares the API's headers",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Contacts"],
+        "x-effect": "remove",
+        "x-required-scopes": ["contacts:erase"]
       }
     },
     "/webhooks": {
@@ -27925,34 +28128,6 @@
         },
         "description": "One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`."
       },
-      "ContactErasureInput": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "$ref": "#/components/schemas/EntityId",
-            "description": "The contact's id"
-          },
-          "email": {
-            "$ref": "#/components/schemas/EmailAddress",
-            "description": "The email address to erase (also anonymizes delivery records to an address that never had a contact)"
-          },
-          "visitorId": {
-            "type": "string",
-            "description": "The anonymous visitor id to erase: an anonymous visitor and its events"
-          },
-          "visitorNamespace": {
-            "type": "string",
-            "description": "Whose id `visitorId` is: the tracker's (the default) or a customer data platform's. The same text in two namespaces is two visitors; a platform with no Event source in the Workspace names nothing"
-          }
-        },
-        "description": "The Contact an Erasure names: exactly one of `id`, `email` or `visitorId`.",
-        "examples": [
-          {
-            "email": "ann@example.com"
-          }
-        ],
-        "additionalProperties": false
-      },
       "ContactEventFieldKind": {
         "type": "string",
         "enum": ["core", "custom"]
@@ -28353,11 +28528,10 @@
         "required": ["body"],
         "properties": {
           "body": {
-            "type": "string",
-            "contentEncoding": "base64"
+            "$ref": "#/components/schemas/ContactExportDocument"
           }
         },
-        "description": "Attachment download of everything held about one contact (subject access, GDPR Art. 15/20): the ContactExportDocument JSON, streamed"
+        "description": "Attachment download of everything held about one contact (subject access, GDPR Art. 15/20): the ContactExportDocument JSON. The server streams it, writing each member as it reads it, so a Contact with a long history is never held whole (ADR 0021)."
       },
       "ContactExportEvent": {
         "type": "object",
@@ -28471,26 +28645,6 @@
           }
         },
         "description": "An event tracked for the contact or its visitors"
-      },
-      "ContactExportInput": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "$ref": "#/components/schemas/EntityId",
-            "description": "The contact's id"
-          },
-          "email": {
-            "$ref": "#/components/schemas/EmailAddress",
-            "description": "The contact's email address"
-          }
-        },
-        "description": "The Contact a Data export names: exactly one of `id` or `email`.",
-        "examples": [
-          {
-            "email": "ann@example.com"
-          }
-        ],
-        "additionalProperties": false
       },
       "ContactExportOutboundMessage": {
         "type": "object",
@@ -28874,16 +29028,6 @@
           }
         },
         "description": "A tag the contact carries"
-      },
-      "ContactExportTypedDownload": {
-        "type": "object",
-        "required": ["body"],
-        "properties": {
-          "body": {
-            "$ref": "#/components/schemas/ContactExportDocument"
-          }
-        },
-        "description": "The same download described by its document type, for typed clients"
       },
       "ContactExportUnsubscribe": {
         "type": "object",
@@ -41553,6 +41697,23 @@
         "additionalProperties": {
           "$ref": "#/components/schemas/PreviewWaitOutcome"
         }
+      },
+      "PrivacyRequestInput": {
+        "type": "object",
+        "required": ["email"],
+        "properties": {
+          "email": {
+            "$ref": "#/components/schemas/EmailAddress",
+            "description": "The email address, as typed"
+          }
+        },
+        "description": "The email address a Privacy request names. It travels in the body: no address is ever put in a URL (ADR 0222, ADR 0330).",
+        "examples": [
+          {
+            "email": "ann@example.com"
+          }
+        ],
+        "additionalProperties": false
       },
       "Problem": {
         "type": "object",

@@ -3,7 +3,7 @@
 namespace Sphericon\Generated\Suppressions;
 
 /**
- * List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no address filter: an address is looked up with `POST /destinations/lookup`.
+ * List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no address filter: an address is looked up with `POST /destination-lookups`.
 */
 class SuppressionsRequestBuilderGetQueryParameters 
 {

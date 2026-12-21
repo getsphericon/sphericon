@@ -6254,6 +6254,20 @@ export const zSitePreviewTelegramResult = z.object({
 });
 
 /**
+ * The email address or phone number a Privacy request lookup names
+ */
+export const zSitePrivacyLookupInput = z.strictObject({
+  address: z.string().min(1).max(320)
+});
+
+/**
+ * The email address a Privacy request names. It travels in the body, never in a URL (ADR 0330).
+ */
+export const zSitePrivacyRequestInput = z.strictObject({
+  email: z.string().min(1).max(320)
+});
+
+/**
  * An inbound callback adapter a Provider accepts.
  */
 export const zSiteProviderInboundAdapter = z.object({
@@ -15493,6 +15507,15 @@ export const zSiteBroadcastsUnarchivePath = z.object({
  */
 export const zSiteBroadcastsUnarchiveResponse = zSiteBroadcastSummary;
 
+export const zSiteCapturedMessagesDeleteAllPath = z.object({
+  workspaceId: zEntityId
+});
+
+/**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zSiteCapturedMessagesDeleteAllResponse = z.void();
+
 export const zSiteCapturedMessagesListPath = z.object({
   workspaceId: zEntityId
 });
@@ -15513,15 +15536,6 @@ export const zSiteCapturedMessagesListResponse = z.object({
   totalItems: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   totalPages: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
 });
-
-export const zSiteCapturedMessagesDeleteAllPath = z.object({
-  workspaceId: zEntityId
-});
-
-/**
- * There is no content to send for this request, but the headers may be useful.
- */
-export const zSiteCapturedMessagesDeleteAllResponse = z.void();
 
 export const zSiteCapturedMessagesDeletePath = z.object({
   workspaceId: zEntityId,
@@ -15807,37 +15821,6 @@ export const zSiteWorkspacesStateConsentPath = z.object({
  */
 export const zSiteWorkspacesStateConsentResponse = zSiteConsentStatement;
 
-export const zSiteContactCsvExportsCreateBody = zSiteContactCsvExportInput;
-
-export const zSiteContactCsvExportsCreatePath = z.object({
-  workspaceId: zEntityId
-});
-
-export const zSiteContactCsvExportsCreateQuery = z.object({
-  search: z.string().exactOptional(),
-  tags: z.array(z.string()).exactOptional(),
-  country: z.array(zCountryCode).exactOptional(),
-  emailState: z.array(zChannelState).exactOptional(),
-  smsState: z.array(zChannelState).exactOptional(),
-  telegramState: z.array(zChannelState).exactOptional(),
-  leftTopic: z.array(zEntityId).exactOptional()
-});
-
-/**
- * The request has succeeded and a new resource has been created as a result.
- */
-export const zSiteContactCsvExportsCreateResponse = zSiteContactCsvExportLink;
-
-export const zSiteContactCsvExportsDownloadPath = z.object({
-  workspaceId: zEntityId,
-  token: z.string()
-});
-
-/**
- * The CSV file of the export, streamed as it is read
- */
-export const zSiteContactCsvExportsDownloadResponse = z.instanceof(Blob);
-
 export const zSiteContactImportsUploadBody = z.instanceof(Blob);
 
 export const zSiteContactImportsUploadPath = z.object({
@@ -15960,46 +15943,6 @@ export const zSiteContactsCreatePath = z.object({
  */
 export const zSiteContactsCreateResponse = zSiteContactResource;
 
-export const zSiteContactsErasePath = z.object({
-  workspaceId: zEntityId
-});
-
-export const zSiteContactsEraseQuery = z.object({
-  email: z.string().max(320)
-});
-
-/**
- * There is no content to send for this request, but the headers may be useful.
- */
-export const zSiteContactsEraseResponse = z.void();
-
-export const zSiteContactsExportPath = z.object({
-  workspaceId: zEntityId
-});
-
-export const zSiteContactsExportQuery = z.object({
-  id: zEntityId.exactOptional(),
-  email: zEmailAddress.exactOptional()
-});
-
-/**
- * Attachment download of everything held about one contact (subject access, GDPR Art. 15/20): the ContactExportDocument JSON, streamed
- */
-export const zSiteContactsExportResponse = zContactExportDocument;
-
-export const zSiteContactsLookupPath = z.object({
-  workspaceId: zEntityId
-});
-
-export const zSiteContactsLookupQuery = z.object({
-  address: z.string().min(1).max(320)
-});
-
-/**
- * The request has succeeded.
- */
-export const zSiteContactsLookupResponse = zSiteContactHoldings;
-
 export const zSiteContactsDeletePath = z.object({
   workspaceId: zEntityId,
   contactId: zEntityId
@@ -16061,6 +16004,16 @@ export const zSiteContactConsentsGetPath = z.object({
  * The request has succeeded.
  */
 export const zSiteContactConsentsGetResponse = zContactConsent;
+
+export const zSiteContactDataExportsCreatePath = z.object({
+  workspaceId: zEntityId,
+  contactId: zEntityId
+});
+
+/**
+ * Attachment download of everything held about one contact (subject access, GDPR Art. 15/20): the ContactExportDocument JSON. The server streams it, writing each member as it reads it, so a Contact with a long history is never held whole (ADR 0021).
+ */
+export const zSiteContactDataExportsCreateResponse = zContactExportDocument;
 
 export const zSiteEngagementTrackingGrantsCreateBody = zSiteRecordEngagementTrackingInput;
 
@@ -16166,6 +16119,20 @@ export const zSiteTelegramIssueStartLinkPath = z.object({
  */
 export const zSiteTelegramIssueStartLinkResponse = zTelegramStartLinkResource;
 
+export const zSiteContactTimelinesGetPath = z.object({
+  workspaceId: zEntityId,
+  contactId: zEntityId
+});
+
+export const zSiteContactTimelinesGetQuery = z.object({
+  includeMachine: z.boolean().exactOptional()
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteContactTimelinesGetResponse = zSiteContactTimeline;
+
 export const zSiteWorkspacesGetControlGroupPath = z.object({
   workspaceId: zEntityId
 });
@@ -16194,6 +16161,37 @@ export const zSiteWorkspacesGetControlGroupReportPath = z.object({
  * The request has succeeded.
  */
 export const zSiteWorkspacesGetControlGroupReportResponse = zControlGroupReport;
+
+export const zSiteContactCsvExportsCreateBody = zSiteContactCsvExportInput;
+
+export const zSiteContactCsvExportsCreatePath = z.object({
+  workspaceId: zEntityId
+});
+
+export const zSiteContactCsvExportsCreateQuery = z.object({
+  search: z.string().exactOptional(),
+  tags: z.array(z.string()).exactOptional(),
+  country: z.array(zCountryCode).exactOptional(),
+  emailState: z.array(zChannelState).exactOptional(),
+  smsState: z.array(zChannelState).exactOptional(),
+  telegramState: z.array(zChannelState).exactOptional(),
+  leftTopic: z.array(zEntityId).exactOptional()
+});
+
+/**
+ * The request has succeeded and a new resource has been created as a result.
+ */
+export const zSiteContactCsvExportsCreateResponse = zSiteContactCsvExportLink;
+
+export const zSiteContactCsvExportsDownloadPath = z.object({
+  workspaceId: zEntityId,
+  token: z.string()
+});
+
+/**
+ * The CSV file of the export, streamed as it is read
+ */
+export const zSiteContactCsvExportsDownloadResponse = z.instanceof(Blob);
 
 export const zSiteCustomFieldsListPath = z.object({
   workspaceId: zEntityId
@@ -16519,20 +16517,6 @@ export const zSiteEventsActionsPath = z.object({
  * The request has succeeded.
  */
 export const zSiteEventsActionsResponse = zSiteEventActionsResult;
-
-export const zSiteEventsContactTimelinePath = z.object({
-  workspaceId: zEntityId
-});
-
-export const zSiteEventsContactTimelineQuery = z.object({
-  contactId: zEntityId,
-  includeMachine: z.boolean().exactOptional()
-});
-
-/**
- * The request has succeeded.
- */
-export const zSiteEventsContactTimelineResponse = zSiteContactTimeline;
 
 export const zSiteEventsPropertyKeysPath = z.object({
   workspaceId: zEntityId
@@ -17127,6 +17111,39 @@ export const zSitePersonalTokensDeletePath = z.object({
  * There is no content to send for this request, but the headers may be useful.
  */
 export const zSitePersonalTokensDeleteResponse = z.void();
+
+export const zSitePrivacyDataExportsCreateBody = zSitePrivacyRequestInput;
+
+export const zSitePrivacyDataExportsCreatePath = z.object({
+  workspaceId: zEntityId
+});
+
+/**
+ * Attachment download of everything held about one contact (subject access, GDPR Art. 15/20): the ContactExportDocument JSON. The server streams it, writing each member as it reads it, so a Contact with a long history is never held whole (ADR 0021).
+ */
+export const zSitePrivacyDataExportsCreateResponse = zContactExportDocument;
+
+export const zSitePrivacyErasuresCreateBody = zSitePrivacyRequestInput;
+
+export const zSitePrivacyErasuresCreatePath = z.object({
+  workspaceId: zEntityId
+});
+
+/**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zSitePrivacyErasuresCreateResponse = z.void();
+
+export const zSitePrivacyLookupsCreateBody = zSitePrivacyLookupInput;
+
+export const zSitePrivacyLookupsCreatePath = z.object({
+  workspaceId: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSitePrivacyLookupsCreateResponse = zSiteContactHoldings;
 
 export const zSiteConnectionsCatalogPath = z.object({
   workspaceId: zEntityId

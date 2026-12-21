@@ -15,7 +15,7 @@ require_relative "./confirmations/confirmations_request_builder"
 require_relative "./connections/connections_request_builder"
 require_relative "./contacts/contacts_request_builder"
 require_relative "./custom_fields/custom_fields_request_builder"
-require_relative "./destinations/destinations_request_builder"
+require_relative "./destination_lookups/destination_lookups_request_builder"
 require_relative "./email_broadcasts/email_broadcasts_request_builder"
 require_relative "./email_lint_reports/email_lint_reports_request_builder"
 require_relative "./emails/emails_request_builder"
@@ -31,6 +31,8 @@ require_relative "./me/me_request_builder"
 require_relative "./messages/messages_request_builder"
 require_relative "./order_events/order_events_request_builder"
 require_relative "./preference_links/preference_links_request_builder"
+require_relative "./privacy_data_exports/privacy_data_exports_request_builder"
+require_relative "./privacy_erasures/privacy_erasures_request_builder"
 require_relative "./provider_catalog/provider_catalog_request_builder"
 require_relative "./rules/rules_request_builder"
 require_relative "./segments/segments_request_builder"
@@ -44,7 +46,9 @@ require_relative "./templates/templates_request_builder"
 require_relative "./tokens/tokens_request_builder"
 require_relative "./topics/topics_request_builder"
 require_relative "./tracking_domains/tracking_domains_request_builder"
+require_relative "./unsubscribe_lifts/unsubscribe_lifts_request_builder"
 require_relative "./unsubscribes/unsubscribes_request_builder"
+require_relative "./visitors/visitors_request_builder"
 require_relative "./webhooks/webhooks_request_builder"
 require_relative "./workspace/workspace_request_builder"
 
@@ -102,9 +106,9 @@ module Sphericon
         Sphericon::Generated::CustomFields::CustomFieldsRequestBuilder.new(@path_parameters, @request_adapter)
       end
 
-      # The destinations property
-      def destinations
-        Sphericon::Generated::Destinations::DestinationsRequestBuilder.new(@path_parameters, @request_adapter)
+      # The destinationLookups property
+      def destination_lookups
+        Sphericon::Generated::DestinationLookups::DestinationLookupsRequestBuilder.new(@path_parameters, @request_adapter)
       end
 
       # The emailBroadcasts property
@@ -182,6 +186,16 @@ module Sphericon
         Sphericon::Generated::PreferenceLinks::PreferenceLinksRequestBuilder.new(@path_parameters, @request_adapter)
       end
 
+      # The privacyDataExports property
+      def privacy_data_exports
+        Sphericon::Generated::PrivacyDataExports::PrivacyDataExportsRequestBuilder.new(@path_parameters, @request_adapter)
+      end
+
+      # The privacyErasures property
+      def privacy_erasures
+        Sphericon::Generated::PrivacyErasures::PrivacyErasuresRequestBuilder.new(@path_parameters, @request_adapter)
+      end
+
       # The providerCatalog property
       def provider_catalog
         Sphericon::Generated::ProviderCatalog::ProviderCatalogRequestBuilder.new(@path_parameters, @request_adapter)
@@ -242,9 +256,19 @@ module Sphericon
         Sphericon::Generated::TrackingDomains::TrackingDomainsRequestBuilder.new(@path_parameters, @request_adapter)
       end
 
+      # The unsubscribeLifts property
+      def unsubscribe_lifts
+        Sphericon::Generated::UnsubscribeLifts::UnsubscribeLiftsRequestBuilder.new(@path_parameters, @request_adapter)
+      end
+
       # The unsubscribes property
       def unsubscribes
         Sphericon::Generated::Unsubscribes::UnsubscribesRequestBuilder.new(@path_parameters, @request_adapter)
+      end
+
+      # The visitors property
+      def visitors
+        Sphericon::Generated::Visitors::VisitorsRequestBuilder.new(@path_parameters, @request_adapter)
       end
 
       # The webhooks property

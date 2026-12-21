@@ -25,7 +25,6 @@ import (
 	outboundmessages "github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	sendingdomains "github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	events "github.com/getsphericon/sphericon/internal/infra/events"
-	contacterasure "github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	segmentpreview "github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	unsubscriberecording "github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	automationstep "github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -335,30 +334,17 @@ func (c *InputsImpl) ContactCreate(source *external.CreateContactInput) contacts
 	}
 	return contactsCreateInput
 }
+func (c *InputsImpl) ContactDataExport(source external.ContactDataExportsCreateParams) dataexport.OpenInput {
+	var dataexportOpenInput dataexport.OpenInput
+	dataexportOpenInput.ID = entityKeyPtrIn(source.ContactId)
+	// dataexportOpenInput.Email: ignore
+	return dataexportOpenInput
+}
 func (c *InputsImpl) ContactEngagementTracking(source external.ContactEngagementTrackingInput) engagementtracking.ContactObservations {
 	var engagementtrackingContactObservations engagementtracking.ContactObservations
 	engagementtrackingContactObservations.Email = engagementTrackingObservationIn(c, source.Email)
 	engagementtrackingContactObservations.SMS = engagementTrackingObservationIn(c, source.SMS)
 	return engagementtrackingContactObservations
-}
-func (c *InputsImpl) ContactErasureIdentifier(source *external.ContactErasureInput) contacterasure.Identifier {
-	var contacterasureIdentifier contacterasure.Identifier
-	if source != nil {
-		contacterasureIdentifier.ContactID = entityIDIn((*source).ID)
-		contacterasureIdentifier.Email = emailPtrIn((*source).Email)
-		contacterasureIdentifier.VisitorID = stringPtrIn((*source).VisitorId)
-		contacterasureIdentifier.VisitorNamespace = visitorNamespaceIn((*source).VisitorNamespace)
-		// contacterasureIdentifier.UserID: ignore
-	}
-	return contacterasureIdentifier
-}
-func (c *InputsImpl) ContactExport(source *external.ContactExportInput) dataexport.OpenInput {
-	var dataexportOpenInput dataexport.OpenInput
-	if source != nil {
-		dataexportOpenInput.ID = entityIDPtrIn((*source).ID)
-		dataexportOpenInput.Email = emailPtrIn((*source).Email)
-	}
-	return dataexportOpenInput
 }
 func (c *InputsImpl) ContactIntake(source external.UpsertContactInput) contacts.IntakeInput {
 	var contactsIntakeInput contacts.IntakeInput
@@ -875,6 +861,14 @@ func (c *InputsImpl) PreviewWaitOutcome(source external.PreviewWaitOutcome) auto
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return automationsWaitOutcome
+}
+func (c *InputsImpl) PrivacyDataExport(source *external.PrivacyRequestInput) dataexport.OpenInput {
+	var dataexportOpenInput dataexport.OpenInput
+	if source != nil {
+		// dataexportOpenInput.ID: ignore
+		dataexportOpenInput.Email = emailAddressPtrIn((*source).Email)
+	}
+	return dataexportOpenInput
 }
 func (c *InputsImpl) RemoveTagStepIn(source external.RemoveTagStepInput) automationstep.RemoveTag {
 	var automationstepRemoveTag automationstep.RemoveTag

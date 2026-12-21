@@ -6,6 +6,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/external/resources"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
@@ -79,11 +80,21 @@ func (h *Handlers) ContactsDelete(ctx context.Context, params externalapi.Contac
 	return nil
 }
 
-// ContactErasuresCreate is Erasure by id, email address or visitor id, named in the body so no
-// personal data is in a URL (ADR 0021, ADR 0222), under the same scope and rules as deleting by id.
-// Exactly one identifier is required: the erasure use case refuses anything else.
-func (h *Handlers) ContactErasuresCreate(ctx context.Context, req *externalapi.ContactErasureInput, _ externalapi.ContactErasuresCreateParams) error {
-	return h.Erasure.Erase(ctx, auth.TokenScoped(ctx), inputs.ContactErasureIdentifier(req), tokenRequester(ctx))
+// PrivacyErasuresCreate is Erasure by email address, named in the body so no personal data is in a
+// URL (ADR 0021, ADR 0222), under the same scope and rules as deleting by id. It also anonymizes
+// delivery records to an address that never had a contact.
+func (h *Handlers) PrivacyErasuresCreate(ctx context.Context, req *externalapi.PrivacyRequestInput, _ externalapi.PrivacyErasuresCreateParams) error {
+	email := string(req.Email)
+	return h.Erasure.Erase(ctx, auth.TokenScoped(ctx), contacterasure.Identifier{Email: &email}, tokenRequester(ctx))
+}
+
+// VisitorsDelete is Erasure of an anonymous visitor and its events, which needs no Contact (ADR 0021).
+func (h *Handlers) VisitorsDelete(ctx context.Context, params externalapi.VisitorsDeleteParams) error {
+	visitorID := params.VisitorId
+	return h.Erasure.Erase(ctx, auth.TokenScoped(ctx), contacterasure.Identifier{
+		VisitorID:        &visitorID,
+		VisitorNamespace: visitornamespace.Namespace(params.VisitorNamespace.Or("")),
+	}, tokenRequester(ctx))
 }
 
 // ContactsBatchUpsert upserts each Contact independently and reports a per-item result.

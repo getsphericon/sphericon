@@ -309,13 +309,13 @@ func TestSiteContactTimelineCountsLinkedEventsByOccurrence(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	days := testhelper.TrailingDays(acmeToday(t, env, env.FixturesNow()), 30)
-	params := siteapi.SiteEventsContactTimelineParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: testhelper.EID[siteapi.EntityId](fixtures.ContactLiamID)}
+	params := siteapi.SiteContactTimelinesGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: testhelper.EID[siteapi.EntityId](fixtures.ContactLiamID)}
 	for _, tc := range []struct {
 		machine bool
 		count   int32
 	}{{false, 2}, {true, 3}} {
 		params.IncludeMachine = siteapi.NewOptBool(tc.machine)
-		result, err := c.SiteEventsContactTimeline(ctx, params)
+		result, err := c.SiteContactTimelinesGet(ctx, params)
 		require.NoError(t, err)
 		require.Equal(t, days, result.Days)
 		counts := map[string]int32{}

@@ -5,6 +5,7 @@ using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
 using Sphericon.Generated.Contacts.Item.ConfirmationRequests;
 using Sphericon.Generated.Contacts.Item.Consent;
+using Sphericon.Generated.Contacts.Item.DataExports;
 using Sphericon.Generated.Contacts.Item.Tags;
 using Sphericon.Generated.Contacts.Item.TelegramStartLinks;
 using Sphericon.Generated.Models;
@@ -30,6 +31,11 @@ namespace Sphericon.Generated.Contacts.Item
         public global::Sphericon.Generated.Contacts.Item.Consent.ConsentRequestBuilder Consent
         {
             get => new global::Sphericon.Generated.Contacts.Item.Consent.ConsentRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The dataExports property</summary>
+        public global::Sphericon.Generated.Contacts.Item.DataExports.DataExportsRequestBuilder DataExports
+        {
+            get => new global::Sphericon.Generated.Contacts.Item.DataExports.DataExportsRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The tags property</summary>
         public global::Sphericon.Generated.Contacts.Item.Tags.TagsRequestBuilder Tags

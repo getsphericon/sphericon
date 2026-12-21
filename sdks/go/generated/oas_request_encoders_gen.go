@@ -220,34 +220,6 @@ func encodeConnectionsUpdateCustomerImportRequest(
 	return nil
 }
 
-func encodeContactErasuresCreateRequest(
-	req *ContactErasureInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeContactExportsCreateRequest(
-	req *ContactExportInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
 func encodeContactsBatchUpsertRequest(
 	req *UpsertContactsInput,
 	r *http.Request,
@@ -304,7 +276,7 @@ func encodeCustomFieldsUpdateRequest(
 	return nil
 }
 
-func encodeDestinationsLookupRequest(
+func encodeDestinationLookupsCreateRequest(
 	req *LookupDestinationInput,
 	r *http.Request,
 ) error {
@@ -460,6 +432,34 @@ func encodeIntegrationsUpdateRequest(
 
 func encodePreferenceLinksCreateRequest(
 	req *CreatePreferenceLinkInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodePrivacyDataExportsCreateRequest(
+	req *PrivacyRequestInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodePrivacyErasuresCreateRequest(
+	req *PrivacyRequestInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -766,7 +766,7 @@ func encodeTrackingDomainsCreateRequest(
 	return nil
 }
 
-func encodeUnsubscribesCreateRequest(
+func encodeUnsubscribeLiftsCreateRequest(
 	req *CreateUnsubscribeInput,
 	r *http.Request,
 ) error {
@@ -780,7 +780,7 @@ func encodeUnsubscribesCreateRequest(
 	return nil
 }
 
-func encodeUnsubscribesLiftRequest(
+func encodeUnsubscribesCreateRequest(
 	req *CreateUnsubscribeInput,
 	r *http.Request,
 ) error {

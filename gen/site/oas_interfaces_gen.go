@@ -5,6 +5,10 @@ type SiteConnectionsLogoRes interface {
 	siteConnectionsLogoRes()
 }
 
-type SiteContactsExportRes interface {
-	siteContactsExportRes()
+type SiteContactDataExportsCreateRes interface {
+	siteContactDataExportsCreateRes()
+}
+
+type SitePrivacyDataExportsCreateRes interface {
+	sitePrivacyDataExportsCreateRes()
 }

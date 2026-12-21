@@ -19,8 +19,6 @@ if TYPE_CHECKING:
     from ..models.create_contact_input import CreateContactInput
     from ..models.problem_details import ProblemDetails
     from .batch.batch_request_builder import BatchRequestBuilder
-    from .erasures.erasures_request_builder import ErasuresRequestBuilder
-    from .exports.exports_request_builder import ExportsRequestBuilder
     from .item.with_contact_item_request_builder import WithContactItemRequestBuilder
 
 class ContactsRequestBuilder(BaseRequestBuilder):
@@ -137,24 +135,6 @@ class ContactsRequestBuilder(BaseRequestBuilder):
         from .batch.batch_request_builder import BatchRequestBuilder
 
         return BatchRequestBuilder(self.request_adapter, self.path_parameters)
-    
-    @property
-    def erasures(self) -> ErasuresRequestBuilder:
-        """
-        The erasures property
-        """
-        from .erasures.erasures_request_builder import ErasuresRequestBuilder
-
-        return ErasuresRequestBuilder(self.request_adapter, self.path_parameters)
-    
-    @property
-    def exports(self) -> ExportsRequestBuilder:
-        """
-        The exports property
-        """
-        from .exports.exports_request_builder import ExportsRequestBuilder
-
-        return ExportsRequestBuilder(self.request_adapter, self.path_parameters)
     
     @dataclass
     class ContactsRequestBuilderGetQueryParameters():
