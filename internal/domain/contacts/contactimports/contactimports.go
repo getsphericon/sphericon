@@ -4,7 +4,7 @@
 // The run is a river job that reads the file, turns each row into the values of a Contact intake
 // row with the Contacts module's readers (contacts.ReadTextAttribute and its kin), dropping and reporting
 // what a reader cannot read, and writes the rows in batches through the intake's entry for an
-// import (contacts.Module.Import), acting as the Member, under the job's history mark. What it
+// import (contacts.Intake.Import), acting as the Member, under the job's history mark. What it
 // did not write whole is kept as the refused rows' report, downloaded once through a link bound to
 // the session (downloadlinks). The whole job is one contact.import Audit entry.
 //

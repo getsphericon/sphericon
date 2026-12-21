@@ -85,7 +85,7 @@ func (h *Handlers) SiteSecondFactorDisable(ctx context.Context, req *siteapi.Sit
 }
 
 // identityProof is the User of the session and the proof of identity they offer for a step that
-// asks for the password (users.Module.ProveIdentity, ADR 0020, ADR 0048): the password typed, and
+// asks for the password (users.Profile.ProveIdentity, ADR 0020, ADR 0048): the password typed, and
 // the times of the session's Sign-in provider login and Passkey check. The step's module proves it.
 func (h *Handlers) identityProof(ctx context.Context, password siteapi.OptString) (*ent.User, users.IdentityProof) {
 	return auth.GetSiteAuth(ctx).User, sessionProof(ctx, password.Value)

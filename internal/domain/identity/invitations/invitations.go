@@ -101,7 +101,7 @@ func (m *Module) PendingInvitations(ctx context.Context, s *ent.Scoped) ([]*ent.
 // PendingInvitation looks up a pending, unexpired Invitation by its raw token, with
 // its Workspace edge. The token is the authorization, so no Workspace is known up
 // front. ErrInvitationLinkNotFound when there is none. The module that accepts the Invitation
-// (users.Module.AcceptInvitationLink) looks it up here too.
+// (users.InvitedAccounts.AcceptInvitationLink) looks it up here too.
 func (m *Module) PendingInvitation(ctx context.Context, token string) (*ent.Invitation, error) {
 	inv, err := m.unscoped.Invitation.Query().
 		Where(invitation.TokenHash(credentials.HashSecret(token)), PendingAt(m.now())).

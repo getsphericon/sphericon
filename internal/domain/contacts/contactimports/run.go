@@ -209,7 +209,7 @@ const (
 
 // Work is a try of the run of the import, its job: it reads the file from its checkpoint, a row
 // at a time, into Contact intake rows (reading.row) and writes them in batches of the intake's
-// size through the intake's entry for an import (contacts.Module.Import), acting as the Member who
+// size through the intake's entry for an import (contacts.Intake.Import), acting as the Member who
 // runs it, under the job's history mark (events.Import, ADR 0138). Before each batch it reads the
 // import again: a Member asked it to stop, or its Member left the Workspace or lost
 // contacts:import, and it ends `cancelled`. After each batch it keeps the rows it did not write

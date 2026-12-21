@@ -207,7 +207,7 @@ type LinkStarted struct {
 }
 
 // StartLink begins linking a provider account to the signed-in User u (ADR 0048, ADR 0176): it
-// asks the same fresh proof of identity as adding a Passkey (users.Module.ProveIdentity: the
+// asks the same fresh proof of identity as adding a Passkey (users.Profile.ProveIdentity: the
 // password, or a provider login or Passkey check of the last few minutes for a User without one),
 // then draws a flow that names u, which the callback completes (linkIdentity). A proof that does
 // not hold is the users module's refusal, before any flow; signinprovider.ErrProviderUnknown for a

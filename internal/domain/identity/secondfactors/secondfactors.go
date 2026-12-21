@@ -177,7 +177,7 @@ func NewSelfService(factors *Module, profile *users.Profile) *SelfService {
 }
 
 // StartEnrollment creates a pending secret for the User u once they prove their identity
-// (users.Module.ProveIdentity: a hijacked session alone cannot enroll a factor of its own),
+// (users.Profile.ProveIdentity: a hijacked session alone cannot enroll a factor of its own),
 // replacing an earlier pending one. ErrAlreadyActive when a Second factor is active: replacing it
 // takes disabling it first (password and a current code).
 func (m *SelfService) StartEnrollment(ctx context.Context, u *ent.User, proof users.IdentityProof) (*Enrollment, error) {
@@ -218,7 +218,7 @@ type ConfirmInput struct {
 }
 
 // ConfirmEnrollment activates the pending secret of the User u, once they prove their identity
-// with in.Proof (users.Module.ProveIdentity), when in.Code is a current code for it. It issues the Recovery codes (returned once), bumps the session epoch and
+// with in.Proof (users.Profile.ProveIdentity), when in.Code is a current code for it. It issues the Recovery codes (returned once), bumps the session epoch and
 // records `user.second_factor_enroll`, all in one transaction, and returns the
 // stored User for reissuing the acting session with the codes. ErrNoPending without a pending
 // enrollment, ErrAlreadyActive with an active factor, ErrEnrollmentChanged when in.EnrollmentID is
@@ -257,7 +257,7 @@ func (m *SelfService) ConfirmEnrollment(ctx context.Context, u *ent.User, in Con
 }
 
 // RegenerateRecoveryCodes replaces the Recovery codes of the User u, once they prove their identity
-// (users.Module.ProveIdentity), with a fresh set (returned once; the previous set stops working), bumps the session epoch and
+// (users.Profile.ProveIdentity), with a fresh set (returned once; the previous set stops working), bumps the session epoch and
 // records `user.recovery_codes_regenerate`. ErrNotActive without a Second factor.
 func (m *SelfService) RegenerateRecoveryCodes(ctx context.Context, u *ent.User, proof users.IdentityProof) (*CodesIssued, error) {
 	if err := m.profile.ProveIdentity(ctx, u, proof); err != nil {
@@ -292,7 +292,7 @@ type DisableInput struct {
 }
 
 // Disable removes the Second factor of the User u, once they prove their identity with in.Proof
-// (users.Module.ProveIdentity), when in.Code is a current TOTP code or an unused Recovery code. It
+// (users.Profile.ProveIdentity), when in.Code is a current TOTP code or an unused Recovery code. It
 // clears the factor
 // and its Recovery codes, bumps the session epoch and records
 // `user.second_factor_disable`. ErrNotActive without a Second factor,
