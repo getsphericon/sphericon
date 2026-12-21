@@ -2073,36 +2073,6 @@ func (s *StaffActivityWorkspaceList) SetItems(val []StaffActivityWorkspace) {
 	s.Items = val
 }
 
-// StaffAuthLogoutNoContent is response for StaffAuthLogout operation.
-type StaffAuthLogoutNoContent struct {
-	SetCookie string
-}
-
-// GetSetCookie returns the value of SetCookie.
-func (s *StaffAuthLogoutNoContent) GetSetCookie() string {
-	return s.SetCookie
-}
-
-// SetSetCookie sets the value of SetCookie.
-func (s *StaffAuthLogoutNoContent) SetSetCookie(val string) {
-	s.SetCookie = val
-}
-
-// StaffAuthReconfirmTOTPNoContent is response for StaffAuthReconfirmTOTP operation.
-type StaffAuthReconfirmTOTPNoContent struct {
-	SetCookie string
-}
-
-// GetSetCookie returns the value of SetCookie.
-func (s *StaffAuthReconfirmTOTPNoContent) GetSetCookie() string {
-	return s.SetCookie
-}
-
-// SetSetCookie sets the value of SetCookie.
-func (s *StaffAuthReconfirmTOTPNoContent) SetSetCookie(val string) {
-	s.SetCookie = val
-}
-
 // Ref: #/components/schemas/StaffAuthenticatorReplacement
 type StaffAuthenticatorReplacement struct {
 	// A short-lived challenge for this Staff member and this replacement key.
@@ -4046,6 +4016,36 @@ func (s *StaffSecondFactorInput) SetChallenge(val string) {
 // SetCode sets the value of Code.
 func (s *StaffSecondFactorInput) SetCode(val string) {
 	s.Code = val
+}
+
+// StaffSessionDeleteNoContent is response for StaffSessionDelete operation.
+type StaffSessionDeleteNoContent struct {
+	SetCookie string
+}
+
+// GetSetCookie returns the value of SetCookie.
+func (s *StaffSessionDeleteNoContent) GetSetCookie() string {
+	return s.SetCookie
+}
+
+// SetSetCookie sets the value of SetCookie.
+func (s *StaffSessionDeleteNoContent) SetSetCookie(val string) {
+	s.SetCookie = val
+}
+
+// StaffSessionTotpConfirmationCreateNoContent is response for StaffSessionTotpConfirmationCreate operation.
+type StaffSessionTotpConfirmationCreateNoContent struct {
+	SetCookie string
+}
+
+// GetSetCookie returns the value of SetCookie.
+func (s *StaffSessionTotpConfirmationCreateNoContent) GetSetCookie() string {
+	return s.SetCookie
+}
+
+// SetSetCookie sets the value of SetCookie.
+func (s *StaffSessionTotpConfirmationCreateNoContent) SetSetCookie(val string) {
+	s.SetCookie = val
 }
 
 // Add a Sign-up item. It goes after the existing ones.

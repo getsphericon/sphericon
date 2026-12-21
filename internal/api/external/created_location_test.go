@@ -65,14 +65,14 @@ func TestExternalEveryCreateAnswersALocationAGetResolves(t *testing.T) {
 			require.NoError(t, err)
 			return created{res.Location, res.Response.ID}
 		},
-		"POST /broadcasts/email": func(t *testing.T) created {
+		"POST /email-broadcasts": func(t *testing.T) created {
 			t.Helper()
 			// test writes: the create over /api is the operation under test: the Location header of the created Broadcast
 			res, err := testhelper.CreateEmailBroadcast(ctx, c, &externalapi.CreateEmailBroadcastInput{Name: "Located"})
 			require.NoError(t, err)
 			return created{res.Location, res.Response.ID}
 		},
-		"POST /broadcasts/sms": func(t *testing.T) created {
+		"POST /sms-broadcasts": func(t *testing.T) created {
 			t.Helper()
 			// test writes: the create over /api is the operation under test: the Location header of the created Broadcast
 			res, err := testhelper.CreateSMSBroadcast(ctx, c, &externalapi.CreateSmsBroadcastInput{
@@ -82,7 +82,7 @@ func TestExternalEveryCreateAnswersALocationAGetResolves(t *testing.T) {
 			require.NoError(t, err)
 			return created{res.Location, res.Response.ID}
 		},
-		"POST /broadcasts/telegram": func(t *testing.T) created {
+		"POST /telegram-broadcasts": func(t *testing.T) created {
 			t.Helper()
 			// test writes: the create over /api is the operation under test: the Location header of the created Broadcast
 			res, err := testhelper.CreateTelegramBroadcast(ctx, c, &externalapi.CreateTelegramBroadcastInput{
@@ -167,9 +167,9 @@ func TestExternalEveryCreateAnswersALocationAGetResolves(t *testing.T) {
 			require.NoError(t, err)
 			return created{res.Location, res.Response.ID}
 		},
-		"POST /engagement-tracking-consents": func(t *testing.T) created {
+		"POST /engagement-tracking-refusals": func(t *testing.T) created {
 			t.Helper()
-			res, err := c.EngagementTrackingCreate(ctx, trackingOf("located@example.com", externalapi.EngagementTrackingStateDenied, trackingAt), externalapi.EngagementTrackingCreateParams{})
+			res, err := testhelper.RecordTracking(ctx, c, externalapi.EngagementTrackingStateDenied, trackingOf("located@example.com", trackingAt))
 			require.NoError(t, err)
 			return created{res.Location, res.Response.ID}
 		},

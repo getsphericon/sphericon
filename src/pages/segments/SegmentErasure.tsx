@@ -7,9 +7,9 @@ import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
 import { TypedConfirmation } from '../../components/TypedConfirmation.tsx'
 import {
   siteSegmentContactsListInfiniteQueryKey,
-  siteSegmentErasureOperationsGetOptions,
-  siteSegmentErasureOperationsStartMutation,
-  siteSegmentErasureOperationsStopMutation,
+  siteSegmentErasurePreviewsGetOptions,
+  siteSegmentErasuresStartMutation,
+  siteSegmentErasureJobsStopMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteSegmentErasureJob } from '../../generated/site/types.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
@@ -38,7 +38,7 @@ export function SegmentErasureMenuItem({
   onClick: () => void
 }) {
   const { t } = useTranslation()
-  const { data } = useQuery({ ...siteSegmentErasureOperationsGetOptions({ path }), enabled: false })
+  const { data } = useQuery({ ...siteSegmentErasurePreviewsGetOptions({ path }), enabled: false })
   return (
     <Menu.Item disabled={!data?.count || data.active} onClick={onClick}>
       {t(($) => $.segments.eraseMatchingContacts)}
@@ -61,11 +61,11 @@ export function SegmentErasure({
   const {
     data: { active, count, job },
   } = useSuspenseQuery({
-    ...siteSegmentErasureOperationsGetOptions({ path }),
+    ...siteSegmentErasurePreviewsGetOptions({ path }),
     refetchInterval: ({ state: { data } }) => (data?.active ? 2_000 : false),
   })
   const stop = useResourceMutation({
-    mutation: siteSegmentErasureOperationsStopMutation(),
+    mutation: siteSegmentErasureJobsStopMutation(),
     errorTitle: t(($) => $.segments.erasureStopError),
   })
   const ownJobActive = job?.progressState === 'running' || job?.progressState === 'stopping'
@@ -98,7 +98,8 @@ export function SegmentErasure({
                   title: t(($) => $.segments.erasureStop),
                   description: t(($) => $.segments.erasureStopDescription),
                   confirmLabel: t(($) => $.segments.erasureStop),
-                  onConfirm: () => stop.mutate({ path: { ...path, erasureId: job.id } }),
+                  onConfirm: () =>
+                    stop.mutate({ path: { workspaceId: path.workspaceId, erasureId: job.id } }),
                 })
               }
             >
@@ -129,7 +130,7 @@ function ErasureConfirmation({
   const { t } = useTranslation()
   const [confirmation, setConfirmation] = useState(count)
   const start = useMutation({
-    ...siteSegmentErasureOperationsStartMutation(),
+    ...siteSegmentErasuresStartMutation(),
     onSuccess: (result) => {
       if (result.job) {
         onClose()

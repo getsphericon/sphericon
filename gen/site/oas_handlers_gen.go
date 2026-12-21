@@ -8509,6 +8509,228 @@ func (s *Server) handleSiteAutomationsArchiveRequest(args [2]string, argsEscaped
 	}
 }
 
+// handleSiteAutomationsCheckUnknownPathRequest handles SiteAutomations_checkUnknownPath operation.
+//
+// Whether a Branch with these Conditions needs an unknown path, as Publish decides it: the editor asks
+// it of the version being edited.
+//
+// POST /workspaces/{workspaceId}/unknown-path-checks
+func (s *Server) handleSiteAutomationsCheckUnknownPathRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/workspaces/{workspaceId}/unknown-path-checks"
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteAutomations_checkUnknownPath"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/unknown-path-checks"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteAutomationsCheckUnknownPathOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: SiteAutomationsCheckUnknownPathOperation,
+			ID:   "SiteAutomations_checkUnknownPath",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteAutomationsCheckUnknownPathOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "ApiKeyAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:ApiKeyAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodeSiteAutomationsCheckUnknownPathParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
+		return
+	}
+
+	var rawBody []byte
+	request, rawBody, close, err := s.decodeSiteAutomationsCheckUnknownPathRequest(r)
+	if err != nil {
+		err = &ogenerrors.DecodeRequestError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
+		return
+	}
+	defer func() {
+		if err := close(); err != nil {
+			recordError("CloseRequest", err)
+		}
+	}()
+
+	var response *BranchUnknownPathResult
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    SiteAutomationsCheckUnknownPathOperation,
+			OperationSummary: "",
+			OperationID:      "SiteAutomations_checkUnknownPath",
+			Body:             request,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "workspaceId",
+					In:   "path",
+				}: params.WorkspaceId,
+			},
+			ParamsStruct: params,
+			Raw:          r,
+		}
+
+		type (
+			Request  = *BranchUnknownPathInput
+			Params   = SiteAutomationsCheckUnknownPathParams
+			Response = *BranchUnknownPathResult
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackSiteAutomationsCheckUnknownPathParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.SiteAutomationsCheckUnknownPath(ctx, request, params)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.SiteAutomationsCheckUnknownPath(ctx, request, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeSiteAutomationsCheckUnknownPathResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
 // handleSiteAutomationsCreateRequest handles SiteAutomations_create operation.
 //
 // Create a resource from the site UI.
@@ -8933,227 +9155,6 @@ func (s *Server) handleSiteAutomationsDeactivateRequest(args [2]string, argsEsca
 	}
 
 	if err := encodeSiteAutomationsDeactivateResponse(response, w, span); err != nil {
-		defer recordError("EncodeResponse", err)
-		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-		}
-		return
-	}
-}
-
-// handleSiteAutomationsDryRunHttpStepRequest handles SiteAutomations_dryRunHttpStep operation.
-//
-// Render an HTTP step's body for a Contact and validate it, calling nothing.
-//
-// POST /workspaces/{workspaceId}/automations/dry-run-http-step
-func (s *Server) handleSiteAutomationsDryRunHttpStepRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
-	// Set the matched route, so that instrumentation like otelhttp can use it
-	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/automations/dry-run-http-step"
-	statusWriter := &codeRecorder{ResponseWriter: w}
-	w = statusWriter
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteAutomations_dryRunHttpStep"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/automations/dry-run-http-step"),
-	}
-	// Add attributes from config.
-	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
-
-	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteAutomationsDryRunHttpStepOperation,
-		trace.WithAttributes(otelAttrs...),
-		serverSpanKind,
-	)
-	defer span.End()
-
-	// Add Labeler to context.
-	labeler := &Labeler{attrs: otelAttrs}
-	ctx = contextWithLabeler(ctx, labeler)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		elapsedDuration := time.Since(startTime)
-
-		attrSet := labeler.AttributeSet()
-		attrs := attrSet.ToSlice()
-		code := statusWriter.status
-		if code != 0 {
-			codeAttr := semconv.HTTPResponseStatusCode(code)
-			attrs = append(attrs, codeAttr)
-			span.SetAttributes(attrs...)
-		}
-		attrOpt := metric.WithAttributes(attrs...)
-
-		// Increment request counter.
-		s.requests.Add(ctx, 1, attrOpt)
-
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
-	}()
-
-	var (
-		recordError = func(stage string, err error) {
-			span.RecordError(err)
-
-			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
-			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
-			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
-			// max redirects exceeded), in which case status MUST be set to Error.
-			code := statusWriter.status
-			if code < 100 || code >= 500 {
-				span.SetStatus(codes.Error, stage)
-			}
-
-			attrSet := labeler.AttributeSet()
-			attrs := attrSet.ToSlice()
-			if code != 0 {
-				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
-			}
-
-			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
-		}
-		err          error
-		opErrContext = ogenerrors.OperationContext{
-			Name: SiteAutomationsDryRunHttpStepOperation,
-			ID:   "SiteAutomations_dryRunHttpStep",
-		}
-	)
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteAutomationsDryRunHttpStepOperation, r)
-			if err != nil {
-				err = &ogenerrors.SecurityError{
-					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
-					Err:              err,
-				}
-				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
-				}
-				return
-			}
-			if ok {
-				satisfied[0] |= 1 << 0
-				ctx = sctx
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			err = &ogenerrors.SecurityError{
-				OperationContext: opErrContext,
-				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
-			}
-			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-				defer recordError("Security", err)
-			}
-			return
-		}
-	}
-	params, err := decodeSiteAutomationsDryRunHttpStepParams(args, argsEscaped, r)
-	if err != nil {
-		err = &ogenerrors.DecodeParamsError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-			defer recordError("DecodeParams", err)
-		}
-		return
-	}
-
-	var rawBody []byte
-	request, rawBody, close, err := s.decodeSiteAutomationsDryRunHttpStepRequest(r)
-	if err != nil {
-		err = &ogenerrors.DecodeRequestError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-			defer recordError("DecodeRequest", err)
-		}
-		return
-	}
-	defer func() {
-		if err := close(); err != nil {
-			recordError("CloseRequest", err)
-		}
-	}()
-
-	var response *DryRunHttpStepResult
-	if m := s.cfg.Middleware; m != nil {
-		mreq := middleware.Request{
-			Context:          ctx,
-			OperationName:    SiteAutomationsDryRunHttpStepOperation,
-			OperationSummary: "",
-			OperationID:      "SiteAutomations_dryRunHttpStep",
-			Body:             request,
-			RawBody:          rawBody,
-			Params: middleware.Parameters{
-				{
-					Name: "workspaceId",
-					In:   "path",
-				}: params.WorkspaceId,
-			},
-			ParamsStruct: params,
-			Raw:          r,
-		}
-
-		type (
-			Request  = *DryRunHttpStepInput
-			Params   = SiteAutomationsDryRunHttpStepParams
-			Response = *DryRunHttpStepResult
-		)
-		response, err = middleware.HookMiddleware[
-			Request,
-			Params,
-			Response,
-		](
-			m,
-			mreq,
-			unpackSiteAutomationsDryRunHttpStepParams,
-			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SiteAutomationsDryRunHttpStep(ctx, request, params)
-				return response, err
-			},
-		)
-	} else {
-		response, err = s.h.SiteAutomationsDryRunHttpStep(ctx, request, params)
-	}
-	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
-			if err := encodeErrorResponse(errRes, w, span); err != nil {
-				defer recordError("Internal", err)
-			}
-			return
-		}
-		if errors.Is(err, ht.ErrNotImplemented) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-			return
-		}
-		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
-			defer recordError("Internal", err)
-		}
-		return
-	}
-
-	if err := encodeSiteAutomationsDryRunHttpStepResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -9600,6 +9601,227 @@ func (s *Server) handleSiteAutomationsListRequest(args [1]string, argsEscaped bo
 	}
 
 	if err := encodeSiteAutomationsListResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
+// handleSiteAutomationsPreviewHttpStepRequest handles SiteAutomations_previewHttpStep operation.
+//
+// Render an HTTP step's body for a Contact and validate it, calling nothing.
+//
+// POST /workspaces/{workspaceId}/http-step-previews
+func (s *Server) handleSiteAutomationsPreviewHttpStepRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/workspaces/{workspaceId}/http-step-previews"
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteAutomations_previewHttpStep"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/http-step-previews"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteAutomationsPreviewHttpStepOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: SiteAutomationsPreviewHttpStepOperation,
+			ID:   "SiteAutomations_previewHttpStep",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteAutomationsPreviewHttpStepOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "ApiKeyAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:ApiKeyAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodeSiteAutomationsPreviewHttpStepParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
+		return
+	}
+
+	var rawBody []byte
+	request, rawBody, close, err := s.decodeSiteAutomationsPreviewHttpStepRequest(r)
+	if err != nil {
+		err = &ogenerrors.DecodeRequestError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
+		return
+	}
+	defer func() {
+		if err := close(); err != nil {
+			recordError("CloseRequest", err)
+		}
+	}()
+
+	var response *DryRunHttpStepResult
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    SiteAutomationsPreviewHttpStepOperation,
+			OperationSummary: "",
+			OperationID:      "SiteAutomations_previewHttpStep",
+			Body:             request,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "workspaceId",
+					In:   "path",
+				}: params.WorkspaceId,
+			},
+			ParamsStruct: params,
+			Raw:          r,
+		}
+
+		type (
+			Request  = *DryRunHttpStepInput
+			Params   = SiteAutomationsPreviewHttpStepParams
+			Response = *DryRunHttpStepResult
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackSiteAutomationsPreviewHttpStepParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.SiteAutomationsPreviewHttpStep(ctx, request, params)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.SiteAutomationsPreviewHttpStep(ctx, request, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeSiteAutomationsPreviewHttpStepResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -10467,228 +10689,6 @@ func (s *Server) handleSiteAutomationsUnarchiveRequest(args [2]string, argsEscap
 	}
 
 	if err := encodeSiteAutomationsUnarchiveResponse(response, w, span); err != nil {
-		defer recordError("EncodeResponse", err)
-		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-		}
-		return
-	}
-}
-
-// handleSiteAutomationsUnknownPathRequest handles SiteAutomations_unknownPath operation.
-//
-// Whether a Branch with these Conditions needs an unknown path, as Publish decides it: the editor asks
-// it of the version being edited.
-//
-// POST /workspaces/{workspaceId}/automations/unknown-path
-func (s *Server) handleSiteAutomationsUnknownPathRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
-	// Set the matched route, so that instrumentation like otelhttp can use it
-	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/automations/unknown-path"
-	statusWriter := &codeRecorder{ResponseWriter: w}
-	w = statusWriter
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteAutomations_unknownPath"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/automations/unknown-path"),
-	}
-	// Add attributes from config.
-	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
-
-	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteAutomationsUnknownPathOperation,
-		trace.WithAttributes(otelAttrs...),
-		serverSpanKind,
-	)
-	defer span.End()
-
-	// Add Labeler to context.
-	labeler := &Labeler{attrs: otelAttrs}
-	ctx = contextWithLabeler(ctx, labeler)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		elapsedDuration := time.Since(startTime)
-
-		attrSet := labeler.AttributeSet()
-		attrs := attrSet.ToSlice()
-		code := statusWriter.status
-		if code != 0 {
-			codeAttr := semconv.HTTPResponseStatusCode(code)
-			attrs = append(attrs, codeAttr)
-			span.SetAttributes(attrs...)
-		}
-		attrOpt := metric.WithAttributes(attrs...)
-
-		// Increment request counter.
-		s.requests.Add(ctx, 1, attrOpt)
-
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
-	}()
-
-	var (
-		recordError = func(stage string, err error) {
-			span.RecordError(err)
-
-			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
-			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
-			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
-			// max redirects exceeded), in which case status MUST be set to Error.
-			code := statusWriter.status
-			if code < 100 || code >= 500 {
-				span.SetStatus(codes.Error, stage)
-			}
-
-			attrSet := labeler.AttributeSet()
-			attrs := attrSet.ToSlice()
-			if code != 0 {
-				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
-			}
-
-			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
-		}
-		err          error
-		opErrContext = ogenerrors.OperationContext{
-			Name: SiteAutomationsUnknownPathOperation,
-			ID:   "SiteAutomations_unknownPath",
-		}
-	)
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteAutomationsUnknownPathOperation, r)
-			if err != nil {
-				err = &ogenerrors.SecurityError{
-					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
-					Err:              err,
-				}
-				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
-				}
-				return
-			}
-			if ok {
-				satisfied[0] |= 1 << 0
-				ctx = sctx
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			err = &ogenerrors.SecurityError{
-				OperationContext: opErrContext,
-				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
-			}
-			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-				defer recordError("Security", err)
-			}
-			return
-		}
-	}
-	params, err := decodeSiteAutomationsUnknownPathParams(args, argsEscaped, r)
-	if err != nil {
-		err = &ogenerrors.DecodeParamsError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-			defer recordError("DecodeParams", err)
-		}
-		return
-	}
-
-	var rawBody []byte
-	request, rawBody, close, err := s.decodeSiteAutomationsUnknownPathRequest(r)
-	if err != nil {
-		err = &ogenerrors.DecodeRequestError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-			defer recordError("DecodeRequest", err)
-		}
-		return
-	}
-	defer func() {
-		if err := close(); err != nil {
-			recordError("CloseRequest", err)
-		}
-	}()
-
-	var response *BranchUnknownPathResult
-	if m := s.cfg.Middleware; m != nil {
-		mreq := middleware.Request{
-			Context:          ctx,
-			OperationName:    SiteAutomationsUnknownPathOperation,
-			OperationSummary: "",
-			OperationID:      "SiteAutomations_unknownPath",
-			Body:             request,
-			RawBody:          rawBody,
-			Params: middleware.Parameters{
-				{
-					Name: "workspaceId",
-					In:   "path",
-				}: params.WorkspaceId,
-			},
-			ParamsStruct: params,
-			Raw:          r,
-		}
-
-		type (
-			Request  = *BranchUnknownPathInput
-			Params   = SiteAutomationsUnknownPathParams
-			Response = *BranchUnknownPathResult
-		)
-		response, err = middleware.HookMiddleware[
-			Request,
-			Params,
-			Response,
-		](
-			m,
-			mreq,
-			unpackSiteAutomationsUnknownPathParams,
-			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SiteAutomationsUnknownPath(ctx, request, params)
-				return response, err
-			},
-		)
-	} else {
-		response, err = s.h.SiteAutomationsUnknownPath(ctx, request, params)
-	}
-	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
-			if err := encodeErrorResponse(errRes, w, span); err != nil {
-				defer recordError("Internal", err)
-			}
-			return
-		}
-		if errors.Is(err, ht.ErrNotImplemented) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-			return
-		}
-		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
-			defer recordError("Internal", err)
-		}
-		return
-	}
-
-	if err := encodeSiteAutomationsUnknownPathResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -12864,230 +12864,6 @@ func (s *Server) handleSiteBroadcastsListRequest(args [1]string, argsEscaped boo
 	}
 }
 
-// handleSiteBroadcastsOutsideWindowRequest handles SiteBroadcasts_outsideWindow operation.
-//
-// The share of a broadcast's audience its Sending window would hold if it were sent at `scheduledAt`
-// (ADR 0134): how many of the recipients the segment preview counts for the Channel and Integration
-// would wait for their window, judged in every zone their number may be in and their own time zone,
-// and when the last of them is reached. A condition that does not compile is a 400.
-//
-// POST /workspaces/{workspaceId}/broadcasts/outside-window
-func (s *Server) handleSiteBroadcastsOutsideWindowRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
-	// Set the matched route, so that instrumentation like otelhttp can use it
-	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/broadcasts/outside-window"
-	statusWriter := &codeRecorder{ResponseWriter: w}
-	w = statusWriter
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteBroadcasts_outsideWindow"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/outside-window"),
-	}
-	// Add attributes from config.
-	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
-
-	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteBroadcastsOutsideWindowOperation,
-		trace.WithAttributes(otelAttrs...),
-		serverSpanKind,
-	)
-	defer span.End()
-
-	// Add Labeler to context.
-	labeler := &Labeler{attrs: otelAttrs}
-	ctx = contextWithLabeler(ctx, labeler)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		elapsedDuration := time.Since(startTime)
-
-		attrSet := labeler.AttributeSet()
-		attrs := attrSet.ToSlice()
-		code := statusWriter.status
-		if code != 0 {
-			codeAttr := semconv.HTTPResponseStatusCode(code)
-			attrs = append(attrs, codeAttr)
-			span.SetAttributes(attrs...)
-		}
-		attrOpt := metric.WithAttributes(attrs...)
-
-		// Increment request counter.
-		s.requests.Add(ctx, 1, attrOpt)
-
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
-	}()
-
-	var (
-		recordError = func(stage string, err error) {
-			span.RecordError(err)
-
-			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
-			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
-			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
-			// max redirects exceeded), in which case status MUST be set to Error.
-			code := statusWriter.status
-			if code < 100 || code >= 500 {
-				span.SetStatus(codes.Error, stage)
-			}
-
-			attrSet := labeler.AttributeSet()
-			attrs := attrSet.ToSlice()
-			if code != 0 {
-				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
-			}
-
-			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
-		}
-		err          error
-		opErrContext = ogenerrors.OperationContext{
-			Name: SiteBroadcastsOutsideWindowOperation,
-			ID:   "SiteBroadcasts_outsideWindow",
-		}
-	)
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteBroadcastsOutsideWindowOperation, r)
-			if err != nil {
-				err = &ogenerrors.SecurityError{
-					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
-					Err:              err,
-				}
-				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
-				}
-				return
-			}
-			if ok {
-				satisfied[0] |= 1 << 0
-				ctx = sctx
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			err = &ogenerrors.SecurityError{
-				OperationContext: opErrContext,
-				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
-			}
-			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-				defer recordError("Security", err)
-			}
-			return
-		}
-	}
-	params, err := decodeSiteBroadcastsOutsideWindowParams(args, argsEscaped, r)
-	if err != nil {
-		err = &ogenerrors.DecodeParamsError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-			defer recordError("DecodeParams", err)
-		}
-		return
-	}
-
-	var rawBody []byte
-	request, rawBody, close, err := s.decodeSiteBroadcastsOutsideWindowRequest(r)
-	if err != nil {
-		err = &ogenerrors.DecodeRequestError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-			defer recordError("DecodeRequest", err)
-		}
-		return
-	}
-	defer func() {
-		if err := close(); err != nil {
-			recordError("CloseRequest", err)
-		}
-	}()
-
-	var response *SiteBroadcastOutsideWindowResult
-	if m := s.cfg.Middleware; m != nil {
-		mreq := middleware.Request{
-			Context:          ctx,
-			OperationName:    SiteBroadcastsOutsideWindowOperation,
-			OperationSummary: "",
-			OperationID:      "SiteBroadcasts_outsideWindow",
-			Body:             request,
-			RawBody:          rawBody,
-			Params: middleware.Parameters{
-				{
-					Name: "workspaceId",
-					In:   "path",
-				}: params.WorkspaceId,
-			},
-			ParamsStruct: params,
-			Raw:          r,
-		}
-
-		type (
-			Request  = *SiteBroadcastOutsideWindowInput
-			Params   = SiteBroadcastsOutsideWindowParams
-			Response = *SiteBroadcastOutsideWindowResult
-		)
-		response, err = middleware.HookMiddleware[
-			Request,
-			Params,
-			Response,
-		](
-			m,
-			mreq,
-			unpackSiteBroadcastsOutsideWindowParams,
-			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SiteBroadcastsOutsideWindow(ctx, request, params)
-				return response, err
-			},
-		)
-	} else {
-		response, err = s.h.SiteBroadcastsOutsideWindow(ctx, request, params)
-	}
-	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
-			if err := encodeErrorResponse(errRes, w, span); err != nil {
-				defer recordError("Internal", err)
-			}
-			return
-		}
-		if errors.Is(err, ht.ErrNotImplemented) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-			return
-		}
-		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
-			defer recordError("Internal", err)
-		}
-		return
-	}
-
-	if err := encodeSiteBroadcastsOutsideWindowResponse(response, w, span); err != nil {
-		defer recordError("EncodeResponse", err)
-		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-		}
-		return
-	}
-}
-
 // handleSiteBroadcastsReviewRequest handles SiteBroadcasts_review operation.
 //
 // What sending or scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a
@@ -14826,9 +14602,9 @@ func (s *Server) handleSiteCapturedMessagesListRequest(args [1]string, argsEscap
 // handleSiteConfirmationRequestsCreateRequest handles SiteConfirmationRequests_create operation.
 //
 // Send the contact a double opt-in confirmation email (ADR 0013), as the API's confirmation request of
-// a contact does: `confirmed` (200) when the address already holds a Confirmation, 409
-// `confirmation_email_required` while the confirmation email is not set up, 409 naming an opt-out of
-// everything or a Suppression, 429 past 3 emails to the address in 24 hours.
+// a contact does: the outcome `alreadyConfirmed` when the address already holds a Confirmation (a 200
+// like `sent`), 409 `confirmation_email_required` while the confirmation email is not set up, 409
+// naming an opt-out of everything or a Suppression, 429 past 3 emails to the address in 24 hours.
 //
 // POST /workspaces/{workspaceId}/contacts/{contactId}/confirmation-requests
 func (s *Server) handleSiteConfirmationRequestsCreateRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -14965,7 +14741,7 @@ func (s *Server) handleSiteConfirmationRequestsCreateRequest(args [2]string, arg
 
 	var rawBody []byte
 
-	var response SiteConfirmationRequestsCreateRes
+	var response *ConfirmationRequestResult
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -14991,7 +14767,7 @@ func (s *Server) handleSiteConfirmationRequestsCreateRequest(args [2]string, arg
 		type (
 			Request  = struct{}
 			Params   = SiteConfirmationRequestsCreateParams
-			Response = SiteConfirmationRequestsCreateRes
+			Response = *ConfirmationRequestResult
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -22340,17 +22116,17 @@ func (s *Server) handleSiteContactImportsReportRequest(args [3]string, argsEscap
 //
 // A link to the refused rows' report, good once, for this session, for a minute.
 //
-// POST /workspaces/{workspaceId}/contact-imports/{importId}/report-link
+// POST /workspaces/{workspaceId}/contact-imports/{importId}/report-links
 func (s *Server) handleSiteContactImportsReportLinkRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/contact-imports/{importId}/report-link"
+	r.Pattern = "/workspaces/{workspaceId}/contact-imports/{importId}/report-links"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteContactImports_reportLink"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/contact-imports/{importId}/report-link"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/contact-imports/{importId}/report-links"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -26681,17 +26457,17 @@ func (s *Server) handleSiteDomainJoinSetRequest(args [1]string, argsEscaped bool
 //
 // Create a draft email broadcast, which sends on email from then on.
 //
-// POST /workspaces/{workspaceId}/broadcasts/email
+// POST /workspaces/{workspaceId}/email-broadcasts
 func (s *Server) handleSiteEmailBroadcastsCreateRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/broadcasts/email"
+	r.Pattern = "/workspaces/{workspaceId}/email-broadcasts"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteEmailBroadcasts_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/email"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/email-broadcasts"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -26903,17 +26679,17 @@ func (s *Server) handleSiteEmailBroadcastsCreateRequest(args [1]string, argsEsca
 // Read an email broadcast, its progress included while it is sending and its lint warnings while it is
 // a draft.
 //
-// GET /workspaces/{workspaceId}/broadcasts/email/{broadcastId}
+// GET /workspaces/{workspaceId}/email-broadcasts/{broadcastId}
 func (s *Server) handleSiteEmailBroadcastsGetRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/broadcasts/email/{broadcastId}"
+	r.Pattern = "/workspaces/{workspaceId}/email-broadcasts/{broadcastId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteEmailBroadcasts_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/email/{broadcastId}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/email-broadcasts/{broadcastId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -27118,17 +26894,17 @@ func (s *Server) handleSiteEmailBroadcastsGetRequest(args [2]string, argsEscaped
 // and only to the asking User's own address (ADR 0041): another address is refused with 400, the
 // System sender's caps answer 429.
 //
-// POST /workspaces/{workspaceId}/broadcasts/email/{broadcastId}/test-send
+// POST /workspaces/{workspaceId}/email-broadcasts/{broadcastId}/test-send
 func (s *Server) handleSiteEmailBroadcastsTestSendRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/broadcasts/email/{broadcastId}/test-send"
+	r.Pattern = "/workspaces/{workspaceId}/email-broadcasts/{broadcastId}/test-send"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteEmailBroadcasts_testSend"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/email/{broadcastId}/test-send"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/email-broadcasts/{broadcastId}/test-send"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -27344,17 +27120,17 @@ func (s *Server) handleSiteEmailBroadcastsTestSendRequest(args [2]string, argsEs
 // Save a draft email broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past
 // draft.
 //
-// PUT /workspaces/{workspaceId}/broadcasts/email/{broadcastId}
+// PUT /workspaces/{workspaceId}/email-broadcasts/{broadcastId}
 func (s *Server) handleSiteEmailBroadcastsUpdateRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/broadcasts/email/{broadcastId}"
+	r.Pattern = "/workspaces/{workspaceId}/email-broadcasts/{broadcastId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteEmailBroadcasts_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/email/{broadcastId}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/email-broadcasts/{broadcastId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -27572,17 +27348,17 @@ func (s *Server) handleSiteEmailBroadcastsUpdateRequest(args [2]string, argsEsca
 // 0256), the same mail a Test send makes. It writes nothing. An invalid document or style is a 400
 // with every reason under its path, as a save's. Every Member who may edit a message may preview it.
 //
-// POST /workspaces/{workspaceId}/email-preview
+// POST /workspaces/{workspaceId}/email-previews
 func (s *Server) handleSiteEmailPreviewRenderRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/email-preview"
+	r.Pattern = "/workspaces/{workspaceId}/email-previews"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteEmailPreview_render"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/email-preview"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/email-previews"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -27789,30 +27565,29 @@ func (s *Server) handleSiteEmailPreviewRenderRequest(args [1]string, argsEscaped
 	}
 }
 
-// handleSiteEngagementTrackingCreateRequest handles SiteEngagementTracking_create operation.
+// handleSiteEngagementTrackingGrantsCreateRequest handles SiteEngagementTrackingGrants_create operation.
 //
-// Record a refusal or a grant of tracking the person made to you (by phone, by reply) for one of the
-// contact's Destinations, as `manual`, now. A `denied` always applies and is kept in the immutable
-// `<channel>.engagement_tracking_denied` event; a `granted` is refused with a conflict over a standing
-// `denied`: only the person can lift a refusal. 400 when the Destination is not the contact's.
+// Record a grant of tracking the person made to you (by phone, by reply) for one of the contact's
+// Destinations, as `manual`, now. It is refused with a conflict over a standing `denied`: only the
+// person can lift a refusal. 400 when the Destination is not the contact's.
 //
-// POST /workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking
-func (s *Server) handleSiteEngagementTrackingCreateRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// POST /workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking-grants
+func (s *Server) handleSiteEngagementTrackingGrantsCreateRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking"
+	r.Pattern = "/workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking-grants"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteEngagementTracking_create"),
+		otelogen.OperationID("SiteEngagementTrackingGrants_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking-grants"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteEngagementTrackingCreateOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteEngagementTrackingGrantsCreateOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -27867,15 +27642,15 @@ func (s *Server) handleSiteEngagementTrackingCreateRequest(args [2]string, argsE
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: SiteEngagementTrackingCreateOperation,
-			ID:   "SiteEngagementTracking_create",
+			Name: SiteEngagementTrackingGrantsCreateOperation,
+			ID:   "SiteEngagementTrackingGrants_create",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteEngagementTrackingCreateOperation, r)
+			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteEngagementTrackingGrantsCreateOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -27917,7 +27692,7 @@ func (s *Server) handleSiteEngagementTrackingCreateRequest(args [2]string, argsE
 			return
 		}
 	}
-	params, err := decodeSiteEngagementTrackingCreateParams(args, argsEscaped, r)
+	params, err := decodeSiteEngagementTrackingGrantsCreateParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -27930,7 +27705,7 @@ func (s *Server) handleSiteEngagementTrackingCreateRequest(args [2]string, argsE
 	}
 
 	var rawBody []byte
-	request, rawBody, close, err := s.decodeSiteEngagementTrackingCreateRequest(r)
+	request, rawBody, close, err := s.decodeSiteEngagementTrackingGrantsCreateRequest(r)
 	if err != nil {
 		err = &ogenerrors.DecodeRequestError{
 			OperationContext: opErrContext,
@@ -27951,9 +27726,9 @@ func (s *Server) handleSiteEngagementTrackingCreateRequest(args [2]string, argsE
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    SiteEngagementTrackingCreateOperation,
+			OperationName:    SiteEngagementTrackingGrantsCreateOperation,
 			OperationSummary: "",
-			OperationID:      "SiteEngagementTracking_create",
+			OperationID:      "SiteEngagementTrackingGrants_create",
 			Body:             request,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
@@ -27972,7 +27747,7 @@ func (s *Server) handleSiteEngagementTrackingCreateRequest(args [2]string, argsE
 
 		type (
 			Request  = *SiteRecordEngagementTrackingInput
-			Params   = SiteEngagementTrackingCreateParams
+			Params   = SiteEngagementTrackingGrantsCreateParams
 			Response = *EngagementTrackingObservationResult
 		)
 		response, err = middleware.HookMiddleware[
@@ -27982,14 +27757,14 @@ func (s *Server) handleSiteEngagementTrackingCreateRequest(args [2]string, argsE
 		](
 			m,
 			mreq,
-			unpackSiteEngagementTrackingCreateParams,
+			unpackSiteEngagementTrackingGrantsCreateParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SiteEngagementTrackingCreate(ctx, request, params)
+				response, err = s.h.SiteEngagementTrackingGrantsCreate(ctx, request, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.SiteEngagementTrackingCreate(ctx, request, params)
+		response, err = s.h.SiteEngagementTrackingGrantsCreate(ctx, request, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
@@ -28008,7 +27783,234 @@ func (s *Server) handleSiteEngagementTrackingCreateRequest(args [2]string, argsE
 		return
 	}
 
-	if err := encodeSiteEngagementTrackingCreateResponse(response, w, span); err != nil {
+	if err := encodeSiteEngagementTrackingGrantsCreateResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
+// handleSiteEngagementTrackingRefusalsCreateRequest handles SiteEngagementTrackingRefusals_create operation.
+//
+// Record a refusal of tracking the person made to you (by phone, by reply) for one of the contact's
+// Destinations, as `manual`, now. It always applies and is kept in the immutable
+// `<channel>.engagement_tracking_denied` event. 400 when the Destination is not the contact's.
+//
+// POST /workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking-refusals
+func (s *Server) handleSiteEngagementTrackingRefusalsCreateRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking-refusals"
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteEngagementTrackingRefusals_create"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking-refusals"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteEngagementTrackingRefusalsCreateOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: SiteEngagementTrackingRefusalsCreateOperation,
+			ID:   "SiteEngagementTrackingRefusals_create",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteEngagementTrackingRefusalsCreateOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "ApiKeyAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:ApiKeyAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodeSiteEngagementTrackingRefusalsCreateParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
+		return
+	}
+
+	var rawBody []byte
+	request, rawBody, close, err := s.decodeSiteEngagementTrackingRefusalsCreateRequest(r)
+	if err != nil {
+		err = &ogenerrors.DecodeRequestError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
+		return
+	}
+	defer func() {
+		if err := close(); err != nil {
+			recordError("CloseRequest", err)
+		}
+	}()
+
+	var response *EngagementTrackingObservationResult
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    SiteEngagementTrackingRefusalsCreateOperation,
+			OperationSummary: "",
+			OperationID:      "SiteEngagementTrackingRefusals_create",
+			Body:             request,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "workspaceId",
+					In:   "path",
+				}: params.WorkspaceId,
+				{
+					Name: "contactId",
+					In:   "path",
+				}: params.ContactId,
+			},
+			ParamsStruct: params,
+			Raw:          r,
+		}
+
+		type (
+			Request  = *SiteRecordEngagementTrackingInput
+			Params   = SiteEngagementTrackingRefusalsCreateParams
+			Response = *EngagementTrackingObservationResult
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackSiteEngagementTrackingRefusalsCreateParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.SiteEngagementTrackingRefusalsCreate(ctx, request, params)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.SiteEngagementTrackingRefusalsCreate(ctx, request, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeSiteEngagementTrackingRefusalsCreateResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -28019,19 +28021,19 @@ func (s *Server) handleSiteEngagementTrackingCreateRequest(args [2]string, argsE
 
 // handleSiteEnrollmentsGetRequest handles SiteEnrollments_get operation.
 //
-// Get one Enrollment of an Automation.
+// Get one Enrollment.
 //
-// GET /workspaces/{workspaceId}/automations/{automationId}/enrollments/{enrollmentId}
-func (s *Server) handleSiteEnrollmentsGetRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// GET /workspaces/{workspaceId}/enrollments/{enrollmentId}
+func (s *Server) handleSiteEnrollmentsGetRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/automations/{automationId}/enrollments/{enrollmentId}"
+	r.Pattern = "/workspaces/{workspaceId}/enrollments/{enrollmentId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteEnrollments_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/automations/{automationId}/enrollments/{enrollmentId}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/enrollments/{enrollmentId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -28170,10 +28172,6 @@ func (s *Server) handleSiteEnrollmentsGetRequest(args [3]string, argsEscaped boo
 					Name: "workspaceId",
 					In:   "path",
 				}: params.WorkspaceId,
-				{
-					Name: "automationId",
-					In:   "path",
-				}: params.AutomationId,
 				{
 					Name: "enrollmentId",
 					In:   "path",
@@ -28688,17 +28686,17 @@ func (s *Server) handleSiteEventSourcesAddInputRequest(args [2]string, argsEscap
 //
 // Archive the input and immediately revoke all its Keys.
 //
-// POST /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/archive
-func (s *Server) handleSiteEventSourcesArchiveRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// POST /workspaces/{workspaceId}/event-source-inputs/{inputId}/archive
+func (s *Server) handleSiteEventSourcesArchiveRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/archive"
+	r.Pattern = "/workspaces/{workspaceId}/event-source-inputs/{inputId}/archive"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteEventSources_archive"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/archive"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/event-source-inputs/{inputId}/archive"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -28838,10 +28836,6 @@ func (s *Server) handleSiteEventSourcesArchiveRequest(args [3]string, argsEscape
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "platform",
-					In:   "path",
-				}: params.Platform,
-				{
 					Name: "inputId",
 					In:   "path",
 				}: params.InputId,
@@ -28901,17 +28895,17 @@ func (s *Server) handleSiteEventSourcesArchiveRequest(args [3]string, argsEscape
 //
 // Pause intake while keeping the input and its Keys.
 //
-// POST /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/disable
-func (s *Server) handleSiteEventSourcesDisableRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// POST /workspaces/{workspaceId}/event-source-inputs/{inputId}/disable
+func (s *Server) handleSiteEventSourcesDisableRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/disable"
+	r.Pattern = "/workspaces/{workspaceId}/event-source-inputs/{inputId}/disable"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteEventSources_disable"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/disable"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/event-source-inputs/{inputId}/disable"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -29051,10 +29045,6 @@ func (s *Server) handleSiteEventSourcesDisableRequest(args [3]string, argsEscape
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "platform",
-					In:   "path",
-				}: params.Platform,
-				{
 					Name: "inputId",
 					In:   "path",
 				}: params.InputId,
@@ -29114,17 +29104,17 @@ func (s *Server) handleSiteEventSourcesDisableRequest(args [3]string, argsEscape
 //
 // Resume intake using the input’s still-valid Keys.
 //
-// POST /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/enable
-func (s *Server) handleSiteEventSourcesEnableRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// POST /workspaces/{workspaceId}/event-source-inputs/{inputId}/enable
+func (s *Server) handleSiteEventSourcesEnableRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/enable"
+	r.Pattern = "/workspaces/{workspaceId}/event-source-inputs/{inputId}/enable"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteEventSources_enable"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/enable"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/event-source-inputs/{inputId}/enable"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -29264,10 +29254,6 @@ func (s *Server) handleSiteEventSourcesEnableRequest(args [3]string, argsEscaped
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "platform",
-					In:   "path",
-				}: params.Platform,
-				{
 					Name: "inputId",
 					In:   "path",
 				}: params.InputId,
@@ -29315,6 +29301,215 @@ func (s *Server) handleSiteEventSourcesEnableRequest(args [3]string, argsEscaped
 	}
 
 	if err := encodeSiteEventSourcesEnableResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
+// handleSiteEventSourcesIssueKeyRequest handles SiteEventSources_issueKey operation.
+//
+// Issue an input's Key after loss of access. Refuses to replace a valid Key.
+//
+// POST /workspaces/{workspaceId}/event-source-inputs/{inputId}/keys
+func (s *Server) handleSiteEventSourcesIssueKeyRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/workspaces/{workspaceId}/event-source-inputs/{inputId}/keys"
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteEventSources_issueKey"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/event-source-inputs/{inputId}/keys"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteEventSourcesIssueKeyOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: SiteEventSourcesIssueKeyOperation,
+			ID:   "SiteEventSources_issueKey",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteEventSourcesIssueKeyOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "ApiKeyAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:ApiKeyAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodeSiteEventSourcesIssueKeyParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
+		return
+	}
+
+	var rawBody []byte
+
+	var response *SiteEventSourceKeyResponse
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    SiteEventSourcesIssueKeyOperation,
+			OperationSummary: "",
+			OperationID:      "SiteEventSources_issueKey",
+			Body:             nil,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "workspaceId",
+					In:   "path",
+				}: params.WorkspaceId,
+				{
+					Name: "inputId",
+					In:   "path",
+				}: params.InputId,
+			},
+			ParamsStruct: params,
+			Raw:          r,
+		}
+
+		type (
+			Request  = struct{}
+			Params   = SiteEventSourcesIssueKeyParams
+			Response = *SiteEventSourceKeyResponse
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackSiteEventSourcesIssueKeyParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.SiteEventSourcesIssueKey(ctx, params)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.SiteEventSourcesIssueKey(ctx, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeSiteEventSourcesIssueKeyResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -29528,27 +29723,28 @@ func (s *Server) handleSiteEventSourcesListRequest(args [1]string, argsEscaped b
 	}
 }
 
-// handleSiteEventSourcesReissueKeyRequest handles SiteEventSources_reissueKey operation.
+// handleSiteEventSourcesListKeysRequest handles SiteEventSources_listKeys operation.
 //
-// Issue an input's Key after loss of access. Refuses to replace a valid Key.
+// List an input's valid Keys: the current one first, then a rotation's predecessor with the end of its
+// overlap.
 //
-// POST /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key
-func (s *Server) handleSiteEventSourcesReissueKeyRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// GET /workspaces/{workspaceId}/event-source-inputs/{inputId}/keys
+func (s *Server) handleSiteEventSourcesListKeysRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key"
+	r.Pattern = "/workspaces/{workspaceId}/event-source-inputs/{inputId}/keys"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteEventSources_reissueKey"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key"),
+		otelogen.OperationID("SiteEventSources_listKeys"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/event-source-inputs/{inputId}/keys"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteEventSourcesReissueKeyOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteEventSourcesListKeysOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -29603,15 +29799,15 @@ func (s *Server) handleSiteEventSourcesReissueKeyRequest(args [3]string, argsEsc
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: SiteEventSourcesReissueKeyOperation,
-			ID:   "SiteEventSources_reissueKey",
+			Name: SiteEventSourcesListKeysOperation,
+			ID:   "SiteEventSources_listKeys",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteEventSourcesReissueKeyOperation, r)
+			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteEventSourcesListKeysOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -29653,7 +29849,7 @@ func (s *Server) handleSiteEventSourcesReissueKeyRequest(args [3]string, argsEsc
 			return
 		}
 	}
-	params, err := decodeSiteEventSourcesReissueKeyParams(args, argsEscaped, r)
+	params, err := decodeSiteEventSourcesListKeysParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -29667,13 +29863,13 @@ func (s *Server) handleSiteEventSourcesReissueKeyRequest(args [3]string, argsEsc
 
 	var rawBody []byte
 
-	var response *SiteEventSourceKeyResponse
+	var response []SiteEventSourceKeyResource
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    SiteEventSourcesReissueKeyOperation,
+			OperationName:    SiteEventSourcesListKeysOperation,
 			OperationSummary: "",
-			OperationID:      "SiteEventSources_reissueKey",
+			OperationID:      "SiteEventSources_listKeys",
 			Body:             nil,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
@@ -29681,10 +29877,6 @@ func (s *Server) handleSiteEventSourcesReissueKeyRequest(args [3]string, argsEsc
 					Name: "workspaceId",
 					In:   "path",
 				}: params.WorkspaceId,
-				{
-					Name: "platform",
-					In:   "path",
-				}: params.Platform,
 				{
 					Name: "inputId",
 					In:   "path",
@@ -29696,8 +29888,8 @@ func (s *Server) handleSiteEventSourcesReissueKeyRequest(args [3]string, argsEsc
 
 		type (
 			Request  = struct{}
-			Params   = SiteEventSourcesReissueKeyParams
-			Response = *SiteEventSourceKeyResponse
+			Params   = SiteEventSourcesListKeysParams
+			Response = []SiteEventSourceKeyResource
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -29706,14 +29898,14 @@ func (s *Server) handleSiteEventSourcesReissueKeyRequest(args [3]string, argsEsc
 		](
 			m,
 			mreq,
-			unpackSiteEventSourcesReissueKeyParams,
+			unpackSiteEventSourcesListKeysParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SiteEventSourcesReissueKey(ctx, params)
+				response, err = s.h.SiteEventSourcesListKeys(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.SiteEventSourcesReissueKey(ctx, params)
+		response, err = s.h.SiteEventSourcesListKeys(ctx, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
@@ -29732,7 +29924,7 @@ func (s *Server) handleSiteEventSourcesReissueKeyRequest(args [3]string, argsEsc
 		return
 	}
 
-	if err := encodeSiteEventSourcesReissueKeyResponse(response, w, span); err != nil {
+	if err := encodeSiteEventSourcesListKeysResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -29741,256 +29933,27 @@ func (s *Server) handleSiteEventSourcesReissueKeyRequest(args [3]string, argsEsc
 	}
 }
 
-// handleSiteEventSourcesRenameInputRequest handles SiteEventSources_renameInput operation.
+// handleSiteEventSourcesRetireKeyRequest handles SiteEventSources_retireKey operation.
 //
-// Rename an input without changing its Keys, Visitor namespace or message history.
+// Retire one Key at once, such as the previous Key during a rotation's overlap.
 //
-// PATCH /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/name
-func (s *Server) handleSiteEventSourcesRenameInputRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// DELETE /workspaces/{workspaceId}/event-source-inputs/{inputId}/keys/{keyId}
+func (s *Server) handleSiteEventSourcesRetireKeyRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/name"
+	r.Pattern = "/workspaces/{workspaceId}/event-source-inputs/{inputId}/keys/{keyId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteEventSources_renameInput"),
-		semconv.HTTPRequestMethodKey.String("PATCH"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/name"),
-	}
-	// Add attributes from config.
-	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
-
-	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteEventSourcesRenameInputOperation,
-		trace.WithAttributes(otelAttrs...),
-		serverSpanKind,
-	)
-	defer span.End()
-
-	// Add Labeler to context.
-	labeler := &Labeler{attrs: otelAttrs}
-	ctx = contextWithLabeler(ctx, labeler)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		elapsedDuration := time.Since(startTime)
-
-		attrSet := labeler.AttributeSet()
-		attrs := attrSet.ToSlice()
-		code := statusWriter.status
-		if code != 0 {
-			codeAttr := semconv.HTTPResponseStatusCode(code)
-			attrs = append(attrs, codeAttr)
-			span.SetAttributes(attrs...)
-		}
-		attrOpt := metric.WithAttributes(attrs...)
-
-		// Increment request counter.
-		s.requests.Add(ctx, 1, attrOpt)
-
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
-	}()
-
-	var (
-		recordError = func(stage string, err error) {
-			span.RecordError(err)
-
-			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
-			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
-			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
-			// max redirects exceeded), in which case status MUST be set to Error.
-			code := statusWriter.status
-			if code < 100 || code >= 500 {
-				span.SetStatus(codes.Error, stage)
-			}
-
-			attrSet := labeler.AttributeSet()
-			attrs := attrSet.ToSlice()
-			if code != 0 {
-				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
-			}
-
-			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
-		}
-		err          error
-		opErrContext = ogenerrors.OperationContext{
-			Name: SiteEventSourcesRenameInputOperation,
-			ID:   "SiteEventSources_renameInput",
-		}
-	)
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteEventSourcesRenameInputOperation, r)
-			if err != nil {
-				err = &ogenerrors.SecurityError{
-					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
-					Err:              err,
-				}
-				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
-				}
-				return
-			}
-			if ok {
-				satisfied[0] |= 1 << 0
-				ctx = sctx
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			err = &ogenerrors.SecurityError{
-				OperationContext: opErrContext,
-				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
-			}
-			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-				defer recordError("Security", err)
-			}
-			return
-		}
-	}
-	params, err := decodeSiteEventSourcesRenameInputParams(args, argsEscaped, r)
-	if err != nil {
-		err = &ogenerrors.DecodeParamsError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-			defer recordError("DecodeParams", err)
-		}
-		return
-	}
-
-	var rawBody []byte
-	request, rawBody, close, err := s.decodeSiteEventSourcesRenameInputRequest(r)
-	if err != nil {
-		err = &ogenerrors.DecodeRequestError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-			defer recordError("DecodeRequest", err)
-		}
-		return
-	}
-	defer func() {
-		if err := close(); err != nil {
-			recordError("CloseRequest", err)
-		}
-	}()
-
-	var response *SiteEventSourceResource
-	if m := s.cfg.Middleware; m != nil {
-		mreq := middleware.Request{
-			Context:          ctx,
-			OperationName:    SiteEventSourcesRenameInputOperation,
-			OperationSummary: "",
-			OperationID:      "SiteEventSources_renameInput",
-			Body:             request,
-			RawBody:          rawBody,
-			Params: middleware.Parameters{
-				{
-					Name: "workspaceId",
-					In:   "path",
-				}: params.WorkspaceId,
-				{
-					Name: "platform",
-					In:   "path",
-				}: params.Platform,
-				{
-					Name: "inputId",
-					In:   "path",
-				}: params.InputId,
-			},
-			ParamsStruct: params,
-			Raw:          r,
-		}
-
-		type (
-			Request  = *SiteEventSourceInputName
-			Params   = SiteEventSourcesRenameInputParams
-			Response = *SiteEventSourceResource
-		)
-		response, err = middleware.HookMiddleware[
-			Request,
-			Params,
-			Response,
-		](
-			m,
-			mreq,
-			unpackSiteEventSourcesRenameInputParams,
-			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SiteEventSourcesRenameInput(ctx, request, params)
-				return response, err
-			},
-		)
-	} else {
-		response, err = s.h.SiteEventSourcesRenameInput(ctx, request, params)
-	}
-	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
-			if err := encodeErrorResponse(errRes, w, span); err != nil {
-				defer recordError("Internal", err)
-			}
-			return
-		}
-		if errors.Is(err, ht.ErrNotImplemented) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-			return
-		}
-		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
-			defer recordError("Internal", err)
-		}
-		return
-	}
-
-	if err := encodeSiteEventSourcesRenameInputResponse(response, w, span); err != nil {
-		defer recordError("EncodeResponse", err)
-		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-		}
-		return
-	}
-}
-
-// handleSiteEventSourcesRetirePreviousKeyRequest handles SiteEventSources_retirePreviousKey operation.
-//
-// Retire the previous Key early, leaving the replacement in service.
-//
-// DELETE /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key/previous
-func (s *Server) handleSiteEventSourcesRetirePreviousKeyRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
-	// Set the matched route, so that instrumentation like otelhttp can use it
-	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key/previous"
-	statusWriter := &codeRecorder{ResponseWriter: w}
-	w = statusWriter
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteEventSources_retirePreviousKey"),
+		otelogen.OperationID("SiteEventSources_retireKey"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key/previous"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/event-source-inputs/{inputId}/keys/{keyId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteEventSourcesRetirePreviousKeyOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteEventSourcesRetireKeyOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -30045,15 +30008,15 @@ func (s *Server) handleSiteEventSourcesRetirePreviousKeyRequest(args [3]string, 
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: SiteEventSourcesRetirePreviousKeyOperation,
-			ID:   "SiteEventSources_retirePreviousKey",
+			Name: SiteEventSourcesRetireKeyOperation,
+			ID:   "SiteEventSources_retireKey",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteEventSourcesRetirePreviousKeyOperation, r)
+			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteEventSourcesRetireKeyOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -30095,7 +30058,7 @@ func (s *Server) handleSiteEventSourcesRetirePreviousKeyRequest(args [3]string, 
 			return
 		}
 	}
-	params, err := decodeSiteEventSourcesRetirePreviousKeyParams(args, argsEscaped, r)
+	params, err := decodeSiteEventSourcesRetireKeyParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -30109,13 +30072,13 @@ func (s *Server) handleSiteEventSourcesRetirePreviousKeyRequest(args [3]string, 
 
 	var rawBody []byte
 
-	var response *SiteEventSourcesRetirePreviousKeyNoContent
+	var response *SiteEventSourcesRetireKeyNoContent
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    SiteEventSourcesRetirePreviousKeyOperation,
+			OperationName:    SiteEventSourcesRetireKeyOperation,
 			OperationSummary: "",
-			OperationID:      "SiteEventSources_retirePreviousKey",
+			OperationID:      "SiteEventSources_retireKey",
 			Body:             nil,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
@@ -30124,13 +30087,13 @@ func (s *Server) handleSiteEventSourcesRetirePreviousKeyRequest(args [3]string, 
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "platform",
-					In:   "path",
-				}: params.Platform,
-				{
 					Name: "inputId",
 					In:   "path",
 				}: params.InputId,
+				{
+					Name: "keyId",
+					In:   "path",
+				}: params.KeyId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -30138,8 +30101,8 @@ func (s *Server) handleSiteEventSourcesRetirePreviousKeyRequest(args [3]string, 
 
 		type (
 			Request  = struct{}
-			Params   = SiteEventSourcesRetirePreviousKeyParams
-			Response = *SiteEventSourcesRetirePreviousKeyNoContent
+			Params   = SiteEventSourcesRetireKeyParams
+			Response = *SiteEventSourcesRetireKeyNoContent
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -30148,14 +30111,14 @@ func (s *Server) handleSiteEventSourcesRetirePreviousKeyRequest(args [3]string, 
 		](
 			m,
 			mreq,
-			unpackSiteEventSourcesRetirePreviousKeyParams,
+			unpackSiteEventSourcesRetireKeyParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				err = s.h.SiteEventSourcesRetirePreviousKey(ctx, params)
+				err = s.h.SiteEventSourcesRetireKey(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		err = s.h.SiteEventSourcesRetirePreviousKey(ctx, params)
+		err = s.h.SiteEventSourcesRetireKey(ctx, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
@@ -30174,7 +30137,7 @@ func (s *Server) handleSiteEventSourcesRetirePreviousKeyRequest(args [3]string, 
 		return
 	}
 
-	if err := encodeSiteEventSourcesRetirePreviousKeyResponse(response, w, span); err != nil {
+	if err := encodeSiteEventSourcesRetireKeyResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -30183,27 +30146,27 @@ func (s *Server) handleSiteEventSourcesRetirePreviousKeyRequest(args [3]string, 
 	}
 }
 
-// handleSiteEventSourcesRevokeKeyRequest handles SiteEventSources_revokeKey operation.
+// handleSiteEventSourcesRevokeKeysRequest handles SiteEventSources_revokeKeys operation.
 //
-// Revoke an input's Keys immediately while preserving its activity and Visitors.
+// Revoke all of an input's Keys immediately while preserving its activity and Visitors.
 //
-// DELETE /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key
-func (s *Server) handleSiteEventSourcesRevokeKeyRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// DELETE /workspaces/{workspaceId}/event-source-inputs/{inputId}/keys
+func (s *Server) handleSiteEventSourcesRevokeKeysRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key"
+	r.Pattern = "/workspaces/{workspaceId}/event-source-inputs/{inputId}/keys"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteEventSources_revokeKey"),
+		otelogen.OperationID("SiteEventSources_revokeKeys"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/event-source-inputs/{inputId}/keys"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteEventSourcesRevokeKeyOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteEventSourcesRevokeKeysOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -30258,15 +30221,15 @@ func (s *Server) handleSiteEventSourcesRevokeKeyRequest(args [3]string, argsEsca
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: SiteEventSourcesRevokeKeyOperation,
-			ID:   "SiteEventSources_revokeKey",
+			Name: SiteEventSourcesRevokeKeysOperation,
+			ID:   "SiteEventSources_revokeKeys",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteEventSourcesRevokeKeyOperation, r)
+			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteEventSourcesRevokeKeysOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -30308,7 +30271,7 @@ func (s *Server) handleSiteEventSourcesRevokeKeyRequest(args [3]string, argsEsca
 			return
 		}
 	}
-	params, err := decodeSiteEventSourcesRevokeKeyParams(args, argsEscaped, r)
+	params, err := decodeSiteEventSourcesRevokeKeysParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -30322,13 +30285,13 @@ func (s *Server) handleSiteEventSourcesRevokeKeyRequest(args [3]string, argsEsca
 
 	var rawBody []byte
 
-	var response *SiteEventSourcesRevokeKeyNoContent
+	var response *SiteEventSourcesRevokeKeysNoContent
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    SiteEventSourcesRevokeKeyOperation,
+			OperationName:    SiteEventSourcesRevokeKeysOperation,
 			OperationSummary: "",
-			OperationID:      "SiteEventSources_revokeKey",
+			OperationID:      "SiteEventSources_revokeKeys",
 			Body:             nil,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
@@ -30336,10 +30299,6 @@ func (s *Server) handleSiteEventSourcesRevokeKeyRequest(args [3]string, argsEsca
 					Name: "workspaceId",
 					In:   "path",
 				}: params.WorkspaceId,
-				{
-					Name: "platform",
-					In:   "path",
-				}: params.Platform,
 				{
 					Name: "inputId",
 					In:   "path",
@@ -30351,8 +30310,8 @@ func (s *Server) handleSiteEventSourcesRevokeKeyRequest(args [3]string, argsEsca
 
 		type (
 			Request  = struct{}
-			Params   = SiteEventSourcesRevokeKeyParams
-			Response = *SiteEventSourcesRevokeKeyNoContent
+			Params   = SiteEventSourcesRevokeKeysParams
+			Response = *SiteEventSourcesRevokeKeysNoContent
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -30361,14 +30320,14 @@ func (s *Server) handleSiteEventSourcesRevokeKeyRequest(args [3]string, argsEsca
 		](
 			m,
 			mreq,
-			unpackSiteEventSourcesRevokeKeyParams,
+			unpackSiteEventSourcesRevokeKeysParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				err = s.h.SiteEventSourcesRevokeKey(ctx, params)
+				err = s.h.SiteEventSourcesRevokeKeys(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		err = s.h.SiteEventSourcesRevokeKey(ctx, params)
+		err = s.h.SiteEventSourcesRevokeKeys(ctx, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
@@ -30387,7 +30346,7 @@ func (s *Server) handleSiteEventSourcesRevokeKeyRequest(args [3]string, argsEsca
 		return
 	}
 
-	if err := encodeSiteEventSourcesRevokeKeyResponse(response, w, span); err != nil {
+	if err := encodeSiteEventSourcesRevokeKeysResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -30401,17 +30360,17 @@ func (s *Server) handleSiteEventSourcesRevokeKeyRequest(args [3]string, argsEsca
 // Issue a new Key and allow the previous Key to authenticate for 24 hours. Refuses rotation during
 // overlap.
 //
-// POST /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key/rotate
-func (s *Server) handleSiteEventSourcesRotateKeyRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// POST /workspaces/{workspaceId}/event-source-inputs/{inputId}/key-rotations
+func (s *Server) handleSiteEventSourcesRotateKeyRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key/rotate"
+	r.Pattern = "/workspaces/{workspaceId}/event-source-inputs/{inputId}/key-rotations"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteEventSources_rotateKey"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key/rotate"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/event-source-inputs/{inputId}/key-rotations"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -30551,10 +30510,6 @@ func (s *Server) handleSiteEventSourcesRotateKeyRequest(args [3]string, argsEsca
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "platform",
-					In:   "path",
-				}: params.Platform,
-				{
 					Name: "inputId",
 					In:   "path",
 				}: params.InputId,
@@ -30614,17 +30569,17 @@ func (s *Server) handleSiteEventSourcesRotateKeyRequest(args [3]string, argsEsca
 //
 // Restore an archived input and its history. A fresh Key is required for intake.
 //
-// POST /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/unarchive
-func (s *Server) handleSiteEventSourcesUnarchiveRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// POST /workspaces/{workspaceId}/event-source-inputs/{inputId}/unarchive
+func (s *Server) handleSiteEventSourcesUnarchiveRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/unarchive"
+	r.Pattern = "/workspaces/{workspaceId}/event-source-inputs/{inputId}/unarchive"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteEventSources_unarchive"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/unarchive"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/event-source-inputs/{inputId}/unarchive"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -30764,10 +30719,6 @@ func (s *Server) handleSiteEventSourcesUnarchiveRequest(args [3]string, argsEsca
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "platform",
-					In:   "path",
-				}: params.Platform,
-				{
 					Name: "inputId",
 					In:   "path",
 				}: params.InputId,
@@ -30825,20 +30776,20 @@ func (s *Server) handleSiteEventSourcesUnarchiveRequest(args [3]string, argsEsca
 
 // handleSiteEventSourcesUpdateRequest handles SiteEventSources_update operation.
 //
-// Update the trust of an input. Elevation revokes existing Keys and issues a fresh one. Lowering trust
-// keeps access.
+// Replace an input's name and server-only declaration. Elevation revokes existing Keys and issues a
+// fresh one. Lowering trust keeps access.
 //
-// PATCH /workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}
-func (s *Server) handleSiteEventSourcesUpdateRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// PUT /workspaces/{workspaceId}/event-source-inputs/{inputId}
+func (s *Server) handleSiteEventSourcesUpdateRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}"
+	r.Pattern = "/workspaces/{workspaceId}/event-source-inputs/{inputId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteEventSources_update"),
-		semconv.HTTPRequestMethodKey.String("PATCH"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}"),
+		semconv.HTTPRequestMethodKey.String("PUT"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/event-source-inputs/{inputId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -30993,10 +30944,6 @@ func (s *Server) handleSiteEventSourcesUpdateRequest(args [3]string, argsEscaped
 					Name: "workspaceId",
 					In:   "path",
 				}: params.WorkspaceId,
-				{
-					Name: "platform",
-					In:   "path",
-				}: params.Platform,
 				{
 					Name: "inputId",
 					In:   "path",
@@ -47029,17 +46976,17 @@ func (s *Server) handleSitePublicJoinLinksLookupRequest(args [1]string, argsEsca
 //
 // Grant Engagement tracking for the Destination with fresh proof.
 //
-// POST /preferences/{token}/tracking-grants
+// POST /preferences/{token}/engagement-tracking-grants
 func (s *Server) handleSitePublicPreferencesGrantTrackingRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/preferences/{token}/tracking-grants"
+	r.Pattern = "/preferences/{token}/engagement-tracking-grants"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SitePublicPreferences_grantTracking"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/preferences/{token}/tracking-grants"),
+		semconv.HTTPRouteKey.String("/preferences/{token}/engagement-tracking-grants"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -47522,17 +47469,17 @@ func (s *Server) handleSitePublicPreferencesReadRequest(args [1]string, argsEsca
 //
 // Refuse Engagement tracking for the Destination from a link of any age.
 //
-// POST /preferences/{token}/tracking-refusals
+// POST /preferences/{token}/engagement-tracking-refusals
 func (s *Server) handleSitePublicPreferencesRefuseTrackingRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/preferences/{token}/tracking-refusals"
+	r.Pattern = "/preferences/{token}/engagement-tracking-refusals"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SitePublicPreferences_refuseTracking"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/preferences/{token}/tracking-refusals"),
+		semconv.HTTPRouteKey.String("/preferences/{token}/engagement-tracking-refusals"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -49034,232 +48981,6 @@ func (s *Server) handleSiteRulesDeleteRequest(args [2]string, argsEscaped bool, 
 	}
 }
 
-// handleSiteRulesDryRunRequest handles SiteRules_dryRun operation.
-//
-// Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs
-// nothing.
-//
-// POST /workspaces/{workspaceId}/rules/{ruleId}/dry-run
-func (s *Server) handleSiteRulesDryRunRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
-	// Set the matched route, so that instrumentation like otelhttp can use it
-	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/rules/{ruleId}/dry-run"
-	statusWriter := &codeRecorder{ResponseWriter: w}
-	w = statusWriter
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteRules_dryRun"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/rules/{ruleId}/dry-run"),
-	}
-	// Add attributes from config.
-	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
-
-	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteRulesDryRunOperation,
-		trace.WithAttributes(otelAttrs...),
-		serverSpanKind,
-	)
-	defer span.End()
-
-	// Add Labeler to context.
-	labeler := &Labeler{attrs: otelAttrs}
-	ctx = contextWithLabeler(ctx, labeler)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		elapsedDuration := time.Since(startTime)
-
-		attrSet := labeler.AttributeSet()
-		attrs := attrSet.ToSlice()
-		code := statusWriter.status
-		if code != 0 {
-			codeAttr := semconv.HTTPResponseStatusCode(code)
-			attrs = append(attrs, codeAttr)
-			span.SetAttributes(attrs...)
-		}
-		attrOpt := metric.WithAttributes(attrs...)
-
-		// Increment request counter.
-		s.requests.Add(ctx, 1, attrOpt)
-
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
-	}()
-
-	var (
-		recordError = func(stage string, err error) {
-			span.RecordError(err)
-
-			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
-			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
-			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
-			// max redirects exceeded), in which case status MUST be set to Error.
-			code := statusWriter.status
-			if code < 100 || code >= 500 {
-				span.SetStatus(codes.Error, stage)
-			}
-
-			attrSet := labeler.AttributeSet()
-			attrs := attrSet.ToSlice()
-			if code != 0 {
-				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
-			}
-
-			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
-		}
-		err          error
-		opErrContext = ogenerrors.OperationContext{
-			Name: SiteRulesDryRunOperation,
-			ID:   "SiteRules_dryRun",
-		}
-	)
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteRulesDryRunOperation, r)
-			if err != nil {
-				err = &ogenerrors.SecurityError{
-					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
-					Err:              err,
-				}
-				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
-				}
-				return
-			}
-			if ok {
-				satisfied[0] |= 1 << 0
-				ctx = sctx
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			err = &ogenerrors.SecurityError{
-				OperationContext: opErrContext,
-				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
-			}
-			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-				defer recordError("Security", err)
-			}
-			return
-		}
-	}
-	params, err := decodeSiteRulesDryRunParams(args, argsEscaped, r)
-	if err != nil {
-		err = &ogenerrors.DecodeParamsError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-			defer recordError("DecodeParams", err)
-		}
-		return
-	}
-
-	var rawBody []byte
-	request, rawBody, close, err := s.decodeSiteRulesDryRunRequest(r)
-	if err != nil {
-		err = &ogenerrors.DecodeRequestError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-			defer recordError("DecodeRequest", err)
-		}
-		return
-	}
-	defer func() {
-		if err := close(); err != nil {
-			recordError("CloseRequest", err)
-		}
-	}()
-
-	var response *RuleDryRunResource
-	if m := s.cfg.Middleware; m != nil {
-		mreq := middleware.Request{
-			Context:          ctx,
-			OperationName:    SiteRulesDryRunOperation,
-			OperationSummary: "",
-			OperationID:      "SiteRules_dryRun",
-			Body:             request,
-			RawBody:          rawBody,
-			Params: middleware.Parameters{
-				{
-					Name: "workspaceId",
-					In:   "path",
-				}: params.WorkspaceId,
-				{
-					Name: "ruleId",
-					In:   "path",
-				}: params.RuleId,
-			},
-			ParamsStruct: params,
-			Raw:          r,
-		}
-
-		type (
-			Request  = *DryRunRuleInput
-			Params   = SiteRulesDryRunParams
-			Response = *RuleDryRunResource
-		)
-		response, err = middleware.HookMiddleware[
-			Request,
-			Params,
-			Response,
-		](
-			m,
-			mreq,
-			unpackSiteRulesDryRunParams,
-			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SiteRulesDryRun(ctx, request, params)
-				return response, err
-			},
-		)
-	} else {
-		response, err = s.h.SiteRulesDryRun(ctx, request, params)
-	}
-	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
-			if err := encodeErrorResponse(errRes, w, span); err != nil {
-				defer recordError("Internal", err)
-			}
-			return
-		}
-		if errors.Is(err, ht.ErrNotImplemented) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-			return
-		}
-		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
-			defer recordError("Internal", err)
-		}
-		return
-	}
-
-	if err := encodeSiteRulesDryRunResponse(response, w, span); err != nil {
-		defer recordError("EncodeResponse", err)
-		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-		}
-		return
-	}
-}
-
 // handleSiteRulesGetRequest handles SiteRules_get operation.
 //
 // Get a resource by ID for the site UI.
@@ -49690,6 +49411,232 @@ func (s *Server) handleSiteRulesListRequest(args [1]string, argsEscaped bool, w 
 	}
 
 	if err := encodeSiteRulesListResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
+// handleSiteRulesPreviewFiringRequest handles SiteRules_previewFiring operation.
+//
+// Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs
+// nothing.
+//
+// POST /workspaces/{workspaceId}/rules/{ruleId}/firing-previews
+func (s *Server) handleSiteRulesPreviewFiringRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/workspaces/{workspaceId}/rules/{ruleId}/firing-previews"
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteRules_previewFiring"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/rules/{ruleId}/firing-previews"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteRulesPreviewFiringOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: SiteRulesPreviewFiringOperation,
+			ID:   "SiteRules_previewFiring",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteRulesPreviewFiringOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "ApiKeyAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:ApiKeyAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodeSiteRulesPreviewFiringParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
+		return
+	}
+
+	var rawBody []byte
+	request, rawBody, close, err := s.decodeSiteRulesPreviewFiringRequest(r)
+	if err != nil {
+		err = &ogenerrors.DecodeRequestError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
+		return
+	}
+	defer func() {
+		if err := close(); err != nil {
+			recordError("CloseRequest", err)
+		}
+	}()
+
+	var response *RuleDryRunResource
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    SiteRulesPreviewFiringOperation,
+			OperationSummary: "",
+			OperationID:      "SiteRules_previewFiring",
+			Body:             request,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "workspaceId",
+					In:   "path",
+				}: params.WorkspaceId,
+				{
+					Name: "ruleId",
+					In:   "path",
+				}: params.RuleId,
+			},
+			ParamsStruct: params,
+			Raw:          r,
+		}
+
+		type (
+			Request  = *DryRunRuleInput
+			Params   = SiteRulesPreviewFiringParams
+			Response = *RuleDryRunResource
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackSiteRulesPreviewFiringParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.SiteRulesPreviewFiring(ctx, request, params)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.SiteRulesPreviewFiring(ctx, request, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeSiteRulesPreviewFiringResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -51958,27 +51905,27 @@ func (s *Server) handleSiteSegmentContactsListRequest(args [2]string, argsEscape
 	}
 }
 
-// handleSiteSegmentErasureOperationsGetRequest handles SiteSegmentErasureOperations_get operation.
+// handleSiteSegmentErasureJobsGetRequest handles SiteSegmentErasureJobs_get operation.
 //
-// Read the full count and the Segment Erasure's progress.
+// Read a Segment Erasure's progress.
 //
-// GET /workspaces/{workspaceId}/segments/{segmentId}/erasure
-func (s *Server) handleSiteSegmentErasureOperationsGetRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// GET /workspaces/{workspaceId}/segment-erasures/{erasureId}
+func (s *Server) handleSiteSegmentErasureJobsGetRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/segments/{segmentId}/erasure"
+	r.Pattern = "/workspaces/{workspaceId}/segment-erasures/{erasureId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteSegmentErasureOperations_get"),
+		otelogen.OperationID("SiteSegmentErasureJobs_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/segments/{segmentId}/erasure"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/segment-erasures/{erasureId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteSegmentErasureOperationsGetOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteSegmentErasureJobsGetOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -52033,15 +51980,15 @@ func (s *Server) handleSiteSegmentErasureOperationsGetRequest(args [2]string, ar
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: SiteSegmentErasureOperationsGetOperation,
-			ID:   "SiteSegmentErasureOperations_get",
+			Name: SiteSegmentErasureJobsGetOperation,
+			ID:   "SiteSegmentErasureJobs_get",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteSegmentErasureOperationsGetOperation, r)
+			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteSegmentErasureJobsGetOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -52083,7 +52030,7 @@ func (s *Server) handleSiteSegmentErasureOperationsGetRequest(args [2]string, ar
 			return
 		}
 	}
-	params, err := decodeSiteSegmentErasureOperationsGetParams(args, argsEscaped, r)
+	params, err := decodeSiteSegmentErasureJobsGetParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -52097,13 +52044,13 @@ func (s *Server) handleSiteSegmentErasureOperationsGetRequest(args [2]string, ar
 
 	var rawBody []byte
 
-	var response *SiteSegmentErasure
+	var response *SiteSegmentErasureJob
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    SiteSegmentErasureOperationsGetOperation,
+			OperationName:    SiteSegmentErasureJobsGetOperation,
 			OperationSummary: "",
-			OperationID:      "SiteSegmentErasureOperations_get",
+			OperationID:      "SiteSegmentErasureJobs_get",
 			Body:             nil,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
@@ -52112,9 +52059,9 @@ func (s *Server) handleSiteSegmentErasureOperationsGetRequest(args [2]string, ar
 					In:   "path",
 				}: params.WorkspaceId,
 				{
-					Name: "segmentId",
+					Name: "erasureId",
 					In:   "path",
-				}: params.SegmentId,
+				}: params.ErasureId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -52122,8 +52069,8 @@ func (s *Server) handleSiteSegmentErasureOperationsGetRequest(args [2]string, ar
 
 		type (
 			Request  = struct{}
-			Params   = SiteSegmentErasureOperationsGetParams
-			Response = *SiteSegmentErasure
+			Params   = SiteSegmentErasureJobsGetParams
+			Response = *SiteSegmentErasureJob
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -52132,14 +52079,14 @@ func (s *Server) handleSiteSegmentErasureOperationsGetRequest(args [2]string, ar
 		](
 			m,
 			mreq,
-			unpackSiteSegmentErasureOperationsGetParams,
+			unpackSiteSegmentErasureJobsGetParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SiteSegmentErasureOperationsGet(ctx, params)
+				response, err = s.h.SiteSegmentErasureJobsGet(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.SiteSegmentErasureOperationsGet(ctx, params)
+		response, err = s.h.SiteSegmentErasureJobsGet(ctx, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
@@ -52158,7 +52105,7 @@ func (s *Server) handleSiteSegmentErasureOperationsGetRequest(args [2]string, ar
 		return
 	}
 
-	if err := encodeSiteSegmentErasureOperationsGetResponse(response, w, span); err != nil {
+	if err := encodeSiteSegmentErasureJobsGetResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -52167,28 +52114,27 @@ func (s *Server) handleSiteSegmentErasureOperationsGetRequest(args [2]string, ar
 	}
 }
 
-// handleSiteSegmentErasureOperationsStartRequest handles SiteSegmentErasureOperations_start operation.
+// handleSiteSegmentErasureJobsStopRequest handles SiteSegmentErasureJobs_stop operation.
 //
-// Start an Erasure when the confirmed count is current and positive. A response without a job means
-// nothing started. A different count requires confirmation again.
+// Stop this Erasure after its admitted batch. Repeated requests return the same job outcome.
 //
-// POST /workspaces/{workspaceId}/segments/{segmentId}/erasure
-func (s *Server) handleSiteSegmentErasureOperationsStartRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// POST /workspaces/{workspaceId}/segment-erasures/{erasureId}/stop
+func (s *Server) handleSiteSegmentErasureJobsStopRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/segments/{segmentId}/erasure"
+	r.Pattern = "/workspaces/{workspaceId}/segment-erasures/{erasureId}/stop"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteSegmentErasureOperations_start"),
+		otelogen.OperationID("SiteSegmentErasureJobs_stop"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/segments/{segmentId}/erasure"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/segment-erasures/{erasureId}/stop"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteSegmentErasureOperationsStartOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteSegmentErasureJobsStopOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -52243,15 +52189,15 @@ func (s *Server) handleSiteSegmentErasureOperationsStartRequest(args [2]string, 
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: SiteSegmentErasureOperationsStartOperation,
-			ID:   "SiteSegmentErasureOperations_start",
+			Name: SiteSegmentErasureJobsStopOperation,
+			ID:   "SiteSegmentErasureJobs_stop",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteSegmentErasureOperationsStartOperation, r)
+			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteSegmentErasureJobsStopOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -52293,7 +52239,7 @@ func (s *Server) handleSiteSegmentErasureOperationsStartRequest(args [2]string, 
 			return
 		}
 	}
-	params, err := decodeSiteSegmentErasureOperationsStartParams(args, argsEscaped, r)
+	params, err := decodeSiteSegmentErasureJobsStopParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -52306,7 +52252,426 @@ func (s *Server) handleSiteSegmentErasureOperationsStartRequest(args [2]string, 
 	}
 
 	var rawBody []byte
-	request, rawBody, close, err := s.decodeSiteSegmentErasureOperationsStartRequest(r)
+
+	var response *SiteSegmentErasureJob
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    SiteSegmentErasureJobsStopOperation,
+			OperationSummary: "",
+			OperationID:      "SiteSegmentErasureJobs_stop",
+			Body:             nil,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "workspaceId",
+					In:   "path",
+				}: params.WorkspaceId,
+				{
+					Name: "erasureId",
+					In:   "path",
+				}: params.ErasureId,
+			},
+			ParamsStruct: params,
+			Raw:          r,
+		}
+
+		type (
+			Request  = struct{}
+			Params   = SiteSegmentErasureJobsStopParams
+			Response = *SiteSegmentErasureJob
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackSiteSegmentErasureJobsStopParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.SiteSegmentErasureJobsStop(ctx, params)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.SiteSegmentErasureJobsStop(ctx, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeSiteSegmentErasureJobsStopResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
+// handleSiteSegmentErasurePreviewsGetRequest handles SiteSegmentErasurePreviews_get operation.
+//
+// Read the full count to confirm and the progress of the Segment's latest Erasure.
+//
+// GET /workspaces/{workspaceId}/segments/{segmentId}/erasure-preview
+func (s *Server) handleSiteSegmentErasurePreviewsGetRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/workspaces/{workspaceId}/segments/{segmentId}/erasure-preview"
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteSegmentErasurePreviews_get"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/segments/{segmentId}/erasure-preview"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteSegmentErasurePreviewsGetOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: SiteSegmentErasurePreviewsGetOperation,
+			ID:   "SiteSegmentErasurePreviews_get",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteSegmentErasurePreviewsGetOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "ApiKeyAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:ApiKeyAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodeSiteSegmentErasurePreviewsGetParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
+		return
+	}
+
+	var rawBody []byte
+
+	var response *SiteSegmentErasure
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    SiteSegmentErasurePreviewsGetOperation,
+			OperationSummary: "",
+			OperationID:      "SiteSegmentErasurePreviews_get",
+			Body:             nil,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "workspaceId",
+					In:   "path",
+				}: params.WorkspaceId,
+				{
+					Name: "segmentId",
+					In:   "path",
+				}: params.SegmentId,
+			},
+			ParamsStruct: params,
+			Raw:          r,
+		}
+
+		type (
+			Request  = struct{}
+			Params   = SiteSegmentErasurePreviewsGetParams
+			Response = *SiteSegmentErasure
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackSiteSegmentErasurePreviewsGetParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.SiteSegmentErasurePreviewsGet(ctx, params)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.SiteSegmentErasurePreviewsGet(ctx, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeSiteSegmentErasurePreviewsGetResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
+// handleSiteSegmentErasuresStartRequest handles SiteSegmentErasures_start operation.
+//
+// Start an Erasure when the confirmed count is current and positive. A response without a job means
+// nothing started. A different count requires confirmation again.
+//
+// POST /workspaces/{workspaceId}/segments/{segmentId}/erasures
+func (s *Server) handleSiteSegmentErasuresStartRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/workspaces/{workspaceId}/segments/{segmentId}/erasures"
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteSegmentErasures_start"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/segments/{segmentId}/erasures"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteSegmentErasuresStartOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: SiteSegmentErasuresStartOperation,
+			ID:   "SiteSegmentErasures_start",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteSegmentErasuresStartOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "ApiKeyAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:ApiKeyAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodeSiteSegmentErasuresStartParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
+		return
+	}
+
+	var rawBody []byte
+	request, rawBody, close, err := s.decodeSiteSegmentErasuresStartRequest(r)
 	if err != nil {
 		err = &ogenerrors.DecodeRequestError{
 			OperationContext: opErrContext,
@@ -52327,9 +52692,9 @@ func (s *Server) handleSiteSegmentErasureOperationsStartRequest(args [2]string, 
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    SiteSegmentErasureOperationsStartOperation,
+			OperationName:    SiteSegmentErasuresStartOperation,
 			OperationSummary: "",
-			OperationID:      "SiteSegmentErasureOperations_start",
+			OperationID:      "SiteSegmentErasures_start",
 			Body:             request,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
@@ -52348,7 +52713,7 @@ func (s *Server) handleSiteSegmentErasureOperationsStartRequest(args [2]string, 
 
 		type (
 			Request  = *SiteStartSegmentErasureInput
-			Params   = SiteSegmentErasureOperationsStartParams
+			Params   = SiteSegmentErasuresStartParams
 			Response = *SiteSegmentErasure
 		)
 		response, err = middleware.HookMiddleware[
@@ -52358,14 +52723,14 @@ func (s *Server) handleSiteSegmentErasureOperationsStartRequest(args [2]string, 
 		](
 			m,
 			mreq,
-			unpackSiteSegmentErasureOperationsStartParams,
+			unpackSiteSegmentErasuresStartParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SiteSegmentErasureOperationsStart(ctx, request, params)
+				response, err = s.h.SiteSegmentErasuresStart(ctx, request, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.SiteSegmentErasureOperationsStart(ctx, request, params)
+		response, err = s.h.SiteSegmentErasuresStart(ctx, request, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
@@ -52384,220 +52749,7 @@ func (s *Server) handleSiteSegmentErasureOperationsStartRequest(args [2]string, 
 		return
 	}
 
-	if err := encodeSiteSegmentErasureOperationsStartResponse(response, w, span); err != nil {
-		defer recordError("EncodeResponse", err)
-		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-		}
-		return
-	}
-}
-
-// handleSiteSegmentErasureOperationsStopRequest handles SiteSegmentErasureOperations_stop operation.
-//
-// Stop this Erasure after its admitted batch. Repeated requests return the same job outcome.
-//
-// POST /workspaces/{workspaceId}/segments/{segmentId}/erasure/{erasureId}/stop
-func (s *Server) handleSiteSegmentErasureOperationsStopRequest(args [3]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
-	// Set the matched route, so that instrumentation like otelhttp can use it
-	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/segments/{segmentId}/erasure/{erasureId}/stop"
-	statusWriter := &codeRecorder{ResponseWriter: w}
-	w = statusWriter
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteSegmentErasureOperations_stop"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/segments/{segmentId}/erasure/{erasureId}/stop"),
-	}
-	// Add attributes from config.
-	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
-
-	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteSegmentErasureOperationsStopOperation,
-		trace.WithAttributes(otelAttrs...),
-		serverSpanKind,
-	)
-	defer span.End()
-
-	// Add Labeler to context.
-	labeler := &Labeler{attrs: otelAttrs}
-	ctx = contextWithLabeler(ctx, labeler)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		elapsedDuration := time.Since(startTime)
-
-		attrSet := labeler.AttributeSet()
-		attrs := attrSet.ToSlice()
-		code := statusWriter.status
-		if code != 0 {
-			codeAttr := semconv.HTTPResponseStatusCode(code)
-			attrs = append(attrs, codeAttr)
-			span.SetAttributes(attrs...)
-		}
-		attrOpt := metric.WithAttributes(attrs...)
-
-		// Increment request counter.
-		s.requests.Add(ctx, 1, attrOpt)
-
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
-	}()
-
-	var (
-		recordError = func(stage string, err error) {
-			span.RecordError(err)
-
-			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
-			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
-			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
-			// max redirects exceeded), in which case status MUST be set to Error.
-			code := statusWriter.status
-			if code < 100 || code >= 500 {
-				span.SetStatus(codes.Error, stage)
-			}
-
-			attrSet := labeler.AttributeSet()
-			attrs := attrSet.ToSlice()
-			if code != 0 {
-				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
-			}
-
-			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
-		}
-		err          error
-		opErrContext = ogenerrors.OperationContext{
-			Name: SiteSegmentErasureOperationsStopOperation,
-			ID:   "SiteSegmentErasureOperations_stop",
-		}
-	)
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteSegmentErasureOperationsStopOperation, r)
-			if err != nil {
-				err = &ogenerrors.SecurityError{
-					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
-					Err:              err,
-				}
-				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
-				}
-				return
-			}
-			if ok {
-				satisfied[0] |= 1 << 0
-				ctx = sctx
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			err = &ogenerrors.SecurityError{
-				OperationContext: opErrContext,
-				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
-			}
-			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-				defer recordError("Security", err)
-			}
-			return
-		}
-	}
-	params, err := decodeSiteSegmentErasureOperationsStopParams(args, argsEscaped, r)
-	if err != nil {
-		err = &ogenerrors.DecodeParamsError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-			defer recordError("DecodeParams", err)
-		}
-		return
-	}
-
-	var rawBody []byte
-
-	var response *SiteSegmentErasureJob
-	if m := s.cfg.Middleware; m != nil {
-		mreq := middleware.Request{
-			Context:          ctx,
-			OperationName:    SiteSegmentErasureOperationsStopOperation,
-			OperationSummary: "",
-			OperationID:      "SiteSegmentErasureOperations_stop",
-			Body:             nil,
-			RawBody:          rawBody,
-			Params: middleware.Parameters{
-				{
-					Name: "workspaceId",
-					In:   "path",
-				}: params.WorkspaceId,
-				{
-					Name: "segmentId",
-					In:   "path",
-				}: params.SegmentId,
-				{
-					Name: "erasureId",
-					In:   "path",
-				}: params.ErasureId,
-			},
-			ParamsStruct: params,
-			Raw:          r,
-		}
-
-		type (
-			Request  = struct{}
-			Params   = SiteSegmentErasureOperationsStopParams
-			Response = *SiteSegmentErasureJob
-		)
-		response, err = middleware.HookMiddleware[
-			Request,
-			Params,
-			Response,
-		](
-			m,
-			mreq,
-			unpackSiteSegmentErasureOperationsStopParams,
-			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SiteSegmentErasureOperationsStop(ctx, params)
-				return response, err
-			},
-		)
-	} else {
-		response, err = s.h.SiteSegmentErasureOperationsStop(ctx, params)
-	}
-	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
-			if err := encodeErrorResponse(errRes, w, span); err != nil {
-				defer recordError("Internal", err)
-			}
-			return
-		}
-		if errors.Is(err, ht.ErrNotImplemented) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-			return
-		}
-		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
-			defer recordError("Internal", err)
-		}
-		return
-	}
-
-	if err := encodeSiteSegmentErasureOperationsStopResponse(response, w, span); err != nil {
+	if err := encodeSiteSegmentErasuresStartResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -55629,11 +55781,11 @@ func (s *Server) handleSiteSendingDomainsListRequest(args [1]string, argsEscaped
 
 // handleSiteSendingDomainsUpdateRequest handles SiteSendingDomains_update operation.
 //
-// Change a sending domain's default `Reply-To` (JSON Merge Patch, RFC 7396: `null` clears it). It
+// Change a sending domain's default `Reply-To` (`null` clears it, omitted keeps it, ADR 0206). It
 // takes only that field and never touches verification. A deleted domain answers 404. Owners and
 // admins only.
 //
-// PATCH /workspaces/{workspaceId}/sending-domains/{sendingDomainId}
+// PUT /workspaces/{workspaceId}/sending-domains/{sendingDomainId}
 func (s *Server) handleSiteSendingDomainsUpdateRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
@@ -55642,7 +55794,7 @@ func (s *Server) handleSiteSendingDomainsUpdateRequest(args [2]string, argsEscap
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteSendingDomains_update"),
-		semconv.HTTPRequestMethodKey.String("PATCH"),
+		semconv.HTTPRequestMethodKey.String("PUT"),
 		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/sending-domains/{sendingDomainId}"),
 	}
 	// Add attributes from config.
@@ -56057,6 +56209,230 @@ func (s *Server) handleSiteSendingDomainsVerifyRequest(args [2]string, argsEscap
 	}
 
 	if err := encodeSiteSendingDomainsVerifyResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
+// handleSiteSendingWindowForecastsCreateRequest handles SiteSendingWindowForecasts_create operation.
+//
+// The share of a broadcast's audience its Sending window would hold if it were sent at `scheduledAt`
+// (ADR 0134): how many of the recipients the segment preview counts for the Channel and Integration
+// would wait for their window, judged in every zone their number may be in and their own time zone,
+// and when the last of them is reached. A condition that does not compile is a 400.
+//
+// POST /workspaces/{workspaceId}/sending-window-forecasts
+func (s *Server) handleSiteSendingWindowForecastsCreateRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/workspaces/{workspaceId}/sending-window-forecasts"
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteSendingWindowForecasts_create"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/sending-window-forecasts"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteSendingWindowForecastsCreateOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: SiteSendingWindowForecastsCreateOperation,
+			ID:   "SiteSendingWindowForecasts_create",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteSendingWindowForecastsCreateOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "ApiKeyAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:ApiKeyAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodeSiteSendingWindowForecastsCreateParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
+		return
+	}
+
+	var rawBody []byte
+	request, rawBody, close, err := s.decodeSiteSendingWindowForecastsCreateRequest(r)
+	if err != nil {
+		err = &ogenerrors.DecodeRequestError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
+		return
+	}
+	defer func() {
+		if err := close(); err != nil {
+			recordError("CloseRequest", err)
+		}
+	}()
+
+	var response *SiteSendingWindowForecast
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    SiteSendingWindowForecastsCreateOperation,
+			OperationSummary: "",
+			OperationID:      "SiteSendingWindowForecasts_create",
+			Body:             request,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "workspaceId",
+					In:   "path",
+				}: params.WorkspaceId,
+			},
+			ParamsStruct: params,
+			Raw:          r,
+		}
+
+		type (
+			Request  = *SiteSendingWindowForecastInput
+			Params   = SiteSendingWindowForecastsCreateParams
+			Response = *SiteSendingWindowForecast
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackSiteSendingWindowForecastsCreateParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.SiteSendingWindowForecastsCreate(ctx, request, params)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.SiteSendingWindowForecastsCreate(ctx, request, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeSiteSendingWindowForecastsCreateResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -56910,17 +57286,17 @@ func (s *Server) handleSiteSkippedEntriesListRequest(args [2]string, argsEscaped
 //
 // Create a draft SMS broadcast, which sends on SMS from then on.
 //
-// POST /workspaces/{workspaceId}/broadcasts/sms
+// POST /workspaces/{workspaceId}/sms-broadcasts
 func (s *Server) handleSiteSmsBroadcastsCreateRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/broadcasts/sms"
+	r.Pattern = "/workspaces/{workspaceId}/sms-broadcasts"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteSmsBroadcasts_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/sms"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/sms-broadcasts"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -57131,17 +57507,17 @@ func (s *Server) handleSiteSmsBroadcastsCreateRequest(args [1]string, argsEscape
 //
 // Read an SMS broadcast, its progress included while it is sending.
 //
-// GET /workspaces/{workspaceId}/broadcasts/sms/{broadcastId}
+// GET /workspaces/{workspaceId}/sms-broadcasts/{broadcastId}
 func (s *Server) handleSiteSmsBroadcastsGetRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/broadcasts/sms/{broadcastId}"
+	r.Pattern = "/workspaces/{workspaceId}/sms-broadcasts/{broadcastId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteSmsBroadcasts_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/sms/{broadcastId}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/sms-broadcasts/{broadcastId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -57341,17 +57717,17 @@ func (s *Server) handleSiteSmsBroadcastsGetRequest(args [2]string, argsEscaped b
 // Send the rendered text of an SMS broadcast to the phone number given, through the broadcast's
 // Integration, with sample merge data. It skips Send-eligibility and leaves no message and no figure.
 //
-// POST /workspaces/{workspaceId}/broadcasts/sms/{broadcastId}/test-send
+// POST /workspaces/{workspaceId}/sms-broadcasts/{broadcastId}/test-send
 func (s *Server) handleSiteSmsBroadcastsTestSendRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/broadcasts/sms/{broadcastId}/test-send"
+	r.Pattern = "/workspaces/{workspaceId}/sms-broadcasts/{broadcastId}/test-send"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteSmsBroadcasts_testSend"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/sms/{broadcastId}/test-send"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/sms-broadcasts/{broadcastId}/test-send"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -57567,17 +57943,17 @@ func (s *Server) handleSiteSmsBroadcastsTestSendRequest(args [2]string, argsEsca
 // Save a draft SMS broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past
 // draft.
 //
-// PUT /workspaces/{workspaceId}/broadcasts/sms/{broadcastId}
+// PUT /workspaces/{workspaceId}/sms-broadcasts/{broadcastId}
 func (s *Server) handleSiteSmsBroadcastsUpdateRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/broadcasts/sms/{broadcastId}"
+	r.Pattern = "/workspaces/{workspaceId}/sms-broadcasts/{broadcastId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteSmsBroadcasts_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/sms/{broadcastId}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/sms-broadcasts/{broadcastId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -58022,17 +58398,17 @@ func (s *Server) handleSiteSmsConsentsConfirmRequest(args [2]string, argsEscaped
 // nothing. A text that does not render is a 400 with its reason under `/text`, as a save's. Every
 // Member who may edit a message may preview it.
 //
-// POST /workspaces/{workspaceId}/sms-preview
+// POST /workspaces/{workspaceId}/sms-previews
 func (s *Server) handleSiteSmsPreviewRenderRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/sms-preview"
+	r.Pattern = "/workspaces/{workspaceId}/sms-previews"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteSmsPreview_render"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/sms-preview"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/sms-previews"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -59976,17 +60352,17 @@ func (s *Server) handleSiteTagsRemoveRequest(args [3]string, argsEscaped bool, w
 //
 // Create a draft Telegram broadcast, which sends on Telegram from then on.
 //
-// POST /workspaces/{workspaceId}/broadcasts/telegram
+// POST /workspaces/{workspaceId}/telegram-broadcasts
 func (s *Server) handleSiteTelegramBroadcastsCreateRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/broadcasts/telegram"
+	r.Pattern = "/workspaces/{workspaceId}/telegram-broadcasts"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteTelegramBroadcasts_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/telegram"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/telegram-broadcasts"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -60197,17 +60573,17 @@ func (s *Server) handleSiteTelegramBroadcastsCreateRequest(args [1]string, argsE
 //
 // Read a Telegram broadcast, its progress included while it is sending.
 //
-// GET /workspaces/{workspaceId}/broadcasts/telegram/{broadcastId}
+// GET /workspaces/{workspaceId}/telegram-broadcasts/{broadcastId}
 func (s *Server) handleSiteTelegramBroadcastsGetRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/broadcasts/telegram/{broadcastId}"
+	r.Pattern = "/workspaces/{workspaceId}/telegram-broadcasts/{broadcastId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteTelegramBroadcasts_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/telegram/{broadcastId}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/telegram-broadcasts/{broadcastId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -60407,17 +60783,17 @@ func (s *Server) handleSiteTelegramBroadcastsGetRequest(args [2]string, argsEsca
 // Save a draft Telegram broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past
 // draft.
 //
-// PUT /workspaces/{workspaceId}/broadcasts/telegram/{broadcastId}
+// PUT /workspaces/{workspaceId}/telegram-broadcasts/{broadcastId}
 func (s *Server) handleSiteTelegramBroadcastsUpdateRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/broadcasts/telegram/{broadcastId}"
+	r.Pattern = "/workspaces/{workspaceId}/telegram-broadcasts/{broadcastId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteTelegramBroadcasts_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/broadcasts/telegram/{broadcastId}"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/telegram-broadcasts/{broadcastId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -61069,17 +61445,17 @@ func (s *Server) handleSiteTelegramListBindingsRequest(args [2]string, argsEscap
 // text that does not render is a 400 with its reason under `/text`, as a save's. Every Member who may
 // edit a message may preview it.
 //
-// POST /workspaces/{workspaceId}/telegram-preview
+// POST /workspaces/{workspaceId}/telegram-previews
 func (s *Server) handleSiteTelegramPreviewRenderRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/telegram-preview"
+	r.Pattern = "/workspaces/{workspaceId}/telegram-previews"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteTelegramPreview_render"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/telegram-preview"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/telegram-previews"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -68718,28 +69094,28 @@ func (s *Server) handleSiteWebhooksUpdateRequest(args [2]string, argsEscaped boo
 	}
 }
 
-// handleSiteWorkspacesAccountLinkRequest handles SiteWorkspaces_accountLink operation.
+// handleSiteWorkspaceDeletionsListRequest handles SiteWorkspaceDeletions_list operation.
 //
-// Mint an Account link token (Owner only). Answers 404 when the installation has no Account link
-// configured.
+// List the Workspaces in their deletion window that the authenticated User owns, with the date their
+// data will be erased.
 //
-// POST /workspaces/{workspaceId}/account-link
-func (s *Server) handleSiteWorkspacesAccountLinkRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// GET /workspace-deletions
+func (s *Server) handleSiteWorkspaceDeletionsListRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/account-link"
+	r.Pattern = "/workspace-deletions"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteWorkspaces_accountLink"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/account-link"),
+		otelogen.OperationID("SiteWorkspaceDeletions_list"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.HTTPRouteKey.String("/workspace-deletions"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteWorkspacesAccountLinkOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteWorkspaceDeletionsListOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -68794,15 +69170,15 @@ func (s *Server) handleSiteWorkspacesAccountLinkRequest(args [1]string, argsEsca
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: SiteWorkspacesAccountLinkOperation,
-			ID:   "SiteWorkspaces_accountLink",
+			Name: SiteWorkspaceDeletionsListOperation,
+			ID:   "SiteWorkspaceDeletions_list",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteWorkspacesAccountLinkOperation, r)
+			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteWorkspaceDeletionsListOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -68844,43 +69220,27 @@ func (s *Server) handleSiteWorkspacesAccountLinkRequest(args [1]string, argsEsca
 			return
 		}
 	}
-	params, err := decodeSiteWorkspacesAccountLinkParams(args, argsEscaped, r)
-	if err != nil {
-		err = &ogenerrors.DecodeParamsError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-			defer recordError("DecodeParams", err)
-		}
-		return
-	}
 
 	var rawBody []byte
 
-	var response *SiteAccountLinkResource
+	var response []SiteDeletedWorkspaceResource
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    SiteWorkspacesAccountLinkOperation,
+			OperationName:    SiteWorkspaceDeletionsListOperation,
 			OperationSummary: "",
-			OperationID:      "SiteWorkspaces_accountLink",
+			OperationID:      "SiteWorkspaceDeletions_list",
 			Body:             nil,
 			RawBody:          rawBody,
-			Params: middleware.Parameters{
-				{
-					Name: "workspaceId",
-					In:   "path",
-				}: params.WorkspaceId,
-			},
-			ParamsStruct: params,
-			Raw:          r,
+			Params:           middleware.Parameters{},
+			ParamsStruct:     nil,
+			Raw:              r,
 		}
 
 		type (
 			Request  = struct{}
-			Params   = SiteWorkspacesAccountLinkParams
-			Response = *SiteAccountLinkResource
+			Params   = struct{}
+			Response = []SiteDeletedWorkspaceResource
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -68889,14 +69249,14 @@ func (s *Server) handleSiteWorkspacesAccountLinkRequest(args [1]string, argsEsca
 		](
 			m,
 			mreq,
-			unpackSiteWorkspacesAccountLinkParams,
+			nil,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SiteWorkspacesAccountLink(ctx, params)
+				response, err = s.h.SiteWorkspaceDeletionsList(ctx)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.SiteWorkspacesAccountLink(ctx, params)
+		response, err = s.h.SiteWorkspaceDeletionsList(ctx)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
@@ -68915,7 +69275,217 @@ func (s *Server) handleSiteWorkspacesAccountLinkRequest(args [1]string, argsEsca
 		return
 	}
 
-	if err := encodeSiteWorkspacesAccountLinkResponse(response, w, span); err != nil {
+	if err := encodeSiteWorkspaceDeletionsListResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
+// handleSiteWorkspaceDeletionsRestoreRequest handles SiteWorkspaceDeletions_restore operation.
+//
+// Restore a Workspace in its deletion window (Owner only): delete its deletion. It removes only the
+// pending-deletion freeze: a Workspace suspension or Staff hold stays. A deleted Workspace is not
+// exposed to anyone but its Owners, so a caller who is not an Owner gets 404 as for an unknown one. A
+// Workspace past its window, or already being erased, answers 409; an erased one has no Owner left to
+// ask, so it answers 404. Recorded as an Audit entry. The Workspace's own paths answer 404 until then,
+// and the caller holds no live Membership of it, so what the caller may do is decided by owning it.
+//
+// DELETE /workspace-deletions/{workspaceId}
+func (s *Server) handleSiteWorkspaceDeletionsRestoreRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/workspace-deletions/{workspaceId}"
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteWorkspaceDeletions_restore"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.HTTPRouteKey.String("/workspace-deletions/{workspaceId}"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteWorkspaceDeletionsRestoreOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: SiteWorkspaceDeletionsRestoreOperation,
+			ID:   "SiteWorkspaceDeletions_restore",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteWorkspaceDeletionsRestoreOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "ApiKeyAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:ApiKeyAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodeSiteWorkspaceDeletionsRestoreParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
+		return
+	}
+
+	var rawBody []byte
+
+	var response *SiteWorkspaceResource
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    SiteWorkspaceDeletionsRestoreOperation,
+			OperationSummary: "",
+			OperationID:      "SiteWorkspaceDeletions_restore",
+			Body:             nil,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "workspaceId",
+					In:   "path",
+				}: params.WorkspaceId,
+			},
+			ParamsStruct: params,
+			Raw:          r,
+		}
+
+		type (
+			Request  = struct{}
+			Params   = SiteWorkspaceDeletionsRestoreParams
+			Response = *SiteWorkspaceResource
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackSiteWorkspaceDeletionsRestoreParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.SiteWorkspaceDeletionsRestore(ctx, params)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.SiteWorkspaceDeletionsRestore(ctx, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeSiteWorkspaceDeletionsRestoreResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -69133,21 +69703,21 @@ func (s *Server) handleSiteWorkspacesCreateRequest(args [0]string, argsEscaped b
 
 // handleSiteWorkspacesDeleteRequest handles SiteWorkspaces_delete operation.
 //
-// Delete a Workspace (Owner only). The typed name must equal the Workspace's name, else 400. The
-// Workspace is frozen at once and hidden: it answers 404 on its paths and leaves every Member's list;
-// an Owner restores it within 30 days. Recorded as an Audit entry.
+// Delete a Workspace (Owner only). The Workspace is frozen at once and hidden: it answers 404 on its
+// paths and leaves every Member's list; an Owner restores it within 30 days. The name an Owner types
+// to confirm is the console's dialog alone (ADR 0330). Recorded as an Audit entry.
 //
-// POST /workspaces/{workspaceId}/delete
+// DELETE /workspaces/{workspaceId}
 func (s *Server) handleSiteWorkspacesDeleteRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/delete"
+	r.Pattern = "/workspaces/{workspaceId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteWorkspaces_delete"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/delete"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -69271,22 +69841,6 @@ func (s *Server) handleSiteWorkspacesDeleteRequest(args [1]string, argsEscaped b
 	}
 
 	var rawBody []byte
-	request, rawBody, close, err := s.decodeSiteWorkspacesDeleteRequest(r)
-	if err != nil {
-		err = &ogenerrors.DecodeRequestError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-			defer recordError("DecodeRequest", err)
-		}
-		return
-	}
-	defer func() {
-		if err := close(); err != nil {
-			recordError("CloseRequest", err)
-		}
-	}()
 
 	var response *SiteDeletedWorkspaceResource
 	if m := s.cfg.Middleware; m != nil {
@@ -69295,7 +69849,7 @@ func (s *Server) handleSiteWorkspacesDeleteRequest(args [1]string, argsEscaped b
 			OperationName:    SiteWorkspacesDeleteOperation,
 			OperationSummary: "",
 			OperationID:      "SiteWorkspaces_delete",
-			Body:             request,
+			Body:             nil,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
@@ -69308,7 +69862,7 @@ func (s *Server) handleSiteWorkspacesDeleteRequest(args [1]string, argsEscaped b
 		}
 
 		type (
-			Request  = *SiteDeleteWorkspaceInput
+			Request  = struct{}
 			Params   = SiteWorkspacesDeleteParams
 			Response = *SiteDeletedWorkspaceResource
 		)
@@ -69321,12 +69875,12 @@ func (s *Server) handleSiteWorkspacesDeleteRequest(args [1]string, argsEscaped b
 			mreq,
 			unpackSiteWorkspacesDeleteParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SiteWorkspacesDelete(ctx, request, params)
+				response, err = s.h.SiteWorkspacesDelete(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.SiteWorkspacesDelete(ctx, request, params)
+		response, err = s.h.SiteWorkspacesDelete(ctx, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
@@ -69560,27 +70114,28 @@ func (s *Server) handleSiteWorkspacesGetRequest(args [1]string, argsEscaped bool
 	}
 }
 
-// handleSiteWorkspacesGetConfirmationEmailRequest handles SiteWorkspaces_getConfirmationEmail operation.
+// handleSiteWorkspacesGetConfirmedOptInRequest handles SiteWorkspaces_getConfirmedOptIn operation.
 //
-// Read the confirmation email's settings (Owner and Admin, ADR 0013).
+// Read the confirmed opt-in settings (Owner and Admin, ADR 0013): whether it is on and the
+// confirmation email.
 //
-// GET /workspaces/{workspaceId}/confirmation-email
-func (s *Server) handleSiteWorkspacesGetConfirmationEmailRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// GET /workspaces/{workspaceId}/confirmed-opt-in
+func (s *Server) handleSiteWorkspacesGetConfirmedOptInRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/confirmation-email"
+	r.Pattern = "/workspaces/{workspaceId}/confirmed-opt-in"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteWorkspaces_getConfirmationEmail"),
+		otelogen.OperationID("SiteWorkspaces_getConfirmedOptIn"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/confirmation-email"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/confirmed-opt-in"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteWorkspacesGetConfirmationEmailOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteWorkspacesGetConfirmedOptInOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -69635,15 +70190,15 @@ func (s *Server) handleSiteWorkspacesGetConfirmationEmailRequest(args [1]string,
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: SiteWorkspacesGetConfirmationEmailOperation,
-			ID:   "SiteWorkspaces_getConfirmationEmail",
+			Name: SiteWorkspacesGetConfirmedOptInOperation,
+			ID:   "SiteWorkspaces_getConfirmedOptIn",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteWorkspacesGetConfirmationEmailOperation, r)
+			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteWorkspacesGetConfirmedOptInOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -69685,7 +70240,7 @@ func (s *Server) handleSiteWorkspacesGetConfirmationEmailRequest(args [1]string,
 			return
 		}
 	}
-	params, err := decodeSiteWorkspacesGetConfirmationEmailParams(args, argsEscaped, r)
+	params, err := decodeSiteWorkspacesGetConfirmedOptInParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -69699,13 +70254,13 @@ func (s *Server) handleSiteWorkspacesGetConfirmationEmailRequest(args [1]string,
 
 	var rawBody []byte
 
-	var response *SiteConfirmationEmailResource
+	var response *SiteConfirmedOptInResource
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    SiteWorkspacesGetConfirmationEmailOperation,
+			OperationName:    SiteWorkspacesGetConfirmedOptInOperation,
 			OperationSummary: "",
-			OperationID:      "SiteWorkspaces_getConfirmationEmail",
+			OperationID:      "SiteWorkspaces_getConfirmedOptIn",
 			Body:             nil,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
@@ -69720,8 +70275,8 @@ func (s *Server) handleSiteWorkspacesGetConfirmationEmailRequest(args [1]string,
 
 		type (
 			Request  = struct{}
-			Params   = SiteWorkspacesGetConfirmationEmailParams
-			Response = *SiteConfirmationEmailResource
+			Params   = SiteWorkspacesGetConfirmedOptInParams
+			Response = *SiteConfirmedOptInResource
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -69730,14 +70285,14 @@ func (s *Server) handleSiteWorkspacesGetConfirmationEmailRequest(args [1]string,
 		](
 			m,
 			mreq,
-			unpackSiteWorkspacesGetConfirmationEmailParams,
+			unpackSiteWorkspacesGetConfirmedOptInParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SiteWorkspacesGetConfirmationEmail(ctx, params)
+				response, err = s.h.SiteWorkspacesGetConfirmedOptIn(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.SiteWorkspacesGetConfirmationEmail(ctx, params)
+		response, err = s.h.SiteWorkspacesGetConfirmedOptIn(ctx, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
@@ -69756,7 +70311,7 @@ func (s *Server) handleSiteWorkspacesGetConfirmationEmailRequest(args [1]string,
 		return
 	}
 
-	if err := encodeSiteWorkspacesGetConfirmationEmailResponse(response, w, span); err != nil {
+	if err := encodeSiteWorkspacesGetConfirmedOptInResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -70178,6 +70733,417 @@ func (s *Server) handleSiteWorkspacesGetControlGroupReportRequest(args [1]string
 	}
 }
 
+// handleSiteWorkspacesGetEngagementTrackingDefaultRequest handles SiteWorkspaces_getEngagementTrackingDefault operation.
+//
+// Read the Engagement tracking default (ADR 0120): whether a Destination with no Engagement tracking
+// consent recorded is tracked. Open to every member.
+//
+// GET /workspaces/{workspaceId}/engagement-tracking-default
+func (s *Server) handleSiteWorkspacesGetEngagementTrackingDefaultRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/workspaces/{workspaceId}/engagement-tracking-default"
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteWorkspaces_getEngagementTrackingDefault"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/engagement-tracking-default"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteWorkspacesGetEngagementTrackingDefaultOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: SiteWorkspacesGetEngagementTrackingDefaultOperation,
+			ID:   "SiteWorkspaces_getEngagementTrackingDefault",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteWorkspacesGetEngagementTrackingDefaultOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "ApiKeyAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:ApiKeyAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodeSiteWorkspacesGetEngagementTrackingDefaultParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
+		return
+	}
+
+	var rawBody []byte
+
+	var response *SiteEngagementTrackingDefaultResource
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    SiteWorkspacesGetEngagementTrackingDefaultOperation,
+			OperationSummary: "",
+			OperationID:      "SiteWorkspaces_getEngagementTrackingDefault",
+			Body:             nil,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "workspaceId",
+					In:   "path",
+				}: params.WorkspaceId,
+			},
+			ParamsStruct: params,
+			Raw:          r,
+		}
+
+		type (
+			Request  = struct{}
+			Params   = SiteWorkspacesGetEngagementTrackingDefaultParams
+			Response = *SiteEngagementTrackingDefaultResource
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackSiteWorkspacesGetEngagementTrackingDefaultParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.SiteWorkspacesGetEngagementTrackingDefault(ctx, params)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.SiteWorkspacesGetEngagementTrackingDefault(ctx, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeSiteWorkspacesGetEngagementTrackingDefaultResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
+// handleSiteWorkspacesGetLinkIdentityRequest handles SiteWorkspaces_getLinkIdentity operation.
+//
+// Read the Link identity token settings (ADR 0160). Open to every member.
+//
+// GET /workspaces/{workspaceId}/link-identity
+func (s *Server) handleSiteWorkspacesGetLinkIdentityRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/workspaces/{workspaceId}/link-identity"
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteWorkspaces_getLinkIdentity"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/link-identity"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteWorkspacesGetLinkIdentityOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: SiteWorkspacesGetLinkIdentityOperation,
+			ID:   "SiteWorkspaces_getLinkIdentity",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteWorkspacesGetLinkIdentityOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "ApiKeyAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:ApiKeyAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodeSiteWorkspacesGetLinkIdentityParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
+		return
+	}
+
+	var rawBody []byte
+
+	var response *SiteLinkIdentityResource
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    SiteWorkspacesGetLinkIdentityOperation,
+			OperationSummary: "",
+			OperationID:      "SiteWorkspaces_getLinkIdentity",
+			Body:             nil,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "workspaceId",
+					In:   "path",
+				}: params.WorkspaceId,
+			},
+			ParamsStruct: params,
+			Raw:          r,
+		}
+
+		type (
+			Request  = struct{}
+			Params   = SiteWorkspacesGetLinkIdentityParams
+			Response = *SiteLinkIdentityResource
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackSiteWorkspacesGetLinkIdentityParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.SiteWorkspacesGetLinkIdentity(ctx, params)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.SiteWorkspacesGetLinkIdentity(ctx, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeSiteWorkspacesGetLinkIdentityResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
 // handleSiteWorkspacesGetRevenueSettingsRequest handles SiteWorkspaces_getRevenueSettings operation.
 //
 // Read the Workspace's revenue settings: the Reporting currency (null until set) and the Attribution
@@ -70376,6 +71342,212 @@ func (s *Server) handleSiteWorkspacesGetRevenueSettingsRequest(args [1]string, a
 	}
 
 	if err := encodeSiteWorkspacesGetRevenueSettingsResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
+// handleSiteWorkspacesGetSecondFactorRequirementRequest handles SiteWorkspaces_getSecondFactorRequirement operation.
+//
+// Read the Two-factor requirement (ADR 0020): when it was switched on and when arming marketing email
+// locked it. Open to every member.
+//
+// GET /workspaces/{workspaceId}/second-factor-requirement
+func (s *Server) handleSiteWorkspacesGetSecondFactorRequirementRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/workspaces/{workspaceId}/second-factor-requirement"
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteWorkspaces_getSecondFactorRequirement"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/second-factor-requirement"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteWorkspacesGetSecondFactorRequirementOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: SiteWorkspacesGetSecondFactorRequirementOperation,
+			ID:   "SiteWorkspaces_getSecondFactorRequirement",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteWorkspacesGetSecondFactorRequirementOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "ApiKeyAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:ApiKeyAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodeSiteWorkspacesGetSecondFactorRequirementParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
+		return
+	}
+
+	var rawBody []byte
+
+	var response *SiteSecondFactorRequirementResource
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    SiteWorkspacesGetSecondFactorRequirementOperation,
+			OperationSummary: "",
+			OperationID:      "SiteWorkspaces_getSecondFactorRequirement",
+			Body:             nil,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "workspaceId",
+					In:   "path",
+				}: params.WorkspaceId,
+			},
+			ParamsStruct: params,
+			Raw:          r,
+		}
+
+		type (
+			Request  = struct{}
+			Params   = SiteWorkspacesGetSecondFactorRequirementParams
+			Response = *SiteSecondFactorRequirementResource
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackSiteWorkspacesGetSecondFactorRequirementParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.SiteWorkspacesGetSecondFactorRequirement(ctx, params)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.SiteWorkspacesGetSecondFactorRequirement(ctx, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeSiteWorkspacesGetSecondFactorRequirementResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -70590,23 +71762,228 @@ func (s *Server) handleSiteWorkspacesGetSendingRulesRequest(args [1]string, args
 	}
 }
 
+// handleSiteWorkspacesGetTrackerConsentRequest handles SiteWorkspaces_getTrackerConsent operation.
+//
+// Read whether the browser tracker requires consent (ADR 0296). Open to every member.
+//
+// GET /workspaces/{workspaceId}/tracker-consent
+func (s *Server) handleSiteWorkspacesGetTrackerConsentRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/workspaces/{workspaceId}/tracker-consent"
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteWorkspaces_getTrackerConsent"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/tracker-consent"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteWorkspacesGetTrackerConsentOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: SiteWorkspacesGetTrackerConsentOperation,
+			ID:   "SiteWorkspaces_getTrackerConsent",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteWorkspacesGetTrackerConsentOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "ApiKeyAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:ApiKeyAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodeSiteWorkspacesGetTrackerConsentParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
+		return
+	}
+
+	var rawBody []byte
+
+	var response *SiteTrackerConsentResource
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    SiteWorkspacesGetTrackerConsentOperation,
+			OperationSummary: "",
+			OperationID:      "SiteWorkspaces_getTrackerConsent",
+			Body:             nil,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "workspaceId",
+					In:   "path",
+				}: params.WorkspaceId,
+			},
+			ParamsStruct: params,
+			Raw:          r,
+		}
+
+		type (
+			Request  = struct{}
+			Params   = SiteWorkspacesGetTrackerConsentParams
+			Response = *SiteTrackerConsentResource
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackSiteWorkspacesGetTrackerConsentParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.SiteWorkspacesGetTrackerConsent(ctx, params)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.SiteWorkspacesGetTrackerConsent(ctx, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeSiteWorkspacesGetTrackerConsentResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
 // handleSiteWorkspacesLeaveRequest handles SiteWorkspaces_leave operation.
 //
 // Leave a Workspace (any Role): the caller's own Membership is removed at once, with no Owner involved
 // (Leaving, ADR 0050). 409 when the caller is the only Owner: another Member must become Owner, or the
 // Workspace be deleted, first. Recorded as an Audit entry with the caller as actor.
 //
-// POST /workspaces/{workspaceId}/leave
+// DELETE /workspaces/{workspaceId}/membership
 func (s *Server) handleSiteWorkspacesLeaveRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/leave"
+	r.Pattern = "/workspaces/{workspaceId}/membership"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteWorkspaces_leave"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/leave"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/membership"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -70939,7 +72316,7 @@ func (s *Server) handleSiteWorkspacesLiftSecondFactorRequirementRequest(args [1]
 
 	var rawBody []byte
 
-	var response *SiteWorkspaceResource
+	var response *SiteSecondFactorRequirementResource
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -70961,7 +72338,7 @@ func (s *Server) handleSiteWorkspacesLiftSecondFactorRequirementRequest(args [1]
 		type (
 			Request  = struct{}
 			Params   = SiteWorkspacesLiftSecondFactorRequirementParams
-			Response = *SiteWorkspaceResource
+			Response = *SiteSecondFactorRequirementResource
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -71194,28 +72571,28 @@ func (s *Server) handleSiteWorkspacesListRequest(args [0]string, argsEscaped boo
 	}
 }
 
-// handleSiteWorkspacesListDeletedRequest handles SiteWorkspaces_listDeleted operation.
+// handleSiteWorkspacesMintAccountLinkTokenRequest handles SiteWorkspaces_mintAccountLinkToken operation.
 //
-// List the Workspaces in their deletion window that the authenticated User owns, with the date their
-// data will be erased.
+// Mint an Account link token (Owner only): it is calculated and stored nowhere. Answers 404 when the
+// installation has no Account link configured.
 //
-// GET /workspaces/deleted
-func (s *Server) handleSiteWorkspacesListDeletedRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// POST /workspaces/{workspaceId}/account-link-tokens
+func (s *Server) handleSiteWorkspacesMintAccountLinkTokenRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/deleted"
+	r.Pattern = "/workspaces/{workspaceId}/account-link-tokens"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteWorkspaces_listDeleted"),
-		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/workspaces/deleted"),
+		otelogen.OperationID("SiteWorkspaces_mintAccountLinkToken"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/account-link-tokens"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteWorkspacesListDeletedOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteWorkspacesMintAccountLinkTokenOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -71270,15 +72647,15 @@ func (s *Server) handleSiteWorkspacesListDeletedRequest(args [0]string, argsEsca
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: SiteWorkspacesListDeletedOperation,
-			ID:   "SiteWorkspaces_listDeleted",
+			Name: SiteWorkspacesMintAccountLinkTokenOperation,
+			ID:   "SiteWorkspaces_mintAccountLinkToken",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteWorkspacesListDeletedOperation, r)
+			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteWorkspacesMintAccountLinkTokenOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -71320,27 +72697,43 @@ func (s *Server) handleSiteWorkspacesListDeletedRequest(args [0]string, argsEsca
 			return
 		}
 	}
+	params, err := decodeSiteWorkspacesMintAccountLinkTokenParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
+		return
+	}
 
 	var rawBody []byte
 
-	var response []SiteDeletedWorkspaceResource
+	var response *SiteAccountLinkResource
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    SiteWorkspacesListDeletedOperation,
+			OperationName:    SiteWorkspacesMintAccountLinkTokenOperation,
 			OperationSummary: "",
-			OperationID:      "SiteWorkspaces_listDeleted",
+			OperationID:      "SiteWorkspaces_mintAccountLinkToken",
 			Body:             nil,
 			RawBody:          rawBody,
-			Params:           middleware.Parameters{},
-			ParamsStruct:     nil,
-			Raw:              r,
+			Params: middleware.Parameters{
+				{
+					Name: "workspaceId",
+					In:   "path",
+				}: params.WorkspaceId,
+			},
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
 			Request  = struct{}
-			Params   = struct{}
-			Response = []SiteDeletedWorkspaceResource
+			Params   = SiteWorkspacesMintAccountLinkTokenParams
+			Response = *SiteAccountLinkResource
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -71349,14 +72742,14 @@ func (s *Server) handleSiteWorkspacesListDeletedRequest(args [0]string, argsEsca
 		](
 			m,
 			mreq,
-			nil,
+			unpackSiteWorkspacesMintAccountLinkTokenParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SiteWorkspacesListDeleted(ctx)
+				response, err = s.h.SiteWorkspacesMintAccountLinkToken(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.SiteWorkspacesListDeleted(ctx)
+		response, err = s.h.SiteWorkspacesMintAccountLinkToken(ctx, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
@@ -71375,7 +72768,7 @@ func (s *Server) handleSiteWorkspacesListDeletedRequest(args [0]string, argsEsca
 		return
 	}
 
-	if err := encodeSiteWorkspacesListDeletedResponse(response, w, span); err != nil {
+	if err := encodeSiteWorkspacesMintAccountLinkTokenResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -71767,7 +73160,7 @@ func (s *Server) handleSiteWorkspacesRequireSecondFactorRequest(args [1]string, 
 		}
 	}()
 
-	var response *SiteWorkspaceResource
+	var response *SiteSecondFactorRequirementResource
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -71789,7 +73182,7 @@ func (s *Server) handleSiteWorkspacesRequireSecondFactorRequest(args [1]string, 
 		type (
 			Request  = *SiteRequireSecondFactorInput
 			Params   = SiteWorkspacesRequireSecondFactorParams
-			Response = *SiteWorkspaceResource
+			Response = *SiteSecondFactorRequirementResource
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -71833,224 +73226,18 @@ func (s *Server) handleSiteWorkspacesRequireSecondFactorRequest(args [1]string, 
 	}
 }
 
-// handleSiteWorkspacesRestoreRequest handles SiteWorkspaces_restore operation.
-//
-// Restore a Workspace in its deletion window (Owner only). It removes only the pending-deletion
-// freeze: a Workspace suspension or Staff hold stays. A deleted Workspace is not exposed to anyone but
-// its Owners, so a caller who is not an Owner gets 404 as for an unknown one. A Workspace past its
-// window, or already being erased, answers 409; an erased one has no Owner left to ask, so it answers
-// 404. Recorded as an Audit entry.
-//
-// POST /workspaces/deleted/{deletedWorkspaceId}/restore
-func (s *Server) handleSiteWorkspacesRestoreRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
-	// Set the matched route, so that instrumentation like otelhttp can use it
-	// as http.route.
-	r.Pattern = "/workspaces/deleted/{deletedWorkspaceId}/restore"
-	statusWriter := &codeRecorder{ResponseWriter: w}
-	w = statusWriter
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteWorkspaces_restore"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/deleted/{deletedWorkspaceId}/restore"),
-	}
-	// Add attributes from config.
-	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
-
-	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteWorkspacesRestoreOperation,
-		trace.WithAttributes(otelAttrs...),
-		serverSpanKind,
-	)
-	defer span.End()
-
-	// Add Labeler to context.
-	labeler := &Labeler{attrs: otelAttrs}
-	ctx = contextWithLabeler(ctx, labeler)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		elapsedDuration := time.Since(startTime)
-
-		attrSet := labeler.AttributeSet()
-		attrs := attrSet.ToSlice()
-		code := statusWriter.status
-		if code != 0 {
-			codeAttr := semconv.HTTPResponseStatusCode(code)
-			attrs = append(attrs, codeAttr)
-			span.SetAttributes(attrs...)
-		}
-		attrOpt := metric.WithAttributes(attrs...)
-
-		// Increment request counter.
-		s.requests.Add(ctx, 1, attrOpt)
-
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
-	}()
-
-	var (
-		recordError = func(stage string, err error) {
-			span.RecordError(err)
-
-			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
-			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
-			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
-			// max redirects exceeded), in which case status MUST be set to Error.
-			code := statusWriter.status
-			if code < 100 || code >= 500 {
-				span.SetStatus(codes.Error, stage)
-			}
-
-			attrSet := labeler.AttributeSet()
-			attrs := attrSet.ToSlice()
-			if code != 0 {
-				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
-			}
-
-			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
-		}
-		err          error
-		opErrContext = ogenerrors.OperationContext{
-			Name: SiteWorkspacesRestoreOperation,
-			ID:   "SiteWorkspaces_restore",
-		}
-	)
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteWorkspacesRestoreOperation, r)
-			if err != nil {
-				err = &ogenerrors.SecurityError{
-					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
-					Err:              err,
-				}
-				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
-				}
-				return
-			}
-			if ok {
-				satisfied[0] |= 1 << 0
-				ctx = sctx
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			err = &ogenerrors.SecurityError{
-				OperationContext: opErrContext,
-				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
-			}
-			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-				defer recordError("Security", err)
-			}
-			return
-		}
-	}
-	params, err := decodeSiteWorkspacesRestoreParams(args, argsEscaped, r)
-	if err != nil {
-		err = &ogenerrors.DecodeParamsError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-			defer recordError("DecodeParams", err)
-		}
-		return
-	}
-
-	var rawBody []byte
-
-	var response *SiteWorkspaceResource
-	if m := s.cfg.Middleware; m != nil {
-		mreq := middleware.Request{
-			Context:          ctx,
-			OperationName:    SiteWorkspacesRestoreOperation,
-			OperationSummary: "",
-			OperationID:      "SiteWorkspaces_restore",
-			Body:             nil,
-			RawBody:          rawBody,
-			Params: middleware.Parameters{
-				{
-					Name: "deletedWorkspaceId",
-					In:   "path",
-				}: params.DeletedWorkspaceId,
-			},
-			ParamsStruct: params,
-			Raw:          r,
-		}
-
-		type (
-			Request  = struct{}
-			Params   = SiteWorkspacesRestoreParams
-			Response = *SiteWorkspaceResource
-		)
-		response, err = middleware.HookMiddleware[
-			Request,
-			Params,
-			Response,
-		](
-			m,
-			mreq,
-			unpackSiteWorkspacesRestoreParams,
-			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SiteWorkspacesRestore(ctx, params)
-				return response, err
-			},
-		)
-	} else {
-		response, err = s.h.SiteWorkspacesRestore(ctx, params)
-	}
-	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
-			if err := encodeErrorResponse(errRes, w, span); err != nil {
-				defer recordError("Internal", err)
-			}
-			return
-		}
-		if errors.Is(err, ht.ErrNotImplemented) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-			return
-		}
-		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
-			defer recordError("Internal", err)
-		}
-		return
-	}
-
-	if err := encodeSiteWorkspacesRestoreResponse(response, w, span); err != nil {
-		defer recordError("EncodeResponse", err)
-		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-		}
-		return
-	}
-}
-
 // handleSiteWorkspacesSetConfirmedOptInRequest handles SiteWorkspaces_setConfirmedOptIn operation.
 //
-// Turn confirmed opt-in on or off (Owner and Admin, ADR 0013); only a person does it, here: neither
-// `/api` nor MCP changes it. Turning it on records a `grandfathered` Confirmation for every email
-// address of a Contact that is mailable now (no Suppression, no opt-out of everything, no Confirmation
-// yet), each with its `email.confirmed` Event recorded as history that starts no Automation and
-// reaches no webhook, before the policy turns on. It is refused with 409 `confirmation_email_required`
-// while the confirmation email is not set up. Turning it on while it is on, or off while it is off,
-// changes nothing. A change is one Audit entry carrying the number of Confirmations it recorded.
+// Change the confirmed opt-in settings (Owner and Admin, ADR 0013): turn it on or off and set up the
+// confirmation email, its From an address on a verified Sending domain of the Workspace (400
+// otherwise), its name, the subject and the introductory paragraph. Only a person turns it on or off,
+// here: neither `/api` nor MCP does. Turning it on records a `grandfathered` Confirmation for every
+// email address of a Contact that is mailable now (no Suppression, no opt-out of everything, no
+// Confirmation yet), each with its `email.confirmed` Event recorded as history that starts no
+// Automation and reaches no webhook, before the policy turns on. It is refused with 409
+// `confirmation_email_required` while the confirmation email is not set up. Turning it on while it is
+// on, or off while it is off, changes nothing. A change is one Audit entry carrying the number of
+// Confirmations it recorded.
 //
 // PUT /workspaces/{workspaceId}/confirmed-opt-in
 func (s *Server) handleSiteWorkspacesSetConfirmedOptInRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -72203,7 +73390,7 @@ func (s *Server) handleSiteWorkspacesSetConfirmedOptInRequest(args [1]string, ar
 		}
 	}()
 
-	var response *SiteWorkspaceResource
+	var response *SiteConfirmedOptInResource
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -72225,7 +73412,7 @@ func (s *Server) handleSiteWorkspacesSetConfirmedOptInRequest(args [1]string, ar
 		type (
 			Request  = *SiteSetConfirmedOptInInput
 			Params   = SiteWorkspacesSetConfirmedOptInParams
-			Response = *SiteWorkspaceResource
+			Response = *SiteConfirmedOptInResource
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -72427,7 +73614,7 @@ func (s *Server) handleSiteWorkspacesSetEngagementTrackingDefaultRequest(args [1
 		}
 	}()
 
-	var response *SiteWorkspaceResource
+	var response *SiteEngagementTrackingDefaultResource
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -72449,7 +73636,7 @@ func (s *Server) handleSiteWorkspacesSetEngagementTrackingDefaultRequest(args [1
 		type (
 			Request  = *SiteSetEngagementTrackingDefaultInput
 			Params   = SiteWorkspacesSetEngagementTrackingDefaultParams
-			Response = *SiteWorkspaceResource
+			Response = *SiteEngagementTrackingDefaultResource
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -72650,7 +73837,7 @@ func (s *Server) handleSiteWorkspacesSetLinkIdentityRequest(args [1]string, args
 		}
 	}()
 
-	var response *SiteWorkspaceResource
+	var response *SiteLinkIdentityResource
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -72672,7 +73859,7 @@ func (s *Server) handleSiteWorkspacesSetLinkIdentityRequest(args [1]string, args
 		type (
 			Request  = *SiteSetLinkIdentityInput
 			Params   = SiteWorkspacesSetLinkIdentityParams
-			Response = *SiteWorkspaceResource
+			Response = *SiteLinkIdentityResource
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -72708,229 +73895,6 @@ func (s *Server) handleSiteWorkspacesSetLinkIdentityRequest(args [1]string, args
 	}
 
 	if err := encodeSiteWorkspacesSetLinkIdentityResponse(response, w, span); err != nil {
-		defer recordError("EncodeResponse", err)
-		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-		}
-		return
-	}
-}
-
-// handleSiteWorkspacesSetTimezoneRequest handles SiteWorkspaces_setTimezone operation.
-//
-// Set the Workspace time zone (Owner and Admin only), the zone of every Report day (ADR 0057). 400 for
-// a name the zone database does not know. A change is recorded as an Audit entry and applies to all
-// history at once.
-//
-// PUT /workspaces/{workspaceId}/timezone
-func (s *Server) handleSiteWorkspacesSetTimezoneRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
-	// Set the matched route, so that instrumentation like otelhttp can use it
-	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/timezone"
-	statusWriter := &codeRecorder{ResponseWriter: w}
-	w = statusWriter
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteWorkspaces_setTimezone"),
-		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/timezone"),
-	}
-	// Add attributes from config.
-	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
-
-	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteWorkspacesSetTimezoneOperation,
-		trace.WithAttributes(otelAttrs...),
-		serverSpanKind,
-	)
-	defer span.End()
-
-	// Add Labeler to context.
-	labeler := &Labeler{attrs: otelAttrs}
-	ctx = contextWithLabeler(ctx, labeler)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		elapsedDuration := time.Since(startTime)
-
-		attrSet := labeler.AttributeSet()
-		attrs := attrSet.ToSlice()
-		code := statusWriter.status
-		if code != 0 {
-			codeAttr := semconv.HTTPResponseStatusCode(code)
-			attrs = append(attrs, codeAttr)
-			span.SetAttributes(attrs...)
-		}
-		attrOpt := metric.WithAttributes(attrs...)
-
-		// Increment request counter.
-		s.requests.Add(ctx, 1, attrOpt)
-
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
-	}()
-
-	var (
-		recordError = func(stage string, err error) {
-			span.RecordError(err)
-
-			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
-			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
-			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
-			// max redirects exceeded), in which case status MUST be set to Error.
-			code := statusWriter.status
-			if code < 100 || code >= 500 {
-				span.SetStatus(codes.Error, stage)
-			}
-
-			attrSet := labeler.AttributeSet()
-			attrs := attrSet.ToSlice()
-			if code != 0 {
-				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
-			}
-
-			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
-		}
-		err          error
-		opErrContext = ogenerrors.OperationContext{
-			Name: SiteWorkspacesSetTimezoneOperation,
-			ID:   "SiteWorkspaces_setTimezone",
-		}
-	)
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteWorkspacesSetTimezoneOperation, r)
-			if err != nil {
-				err = &ogenerrors.SecurityError{
-					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
-					Err:              err,
-				}
-				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
-				}
-				return
-			}
-			if ok {
-				satisfied[0] |= 1 << 0
-				ctx = sctx
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			err = &ogenerrors.SecurityError{
-				OperationContext: opErrContext,
-				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
-			}
-			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-				defer recordError("Security", err)
-			}
-			return
-		}
-	}
-	params, err := decodeSiteWorkspacesSetTimezoneParams(args, argsEscaped, r)
-	if err != nil {
-		err = &ogenerrors.DecodeParamsError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-			defer recordError("DecodeParams", err)
-		}
-		return
-	}
-
-	var rawBody []byte
-	request, rawBody, close, err := s.decodeSiteWorkspacesSetTimezoneRequest(r)
-	if err != nil {
-		err = &ogenerrors.DecodeRequestError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-			defer recordError("DecodeRequest", err)
-		}
-		return
-	}
-	defer func() {
-		if err := close(); err != nil {
-			recordError("CloseRequest", err)
-		}
-	}()
-
-	var response *SiteWorkspaceResource
-	if m := s.cfg.Middleware; m != nil {
-		mreq := middleware.Request{
-			Context:          ctx,
-			OperationName:    SiteWorkspacesSetTimezoneOperation,
-			OperationSummary: "",
-			OperationID:      "SiteWorkspaces_setTimezone",
-			Body:             request,
-			RawBody:          rawBody,
-			Params: middleware.Parameters{
-				{
-					Name: "workspaceId",
-					In:   "path",
-				}: params.WorkspaceId,
-			},
-			ParamsStruct: params,
-			Raw:          r,
-		}
-
-		type (
-			Request  = *SiteWorkspaceTimezoneInput
-			Params   = SiteWorkspacesSetTimezoneParams
-			Response = *SiteWorkspaceResource
-		)
-		response, err = middleware.HookMiddleware[
-			Request,
-			Params,
-			Response,
-		](
-			m,
-			mreq,
-			unpackSiteWorkspacesSetTimezoneParams,
-			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SiteWorkspacesSetTimezone(ctx, request, params)
-				return response, err
-			},
-		)
-	} else {
-		response, err = s.h.SiteWorkspacesSetTimezone(ctx, request, params)
-	}
-	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
-			if err := encodeErrorResponse(errRes, w, span); err != nil {
-				defer recordError("Internal", err)
-			}
-			return
-		}
-		if errors.Is(err, ht.ErrNotImplemented) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-			return
-		}
-		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
-			defer recordError("Internal", err)
-		}
-		return
-	}
-
-	if err := encodeSiteWorkspacesSetTimezoneResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -73094,7 +74058,7 @@ func (s *Server) handleSiteWorkspacesSetTrackerConsentRequest(args [1]string, ar
 		}
 	}()
 
-	var response *SiteWorkspaceResource
+	var response *SiteTrackerConsentResource
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -73116,7 +74080,7 @@ func (s *Server) handleSiteWorkspacesSetTrackerConsentRequest(args [1]string, ar
 		type (
 			Request  = *SiteSetTrackerConsentInput
 			Params   = SiteWorkspacesSetTrackerConsentParams
-			Response = *SiteWorkspaceResource
+			Response = *SiteTrackerConsentResource
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -73166,20 +74130,21 @@ func (s *Server) handleSiteWorkspacesSetTrackerConsentRequest(args [1]string, ar
 // 0268). Stated once for the Workspace and never withdrawn; the Workspace keeps when and by which
 // User. Only a person states it, here: neither `/api` nor MCP does. Until it is stated, on a `saas`
 // Instance and while the Workspace does not require confirmed opt-in, marketing email is refused with
-// 409 `consent_statement_required`. Stating it again changes nothing and keeps the first record. The
-// first statement is recorded as an Audit entry. It records no Confirmation and changes no Contact.
+// 409 `consent_statement_required`. Stating it again changes nothing, keeps the first record and
+// answers it. The first statement is recorded as an Audit entry. It records no Confirmation and
+// changes no Contact.
 //
-// PUT /workspaces/{workspaceId}/consent-statement
+// POST /workspaces/{workspaceId}/consent-statements
 func (s *Server) handleSiteWorkspacesStateConsentRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/consent-statement"
+	r.Pattern = "/workspaces/{workspaceId}/consent-statements"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteWorkspaces_stateConsent"),
-		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/consent-statement"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/consent-statements"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
@@ -73304,7 +74269,7 @@ func (s *Server) handleSiteWorkspacesStateConsentRequest(args [1]string, argsEsc
 
 	var rawBody []byte
 
-	var response *SiteWorkspaceResource
+	var response *SiteConsentStatement
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -73326,7 +74291,7 @@ func (s *Server) handleSiteWorkspacesStateConsentRequest(args [1]string, argsEsc
 		type (
 			Request  = struct{}
 			Params   = SiteWorkspacesStateConsentParams
-			Response = *SiteWorkspaceResource
+			Response = *SiteConsentStatement
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -73372,7 +74337,10 @@ func (s *Server) handleSiteWorkspacesStateConsentRequest(args [1]string, argsEsc
 
 // handleSiteWorkspacesUpdateRequest handles SiteWorkspaces_update operation.
 //
-// Rename a workspace or change its postal address (Owner and Admin only). The id never changes.
+// Rename a workspace, change its postal address or its time zone (Owner and Admin only; the time zone,
+// the zone of every Report day, ADR 0057, takes the Permission `workspace:timezone`, which they hold
+// too). The id never changes. A name the zone database does not know is refused with 400. A change of
+// the zone is recorded as an Audit entry and applies to all history at once.
 //
 // PUT /workspaces/{workspaceId}
 func (s *Server) handleSiteWorkspacesUpdateRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -73583,229 +74551,6 @@ func (s *Server) handleSiteWorkspacesUpdateRequest(args [1]string, argsEscaped b
 	}
 
 	if err := encodeSiteWorkspacesUpdateResponse(response, w, span); err != nil {
-		defer recordError("EncodeResponse", err)
-		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-		}
-		return
-	}
-}
-
-// handleSiteWorkspacesUpdateConfirmationEmailRequest handles SiteWorkspaces_updateConfirmationEmail operation.
-//
-// Set up the confirmation email (Owner and Admin, ADR 0013): its From, an address on a verified
-// Sending domain of the Workspace (400 otherwise), its name, the subject and the introductory
-// paragraph. A change is recorded as an Audit entry.
-//
-// PUT /workspaces/{workspaceId}/confirmation-email
-func (s *Server) handleSiteWorkspacesUpdateConfirmationEmailRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
-	// Set the matched route, so that instrumentation like otelhttp can use it
-	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/confirmation-email"
-	statusWriter := &codeRecorder{ResponseWriter: w}
-	w = statusWriter
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteWorkspaces_updateConfirmationEmail"),
-		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/confirmation-email"),
-	}
-	// Add attributes from config.
-	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
-
-	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteWorkspacesUpdateConfirmationEmailOperation,
-		trace.WithAttributes(otelAttrs...),
-		serverSpanKind,
-	)
-	defer span.End()
-
-	// Add Labeler to context.
-	labeler := &Labeler{attrs: otelAttrs}
-	ctx = contextWithLabeler(ctx, labeler)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		elapsedDuration := time.Since(startTime)
-
-		attrSet := labeler.AttributeSet()
-		attrs := attrSet.ToSlice()
-		code := statusWriter.status
-		if code != 0 {
-			codeAttr := semconv.HTTPResponseStatusCode(code)
-			attrs = append(attrs, codeAttr)
-			span.SetAttributes(attrs...)
-		}
-		attrOpt := metric.WithAttributes(attrs...)
-
-		// Increment request counter.
-		s.requests.Add(ctx, 1, attrOpt)
-
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
-	}()
-
-	var (
-		recordError = func(stage string, err error) {
-			span.RecordError(err)
-
-			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
-			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
-			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
-			// max redirects exceeded), in which case status MUST be set to Error.
-			code := statusWriter.status
-			if code < 100 || code >= 500 {
-				span.SetStatus(codes.Error, stage)
-			}
-
-			attrSet := labeler.AttributeSet()
-			attrs := attrSet.ToSlice()
-			if code != 0 {
-				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
-			}
-
-			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
-		}
-		err          error
-		opErrContext = ogenerrors.OperationContext{
-			Name: SiteWorkspacesUpdateConfirmationEmailOperation,
-			ID:   "SiteWorkspaces_updateConfirmationEmail",
-		}
-	)
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, SiteWorkspacesUpdateConfirmationEmailOperation, r)
-			if err != nil {
-				err = &ogenerrors.SecurityError{
-					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
-					Err:              err,
-				}
-				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
-				}
-				return
-			}
-			if ok {
-				satisfied[0] |= 1 << 0
-				ctx = sctx
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			err = &ogenerrors.SecurityError{
-				OperationContext: opErrContext,
-				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
-			}
-			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-				defer recordError("Security", err)
-			}
-			return
-		}
-	}
-	params, err := decodeSiteWorkspacesUpdateConfirmationEmailParams(args, argsEscaped, r)
-	if err != nil {
-		err = &ogenerrors.DecodeParamsError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-			defer recordError("DecodeParams", err)
-		}
-		return
-	}
-
-	var rawBody []byte
-	request, rawBody, close, err := s.decodeSiteWorkspacesUpdateConfirmationEmailRequest(r)
-	if err != nil {
-		err = &ogenerrors.DecodeRequestError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-			defer recordError("DecodeRequest", err)
-		}
-		return
-	}
-	defer func() {
-		if err := close(); err != nil {
-			recordError("CloseRequest", err)
-		}
-	}()
-
-	var response *SiteConfirmationEmailResource
-	if m := s.cfg.Middleware; m != nil {
-		mreq := middleware.Request{
-			Context:          ctx,
-			OperationName:    SiteWorkspacesUpdateConfirmationEmailOperation,
-			OperationSummary: "",
-			OperationID:      "SiteWorkspaces_updateConfirmationEmail",
-			Body:             request,
-			RawBody:          rawBody,
-			Params: middleware.Parameters{
-				{
-					Name: "workspaceId",
-					In:   "path",
-				}: params.WorkspaceId,
-			},
-			ParamsStruct: params,
-			Raw:          r,
-		}
-
-		type (
-			Request  = *SiteUpdateConfirmationEmailInput
-			Params   = SiteWorkspacesUpdateConfirmationEmailParams
-			Response = *SiteConfirmationEmailResource
-		)
-		response, err = middleware.HookMiddleware[
-			Request,
-			Params,
-			Response,
-		](
-			m,
-			mreq,
-			unpackSiteWorkspacesUpdateConfirmationEmailParams,
-			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SiteWorkspacesUpdateConfirmationEmail(ctx, request, params)
-				return response, err
-			},
-		)
-	} else {
-		response, err = s.h.SiteWorkspacesUpdateConfirmationEmail(ctx, request, params)
-	}
-	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
-			if err := encodeErrorResponse(errRes, w, span); err != nil {
-				defer recordError("Internal", err)
-			}
-			return
-		}
-		if errors.Is(err, ht.ErrNotImplemented) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-			return
-		}
-		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
-			defer recordError("Internal", err)
-		}
-		return
-	}
-
-	if err := encodeSiteWorkspacesUpdateConfirmationEmailResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)

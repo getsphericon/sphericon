@@ -16,7 +16,7 @@ import {
   siteUserDeletionLinksCreateMutation,
   siteUserGetMeOptions,
   siteUserPasswordProofsCreateMutation,
-  siteWorkspacesListDeletedOptions,
+  siteWorkspaceDeletionsListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { zSitePasswordProofInput } from '../../generated/site/zod.gen.ts'
 import { useActionModal } from '../../hooks/useActionModal.tsx'
@@ -28,7 +28,7 @@ import { Route as loginRoute } from '../../routes/sign-in.tsx'
 // is shown when there is no such Workspace.
 function SoleOwnedWindowAlert() {
   const { t } = useTranslation()
-  const deletedQuery = useQuery(siteWorkspacesListDeletedOptions())
+  const deletedQuery = useQuery(siteWorkspaceDeletionsListOptions())
   const doomed = (deletedQuery.data ?? []).filter((workspace) => workspace.onlyOwner)
   if (doomed.length === 0) {
     return null

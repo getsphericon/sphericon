@@ -50,10 +50,10 @@ func (h *harness) activate(t *testing.T, token, password string) *http.Cookie {
 	t.Helper()
 	anonymous := h.env.StaffAnonymous(t)
 	// test writes: the activation of the invitation is the operation under test of its caller: it asserts that the session it opens holds only the grants the invitation carried
-	attempt, err := anonymous.StaffActivationStart(t.Context(), &staffapi.StaffActivationStartInput{Token: token, Password: password})
+	attempt, err := anonymous.StaffActivationCreate(t.Context(), &staffapi.StaffActivationStartInput{Token: token, Password: password})
 	require.NoError(t, err)
 	// test writes: the activation of the invitation is the operation under test of its caller: it asserts that the session it opens holds only the grants the invitation carried
-	active, err := anonymous.StaffActivationConfirm(t.Context(), &staffapi.StaffActivationConfirmInput{
+	active, err := anonymous.StaffActivationConfirmationCreate(t.Context(), &staffapi.StaffActivationConfirmInput{
 		Challenge: attempt.Challenge, Code: h.code(t, attempt.Enrolment.Secret),
 	})
 	require.NoError(t, err)
@@ -83,7 +83,7 @@ func TestStaffCanIssueAnInvitationAndCopyItsLink(t *testing.T) {
 	require.NoError(t, err)
 	assert.Contains(t, list.Items, issued.Invitation)
 	inspect := &staffapi.StaffInvitationLinkInput{Token: token}
-	recipient, err := anonymous.StaffActivationInspect(t.Context(), inspect)
+	recipient, err := anonymous.StaffActivationLookupCreate(t.Context(), inspect)
 	require.NoError(t, err)
 	assert.EqualValues(t, "invitee@example.com", recipient.Email)
 
@@ -102,25 +102,25 @@ func TestStaffInvitationRestartAndActivationRequireTOTP(t *testing.T) {
 	issued := invite(t, h.console(t), email, staffapi.StaffPermissionJobsRead)
 	token := staffInvitationToken(t, issued)
 	anonymous := h.env.StaffAnonymous(t)
-	recipient, err := anonymous.StaffActivationInspect(t.Context(), &staffapi.StaffInvitationLinkInput{Token: token})
+	recipient, err := anonymous.StaffActivationLookupCreate(t.Context(), &staffapi.StaffInvitationLinkInput{Token: token})
 	require.NoError(t, err)
 	assert.EqualValues(t, email, recipient.Email)
 
 	start := &staffapi.StaffActivationStartInput{Token: token, Password: password}
-	earlier, err := anonymous.StaffActivationStart(t.Context(), start)
+	earlier, err := anonymous.StaffActivationCreate(t.Context(), start)
 	require.NoError(t, err)
 	requireProblem(t, testhelper.ErrOf(h.passwordStep(t, email, password)), http.StatusUnauthorized)
 
-	later, err := anonymous.StaffActivationStart(t.Context(), start)
+	later, err := anonymous.StaffActivationCreate(t.Context(), start)
 	require.NoError(t, err)
 	earlierCode := h.code(t, earlier.Enrolment.Secret)
 	stale := &staffapi.StaffActivationConfirmInput{Challenge: earlier.Challenge, Code: earlierCode}
-	requireProblem(t, testhelper.ErrOf(anonymous.StaffActivationConfirm(t.Context(), stale)), http.StatusUnauthorized)
+	requireProblem(t, testhelper.ErrOf(anonymous.StaffActivationConfirmationCreate(t.Context(), stale)), http.StatusUnauthorized)
 
 	confirm := &staffapi.StaffActivationConfirmInput{Challenge: later.Challenge, Code: "invalid"}
-	requireProblem(t, testhelper.ErrOf(anonymous.StaffActivationConfirm(t.Context(), confirm)), http.StatusUnauthorized)
+	requireProblem(t, testhelper.ErrOf(anonymous.StaffActivationConfirmationCreate(t.Context(), confirm)), http.StatusUnauthorized)
 	confirm.Code = h.code(t, later.Enrolment.Secret)
-	active, err := anonymous.StaffActivationConfirm(t.Context(), confirm)
+	active, err := anonymous.StaffActivationConfirmationCreate(t.Context(), confirm)
 	require.NoError(t, err)
 	assert.EqualValues(t, email, active.Response.Email)
 	cookie := parseCookie(t, active.SetCookie)
@@ -128,8 +128,8 @@ func TestStaffInvitationRestartAndActivationRequireTOTP(t *testing.T) {
 	require.NoError(t, err)
 	assert.EqualValues(t, email, member.Email)
 	assert.Equal(t, []staffapi.StaffPermission{staffapi.StaffPermissionJobsRead}, member.Permissions)
-	requireProblem(t, testhelper.ErrOf(anonymous.StaffActivationConfirm(t.Context(), confirm)), http.StatusUnauthorized)
-	requireProblem(t, testhelper.ErrOf(anonymous.StaffActivationInspect(t.Context(), &staffapi.StaffInvitationLinkInput{Token: token})), http.StatusBadRequest)
+	requireProblem(t, testhelper.ErrOf(anonymous.StaffActivationConfirmationCreate(t.Context(), confirm)), http.StatusUnauthorized)
+	requireProblem(t, testhelper.ErrOf(anonymous.StaffActivationLookupCreate(t.Context(), &staffapi.StaffInvitationLinkInput{Token: token})), http.StatusBadRequest)
 
 	next := h.challenge(t, email, password)
 	assert.Equal(t, staffapi.StaffLoginOutcomeChallenge, next.Outcome)
@@ -146,10 +146,10 @@ func TestStaffActivationRefusesABlankCodeUnderItsField(t *testing.T) {
 	h := newHarness(t, testhelper.WithoutSystemSender())
 	issued := invite(t, h.console(t), "blank-code@example.com")
 	start := &staffapi.StaffActivationStartInput{Token: staffInvitationToken(t, issued), Password: "an activation password"}
-	attempt, err := h.env.StaffAnonymous(t).StaffActivationStart(t.Context(), start)
+	attempt, err := h.env.StaffAnonymous(t).StaffActivationCreate(t.Context(), start)
 	require.NoError(t, err)
 
-	rec := post(t, h.env.Server, "/staff/auth/activation/confirm", `{"challenge":"`+attempt.Challenge+`","code":""}`)
+	rec := post(t, h.env.Server, "/staff/activation-confirmations", `{"challenge":"`+attempt.Challenge+`","code":""}`)
 
 	assert.Equal(t, http.StatusBadRequest, rec.Code, rec.Body.String())
 	assert.Contains(t, rec.Body.String(), `"pointer":"/code"`)
@@ -163,7 +163,7 @@ func TestStaffInvitationReissueAndCancellationInvalidateActivation(t *testing.T)
 	issued := invite(t, inviter, email, staffapi.StaffPermissionJobsRead)
 	token := staffInvitationToken(t, issued)
 	start := staffapi.StaffActivationStartInput{Token: token, Password: "an activation password"}
-	first, err := anonymous.StaffActivationStart(t.Context(), &start)
+	first, err := anonymous.StaffActivationCreate(t.Context(), &start)
 	require.NoError(t, err)
 
 	reissued, err := inviter.StaffInvitationsReissue(t.Context(), staffapi.StaffInvitationsReissueParams{InvitationId: issued.Invitation.ID})
@@ -171,20 +171,20 @@ func TestStaffInvitationReissueAndCancellationInvalidateActivation(t *testing.T)
 	assert.Equal(t, issued.Invitation.ID, reissued.Invitation.ID)
 	assert.Equal(t, issued.Invitation.Email, reissued.Invitation.Email)
 	assert.Equal(t, issued.Invitation.Permissions, reissued.Invitation.Permissions)
-	requireProblem(t, testhelper.ErrOf(anonymous.StaffActivationStart(t.Context(), &start)), http.StatusBadRequest)
+	requireProblem(t, testhelper.ErrOf(anonymous.StaffActivationCreate(t.Context(), &start)), http.StatusBadRequest)
 	firstCode := h.code(t, first.Enrolment.Secret)
 	stale := &staffapi.StaffActivationConfirmInput{Challenge: first.Challenge, Code: firstCode}
-	requireProblem(t, testhelper.ErrOf(anonymous.StaffActivationConfirm(t.Context(), stale)), http.StatusUnauthorized)
+	requireProblem(t, testhelper.ErrOf(anonymous.StaffActivationConfirmationCreate(t.Context(), stale)), http.StatusUnauthorized)
 
 	start.Token = staffInvitationToken(t, reissued)
-	second, err := anonymous.StaffActivationStart(t.Context(), &start)
+	second, err := anonymous.StaffActivationCreate(t.Context(), &start)
 	require.NoError(t, err)
 	err = inviter.StaffInvitationsCancel(t.Context(), staffapi.StaffInvitationsCancelParams{InvitationId: issued.Invitation.ID})
 	require.NoError(t, err)
 	secondCode := h.code(t, second.Enrolment.Secret)
 	canceled := &staffapi.StaffActivationConfirmInput{Challenge: second.Challenge, Code: secondCode}
-	requireProblem(t, testhelper.ErrOf(anonymous.StaffActivationConfirm(t.Context(), canceled)), http.StatusUnauthorized)
-	requireProblem(t, testhelper.ErrOf(anonymous.StaffActivationStart(t.Context(), &start)), http.StatusBadRequest)
+	requireProblem(t, testhelper.ErrOf(anonymous.StaffActivationConfirmationCreate(t.Context(), canceled)), http.StatusUnauthorized)
+	requireProblem(t, testhelper.ErrOf(anonymous.StaffActivationCreate(t.Context(), &start)), http.StatusBadRequest)
 	requireProblem(t, testhelper.ErrOf(h.passwordStep(t, email, start.Password)), http.StatusUnauthorized)
 	list, err := inviter.StaffInvitationsList(t.Context())
 	require.NoError(t, err)
@@ -222,13 +222,13 @@ func TestStaffInvitationExpiresDuringAnActivationAttempt(t *testing.T) {
 	token := staffInvitationToken(t, invited)
 	h.clock.Advance(24*time.Hour - time.Minute)
 	start := &staffapi.StaffActivationStartInput{Token: token, Password: "an activation password"}
-	attempt, err := anonymous.StaffActivationStart(t.Context(), start)
+	attempt, err := anonymous.StaffActivationCreate(t.Context(), start)
 	require.NoError(t, err)
 	h.clock.Advance(time.Minute)
 	code := h.code(t, attempt.Enrolment.Secret)
 	confirm := &staffapi.StaffActivationConfirmInput{Challenge: attempt.Challenge, Code: code}
-	requireProblem(t, testhelper.ErrOf(anonymous.StaffActivationConfirm(t.Context(), confirm)), http.StatusUnauthorized)
-	requireProblem(t, testhelper.ErrOf(anonymous.StaffActivationStart(t.Context(), start)), http.StatusBadRequest)
+	requireProblem(t, testhelper.ErrOf(anonymous.StaffActivationConfirmationCreate(t.Context(), confirm)), http.StatusUnauthorized)
+	requireProblem(t, testhelper.ErrOf(anonymous.StaffActivationCreate(t.Context(), start)), http.StatusBadRequest)
 }
 
 func TestOnlyOneCompetingStaffActivationConsumesTheInvitation(t *testing.T) {
@@ -238,12 +238,12 @@ func TestOnlyOneCompetingStaffActivationConsumesTheInvitation(t *testing.T) {
 	invited := invite(t, inviter, "invite-race@example.com")
 	token := staffInvitationToken(t, invited)
 	start := &staffapi.StaffActivationStartInput{Token: token, Password: "an activation password"}
-	attempt, err := anonymous.StaffActivationStart(t.Context(), start)
+	attempt, err := anonymous.StaffActivationCreate(t.Context(), start)
 	require.NoError(t, err)
 	code := h.code(t, attempt.Enrolment.Secret)
 	confirm := &staffapi.StaffActivationConfirmInput{Challenge: attempt.Challenge, Code: code}
 	activate := func() error {
-		_, err := anonymous.StaffActivationConfirm(t.Context(), confirm)
+		_, err := anonymous.StaffActivationConfirmationCreate(t.Context(), confirm)
 		return err
 	}
 	errs := h.env.QueueBehindKey(t, staffmembers.AccessLockKey,
@@ -276,7 +276,7 @@ func TestStaffInvitationActionsAndInitialGrantsAreIndependentlyAuthorized(t *tes
 	h.clock.Advance(5 * time.Minute)
 	requireActivityReconfirmation(t, testhelper.ErrOf(inviter.StaffInvitationsCreate(t.Context(), outsideGrants)))
 	newCode := h.code(t, fixtures.StaffEnrolledTotpSecret)
-	confirmed, err := inviter.StaffAuthReconfirmTOTP(t.Context(), &staffapi.StaffReconfirmTOTPInput{Code: newCode})
+	confirmed, err := inviter.StaffSessionTotpConfirmationCreate(t.Context(), &staffapi.StaffReconfirmTOTPInput{Code: newCode})
 	require.NoError(t, err)
 	fresh := parseCookie(t, confirmed.SetCookie)
 	_, err = h.env.StaffWithToken(t, fresh.Value).StaffInvitationsCreate(t.Context(), outsideGrants)
@@ -307,8 +307,8 @@ func TestStaffInvitationsMailOnlyTheCurrentLink(t *testing.T) {
 	require.Equal(t, []string{staffInvitationSubject, staffInvitationSubject}, invitationMailSubjects(mails), "issuing and reissuing mail the current link only")
 	current := invitationMailLink(t, mails[1].Text).Fragment
 	assert.NotEqual(t, first, current)
-	requireProblem(t, testhelper.ErrOf(anonymous.StaffActivationInspect(t.Context(), &staffapi.StaffInvitationLinkInput{Token: first})), http.StatusBadRequest)
-	recipient, err := anonymous.StaffActivationInspect(t.Context(), &staffapi.StaffInvitationLinkInput{Token: current})
+	requireProblem(t, testhelper.ErrOf(anonymous.StaffActivationLookupCreate(t.Context(), &staffapi.StaffInvitationLinkInput{Token: first})), http.StatusBadRequest)
+	recipient, err := anonymous.StaffActivationLookupCreate(t.Context(), &staffapi.StaffInvitationLinkInput{Token: current})
 	require.NoError(t, err)
 	assert.EqualValues(t, email, recipient.Email)
 
@@ -382,7 +382,7 @@ func TestStaffInvitationDeliveryFailureIsVisibleAndRetriesTheSameInvitation(t *t
 	require.NoError(t, operator.StaffJobsRetry(t.Context(), staffapi.StaffJobsRetryParams{JobId: id}))
 	token := staffInvitationMailToken(t, h, email)
 	assert.NotContains(t, string(diagnostic), token)
-	recipient, err := h.env.StaffAnonymous(t).StaffActivationInspect(t.Context(), &staffapi.StaffInvitationLinkInput{Token: token})
+	recipient, err := h.env.StaffAnonymous(t).StaffActivationLookupCreate(t.Context(), &staffapi.StaffInvitationLinkInput{Token: token})
 	require.NoError(t, err)
 	assert.EqualValues(t, email, recipient.Email)
 	pending, err := inviter.StaffInvitationsList(t.Context())

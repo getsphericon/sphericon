@@ -93,19 +93,15 @@ type View struct {
 }
 
 // UpdateInput renames the Workspace and, when PostalAddress is set, sets its postal address (null
-// clears it, refused while marketing email is armed).
+// clears it, refused while marketing email is armed). A Timezone other than the stored one sets the
+// time zone (ADR 0057), which also needs the Permission workspace:timezone; empty keeps it.
 type UpdateInput struct {
 	// Revision is the Workspace's revision the edit was made on (ADR 0119); nil names none, and
 	// the last write wins (ADR 0205).
 	Revision      *int64
 	Name          string
 	PostalAddress patch.Field[postaladdress.Address]
-}
-
-// SetTimezoneInput is a change of the Workspace time zone: the IANA zone, made on Revision (ADR 0119).
-type SetTimezoneInput struct {
-	Revision *int64
-	Zone     string
+	Timezone      string
 }
 
 // SetEngagementTrackingDefaultInput is a change of the Workspace's Engagement tracking default (ADR
@@ -241,10 +237,15 @@ func (u *UseCase) Update(ctx context.Context, s *ent.Scoped, c memberships.Calle
 	var ws *ent.Workspace
 	err := u.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
 		edit, err := u.unchecked.EditIn(ctx, wl, workspacesunchecked.EditInput{
-			Revision: in.Revision, Name: in.Name, PostalAddress: in.PostalAddress,
+			Revision: in.Revision, Name: in.Name, PostalAddress: in.PostalAddress, Timezone: in.Timezone,
 		})
 		if err != nil {
 			return err
+		}
+		if edit.ChangesTimezone() {
+			if err := memberships.Require(c.Role(), memberships.PermWorkspaceTimezone); err != nil {
+				return err
+			}
 		}
 		if edit.ClearsPostalAddress() {
 			if err := u.removalCheck.PostalAddress(ctx, wl); err != nil {
@@ -266,16 +267,6 @@ func (u *UseCase) Update(ctx context.Context, s *ent.Scoped, c memberships.Calle
 		result.PostalCodeWarning = workspaces.PostalAddress(ws).HasPostalCodeWarning()
 	}
 	return result, nil
-}
-
-// SetTimezone sets the time zone of the Workspace of s (workspaces.Module.SetTimezone, ADR 0057)
-// and answers its View for the caller.
-func (u *UseCase) SetTimezone(ctx context.Context, s *ent.Scoped, c memberships.Caller, in SetTimezoneInput) (View, error) {
-	ws, err := u.workspaces.SetTimezone(ctx, s, in.Revision, in.Zone)
-	if err != nil {
-		return View{}, err
-	}
-	return u.view(ctx, s, c.Membership, c.StrongSession, ws)
 }
 
 // SetEngagementTrackingDefault sets the Engagement tracking default of the Workspace of s

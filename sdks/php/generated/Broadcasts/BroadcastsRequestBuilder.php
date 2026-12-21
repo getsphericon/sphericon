@@ -43,7 +43,7 @@ class BroadcastsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List the broadcasts of every Channel, each as its summary
+     * List the broadcasts of every Channel, each as its summary. A broadcast is created, read and updated at `/<channel>-broadcasts` (ADR 0330).
      * @param BroadcastsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<BroadcastList|null>
      * @throws Exception
@@ -57,22 +57,7 @@ class BroadcastsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Create a draft broadcast. Its `channel` chooses what the body and the answer look like, and what it sends on from then on.
-     * @param CreateBroadcastInput $body Request body for creating a broadcast, by its `channel` (ADR 0222). A field that is not its Channel's is refused with 400 and a pointer to it.
-     * @param BroadcastsRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return Promise<BroadcastResource|null>
-     * @throws Exception
-    */
-    public function post(CreateBroadcastInput $body, ?BroadcastsRequestBuilderPostRequestConfiguration $requestConfiguration = null): Promise {
-        $requestInfo = $this->toPostRequestInformation($body, $requestConfiguration);
-        $errorMappings = [
-                'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
-        ];
-        return $this->requestAdapter->sendAsync($requestInfo, [BroadcastResource::class, 'createFromDiscriminatorValue'], $errorMappings);
-    }
-
-    /**
-     * List the broadcasts of every Channel, each as its summary
+     * List the broadcasts of every Channel, each as its summary. A broadcast is created, read and updated at `/<channel>-broadcasts` (ADR 0330).
      * @param BroadcastsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */
@@ -89,26 +74,6 @@ class BroadcastsRequestBuilder extends BaseRequestBuilder
             $requestInfo->addRequestOptions(...$requestConfiguration->options);
         }
         $requestInfo->tryAddHeader('Accept', "application/json");
-        return $requestInfo;
-    }
-
-    /**
-     * Create a draft broadcast. Its `channel` chooses what the body and the answer look like, and what it sends on from then on.
-     * @param CreateBroadcastInput $body Request body for creating a broadcast, by its `channel` (ADR 0222). A field that is not its Channel's is refused with 400 and a pointer to it.
-     * @param BroadcastsRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return RequestInformation
-    */
-    public function toPostRequestInformation(CreateBroadcastInput $body, ?BroadcastsRequestBuilderPostRequestConfiguration $requestConfiguration = null): RequestInformation {
-        $requestInfo = new RequestInformation();
-        $requestInfo->urlTemplate = $this->urlTemplate;
-        $requestInfo->pathParameters = $this->pathParameters;
-        $requestInfo->httpMethod = HttpMethod::POST;
-        if ($requestConfiguration !== null) {
-            $requestInfo->addHeaders($requestConfiguration->headers);
-            $requestInfo->addRequestOptions(...$requestConfiguration->options);
-        }
-        $requestInfo->tryAddHeader('Accept', "application/json");
-        $requestInfo->setContentFromParsable($this->requestAdapter, "application/json", $body);
         return $requestInfo;
     }
 

@@ -88,10 +88,10 @@ func TestMCPEnrollmentsShowTheAnniversaryYearOfADateTrigger(t *testing.T) {
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeEnrollmentsRead))
 
 	dated := call(t, s, "enrollments_get", map[string]any{
-		"automationId": testhelper.ID(fixtures.AutomationBirthdayGreetingID), "enrollmentId": testhelper.ID(fixtures.AutomationRunBirthdayGreetingAliceID),
+		"enrollmentId": testhelper.ID(fixtures.AutomationRunBirthdayGreetingAliceID),
 	})
 	evented := call(t, s, "enrollments_get", map[string]any{
-		"automationId": testhelper.ID(fixtures.AutomationWelcomeSeriesID), "enrollmentId": testhelper.ID(fixtures.AutomationRunWelcomeCompletedID),
+		"enrollmentId": testhelper.ID(fixtures.AutomationRunWelcomeCompletedID),
 	})
 
 	require.False(t, dated.IsError, dated.Text)

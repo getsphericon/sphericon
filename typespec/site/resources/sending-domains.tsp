@@ -68,9 +68,9 @@ interface SiteSendingDomains {
     | SiteSendingDomainDetail
     | Problem;
 
-  /** Change a sending domain's default `Reply-To` (JSON Merge Patch, RFC 7396: `null` clears it). It takes only that field and never touches verification. A deleted domain answers 404. Owners and admins only. */
+  /** Change a sending domain's default `Reply-To` (`null` clears it, omitted keeps it, ADR 0206). It takes only that field and never touches verification. A deleted domain answers 404. Owners and admins only. */
   @updatesResource(SendingDomainResource)
-  @patch
+  @put
   @autoRoute
   @requiresPermissions(#[Permission.sendingDomainsManage])
   update(

@@ -33,12 +33,10 @@ func TestExternalBroadcastListNamesTheChannelWithoutContentAndTheReadHasIt(t *te
 
 	seen := make([]externalapi.BroadcastChannel, 0, len(channelDrafts))
 	for _, id := range channelDrafts {
-		read, err := c.BroadcastsGet(t.Context(), externalapi.BroadcastsGetParams{BroadcastId: id})
-		require.NoError(t, err)
 		listedOne, ok := inList[id]
 		require.True(t, ok, "broadcast %d is listed", id)
 
-		readKeys := testhelper.JSONFields(t, &read.Response)
+		readKeys := readResource(t, c, listedOne.Channel, id)
 		var channel string
 		require.NoError(t, json.Unmarshal(readKeys["channel"], &channel))
 		listedKeys := testhelper.JSONFields(t, &listedOne)
@@ -65,7 +63,7 @@ func TestExternalSharedOperationsWorkOnEveryChannel(t *testing.T) {
 		read, err := c.BroadcastsGet(ctx, externalapi.BroadcastsGetParams{BroadcastId: id})
 		require.NoError(t, err, "read %d", id)
 		targeted, err := c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentId: entityIDString(fixtures.SegmentAllContactsAcmeID)},
-			externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(revisionOf(t, &read.Response))), BroadcastId: id})
+			externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(read.Response.Revision)), BroadcastId: id})
 		require.NoError(t, err, "segment %d", id)
 		assert.Equal(t, entityIDString(fixtures.SegmentAllContactsAcmeID), targeted.Response.Segment.Value.ID, "broadcast %d", id)
 
@@ -94,17 +92,24 @@ func TestExternalSharedOperationsWorkOnEveryChannel(t *testing.T) {
 	}
 }
 
-// revisionOf is the Revision of a Broadcast of any Channel, as its read answers it.
-func revisionOf(t *testing.T, b *externalapi.BroadcastResource) externalapi.Revision {
+// readResource is the JSON fields of the Broadcast as its Channel's own address reads it, with its
+// content (ADR 0330).
+func readResource(t *testing.T, c *externalapi.Client, channel externalapi.BroadcastChannel, id externalapi.EntityId) map[string]json.RawMessage {
 	t.Helper()
-	switch sum := b.OneOf; sum.Type {
-	case externalapi.SmsBroadcastResourceBroadcastResourceSum:
-		return sum.SmsBroadcastResource.Revision
-	case externalapi.TelegramBroadcastResourceBroadcastResourceSum:
-		return sum.TelegramBroadcastResource.Revision
-	case externalapi.EmailBroadcastResourceBroadcastResourceSum:
+	switch channel {
+	case externalapi.BroadcastChannelSMS:
+		read, err := c.SmsBroadcastsGet(t.Context(), externalapi.SmsBroadcastsGetParams{BroadcastId: id})
+		require.NoError(t, err)
+		return testhelper.JSONFields(t, &read.Response)
+	case externalapi.BroadcastChannelTelegram:
+		read, err := c.TelegramBroadcastsGet(t.Context(), externalapi.TelegramBroadcastsGetParams{BroadcastId: id})
+		require.NoError(t, err)
+		return testhelper.JSONFields(t, &read.Response)
+	case externalapi.BroadcastChannelEmail:
 	}
-	return b.OneOf.EmailBroadcastResource.Revision
+	read, err := c.EmailBroadcastsGet(t.Context(), externalapi.EmailBroadcastsGetParams{BroadcastId: id})
+	require.NoError(t, err)
+	return testhelper.JSONFields(t, &read.Response)
 }
 
 // The summary names the audience (ADR 0316): the list carries each Broadcast's Segment as its id, its

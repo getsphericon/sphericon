@@ -35,7 +35,7 @@ func requirementEnv(t *testing.T, at time.Time) *testhelper.TestEnv {
 }
 
 // requireSecondFactor switches the Workspace's Two-factor requirement on as c.
-func requireSecondFactor(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityId) *siteapi.SiteWorkspaceResource {
+func requireSecondFactor(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityId) *siteapi.SiteSecondFactorRequirementResource {
 	t.Helper()
 	// test writes: requiring the second factor is the operation under test of every caller: they assert its answer and its grace, the mail it sends to the Users without a Second factor, or the refusal of a withheld Owner
 	res, err := c.SiteWorkspacesRequireSecondFactor(t.Context(), &siteapi.SiteRequireSecondFactorInput{}, siteapi.SiteWorkspacesRequireSecondFactorParams{WorkspaceId: workspaceID})
@@ -44,7 +44,7 @@ func requireSecondFactor(t *testing.T, c *siteapi.Client, workspaceID siteapi.En
 }
 
 // liftRequirement switches the Workspace's Two-factor requirement off as c.
-func liftRequirement(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityId) *siteapi.SiteWorkspaceResource {
+func liftRequirement(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityId) *siteapi.SiteSecondFactorRequirementResource {
 	t.Helper()
 	res, err := tryLiftRequirement(t, c, workspaceID)
 	require.NoError(t, err)
@@ -53,7 +53,7 @@ func liftRequirement(t *testing.T, c *siteapi.Client, workspaceID siteapi.Entity
 
 // tryLiftRequirement asks to switch the Workspace's Two-factor requirement off as c, for a test
 // that expects the refusal.
-func tryLiftRequirement(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityId) (*siteapi.SiteWorkspaceResource, error) {
+func tryLiftRequirement(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityId) (*siteapi.SiteSecondFactorRequirementResource, error) {
 	t.Helper()
 	// test writes: lifting the requirement is the operation under test: every caller asserts its answer or its refusal
 	return c.SiteWorkspacesLiftSecondFactorRequirement(t.Context(), siteapi.SiteWorkspacesLiftSecondFactorRequirementParams{WorkspaceId: workspaceID})
@@ -100,7 +100,8 @@ func TestOwnerAndAdminSwitchTheRequirementAndAMemberCannot(t *testing.T) {
 
 	w := requireSecondFactor(t, john, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
 	assert.True(t, time.Time(w.SecondFactorRequiredAt.Value).Equal(at))
-	assert.True(t, time.Time(w.SecondFactorGraceEndsAt.Value).Equal(at.Add(7*24*time.Hour)),
+	read := workspaceOf(t, john, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
+	assert.True(t, time.Time(read.SecondFactorGraceEndsAt.Value).Equal(at.Add(7*24*time.Hour)),
 		"an existing Membership gets 7 days from the requirement's start")
 	assert.True(t, time.Time(w.SecondFactorRequirementGraceEndsAt.Value).Equal(at.Add(7*24*time.Hour)),
 		"the members there at the requirement's start have 7 days from it")

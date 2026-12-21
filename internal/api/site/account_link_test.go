@@ -86,7 +86,7 @@ func publishedKeys(t *testing.T, env *testhelper.TestEnv) receiver {
 func mintAccountLink(t *testing.T, env *testhelper.TestEnv, email string) (*siteapi.SiteAccountLinkResource, error) {
 	t.Helper()
 	// test writes: minting the account link is the operation under test: every caller asserts the token it carries or its refusal
-	return env.SiteActor(t, email).SiteWorkspacesAccountLink(t.Context(), siteapi.SiteWorkspacesAccountLinkParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	return env.SiteActor(t, email).SiteWorkspacesMintAccountLinkToken(t.Context(), siteapi.SiteWorkspacesMintAccountLinkTokenParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 }
 
 func TestOwnerOpensAccountLinkWithVerifiableToken(t *testing.T) {

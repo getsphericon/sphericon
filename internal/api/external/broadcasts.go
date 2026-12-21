@@ -8,12 +8,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/external/resources"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
-// A Broadcast over /api (ADR 0016, ADR 0222): one address, /broadcasts/{broadcastId}, whatever its Channel.
-// Its create, read and update take and answer a body that is a oneOf by `channel`; the list and its
-// summary, archiving, its Segment, Schedule, Cancel, the review and the report are the same for
-// every Channel.
+// A Broadcast over /api (ADR 0016, ADR 0222, ADR 0330): its create, read and update are the Channel's
+// own, at /<channel>-broadcasts/{broadcastId}; the list and its summary, archiving, its Segment,
+// Schedule, Cancel, the review and the report are the same for every Channel, at /broadcasts.
 // Nothing here sends to the audience; scheduling and sending are separate,
 // send-class operations. The state rules live in internal/domain/orchestration/broadcasts; these
 // handlers check the scope, call it and map its errors.
@@ -37,68 +37,128 @@ func (h *Handlers) BroadcastsList(ctx context.Context, params externalapi.Broadc
 	return mapper.BroadcastList(page.Map(mapper.BroadcastToSummary)), nil
 }
 
-// BroadcastsCreate makes a draft Broadcast on the Channel its body names.
-func (h *Handlers) BroadcastsCreate(ctx context.Context, req *externalapi.CreateBroadcastInput, _ externalapi.BroadcastsCreateParams) (*externalapi.BroadcastResourceHeaders, error) {
-	in := resources.BroadcastCreate(inputs, req)
-	b, err := h.Broadcasts.Create(ctx, auth.TokenScoped(ctx), in)
-	if err != nil {
-		return nil, err
-	}
-	created := mapper.BroadcastCreated(b)
-	return &created, nil
+// BroadcastsGet reads a Broadcast of any Channel as its summary, without its content: the Channel's
+// own address, /<channel>-broadcasts/{broadcastId}, answers that.
+func (h *Handlers) BroadcastsGet(ctx context.Context, params externalapi.BroadcastsGetParams) (*externalapi.BroadcastSummaryHeaders, error) {
+	return summarized(h.BroadcastViews.Get(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.BroadcastId)))
 }
 
-// BroadcastsGet reads a Broadcast of any Channel, its content in its Channel's shape.
-func (h *Handlers) BroadcastsGet(ctx context.Context, params externalapi.BroadcastsGetParams) (*externalapi.BroadcastsGetOKHeaders, error) {
-	b, err := h.Broadcasts.Get(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.BroadcastId))
+// EmailBroadcastsCreate makes a draft email Broadcast.
+func (h *Handlers) EmailBroadcastsCreate(ctx context.Context, req *externalapi.CreateEmailBroadcastInput, _ externalapi.EmailBroadcastsCreateParams) (*externalapi.EmailBroadcastResourceHeaders, error) {
+	b, err := h.Broadcasts.Create(ctx, auth.TokenScoped(ctx), inputs.EmailBroadcastCreate(*req))
 	if err != nil {
 		return nil, err
 	}
-	read := mapper.BroadcastETagged(b)
-	return &read, nil
+	return new(mapper.EmailBroadcastCreated(b)), nil
 }
 
-// BroadcastsUpdate applies a merge patch to the draft the request's If-Match names (ADR 0222).
-func (h *Handlers) BroadcastsUpdate(ctx context.Context, req *externalapi.UpdateBroadcastInput, params externalapi.BroadcastsUpdateParams) (*externalapi.BroadcastsGetOKHeaders, error) {
-	in, channel, err := resources.BroadcastUpdate(inputs, req, params.IfMatch)
+// EmailBroadcastsGet reads an email Broadcast with its content. A Broadcast of another Channel is
+// not found through it (ADR 0210).
+func (h *Handlers) EmailBroadcastsGet(ctx context.Context, params externalapi.EmailBroadcastsGetParams) (*externalapi.EmailBroadcastsGetOKHeaders, error) {
+	b, err := h.Broadcasts.GetOn(ctx, auth.TokenScoped(ctx), onChannel(channels.Email, params.BroadcastId))
 	if err != nil {
 		return nil, err
 	}
-	b, err := h.Broadcasts.UpdateAs(ctx, auth.TokenScoped(ctx), broadcasts.OnChannel{Channel: channel, ID: resources.EntityKey(params.BroadcastId)}, in)
-	if err != nil {
-		return nil, err
-	}
-	read := mapper.BroadcastETagged(b)
-	return &read, nil
+	return new(mapper.EmailBroadcastETagged(b)), nil
 }
 
-// BroadcastsTestSend renders a Broadcast with sample merge data and sends it to one address or
-// number: no recipient rows, never the audience, rendered as the marketing send with inert tokens. A token is no User, so an email Test
-// send never goes from the System sender. An Agent connection without mcp:send sends it only to its
-// User's address and texts none (ADR 0132): the test is for the author to see the message, not a way
-// past the send lock. Email answers the address the preview went out from and whether a Test inbox
-// captured it; SMS answers nothing. A Broadcast of another Channel than the body names is not found.
-func (h *Handlers) BroadcastsTestSend(ctx context.Context, req *externalapi.TestSendBroadcastInput, params externalapi.BroadcastsTestSendParams) (externalapi.BroadcastsTestSendRes, error) {
-	switch sum := req.OneOf; sum.Type {
-	case externalapi.TestSendSmsBroadcastInputTestSendBroadcastInputSum:
-		to := inputs.SMSTestAddress(&sum.TestSendSmsBroadcastInput)
-		to.EmailOnly = auth.SendLocked(auth.GetTokenAuth(ctx))
-		if err := h.Broadcasts.SendSMSTest(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.BroadcastId), to); err != nil {
-			return nil, err
-		}
-		return &externalapi.BroadcastsTestSendNoContent{}, nil
-	case externalapi.TestSendEmailBroadcastInputTestSendBroadcastInputSum:
-		// An email Test send is what follows the switch: it answers a result, where the SMS one answers
-		// nothing.
+// EmailBroadcastsUpdate applies a merge patch to the draft the request's If-Match names (ADR 0222).
+func (h *Handlers) EmailBroadcastsUpdate(ctx context.Context, req *externalapi.UpdateEmailBroadcastInput, params externalapi.EmailBroadcastsUpdateParams) (*externalapi.EmailBroadcastsGetOKHeaders, error) {
+	in, err := inputs.EmailBroadcastUpdate(*req, params.IfMatch)
+	if err != nil {
+		return nil, err
 	}
-	to := inputs.EmailTestAddress(&req.OneOf.TestSendEmailBroadcastInput)
+	b, err := h.Broadcasts.UpdateOn(ctx, auth.TokenScoped(ctx), onChannel(channels.Email, params.BroadcastId), in)
+	if err != nil {
+		return nil, err
+	}
+	return new(mapper.EmailBroadcastETagged(b)), nil
+}
+
+// EmailBroadcastsTestSend renders an email Broadcast with sample merge data and sends it to one
+// address: no recipient rows, never the audience, rendered as the marketing send with inert tokens.
+// A token is no User, so a Test send never goes from the System sender. An Agent connection without
+// mcp:send sends it only to its User's address (ADR 0132): the test is for the author to see the
+// message, not a way past the send lock. It answers the address the preview went out from and
+// whether a Test inbox captured it.
+func (h *Handlers) EmailBroadcastsTestSend(ctx context.Context, req *externalapi.TestSendEmailBroadcastInput, params externalapi.EmailBroadcastsTestSendParams) (*externalapi.TestSendEmailBroadcastResult, error) {
+	to := inputs.EmailTestAddress(req)
 	to.OnlyTo = auth.SendLockedTo(auth.GetTokenAuth(ctx))
 	res, err := h.Broadcasts.SendEmailTest(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.BroadcastId), to)
 	if err != nil {
 		return nil, err
 	}
-	result := mapper.EmailTestSendResultToResource(res)
-	return &result, nil
+	return new(mapper.EmailTestSendResultToResource(res)), nil
+}
+
+// SmsBroadcastsCreate makes a draft SMS Broadcast.
+func (h *Handlers) SmsBroadcastsCreate(ctx context.Context, req *externalapi.CreateSmsBroadcastInput, _ externalapi.SmsBroadcastsCreateParams) (*externalapi.SmsBroadcastResourceHeaders, error) {
+	b, err := h.Broadcasts.Create(ctx, auth.TokenScoped(ctx), inputs.SmsBroadcastCreate(*req))
+	if err != nil {
+		return nil, err
+	}
+	return new(mapper.SmsBroadcastCreated(b)), nil
+}
+
+// SmsBroadcastsGet reads an SMS Broadcast with its content.
+func (h *Handlers) SmsBroadcastsGet(ctx context.Context, params externalapi.SmsBroadcastsGetParams) (*externalapi.SmsBroadcastsGetOKHeaders, error) {
+	b, err := h.Broadcasts.GetOn(ctx, auth.TokenScoped(ctx), onChannel(channels.SMS, params.BroadcastId))
+	if err != nil {
+		return nil, err
+	}
+	return new(mapper.SmsBroadcastETagged(b)), nil
+}
+
+// SmsBroadcastsUpdate applies a merge patch to the draft the request's If-Match names (ADR 0222).
+func (h *Handlers) SmsBroadcastsUpdate(ctx context.Context, req *externalapi.UpdateSmsBroadcastInput, params externalapi.SmsBroadcastsUpdateParams) (*externalapi.SmsBroadcastsGetOKHeaders, error) {
+	in, err := inputs.SmsBroadcastUpdate(*req, params.IfMatch)
+	if err != nil {
+		return nil, err
+	}
+	b, err := h.Broadcasts.UpdateOn(ctx, auth.TokenScoped(ctx), onChannel(channels.SMS, params.BroadcastId), in)
+	if err != nil {
+		return nil, err
+	}
+	return new(mapper.SmsBroadcastETagged(b)), nil
+}
+
+// SmsBroadcastsTestSend texts an SMS Broadcast's rendered text to one number and answers nothing. An
+// Agent connection without mcp:send texts none (ADR 0132).
+func (h *Handlers) SmsBroadcastsTestSend(ctx context.Context, req *externalapi.TestSendSmsBroadcastInput, params externalapi.SmsBroadcastsTestSendParams) error {
+	to := inputs.SMSTestAddress(req)
+	to.EmailOnly = auth.SendLocked(auth.GetTokenAuth(ctx))
+	return h.Broadcasts.SendSMSTest(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.BroadcastId), to)
+}
+
+// TelegramBroadcastsCreate makes a draft Telegram Broadcast.
+func (h *Handlers) TelegramBroadcastsCreate(ctx context.Context, req *externalapi.CreateTelegramBroadcastInput, _ externalapi.TelegramBroadcastsCreateParams) (*externalapi.TelegramBroadcastResourceHeaders, error) {
+	b, err := h.Broadcasts.Create(ctx, auth.TokenScoped(ctx), inputs.TelegramBroadcastCreate(*req))
+	if err != nil {
+		return nil, err
+	}
+	return new(mapper.TelegramBroadcastCreated(b)), nil
+}
+
+// TelegramBroadcastsGet reads a Telegram Broadcast with its content.
+func (h *Handlers) TelegramBroadcastsGet(ctx context.Context, params externalapi.TelegramBroadcastsGetParams) (*externalapi.TelegramBroadcastsGetOKHeaders, error) {
+	b, err := h.Broadcasts.GetOn(ctx, auth.TokenScoped(ctx), onChannel(channels.Telegram, params.BroadcastId))
+	if err != nil {
+		return nil, err
+	}
+	return new(mapper.TelegramBroadcastETagged(b)), nil
+}
+
+// TelegramBroadcastsUpdate applies a merge patch to the draft the request's If-Match names (ADR 0222).
+func (h *Handlers) TelegramBroadcastsUpdate(ctx context.Context, req *externalapi.UpdateTelegramBroadcastInput, params externalapi.TelegramBroadcastsUpdateParams) (*externalapi.TelegramBroadcastsGetOKHeaders, error) {
+	in, err := inputs.TelegramBroadcastUpdate(*req, params.IfMatch)
+	if err != nil {
+		return nil, err
+	}
+	b, err := h.Broadcasts.UpdateOn(ctx, auth.TokenScoped(ctx), onChannel(channels.Telegram, params.BroadcastId), in)
+	if err != nil {
+		return nil, err
+	}
+	return new(mapper.TelegramBroadcastETagged(b)), nil
 }
 
 // BroadcastsArchive archives a draft, sent or failed broadcast (ADR 0100).
@@ -162,4 +222,10 @@ func (h *Handlers) BroadcastsReport(ctx context.Context, params externalapi.Broa
 	}
 	res := mapper.BroadcastReportToResource(r)
 	return &res, nil
+}
+
+// onChannel names a Broadcast as a Channel's own address does (ADR 0210): one of another Channel is
+// not found through it.
+func onChannel(ch channels.Channel, id externalapi.EntityId) broadcasts.OnChannel {
+	return broadcasts.OnChannel{Channel: ch, ID: resources.EntityKey(id)}
 }

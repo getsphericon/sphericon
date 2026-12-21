@@ -16,12 +16,6 @@ namespace Sphericon.Generated.Models
     {
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
-        /// <summary>The Channel the broadcast sends on: `content` is Telegram&apos;s</summary>
-        public global::Sphericon.Generated.Models.CreateTelegramBroadcastInput_channel? Channel
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CreateTelegramBroadcastInput_channel?>("channel"); }
-            set { BackingStore?.Set("channel", value); }
-        }
         /// <summary>What the broadcast says; omitted is an empty text with no image, no buttons, the link preview on and no unsubscribe button</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -127,7 +121,6 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "channel", n => { Channel = n.GetEnumValue<global::Sphericon.Generated.Models.CreateTelegramBroadcastInput_channel>(); } },
                 { "content", n => { Content = n.GetObjectValue<global::Sphericon.Generated.Models.TelegramBroadcastContentInput>(global::Sphericon.Generated.Models.TelegramBroadcastContentInput.CreateFromDiscriminatorValue); } },
                 { "integrationId", n => { IntegrationId = n.GetObjectValue<global::Sphericon.Generated.Models.EntityId>(global::Sphericon.Generated.Models.EntityId.CreateFromDiscriminatorValue); } },
                 { "name", n => { Name = n.GetStringValue(); } },
@@ -142,7 +135,6 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteEnumValue<global::Sphericon.Generated.Models.CreateTelegramBroadcastInput_channel>("channel", Channel);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.TelegramBroadcastContentInput>("content", Content);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.EntityId>("integrationId", IntegrationId);
             writer.WriteStringValue("name", Name);

@@ -315,7 +315,7 @@ func (c *InputsImpl) BroadcastChannel(source site.BroadcastChannel) channels.Cha
 	}
 	return channelsChannel
 }
-func (c *InputsImpl) BroadcastOutsideWindow(source *site.SiteBroadcastOutsideWindowInput) (broadcasts.WindowInput, error) {
+func (c *InputsImpl) BroadcastOutsideWindow(source *site.SiteSendingWindowForecastInput) (broadcasts.WindowInput, error) {
 	var broadcastsWindowInput broadcasts.WindowInput
 	if source != nil {
 		broadcastsWindowInput.SegmentID = EntityKey((*source).SegmentId)
@@ -429,22 +429,13 @@ func (c *InputsImpl) ChannelStateIn(source site.ChannelState) eligibility.State 
 func (c *InputsImpl) ConfirmationEmailSet(source *site.SiteUpdateConfirmationEmailInput) workspaces.SetConfirmationEmailInput {
 	var workspacesSetConfirmationEmailInput workspaces.SetConfirmationEmailInput
 	if source != nil {
-		workspacesSetConfirmationEmailInput.Revision = noRevision((*source).Revision)
+		// workspacesSetConfirmationEmailInput.Revision: ignore
 		workspacesSetConfirmationEmailInput.FromEmail = string((*source).FromEmail)
 		workspacesSetConfirmationEmailInput.FromName = stringPtrIn((*source).FromName)
 		workspacesSetConfirmationEmailInput.Subject = stringPtrIn((*source).Subject)
 		workspacesSetConfirmationEmailInput.Intro = stringPtrIn((*source).Intro)
 	}
 	return workspacesSetConfirmationEmailInput
-}
-func (c *InputsImpl) ConfirmedOptInSet(source *site.SiteSetConfirmedOptInInput) workspaceview.SetConfirmedOptInInput {
-	var workspaceviewSetConfirmedOptInInput workspaceview.SetConfirmedOptInInput
-	if source != nil {
-		workspaceviewSetConfirmedOptInInput.Revision = noRevision((*source).Revision)
-		workspaceviewSetConfirmedOptInInput.On = (*source).Enabled
-		workspaceviewSetConfirmedOptInInput.StatesConsent = boolIn((*source).StatesConsent)
-	}
-	return workspaceviewSetConfirmedOptInInput
 }
 func (c *InputsImpl) ConnectionCreate(source *site.SiteCreateConnectionInput) connections.CreateInput {
 	var connectionsCreateInput connections.CreateInput
@@ -946,7 +937,7 @@ func (c *InputsImpl) EngagementTrackingByMember(source *site.SiteRecordEngagemen
 	if source != nil {
 		engagementtrackingMemberInput.Channel = c.EngagementTrackingChannel((*source).Channel)
 		engagementtrackingMemberInput.Destination = (*source).Destination
-		engagementtrackingMemberInput.State = c.EngagementTrackingState((*source).State)
+		// engagementtrackingMemberInput.State: ignore
 	}
 	return engagementtrackingMemberInput
 }
@@ -1045,14 +1036,14 @@ func (c *InputsImpl) EntryPolicy(source site.EntryPolicy) entrypolicy.Policy {
 	}
 	return entrypolicyPolicy
 }
-func (c *InputsImpl) EventSourceTrust(source *site.SiteUpdateEventSourceInput) eventsources.SetServerOnlyInput {
-	var eventsourcesSetServerOnlyInput eventsources.SetServerOnlyInput
+func (c *InputsImpl) EventSourceUpdate(source *site.SiteUpdateEventSourceInput) eventsources.UpdateInput {
+	var eventsourcesUpdateInput eventsources.UpdateInput
 	if source != nil {
-		// eventsourcesSetServerOnlyInput.Platform: ignore
-		// eventsourcesSetServerOnlyInput.InputID: ignore
-		eventsourcesSetServerOnlyInput.ServerOnly = (*source).ServerOnly
+		// eventsourcesUpdateInput.InputID: ignore
+		eventsourcesUpdateInput.Name = string((*source).Name)
+		eventsourcesUpdateInput.ServerOnly = (*source).ServerOnly
 	}
-	return eventsourcesSetServerOnlyInput
+	return eventsourcesUpdateInput
 }
 func (c *InputsImpl) EventsLogFilter(source site.SiteEventsListParams) eventlogpage.LogFilter {
 	var eventlogpageLogFilter eventlogpage.LogFilter
@@ -1204,6 +1195,16 @@ func (c *InputsImpl) InvitableRole(source site.SiteInvitableRole) memberrole.Inv
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return memberroleInvited
+}
+func (c *InputsImpl) InvitationAcceptance(source *site.SiteAcceptInvitationInput) users.InvitationAcceptance {
+	var usersInvitationAcceptance users.InvitationAcceptance
+	if source != nil {
+		usersInvitationAcceptance.Name = userNameIn((*source).Name)
+		usersInvitationAcceptance.Password = stringIn((*source).Password)
+		usersInvitationAcceptance.SignupItems = c.SignupAnswers((*source).SignupItems)
+		// usersInvitationAcceptance.SessionEmail: ignore
+	}
+	return usersInvitationAcceptance
 }
 func (c *InputsImpl) InvitationCreate(source *site.SiteCreateInvitationInput) invitations.InviteInput {
 	var invitationsInviteInput invitations.InviteInput
@@ -1639,6 +1640,17 @@ func (c *InputsImpl) PreviewWaitOutcome(source site.PreviewWaitOutcome) automati
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return automationsWaitOutcome
+}
+func (c *InputsImpl) ProfileChange(source *site.SiteUpdateMeInput) users.ProfileChange {
+	var usersProfileChange users.ProfileChange
+	if source != nil {
+		usersProfileChange.Name = userNamePatch((*source).Name)
+		usersProfileChange.Timezone = nilTimeZonePatch((*source).Timezone)
+		usersProfileChange.RegionalFormat = nilRegionalFormatPatch((*source).RegionalFormat)
+		usersProfileChange.NewPassword = stringPatch((*source).NewPassword)
+		usersProfileChange.CurrentPassword = stringIn((*source).CurrentPassword)
+	}
+	return usersProfileChange
 }
 func (c *InputsImpl) RemoveTagStepIn(source site.RemoveTagStepInput) automationstep.RemoveTag {
 	var automationstepRemoveTag automationstep.RemoveTag
@@ -2360,14 +2372,6 @@ func (c *InputsImpl) TemplatesListFilter(source site.SiteTemplatesListParams) em
 	emailtemplatesListFilter.Purposes = c.TemplatePurposes(source.Purpose)
 	return emailtemplatesListFilter
 }
-func (c *InputsImpl) TimezoneSet(source *site.SiteWorkspaceTimezoneInput) workspaceview.SetTimezoneInput {
-	var workspaceviewSetTimezoneInput workspaceview.SetTimezoneInput
-	if source != nil {
-		workspaceviewSetTimezoneInput.Revision = noRevision((*source).Revision)
-		workspaceviewSetTimezoneInput.Zone = string((*source).Timezone)
-	}
-	return workspaceviewSetTimezoneInput
-}
 func (c *InputsImpl) TokenCreate(source *site.SiteCreateTokenInput) apitokens.Input {
 	var apitokensInput apitokens.Input
 	if source != nil {
@@ -2560,10 +2564,10 @@ func (c *InputsImpl) WorkspaceCreate(source *site.SiteCreateWorkspaceInput) work
 	}
 	return workspaceviewCreateInput
 }
-func (c *InputsImpl) WorkspaceRestore(source site.SiteWorkspacesRestoreParams) workspaceview.RestoreInput {
+func (c *InputsImpl) WorkspaceRestore(source site.SiteWorkspaceDeletionsRestoreParams) workspaceview.RestoreInput {
 	var workspaceviewRestoreInput workspaceview.RestoreInput
 	// workspaceviewRestoreInput.UserID: ignore
-	workspaceviewRestoreInput.WorkspaceID = EntityKey(source.DeletedWorkspaceId)
+	workspaceviewRestoreInput.WorkspaceID = EntityKey(source.WorkspaceId)
 	// workspaceviewRestoreInput.Actor: ignore
 	// workspaceviewRestoreInput.StrongSession: ignore
 	return workspaceviewRestoreInput
@@ -2574,6 +2578,7 @@ func (c *InputsImpl) WorkspaceUpdate(source *site.SiteUpdateWorkspaceInput) work
 		workspaceviewUpdateInput.Revision = noRevision((*source).Revision)
 		workspaceviewUpdateInput.Name = nameIn((*source).Name)
 		workspaceviewUpdateInput.PostalAddress = postalAddressPatch(c, (*source).PostalAddress)
+		workspaceviewUpdateInput.Timezone = optTimeZoneNameIn((*source).Timezone)
 	}
 	return workspaceviewUpdateInput
 }

@@ -73,10 +73,10 @@ func (*Handlers) NewError(ctx context.Context, err error) *staffapi.ProblemDetai
 	return problem.Staff(ctx, err)
 }
 
-// StaffAuthLogin is the password step, run by the login module: it answers a challenge
+// StaffSessionCreate is the password step, run by the login module: it answers a challenge
 // (or, at first login, an enrolment) and never a session. An unknown email and a wrong
 // password answer the same 401.
-func (h *Handlers) StaffAuthLogin(ctx context.Context, req *staffapi.StaffLoginInput) (*staffapi.StaffLoginResult, error) {
+func (h *Handlers) StaffSessionCreate(ctx context.Context, req *staffapi.StaffLoginInput) (*staffapi.StaffLoginResult, error) {
 	res, err := h.module.CheckPassword(ctx, req.Email, req.Password)
 	if err != nil {
 		return nil, err
@@ -90,9 +90,9 @@ func (h *Handlers) StaffAuthLogin(ctx context.Context, req *staffapi.StaffLoginI
 	return nil, fmt.Errorf("staff: unhandled login outcome %d", res.Outcome)
 }
 
-// StaffAuthSecondFactor is the second step: a valid challenge and a current TOTP
+// StaffSessionSecondFactorCreate is the second step: a valid challenge and a current TOTP
 // code start the session. A bad challenge and a wrong code answer the same 401.
-func (h *Handlers) StaffAuthSecondFactor(ctx context.Context, req *staffapi.StaffSecondFactorInput) (*staffapi.StaffResourceHeaders, error) {
+func (h *Handlers) StaffSessionSecondFactorCreate(ctx context.Context, req *staffapi.StaffSecondFactorInput) (*staffapi.StaffResourceHeaders, error) {
 	res, err := h.module.Complete(ctx, req.Challenge, req.Code)
 	if err != nil {
 		return nil, err
@@ -105,22 +105,22 @@ func (h *Handlers) StaffAuthSecondFactor(ctx context.Context, req *staffapi.Staf
 	return &staffapi.StaffResourceHeaders{SetCookie: cookie.String(), Response: mapper.StaffMemberToResource(res.Principal)}, nil
 }
 
-// StaffAuthReconfirmTOTP updates the confirmation of the calling session.
-func (h *Handlers) StaffAuthReconfirmTOTP(ctx context.Context, req *staffapi.StaffReconfirmTOTPInput) (*staffapi.StaffAuthReconfirmTOTPNoContent, error) {
+// StaffSessionTotpConfirmationCreate updates the confirmation of the calling session.
+func (h *Handlers) StaffSessionTotpConfirmationCreate(ctx context.Context, req *staffapi.StaffReconfirmTOTPInput) (*staffapi.StaffSessionTotpConfirmationCreateNoContent, error) {
 	cookie, err := h.module.ReconfirmTOTP(ctx, auth.StaffSession(ctx), req.Code)
 	if err != nil {
 		return nil, err
 	}
-	return &staffapi.StaffAuthReconfirmTOTPNoContent{SetCookie: cookie.String()}, nil
+	return &staffapi.StaffSessionTotpConfirmationCreateNoContent{SetCookie: cookie.String()}, nil
 }
 
-// StaffAuthLogout ends the Staff member's sessions server-side (the session epoch is
+// StaffSessionDelete ends the Staff member's sessions server-side (the session epoch is
 // bumped, so a token copied elsewhere stops verifying too) and clears the cookie.
-func (h *Handlers) StaffAuthLogout(ctx context.Context) (*staffapi.StaffAuthLogoutNoContent, error) {
+func (h *Handlers) StaffSessionDelete(ctx context.Context) (*staffapi.StaffSessionDeleteNoContent, error) {
 	if err := h.module.EndSessions(ctx, auth.StaffMember(ctx).ID); err != nil {
 		return nil, err
 	}
-	return &staffapi.StaffAuthLogoutNoContent{SetCookie: h.sessions.Cleared().String()}, nil
+	return &staffapi.StaffSessionDeleteNoContent{SetCookie: h.sessions.Cleared().String()}, nil
 }
 
 // StaffMeGet is the current Staff member.

@@ -752,52 +752,26 @@ export const zProblemDetails = z.object({
  */
 export const zVersionNumber = z.int();
 
-export const zStaffActivationConfirmBody = zStaffActivationConfirmInput;
+export const zStaffActivationConfirmationCreateBody = zStaffActivationConfirmInput;
 
 /**
  * The request has succeeded.
  */
-export const zStaffActivationConfirmResponse = zStaffResource;
+export const zStaffActivationConfirmationCreateResponse = zStaffResource;
 
-export const zStaffActivationInspectBody = zStaffInvitationLinkInput;
-
-/**
- * The request has succeeded.
- */
-export const zStaffActivationInspectResponse = zStaffInvitationRecipient;
-
-export const zStaffActivationStartBody = zStaffActivationStartInput;
+export const zStaffActivationLookupCreateBody = zStaffInvitationLinkInput;
 
 /**
  * The request has succeeded.
  */
-export const zStaffActivationStartResponse = zStaffActivationStartResult;
+export const zStaffActivationLookupCreateResponse = zStaffInvitationRecipient;
 
-export const zStaffAuthLoginBody = zStaffLoginInput;
-
-/**
- * The request has succeeded.
- */
-export const zStaffAuthLoginResponse = zStaffLoginResult;
-
-/**
- * There is no content to send for this request, but the headers may be useful.
- */
-export const zStaffAuthLogoutResponse = z.void();
-
-export const zStaffAuthReconfirmTotpBody = zStaffReconfirmTotpInput;
-
-/**
- * There is no content to send for this request, but the headers may be useful.
- */
-export const zStaffAuthReconfirmTotpResponse = z.void();
-
-export const zStaffAuthSecondFactorBody = zStaffSecondFactorInput;
+export const zStaffActivationCreateBody = zStaffActivationStartInput;
 
 /**
  * The request has succeeded.
  */
-export const zStaffAuthSecondFactorResponse = zStaffResource;
+export const zStaffActivationCreateResponse = zStaffActivationStartResult;
 
 /**
  * The request has succeeded.
@@ -868,12 +842,22 @@ export const zStaffInstanceGetLicenseResponse = zStaffLicense;
  */
 export const zStaffInstanceAcknowledgeNoticeResponse = z.void();
 
+/**
+ * The request has succeeded.
+ */
+export const zStaffInstanceGetSignUpResponse = zStaffInstanceSignUp;
+
 export const zStaffInstanceSetSignUpBody = zStaffInstanceSignUpInput;
 
 /**
  * The request has succeeded.
  */
 export const zStaffInstanceSetSignUpResponse = zStaffInstanceSignUp;
+
+/**
+ * The request has succeeded.
+ */
+export const zStaffInstanceGetTelemetryResponse = zStaffInstanceTelemetry;
 
 export const zStaffInstanceSetTelemetryBody = zStaffInstanceTelemetryInput;
 
@@ -1051,6 +1035,39 @@ export const zStaffMembersGrantPath = z.object({
 export const zStaffMembersGrantResponse = z.void();
 
 /**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zStaffSessionDeleteResponse = z.void();
+
+export const zStaffSessionCreateBody = zStaffLoginInput;
+
+/**
+ * The request has succeeded.
+ */
+export const zStaffSessionCreateResponse = zStaffLoginResult;
+
+export const zStaffSessionSecondFactorCreateBody = zStaffSecondFactorInput;
+
+/**
+ * The request has succeeded.
+ */
+export const zStaffSessionSecondFactorCreateResponse = zStaffResource;
+
+export const zStaffSessionTotpConfirmationCreateBody = zStaffReconfirmTotpInput;
+
+/**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zStaffSessionTotpConfirmationCreateResponse = z.void();
+
+export const zStaffSignupItemOrderingReplaceBody = zStaffSignupItemOrder;
+
+/**
+ * The request has succeeded.
+ */
+export const zStaffSignupItemOrderingReplaceResponse = zStaffSignupItemList;
+
+/**
  * The request has succeeded.
  */
 export const zStaffSignupItemsListResponse = zStaffSignupItemList;
@@ -1061,13 +1078,6 @@ export const zStaffSignupItemsCreateBody = zStaffSignupItemInput;
  * The request has succeeded and a new resource has been created as a result.
  */
 export const zStaffSignupItemsCreateResponse = zStaffSignupItemResource;
-
-export const zStaffSignupItemsReorderBody = zStaffSignupItemOrder;
-
-/**
- * The request has succeeded.
- */
-export const zStaffSignupItemsReorderResponse = zStaffSignupItemList;
 
 export const zStaffSignupItemsDeletePath = z.object({
   signupItemId: zEntityId

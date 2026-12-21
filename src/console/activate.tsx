@@ -14,10 +14,10 @@ import type { Refused } from '../forms/refusals.ts'
 import { SaveForm } from '../forms/SaveForm.tsx'
 import { useAppForm } from '../forms/useAppForm.ts'
 import {
-  staffActivationConfirmMutation,
-  staffActivationStartMutation,
+  staffActivationConfirmationCreateMutation,
+  staffActivationCreateMutation,
+  staffActivationLookupCreateOptions,
 } from '../generated/staff/@tanstack/react-query.gen.ts'
-import { staffActivationInspect } from '../generated/staff/sdk.gen.ts'
 import type {
   StaffActivationStartInput,
   StaffActivationStartResult,
@@ -45,7 +45,7 @@ function ActivateTOTP({
     },
   })
   const confirm = useResourceMutation({
-    mutation: { ...staffActivationConfirmMutation(), gcTime: 0 },
+    mutation: { ...staffActivationConfirmationCreateMutation(), gcTime: 0 },
     errorTitle: t(($) => $.console.activation.errorTitle),
     form,
     onDone: async () => {
@@ -97,7 +97,7 @@ function ActivatePassword({
     },
   })
   const mutation = useResourceMutation({
-    mutation: { ...staffActivationStartMutation(), gcTime: 0 },
+    mutation: { ...staffActivationCreateMutation(), gcTime: 0 },
     invalidate: false,
     errorTitle: t(($) => $.console.activation.errorTitle),
     form,
@@ -131,15 +131,7 @@ function ActivatePassword({
 
 function recipientOptions(token: string) {
   return queryOptions({
-    queryKey: ['staffInvitationRecipient', token],
-    queryFn: async ({ signal }) => {
-      const { data: recipient } = await staffActivationInspect({
-        body: { token },
-        signal,
-        throwOnError: true,
-      })
-      return recipient
-    },
+    ...staffActivationLookupCreateOptions({ body: { token } }),
     gcTime: 0,
     staleTime: 'static',
     retry: false,

@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/unverifieduserprune"
 	"github.com/getsphericon/sphericon/internal/usecase/userdeletion"
@@ -136,7 +137,7 @@ func TestANewRenamedOrReaddressedUserIsANewEntry(t *testing.T) {
 
 	name := "Nora Renamed"
 	// test writes: the profile change is the operation under test: the feed must show the User as a new entry
-	_, err = acc.ChangeProfile(t.Context(), created, users.ProfileChange{Name: &name})
+	_, err = acc.ChangeProfile(t.Context(), created, users.ProfileChange{Name: patch.Set(name)})
 	require.NoError(t, err)
 	got, saved = usersFrom(t, c, saved)
 	require.Equal(t, []int64{created.ID}, userIDs(got))

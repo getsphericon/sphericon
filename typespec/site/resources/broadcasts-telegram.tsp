@@ -1,5 +1,7 @@
 using TypeSpec.Http;
 using TypeSpec.OpenAPI;
+using TypeSpec.Rest;
+using TypeSpec.Rest.Resource;
 
 namespace Sphericon;
 
@@ -16,6 +18,9 @@ model SiteTelegramBroadcastFigures {
 }
 
 /** A Telegram broadcast as its editor and its report read it (ADR 0210) */
+@resource("telegram-broadcasts")
+@segment("telegram-broadcasts")
+@parentResource(SiteWorkspaceResource)
 model SiteTelegramBroadcastResource {
   ...SiteBroadcastStateOf<SiteTelegramBroadcastFigures>;
   ...SiteBroadcastFieldsOf<SiteTelegramBroadcastContent>;
@@ -39,14 +44,15 @@ model SiteUpdateTelegramBroadcastInput {
  * A Telegram broadcast's create, read and save (ADR 0210). A broadcast of another Channel is not
  * found through them (404), as one that does not exist.
  */
-@route("/workspaces/{workspaceId}/broadcasts/telegram")
 @tag("Site Broadcasts")
 interface SiteTelegramBroadcasts {
   /** Create a draft Telegram broadcast, which sends on Telegram from then on */
+  @createsResource(SiteTelegramBroadcastResource)
   @post
+  @autoRoute
   @requiresPermissions(#[])
   create(
-    @path workspaceId: EntityId,
+    ...ResourceCollectionParameters<SiteTelegramBroadcastResource>,
     @body body: SiteCreateTelegramBroadcastInput,
   ):
     | {
@@ -56,20 +62,21 @@ interface SiteTelegramBroadcasts {
     | Problem;
 
   /** Read a Telegram broadcast, its progress included while it is sending */
+  @readsResource(SiteTelegramBroadcastResource)
   @get
-  @route("/{broadcastId}")
+  @autoRoute
   @requiresPermissions(#[])
-  get(@path workspaceId: EntityId, @path broadcastId: EntityId):
+  get(...ResourceParameters<SiteTelegramBroadcastResource>):
     | SiteTelegramBroadcastResource
     | Problem;
 
   /** Save a draft Telegram broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past draft. */
+  @updatesResource(SiteTelegramBroadcastResource)
   @put
-  @route("/{broadcastId}")
+  @autoRoute
   @requiresPermissions(#[])
   update(
-    @path workspaceId: EntityId,
-    @path broadcastId: EntityId,
+    ...ResourceParameters<SiteTelegramBroadcastResource>,
     @body body: SiteUpdateTelegramBroadcastInput,
   ): SiteTelegramBroadcastResource | Problem;
 }

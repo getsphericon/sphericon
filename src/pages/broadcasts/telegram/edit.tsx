@@ -15,7 +15,7 @@ import {
 import type { SiteTelegramBroadcastResource } from '../../../generated/site/types.gen.ts'
 import { zSiteUpdateTelegramBroadcastInput } from '../../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
-import { Route as telegramEditRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/edit.tsx'
+import { Route as telegramEditRoute } from '../../../routes/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/edit.tsx'
 import { broadcastRoutes } from '../../../utils/broadcastRoutes.ts'
 import { BroadcastEditor } from '../BroadcastEditor.tsx'
 import type { BroadcastAction } from '../BroadcastEditor.tsx'

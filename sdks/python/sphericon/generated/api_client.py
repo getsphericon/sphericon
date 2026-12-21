@@ -28,8 +28,14 @@ if TYPE_CHECKING:
     from .custom_fields.custom_fields_request_builder import CustomFieldsRequestBuilder
     from .destinations.destinations_request_builder import DestinationsRequestBuilder
     from .emails.emails_request_builder import EmailsRequestBuilder
+    from .email_broadcasts.email_broadcasts_request_builder import EmailBroadcastsRequestBuilder
+    from .email_lint_reports.email_lint_reports_request_builder import EmailLintReportsRequestBuilder
     from .engagement_tracking_consents.engagement_tracking_consents_request_builder import EngagementTrackingConsentsRequestBuilder
+    from .engagement_tracking_grants.engagement_tracking_grants_request_builder import EngagementTrackingGrantsRequestBuilder
+    from .engagement_tracking_refusals.engagement_tracking_refusals_request_builder import EngagementTrackingRefusalsRequestBuilder
+    from .enrollments.enrollments_request_builder import EnrollmentsRequestBuilder
     from .events.events_request_builder import EventsRequestBuilder
+    from .http_step_previews.http_step_previews_request_builder import HttpStepPreviewsRequestBuilder
     from .initial_tokens.initial_tokens_request_builder import InitialTokensRequestBuilder
     from .integrations.integrations_request_builder import IntegrationsRequestBuilder
     from .me.me_request_builder import MeRequestBuilder
@@ -40,8 +46,10 @@ if TYPE_CHECKING:
     from .rules.rules_request_builder import RulesRequestBuilder
     from .segments.segments_request_builder import SegmentsRequestBuilder
     from .sending_domains.sending_domains_request_builder import SendingDomainsRequestBuilder
+    from .sms_broadcasts.sms_broadcasts_request_builder import SmsBroadcastsRequestBuilder
     from .suppressions.suppressions_request_builder import SuppressionsRequestBuilder
     from .tags.tags_request_builder import TagsRequestBuilder
+    from .telegram_broadcasts.telegram_broadcasts_request_builder import TelegramBroadcastsRequestBuilder
     from .templates.templates_request_builder import TemplatesRequestBuilder
     from .tokens.tokens_request_builder import TokensRequestBuilder
     from .topics.topics_request_builder import TopicsRequestBuilder
@@ -176,6 +184,24 @@ class ApiClient(BaseRequestBuilder):
         return DestinationsRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
+    def email_broadcasts(self) -> EmailBroadcastsRequestBuilder:
+        """
+        The emailBroadcasts property
+        """
+        from .email_broadcasts.email_broadcasts_request_builder import EmailBroadcastsRequestBuilder
+
+        return EmailBroadcastsRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def email_lint_reports(self) -> EmailLintReportsRequestBuilder:
+        """
+        The emailLintReports property
+        """
+        from .email_lint_reports.email_lint_reports_request_builder import EmailLintReportsRequestBuilder
+
+        return EmailLintReportsRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
     def emails(self) -> EmailsRequestBuilder:
         """
         The emails property
@@ -194,6 +220,33 @@ class ApiClient(BaseRequestBuilder):
         return EngagementTrackingConsentsRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
+    def engagement_tracking_grants(self) -> EngagementTrackingGrantsRequestBuilder:
+        """
+        The engagementTrackingGrants property
+        """
+        from .engagement_tracking_grants.engagement_tracking_grants_request_builder import EngagementTrackingGrantsRequestBuilder
+
+        return EngagementTrackingGrantsRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def engagement_tracking_refusals(self) -> EngagementTrackingRefusalsRequestBuilder:
+        """
+        The engagementTrackingRefusals property
+        """
+        from .engagement_tracking_refusals.engagement_tracking_refusals_request_builder import EngagementTrackingRefusalsRequestBuilder
+
+        return EngagementTrackingRefusalsRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def enrollments(self) -> EnrollmentsRequestBuilder:
+        """
+        The enrollments property
+        """
+        from .enrollments.enrollments_request_builder import EnrollmentsRequestBuilder
+
+        return EnrollmentsRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
     def events(self) -> EventsRequestBuilder:
         """
         The events property
@@ -201,6 +254,15 @@ class ApiClient(BaseRequestBuilder):
         from .events.events_request_builder import EventsRequestBuilder
 
         return EventsRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def http_step_previews(self) -> HttpStepPreviewsRequestBuilder:
+        """
+        The httpStepPreviews property
+        """
+        from .http_step_previews.http_step_previews_request_builder import HttpStepPreviewsRequestBuilder
+
+        return HttpStepPreviewsRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def initial_tokens(self) -> InitialTokensRequestBuilder:
@@ -293,6 +355,15 @@ class ApiClient(BaseRequestBuilder):
         return SendingDomainsRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
+    def sms_broadcasts(self) -> SmsBroadcastsRequestBuilder:
+        """
+        The smsBroadcasts property
+        """
+        from .sms_broadcasts.sms_broadcasts_request_builder import SmsBroadcastsRequestBuilder
+
+        return SmsBroadcastsRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
     def suppressions(self) -> SuppressionsRequestBuilder:
         """
         The suppressions property
@@ -309,6 +380,15 @@ class ApiClient(BaseRequestBuilder):
         from .tags.tags_request_builder import TagsRequestBuilder
 
         return TagsRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def telegram_broadcasts(self) -> TelegramBroadcastsRequestBuilder:
+        """
+        The telegramBroadcasts property
+        """
+        from .telegram_broadcasts.telegram_broadcasts_request_builder import TelegramBroadcastsRequestBuilder
+
+        return TelegramBroadcastsRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def templates(self) -> TemplatesRequestBuilder:

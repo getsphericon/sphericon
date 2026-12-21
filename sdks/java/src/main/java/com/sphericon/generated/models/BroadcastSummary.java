@@ -12,7 +12,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * A broadcast of any Channel, as the list, its shared read and every operation every Channel sharesanswer it (ADR 0210): its Channel, its lifecycle and the figures every Channel reports, withoutits content, which `GET /broadcasts/{broadcastId}` answers.
+ * A broadcast of any Channel, as the list, its shared read and every operation every Channel sharesanswer it (ADR 0210): its Channel, its lifecycle and the figures every Channel reports, withoutits content, which `GET /&lt;channel&gt;-broadcasts/{broadcastId}` answers.
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class BroadcastSummary implements AdditionalDataHolder, BackedModel, Parsable {

@@ -23,10 +23,10 @@ namespace Sphericon.Generated.Models
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
         /// <summary>Whether a confirmation email is on its way or the address is confirmed already</summary>
-        public global::Sphericon.Generated.Models.ConfirmationRequestStatus? Status
+        public global::Sphericon.Generated.Models.ConfirmationRequestOutcome? Outcome
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConfirmationRequestStatus?>("status"); }
-            set { BackingStore?.Set("status", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConfirmationRequestOutcome?>("outcome"); }
+            set { BackingStore?.Set("outcome", value); }
         }
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Models.ConfirmationRequestResult"/> and sets the default values.
@@ -54,7 +54,7 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "status", n => { Status = n.GetEnumValue<global::Sphericon.Generated.Models.ConfirmationRequestStatus>(); } },
+                { "outcome", n => { Outcome = n.GetEnumValue<global::Sphericon.Generated.Models.ConfirmationRequestOutcome>(); } },
             };
         }
         /// <summary>
@@ -64,7 +64,7 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteEnumValue<global::Sphericon.Generated.Models.ConfirmationRequestStatus>("status", Status);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.ConfirmationRequestOutcome>("outcome", Outcome);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

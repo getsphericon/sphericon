@@ -8,7 +8,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/auditentry"
-	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -23,12 +22,12 @@ func TestDeletingTwiceKeepsTheFirstDeletionTime(t *testing.T) {
 	m := testhelper.Module[*workspaceview.UseCase](env)
 	s := env.DB.Scoped(fixtures.InitechID)
 
-	first, err := m.Delete(t.Context(), s, deletedBy, fixtures.InitechName)
+	first, err := m.Delete(t.Context(), s, deletedBy)
 	require.NoError(t, err)
 	recorded := deleteEntries(t, env)
 	require.NotEmpty(t, recorded, "the first delete is recorded")
 	testClock.Advance(24 * time.Hour)
-	second, err := m.Delete(t.Context(), s, deletedBy, fixtures.InitechName)
+	second, err := m.Delete(t.Context(), s, deletedBy)
 	require.NoError(t, err)
 
 	require.NotNil(t, first.Workspace.DiscardedAt)
@@ -47,17 +46,4 @@ func deleteEntries(t *testing.T, env *testhelper.TestEnv) []int64 {
 		IDs(t.Context())
 	require.NoError(t, err)
 	return ids
-}
-
-func TestDeleteRefusesAWrongName(t *testing.T) {
-	env := testhelper.Setup(t)
-	m := testhelper.Module[*workspaceview.UseCase](env)
-
-	s := env.DB.Scoped(fixtures.InitechID)
-	_, err := m.Delete(t.Context(), s, deletedBy, "not the name")
-	require.ErrorIs(t, err, workspaces.ErrNameMismatch)
-
-	active, err := m.Of(t.Context(), s)
-	require.NoError(t, err)
-	assert.Nil(t, active.Workspace.DiscardedAt)
 }

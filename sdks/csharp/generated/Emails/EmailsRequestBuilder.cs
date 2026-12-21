@@ -3,7 +3,6 @@
 using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
-using Sphericon.Generated.Emails.Lint;
 using Sphericon.Generated.Emails.Schema;
 using Sphericon.Generated.Models;
 using System.Collections.Generic;
@@ -19,11 +18,6 @@ namespace Sphericon.Generated.Emails
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class EmailsRequestBuilder : BaseRequestBuilder
     {
-        /// <summary>The lint property</summary>
-        public global::Sphericon.Generated.Emails.Lint.LintRequestBuilder Lint
-        {
-            get => new global::Sphericon.Generated.Emails.Lint.LintRequestBuilder(PathParameters, RequestAdapter);
-        }
         /// <summary>The schema property</summary>
         public global::Sphericon.Generated.Emails.Schema.SchemaRequestBuilder Schema
         {

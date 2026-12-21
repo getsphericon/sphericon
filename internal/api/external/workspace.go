@@ -5,6 +5,7 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
 // WorkspaceGet is the Workspace the token acts in, with the Send cap the send path enforces on it
@@ -36,5 +37,5 @@ func (h *Handlers) WorkspaceControlGroupReport(ctx context.Context) (*externalap
 	if err != nil {
 		return nil, err
 	}
-	return &externalapi.ControlGroupReport{Periods: mapper.ControlGroupPeriodsToResource(periods)}, nil
+	return mapper.ControlGroupReportPage(pagination.Whole(periods)), nil
 }

@@ -7,7 +7,8 @@ import {
   handleSiteContactsDelete,
   handleSiteContactsExport,
   handleSiteContactsGet,
-  handleSiteEngagementTrackingCreate,
+  handleSiteEngagementTrackingGrantsCreate,
+  handleSiteEngagementTrackingRefusalsCreate,
   handleSiteEventsList,
   handleSiteEventsContactTimeline,
   handleSiteIntegrationsList,
@@ -801,7 +802,7 @@ test('records a refusal of tracking once the address is typed, saying what it de
     handleSiteContactsGet({ body: ADA }),
     NO_EVENTS,
     tracking({}),
-    handleSiteEngagementTrackingCreate(
+    handleSiteEngagementTrackingRefusalsCreate(
       recording(bodies, {
         outcome: 'applied',
         consent: {
@@ -827,7 +828,7 @@ test('records a refusal of tracking once the address is typed, saying what it de
   await confirm.click()
 
   await expect.element(screen.getByText('Refusal of tracking recorded')).toBeInTheDocument()
-  expect(bodies).toEqual([{ channel: 'email', destination: 'ada@example.com', state: 'denied' }])
+  expect(bodies).toEqual([{ channel: 'email', destination: 'ada@example.com' }])
 })
 
 test('a grant the server refuses over a refusal recorded meanwhile says why and reads it', async () => {
@@ -843,7 +844,7 @@ test('a grant the server refuses over a refusal recorded meanwhile says why and 
         ]),
       ),
     ),
-    handleSiteEngagementTrackingCreate(() => {
+    handleSiteEngagementTrackingGrantsCreate(() => {
       standing = { state: 'denied', provenance: 'imported', effective: 'dont_track' }
       return problem(409, {
         title: 'Conflict',

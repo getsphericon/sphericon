@@ -14,11 +14,18 @@ const (
 	// withheldExtension marks the operation a User withheld by the Two-factor requirement may
 	// still call in the Workspace (ADR 0020).
 	withheldExtension = "x-allowed-while-withheld"
+	// deletedWorkspaceExtension marks the operation that names a Workspace in its deletion window
+	// (ADR 0330): the caller holds no live Membership of it, so Access loads none, and the module
+	// restores it only for one of its Owners.
+	deletedWorkspaceExtension = "x-of-deleted-workspace"
 )
 
 // SitePermissions is the /site operation-to-access map (ADR 0061). An operation whose path has a
 // workspaceId declares the Permissions it needs (an empty list: any member); one without
-// declares none. An operation of a Workspace may be marked as allowed while withheld.
+// declares none. An operation of a Workspace may be marked as allowed while withheld. An operation
+// marked `x-of-deleted-workspace` names a Workspace in its deletion window, which has no Membership: it
+// has the path parameter and declares no Permissions, and Access treats it as an operation of no
+// Workspace.
 //
 // `tsp compile` refuses a missing or misplaced declaration first (`@everyOperationDeclares`,
 // typespec/lib). The row keeps the two checks whose absence would open an operation, as the last
@@ -54,9 +61,19 @@ func siteAccess(op Operation) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	deleted, err := op.Flag(deletedWorkspaceExtension)
+	if err != nil {
+		return "", err
+	}
 	key := "siteapi." + op.Name() + "Operation"
 	var fields []string
-	if !op.HasPathParam(workspaceParam) {
+	if deleted {
+		// A Workspace in its deletion window has no Membership to admit: it declares no Permissions
+		// and is no operation of a Workspace for Access.
+		if declared || withheld || !op.HasPathParam(workspaceParam) {
+			return "", fmt.Errorf("%s is of a deleted Workspace: it names %s in its path and declares no Permissions", op, workspaceParam)
+		}
+	} else if !op.HasPathParam(workspaceParam) {
 		if declared {
 			return "", fmt.Errorf("%s declares %s but has no %s in its path: only an operation of a Workspace declares Permissions", op, permissionsExtension, workspaceParam)
 		}

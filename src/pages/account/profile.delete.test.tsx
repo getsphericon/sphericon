@@ -7,7 +7,7 @@ import {
   handleSiteUserDeletionLinksCreate,
   handleSiteUserGetMe,
   handleSiteUserPasswordProofsCreate,
-  handleSiteWorkspacesListDeleted,
+  handleSiteWorkspaceDeletionsList,
 } from '../../generated/site/msw.gen.ts'
 import type {
   SiteDeletedWorkspaceResource,
@@ -67,7 +67,7 @@ function serve(
   worker.use(
     handleSiteUserGetMe(() => HttpResponse.json(user)),
     handleSiteSecondFactorGetStatus(() => HttpResponse.json(status(over))),
-    handleSiteWorkspacesListDeleted(() => HttpResponse.json(deleted)),
+    handleSiteWorkspaceDeletionsList(() => HttpResponse.json(deleted)),
     handleSiteUserPasswordProofsCreate(async ({ request }) => {
       bodies.push(await request.clone().json())
       return new Response(null, { status: 204 })

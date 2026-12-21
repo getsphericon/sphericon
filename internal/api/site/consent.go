@@ -7,7 +7,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 )
 
 // SitePublicConfirmationsPerform is the double opt-in confirmation page's button
@@ -48,19 +47,15 @@ func (h *Handlers) SitePublicConfirmationsRenew(ctx context.Context, params site
 	if err != nil {
 		return nil, err
 	}
-	return &siteapi.ConfirmationRequestResult{Status: mapper.ConfirmationRequestStatusToResource(status)}, nil
+	return &siteapi.ConfirmationRequestResult{Outcome: mapper.ConfirmationRequestOutcomeToResource(status)}, nil
 }
 
 // SiteConfirmationRequestsCreate sends a Contact a confirmation email from the console (ADR 0013):
-// 202 while it is on its way, 200 when the address is confirmed already.
-func (h *Handlers) SiteConfirmationRequestsCreate(ctx context.Context, params siteapi.SiteConfirmationRequestsCreateParams) (siteapi.SiteConfirmationRequestsCreateRes, error) {
+// the outcome is sent while it is on its way, alreadyConfirmed when the address is confirmed already.
+func (h *Handlers) SiteConfirmationRequestsCreate(ctx context.Context, params siteapi.SiteConfirmationRequestsCreateParams) (*siteapi.ConfirmationRequestResult, error) {
 	status, err := h.ConfirmationRequests.AskByWorkspace(ctx, workspaceScope(ctx), resources.EntityKey(params.ContactId))
 	if err != nil {
 		return nil, err
 	}
-	result := &siteapi.ConfirmationRequestResult{Status: mapper.ConfirmationRequestStatusToResource(status)}
-	if status == confirmationrequests.Confirmed {
-		return (*siteapi.SiteConfirmationRequestsCreateOK)(result), nil
-	}
-	return (*siteapi.SiteConfirmationRequestsCreateAccepted)(result), nil
+	return &siteapi.ConfirmationRequestResult{Outcome: mapper.ConfirmationRequestOutcomeToResource(status)}, nil
 }

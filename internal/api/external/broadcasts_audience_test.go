@@ -45,7 +45,7 @@ func recipientEmails(t *testing.T, env *testhelper.TestEnv, broadcastID int64) [
 func scheduleBroadcast(t *testing.T, c *externalapi.Client, id externalapi.EntityId) {
 	t.Helper()
 	// A Schedule names the revision it was made on (ADR 0119), so the client reads the Broadcast first.
-	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.BroadcastsGetParams{BroadcastId: id})
+	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.EmailBroadcastsGetParams{BroadcastId: id})
 	require.NoError(t, err)
 	// test writes: scheduling through /api is the operation under test: the callers assert the version the schedule pins and the one a reschedule pins
 	_, err = c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Now().Add(time.Hour))},
@@ -67,7 +67,7 @@ func setSegmentCondition(t *testing.T, c *externalapi.Client, id externalapi.Ent
 // assertPinnedVersion checks the Segment version the Broadcast answers it pinned.
 func assertPinnedVersion(t *testing.T, c *externalapi.Client, id externalapi.EntityId, want int64) {
 	t.Helper()
-	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.BroadcastsGetParams{BroadcastId: id})
+	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.EmailBroadcastsGetParams{BroadcastId: id})
 	require.NoError(t, err)
 	got, ok := read.SegmentVersion.Get()
 	require.True(t, ok, "an armed Broadcast names the version it pinned")
@@ -214,7 +214,7 @@ func TestExternalDraftsReviewCountFollowsTheSegmentsLatestVersion(t *testing.T) 
 // assertNoPin checks that the Broadcast answers it pinned no Segment version.
 func assertNoPin(t *testing.T, c *externalapi.Client, id externalapi.EntityId) {
 	t.Helper()
-	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.BroadcastsGetParams{BroadcastId: id})
+	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.EmailBroadcastsGetParams{BroadcastId: id})
 	require.NoError(t, err)
 	assert.True(t, read.SegmentVersion.IsNull(), "a draft follows the latest version")
 }
@@ -309,7 +309,7 @@ func TestExternalScheduleAnswersTheRecipientsAtThatMoment(t *testing.T) {
 	require.EqualValues(t, 2, preview.Count, "Reach has two pro Contacts")
 	require.EqualValues(t, 1, preview.Recipients.Value, "the suppressed pro Contact is matched but not reached")
 	id := entityIDString(fixtures.BroadcastReachProDraftID)
-	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.BroadcastsGetParams{BroadcastId: id})
+	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.EmailBroadcastsGetParams{BroadcastId: id})
 	require.NoError(t, err)
 
 	scheduled, err := c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Now().Add(time.Hour))},
@@ -326,12 +326,12 @@ func TestExternalScheduleRefusesAnAudienceItCannotCount(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.CrackedID, audienceScopes...))
 	id := entityIDString(fixtures.BroadcastCrackedDraftID)
-	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.BroadcastsGetParams{BroadcastId: id})
+	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.EmailBroadcastsGetParams{BroadcastId: id})
 	require.NoError(t, err)
 
 	_, err = c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Now().Add(time.Hour))},
 		externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(read.Revision)), BroadcastId: id})
-	after, getErr := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.BroadcastsGetParams{BroadcastId: id})
+	after, getErr := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.EmailBroadcastsGetParams{BroadcastId: id})
 
 	require.NoError(t, getErr)
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest, "audience cannot be counted")

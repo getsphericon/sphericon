@@ -10,7 +10,7 @@ import type {
   SiteEmailBroadcastFigures,
   SiteEmailBroadcastResource,
 } from '../../../generated/site/types.gen.ts'
-import { Route as emailReportRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/email/$broadcastId/report.tsx'
+import { Route as emailReportRoute } from '../../../routes/workspaces/$workspaceId/email-broadcasts/$broadcastId/report.tsx'
 import { BroadcastPreviewButton } from '../BroadcastPreview.tsx'
 import { BroadcastReportView } from '../report.tsx'
 import type { ReportTab } from '../report.tsx'

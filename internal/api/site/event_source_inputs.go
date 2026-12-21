@@ -5,7 +5,6 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 )
 
 func (h *Handlers) SiteEventSourcesAddInput(ctx context.Context, req *siteapi.SiteCreateEventSourceInput, params siteapi.SiteEventSourcesAddInputParams) (*siteapi.SiteEventSourceKeyResponse, error) {
@@ -18,12 +17,13 @@ func (h *Handlers) SiteEventSourcesAddInput(ctx context.Context, req *siteapi.Si
 	return new(mapper.EventSourceIssuedToResource(issued)), nil
 }
 
-func (h *Handlers) SiteEventSourcesRenameInput(ctx context.Context, req *siteapi.SiteEventSourceInputName, params siteapi.SiteEventSourcesRenameInputParams) (*siteapi.SiteEventSourceResource, error) {
-	row, err := h.EventSources.RenameInput(ctx, workspaceScope(ctx), eventsources.InputRef{
-		Platform: params.Platform, InputID: resources.EntityKey(params.InputId),
-	}, string(req.Name))
+// SiteEventSourcesUpdate replaces an input's name and whether it receives only from server-side sources.
+func (h *Handlers) SiteEventSourcesUpdate(ctx context.Context, req *siteapi.SiteUpdateEventSourceInput, params siteapi.SiteEventSourcesUpdateParams) (*siteapi.SiteEventSourceTrustResponse, error) {
+	change := inputs.EventSourceUpdate(req)
+	change.InputID = resources.EntityKey(params.InputId)
+	row, err := h.EventSources.Update(ctx, workspaceScope(ctx), change)
 	if err != nil {
 		return nil, err
 	}
-	return new(mapper.EventSourceToResource(row)), nil
+	return new(mapper.EventSourceTrustToResource(row)), nil
 }

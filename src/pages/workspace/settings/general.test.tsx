@@ -12,7 +12,6 @@ import {
   handleSiteWorkspacesGetSendingRules,
   handleSiteWorkspacesLeave,
   handleSiteWorkspacesList,
-  handleSiteWorkspacesSetTimezone,
   handleSiteWorkspacesUpdate,
 } from '../../../generated/site/msw.gen.ts'
 import { PostalAddressField } from '../../../generated/site/types.gen.ts'
@@ -208,10 +207,13 @@ test('workspace:timezone sets the time zone in its modal', async () => {
   worker.use(
     handleSiteWorkspacesList(() => HttpResponse.json([stored.current])),
     handleSiteWorkspacesGet(() => HttpResponse.json(stored.current)),
-    handleSiteWorkspacesSetTimezone(async ({ request }) => {
+    handleSiteWorkspacesUpdate(async ({ request }) => {
       const body = await request.json()
       bodies.push(body)
-      return stored.write(() => ({ timezone: body.timezone }))
+      return stored.write(
+        (current) => ({ timezone: body.timezone ?? current.timezone }),
+        (current) => HttpResponse.json({ workspace: current, warnings: {} }),
+      )
     }),
   )
 
@@ -278,7 +280,7 @@ test('shows an error alert when the workspaces fail to load', async () => {
   await expect.element(screen.getByRole('alert', { name: /Failed to load/ })).toBeInTheDocument()
 })
 
-test('workspace:delete deletes the workspace only after typing its name', async () => {
+test('workspace:delete deletes the workspace only after typing its name, which the server never gets', async () => {
   const posts: string[] = []
   worker.use(
     ...workspaceHandlers(workspace),
@@ -304,9 +306,7 @@ test('workspace:delete deletes the workspace only after typing its name', async 
   await screen.getByLabelText(/^Type Acme to confirm/).fill('Acme')
   await confirm.click()
 
-  await expect
-    .poll(() => posts.map((body) => JSON.parse(body)))
-    .toEqual([expect.objectContaining({ name: 'Acme' })])
+  await expect.poll(() => posts).toEqual([''])
   await expect.poll(() => router.state.location.pathname).toBe('/')
 })
 
@@ -376,16 +376,13 @@ test('two settings of one Workspace save in turn, and the last write wins', asyn
   worker.use(
     handleSiteWorkspacesList(() => HttpResponse.json([stored.current])),
     handleSiteWorkspacesGet(() => HttpResponse.json(stored.current)),
+    // The name and the time zone are fields of the one update, which sends the Workspace as read.
     handleSiteWorkspacesUpdate(async ({ request }) => {
-      const { name } = await request.json()
+      const { name, timezone } = await request.json()
       return stored.write(
-        () => ({ name }),
+        (current) => ({ name, timezone: timezone ?? current.timezone }),
         (current) => HttpResponse.json({ workspace: current, warnings: {} }),
       )
-    }),
-    handleSiteWorkspacesSetTimezone(async ({ request }) => {
-      const { timezone } = await request.json()
-      return stored.write(() => ({ timezone }))
     }),
   )
   const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)

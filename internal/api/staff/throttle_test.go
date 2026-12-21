@@ -27,12 +27,12 @@ func throttledHarness(t *testing.T, ipLimit int) *harness {
 
 func (h *harness) rawPasswordStep(t *testing.T, email, password string) *httptest.ResponseRecorder {
 	t.Helper()
-	return post(t, h.env.Server, "/staff/auth/login", `{"email":"`+email+`","password":"`+password+`"}`)
+	return post(t, h.env.Server, "/staff/session", `{"email":"`+email+`","password":"`+password+`"}`)
 }
 
 func (h *harness) rawSecondStep(t *testing.T, challenge, code string) *httptest.ResponseRecorder {
 	t.Helper()
-	return post(t, h.env.Server, "/staff/auth/second-factor", `{"challenge":"`+challenge+`","code":"`+code+`"}`)
+	return post(t, h.env.Server, "/staff/session/second-factor", `{"challenge":"`+challenge+`","code":"`+code+`"}`)
 }
 
 func (h *harness) failPasswords(t *testing.T, email string, times int) {

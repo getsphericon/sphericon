@@ -24,7 +24,7 @@ import type {
   SendingDomainResource,
 } from '../../../generated/site/types.gen.ts'
 import { zSiteUpdateEmailBroadcastInput } from '../../../generated/site/zod.gen.ts'
-import { Route as emailEditRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit.tsx'
+import { Route as emailEditRoute } from '../../../routes/workspaces/$workspaceId/email-broadcasts/$broadcastId/edit.tsx'
 import { EVERYONE, openRow } from '../../../test/broadcastEditor.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {

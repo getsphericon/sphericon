@@ -429,9 +429,7 @@ func (m *Module) handOver(ctx context.Context, s *ent.Scoped, req Request, msg *
 	write := func(ts *ent.Scoped) error {
 		return moveOrStale(ctx, ts, msg, triggerHandOver, func(u *ent.OutboundMessageScopedUpdate) {
 			u.SetHandedOverAt(m.claimTime())
-			if id := integrationIDOf(*g); id != 0 {
-				u.SetIntegrationID(id)
-			}
+			u.SetIntegrationID(g.route.Integration.ID)
 		})
 	}
 	if req.BeforePendingOutcome == nil && finalGate == nil {
@@ -483,15 +481,6 @@ func (m *Module) handOver(ctx context.Context, s *ent.Scoped, req Request, msg *
 
 // errHandOverStopped rolls back the reservation when the final gate stops the call.
 var errHandOverStopped = errors.New("outbound: hand-over stopped")
-
-// integrationIDOf is the id of the Integration a send goes through, 0 for a sender with no
-// Integration row.
-func integrationIDOf(g gateResult) int64 {
-	if g.route.Integration == nil {
-		return 0
-	}
-	return g.route.Integration.ID
-}
 
 // unmark clears the hand-over mark of a claim whose provider call was refused for good: nothing
 // reached the provider, so the claim may be dropped or retried. Best effort, as release is: a mark

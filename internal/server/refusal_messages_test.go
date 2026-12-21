@@ -37,7 +37,7 @@ func TestBroadcastRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 				return err
 			},
 			ext: func(c *externalapi.Client) error {
-				_, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.BroadcastsGetParams{BroadcastId: ext(missing)})
+				_, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.EmailBroadcastsGetParams{BroadcastId: ext(missing)})
 				return err
 			},
 		},
@@ -54,7 +54,7 @@ func TestBroadcastRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 			ext: func(c *externalapi.Client) error {
 				// test writes: the API edit of the sent broadcast is refused with "only draft broadcasts can be changed"
 				_, err := testhelper.UpdateEmailBroadcast(t.Context(), c, &externalapi.UpdateEmailBroadcastInput{Name: externalapi.NewOptName("x")},
-					externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(1)), BroadcastId: ext(fixtures.BroadcastSentID)})
+					externalapi.EmailBroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(1)), BroadcastId: ext(fixtures.BroadcastSentID)})
 				return err
 			},
 		},

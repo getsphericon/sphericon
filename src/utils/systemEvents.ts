@@ -12,7 +12,11 @@ const systemActions = new Set<string>(Object.values(SystemEventAction))
 export const isSystemEvent = (action: string): action is SystemEventAction =>
   systemActions.has(action)
 
-type EventUse = 'history' | 'count' | 'rule' | 'start' | 'exit' | 'goal' | 'wait' | 'webhook'
+// The uses a System event's policy decides, as the generated catalogue names them.
+type EventUse = keyof Extract<
+  (typeof systemEventCatalogue)[SystemEventAction],
+  { uses: object }
+>['uses']
 interface EventUsePolicy {
   uses?: Record<EventUse, boolean>
   channelUses?: readonly { channel: ChannelStateChannel; uses: Record<EventUse, boolean> }[]

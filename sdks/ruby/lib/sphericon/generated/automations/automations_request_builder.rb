@@ -2,7 +2,6 @@
 
 require "microsoft_kiota_abstractions"
 require_relative "../models/models"
-require_relative "./dry_run_http_step/dry_run_http_step_request_builder"
 require_relative "./item/with_automation_item_request_builder"
 
 module Sphericon
@@ -10,11 +9,6 @@ module Sphericon
     module Automations
       # Builds and executes requests for operations under #automations
       class AutomationsRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
-        # The dryRunHttpStep property
-        def dry_run_http_step
-          Sphericon::Generated::Automations::DryRunHttpStep::DryRunHttpStepRequestBuilder.new(@path_parameters, @request_adapter)
-        end
-
         # Gets an item from the Sphericon::Generated.automations.item collection
         # @param automation_id Unique identifier
         # @return a with_automation_item_request_builder

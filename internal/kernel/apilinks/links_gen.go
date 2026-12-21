@@ -167,6 +167,11 @@ func CustomFieldsUnreadCount(customFieldId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/custom-fields/{customFieldId}/unread-count").Link(customFieldId)
 }
 
+// EmailBroadcastsGet is the link of GET /api/email-broadcasts/{broadcastId} (EmailBroadcasts_get).
+func EmailBroadcastsGet(broadcastId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/email-broadcasts/{broadcastId}").Link(broadcastId)
+}
+
 // EmailSchemaGet is the link of GET /api/emails/schema (EmailSchema_get).
 func EmailSchemaGet() applink.Link {
 	return applink.NewEndpoint(paths.API + "/emails/schema").Link()
@@ -182,9 +187,9 @@ func EngagementTrackingList() applink.Link {
 	return applink.NewEndpoint(paths.API + "/engagement-tracking-consents").Link()
 }
 
-// EnrollmentsGet is the link of GET /api/automations/{automationId}/enrollments/{enrollmentId} (Enrollments_get).
-func EnrollmentsGet(automationId, enrollmentId string) applink.Link {
-	return applink.NewEndpoint(paths.API+"/automations/{automationId}/enrollments/{enrollmentId}").Link(automationId, enrollmentId)
+// EnrollmentsGet is the link of GET /api/enrollments/{enrollmentId} (Enrollments_get).
+func EnrollmentsGet(enrollmentId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/enrollments/{enrollmentId}").Link(enrollmentId)
 }
 
 // EnrollmentsList is the link of GET /api/automations/{automationId}/enrollments (Enrollments_list).
@@ -192,9 +197,9 @@ func EnrollmentsList(automationId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/automations/{automationId}/enrollments").Link(automationId)
 }
 
-// EnrollmentsTimeline is the link of GET /api/automations/{automationId}/enrollments/{enrollmentId}/timeline (Enrollments_timeline).
-func EnrollmentsTimeline(automationId, enrollmentId string) applink.Link {
-	return applink.NewEndpoint(paths.API+"/automations/{automationId}/enrollments/{enrollmentId}/timeline").Link(automationId, enrollmentId)
+// EnrollmentsTimeline is the link of GET /api/enrollments/{enrollmentId}/timeline (Enrollments_timeline).
+func EnrollmentsTimeline(enrollmentId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/enrollments/{enrollmentId}/timeline").Link(enrollmentId)
 }
 
 // EventActionsList is the link of GET /api/events/actions (EventActions_list).
@@ -282,6 +287,11 @@ func SkippedEntriesList(automationId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/automations/{automationId}/skipped-entries").Link(automationId)
 }
 
+// SmsBroadcastsGet is the link of GET /api/sms-broadcasts/{broadcastId} (SmsBroadcasts_get).
+func SmsBroadcastsGet(broadcastId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/sms-broadcasts/{broadcastId}").Link(broadcastId)
+}
+
 // SuppressionsGet is the link of GET /api/suppressions/{suppressionId} (Suppressions_get).
 func SuppressionsGet(suppressionId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/suppressions/{suppressionId}").Link(suppressionId)
@@ -300,6 +310,11 @@ func TagsList() applink.Link {
 // TagsListForContact is the link of GET /api/contacts/{contactId}/tags (Tags_listForContact).
 func TagsListForContact(contactId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/contacts/{contactId}/tags").Link(contactId)
+}
+
+// TelegramBroadcastsGet is the link of GET /api/telegram-broadcasts/{broadcastId} (TelegramBroadcasts_get).
+func TelegramBroadcastsGet(broadcastId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/telegram-broadcasts/{broadcastId}").Link(broadcastId)
 }
 
 // TemplatesGet is the link of GET /api/templates/{templateId} (Templates_get).

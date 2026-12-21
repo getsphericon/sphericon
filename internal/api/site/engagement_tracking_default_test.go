@@ -13,7 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func setEngagementTrackingDefault(t *testing.T, c *siteapi.Client, d siteapi.EngagementTrackingDecision) (*siteapi.SiteWorkspaceResource, error) {
+func setEngagementTrackingDefault(t *testing.T, c *siteapi.Client, d siteapi.EngagementTrackingDecision) (*siteapi.SiteEngagementTrackingDefaultResource, error) {
 	t.Helper()
 	// test writes: the Engagement tracking default switch is the operation under test: every caller asserts what it sets, its refusal or the Contacts the preview then leaves out
 	return c.SiteWorkspacesSetEngagementTrackingDefault(t.Context(),

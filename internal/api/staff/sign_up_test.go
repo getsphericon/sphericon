@@ -45,6 +45,10 @@ func TestTheSwitchFollowsTheModeUntilAStaffMemberSetsIt(t *testing.T) {
 			assert.Equal(t, staffapi.StaffInstanceSignUp{Open: !tt.modeDefault, ModeDefault: tt.modeDefault, Set: true}, *set)
 			after := instanceState(t, c).SignUp
 			assert.Equal(t, *set, after, "the state reads what the write answered")
+			// test writes: the switch has its own GET, which answers the same as the state carries
+			own, err := c.StaffInstanceGetSignUp(t.Context())
+			require.NoError(t, err)
+			assert.Equal(t, *set, *own, "the switch reads what the write answered")
 		})
 	}
 }

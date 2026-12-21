@@ -244,6 +244,12 @@ namespace StaffInstance {
   @requiresStaffPermissions(#[StaffPermission.instanceSettingsWrite])
   op getWriteOptions(): StaffInstanceWriteOptions | Problem;
 
+  /** The Telemetry report setting as it applies right now. */
+  @get
+  @route("/telemetry")
+  @requiresStaffPermissions(#[StaffPermission.instanceSettingsRead])
+  op getTelemetry(): StaffInstanceTelemetry | Problem;
+
   /** Switch the Telemetry report on or off. Answers 409 while the environment decides. */
   @put
   @route("/telemetry")
@@ -275,6 +281,12 @@ namespace StaffInstance {
   @route("/email-figures")
   @requiresStaffPermissions(#[StaffPermission.instanceSettingsRead])
   op getEmailFigures(): StaffInstanceEmailFigures | Problem;
+
+  /** Whether sign-up is open for the whole Instance now (ADR 0237). */
+  @get
+  @route("/sign-up")
+  @requiresStaffPermissions(#[StaffPermission.instanceSettingsRead])
+  op getSignUp(): StaffInstanceSignUp | Problem;
 
   /** Open or close sign-up for the whole Instance (ADR 0237) as the signed-in Staff member.
    * Recorded in the Instance audit log. Idempotent: setting the value it already has records

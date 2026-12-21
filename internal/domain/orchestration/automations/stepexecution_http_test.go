@@ -129,7 +129,7 @@ func TestHTTPExecutionRecordsPermanentRefusalsAndCancels(t *testing.T) {
 	assert.Equal(t, "gone", *run.FailureExcerpt)
 	queued := env.JobsOf(t, automations.RunStepArgs{}.Kind())
 	assert.Empty(t, queued)
-	read, err := testhelper.Module[*automations.Module](env).Enrollment(t.Context(), s, run.AutomationID, runID)
+	read, err := testhelper.Module[*automations.Module](env).Enrollment(t.Context(), s, runID)
 	require.NoError(t, err)
 	records := read.Edges.StepRecords
 	recordedSteps := lo.Map(records, func(r *ent.AutomationStepRecord, _ int) automationstep.ID { return r.StepID })

@@ -5,13 +5,15 @@ import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
 import { LeaveDialog } from '../../../components/LeaveDialog.tsx'
+import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
+import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { FormActions } from '../../../forms/FormActions.tsx'
 import { refusedBy } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
 import {
-  siteWorkspacesGetOptions,
+  siteWorkspacesGetLinkIdentityOptions,
   siteWorkspacesSetLinkIdentityMutation,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteWorkspaceResource } from '../../../generated/site/types.gen.ts'
@@ -23,15 +25,15 @@ import { Setting } from './Setting.tsx'
 
 const LINK_IDENTITY_HOSTS = maxItemsOf(zSiteSetLinkIdentityInput.shape.linkIdentityHosts)
 
-// The settings as the form holds them: the update's input, which the read Workspace is (ADR 0206).
+// The settings as the form holds them: the update's input, which the read singleton is (ADR 0206).
 type LinkIdentityValues = z.input<typeof zSiteSetLinkIdentityInput>
 
 // The switch and the hostnames of the Workspace's own sites, where its tracker runs, over the
-// Workspace as read. A Save the server accepts closes the modal.
+// singleton as read. A Save the server accepts closes the modal.
 function LinkIdentityForm({ workspaceId, onClose }: { workspaceId: string; onClose: () => void }) {
   const { t } = useTranslation()
   const path = { workspaceId }
-  const { data } = useSuspenseQuery(siteWorkspacesGetOptions({ path }))
+  const { data } = useSuspenseQuery(siteWorkspacesGetLinkIdentityOptions({ path }))
   const values: LinkIdentityValues = data
   const form = useAppForm({
     defaultValues: values,
@@ -93,7 +95,6 @@ function LinkIdentityForm({ workspaceId, onClose }: { workspaceId: string; onClo
 // changes it in a modal, from the pencil beside it.
 export function LinkIdentitySection({ workspace }: { workspace: SiteWorkspaceResource }) {
   const { t } = useTranslation()
-  const hosts = workspace.linkIdentityHosts.join(', ')
 
   return (
     <Stack gap="xs">
@@ -101,21 +102,38 @@ export function LinkIdentitySection({ workspace }: { workspace: SiteWorkspaceRes
       <Text variant="description" size="sm" c="dimmed">
         {t(($) => $.settings.linkIdentity.description)}
       </Text>
-      <DataList labelWidth="max-content">
-        <Setting
-          label={t(($) => $.settings.linkIdentity.label)}
-          value={
-            workspace.linkIdentityEnabled
-              ? t(($) => $.settings.linkIdentity.on, { hosts })
-              : t(($) => $.settings.linkIdentity.off)
-          }
-          editLabel={
-            can(workspace, 'workspace:update') ? t(($) => $.settings.linkIdentity.edit) : undefined
-          }
-          errorTitle={t(($) => $.settings.linkIdentity.loadError)}
-          renderForm={(close) => <LinkIdentityForm workspaceId={workspace.id} onClose={close} />}
-        />
-      </DataList>
+      <QueryBoundary
+        fallback={<BlockSkeleton />}
+        errorTitle={t(($) => $.settings.linkIdentity.loadError)}
+      >
+        <LinkIdentitySetting workspace={workspace} />
+      </QueryBoundary>
     </Stack>
+  )
+}
+
+function LinkIdentitySetting({ workspace }: { workspace: SiteWorkspaceResource }) {
+  const { t } = useTranslation()
+  const { data } = useSuspenseQuery(
+    siteWorkspacesGetLinkIdentityOptions({ path: { workspaceId: workspace.id } }),
+  )
+  const hosts = data.linkIdentityHosts.join(', ')
+
+  return (
+    <DataList labelWidth="max-content">
+      <Setting
+        label={t(($) => $.settings.linkIdentity.label)}
+        value={
+          data.linkIdentityEnabled
+            ? t(($) => $.settings.linkIdentity.on, { hosts })
+            : t(($) => $.settings.linkIdentity.off)
+        }
+        editLabel={
+          can(workspace, 'workspace:update') ? t(($) => $.settings.linkIdentity.edit) : undefined
+        }
+        errorTitle={t(($) => $.settings.linkIdentity.loadError)}
+        renderForm={(close) => <LinkIdentityForm workspaceId={workspace.id} onClose={close} />}
+      />
+    </DataList>
   )
 }

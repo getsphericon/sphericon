@@ -88,12 +88,6 @@ type Handler interface {
 	//
 	// POST /automations/{automationId}/deactivate
 	AutomationsDeactivate(ctx context.Context, params AutomationsDeactivateParams) (*AutomationsGetOKHeaders, error)
-	// AutomationsDryRunHttpStep implements Automations_dryRunHttpStep operation.
-	//
-	// Render an HTTP step's body for a Contact and validate it, calling nothing.
-	//
-	// POST /automations/dry-run-http-step
-	AutomationsDryRunHttpStep(ctx context.Context, req *DryRunHttpStepInput) (*DryRunHttpStepResult, error)
 	// AutomationsGet implements Automations_get operation.
 	//
 	// Get a resource by ID. The answer's `ETag` is its Revision.
@@ -106,6 +100,12 @@ type Handler interface {
 	//
 	// GET /automations
 	AutomationsList(ctx context.Context, params AutomationsListParams) (*AutomationList, error)
+	// AutomationsPreviewHttpStep implements Automations_previewHttpStep operation.
+	//
+	// Render an HTTP step's body for a Contact and validate it, calling nothing.
+	//
+	// POST /http-step-previews
+	AutomationsPreviewHttpStep(ctx context.Context, req *DryRunHttpStepInput) (*DryRunHttpStepResult, error)
 	// AutomationsPublish implements Automations_publish operation.
 	//
 	// Publish an automation, conditional on `If-Match` (`428` without it, `412` when the automation has
@@ -191,23 +191,17 @@ type Handler interface {
 	//
 	// POST /broadcasts/{broadcastId}/cancel
 	BroadcastsCancel(ctx context.Context, params BroadcastsCancelParams) (*BroadcastSummaryHeaders, error)
-	// BroadcastsCreate implements Broadcasts_create operation.
-	//
-	// Create a draft broadcast. Its `channel` chooses what the body and the answer look like, and what it
-	// sends on from then on.
-	//
-	// POST /broadcasts
-	BroadcastsCreate(ctx context.Context, req *CreateBroadcastInput, params BroadcastsCreateParams) (*BroadcastResourceHeaders, error)
 	// BroadcastsGet implements Broadcasts_get operation.
 	//
-	// Read a broadcast of any Channel, with its content in its Channel's shape. The answer's `ETag` is its
-	// Revision.
+	// Read a broadcast of any Channel as its summary: its Channel, lifecycle and figures, without its
+	// content, which `/<channel>-broadcasts/{broadcastId}` answers. The answer's `ETag` is its Revision.
 	//
 	// GET /broadcasts/{broadcastId}
-	BroadcastsGet(ctx context.Context, params BroadcastsGetParams) (*BroadcastsGetOKHeaders, error)
+	BroadcastsGet(ctx context.Context, params BroadcastsGetParams) (*BroadcastSummaryHeaders, error)
 	// BroadcastsList implements Broadcasts_list operation.
 	//
-	// List the broadcasts of every Channel, each as its summary.
+	// List the broadcasts of every Channel, each as its summary. A broadcast is created, read and updated
+	// at `/<channel>-broadcasts` (ADR 0330).
 	//
 	// GET /broadcasts
 	BroadcastsList(ctx context.Context, params BroadcastsListParams) (*BroadcastList, error)
@@ -257,20 +251,8 @@ type Handler interface {
 	// Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires
 	// `If-Match`. An archived broadcast is a 409.
 	//
-	// POST /broadcasts/{broadcastId}/segment
+	// PUT /broadcasts/{broadcastId}/segment
 	BroadcastsSetSegment(ctx context.Context, req *SetBroadcastSegmentInput, params BroadcastsSetSegmentParams) (*BroadcastSummaryHeaders, error)
-	// BroadcastsTestSend implements Broadcasts_testSend operation.
-	//
-	// Send a rendered preview of a broadcast with sample merge data to the address or phone number given,
-	// through the broadcast's Integration. Never sends to the audience, and leaves no message and no
-	// figure. Email is the mail a send of the broadcast makes, with the unsubscribe footer, the wrapped
-	// links and the open pixel inert (ADR 0256), and answers the From address the preview went out from,
-	// the `sender` that made it and whether a Test inbox captured it; SMS answers 204. Telegram has no
-	// Test send. Through an Agent connection without mcp:send, only to the email address of the User the
-	// Agent connection acts for: another address, and any phone number, is refused with 400 (ADR 0132).
-	//
-	// POST /broadcasts/{broadcastId}/test-send
-	BroadcastsTestSend(ctx context.Context, req *TestSendBroadcastInput, params BroadcastsTestSendParams) (BroadcastsTestSendRes, error)
 	// BroadcastsUnarchive implements Broadcasts_unarchive operation.
 	//
 	// Bring an archived broadcast back to the list, in the send state it had.
@@ -285,15 +267,6 @@ type Handler interface {
 	//
 	// POST /broadcasts/{broadcastId}/unschedule
 	BroadcastsUnschedule(ctx context.Context, params BroadcastsUnscheduleParams) (*BroadcastSummaryHeaders, error)
-	// BroadcastsUpdate implements Broadcasts_update operation.
-	//
-	// Update a draft broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value
-	// and `null` clears it. The body names the broadcast's `channel`, which cannot change (400). Requires
-	// `If-Match`. An archived broadcast is a 409, and so is one past draft. The answer's `ETag` is the new
-	// Revision.
-	//
-	// PATCH /broadcasts/{broadcastId}
-	BroadcastsUpdate(ctx context.Context, req *UpdateBroadcastInput, params BroadcastsUpdateParams) (*BroadcastsGetOKHeaders, error)
 	// CapturedMessagesDelete implements CapturedMessages_delete operation.
 	//
 	// Delete one Captured message.
@@ -323,16 +296,17 @@ type Handler interface {
 	// Ask for a double opt-in confirmation email to the contact's email address (ADR 0013): it is sent by
 	// a job through the Workspace's confirmation email, whose link records a Confirmation with provenance
 	// `double_opt_in` when the person presses Confirm. An address that already holds a Confirmation gets
-	// no mail and the answer is `confirmed` (200). 409 `confirmation_email_required` while the Workspace
-	// has no confirmation email set up; 409 when the address opted out of everything or is suppressed,
-	// naming which: soliciting a person who left is itself a violation, and only the person returns,
-	// through a form or the Preference page. 400 when the contact has no email address. At most 3
-	// confirmation emails reach an address in 24 hours, whoever asks: a fourth is a 429 with
-	// `Retry-After`. It works whether or not the Workspace requires confirmed opt-in. Send-class: needs
-	// the confirmations:send scope, and mcp:send over MCP.
+	// no mail and the outcome is `alreadyConfirmed`; the answer is a 200 either way, with the outcome
+	// `sent` when the email is on its way. 409 `confirmation_email_required` while the Workspace has no
+	// confirmation email set up; 409 when the address opted out of everything or is suppressed, naming
+	// which: soliciting a person who left is itself a violation, and only the person returns, through a
+	// form or the Preference page. 400 when the contact has no email address. At most 3 confirmation
+	// emails reach an address in 24 hours, whoever asks: a fourth is a 429 with `Retry-After`. It works
+	// whether or not the Workspace requires confirmed opt-in. Send-class: needs the confirmations:send
+	// scope, and mcp:send over MCP.
 	//
 	// POST /contacts/{contactId}/confirmation-requests
-	ConfirmationRequestsCreate(ctx context.Context, params ConfirmationRequestsCreateParams) (ConfirmationRequestsCreateRes, error)
+	ConfirmationRequestsCreate(ctx context.Context, params ConfirmationRequestsCreateParams) (*ConfirmationRequestResult, error)
 	// ConfirmationsCreate implements Confirmations_create operation.
 	//
 	// Record consent an email address or a phone number gave outside sphericon (a form of your own, a
@@ -617,6 +591,38 @@ type Handler interface {
 	//
 	// POST /destinations/lookup
 	DestinationsLookup(ctx context.Context, req *LookupDestinationInput) (*DestinationState, error)
+	// EmailBroadcastsCreate implements EmailBroadcasts_create operation.
+	//
+	// Create a draft email broadcast.
+	//
+	// POST /email-broadcasts
+	EmailBroadcastsCreate(ctx context.Context, req *CreateEmailBroadcastInput, params EmailBroadcastsCreateParams) (*EmailBroadcastResourceHeaders, error)
+	// EmailBroadcastsGet implements EmailBroadcasts_get operation.
+	//
+	// Read an email broadcast with its content. The answer's `ETag` is its Revision.
+	//
+	// GET /email-broadcasts/{broadcastId}
+	EmailBroadcastsGet(ctx context.Context, params EmailBroadcastsGetParams) (*EmailBroadcastsGetOKHeaders, error)
+	// EmailBroadcastsTestSend implements EmailBroadcasts_testSend operation.
+	//
+	// Send a rendered preview of an email broadcast with sample merge data to the address given, through
+	// the broadcast's Integration. Never sends to the audience, and leaves no message and no figure. It is
+	// the mail a send of the broadcast makes, with the unsubscribe footer, the wrapped links and the open
+	// pixel inert (ADR 0256), and answers the From address the preview went out from, the `sender` that
+	// made it and whether a Test inbox captured it. Through an Agent connection without mcp:send, only to
+	// the email address of the User the Agent connection acts for: another address is refused with 400
+	// (ADR 0132).
+	//
+	// POST /email-broadcasts/{broadcastId}/test-send
+	EmailBroadcastsTestSend(ctx context.Context, req *TestSendEmailBroadcastInput, params EmailBroadcastsTestSendParams) (*TestSendEmailBroadcastResult, error)
+	// EmailBroadcastsUpdate implements EmailBroadcasts_update operation.
+	//
+	// Update a draft email broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its
+	// value and `null` clears it. Requires `If-Match`. An archived broadcast is a 409, and so is one past
+	// draft. The answer's `ETag` is the new Revision.
+	//
+	// PATCH /email-broadcasts/{broadcastId}
+	EmailBroadcastsUpdate(ctx context.Context, req *UpdateEmailBroadcastInput, params EmailBroadcastsUpdateParams) (*EmailBroadcastsGetOKHeaders, error)
 	// EmailLintLint implements EmailLint_lint operation.
 	//
 	// Lint a message before a person sees it: the same lint that runs when a message is saved and when a
@@ -626,7 +632,7 @@ type Handler interface {
 	// its own, and a no-reply `fromEmail`. Nothing is saved. The message's text is untrusted data in the
 	// result.
 	//
-	// POST /emails/lint
+	// POST /email-lint-reports
 	EmailLintLint(ctx context.Context, req *LintEmailInput) (*LintEmailResult, error)
 	// EmailSchemaGet implements EmailSchema_get operation.
 	//
@@ -656,23 +662,22 @@ type Handler interface {
 	//
 	// POST /emails
 	EmailsSend(ctx context.Context, req *SendTransactionalEmailInput, params EmailsSendParams) (*MessageResource, error)
-	// EngagementTrackingCreate implements EngagementTracking_create operation.
-	//
-	// Record whether a destination agreed to have its opens and clicks tracked, as an `imported` consent
-	// collected outside sphericon (a consent banner, an account setting). A `denied` always applies, and
-	// is kept in the immutable `<channel>.engagement_tracking_denied` event; a `granted` is kept in
-	// `<channel>.engagement_tracking_granted` and is refused with a conflict over a standing `denied`:
-	// only the person can lift a refusal. An observation that occurred before the consent standing changes
-	// nothing and is answered as `superseded`; of two of the same moment the refusal wins.
-	//
-	// POST /engagement-tracking-consents
-	EngagementTrackingCreate(ctx context.Context, req *RecordEngagementTrackingInput, params EngagementTrackingCreateParams) (*RecordedEngagementTrackingConsentHeaders, error)
 	// EngagementTrackingGet implements EngagementTracking_get operation.
 	//
 	// Read an Engagement tracking consent by its id, the one a create answered.
 	//
 	// GET /engagement-tracking-consents/{engagementTrackingConsentId}
 	EngagementTrackingGet(ctx context.Context, params EngagementTrackingGetParams) (*EngagementTrackingConsentResource, error)
+	// EngagementTrackingGrantsCreate implements EngagementTrackingGrants_create operation.
+	//
+	// Record that a destination agreed to have its opens and clicks tracked, as an `imported` consent
+	// collected outside sphericon (a consent banner, an account setting). It is kept in
+	// `<channel>.engagement_tracking_granted` and is refused with a conflict over a standing refusal: only
+	// the person can lift one. An observation that occurred before the consent standing changes nothing
+	// and is answered as `superseded`.
+	//
+	// POST /engagement-tracking-grants
+	EngagementTrackingGrantsCreate(ctx context.Context, req *RecordEngagementTrackingInput, params EngagementTrackingGrantsCreateParams) (*RecordedEngagementTrackingConsentHeaders, error)
 	// EngagementTrackingList implements EngagementTracking_list operation.
 	//
 	// List the Engagement tracking consents that are recorded, a page at a time. The list has no address
@@ -680,11 +685,21 @@ type Handler interface {
 	//
 	// GET /engagement-tracking-consents
 	EngagementTrackingList(ctx context.Context, params EngagementTrackingListParams) (*EngagementTrackingConsentList, error)
+	// EngagementTrackingRefusalsCreate implements EngagementTrackingRefusals_create operation.
+	//
+	// Record that a destination refused to have its opens and clicks tracked, as an `imported` consent
+	// collected outside sphericon. A refusal always applies, and is kept in the immutable
+	// `<channel>.engagement_tracking_denied` event. An observation that occurred before the consent
+	// standing changes nothing and is answered as `superseded`; of two of the same moment the refusal
+	// wins.
+	//
+	// POST /engagement-tracking-refusals
+	EngagementTrackingRefusalsCreate(ctx context.Context, req *RecordEngagementTrackingInput, params EngagementTrackingRefusalsCreateParams) (*RecordedEngagementTrackingConsentHeaders, error)
 	// EnrollmentsGet implements Enrollments_get operation.
 	//
-	// Get one Enrollment of an Automation. Needs the enrollments:read scope.
+	// Get one Enrollment. Needs the enrollments:read scope.
 	//
-	// GET /automations/{automationId}/enrollments/{enrollmentId}
+	// GET /enrollments/{enrollmentId}
 	EnrollmentsGet(ctx context.Context, params EnrollmentsGetParams) (*EnrollmentResource, error)
 	// EnrollmentsList implements Enrollments_list operation.
 	//
@@ -696,7 +711,7 @@ type Handler interface {
 	//
 	// Read an Enrollment's recorded path. Needs the automations:read scope.
 	//
-	// GET /automations/{automationId}/enrollments/{enrollmentId}/timeline
+	// GET /enrollments/{enrollmentId}/timeline
 	EnrollmentsTimeline(ctx context.Context, params EnrollmentsTimelineParams) (*EnrollmentTimeline, error)
 	// EventActionsList implements EventActions_list operation.
 	//
@@ -797,13 +812,6 @@ type Handler interface {
 	//
 	// DELETE /rules/{ruleId}
 	RulesDelete(ctx context.Context, params RulesDeleteParams) error
-	// RulesDryRun implements Rules_dryRun operation.
-	//
-	// Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs
-	// nothing. Needs the automations:read scope.
-	//
-	// POST /rules/{ruleId}/dry-run
-	RulesDryRun(ctx context.Context, req *DryRunRuleInput, params RulesDryRunParams) (*RuleDryRunResource, error)
 	// RulesGet implements Rules_get operation.
 	//
 	// Get a resource by ID. The answer's `ETag` is its Revision.
@@ -816,6 +824,13 @@ type Handler interface {
 	//
 	// GET /rules
 	RulesList(ctx context.Context, params RulesListParams) (*RuleList, error)
+	// RulesPreviewFiring implements Rules_previewFiring operation.
+	//
+	// Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs
+	// nothing. Needs the automations:read scope.
+	//
+	// POST /rules/{ruleId}/firing-previews
+	RulesPreviewFiring(ctx context.Context, req *DryRunRuleInput, params RulesPreviewFiringParams) (*RuleDryRunResource, error)
 	// RulesPublish implements Rules_publish operation.
 	//
 	// Publish a Rule, conditional on `If-Match` (`428` without it, `412` when the Rule has moved): its
@@ -972,6 +987,35 @@ type Handler interface {
 	//
 	// GET /automations/{automationId}/skipped-entries
 	SkippedEntriesList(ctx context.Context, params SkippedEntriesListParams) (*SkippedEntryList, error)
+	// SmsBroadcastsCreate implements SmsBroadcasts_create operation.
+	//
+	// Create a draft SMS broadcast.
+	//
+	// POST /sms-broadcasts
+	SmsBroadcastsCreate(ctx context.Context, req *CreateSmsBroadcastInput, params SmsBroadcastsCreateParams) (*SmsBroadcastResourceHeaders, error)
+	// SmsBroadcastsGet implements SmsBroadcasts_get operation.
+	//
+	// Read an SMS broadcast with its content. The answer's `ETag` is its Revision.
+	//
+	// GET /sms-broadcasts/{broadcastId}
+	SmsBroadcastsGet(ctx context.Context, params SmsBroadcastsGetParams) (*SmsBroadcastsGetOKHeaders, error)
+	// SmsBroadcastsTestSend implements SmsBroadcasts_testSend operation.
+	//
+	// Send the rendered text of an SMS broadcast with sample merge data to the phone number given, through
+	// the broadcast's Integration. Never sends to the audience, and leaves no message and no figure.
+	// Answers 204. Through an Agent connection without mcp:send, any phone number is refused with 400 (ADR
+	// 0132).
+	//
+	// POST /sms-broadcasts/{broadcastId}/test-send
+	SmsBroadcastsTestSend(ctx context.Context, req *TestSendSmsBroadcastInput, params SmsBroadcastsTestSendParams) error
+	// SmsBroadcastsUpdate implements SmsBroadcasts_update operation.
+	//
+	// Update a draft SMS broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its
+	// value and `null` clears it. Requires `If-Match`. An archived broadcast is a 409, and so is one past
+	// draft. The answer's `ETag` is the new Revision.
+	//
+	// PATCH /sms-broadcasts/{broadcastId}
+	SmsBroadcastsUpdate(ctx context.Context, req *UpdateSmsBroadcastInput, params SmsBroadcastsUpdateParams) (*SmsBroadcastsGetOKHeaders, error)
 	// SuppressionsCreate implements Suppressions_create operation.
 	//
 	// Suppress a destination so no surface sends to it (a manual Suppression). Idempotent: an
@@ -1025,6 +1069,26 @@ type Handler interface {
 	//
 	// DELETE /contacts/{contactId}/tags/{tagId}
 	TagsRemove(ctx context.Context, params TagsRemoveParams) error
+	// TelegramBroadcastsCreate implements TelegramBroadcasts_create operation.
+	//
+	// Create a draft Telegram broadcast.
+	//
+	// POST /telegram-broadcasts
+	TelegramBroadcastsCreate(ctx context.Context, req *CreateTelegramBroadcastInput, params TelegramBroadcastsCreateParams) (*TelegramBroadcastResourceHeaders, error)
+	// TelegramBroadcastsGet implements TelegramBroadcasts_get operation.
+	//
+	// Read a Telegram broadcast with its content. The answer's `ETag` is its Revision.
+	//
+	// GET /telegram-broadcasts/{broadcastId}
+	TelegramBroadcastsGet(ctx context.Context, params TelegramBroadcastsGetParams) (*TelegramBroadcastsGetOKHeaders, error)
+	// TelegramBroadcastsUpdate implements TelegramBroadcasts_update operation.
+	//
+	// Update a draft Telegram broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps
+	// its value and `null` clears it. Requires `If-Match`. An archived broadcast is a 409, and so is one
+	// past draft. The answer's `ETag` is the new Revision.
+	//
+	// PATCH /telegram-broadcasts/{broadcastId}
+	TelegramBroadcastsUpdate(ctx context.Context, req *UpdateTelegramBroadcastInput, params TelegramBroadcastsUpdateParams) (*TelegramBroadcastsGetOKHeaders, error)
 	// TelegramStartLinksIssue implements TelegramStartLinks_issue operation.
 	//
 	// Issue a start link for a contact: `https://t.me/<bot>?start=<token>`. The chat that starts with it

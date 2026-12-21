@@ -24,6 +24,8 @@ import (
 	rules "github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	versioneddefinition "github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	webhookendpoints "github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	callbackinterpretation "github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
+	confirmationrequests "github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	connections "github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	frequencycap "github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	integrations "github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -313,6 +315,11 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return externalapiAttentionKind
+}
+func (c *ConverterImpl) AttentionListPage(source pagination.Page[needsattentionreport.Item]) *external.AttentionList {
+	var externalapiAttentionList external.AttentionList
+	externalapiAttentionList.Items = c.AttentionItemsToResources(source.Items)
+	return &externalapiAttentionList
 }
 func (c *ConverterImpl) AttentionSendingDomainEnvelopeObjectToResource(source needsattentionreport.Subject) external.AttentionSendingDomainEnvelopeObject {
 	var externalapiAttentionSendingDomainEnvelopeObject external.AttentionSendingDomainEnvelopeObject
@@ -1058,23 +1065,6 @@ func (c *ConverterImpl) BroadcastChannelToResource(source channels.Channel) exte
 	}
 	return externalapiBroadcastChannel
 }
-func (c *ConverterImpl) BroadcastCreated(source *ent.Broadcast) external.BroadcastResourceHeaders {
-	var externalapiBroadcastResourceHeaders external.BroadcastResourceHeaders
-	if source != nil {
-		externalapiBroadcastResourceHeaders.ETag = etag.Of((*source).Revision)
-		externalapiBroadcastResourceHeaders.Location = broadcastLocation(source)
-		externalapiBroadcastResourceHeaders.Response = broadcastResource(c, source)
-	}
-	return externalapiBroadcastResourceHeaders
-}
-func (c *ConverterImpl) BroadcastETagged(source *ent.Broadcast) external.BroadcastsGetOKHeaders {
-	var externalapiBroadcastsGetOKHeaders external.BroadcastsGetOKHeaders
-	if source != nil {
-		externalapiBroadcastsGetOKHeaders.ETag = etag.Of((*source).Revision)
-		externalapiBroadcastsGetOKHeaders.Response = broadcastResource(c, source)
-	}
-	return externalapiBroadcastsGetOKHeaders
-}
 func (c *ConverterImpl) BroadcastFiguresToResource(source broadcasts.Figures) external.BroadcastFigures {
 	var externalapiBroadcastFigures external.BroadcastFigures
 	externalapiBroadcastFigures.RecipientsTotal = count(source.Recipients)
@@ -1564,6 +1554,18 @@ func (c *ConverterImpl) ConfirmationProvenanceToResource(source provenance.Confi
 	}
 	return externalapiConfirmationProvenance
 }
+func (c *ConverterImpl) ConfirmationRequestOutcomeToResource(source confirmationrequests.Status) external.ConfirmationRequestOutcome {
+	var externalapiConfirmationRequestOutcome external.ConfirmationRequestOutcome
+	switch source {
+	case confirmationrequests.Accepted:
+		externalapiConfirmationRequestOutcome = external.ConfirmationRequestOutcomeSent
+	case confirmationrequests.Confirmed:
+		externalapiConfirmationRequestOutcome = external.ConfirmationRequestOutcomeAlreadyConfirmed
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiConfirmationRequestOutcome
+}
 func (c *ConverterImpl) ConfirmationToExport(source *ent.Confirmation) external.ContactExportConfirmation {
 	var externalapiContactExportConfirmation external.ContactExportConfirmation
 	if source != nil {
@@ -1966,6 +1968,11 @@ func (c *ConverterImpl) ControlGroupPeriodsToResource(source []orders.ControlGro
 	}
 	return externalapiControlGroupPeriodReportList
 }
+func (c *ConverterImpl) ControlGroupReportPage(source pagination.Page[orders.ControlGroupPeriod]) *external.ControlGroupReport {
+	var externalapiControlGroupReport external.ControlGroupReport
+	externalapiControlGroupReport.Periods = c.ControlGroupPeriodsToResource(source.Items)
+	return &externalapiControlGroupReport
+}
 func (c *ConverterImpl) CustomFieldETagged(source *ent.CustomField) external.CustomFieldResourceHeaders {
 	var externalapiCustomFieldResourceHeaders external.CustomFieldResourceHeaders
 	if source != nil {
@@ -2214,6 +2221,23 @@ func (c *ConverterImpl) EmailBroadcastContentToResource(source *ent.Broadcast) e
 		externalapiEmailBroadcastContent.Doc = emailBlocks((*source).Doc)
 	}
 	return externalapiEmailBroadcastContent
+}
+func (c *ConverterImpl) EmailBroadcastCreated(source *ent.Broadcast) external.EmailBroadcastResourceHeaders {
+	var externalapiEmailBroadcastResourceHeaders external.EmailBroadcastResourceHeaders
+	if source != nil {
+		externalapiEmailBroadcastResourceHeaders.ETag = etag.Of((*source).Revision)
+		externalapiEmailBroadcastResourceHeaders.Location = emailBroadcastLocation(source)
+		externalapiEmailBroadcastResourceHeaders.Response = emailBroadcastResource(c, source)
+	}
+	return externalapiEmailBroadcastResourceHeaders
+}
+func (c *ConverterImpl) EmailBroadcastETagged(source *ent.Broadcast) external.EmailBroadcastsGetOKHeaders {
+	var externalapiEmailBroadcastsGetOKHeaders external.EmailBroadcastsGetOKHeaders
+	if source != nil {
+		externalapiEmailBroadcastsGetOKHeaders.ETag = etag.Of((*source).Revision)
+		externalapiEmailBroadcastsGetOKHeaders.Response = emailBroadcastResource(c, source)
+	}
+	return externalapiEmailBroadcastsGetOKHeaders
 }
 func (c *ConverterImpl) EmailBroadcastToResource(source *ent.Broadcast) external.EmailBroadcastResource {
 	var externalapiEmailBroadcastResource external.EmailBroadcastResource
@@ -3412,6 +3436,11 @@ func (c *ConverterImpl) ProviderCatalogEntryToResource(source providercatalog.En
 	externalapiProviderCatalogEntry.AccountSchema = source.AccountSchema
 	return externalapiProviderCatalogEntry
 }
+func (c *ConverterImpl) ProviderCatalogListPage(source pagination.Page[providercatalog.Entry]) *external.ProviderCatalogList {
+	var externalapiProviderCatalogList external.ProviderCatalogList
+	externalapiProviderCatalogList.Items = c.ProviderCatalogToResources(source.Items)
+	return &externalapiProviderCatalogList
+}
 func (c *ConverterImpl) ProviderCatalogToResources(source []providercatalog.Entry) []external.ProviderCatalogEntry {
 	var externalapiProviderCatalogEntryList []external.ProviderCatalogEntry
 	if source != nil {
@@ -3921,6 +3950,11 @@ func (c *ConverterImpl) SegmentToResource(source *ent.Segment) (external.Segment
 	}
 	return externalapiSegmentResource, nil
 }
+func (c *ConverterImpl) SegmentUseListPage(source pagination.Page[segmentuses.Use]) *external.SegmentUseList {
+	var externalapiSegmentUseList external.SegmentUseList
+	externalapiSegmentUseList.Items = c.SegmentUsesToResources(source.Items)
+	return &externalapiSegmentUseList
+}
 func (c *ConverterImpl) SegmentUseToResource(source segmentuses.Use) external.SegmentUse {
 	var externalapiSegmentUse external.SegmentUse
 	externalapiSegmentUse.ID = EntityID(source.ID)
@@ -4344,6 +4378,23 @@ func (c *ConverterImpl) SmsBroadcastContentToResource(source *ent.Broadcast) ext
 	}
 	return externalapiSmsBroadcastContent
 }
+func (c *ConverterImpl) SmsBroadcastCreated(source *ent.Broadcast) external.SmsBroadcastResourceHeaders {
+	var externalapiSmsBroadcastResourceHeaders external.SmsBroadcastResourceHeaders
+	if source != nil {
+		externalapiSmsBroadcastResourceHeaders.ETag = etag.Of((*source).Revision)
+		externalapiSmsBroadcastResourceHeaders.Location = smsBroadcastLocation(source)
+		externalapiSmsBroadcastResourceHeaders.Response = smsBroadcastResource(c, source)
+	}
+	return externalapiSmsBroadcastResourceHeaders
+}
+func (c *ConverterImpl) SmsBroadcastETagged(source *ent.Broadcast) external.SmsBroadcastsGetOKHeaders {
+	var externalapiSmsBroadcastsGetOKHeaders external.SmsBroadcastsGetOKHeaders
+	if source != nil {
+		externalapiSmsBroadcastsGetOKHeaders.ETag = etag.Of((*source).Revision)
+		externalapiSmsBroadcastsGetOKHeaders.Response = smsBroadcastResource(c, source)
+	}
+	return externalapiSmsBroadcastsGetOKHeaders
+}
 func (c *ConverterImpl) SmsBroadcastToResource(source *ent.Broadcast) external.SmsBroadcastResource {
 	var externalapiSmsBroadcastResource external.SmsBroadcastResource
 	if source != nil {
@@ -4569,6 +4620,12 @@ func (c *ConverterImpl) StepSkipReasonToResource(source automationstep.SkipReaso
 	}
 	return externalapiStepSkipReason
 }
+func (c *ConverterImpl) StoreOrderEventHistoryToResource(source callbackinterpretation.StoreOrderEventHistory) external.StoreOrderEventHistory {
+	var externalapiStoreOrderEventHistory external.StoreOrderEventHistory
+	externalapiStoreOrderEventHistory.Items = c.StoreOrderEventsToResources(source.Items)
+	externalapiStoreOrderEventHistory.NextBefore = nextBefore(source.NextBefore)
+	return externalapiStoreOrderEventHistory
+}
 func (c *ConverterImpl) StoreOrderEventOutcomeToResource(source storeorderprocessing.State) external.StoreOrderEventOutcome {
 	var externalapiStoreOrderEventOutcome external.StoreOrderEventOutcome
 	switch source {
@@ -4723,6 +4780,23 @@ func (c *ConverterImpl) TelegramBroadcastContentToResource(source *ent.Broadcast
 		externalapiTelegramBroadcastContent.UnsubscribeButton = external.NewNilStringFromPtr((*source).UnsubscribeButton)
 	}
 	return externalapiTelegramBroadcastContent
+}
+func (c *ConverterImpl) TelegramBroadcastCreated(source *ent.Broadcast) external.TelegramBroadcastResourceHeaders {
+	var externalapiTelegramBroadcastResourceHeaders external.TelegramBroadcastResourceHeaders
+	if source != nil {
+		externalapiTelegramBroadcastResourceHeaders.ETag = etag.Of((*source).Revision)
+		externalapiTelegramBroadcastResourceHeaders.Location = telegramBroadcastLocation(source)
+		externalapiTelegramBroadcastResourceHeaders.Response = telegramBroadcastResource(c, source)
+	}
+	return externalapiTelegramBroadcastResourceHeaders
+}
+func (c *ConverterImpl) TelegramBroadcastETagged(source *ent.Broadcast) external.TelegramBroadcastsGetOKHeaders {
+	var externalapiTelegramBroadcastsGetOKHeaders external.TelegramBroadcastsGetOKHeaders
+	if source != nil {
+		externalapiTelegramBroadcastsGetOKHeaders.ETag = etag.Of((*source).Revision)
+		externalapiTelegramBroadcastsGetOKHeaders.Response = telegramBroadcastResource(c, source)
+	}
+	return externalapiTelegramBroadcastsGetOKHeaders
 }
 func (c *ConverterImpl) TelegramBroadcastToResource(source *ent.Broadcast) external.TelegramBroadcastResource {
 	var externalapiTelegramBroadcastResource external.TelegramBroadcastResource
@@ -4924,6 +4998,11 @@ func (c *ConverterImpl) TrackingDomainCreated(source external.TrackingDomainReso
 	externalapiTrackingDomainResourceHeaders.Location = trackingDomainLocation(source.ID)
 	externalapiTrackingDomainResourceHeaders.Response = source
 	return externalapiTrackingDomainResourceHeaders
+}
+func (c *ConverterImpl) TrackingDomainListPage(source pagination.Page[trackingdomains.View]) *external.TrackingDomainList {
+	var externalapiTrackingDomainList external.TrackingDomainList
+	externalapiTrackingDomainList.Items = c.TrackingDomainsToResources(source.Items)
+	return &externalapiTrackingDomainList
 }
 func (c *ConverterImpl) TrackingDomainRotationStateToResource(source trackinghost.RotationState) external.TrackingDomainRotationState {
 	var externalapiTrackingDomainRotationState external.TrackingDomainRotationState

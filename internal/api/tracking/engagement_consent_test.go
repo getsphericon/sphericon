@@ -34,9 +34,9 @@ func recordTracking(t *testing.T, env *testhelper.TestEnv, workspaceID int64, ad
 	t.Helper()
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, workspaceID, apitokens.ScopeContactsWrite))
 	// test writes: the observation recorded after the send is the operation under test: its effect on the message already sent
-	_, err := c.EngagementTrackingCreate(t.Context(), &externalapi.RecordEngagementTrackingInput{
-		Channel: externalapi.EngagementTrackingChannelEmail, Destination: address, State: state,
-	}, externalapi.EngagementTrackingCreateParams{})
+	_, err := testhelper.RecordTracking(t.Context(), c, state, &externalapi.RecordEngagementTrackingInput{
+		Channel: externalapi.EngagementTrackingChannelEmail, Destination: address,
+	})
 	require.NoError(t, err)
 }
 

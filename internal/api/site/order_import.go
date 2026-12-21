@@ -32,11 +32,7 @@ func (h *Handlers) SiteConnectionsListStoreOrderEvents(ctx context.Context, para
 	if err != nil {
 		return nil, err
 	}
-	result := &siteapi.StoreOrderEventHistory{Items: mapper.StoreOrderEventsToResources(page.Items)}
-	if page.NextBefore != 0 {
-		result.NextBefore.SetTo(resources.EntityID(page.NextBefore))
-	}
-	return result, nil
+	return new(mapper.StoreOrderEventHistoryToResource(page)), nil
 }
 
 func (h *Handlers) SiteConnectionsRetryStoreOrderEvent(ctx context.Context, params siteapi.SiteConnectionsRetryStoreOrderEventParams) error {

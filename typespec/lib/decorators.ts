@@ -179,7 +179,14 @@ export const $lib = createTypeSpecLibrary({
       severity: 'error',
       messages: {
         default:
-          'The operation addresses a Workspace and declares no Permissions: give it @requiresPermissions, `#[]` for any member',
+          'The operation addresses a Workspace and declares no Permissions: give it @requiresPermissions, `#[]` for any member, or @ofDeletedWorkspace when it names a Workspace in its deletion window',
+      },
+    },
+    'permissions-and-deleted-workspace': {
+      severity: 'error',
+      messages: {
+        default:
+          '@ofDeletedWorkspace names a Workspace with no Membership to hold Permissions: drop @requiresPermissions and @allowedWhileWithheld',
       },
     },
     'staff-permissions-missing': {
@@ -295,6 +302,7 @@ const extensions = {
   requiresServiceScopes: 'x-required-scopes',
   untrusted: 'x-untrusted',
   allowedWhileWithheld: 'x-allowed-while-withheld',
+  ofDeletedWorkspace: 'x-of-deleted-workspace',
   grantable: 'x-grant-permissions',
   rateLimited: 'x-rate-limit',
   sunset: 'x-sunset',
@@ -720,6 +728,8 @@ export const $decorators = {
     untrusted: flag('untrusted'),
     // A User withheld by the Two-factor requirement may call it (ADR 0020).
     allowedWhileWithheld: flag('allowedWhileWithheld'),
+    // The operation names a Workspace in its deletion window, which has no Membership (ADR 0330).
+    ofDeletedWorkspace: flag('ofDeletedWorkspace'),
     rateLimited: $rateLimited,
     sunset: $sunset,
     grantable: $grantable,
@@ -900,6 +910,7 @@ type Finding =
         | 'effect-missing'
         | 'scopes-missing'
         | 'permissions-missing'
+        | 'permissions-and-deleted-workspace'
         | 'staff-permissions-missing'
         | 'staff-permissions-on-public'
         | 'problem-missing'
@@ -958,10 +969,19 @@ function checksOf(program: Program): Record<Rule, Check> {
       const ofWorkspace = parameters.parameters.some(
         (p) => p.type === 'path' && p.name === workspaceParam,
       )
+      const ofDeleted = declared.has(extensions.ofDeletedWorkspace)
       if (ofWorkspace) {
+        // A Workspace in its deletion window has no Membership, so the operation declares no
+        // Permissions: the module checks the caller owned it (ADR 0330).
+        if (ofDeleted) {
+          return declared.has(extensions.requiresPermissions) ||
+            declared.has(extensions.allowedWhileWithheld)
+            ? [{ code: 'permissions-and-deleted-workspace' }]
+            : []
+        }
         return declared.has(extensions.requiresPermissions) ? [] : [{ code: 'permissions-missing' }]
       }
-      return (['requiresPermissions', 'allowedWhileWithheld'] as const)
+      return (['requiresPermissions', 'allowedWhileWithheld', 'ofDeletedWorkspace'] as const)
         .filter((decorator) => declared.has(extensions[decorator]))
         .map((decorator) => ({ code: 'outside-workspace', format: { decorator } }))
     },

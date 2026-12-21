@@ -2,7 +2,7 @@ import { createFileRoute, redirect } from '@tanstack/react-router'
 
 import { StaffLicenseFeature } from '../../../generated/staff/types.gen.ts'
 import { hasErrorStatus } from '../../../utils/apiErrors.ts'
-import { Route as consoleLoginRoute } from '../login.tsx'
+import { Route as consoleLoginRoute } from '../sign-in.tsx'
 
 export const Route = createFileRoute('/console/_authed')({
   staticData: { providesMain: true },

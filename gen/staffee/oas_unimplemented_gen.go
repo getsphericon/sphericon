@@ -17,7 +17,7 @@ var _ Handler = UnimplementedHandler{}
 //
 // The Sign-up survey answers, counted per question. Read only.
 //
-// GET /signup-survey
+// GET /sign-up-survey
 func (UnimplementedHandler) StaffSignupSurveyCounts(ctx context.Context) (r *StaffSignupSurveyCounts, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -26,7 +26,7 @@ func (UnimplementedHandler) StaffSignupSurveyCounts(ctx context.Context) (r *Sta
 //
 // One User's answers. 404 when the User is unknown or has not answered the survey.
 //
-// GET /signup-survey/users/{userId}
+// GET /sign-up-survey/users/{userId}
 func (UnimplementedHandler) StaffSignupSurveyGet(ctx context.Context, params StaffSignupSurveyGetParams) (r *StaffSignupSurveyResponseResource, _ error) {
 	return r, ht.ErrNotImplemented
 }

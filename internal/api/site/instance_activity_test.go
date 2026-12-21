@@ -261,7 +261,7 @@ func TestUserDeletionScrubsInstanceActivityAcrossDestinations(t *testing.T) {
 	assert.NotEqual(t, start.ContactId, created.ContactId)
 
 	owner := env.SiteActor(t, address)
-	deleteWorkspace(t, owner, testhelper.Key(first), users.FirstWorkspaceName)
+	deleteWorkspace(t, owner, testhelper.Key(first))
 	err := deleteUser(t, env, owner, &deleteUserInput{
 		Email: address, CurrentPassword: siteapi.NewOptString(formPassword),
 	})
@@ -413,7 +413,7 @@ func TestUserDeletionErasesOrdinaryEventsOfItsProjectedContact(t *testing.T) {
 func deleteActivityUser(t *testing.T, env *testhelper.TestEnv, address string) {
 	t.Helper()
 	owner := env.SiteActor(t, address)
-	deleteWorkspace(t, owner, testhelper.Key(firstWorkspaceID(t, env, address)), users.FirstWorkspaceName)
+	deleteWorkspace(t, owner, testhelper.Key(firstWorkspaceID(t, env, address)))
 	err := deleteUser(t, env, owner, &deleteUserInput{
 		Email: address, CurrentPassword: siteapi.NewOptString(formPassword),
 	})

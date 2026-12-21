@@ -26,8 +26,8 @@ import { SaveForm } from '../forms/SaveForm.tsx'
 import { submitForm } from '../forms/submitForm.ts'
 import { useAppForm } from '../forms/useAppForm.ts'
 import {
-  staffAuthLoginMutation,
-  staffAuthSecondFactorMutation,
+  staffSessionCreateMutation,
+  staffSessionSecondFactorCreateMutation,
 } from '../generated/staff/@tanstack/react-query.gen.ts'
 import type {
   StaffEnrolment,
@@ -60,7 +60,7 @@ export function ConsoleLoginPage() {
   const [step, setStep] = useState<CodeStep | null>(null)
   const [expired, setExpired] = useState(false)
   const loginMutation = useResourceMutation({
-    mutation: staffAuthLoginMutation(),
+    mutation: staffSessionCreateMutation(),
     form,
     errorTitle: t(($) => $.console.login.errorTitle),
     handleError: () => {
@@ -160,7 +160,7 @@ function StaffCodeStep({
   })
 
   const secondStepMutation = useMutation({
-    ...staffAuthSecondFactorMutation(),
+    ...staffSessionSecondFactorCreateMutation(),
     onSuccess: async () => navigate({ to: consoleHomeRoute.to }),
     onError: () => {
       codeForm.setFieldValue('code', '', { dontValidate: true })

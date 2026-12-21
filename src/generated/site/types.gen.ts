@@ -3218,24 +3218,24 @@ export const ConfirmationProvenance = {
 export type ConfirmationProvenance = typeof ConfirmationProvenance[keyof typeof ConfirmationProvenance];
 
 /**
+ * What became of a Confirmation request (ADR 0013): its email is on its way (`sent`), or the address already holds a Confirmation and gets none (`alreadyConfirmed`)
+ */
+export const ConfirmationRequestOutcome = { SENT: 'sent', ALREADY_CONFIRMED: 'alreadyConfirmed' } as const;
+
+/**
+ * What became of a Confirmation request (ADR 0013): its email is on its way (`sent`), or the address already holds a Confirmation and gets none (`alreadyConfirmed`)
+ */
+export type ConfirmationRequestOutcome = typeof ConfirmationRequestOutcome[keyof typeof ConfirmationRequestOutcome];
+
+/**
  * The answer to a Confirmation request
  */
 export type ConfirmationRequestResult = {
   /**
    * Whether a confirmation email is on its way or the address is confirmed already
    */
-  status: ConfirmationRequestStatus;
+  outcome: ConfirmationRequestOutcome;
 };
-
-/**
- * What became of a Confirmation request (ADR 0013): its email is on its way (`accepted`), or the address already holds a Confirmation and gets none (`confirmed`)
- */
-export const ConfirmationRequestStatus = { ACCEPTED: 'accepted', CONFIRMED: 'confirmed' } as const;
-
-/**
- * What became of a Confirmation request (ADR 0013): its email is on its way (`accepted`), or the address already holds a Confirmation and gets none (`confirmed`)
- */
-export type ConfirmationRequestStatus = typeof ConfirmationRequestStatus[keyof typeof ConfirmationRequestStatus];
 
 export type ConnectionAccountBalance = {
   amount: number;
@@ -14023,52 +14023,6 @@ export type SiteBroadcastLinkClicksList = {
 };
 
 /**
- * Request body for the share of a broadcast's audience outside its Sending window: the segment it goes to, as the console names it, and a moment
- */
-export type SiteBroadcastOutsideWindowInput = {
-  /**
-   * The segment the broadcast goes to; the server reads its condition
-   */
-  segmentId: EntityId;
-  /**
-   * The version of the segment to read: the one an armed broadcast pinned. Absent is the segment's latest, which a draft follows (ADR 0316)
-   */
-  segmentVersion?: VersionNumber;
-  /**
-   * The broadcast's Channel
-   */
-  channel: BroadcastChannel;
-  /**
-   * The Integration the broadcast routes through; null or absent is the Channel's default
-   */
-  integrationId?: EntityId | null;
-  /**
-   * What the broadcast would be scheduled by, as Schedule reads it (ADR 0157): a local date and time on the Workspace's clock, or a local time in each recipient's zone, each of whom is judged at its own due moment. Absent is now
-   */
-  schedule?: SiteBroadcastScheduleInput;
-};
-
-/**
- * How many of a broadcast's recipients the Sending window would hold at a moment (ADR 0134), and the schedule that moment is
- */
-export type SiteBroadcastOutsideWindowResult = {
-  /**
-   * How many of the recipients the broadcast would take would wait for their Sending window to
-   * open. A recipient whose zones are never open at once is skipped (no_local_time), not counted.
-   * Always 0 on email and Telegram, which no window holds.
-   */
-  held: number;
-  /**
-   * When the last of them is reached: the latest moment their windows open. Absent when none is held.
-   */
-  reachedAt?: Timestamp;
-  /**
-   * The schedule the question named, as the broadcast would show it once scheduled (ADR 0157): for a local time, when the send starts and ends, read on any Channel and whoever is held; null for now
-   */
-  schedule: BroadcastSchedule | null;
-};
-
-/**
  * How far a sending broadcast has got. A broadcast limited by its Integration's Provider
  * limit is paced: recipients go out at an even interval. The Workspace's Send cap lets a
  * day's worth out at a time. The estimate is derived on the server from both, the later
@@ -14450,31 +14404,12 @@ export type SiteConfirmEmailChangeInput = {
 };
 
 /**
- * The texts the confirmation email goes out with while the Workspace sets none of its own: the
- * Instance's defaults naming the Workspace
- */
-export type SiteConfirmationEmailDefaults = {
-  /**
-   * The From name: the Workspace's name
-   */
-  fromName: string;
-  /**
-   * The subject
-   */
-  subject: string;
-  /**
-   * The introductory paragraph
-   */
-  intro: string;
-};
-
-/**
  * The confirmation email of the Workspace (ADR 0013): the email a Confirmation request sends,
  * whose link records a Confirmation when the person presses Confirm. The Workspace sets its From,
  * subject and introductory paragraph; the Confirm button, the line that nothing happens if the
  * person did not ask, and the postal address when there is one are fixed.
  */
-export type SiteConfirmationEmailResource = {
+export type SiteConfirmationEmail = {
   /**
    * The From address, on a verified Sending domain when it was saved; `''` until the email is
    * set up, and confirmed opt-in cannot be turned on before
@@ -14496,10 +14431,25 @@ export type SiteConfirmationEmailResource = {
    * What a blank name, subject or intro goes out as
    */
   defaults: SiteConfirmationEmailDefaults;
+};
+
+/**
+ * The texts the confirmation email goes out with while the Workspace sets none of its own: the
+ * Instance's defaults naming the Workspace
+ */
+export type SiteConfirmationEmailDefaults = {
   /**
-   * The Workspace's revision this answer shows (ADR 0119): a change of the confirmation email may carry it, and it is ignored (ADR 0205)
+   * The From name: the Workspace's name
    */
-  revision: Revision;
+  fromName: string;
+  /**
+   * The subject
+   */
+  subject: string;
+  /**
+   * The introductory paragraph
+   */
+  intro: string;
 };
 
 /**
@@ -14518,6 +14468,32 @@ export type SiteConfirmationPage = {
    * The Workspace's Brand kit, read now
    */
   brand: SitePublicBrand;
+};
+
+/**
+ * The Workspace's confirmed opt-in settings, the one form of the console (ADR 0013): whether it is
+ * on and the confirmation email it needs
+ */
+export type SiteConfirmedOptInResource = {
+  /**
+   * Whether email reaches an address only once it holds a Confirmation. Off until an Owner or
+   * Admin turns it on, which needs the confirmation email set up.
+   */
+  enabled: boolean;
+  /**
+   * Whether turning confirmed opt-in off would make the Consent statement required: the Instance
+   * asks for it and none is stated. The switch then states it in the same request
+   * (`statesConsent` of the update).
+   */
+  consentStatementRequiredWithoutConfirmedOptIn: boolean;
+  /**
+   * The confirmation email
+   */
+  confirmationEmail: SiteConfirmationEmail;
+  /**
+   * The Workspace's revision this answer shows (ADR 0119): a change of the confirmed opt-in settings may carry it, and it is ignored (ADR 0205)
+   */
+  revision: Revision;
 };
 
 export type SiteConnectionDependencies = {
@@ -15442,16 +15418,6 @@ export type SiteDataSourceSummary = {
 };
 
 /**
- * Delete a Workspace (ADR 0043): the typed name must equal the stored name.
- */
-export type SiteDeleteWorkspaceInput = {
-  /**
-   * The Workspace's name, typed to confirm the deletion
-   */
-  name: string;
-};
-
-/**
  * A Workspace in its deletion window, as an Owner of it sees it (ADR 0043): frozen and
  * hidden, restorable until its data is erased.
  */
@@ -15883,6 +15849,21 @@ export type SiteEmailTemplateResource = {
 };
 
 /**
+ * The Workspace's Engagement tracking default (ADR 0120)
+ */
+export type SiteEngagementTrackingDefaultResource = {
+  /**
+   * `track`: a Destination with no consent recorded is tracked; `dont_track`: it is tracked only
+   * once it grants its consent. `track` until an Owner or Admin changes it.
+   */
+  engagementTrackingDefault: EngagementTrackingDecision;
+  /**
+   * The Workspace's revision this answer shows (ADR 0119): a change of the default may carry it, and it is ignored (ADR 0205)
+   */
+  revision: Revision;
+};
+
+/**
  * Distinct event actions seen in a workspace (for segment/filter pickers)
  */
 export type SiteEventActionsResult = {
@@ -16015,6 +15996,32 @@ export type SiteEventSourceInputName = {
 };
 
 /**
+ * One Key of an input: safe metadata only, never the secret.
+ */
+export type SiteEventSourceKeyResource = {
+  /**
+   * Unique identifier
+   */
+  id: EntityId;
+  /**
+   * Public prefix of the Key
+   */
+  prefix: string;
+  /**
+   * When the Key was issued
+   */
+  issuedAt: Timestamp;
+  /**
+   * When the Key stops authenticating; null while it has no scheduled end. A rotation's predecessor holds the end of its overlap.
+   */
+  expiresAt: Timestamp | null;
+  /**
+   * When the Key last authenticated; null while unused
+   */
+  lastUsedAt: Timestamp | null;
+};
+
+/**
  * An Event source with its Key, which is shown only once
  */
 export type SiteEventSourceKeyResponse = {
@@ -16023,6 +16030,16 @@ export type SiteEventSourceKeyResponse = {
    */
   key: string;
   resource: SiteEventSourceResource;
+};
+
+/**
+ * A replacement of an input's Key: the new Key takes over and the previous one keeps working for its overlap.
+ */
+export type SiteEventSourceKeyRotation = {
+  /**
+   * Unique identifier
+   */
+  id: EntityId;
 };
 
 /**
@@ -16038,6 +16055,10 @@ export type SiteEventSourcePaths = {
  * The predecessor during a Key rotation.
  */
 export type SiteEventSourcePreviousKey = {
+  /**
+   * Unique identifier of the Key, to retire it at `…/keys/{keyId}`
+   */
+  id: EntityId;
   /**
    * Public prefix of the previous Key
    */
@@ -16061,7 +16082,7 @@ export type SiteEventSourcePreviousKey = {
  */
 export type SiteEventSourceResource = {
   /**
-   * Unique identifier
+   * Unique identifier of the platform's Event source, which its inputs share
    */
   id: EntityId;
   /**
@@ -16647,6 +16668,28 @@ export type SiteLegalDocument = {
    * When the version was published, and took effect
    */
   publishedAt: Timestamp;
+};
+
+/**
+ * The Workspace's Link identity token settings (ADR 0160)
+ */
+export type SiteLinkIdentityResource = {
+  /**
+   * Whether the click of a tracked link adds a Link identity token to a destination on one of
+   * `linkIdentityHosts`, so the tracker there binds the anonymous visitor to the recipient's
+   * contact. Off until an Owner or Admin turns it on.
+   */
+  linkIdentityEnabled: boolean;
+  /**
+   * The hostnames of the Workspace's own sites, where its tracker runs: only an `https` link to
+   * one of them gets a Link identity token. Each is matched exactly, so a subdomain is listed on its
+   * own.
+   */
+  linkIdentityHosts: Array<string>;
+  /**
+   * The Workspace's revision this answer shows (ADR 0119): a change of the settings may carry it, and it is ignored (ADR 0205)
+   */
+  revision: Revision;
 };
 
 /**
@@ -18223,7 +18266,7 @@ export type SiteRecentActivityItem = {
 };
 
 /**
- * An Engagement tracking consent a member records on the Contact card for one of the contact's Destinations (ADR 0120), as `manual`
+ * An Engagement tracking grant or refusal a member records on the Contact card for one of the contact's Destinations (ADR 0120), as `manual`: which one is the operation it is sent to
  */
 export type SiteRecordEngagementTrackingInput = {
   /**
@@ -18234,10 +18277,6 @@ export type SiteRecordEngagementTrackingInput = {
    * The contact's Destination that consented or refused: its email address on `email`, its phone on `sms`, the Telegram user id of one of its chats on `telegram`
    */
   destination: string;
-  /**
-   * Whether the person agreed to have their opens and clicks tracked, or refused
-   */
-  state: EngagementTrackingState;
 };
 
 /**
@@ -18294,109 +18333,9 @@ export type SiteReportPeriod = {
 };
 
 /**
- * Switch the Two-factor requirement on: the body may be the Workspace as read, and nothing in it is read (ADR 0206)
+ * Switch the Two-factor requirement on: the body may be the requirement as read, and nothing in it is read (ADR 0206)
  */
 export type SiteRequireSecondFactorInput = {
-  /**
-   * The resource's `id` as read: taken and ignored
-   */
-  id?: unknown;
-  /**
-   * The resource's `name` as read: taken and ignored
-   */
-  name?: unknown;
-  /**
-   * The resource's `collectKey` as read: taken and ignored
-   */
-  collectKey?: unknown;
-  /**
-   * The resource's `postalAddress` as read: taken and ignored
-   */
-  postalAddress?: unknown;
-  /**
-   * The resource's `timezone` as read: taken and ignored
-   */
-  timezone?: unknown;
-  /**
-   * The resource's `consentStatement` as read: taken and ignored
-   */
-  consentStatement?: unknown;
-  /**
-   * The resource's `consentStatementRequired` as read: taken and ignored
-   */
-  consentStatementRequired?: unknown;
-  /**
-   * The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored
-   */
-  consentStatementRequiredWithoutConfirmedOptIn?: unknown;
-  /**
-   * The resource's `requireConfirmedOptIn` as read: taken and ignored
-   */
-  requireConfirmedOptIn?: unknown;
-  /**
-   * The resource's `engagementTrackingDefault` as read: taken and ignored
-   */
-  engagementTrackingDefault?: unknown;
-  /**
-   * The resource's `requireTrackerConsent` as read: taken and ignored
-   */
-  requireTrackerConsent?: unknown;
-  /**
-   * The resource's `linkIdentityEnabled` as read: taken and ignored
-   */
-  linkIdentityEnabled?: unknown;
-  /**
-   * The resource's `linkIdentityHosts` as read: taken and ignored
-   */
-  linkIdentityHosts?: unknown;
-  /**
-   * The resource's `role` as read: taken and ignored
-   */
-  role?: unknown;
-  /**
-   * The resource's `permissions` as read: taken and ignored
-   */
-  permissions?: unknown;
-  /**
-   * The resource's `suspendedAt` as read: taken and ignored
-   */
-  suspendedAt?: unknown;
-  /**
-   * The resource's `suspensionReason` as read: taken and ignored
-   */
-  suspensionReason?: unknown;
-  /**
-   * The resource's `supportEmail` as read: taken and ignored
-   */
-  supportEmail?: unknown;
-  /**
-   * The resource's `mcpUrl` as read: taken and ignored
-   */
-  mcpUrl?: unknown;
-  /**
-   * The resource's `trackerUrl` as read: taken and ignored
-   */
-  trackerUrl?: unknown;
-  /**
-   * The resource's `formUrl` as read: taken and ignored
-   */
-  formUrl?: unknown;
-  /**
-   * The resource's `trackingTarget` as read: taken and ignored
-   */
-  trackingTarget?: unknown;
-  /**
-   * The resource's `shortLinkLength` as read: taken and ignored
-   */
-  shortLinkLength?: unknown;
-  /**
-   * The resource's `smsMaxLength` as read: taken and ignored
-   */
-  smsMaxLength?: unknown;
-  /**
-   * The resource's `holds` as read: taken and ignored
-   */
-  holds?: unknown;
   /**
    * The resource's `secondFactorRequiredAt` as read: taken and ignored
    */
@@ -18406,33 +18345,9 @@ export type SiteRequireSecondFactorInput = {
    */
   marketingEmailArmedAt?: unknown;
   /**
-   * The resource's `secondFactorGraceEndsAt` as read: taken and ignored
-   */
-  secondFactorGraceEndsAt?: unknown;
-  /**
-   * The resource's `secondFactorWithheld` as read: taken and ignored
-   */
-  secondFactorWithheld?: unknown;
-  /**
    * The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored
    */
   secondFactorRequirementGraceEndsAt?: unknown;
-  /**
-   * The resource's `sendCap` as read: taken and ignored
-   */
-  sendCap?: unknown;
-  /**
-   * The resource's `accountLinkAvailable` as read: taken and ignored
-   */
-  accountLinkAvailable?: unknown;
-  /**
-   * The resource's `imageUploadAvailable` as read: taken and ignored
-   */
-  imageUploadAvailable?: unknown;
-  /**
-   * The resource's `createdAt` as read: taken and ignored
-   */
-  createdAt?: unknown;
   /**
    * The resource's `revision` as read: taken and ignored
    */
@@ -19207,6 +19122,29 @@ export type SiteSecondFactorEnrollment = {
 };
 
 /**
+ * The Workspace's Two-factor requirement (ADR 0020)
+ */
+export type SiteSecondFactorRequirementResource = {
+  /**
+   * When an Owner or Admin switched it on; null while every member may work without a Second factor
+   */
+  secondFactorRequiredAt: Timestamp | null;
+  /**
+   * When arming marketing email locked it (ADR 0281). Null while the Workspace can switch the requirement off.
+   */
+  marketingEmailArmedAt: Timestamp | null;
+  /**
+   * When the grace of the members the Workspace had when it was switched on ends: 7 days after
+   * `secondFactorRequiredAt`. A later member's grace counts from their joining. Null without a requirement.
+   */
+  secondFactorRequirementGraceEndsAt: Timestamp | null;
+  /**
+   * The Workspace's revision this answer shows (ADR 0119): a change of the requirement may carry it, and it is ignored (ADR 0205)
+   */
+  revision: Revision;
+};
+
+/**
  * Proof of the User's password (or a fresh provider login or Passkey check), for starting an enrollment
  */
 export type SiteSecondFactorStartInput = {
@@ -19494,7 +19432,54 @@ export type SiteSendingWindow = {
 };
 
 /**
- * Turn confirmed opt-in on or off (ADR 0013)
+ * How many of a broadcast's recipients the Sending window would hold at a moment (ADR 0134), and the schedule that moment is
+ */
+export type SiteSendingWindowForecast = {
+  /**
+   * How many of the recipients the broadcast would take would wait for their Sending window to
+   * open. A recipient whose zones are never open at once is skipped (no_local_time), not counted.
+   * Always 0 on email and Telegram, which no window holds.
+   */
+  held: number;
+  /**
+   * When the last of them is reached: the latest moment their windows open. Absent when none is held.
+   */
+  reachedAt?: Timestamp;
+  /**
+   * The schedule the question named, as the broadcast would show it once scheduled (ADR 0157): for a local time, when the send starts and ends, read on any Channel and whoever is held; null for now
+   */
+  schedule: BroadcastSchedule | null;
+};
+
+/**
+ * Request body for the share of a broadcast's audience outside its Sending window: the segment it goes to, as the console names it, and a moment
+ */
+export type SiteSendingWindowForecastInput = {
+  /**
+   * The segment the broadcast goes to; the server reads its condition
+   */
+  segmentId: EntityId;
+  /**
+   * The version of the segment to read: the one an armed broadcast pinned. Absent is the segment's latest, which a draft follows (ADR 0316)
+   */
+  segmentVersion?: VersionNumber;
+  /**
+   * The broadcast's Channel
+   */
+  channel: BroadcastChannel;
+  /**
+   * The Integration the broadcast routes through; null or absent is the Channel's default
+   */
+  integrationId?: EntityId | null;
+  /**
+   * What the broadcast would be scheduled by, as Schedule reads it (ADR 0157): a local date and time on the Workspace's clock, or a local time in each recipient's zone, each of whom is judged at its own due moment. Absent is now
+   */
+  schedule?: SiteBroadcastScheduleInput;
+};
+
+/**
+ * Change the confirmed opt-in settings, as the resource was read. The confirmation email, when
+ * sent, is saved before the switch, so one request may set it up and turn confirmed opt-in on.
  */
 export type SiteSetConfirmedOptInInput = {
   /**
@@ -19514,141 +19499,13 @@ export type SiteSetConfirmedOptInInput = {
    */
   statesConsent?: boolean;
   /**
-   * The resource's `id` as read: taken and ignored
+   * Set up the confirmation email
    */
-  id?: unknown;
-  /**
-   * The resource's `name` as read: taken and ignored
-   */
-  name?: unknown;
-  /**
-   * The resource's `collectKey` as read: taken and ignored
-   */
-  collectKey?: unknown;
-  /**
-   * The resource's `postalAddress` as read: taken and ignored
-   */
-  postalAddress?: unknown;
-  /**
-   * The resource's `timezone` as read: taken and ignored
-   */
-  timezone?: unknown;
-  /**
-   * The resource's `consentStatement` as read: taken and ignored
-   */
-  consentStatement?: unknown;
-  /**
-   * The resource's `consentStatementRequired` as read: taken and ignored
-   */
-  consentStatementRequired?: unknown;
+  confirmationEmail?: SiteUpdateConfirmationEmailInput;
   /**
    * The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored
    */
   consentStatementRequiredWithoutConfirmedOptIn?: unknown;
-  /**
-   * The resource's `requireConfirmedOptIn` as read: taken and ignored
-   */
-  requireConfirmedOptIn?: unknown;
-  /**
-   * The resource's `engagementTrackingDefault` as read: taken and ignored
-   */
-  engagementTrackingDefault?: unknown;
-  /**
-   * The resource's `requireTrackerConsent` as read: taken and ignored
-   */
-  requireTrackerConsent?: unknown;
-  /**
-   * The resource's `linkIdentityEnabled` as read: taken and ignored
-   */
-  linkIdentityEnabled?: unknown;
-  /**
-   * The resource's `linkIdentityHosts` as read: taken and ignored
-   */
-  linkIdentityHosts?: unknown;
-  /**
-   * The resource's `role` as read: taken and ignored
-   */
-  role?: unknown;
-  /**
-   * The resource's `permissions` as read: taken and ignored
-   */
-  permissions?: unknown;
-  /**
-   * The resource's `suspendedAt` as read: taken and ignored
-   */
-  suspendedAt?: unknown;
-  /**
-   * The resource's `suspensionReason` as read: taken and ignored
-   */
-  suspensionReason?: unknown;
-  /**
-   * The resource's `supportEmail` as read: taken and ignored
-   */
-  supportEmail?: unknown;
-  /**
-   * The resource's `mcpUrl` as read: taken and ignored
-   */
-  mcpUrl?: unknown;
-  /**
-   * The resource's `trackerUrl` as read: taken and ignored
-   */
-  trackerUrl?: unknown;
-  /**
-   * The resource's `formUrl` as read: taken and ignored
-   */
-  formUrl?: unknown;
-  /**
-   * The resource's `trackingTarget` as read: taken and ignored
-   */
-  trackingTarget?: unknown;
-  /**
-   * The resource's `shortLinkLength` as read: taken and ignored
-   */
-  shortLinkLength?: unknown;
-  /**
-   * The resource's `smsMaxLength` as read: taken and ignored
-   */
-  smsMaxLength?: unknown;
-  /**
-   * The resource's `holds` as read: taken and ignored
-   */
-  holds?: unknown;
-  /**
-   * The resource's `secondFactorRequiredAt` as read: taken and ignored
-   */
-  secondFactorRequiredAt?: unknown;
-  /**
-   * The resource's `marketingEmailArmedAt` as read: taken and ignored
-   */
-  marketingEmailArmedAt?: unknown;
-  /**
-   * The resource's `secondFactorGraceEndsAt` as read: taken and ignored
-   */
-  secondFactorGraceEndsAt?: unknown;
-  /**
-   * The resource's `secondFactorWithheld` as read: taken and ignored
-   */
-  secondFactorWithheld?: unknown;
-  /**
-   * The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored
-   */
-  secondFactorRequirementGraceEndsAt?: unknown;
-  /**
-   * The resource's `sendCap` as read: taken and ignored
-   */
-  sendCap?: unknown;
-  /**
-   * The resource's `accountLinkAvailable` as read: taken and ignored
-   */
-  accountLinkAvailable?: unknown;
-  /**
-   * The resource's `imageUploadAvailable` as read: taken and ignored
-   */
-  imageUploadAvailable?: unknown;
-  /**
-   * The resource's `createdAt` as read: taken and ignored
-   */
-  createdAt?: unknown;
   /**
    * The resource's `revision` as read: taken and ignored
    */
@@ -19685,138 +19542,6 @@ export type SiteSetEngagementTrackingDefaultInput = {
    */
   engagementTrackingDefault: EngagementTrackingDecision;
   /**
-   * The resource's `id` as read: taken and ignored
-   */
-  id?: unknown;
-  /**
-   * The resource's `name` as read: taken and ignored
-   */
-  name?: unknown;
-  /**
-   * The resource's `collectKey` as read: taken and ignored
-   */
-  collectKey?: unknown;
-  /**
-   * The resource's `postalAddress` as read: taken and ignored
-   */
-  postalAddress?: unknown;
-  /**
-   * The resource's `timezone` as read: taken and ignored
-   */
-  timezone?: unknown;
-  /**
-   * The resource's `consentStatement` as read: taken and ignored
-   */
-  consentStatement?: unknown;
-  /**
-   * The resource's `consentStatementRequired` as read: taken and ignored
-   */
-  consentStatementRequired?: unknown;
-  /**
-   * The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored
-   */
-  consentStatementRequiredWithoutConfirmedOptIn?: unknown;
-  /**
-   * The resource's `requireConfirmedOptIn` as read: taken and ignored
-   */
-  requireConfirmedOptIn?: unknown;
-  /**
-   * The resource's `requireTrackerConsent` as read: taken and ignored
-   */
-  requireTrackerConsent?: unknown;
-  /**
-   * The resource's `linkIdentityEnabled` as read: taken and ignored
-   */
-  linkIdentityEnabled?: unknown;
-  /**
-   * The resource's `linkIdentityHosts` as read: taken and ignored
-   */
-  linkIdentityHosts?: unknown;
-  /**
-   * The resource's `role` as read: taken and ignored
-   */
-  role?: unknown;
-  /**
-   * The resource's `permissions` as read: taken and ignored
-   */
-  permissions?: unknown;
-  /**
-   * The resource's `suspendedAt` as read: taken and ignored
-   */
-  suspendedAt?: unknown;
-  /**
-   * The resource's `suspensionReason` as read: taken and ignored
-   */
-  suspensionReason?: unknown;
-  /**
-   * The resource's `supportEmail` as read: taken and ignored
-   */
-  supportEmail?: unknown;
-  /**
-   * The resource's `mcpUrl` as read: taken and ignored
-   */
-  mcpUrl?: unknown;
-  /**
-   * The resource's `trackerUrl` as read: taken and ignored
-   */
-  trackerUrl?: unknown;
-  /**
-   * The resource's `formUrl` as read: taken and ignored
-   */
-  formUrl?: unknown;
-  /**
-   * The resource's `trackingTarget` as read: taken and ignored
-   */
-  trackingTarget?: unknown;
-  /**
-   * The resource's `shortLinkLength` as read: taken and ignored
-   */
-  shortLinkLength?: unknown;
-  /**
-   * The resource's `smsMaxLength` as read: taken and ignored
-   */
-  smsMaxLength?: unknown;
-  /**
-   * The resource's `holds` as read: taken and ignored
-   */
-  holds?: unknown;
-  /**
-   * The resource's `secondFactorRequiredAt` as read: taken and ignored
-   */
-  secondFactorRequiredAt?: unknown;
-  /**
-   * The resource's `marketingEmailArmedAt` as read: taken and ignored
-   */
-  marketingEmailArmedAt?: unknown;
-  /**
-   * The resource's `secondFactorGraceEndsAt` as read: taken and ignored
-   */
-  secondFactorGraceEndsAt?: unknown;
-  /**
-   * The resource's `secondFactorWithheld` as read: taken and ignored
-   */
-  secondFactorWithheld?: unknown;
-  /**
-   * The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored
-   */
-  secondFactorRequirementGraceEndsAt?: unknown;
-  /**
-   * The resource's `sendCap` as read: taken and ignored
-   */
-  sendCap?: unknown;
-  /**
-   * The resource's `accountLinkAvailable` as read: taken and ignored
-   */
-  accountLinkAvailable?: unknown;
-  /**
-   * The resource's `imageUploadAvailable` as read: taken and ignored
-   */
-  imageUploadAvailable?: unknown;
-  /**
-   * The resource's `createdAt` as read: taken and ignored
-   */
-  createdAt?: unknown;
-  /**
    * The resource's `revision` as read: taken and ignored
    */
   revision?: unknown;
@@ -19838,134 +19563,6 @@ export type SiteSetLinkIdentityInput = {
    */
   linkIdentityHosts: Array<LinkIdentityHost>;
   /**
-   * The resource's `id` as read: taken and ignored
-   */
-  id?: unknown;
-  /**
-   * The resource's `name` as read: taken and ignored
-   */
-  name?: unknown;
-  /**
-   * The resource's `collectKey` as read: taken and ignored
-   */
-  collectKey?: unknown;
-  /**
-   * The resource's `postalAddress` as read: taken and ignored
-   */
-  postalAddress?: unknown;
-  /**
-   * The resource's `timezone` as read: taken and ignored
-   */
-  timezone?: unknown;
-  /**
-   * The resource's `consentStatement` as read: taken and ignored
-   */
-  consentStatement?: unknown;
-  /**
-   * The resource's `consentStatementRequired` as read: taken and ignored
-   */
-  consentStatementRequired?: unknown;
-  /**
-   * The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored
-   */
-  consentStatementRequiredWithoutConfirmedOptIn?: unknown;
-  /**
-   * The resource's `requireConfirmedOptIn` as read: taken and ignored
-   */
-  requireConfirmedOptIn?: unknown;
-  /**
-   * The resource's `engagementTrackingDefault` as read: taken and ignored
-   */
-  engagementTrackingDefault?: unknown;
-  /**
-   * The resource's `requireTrackerConsent` as read: taken and ignored
-   */
-  requireTrackerConsent?: unknown;
-  /**
-   * The resource's `role` as read: taken and ignored
-   */
-  role?: unknown;
-  /**
-   * The resource's `permissions` as read: taken and ignored
-   */
-  permissions?: unknown;
-  /**
-   * The resource's `suspendedAt` as read: taken and ignored
-   */
-  suspendedAt?: unknown;
-  /**
-   * The resource's `suspensionReason` as read: taken and ignored
-   */
-  suspensionReason?: unknown;
-  /**
-   * The resource's `supportEmail` as read: taken and ignored
-   */
-  supportEmail?: unknown;
-  /**
-   * The resource's `mcpUrl` as read: taken and ignored
-   */
-  mcpUrl?: unknown;
-  /**
-   * The resource's `trackerUrl` as read: taken and ignored
-   */
-  trackerUrl?: unknown;
-  /**
-   * The resource's `formUrl` as read: taken and ignored
-   */
-  formUrl?: unknown;
-  /**
-   * The resource's `trackingTarget` as read: taken and ignored
-   */
-  trackingTarget?: unknown;
-  /**
-   * The resource's `shortLinkLength` as read: taken and ignored
-   */
-  shortLinkLength?: unknown;
-  /**
-   * The resource's `smsMaxLength` as read: taken and ignored
-   */
-  smsMaxLength?: unknown;
-  /**
-   * The resource's `holds` as read: taken and ignored
-   */
-  holds?: unknown;
-  /**
-   * The resource's `secondFactorRequiredAt` as read: taken and ignored
-   */
-  secondFactorRequiredAt?: unknown;
-  /**
-   * The resource's `marketingEmailArmedAt` as read: taken and ignored
-   */
-  marketingEmailArmedAt?: unknown;
-  /**
-   * The resource's `secondFactorGraceEndsAt` as read: taken and ignored
-   */
-  secondFactorGraceEndsAt?: unknown;
-  /**
-   * The resource's `secondFactorWithheld` as read: taken and ignored
-   */
-  secondFactorWithheld?: unknown;
-  /**
-   * The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored
-   */
-  secondFactorRequirementGraceEndsAt?: unknown;
-  /**
-   * The resource's `sendCap` as read: taken and ignored
-   */
-  sendCap?: unknown;
-  /**
-   * The resource's `accountLinkAvailable` as read: taken and ignored
-   */
-  accountLinkAvailable?: unknown;
-  /**
-   * The resource's `imageUploadAvailable` as read: taken and ignored
-   */
-  imageUploadAvailable?: unknown;
-  /**
-   * The resource's `createdAt` as read: taken and ignored
-   */
-  createdAt?: unknown;
-  /**
    * The resource's `revision` as read: taken and ignored
    */
   revision?: unknown;
@@ -19976,138 +19573,6 @@ export type SiteSetLinkIdentityInput = {
  */
 export type SiteSetTrackerConsentInput = {
   requireTrackerConsent: boolean;
-  /**
-   * The resource's `id` as read: taken and ignored
-   */
-  id?: unknown;
-  /**
-   * The resource's `name` as read: taken and ignored
-   */
-  name?: unknown;
-  /**
-   * The resource's `collectKey` as read: taken and ignored
-   */
-  collectKey?: unknown;
-  /**
-   * The resource's `postalAddress` as read: taken and ignored
-   */
-  postalAddress?: unknown;
-  /**
-   * The resource's `timezone` as read: taken and ignored
-   */
-  timezone?: unknown;
-  /**
-   * The resource's `consentStatement` as read: taken and ignored
-   */
-  consentStatement?: unknown;
-  /**
-   * The resource's `consentStatementRequired` as read: taken and ignored
-   */
-  consentStatementRequired?: unknown;
-  /**
-   * The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored
-   */
-  consentStatementRequiredWithoutConfirmedOptIn?: unknown;
-  /**
-   * The resource's `requireConfirmedOptIn` as read: taken and ignored
-   */
-  requireConfirmedOptIn?: unknown;
-  /**
-   * The resource's `engagementTrackingDefault` as read: taken and ignored
-   */
-  engagementTrackingDefault?: unknown;
-  /**
-   * The resource's `linkIdentityEnabled` as read: taken and ignored
-   */
-  linkIdentityEnabled?: unknown;
-  /**
-   * The resource's `linkIdentityHosts` as read: taken and ignored
-   */
-  linkIdentityHosts?: unknown;
-  /**
-   * The resource's `role` as read: taken and ignored
-   */
-  role?: unknown;
-  /**
-   * The resource's `permissions` as read: taken and ignored
-   */
-  permissions?: unknown;
-  /**
-   * The resource's `suspendedAt` as read: taken and ignored
-   */
-  suspendedAt?: unknown;
-  /**
-   * The resource's `suspensionReason` as read: taken and ignored
-   */
-  suspensionReason?: unknown;
-  /**
-   * The resource's `supportEmail` as read: taken and ignored
-   */
-  supportEmail?: unknown;
-  /**
-   * The resource's `mcpUrl` as read: taken and ignored
-   */
-  mcpUrl?: unknown;
-  /**
-   * The resource's `trackerUrl` as read: taken and ignored
-   */
-  trackerUrl?: unknown;
-  /**
-   * The resource's `formUrl` as read: taken and ignored
-   */
-  formUrl?: unknown;
-  /**
-   * The resource's `trackingTarget` as read: taken and ignored
-   */
-  trackingTarget?: unknown;
-  /**
-   * The resource's `shortLinkLength` as read: taken and ignored
-   */
-  shortLinkLength?: unknown;
-  /**
-   * The resource's `smsMaxLength` as read: taken and ignored
-   */
-  smsMaxLength?: unknown;
-  /**
-   * The resource's `holds` as read: taken and ignored
-   */
-  holds?: unknown;
-  /**
-   * The resource's `secondFactorRequiredAt` as read: taken and ignored
-   */
-  secondFactorRequiredAt?: unknown;
-  /**
-   * The resource's `marketingEmailArmedAt` as read: taken and ignored
-   */
-  marketingEmailArmedAt?: unknown;
-  /**
-   * The resource's `secondFactorGraceEndsAt` as read: taken and ignored
-   */
-  secondFactorGraceEndsAt?: unknown;
-  /**
-   * The resource's `secondFactorWithheld` as read: taken and ignored
-   */
-  secondFactorWithheld?: unknown;
-  /**
-   * The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored
-   */
-  secondFactorRequirementGraceEndsAt?: unknown;
-  /**
-   * The resource's `sendCap` as read: taken and ignored
-   */
-  sendCap?: unknown;
-  /**
-   * The resource's `accountLinkAvailable` as read: taken and ignored
-   */
-  accountLinkAvailable?: unknown;
-  /**
-   * The resource's `imageUploadAvailable` as read: taken and ignored
-   */
-  imageUploadAvailable?: unknown;
-  /**
-   * The resource's `createdAt` as read: taken and ignored
-   */
-  createdAt?: unknown;
   /**
    * The resource's `revision` as read: taken and ignored
    */
@@ -21045,6 +20510,20 @@ export type SiteTopicResource = {
 };
 
 /**
+ * Whether the browser tracker requires consent (ADR 0296)
+ */
+export type SiteTrackerConsentResource = {
+  /**
+   * Require an explicit site grant before browser tracking
+   */
+  requireTrackerConsent: boolean;
+  /**
+   * The Workspace's revision this answer shows (ADR 0119): a change of the policy may carry it, and it is ignored (ADR 0205)
+   */
+  revision: Revision;
+};
+
+/**
  * A tracking item as received, including unsuccessful submissions (ADR 0199).
  */
 export type SiteTrackingAttempt = {
@@ -21284,10 +20763,6 @@ export type SiteUpdateConfirmationEmailInput = {
    * The resource's `defaults` as read: taken and ignored
    */
   defaults?: unknown;
-  /**
-   * The resource's `revision` as read: taken and ignored
-   */
-  revision?: unknown;
 };
 
 /**
@@ -21521,11 +20996,12 @@ export type SiteUpdateEmailBroadcastInput = {
 };
 
 /**
- * Change an Event source: today, whether it is declared to receive only from server-side sources
+ * Replace an input's name and its server-only declaration.
  */
 export type SiteUpdateEventSourceInput = {
+  name: EventSourceInputLabel;
   /**
-   * True when every source connected to the platform's destination runs on a server, so its Identify calls are proven
+   * True when every source connected to the platform's destination runs on a server, so its Identify calls are proven. Elevation revokes the existing Keys and issues a fresh one; lowering keeps access.
    */
   serverOnly: boolean;
 };
@@ -22210,6 +21686,12 @@ export type SiteUpdateWorkspaceInput = {
    */
   postalAddress?: PostalAddressInput | null;
   /**
+   * An IANA time zone name such as `Europe/Berlin` (ADR 0057); the zone database decides what is
+   * valid, and omitted or as read keeps it. Another zone than the stored one needs the Permission
+   * `workspace:timezone`, which Owner and Admin hold, and is refused with 403 without it.
+   */
+  timezone?: TimeZoneName;
+  /**
    * The resource's `id` as read: taken and ignored
    */
   id?: unknown;
@@ -22217,10 +21699,6 @@ export type SiteUpdateWorkspaceInput = {
    * The resource's `collectKey` as read: taken and ignored
    */
   collectKey?: unknown;
-  /**
-   * The resource's `timezone` as read: taken and ignored
-   */
-  timezone?: unknown;
   /**
    * The resource's `consentStatement` as read: taken and ignored
    */
@@ -22709,152 +22187,6 @@ export type SiteWorkspaceResource = {
    * The revision of the Workspace this answer shows (ADR 0119): a change of its settings may carry it, and it is ignored (ADR 0205). What the service keeps about it for itself (the service feed's position, the abuse detector's notices, the Setup checklist's completion) lives beside it (ADR 0168) and does not move it
    */
   revision: Revision;
-};
-
-/**
- * Set the Workspace time zone
- */
-export type SiteWorkspaceTimezoneInput = {
-  /**
-   * An IANA time zone name such as `Europe/Berlin`; the zone database decides what is valid
-   */
-  timezone: TimeZoneName;
-  /**
-   * The resource's `id` as read: taken and ignored
-   */
-  id?: unknown;
-  /**
-   * The resource's `name` as read: taken and ignored
-   */
-  name?: unknown;
-  /**
-   * The resource's `collectKey` as read: taken and ignored
-   */
-  collectKey?: unknown;
-  /**
-   * The resource's `postalAddress` as read: taken and ignored
-   */
-  postalAddress?: unknown;
-  /**
-   * The resource's `consentStatement` as read: taken and ignored
-   */
-  consentStatement?: unknown;
-  /**
-   * The resource's `consentStatementRequired` as read: taken and ignored
-   */
-  consentStatementRequired?: unknown;
-  /**
-   * The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored
-   */
-  consentStatementRequiredWithoutConfirmedOptIn?: unknown;
-  /**
-   * The resource's `requireConfirmedOptIn` as read: taken and ignored
-   */
-  requireConfirmedOptIn?: unknown;
-  /**
-   * The resource's `engagementTrackingDefault` as read: taken and ignored
-   */
-  engagementTrackingDefault?: unknown;
-  /**
-   * The resource's `requireTrackerConsent` as read: taken and ignored
-   */
-  requireTrackerConsent?: unknown;
-  /**
-   * The resource's `linkIdentityEnabled` as read: taken and ignored
-   */
-  linkIdentityEnabled?: unknown;
-  /**
-   * The resource's `linkIdentityHosts` as read: taken and ignored
-   */
-  linkIdentityHosts?: unknown;
-  /**
-   * The resource's `role` as read: taken and ignored
-   */
-  role?: unknown;
-  /**
-   * The resource's `permissions` as read: taken and ignored
-   */
-  permissions?: unknown;
-  /**
-   * The resource's `suspendedAt` as read: taken and ignored
-   */
-  suspendedAt?: unknown;
-  /**
-   * The resource's `suspensionReason` as read: taken and ignored
-   */
-  suspensionReason?: unknown;
-  /**
-   * The resource's `supportEmail` as read: taken and ignored
-   */
-  supportEmail?: unknown;
-  /**
-   * The resource's `mcpUrl` as read: taken and ignored
-   */
-  mcpUrl?: unknown;
-  /**
-   * The resource's `trackerUrl` as read: taken and ignored
-   */
-  trackerUrl?: unknown;
-  /**
-   * The resource's `formUrl` as read: taken and ignored
-   */
-  formUrl?: unknown;
-  /**
-   * The resource's `trackingTarget` as read: taken and ignored
-   */
-  trackingTarget?: unknown;
-  /**
-   * The resource's `shortLinkLength` as read: taken and ignored
-   */
-  shortLinkLength?: unknown;
-  /**
-   * The resource's `smsMaxLength` as read: taken and ignored
-   */
-  smsMaxLength?: unknown;
-  /**
-   * The resource's `holds` as read: taken and ignored
-   */
-  holds?: unknown;
-  /**
-   * The resource's `secondFactorRequiredAt` as read: taken and ignored
-   */
-  secondFactorRequiredAt?: unknown;
-  /**
-   * The resource's `marketingEmailArmedAt` as read: taken and ignored
-   */
-  marketingEmailArmedAt?: unknown;
-  /**
-   * The resource's `secondFactorGraceEndsAt` as read: taken and ignored
-   */
-  secondFactorGraceEndsAt?: unknown;
-  /**
-   * The resource's `secondFactorWithheld` as read: taken and ignored
-   */
-  secondFactorWithheld?: unknown;
-  /**
-   * The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored
-   */
-  secondFactorRequirementGraceEndsAt?: unknown;
-  /**
-   * The resource's `sendCap` as read: taken and ignored
-   */
-  sendCap?: unknown;
-  /**
-   * The resource's `accountLinkAvailable` as read: taken and ignored
-   */
-  accountLinkAvailable?: unknown;
-  /**
-   * The resource's `imageUploadAvailable` as read: taken and ignored
-   */
-  imageUploadAvailable?: unknown;
-  /**
-   * The resource's `createdAt` as read: taken and ignored
-   */
-  createdAt?: unknown;
-  /**
-   * The resource's `revision` as read: taken and ignored
-   */
-  revision?: unknown;
 };
 
 /**
@@ -25634,6 +24966,23 @@ export type SiteCustomFieldResourceParentKey = EntityId;
 /**
  * Unique identifier
  */
+export type SiteEmailBroadcastResourceKeyBroadcastId = EntityId;
+
+/**
+ * The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export type SiteEmailBroadcastResourceKeyWorkspaceId = EntityId;
+
+/**
+ * The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export type SiteEmailBroadcastResourceParentKey = EntityId;
+
+/**
+ * Unique identifier
+ */
 export type SiteEmailTemplateResourceKeyTemplateId = EntityId;
 
 /**
@@ -25653,6 +25002,55 @@ export type SiteEmailTemplateResourceParentKey = EntityId;
  * workspace resources (ADR 0043)
  */
 export type SiteEventResourceParentKey = EntityId;
+
+/**
+ * Stable identifier of the input
+ */
+export type SiteEventSourceKeyResourceKeyInputId = EntityId;
+
+/**
+ * Unique identifier
+ */
+export type SiteEventSourceKeyResourceKeyKeyId = EntityId;
+
+/**
+ * The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export type SiteEventSourceKeyResourceKeyWorkspaceId = EntityId;
+
+/**
+ * Stable identifier of the input
+ */
+export type SiteEventSourceKeyResourceParentKeyInputId = EntityId;
+
+/**
+ * The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export type SiteEventSourceKeyResourceParentKeyWorkspaceId = EntityId;
+
+/**
+ * Stable identifier of the input
+ */
+export type SiteEventSourceKeyRotationParentKeyInputId = EntityId;
+
+/**
+ * The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export type SiteEventSourceKeyRotationParentKeyWorkspaceId = EntityId;
+
+/**
+ * Stable identifier of the input
+ */
+export type SiteEventSourceResourceKeyInputId = EntityId;
+
+/**
+ * The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export type SiteEventSourceResourceKeyWorkspaceId = EntityId;
 
 /**
  * Unique identifier
@@ -25796,6 +25194,23 @@ export type SiteSegmentResourceKeyWorkspaceId = EntityId;
 export type SiteSegmentResourceParentKey = EntityId;
 
 /**
+ * Unique identifier
+ */
+export type SiteSmsBroadcastResourceKeyBroadcastId = EntityId;
+
+/**
+ * The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export type SiteSmsBroadcastResourceKeyWorkspaceId = EntityId;
+
+/**
+ * The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export type SiteSmsBroadcastResourceParentKey = EntityId;
+
+/**
  * true lists the lifted suppressions instead of the active ones; the default hides them
  */
 export type SiteSuppressionListQueryLifted = boolean;
@@ -25816,6 +25231,23 @@ export type SiteSuppressionResourceKeyWorkspaceId = EntityId;
  * workspace resources (ADR 0043)
  */
 export type SiteSuppressionResourceParentKey = EntityId;
+
+/**
+ * Unique identifier
+ */
+export type SiteTelegramBroadcastResourceKeyBroadcastId = EntityId;
+
+/**
+ * The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export type SiteTelegramBroadcastResourceKeyWorkspaceId = EntityId;
+
+/**
+ * The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export type SiteTelegramBroadcastResourceParentKey = EntityId;
 
 /**
  * Keeps the templates made for any of these purposes; every purpose when absent
@@ -27419,6 +26851,70 @@ export type SitePublicPreferencesRequestConfirmationResponses = {
 
 export type SitePublicPreferencesRequestConfirmationResponse = SitePublicPreferencesRequestConfirmationResponses[keyof SitePublicPreferencesRequestConfirmationResponses];
 
+export type SitePublicPreferencesGrantTrackingData = {
+  body?: never;
+  path: {
+    token: string;
+  };
+  query?: never;
+  url: '/preferences/{token}/engagement-tracking-grants';
+};
+
+export type SitePublicPreferencesGrantTrackingErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SitePublicPreferencesGrantTrackingError = SitePublicPreferencesGrantTrackingErrors[keyof SitePublicPreferencesGrantTrackingErrors];
+
+export type SitePublicPreferencesGrantTrackingResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SitePreferenceResult;
+};
+
+export type SitePublicPreferencesGrantTrackingResponse = SitePublicPreferencesGrantTrackingResponses[keyof SitePublicPreferencesGrantTrackingResponses];
+
+export type SitePublicPreferencesRefuseTrackingData = {
+  body?: never;
+  path: {
+    token: string;
+  };
+  query?: never;
+  url: '/preferences/{token}/engagement-tracking-refusals';
+};
+
+export type SitePublicPreferencesRefuseTrackingErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SitePublicPreferencesRefuseTrackingError = SitePublicPreferencesRefuseTrackingErrors[keyof SitePublicPreferencesRefuseTrackingErrors];
+
+export type SitePublicPreferencesRefuseTrackingResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SitePreferenceResult;
+};
+
+export type SitePublicPreferencesRefuseTrackingResponse = SitePublicPreferencesRefuseTrackingResponses[keyof SitePublicPreferencesRefuseTrackingResponses];
+
 export type SitePublicPreferencesRequestFreshLinkData = {
   body?: never;
   path: {
@@ -27514,70 +27010,6 @@ export type SitePublicPreferencesReturnToSourceResponses = {
 };
 
 export type SitePublicPreferencesReturnToSourceResponse = SitePublicPreferencesReturnToSourceResponses[keyof SitePublicPreferencesReturnToSourceResponses];
-
-export type SitePublicPreferencesGrantTrackingData = {
-  body?: never;
-  path: {
-    token: string;
-  };
-  query?: never;
-  url: '/preferences/{token}/tracking-grants';
-};
-
-export type SitePublicPreferencesGrantTrackingErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SitePublicPreferencesGrantTrackingError = SitePublicPreferencesGrantTrackingErrors[keyof SitePublicPreferencesGrantTrackingErrors];
-
-export type SitePublicPreferencesGrantTrackingResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SitePreferenceResult;
-};
-
-export type SitePublicPreferencesGrantTrackingResponse = SitePublicPreferencesGrantTrackingResponses[keyof SitePublicPreferencesGrantTrackingResponses];
-
-export type SitePublicPreferencesRefuseTrackingData = {
-  body?: never;
-  path: {
-    token: string;
-  };
-  query?: never;
-  url: '/preferences/{token}/tracking-refusals';
-};
-
-export type SitePublicPreferencesRefuseTrackingErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SitePublicPreferencesRefuseTrackingError = SitePublicPreferencesRefuseTrackingErrors[keyof SitePublicPreferencesRefuseTrackingErrors];
-
-export type SitePublicPreferencesRefuseTrackingResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SitePreferenceResult;
-};
-
-export type SitePublicPreferencesRefuseTrackingResponse = SitePublicPreferencesRefuseTrackingResponses[keyof SitePublicPreferencesRefuseTrackingResponses];
 
 export type SiteSchemaApplyMigrationsData = {
   body?: never;
@@ -27983,6 +27415,68 @@ export type SiteAuthVerificationEmailsCreateResponses = {
 
 export type SiteAuthVerificationEmailsCreateResponse = SiteAuthVerificationEmailsCreateResponses[keyof SiteAuthVerificationEmailsCreateResponses];
 
+export type SiteWorkspaceDeletionsListData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/workspace-deletions';
+};
+
+export type SiteWorkspaceDeletionsListErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteWorkspaceDeletionsListError = SiteWorkspaceDeletionsListErrors[keyof SiteWorkspaceDeletionsListErrors];
+
+export type SiteWorkspaceDeletionsListResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: Array<SiteDeletedWorkspaceResource>;
+};
+
+export type SiteWorkspaceDeletionsListResponse = SiteWorkspaceDeletionsListResponses[keyof SiteWorkspaceDeletionsListResponses];
+
+export type SiteWorkspaceDeletionsRestoreData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspace-deletions/{workspaceId}';
+};
+
+export type SiteWorkspaceDeletionsRestoreErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteWorkspaceDeletionsRestoreError = SiteWorkspaceDeletionsRestoreErrors[keyof SiteWorkspaceDeletionsRestoreErrors];
+
+export type SiteWorkspaceDeletionsRestoreResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteWorkspaceResource;
+};
+
+export type SiteWorkspaceDeletionsRestoreResponse = SiteWorkspaceDeletionsRestoreResponses[keyof SiteWorkspaceDeletionsRestoreResponses];
+
 export type SiteWorkspacesListData = {
   body?: never;
   path?: never;
@@ -28043,46 +27537,16 @@ export type SiteWorkspacesCreateResponses = {
 
 export type SiteWorkspacesCreateResponse = SiteWorkspacesCreateResponses[keyof SiteWorkspacesCreateResponses];
 
-export type SiteWorkspacesListDeletedData = {
-  body?: never;
-  path?: never;
-  query?: never;
-  url: '/workspaces/deleted';
-};
-
-export type SiteWorkspacesListDeletedErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteWorkspacesListDeletedError = SiteWorkspacesListDeletedErrors[keyof SiteWorkspacesListDeletedErrors];
-
-export type SiteWorkspacesListDeletedResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: Array<SiteDeletedWorkspaceResource>;
-};
-
-export type SiteWorkspacesListDeletedResponse = SiteWorkspacesListDeletedResponses[keyof SiteWorkspacesListDeletedResponses];
-
-export type SiteWorkspacesRestoreData = {
+export type SiteWorkspacesDeleteData = {
   body?: never;
   path: {
-    deletedWorkspaceId: EntityId;
+    workspaceId: EntityId;
   };
   query?: never;
-  url: '/workspaces/deleted/{deletedWorkspaceId}/restore';
+  url: '/workspaces/{workspaceId}';
 };
 
-export type SiteWorkspacesRestoreErrors = {
+export type SiteWorkspacesDeleteErrors = {
   /**
    * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
    * status is the response's and the body's `status`, and `code` tells apart the answers a client
@@ -28094,16 +27558,16 @@ export type SiteWorkspacesRestoreErrors = {
   default: ProblemDetails;
 };
 
-export type SiteWorkspacesRestoreError = SiteWorkspacesRestoreErrors[keyof SiteWorkspacesRestoreErrors];
+export type SiteWorkspacesDeleteError = SiteWorkspacesDeleteErrors[keyof SiteWorkspacesDeleteErrors];
 
-export type SiteWorkspacesRestoreResponses = {
+export type SiteWorkspacesDeleteResponses = {
   /**
    * The request has succeeded.
    */
-  200: SiteWorkspaceResource;
+  200: SiteDeletedWorkspaceResource;
 };
 
-export type SiteWorkspacesRestoreResponse = SiteWorkspacesRestoreResponses[keyof SiteWorkspacesRestoreResponses];
+export type SiteWorkspacesDeleteResponse = SiteWorkspacesDeleteResponses[keyof SiteWorkspacesDeleteResponses];
 
 export type SiteWorkspacesGetData = {
   body?: never;
@@ -28169,16 +27633,16 @@ export type SiteWorkspacesUpdateResponses = {
 
 export type SiteWorkspacesUpdateResponse = SiteWorkspacesUpdateResponses[keyof SiteWorkspacesUpdateResponses];
 
-export type SiteWorkspacesAccountLinkData = {
+export type SiteWorkspacesMintAccountLinkTokenData = {
   body?: never;
   path: {
     workspaceId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/account-link';
+  url: '/workspaces/{workspaceId}/account-link-tokens';
 };
 
-export type SiteWorkspacesAccountLinkErrors = {
+export type SiteWorkspacesMintAccountLinkTokenErrors = {
   /**
    * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
    * status is the response's and the body's `status`, and `code` tells apart the answers a client
@@ -28190,16 +27654,16 @@ export type SiteWorkspacesAccountLinkErrors = {
   default: ProblemDetails;
 };
 
-export type SiteWorkspacesAccountLinkError = SiteWorkspacesAccountLinkErrors[keyof SiteWorkspacesAccountLinkErrors];
+export type SiteWorkspacesMintAccountLinkTokenError = SiteWorkspacesMintAccountLinkTokenErrors[keyof SiteWorkspacesMintAccountLinkTokenErrors];
 
-export type SiteWorkspacesAccountLinkResponses = {
+export type SiteWorkspacesMintAccountLinkTokenResponses = {
   /**
    * The request has succeeded.
    */
   200: SiteAccountLinkResource;
 };
 
-export type SiteWorkspacesAccountLinkResponse = SiteWorkspacesAccountLinkResponses[keyof SiteWorkspacesAccountLinkResponses];
+export type SiteWorkspacesMintAccountLinkTokenResponse = SiteWorkspacesMintAccountLinkTokenResponses[keyof SiteWorkspacesMintAccountLinkTokenResponses];
 
 export type SiteAgentConnectionsListData = {
   body?: never;
@@ -29118,42 +28582,6 @@ export type SiteAutomationsCreateResponses = {
 
 export type SiteAutomationsCreateResponse = SiteAutomationsCreateResponses[keyof SiteAutomationsCreateResponses];
 
-export type SiteAutomationsDryRunHttpStepData = {
-  body: DryRunHttpStepInput;
-  path: {
-    /**
-     * The Workspace id: its short opaque public address and the route key for nested
-     * workspace resources (ADR 0043)
-     */
-    workspaceId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/automations/dry-run-http-step';
-};
-
-export type SiteAutomationsDryRunHttpStepErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteAutomationsDryRunHttpStepError = SiteAutomationsDryRunHttpStepErrors[keyof SiteAutomationsDryRunHttpStepErrors];
-
-export type SiteAutomationsDryRunHttpStepResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: DryRunHttpStepResult;
-};
-
-export type SiteAutomationsDryRunHttpStepResponse = SiteAutomationsDryRunHttpStepResponses[keyof SiteAutomationsDryRunHttpStepResponses];
-
 export type SiteAutomationEnrollmentTargetsListData = {
   body?: never;
   path: {
@@ -29252,42 +28680,6 @@ export type SiteAutomationEnrollmentTargetsGetResponses = {
 };
 
 export type SiteAutomationEnrollmentTargetsGetResponse = SiteAutomationEnrollmentTargetsGetResponses[keyof SiteAutomationEnrollmentTargetsGetResponses];
-
-export type SiteAutomationsUnknownPathData = {
-  body: BranchUnknownPathInput;
-  path: {
-    /**
-     * The Workspace id: its short opaque public address and the route key for nested
-     * workspace resources (ADR 0043)
-     */
-    workspaceId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/automations/unknown-path';
-};
-
-export type SiteAutomationsUnknownPathErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteAutomationsUnknownPathError = SiteAutomationsUnknownPathErrors[keyof SiteAutomationsUnknownPathErrors];
-
-export type SiteAutomationsUnknownPathResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: BranchUnknownPathResult;
-};
-
-export type SiteAutomationsUnknownPathResponse = SiteAutomationsUnknownPathResponses[keyof SiteAutomationsUnknownPathResponses];
 
 export type SiteAutomationsGetData = {
   body?: never;
@@ -29523,40 +28915,6 @@ export type SiteEnrollmentsListResponses = {
 };
 
 export type SiteEnrollmentsListResponse = SiteEnrollmentsListResponses[keyof SiteEnrollmentsListResponses];
-
-export type SiteEnrollmentsGetData = {
-  body?: never;
-  path: {
-    workspaceId: EntityId;
-    automationId: EntityId;
-    enrollmentId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/automations/{automationId}/enrollments/{enrollmentId}';
-};
-
-export type SiteEnrollmentsGetErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteEnrollmentsGetError = SiteEnrollmentsGetErrors[keyof SiteEnrollmentsGetErrors];
-
-export type SiteEnrollmentsGetResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: EnrollmentResource;
-};
-
-export type SiteEnrollmentsGetResponse = SiteEnrollmentsGetResponses[keyof SiteEnrollmentsGetResponses];
 
 export type SiteAutomationPathPreviewsPreviewData = {
   body: PathPreviewInput;
@@ -30041,402 +29399,6 @@ export type SiteBroadcastsListResponses = {
 };
 
 export type SiteBroadcastsListResponse = SiteBroadcastsListResponses[keyof SiteBroadcastsListResponses];
-
-export type SiteEmailBroadcastsCreateData = {
-  body: SiteCreateEmailBroadcastInput;
-  path: {
-    workspaceId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/broadcasts/email';
-};
-
-export type SiteEmailBroadcastsCreateErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteEmailBroadcastsCreateError = SiteEmailBroadcastsCreateErrors[keyof SiteEmailBroadcastsCreateErrors];
-
-export type SiteEmailBroadcastsCreateResponses = {
-  /**
-   * The request has succeeded and a new resource has been created as a result.
-   */
-  201: SiteEmailBroadcastResource;
-};
-
-export type SiteEmailBroadcastsCreateResponse = SiteEmailBroadcastsCreateResponses[keyof SiteEmailBroadcastsCreateResponses];
-
-export type SiteEmailBroadcastsGetData = {
-  body?: never;
-  path: {
-    workspaceId: EntityId;
-    broadcastId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/broadcasts/email/{broadcastId}';
-};
-
-export type SiteEmailBroadcastsGetErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteEmailBroadcastsGetError = SiteEmailBroadcastsGetErrors[keyof SiteEmailBroadcastsGetErrors];
-
-export type SiteEmailBroadcastsGetResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SiteEmailBroadcastResource;
-};
-
-export type SiteEmailBroadcastsGetResponse = SiteEmailBroadcastsGetResponses[keyof SiteEmailBroadcastsGetResponses];
-
-export type SiteEmailBroadcastsUpdateData = {
-  body: SiteUpdateEmailBroadcastInput;
-  path: {
-    workspaceId: EntityId;
-    broadcastId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/broadcasts/email/{broadcastId}';
-};
-
-export type SiteEmailBroadcastsUpdateErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteEmailBroadcastsUpdateError = SiteEmailBroadcastsUpdateErrors[keyof SiteEmailBroadcastsUpdateErrors];
-
-export type SiteEmailBroadcastsUpdateResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SiteEmailBroadcastResource;
-};
-
-export type SiteEmailBroadcastsUpdateResponse = SiteEmailBroadcastsUpdateResponses[keyof SiteEmailBroadcastsUpdateResponses];
-
-export type SiteEmailBroadcastsTestSendData = {
-  body: SiteTestSendEmailBroadcastInput;
-  path: {
-    workspaceId: EntityId;
-    broadcastId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/broadcasts/email/{broadcastId}/test-send';
-};
-
-export type SiteEmailBroadcastsTestSendErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteEmailBroadcastsTestSendError = SiteEmailBroadcastsTestSendErrors[keyof SiteEmailBroadcastsTestSendErrors];
-
-export type SiteEmailBroadcastsTestSendResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: TestSendEmailBroadcastResult;
-};
-
-export type SiteEmailBroadcastsTestSendResponse = SiteEmailBroadcastsTestSendResponses[keyof SiteEmailBroadcastsTestSendResponses];
-
-export type SiteBroadcastsOutsideWindowData = {
-  body: SiteBroadcastOutsideWindowInput;
-  path: {
-    /**
-     * The Workspace id: its short opaque public address and the route key for nested
-     * workspace resources (ADR 0043)
-     */
-    workspaceId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/broadcasts/outside-window';
-};
-
-export type SiteBroadcastsOutsideWindowErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteBroadcastsOutsideWindowError = SiteBroadcastsOutsideWindowErrors[keyof SiteBroadcastsOutsideWindowErrors];
-
-export type SiteBroadcastsOutsideWindowResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SiteBroadcastOutsideWindowResult;
-};
-
-export type SiteBroadcastsOutsideWindowResponse = SiteBroadcastsOutsideWindowResponses[keyof SiteBroadcastsOutsideWindowResponses];
-
-export type SiteSmsBroadcastsCreateData = {
-  body: SiteCreateSmsBroadcastInput;
-  path: {
-    workspaceId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/broadcasts/sms';
-};
-
-export type SiteSmsBroadcastsCreateErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteSmsBroadcastsCreateError = SiteSmsBroadcastsCreateErrors[keyof SiteSmsBroadcastsCreateErrors];
-
-export type SiteSmsBroadcastsCreateResponses = {
-  /**
-   * The request has succeeded and a new resource has been created as a result.
-   */
-  201: SiteSmsBroadcastResource;
-};
-
-export type SiteSmsBroadcastsCreateResponse = SiteSmsBroadcastsCreateResponses[keyof SiteSmsBroadcastsCreateResponses];
-
-export type SiteSmsBroadcastsGetData = {
-  body?: never;
-  path: {
-    workspaceId: EntityId;
-    broadcastId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/broadcasts/sms/{broadcastId}';
-};
-
-export type SiteSmsBroadcastsGetErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteSmsBroadcastsGetError = SiteSmsBroadcastsGetErrors[keyof SiteSmsBroadcastsGetErrors];
-
-export type SiteSmsBroadcastsGetResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SiteSmsBroadcastResource;
-};
-
-export type SiteSmsBroadcastsGetResponse = SiteSmsBroadcastsGetResponses[keyof SiteSmsBroadcastsGetResponses];
-
-export type SiteSmsBroadcastsUpdateData = {
-  body: SiteUpdateSmsBroadcastInput;
-  path: {
-    workspaceId: EntityId;
-    broadcastId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/broadcasts/sms/{broadcastId}';
-};
-
-export type SiteSmsBroadcastsUpdateErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteSmsBroadcastsUpdateError = SiteSmsBroadcastsUpdateErrors[keyof SiteSmsBroadcastsUpdateErrors];
-
-export type SiteSmsBroadcastsUpdateResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SiteSmsBroadcastResource;
-};
-
-export type SiteSmsBroadcastsUpdateResponse = SiteSmsBroadcastsUpdateResponses[keyof SiteSmsBroadcastsUpdateResponses];
-
-export type SiteSmsBroadcastsTestSendData = {
-  body: SiteTestSendSmsBroadcastInput;
-  path: {
-    workspaceId: EntityId;
-    broadcastId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/broadcasts/sms/{broadcastId}/test-send';
-};
-
-export type SiteSmsBroadcastsTestSendErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteSmsBroadcastsTestSendError = SiteSmsBroadcastsTestSendErrors[keyof SiteSmsBroadcastsTestSendErrors];
-
-export type SiteSmsBroadcastsTestSendResponses = {
-  /**
-   * There is no content to send for this request, but the headers may be useful.
-   */
-  204: void;
-};
-
-export type SiteSmsBroadcastsTestSendResponse = SiteSmsBroadcastsTestSendResponses[keyof SiteSmsBroadcastsTestSendResponses];
-
-export type SiteTelegramBroadcastsCreateData = {
-  body: SiteCreateTelegramBroadcastInput;
-  path: {
-    workspaceId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/broadcasts/telegram';
-};
-
-export type SiteTelegramBroadcastsCreateErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteTelegramBroadcastsCreateError = SiteTelegramBroadcastsCreateErrors[keyof SiteTelegramBroadcastsCreateErrors];
-
-export type SiteTelegramBroadcastsCreateResponses = {
-  /**
-   * The request has succeeded and a new resource has been created as a result.
-   */
-  201: SiteTelegramBroadcastResource;
-};
-
-export type SiteTelegramBroadcastsCreateResponse = SiteTelegramBroadcastsCreateResponses[keyof SiteTelegramBroadcastsCreateResponses];
-
-export type SiteTelegramBroadcastsGetData = {
-  body?: never;
-  path: {
-    workspaceId: EntityId;
-    broadcastId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/broadcasts/telegram/{broadcastId}';
-};
-
-export type SiteTelegramBroadcastsGetErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteTelegramBroadcastsGetError = SiteTelegramBroadcastsGetErrors[keyof SiteTelegramBroadcastsGetErrors];
-
-export type SiteTelegramBroadcastsGetResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SiteTelegramBroadcastResource;
-};
-
-export type SiteTelegramBroadcastsGetResponse = SiteTelegramBroadcastsGetResponses[keyof SiteTelegramBroadcastsGetResponses];
-
-export type SiteTelegramBroadcastsUpdateData = {
-  body: SiteUpdateTelegramBroadcastInput;
-  path: {
-    workspaceId: EntityId;
-    broadcastId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/broadcasts/telegram/{broadcastId}';
-};
-
-export type SiteTelegramBroadcastsUpdateErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteTelegramBroadcastsUpdateError = SiteTelegramBroadcastsUpdateErrors[keyof SiteTelegramBroadcastsUpdateErrors];
-
-export type SiteTelegramBroadcastsUpdateResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SiteTelegramBroadcastResource;
-};
-
-export type SiteTelegramBroadcastsUpdateResponse = SiteTelegramBroadcastsUpdateResponses[keyof SiteTelegramBroadcastsUpdateResponses];
 
 export type SiteBroadcastsGetData = {
   body?: never;
@@ -30977,16 +29939,16 @@ export type SiteCapturedMessagesGetResponses = {
 
 export type SiteCapturedMessagesGetResponse = SiteCapturedMessagesGetResponses[keyof SiteCapturedMessagesGetResponses];
 
-export type SiteWorkspacesGetConfirmationEmailData = {
+export type SiteWorkspacesGetConfirmedOptInData = {
   body?: never;
   path: {
     workspaceId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/confirmation-email';
+  url: '/workspaces/{workspaceId}/confirmed-opt-in';
 };
 
-export type SiteWorkspacesGetConfirmationEmailErrors = {
+export type SiteWorkspacesGetConfirmedOptInErrors = {
   /**
    * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
    * status is the response's and the body's `status`, and `code` tells apart the answers a client
@@ -30998,48 +29960,16 @@ export type SiteWorkspacesGetConfirmationEmailErrors = {
   default: ProblemDetails;
 };
 
-export type SiteWorkspacesGetConfirmationEmailError = SiteWorkspacesGetConfirmationEmailErrors[keyof SiteWorkspacesGetConfirmationEmailErrors];
+export type SiteWorkspacesGetConfirmedOptInError = SiteWorkspacesGetConfirmedOptInErrors[keyof SiteWorkspacesGetConfirmedOptInErrors];
 
-export type SiteWorkspacesGetConfirmationEmailResponses = {
+export type SiteWorkspacesGetConfirmedOptInResponses = {
   /**
    * The request has succeeded.
    */
-  200: SiteConfirmationEmailResource;
+  200: SiteConfirmedOptInResource;
 };
 
-export type SiteWorkspacesGetConfirmationEmailResponse = SiteWorkspacesGetConfirmationEmailResponses[keyof SiteWorkspacesGetConfirmationEmailResponses];
-
-export type SiteWorkspacesUpdateConfirmationEmailData = {
-  body: SiteUpdateConfirmationEmailInput;
-  path: {
-    workspaceId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/confirmation-email';
-};
-
-export type SiteWorkspacesUpdateConfirmationEmailErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteWorkspacesUpdateConfirmationEmailError = SiteWorkspacesUpdateConfirmationEmailErrors[keyof SiteWorkspacesUpdateConfirmationEmailErrors];
-
-export type SiteWorkspacesUpdateConfirmationEmailResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SiteConfirmationEmailResource;
-};
-
-export type SiteWorkspacesUpdateConfirmationEmailResponse = SiteWorkspacesUpdateConfirmationEmailResponses[keyof SiteWorkspacesUpdateConfirmationEmailResponses];
+export type SiteWorkspacesGetConfirmedOptInResponse = SiteWorkspacesGetConfirmedOptInResponses[keyof SiteWorkspacesGetConfirmedOptInResponses];
 
 export type SiteWorkspacesSetConfirmedOptInData = {
   body: SiteSetConfirmedOptInInput;
@@ -31068,7 +29998,7 @@ export type SiteWorkspacesSetConfirmedOptInResponses = {
   /**
    * The request has succeeded.
    */
-  200: SiteWorkspaceResource;
+  200: SiteConfirmedOptInResource;
 };
 
 export type SiteWorkspacesSetConfirmedOptInResponse = SiteWorkspacesSetConfirmedOptInResponses[keyof SiteWorkspacesSetConfirmedOptInResponses];
@@ -31888,7 +30818,7 @@ export type SiteWorkspacesStateConsentData = {
     workspaceId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/consent-statement';
+  url: '/workspaces/{workspaceId}/consent-statements';
 };
 
 export type SiteWorkspacesStateConsentErrors = {
@@ -31909,7 +30839,7 @@ export type SiteWorkspacesStateConsentResponses = {
   /**
    * The request has succeeded.
    */
-  200: SiteWorkspaceResource;
+  200: SiteConsentStatement;
 };
 
 export type SiteWorkspacesStateConsentResponse = SiteWorkspacesStateConsentResponses[keyof SiteWorkspacesStateConsentResponses];
@@ -32182,7 +31112,7 @@ export type SiteContactImportsReportLinkData = {
     importId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/contact-imports/{importId}/report-link';
+  url: '/workspaces/{workspaceId}/contact-imports/{importId}/report-links';
 };
 
 export type SiteContactImportsReportLinkErrors = {
@@ -32718,10 +31648,6 @@ export type SiteConfirmationRequestsCreateResponses = {
    * The request has succeeded.
    */
   200: ConfirmationRequestResult;
-  /**
-   * The request has been accepted for processing, but processing has not yet completed.
-   */
-  202: ConfirmationRequestResult;
 };
 
 export type SiteConfirmationRequestsCreateResponse = SiteConfirmationRequestsCreateResponses[keyof SiteConfirmationRequestsCreateResponses];
@@ -32759,17 +31685,17 @@ export type SiteContactConsentsGetResponses = {
 
 export type SiteContactConsentsGetResponse = SiteContactConsentsGetResponses[keyof SiteContactConsentsGetResponses];
 
-export type SiteEngagementTrackingCreateData = {
+export type SiteEngagementTrackingGrantsCreateData = {
   body: SiteRecordEngagementTrackingInput;
   path: {
     workspaceId: EntityId;
     contactId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking';
+  url: '/workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking-grants';
 };
 
-export type SiteEngagementTrackingCreateErrors = {
+export type SiteEngagementTrackingGrantsCreateErrors = {
   /**
    * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
    * status is the response's and the body's `status`, and `code` tells apart the answers a client
@@ -32781,16 +31707,49 @@ export type SiteEngagementTrackingCreateErrors = {
   default: ProblemDetails;
 };
 
-export type SiteEngagementTrackingCreateError = SiteEngagementTrackingCreateErrors[keyof SiteEngagementTrackingCreateErrors];
+export type SiteEngagementTrackingGrantsCreateError = SiteEngagementTrackingGrantsCreateErrors[keyof SiteEngagementTrackingGrantsCreateErrors];
 
-export type SiteEngagementTrackingCreateResponses = {
+export type SiteEngagementTrackingGrantsCreateResponses = {
   /**
    * The request has succeeded.
    */
   200: EngagementTrackingObservationResult;
 };
 
-export type SiteEngagementTrackingCreateResponse = SiteEngagementTrackingCreateResponses[keyof SiteEngagementTrackingCreateResponses];
+export type SiteEngagementTrackingGrantsCreateResponse = SiteEngagementTrackingGrantsCreateResponses[keyof SiteEngagementTrackingGrantsCreateResponses];
+
+export type SiteEngagementTrackingRefusalsCreateData = {
+  body: SiteRecordEngagementTrackingInput;
+  path: {
+    workspaceId: EntityId;
+    contactId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking-refusals';
+};
+
+export type SiteEngagementTrackingRefusalsCreateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteEngagementTrackingRefusalsCreateError = SiteEngagementTrackingRefusalsCreateErrors[keyof SiteEngagementTrackingRefusalsCreateErrors];
+
+export type SiteEngagementTrackingRefusalsCreateResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: EngagementTrackingObservationResult;
+};
+
+export type SiteEngagementTrackingRefusalsCreateResponse = SiteEngagementTrackingRefusalsCreateResponses[keyof SiteEngagementTrackingRefusalsCreateResponses];
 
 export type SiteContactOptOutsCreateData = {
   body: ContactOptOutInput;
@@ -33331,38 +32290,6 @@ export type SiteDataSourcesListResponses = {
 
 export type SiteDataSourcesListResponse = SiteDataSourcesListResponses[keyof SiteDataSourcesListResponses];
 
-export type SiteWorkspacesDeleteData = {
-  body: SiteDeleteWorkspaceInput;
-  path: {
-    workspaceId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/delete';
-};
-
-export type SiteWorkspacesDeleteErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteWorkspacesDeleteError = SiteWorkspacesDeleteErrors[keyof SiteWorkspacesDeleteErrors];
-
-export type SiteWorkspacesDeleteResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SiteDeletedWorkspaceResource;
-};
-
-export type SiteWorkspacesDeleteResponse = SiteWorkspacesDeleteResponses[keyof SiteWorkspacesDeleteResponses];
-
 export type SiteDomainJoinGetData = {
   body?: never;
   path: {
@@ -33427,13 +32354,169 @@ export type SiteDomainJoinSetResponses = {
 
 export type SiteDomainJoinSetResponse = SiteDomainJoinSetResponses[keyof SiteDomainJoinSetResponses];
 
+export type SiteEmailBroadcastsCreateData = {
+  body: SiteCreateEmailBroadcastInput;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/email-broadcasts';
+};
+
+export type SiteEmailBroadcastsCreateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteEmailBroadcastsCreateError = SiteEmailBroadcastsCreateErrors[keyof SiteEmailBroadcastsCreateErrors];
+
+export type SiteEmailBroadcastsCreateResponses = {
+  /**
+   * The request has succeeded and a new resource has been created as a result.
+   */
+  201: SiteEmailBroadcastResource;
+};
+
+export type SiteEmailBroadcastsCreateResponse = SiteEmailBroadcastsCreateResponses[keyof SiteEmailBroadcastsCreateResponses];
+
+export type SiteEmailBroadcastsGetData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Unique identifier
+     */
+    broadcastId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/email-broadcasts/{broadcastId}';
+};
+
+export type SiteEmailBroadcastsGetErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteEmailBroadcastsGetError = SiteEmailBroadcastsGetErrors[keyof SiteEmailBroadcastsGetErrors];
+
+export type SiteEmailBroadcastsGetResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteEmailBroadcastResource;
+};
+
+export type SiteEmailBroadcastsGetResponse = SiteEmailBroadcastsGetResponses[keyof SiteEmailBroadcastsGetResponses];
+
+export type SiteEmailBroadcastsUpdateData = {
+  body: SiteUpdateEmailBroadcastInput;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Unique identifier
+     */
+    broadcastId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/email-broadcasts/{broadcastId}';
+};
+
+export type SiteEmailBroadcastsUpdateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteEmailBroadcastsUpdateError = SiteEmailBroadcastsUpdateErrors[keyof SiteEmailBroadcastsUpdateErrors];
+
+export type SiteEmailBroadcastsUpdateResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteEmailBroadcastResource;
+};
+
+export type SiteEmailBroadcastsUpdateResponse = SiteEmailBroadcastsUpdateResponses[keyof SiteEmailBroadcastsUpdateResponses];
+
+export type SiteEmailBroadcastsTestSendData = {
+  body: SiteTestSendEmailBroadcastInput;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Unique identifier
+     */
+    broadcastId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/email-broadcasts/{broadcastId}/test-send';
+};
+
+export type SiteEmailBroadcastsTestSendErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteEmailBroadcastsTestSendError = SiteEmailBroadcastsTestSendErrors[keyof SiteEmailBroadcastsTestSendErrors];
+
+export type SiteEmailBroadcastsTestSendResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: TestSendEmailBroadcastResult;
+};
+
+export type SiteEmailBroadcastsTestSendResponse = SiteEmailBroadcastsTestSendResponses[keyof SiteEmailBroadcastsTestSendResponses];
+
 export type SiteEmailPreviewRenderData = {
   body: SitePreviewEmailInput;
   path: {
     workspaceId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/email-preview';
+  url: '/workspaces/{workspaceId}/email-previews';
 };
 
 export type SiteEmailPreviewRenderErrors = {
@@ -33458,6 +32541,38 @@ export type SiteEmailPreviewRenderResponses = {
 };
 
 export type SiteEmailPreviewRenderResponse = SiteEmailPreviewRenderResponses[keyof SiteEmailPreviewRenderResponses];
+
+export type SiteWorkspacesGetEngagementTrackingDefaultData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/engagement-tracking-default';
+};
+
+export type SiteWorkspacesGetEngagementTrackingDefaultErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteWorkspacesGetEngagementTrackingDefaultError = SiteWorkspacesGetEngagementTrackingDefaultErrors[keyof SiteWorkspacesGetEngagementTrackingDefaultErrors];
+
+export type SiteWorkspacesGetEngagementTrackingDefaultResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteEngagementTrackingDefaultResource;
+};
+
+export type SiteWorkspacesGetEngagementTrackingDefaultResponse = SiteWorkspacesGetEngagementTrackingDefaultResponses[keyof SiteWorkspacesGetEngagementTrackingDefaultResponses];
 
 export type SiteWorkspacesSetEngagementTrackingDefaultData = {
   body: SiteSetEngagementTrackingDefaultInput;
@@ -33486,10 +32601,447 @@ export type SiteWorkspacesSetEngagementTrackingDefaultResponses = {
   /**
    * The request has succeeded.
    */
-  200: SiteWorkspaceResource;
+  200: SiteEngagementTrackingDefaultResource;
 };
 
 export type SiteWorkspacesSetEngagementTrackingDefaultResponse = SiteWorkspacesSetEngagementTrackingDefaultResponses[keyof SiteWorkspacesSetEngagementTrackingDefaultResponses];
+
+export type SiteEnrollmentsGetData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+    enrollmentId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/enrollments/{enrollmentId}';
+};
+
+export type SiteEnrollmentsGetErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteEnrollmentsGetError = SiteEnrollmentsGetErrors[keyof SiteEnrollmentsGetErrors];
+
+export type SiteEnrollmentsGetResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: EnrollmentResource;
+};
+
+export type SiteEnrollmentsGetResponse = SiteEnrollmentsGetResponses[keyof SiteEnrollmentsGetResponses];
+
+export type SiteEventSourcesUpdateData = {
+  body: SiteUpdateEventSourceInput;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Stable identifier of the input
+     */
+    inputId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/event-source-inputs/{inputId}';
+};
+
+export type SiteEventSourcesUpdateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteEventSourcesUpdateError = SiteEventSourcesUpdateErrors[keyof SiteEventSourcesUpdateErrors];
+
+export type SiteEventSourcesUpdateResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteEventSourceTrustResponse;
+};
+
+export type SiteEventSourcesUpdateResponse = SiteEventSourcesUpdateResponses[keyof SiteEventSourcesUpdateResponses];
+
+export type SiteEventSourcesArchiveData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Stable identifier of the input
+     */
+    inputId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/event-source-inputs/{inputId}/archive';
+};
+
+export type SiteEventSourcesArchiveErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteEventSourcesArchiveError = SiteEventSourcesArchiveErrors[keyof SiteEventSourcesArchiveErrors];
+
+export type SiteEventSourcesArchiveResponses = {
+  /**
+   * There is no content to send for this request, but the headers may be useful.
+   */
+  204: void;
+};
+
+export type SiteEventSourcesArchiveResponse = SiteEventSourcesArchiveResponses[keyof SiteEventSourcesArchiveResponses];
+
+export type SiteEventSourcesDisableData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Stable identifier of the input
+     */
+    inputId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/event-source-inputs/{inputId}/disable';
+};
+
+export type SiteEventSourcesDisableErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteEventSourcesDisableError = SiteEventSourcesDisableErrors[keyof SiteEventSourcesDisableErrors];
+
+export type SiteEventSourcesDisableResponses = {
+  /**
+   * There is no content to send for this request, but the headers may be useful.
+   */
+  204: void;
+};
+
+export type SiteEventSourcesDisableResponse = SiteEventSourcesDisableResponses[keyof SiteEventSourcesDisableResponses];
+
+export type SiteEventSourcesEnableData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Stable identifier of the input
+     */
+    inputId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/event-source-inputs/{inputId}/enable';
+};
+
+export type SiteEventSourcesEnableErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteEventSourcesEnableError = SiteEventSourcesEnableErrors[keyof SiteEventSourcesEnableErrors];
+
+export type SiteEventSourcesEnableResponses = {
+  /**
+   * There is no content to send for this request, but the headers may be useful.
+   */
+  204: void;
+};
+
+export type SiteEventSourcesEnableResponse = SiteEventSourcesEnableResponses[keyof SiteEventSourcesEnableResponses];
+
+export type SiteEventSourcesRotateKeyData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Stable identifier of the input
+     */
+    inputId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/event-source-inputs/{inputId}/key-rotations';
+};
+
+export type SiteEventSourcesRotateKeyErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteEventSourcesRotateKeyError = SiteEventSourcesRotateKeyErrors[keyof SiteEventSourcesRotateKeyErrors];
+
+export type SiteEventSourcesRotateKeyResponses = {
+  /**
+   * The request has succeeded and a new resource has been created as a result.
+   */
+  201: SiteEventSourceKeyResponse;
+};
+
+export type SiteEventSourcesRotateKeyResponse = SiteEventSourcesRotateKeyResponses[keyof SiteEventSourcesRotateKeyResponses];
+
+export type SiteEventSourcesRevokeKeysData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Stable identifier of the input
+     */
+    inputId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/event-source-inputs/{inputId}/keys';
+};
+
+export type SiteEventSourcesRevokeKeysErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteEventSourcesRevokeKeysError = SiteEventSourcesRevokeKeysErrors[keyof SiteEventSourcesRevokeKeysErrors];
+
+export type SiteEventSourcesRevokeKeysResponses = {
+  /**
+   * There is no content to send for this request, but the headers may be useful.
+   */
+  204: void;
+};
+
+export type SiteEventSourcesRevokeKeysResponse = SiteEventSourcesRevokeKeysResponses[keyof SiteEventSourcesRevokeKeysResponses];
+
+export type SiteEventSourcesListKeysData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Stable identifier of the input
+     */
+    inputId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/event-source-inputs/{inputId}/keys';
+};
+
+export type SiteEventSourcesListKeysErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteEventSourcesListKeysError = SiteEventSourcesListKeysErrors[keyof SiteEventSourcesListKeysErrors];
+
+export type SiteEventSourcesListKeysResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: Array<SiteEventSourceKeyResource>;
+};
+
+export type SiteEventSourcesListKeysResponse = SiteEventSourcesListKeysResponses[keyof SiteEventSourcesListKeysResponses];
+
+export type SiteEventSourcesIssueKeyData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Stable identifier of the input
+     */
+    inputId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/event-source-inputs/{inputId}/keys';
+};
+
+export type SiteEventSourcesIssueKeyErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteEventSourcesIssueKeyError = SiteEventSourcesIssueKeyErrors[keyof SiteEventSourcesIssueKeyErrors];
+
+export type SiteEventSourcesIssueKeyResponses = {
+  /**
+   * The request has succeeded and a new resource has been created as a result.
+   */
+  201: SiteEventSourceKeyResponse;
+};
+
+export type SiteEventSourcesIssueKeyResponse = SiteEventSourcesIssueKeyResponses[keyof SiteEventSourcesIssueKeyResponses];
+
+export type SiteEventSourcesRetireKeyData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Stable identifier of the input
+     */
+    inputId: EntityId;
+    /**
+     * Unique identifier
+     */
+    keyId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/event-source-inputs/{inputId}/keys/{keyId}';
+};
+
+export type SiteEventSourcesRetireKeyErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteEventSourcesRetireKeyError = SiteEventSourcesRetireKeyErrors[keyof SiteEventSourcesRetireKeyErrors];
+
+export type SiteEventSourcesRetireKeyResponses = {
+  /**
+   * There is no content to send for this request, but the headers may be useful.
+   */
+  204: void;
+};
+
+export type SiteEventSourcesRetireKeyResponse = SiteEventSourcesRetireKeyResponses[keyof SiteEventSourcesRetireKeyResponses];
+
+export type SiteEventSourcesUnarchiveData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Stable identifier of the input
+     */
+    inputId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/event-source-inputs/{inputId}/unarchive';
+};
+
+export type SiteEventSourcesUnarchiveErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteEventSourcesUnarchiveError = SiteEventSourcesUnarchiveErrors[keyof SiteEventSourcesUnarchiveErrors];
+
+export type SiteEventSourcesUnarchiveResponses = {
+  /**
+   * There is no content to send for this request, but the headers may be useful.
+   */
+  204: void;
+};
+
+export type SiteEventSourcesUnarchiveResponse = SiteEventSourcesUnarchiveResponses[keyof SiteEventSourcesUnarchiveResponses];
 
 export type SiteEventSourcesListData = {
   body?: never;
@@ -33555,346 +33107,6 @@ export type SiteEventSourcesAddInputResponses = {
 };
 
 export type SiteEventSourcesAddInputResponse = SiteEventSourcesAddInputResponses[keyof SiteEventSourcesAddInputResponses];
-
-export type SiteEventSourcesUpdateData = {
-  body: SiteUpdateEventSourceInput;
-  path: {
-    workspaceId: EntityId;
-    platform: string;
-    inputId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}';
-};
-
-export type SiteEventSourcesUpdateErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteEventSourcesUpdateError = SiteEventSourcesUpdateErrors[keyof SiteEventSourcesUpdateErrors];
-
-export type SiteEventSourcesUpdateResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SiteEventSourceTrustResponse;
-};
-
-export type SiteEventSourcesUpdateResponse = SiteEventSourcesUpdateResponses[keyof SiteEventSourcesUpdateResponses];
-
-export type SiteEventSourcesArchiveData = {
-  body?: never;
-  path: {
-    workspaceId: EntityId;
-    platform: string;
-    inputId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/archive';
-};
-
-export type SiteEventSourcesArchiveErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteEventSourcesArchiveError = SiteEventSourcesArchiveErrors[keyof SiteEventSourcesArchiveErrors];
-
-export type SiteEventSourcesArchiveResponses = {
-  /**
-   * There is no content to send for this request, but the headers may be useful.
-   */
-  204: void;
-};
-
-export type SiteEventSourcesArchiveResponse = SiteEventSourcesArchiveResponses[keyof SiteEventSourcesArchiveResponses];
-
-export type SiteEventSourcesDisableData = {
-  body?: never;
-  path: {
-    workspaceId: EntityId;
-    platform: string;
-    inputId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/disable';
-};
-
-export type SiteEventSourcesDisableErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteEventSourcesDisableError = SiteEventSourcesDisableErrors[keyof SiteEventSourcesDisableErrors];
-
-export type SiteEventSourcesDisableResponses = {
-  /**
-   * There is no content to send for this request, but the headers may be useful.
-   */
-  204: void;
-};
-
-export type SiteEventSourcesDisableResponse = SiteEventSourcesDisableResponses[keyof SiteEventSourcesDisableResponses];
-
-export type SiteEventSourcesEnableData = {
-  body?: never;
-  path: {
-    workspaceId: EntityId;
-    platform: string;
-    inputId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/enable';
-};
-
-export type SiteEventSourcesEnableErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteEventSourcesEnableError = SiteEventSourcesEnableErrors[keyof SiteEventSourcesEnableErrors];
-
-export type SiteEventSourcesEnableResponses = {
-  /**
-   * There is no content to send for this request, but the headers may be useful.
-   */
-  204: void;
-};
-
-export type SiteEventSourcesEnableResponse = SiteEventSourcesEnableResponses[keyof SiteEventSourcesEnableResponses];
-
-export type SiteEventSourcesRevokeKeyData = {
-  body?: never;
-  path: {
-    workspaceId: EntityId;
-    platform: string;
-    inputId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key';
-};
-
-export type SiteEventSourcesRevokeKeyErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteEventSourcesRevokeKeyError = SiteEventSourcesRevokeKeyErrors[keyof SiteEventSourcesRevokeKeyErrors];
-
-export type SiteEventSourcesRevokeKeyResponses = {
-  /**
-   * There is no content to send for this request, but the headers may be useful.
-   */
-  204: void;
-};
-
-export type SiteEventSourcesRevokeKeyResponse = SiteEventSourcesRevokeKeyResponses[keyof SiteEventSourcesRevokeKeyResponses];
-
-export type SiteEventSourcesReissueKeyData = {
-  body?: never;
-  path: {
-    workspaceId: EntityId;
-    platform: string;
-    inputId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key';
-};
-
-export type SiteEventSourcesReissueKeyErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteEventSourcesReissueKeyError = SiteEventSourcesReissueKeyErrors[keyof SiteEventSourcesReissueKeyErrors];
-
-export type SiteEventSourcesReissueKeyResponses = {
-  /**
-   * The request has succeeded and a new resource has been created as a result.
-   */
-  201: SiteEventSourceKeyResponse;
-};
-
-export type SiteEventSourcesReissueKeyResponse = SiteEventSourcesReissueKeyResponses[keyof SiteEventSourcesReissueKeyResponses];
-
-export type SiteEventSourcesRetirePreviousKeyData = {
-  body?: never;
-  path: {
-    workspaceId: EntityId;
-    platform: string;
-    inputId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key/previous';
-};
-
-export type SiteEventSourcesRetirePreviousKeyErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteEventSourcesRetirePreviousKeyError = SiteEventSourcesRetirePreviousKeyErrors[keyof SiteEventSourcesRetirePreviousKeyErrors];
-
-export type SiteEventSourcesRetirePreviousKeyResponses = {
-  /**
-   * There is no content to send for this request, but the headers may be useful.
-   */
-  204: void;
-};
-
-export type SiteEventSourcesRetirePreviousKeyResponse = SiteEventSourcesRetirePreviousKeyResponses[keyof SiteEventSourcesRetirePreviousKeyResponses];
-
-export type SiteEventSourcesRotateKeyData = {
-  body?: never;
-  path: {
-    workspaceId: EntityId;
-    platform: string;
-    inputId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/key/rotate';
-};
-
-export type SiteEventSourcesRotateKeyErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteEventSourcesRotateKeyError = SiteEventSourcesRotateKeyErrors[keyof SiteEventSourcesRotateKeyErrors];
-
-export type SiteEventSourcesRotateKeyResponses = {
-  /**
-   * The request has succeeded and a new resource has been created as a result.
-   */
-  201: SiteEventSourceKeyResponse;
-};
-
-export type SiteEventSourcesRotateKeyResponse = SiteEventSourcesRotateKeyResponses[keyof SiteEventSourcesRotateKeyResponses];
-
-export type SiteEventSourcesRenameInputData = {
-  body: SiteEventSourceInputName;
-  path: {
-    workspaceId: EntityId;
-    platform: string;
-    inputId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/name';
-};
-
-export type SiteEventSourcesRenameInputErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteEventSourcesRenameInputError = SiteEventSourcesRenameInputErrors[keyof SiteEventSourcesRenameInputErrors];
-
-export type SiteEventSourcesRenameInputResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SiteEventSourceResource;
-};
-
-export type SiteEventSourcesRenameInputResponse = SiteEventSourcesRenameInputResponses[keyof SiteEventSourcesRenameInputResponses];
-
-export type SiteEventSourcesUnarchiveData = {
-  body?: never;
-  path: {
-    workspaceId: EntityId;
-    platform: string;
-    inputId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/event-sources/{platform}/inputs/{inputId}/unarchive';
-};
-
-export type SiteEventSourcesUnarchiveErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteEventSourcesUnarchiveError = SiteEventSourcesUnarchiveErrors[keyof SiteEventSourcesUnarchiveErrors];
-
-export type SiteEventSourcesUnarchiveResponses = {
-  /**
-   * There is no content to send for this request, but the headers may be useful.
-   */
-  204: void;
-};
-
-export type SiteEventSourcesUnarchiveResponse = SiteEventSourcesUnarchiveResponses[keyof SiteEventSourcesUnarchiveResponses];
 
 export type SiteEventsListData = {
   body?: never;
@@ -34102,6 +33314,38 @@ export type SiteEventsPropertyKeysResponses = {
 };
 
 export type SiteEventsPropertyKeysResponse = SiteEventsPropertyKeysResponses[keyof SiteEventsPropertyKeysResponses];
+
+export type SiteAutomationsPreviewHttpStepData = {
+  body: DryRunHttpStepInput;
+  path: {
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/http-step-previews';
+};
+
+export type SiteAutomationsPreviewHttpStepErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteAutomationsPreviewHttpStepError = SiteAutomationsPreviewHttpStepErrors[keyof SiteAutomationsPreviewHttpStepErrors];
+
+export type SiteAutomationsPreviewHttpStepResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: DryRunHttpStepResult;
+};
+
+export type SiteAutomationsPreviewHttpStepResponse = SiteAutomationsPreviewHttpStepResponses[keyof SiteAutomationsPreviewHttpStepResponses];
 
 export type SiteIdentitySecretGetData = {
   body?: never;
@@ -34951,16 +34195,16 @@ export type SiteJoinLinkCreateResponses = {
 
 export type SiteJoinLinkCreateResponse = SiteJoinLinkCreateResponses[keyof SiteJoinLinkCreateResponses];
 
-export type SiteWorkspacesLeaveData = {
+export type SiteWorkspacesGetLinkIdentityData = {
   body?: never;
   path: {
     workspaceId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/leave';
+  url: '/workspaces/{workspaceId}/link-identity';
 };
 
-export type SiteWorkspacesLeaveErrors = {
+export type SiteWorkspacesGetLinkIdentityErrors = {
   /**
    * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
    * status is the response's and the body's `status`, and `code` tells apart the answers a client
@@ -34972,16 +34216,16 @@ export type SiteWorkspacesLeaveErrors = {
   default: ProblemDetails;
 };
 
-export type SiteWorkspacesLeaveError = SiteWorkspacesLeaveErrors[keyof SiteWorkspacesLeaveErrors];
+export type SiteWorkspacesGetLinkIdentityError = SiteWorkspacesGetLinkIdentityErrors[keyof SiteWorkspacesGetLinkIdentityErrors];
 
-export type SiteWorkspacesLeaveResponses = {
+export type SiteWorkspacesGetLinkIdentityResponses = {
   /**
-   * There is no content to send for this request, but the headers may be useful.
+   * The request has succeeded.
    */
-  204: void;
+  200: SiteLinkIdentityResource;
 };
 
-export type SiteWorkspacesLeaveResponse = SiteWorkspacesLeaveResponses[keyof SiteWorkspacesLeaveResponses];
+export type SiteWorkspacesGetLinkIdentityResponse = SiteWorkspacesGetLinkIdentityResponses[keyof SiteWorkspacesGetLinkIdentityResponses];
 
 export type SiteWorkspacesSetLinkIdentityData = {
   body: SiteSetLinkIdentityInput;
@@ -35010,7 +34254,7 @@ export type SiteWorkspacesSetLinkIdentityResponses = {
   /**
    * The request has succeeded.
    */
-  200: SiteWorkspaceResource;
+  200: SiteLinkIdentityResource;
 };
 
 export type SiteWorkspacesSetLinkIdentityResponse = SiteWorkspacesSetLinkIdentityResponses[keyof SiteWorkspacesSetLinkIdentityResponses];
@@ -35085,6 +34329,38 @@ export type SiteLiveEventsListResponses = {
 };
 
 export type SiteLiveEventsListResponse = SiteLiveEventsListResponses[keyof SiteLiveEventsListResponses];
+
+export type SiteWorkspacesLeaveData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/membership';
+};
+
+export type SiteWorkspacesLeaveErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteWorkspacesLeaveError = SiteWorkspacesLeaveErrors[keyof SiteWorkspacesLeaveErrors];
+
+export type SiteWorkspacesLeaveResponses = {
+  /**
+   * There is no content to send for this request, but the headers may be useful.
+   */
+  204: void;
+};
+
+export type SiteWorkspacesLeaveResponse = SiteWorkspacesLeaveResponses[keyof SiteWorkspacesLeaveResponses];
 
 export type SiteMembershipsListData = {
   body?: never;
@@ -36449,24 +35725,17 @@ export type SiteRulesDeactivateResponses = {
 
 export type SiteRulesDeactivateResponse = SiteRulesDeactivateResponses[keyof SiteRulesDeactivateResponses];
 
-export type SiteRulesDryRunData = {
+export type SiteRulesPreviewFiringData = {
   body: DryRunRuleInput;
   path: {
-    /**
-     * The Workspace id: its short opaque public address and the route key for nested
-     * workspace resources (ADR 0043)
-     */
     workspaceId: EntityId;
-    /**
-     * Unique identifier
-     */
     ruleId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/rules/{ruleId}/dry-run';
+  url: '/workspaces/{workspaceId}/rules/{ruleId}/firing-previews';
 };
 
-export type SiteRulesDryRunErrors = {
+export type SiteRulesPreviewFiringErrors = {
   /**
    * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
    * status is the response's and the body's `status`, and `code` tells apart the answers a client
@@ -36478,16 +35747,16 @@ export type SiteRulesDryRunErrors = {
   default: ProblemDetails;
 };
 
-export type SiteRulesDryRunError = SiteRulesDryRunErrors[keyof SiteRulesDryRunErrors];
+export type SiteRulesPreviewFiringError = SiteRulesPreviewFiringErrors[keyof SiteRulesPreviewFiringErrors];
 
-export type SiteRulesDryRunResponses = {
+export type SiteRulesPreviewFiringResponses = {
   /**
    * The request has succeeded.
    */
   200: RuleDryRunResource;
 };
 
-export type SiteRulesDryRunResponse = SiteRulesDryRunResponses[keyof SiteRulesDryRunResponses];
+export type SiteRulesPreviewFiringResponse = SiteRulesPreviewFiringResponses[keyof SiteRulesPreviewFiringResponses];
 
 export type SiteRuleFiringsListData = {
   body?: never;
@@ -36707,10 +35976,42 @@ export type SiteWorkspacesLiftSecondFactorRequirementResponses = {
   /**
    * The request has succeeded.
    */
-  200: SiteWorkspaceResource;
+  200: SiteSecondFactorRequirementResource;
 };
 
 export type SiteWorkspacesLiftSecondFactorRequirementResponse = SiteWorkspacesLiftSecondFactorRequirementResponses[keyof SiteWorkspacesLiftSecondFactorRequirementResponses];
+
+export type SiteWorkspacesGetSecondFactorRequirementData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/second-factor-requirement';
+};
+
+export type SiteWorkspacesGetSecondFactorRequirementErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteWorkspacesGetSecondFactorRequirementError = SiteWorkspacesGetSecondFactorRequirementErrors[keyof SiteWorkspacesGetSecondFactorRequirementErrors];
+
+export type SiteWorkspacesGetSecondFactorRequirementResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteSecondFactorRequirementResource;
+};
+
+export type SiteWorkspacesGetSecondFactorRequirementResponse = SiteWorkspacesGetSecondFactorRequirementResponses[keyof SiteWorkspacesGetSecondFactorRequirementResponses];
 
 export type SiteWorkspacesRequireSecondFactorData = {
   body: SiteRequireSecondFactorInput;
@@ -36739,10 +36040,76 @@ export type SiteWorkspacesRequireSecondFactorResponses = {
   /**
    * The request has succeeded.
    */
-  200: SiteWorkspaceResource;
+  200: SiteSecondFactorRequirementResource;
 };
 
 export type SiteWorkspacesRequireSecondFactorResponse = SiteWorkspacesRequireSecondFactorResponses[keyof SiteWorkspacesRequireSecondFactorResponses];
+
+export type SiteSegmentErasureJobsGetData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+    erasureId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/segment-erasures/{erasureId}';
+};
+
+export type SiteSegmentErasureJobsGetErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteSegmentErasureJobsGetError = SiteSegmentErasureJobsGetErrors[keyof SiteSegmentErasureJobsGetErrors];
+
+export type SiteSegmentErasureJobsGetResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteSegmentErasureJob;
+};
+
+export type SiteSegmentErasureJobsGetResponse = SiteSegmentErasureJobsGetResponses[keyof SiteSegmentErasureJobsGetResponses];
+
+export type SiteSegmentErasureJobsStopData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+    erasureId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/segment-erasures/{erasureId}/stop';
+};
+
+export type SiteSegmentErasureJobsStopErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteSegmentErasureJobsStopError = SiteSegmentErasureJobsStopErrors[keyof SiteSegmentErasureJobsStopErrors];
+
+export type SiteSegmentErasureJobsStopResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteSegmentErasureJob;
+};
+
+export type SiteSegmentErasureJobsStopResponse = SiteSegmentErasureJobsStopResponses[keyof SiteSegmentErasureJobsStopResponses];
 
 export type SiteSegmentsListData = {
   body?: never;
@@ -37056,17 +36423,17 @@ export type SiteSegmentContactsListResponses = {
 
 export type SiteSegmentContactsListResponse = SiteSegmentContactsListResponses[keyof SiteSegmentContactsListResponses];
 
-export type SiteSegmentErasureOperationsGetData = {
+export type SiteSegmentErasurePreviewsGetData = {
   body?: never;
   path: {
     workspaceId: EntityId;
     segmentId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/segments/{segmentId}/erasure';
+  url: '/workspaces/{workspaceId}/segments/{segmentId}/erasure-preview';
 };
 
-export type SiteSegmentErasureOperationsGetErrors = {
+export type SiteSegmentErasurePreviewsGetErrors = {
   /**
    * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
    * status is the response's and the body's `status`, and `code` tells apart the answers a client
@@ -37078,28 +36445,28 @@ export type SiteSegmentErasureOperationsGetErrors = {
   default: ProblemDetails;
 };
 
-export type SiteSegmentErasureOperationsGetError = SiteSegmentErasureOperationsGetErrors[keyof SiteSegmentErasureOperationsGetErrors];
+export type SiteSegmentErasurePreviewsGetError = SiteSegmentErasurePreviewsGetErrors[keyof SiteSegmentErasurePreviewsGetErrors];
 
-export type SiteSegmentErasureOperationsGetResponses = {
+export type SiteSegmentErasurePreviewsGetResponses = {
   /**
    * The request has succeeded.
    */
   200: SiteSegmentErasure;
 };
 
-export type SiteSegmentErasureOperationsGetResponse = SiteSegmentErasureOperationsGetResponses[keyof SiteSegmentErasureOperationsGetResponses];
+export type SiteSegmentErasurePreviewsGetResponse = SiteSegmentErasurePreviewsGetResponses[keyof SiteSegmentErasurePreviewsGetResponses];
 
-export type SiteSegmentErasureOperationsStartData = {
+export type SiteSegmentErasuresStartData = {
   body: SiteStartSegmentErasureInput;
   path: {
     workspaceId: EntityId;
     segmentId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/segments/{segmentId}/erasure';
+  url: '/workspaces/{workspaceId}/segments/{segmentId}/erasures';
 };
 
-export type SiteSegmentErasureOperationsStartErrors = {
+export type SiteSegmentErasuresStartErrors = {
   /**
    * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
    * status is the response's and the body's `status`, and `code` tells apart the answers a client
@@ -37111,50 +36478,16 @@ export type SiteSegmentErasureOperationsStartErrors = {
   default: ProblemDetails;
 };
 
-export type SiteSegmentErasureOperationsStartError = SiteSegmentErasureOperationsStartErrors[keyof SiteSegmentErasureOperationsStartErrors];
+export type SiteSegmentErasuresStartError = SiteSegmentErasuresStartErrors[keyof SiteSegmentErasuresStartErrors];
 
-export type SiteSegmentErasureOperationsStartResponses = {
+export type SiteSegmentErasuresStartResponses = {
   /**
    * The request has succeeded.
    */
   200: SiteSegmentErasure;
 };
 
-export type SiteSegmentErasureOperationsStartResponse = SiteSegmentErasureOperationsStartResponses[keyof SiteSegmentErasureOperationsStartResponses];
-
-export type SiteSegmentErasureOperationsStopData = {
-  body?: never;
-  path: {
-    workspaceId: EntityId;
-    segmentId: EntityId;
-    erasureId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/segments/{segmentId}/erasure/{erasureId}/stop';
-};
-
-export type SiteSegmentErasureOperationsStopErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteSegmentErasureOperationsStopError = SiteSegmentErasureOperationsStopErrors[keyof SiteSegmentErasureOperationsStopErrors];
-
-export type SiteSegmentErasureOperationsStopResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SiteSegmentErasureJob;
-};
-
-export type SiteSegmentErasureOperationsStopResponse = SiteSegmentErasureOperationsStopResponses[keyof SiteSegmentErasureOperationsStopResponses];
+export type SiteSegmentErasuresStartResponse = SiteSegmentErasuresStartResponses[keyof SiteSegmentErasuresStartResponses];
 
 export type SiteSegmentsUnarchiveData = {
   body?: never;
@@ -37667,6 +37000,38 @@ export type SiteWorkspacesReplaceSendingRulesResponses = {
 
 export type SiteWorkspacesReplaceSendingRulesResponse = SiteWorkspacesReplaceSendingRulesResponses[keyof SiteWorkspacesReplaceSendingRulesResponses];
 
+export type SiteSendingWindowForecastsCreateData = {
+  body: SiteSendingWindowForecastInput;
+  path: {
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/sending-window-forecasts';
+};
+
+export type SiteSendingWindowForecastsCreateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteSendingWindowForecastsCreateError = SiteSendingWindowForecastsCreateErrors[keyof SiteSendingWindowForecastsCreateErrors];
+
+export type SiteSendingWindowForecastsCreateResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteSendingWindowForecast;
+};
+
+export type SiteSendingWindowForecastsCreateResponse = SiteSendingWindowForecastsCreateResponses[keyof SiteSendingWindowForecastsCreateResponses];
+
 export type SiteSetupChecklistGetData = {
   body?: never;
   path: {
@@ -37731,13 +37096,169 @@ export type SiteSetupChecklistDismissResponses = {
 
 export type SiteSetupChecklistDismissResponse = SiteSetupChecklistDismissResponses[keyof SiteSetupChecklistDismissResponses];
 
+export type SiteSmsBroadcastsCreateData = {
+  body: SiteCreateSmsBroadcastInput;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/sms-broadcasts';
+};
+
+export type SiteSmsBroadcastsCreateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteSmsBroadcastsCreateError = SiteSmsBroadcastsCreateErrors[keyof SiteSmsBroadcastsCreateErrors];
+
+export type SiteSmsBroadcastsCreateResponses = {
+  /**
+   * The request has succeeded and a new resource has been created as a result.
+   */
+  201: SiteSmsBroadcastResource;
+};
+
+export type SiteSmsBroadcastsCreateResponse = SiteSmsBroadcastsCreateResponses[keyof SiteSmsBroadcastsCreateResponses];
+
+export type SiteSmsBroadcastsGetData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Unique identifier
+     */
+    broadcastId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/sms-broadcasts/{broadcastId}';
+};
+
+export type SiteSmsBroadcastsGetErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteSmsBroadcastsGetError = SiteSmsBroadcastsGetErrors[keyof SiteSmsBroadcastsGetErrors];
+
+export type SiteSmsBroadcastsGetResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteSmsBroadcastResource;
+};
+
+export type SiteSmsBroadcastsGetResponse = SiteSmsBroadcastsGetResponses[keyof SiteSmsBroadcastsGetResponses];
+
+export type SiteSmsBroadcastsUpdateData = {
+  body: SiteUpdateSmsBroadcastInput;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Unique identifier
+     */
+    broadcastId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/sms-broadcasts/{broadcastId}';
+};
+
+export type SiteSmsBroadcastsUpdateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteSmsBroadcastsUpdateError = SiteSmsBroadcastsUpdateErrors[keyof SiteSmsBroadcastsUpdateErrors];
+
+export type SiteSmsBroadcastsUpdateResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteSmsBroadcastResource;
+};
+
+export type SiteSmsBroadcastsUpdateResponse = SiteSmsBroadcastsUpdateResponses[keyof SiteSmsBroadcastsUpdateResponses];
+
+export type SiteSmsBroadcastsTestSendData = {
+  body: SiteTestSendSmsBroadcastInput;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Unique identifier
+     */
+    broadcastId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/sms-broadcasts/{broadcastId}/test-send';
+};
+
+export type SiteSmsBroadcastsTestSendErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteSmsBroadcastsTestSendError = SiteSmsBroadcastsTestSendErrors[keyof SiteSmsBroadcastsTestSendErrors];
+
+export type SiteSmsBroadcastsTestSendResponses = {
+  /**
+   * There is no content to send for this request, but the headers may be useful.
+   */
+  204: void;
+};
+
+export type SiteSmsBroadcastsTestSendResponse = SiteSmsBroadcastsTestSendResponses[keyof SiteSmsBroadcastsTestSendResponses];
+
 export type SiteSmsPreviewRenderData = {
   body: SitePreviewSmsInput;
   path: {
     workspaceId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/sms-preview';
+  url: '/workspaces/{workspaceId}/sms-previews';
 };
 
 export type SiteSmsPreviewRenderErrors = {
@@ -38012,13 +37533,129 @@ export type SiteTagsDeleteResponses = {
 
 export type SiteTagsDeleteResponse = SiteTagsDeleteResponses[keyof SiteTagsDeleteResponses];
 
+export type SiteTelegramBroadcastsCreateData = {
+  body: SiteCreateTelegramBroadcastInput;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/telegram-broadcasts';
+};
+
+export type SiteTelegramBroadcastsCreateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteTelegramBroadcastsCreateError = SiteTelegramBroadcastsCreateErrors[keyof SiteTelegramBroadcastsCreateErrors];
+
+export type SiteTelegramBroadcastsCreateResponses = {
+  /**
+   * The request has succeeded and a new resource has been created as a result.
+   */
+  201: SiteTelegramBroadcastResource;
+};
+
+export type SiteTelegramBroadcastsCreateResponse = SiteTelegramBroadcastsCreateResponses[keyof SiteTelegramBroadcastsCreateResponses];
+
+export type SiteTelegramBroadcastsGetData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Unique identifier
+     */
+    broadcastId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/telegram-broadcasts/{broadcastId}';
+};
+
+export type SiteTelegramBroadcastsGetErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteTelegramBroadcastsGetError = SiteTelegramBroadcastsGetErrors[keyof SiteTelegramBroadcastsGetErrors];
+
+export type SiteTelegramBroadcastsGetResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteTelegramBroadcastResource;
+};
+
+export type SiteTelegramBroadcastsGetResponse = SiteTelegramBroadcastsGetResponses[keyof SiteTelegramBroadcastsGetResponses];
+
+export type SiteTelegramBroadcastsUpdateData = {
+  body: SiteUpdateTelegramBroadcastInput;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Unique identifier
+     */
+    broadcastId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/telegram-broadcasts/{broadcastId}';
+};
+
+export type SiteTelegramBroadcastsUpdateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteTelegramBroadcastsUpdateError = SiteTelegramBroadcastsUpdateErrors[keyof SiteTelegramBroadcastsUpdateErrors];
+
+export type SiteTelegramBroadcastsUpdateResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteTelegramBroadcastResource;
+};
+
+export type SiteTelegramBroadcastsUpdateResponse = SiteTelegramBroadcastsUpdateResponses[keyof SiteTelegramBroadcastsUpdateResponses];
+
 export type SiteTelegramPreviewRenderData = {
   body: SitePreviewTelegramInput;
   path: {
     workspaceId: EntityId;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/telegram-preview';
+  url: '/workspaces/{workspaceId}/telegram-previews';
 };
 
 export type SiteTelegramPreviewRenderErrors = {
@@ -38273,38 +37910,6 @@ export type SiteTemplatesUpdateResponses = {
 };
 
 export type SiteTemplatesUpdateResponse = SiteTemplatesUpdateResponses[keyof SiteTemplatesUpdateResponses];
-
-export type SiteWorkspacesSetTimezoneData = {
-  body: SiteWorkspaceTimezoneInput;
-  path: {
-    workspaceId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/timezone';
-};
-
-export type SiteWorkspacesSetTimezoneErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteWorkspacesSetTimezoneError = SiteWorkspacesSetTimezoneErrors[keyof SiteWorkspacesSetTimezoneErrors];
-
-export type SiteWorkspacesSetTimezoneResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SiteWorkspaceResource;
-};
-
-export type SiteWorkspacesSetTimezoneResponse = SiteWorkspacesSetTimezoneResponses[keyof SiteWorkspacesSetTimezoneResponses];
 
 export type SiteTokensListData = {
   body?: never;
@@ -38728,6 +38333,38 @@ export type SiteTopicsUnarchiveResponses = {
 
 export type SiteTopicsUnarchiveResponse = SiteTopicsUnarchiveResponses[keyof SiteTopicsUnarchiveResponses];
 
+export type SiteWorkspacesGetTrackerConsentData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/tracker-consent';
+};
+
+export type SiteWorkspacesGetTrackerConsentErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteWorkspacesGetTrackerConsentError = SiteWorkspacesGetTrackerConsentErrors[keyof SiteWorkspacesGetTrackerConsentErrors];
+
+export type SiteWorkspacesGetTrackerConsentResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteTrackerConsentResource;
+};
+
+export type SiteWorkspacesGetTrackerConsentResponse = SiteWorkspacesGetTrackerConsentResponses[keyof SiteWorkspacesGetTrackerConsentResponses];
+
 export type SiteWorkspacesSetTrackerConsentData = {
   body: SiteSetTrackerConsentInput;
   path: {
@@ -38755,7 +38392,7 @@ export type SiteWorkspacesSetTrackerConsentResponses = {
   /**
    * The request has succeeded.
    */
-  200: SiteWorkspaceResource;
+  200: SiteTrackerConsentResource;
 };
 
 export type SiteWorkspacesSetTrackerConsentResponse = SiteWorkspacesSetTrackerConsentResponses[keyof SiteWorkspacesSetTrackerConsentResponses];
@@ -38963,6 +38600,38 @@ export type SiteTransactionalEmailsListResponses = {
 };
 
 export type SiteTransactionalEmailsListResponse = SiteTransactionalEmailsListResponses[keyof SiteTransactionalEmailsListResponses];
+
+export type SiteAutomationsCheckUnknownPathData = {
+  body: BranchUnknownPathInput;
+  path: {
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/unknown-path-checks';
+};
+
+export type SiteAutomationsCheckUnknownPathErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteAutomationsCheckUnknownPathError = SiteAutomationsCheckUnknownPathErrors[keyof SiteAutomationsCheckUnknownPathErrors];
+
+export type SiteAutomationsCheckUnknownPathResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: BranchUnknownPathResult;
+};
+
+export type SiteAutomationsCheckUnknownPathResponse = SiteAutomationsCheckUnknownPathResponses[keyof SiteAutomationsCheckUnknownPathResponses];
 
 export type SiteWebhooksListData = {
   body?: never;

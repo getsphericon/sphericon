@@ -3,9 +3,9 @@ import { beforeEach, expect, test } from 'vitest'
 
 import {
   handleSiteSegmentContactsList,
-  handleSiteSegmentErasureOperationsGet,
-  handleSiteSegmentErasureOperationsStart,
-  handleSiteSegmentErasureOperationsStop,
+  handleSiteSegmentErasurePreviewsGet,
+  handleSiteSegmentErasuresStart,
+  handleSiteSegmentErasureJobsStop,
   handleSiteSegmentsArchive,
   handleSiteSegmentsGet,
   handleSiteSegmentsUnarchive,
@@ -332,8 +332,8 @@ test('confirms the full count while searched and asks again if the count changed
     handleSiteSegmentContactsList({
       body: { nextCursor: null, items: [contact(7, 'vip@example.com')] },
     }),
-    handleSiteSegmentErasureOperationsGet({ body: { active: false, count: 29 } }),
-    handleSiteSegmentErasureOperationsStart(async ({ request }) => {
+    handleSiteSegmentErasurePreviewsGet({ body: { active: false, count: 29 } }),
+    handleSiteSegmentErasuresStart(async ({ request }) => {
       const { confirmedCount } = await request.json()
       counts.push(confirmedCount)
       return HttpResponse.json({ active: false, count: 30 })
@@ -374,10 +374,10 @@ test('stops the active erasure and displays its final counts', async () => {
     handleSiteWorkspacesList({ body: [workspace({ permissions: ['contacts:erase'] })] }),
     SEGMENT,
     handleSiteSegmentContactsList({ body: NO_CONTACTS }),
-    handleSiteSegmentErasureOperationsGet(() =>
+    handleSiteSegmentErasurePreviewsGet(() =>
       HttpResponse.json({ active: job.progressState !== 'stopped', count: 30 - job.erased, job }),
     ),
-    handleSiteSegmentErasureOperationsStop(({ params }) => {
+    handleSiteSegmentErasureJobsStop(({ params }) => {
       requests.push(params.erasureId)
       job = { ...job, progressState: 'stopping' }
       return HttpResponse.json(job)
@@ -487,7 +487,7 @@ test('lists where the segment is used, each linked and with the version it pinne
 
   await expect
     .element(screen.getByRole('link', { name: 'Spring sale' }))
-    .toHaveAttribute('href', `/workspaces/101/broadcasts/sms/${testId(5)}/report`)
+    .toHaveAttribute('href', `/workspaces/101/sms-broadcasts/${testId(5)}/report`)
   await expect
     .element(screen.getByRole('link', { name: 'Welcome' }))
     .toHaveAttribute('href', `/workspaces/101/automations/${testId(6)}/report`)

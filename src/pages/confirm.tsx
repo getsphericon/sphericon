@@ -127,13 +127,13 @@ function ExpiredLink({
       <PublicBrand brand={brand}>
         <PageHeader
           title={
-            renew.data.status === 'confirmed'
+            renew.data.outcome === 'alreadyConfirmed'
               ? t(($) => $.confirmSubscription.alreadyConfirmedTitle)
               : t(($) => $.confirmSubscription.renewedTitle)
           }
         />
         <Text ta="center">
-          {renew.data.status === 'confirmed'
+          {renew.data.outcome === 'alreadyConfirmed'
             ? t(($) => $.confirmSubscription.alreadyConfirmedBody, { workspace: workspaceName })
             : t(($) => $.confirmSubscription.renewedBody)}
         </Text>

@@ -19,9 +19,7 @@ import (
 func TestSiteScheduleReadsTheTimeOnTheWorkspaceClock(t *testing.T) {
 	env := testhelper.Setup(t)
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	_, err := john.SiteWorkspacesSetTimezone(ctx, &siteapi.SiteWorkspaceTimezoneInput{Timezone: "America/New_York"},
-		siteapi.SiteWorkspacesSetTimezoneParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	_, err := testhelper.SetTimezone(t, john, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), "America/New_York")
 	require.NoError(t, err)
 
 	scheduled, err := scheduleAcmeDraftAt(t, env, john, "2027-01-15T09:30")
@@ -93,11 +91,11 @@ func TestSiteOutsideWindowWithoutATimeIsAskedAboutNow(t *testing.T) {
 	clock := testhelper.NewClock(time.Date(2027, time.January, 15, 21, 0, 0, 0, newYork))
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 
-	got, err := env.SiteActor(t, fixtures.WindowedOwnerWendyEmail).SiteBroadcastsOutsideWindow(t.Context(), &siteapi.SiteBroadcastOutsideWindowInput{
+	got, err := env.SiteActor(t, fixtures.WindowedOwnerWendyEmail).SiteSendingWindowForecastsCreate(t.Context(), &siteapi.SiteSendingWindowForecastInput{
 		SegmentId:      testhelper.EID[siteapi.EntityId](fixtures.SegmentWindowedAllID),
 		SegmentVersion: siteapi.NewOptVersionNumber(1),
 		Channel:        siteapi.BroadcastChannelSMS,
-	}, siteapi.SiteBroadcastsOutsideWindowParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.WindowedID)})
+	}, siteapi.SiteSendingWindowForecastsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.WindowedID)})
 
 	require.NoError(t, err)
 	assert.Equal(t, int32(4), got.Held)

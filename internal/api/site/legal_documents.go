@@ -4,6 +4,7 @@ import (
 	"context"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
 // SiteLegalDocumentsSignUpItemsList is what the sign-up form asks (ADR 0062): the Sign-up items in
@@ -13,7 +14,7 @@ func (h *Handlers) SiteLegalDocumentsSignUpItemsList(ctx context.Context) (*site
 	if err != nil {
 		return nil, err
 	}
-	return &siteapi.SiteSignupItemList{Items: mapper.SignupItemsToSite(docs)}, nil
+	return mapper.SignupItemListPage(pagination.Whole(docs)), nil
 }
 
 // SiteLegalDocumentsGet is the current version of a Sign-up item's Legal document, for its public

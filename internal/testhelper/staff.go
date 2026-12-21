@@ -50,10 +50,10 @@ func (env *TestEnv) StaffSignIn(t *testing.T, email, password string, code func(
 	t.Helper()
 	c := env.StaffAnonymous(t)
 	// test writes: the helper is the sign-in whose session cookie callers use and assert
-	challenge, err := c.StaffAuthLogin(t.Context(), &staffapi.StaffLoginInput{Email: email, Password: password})
+	challenge, err := c.StaffSessionCreate(t.Context(), &staffapi.StaffLoginInput{Email: email, Password: password})
 	require.NoError(t, err)
 	// test writes: the helper is the second sign-in step whose session cookie callers use and assert
-	session, err := c.StaffAuthSecondFactor(t.Context(), &staffapi.StaffSecondFactorInput{Challenge: challenge.Challenge, Code: code()})
+	session, err := c.StaffSessionSecondFactorCreate(t.Context(), &staffapi.StaffSecondFactorInput{Challenge: challenge.Challenge, Code: code()})
 	require.NoError(t, err)
 	cookie, err := http.ParseSetCookie(session.SetCookie)
 	require.NoError(t, err)

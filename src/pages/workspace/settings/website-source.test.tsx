@@ -3,6 +3,7 @@ import { expect, test, vi } from 'vitest'
 import {
   handleSiteIdentitySecretGet,
   handleSiteLiveEventsList,
+  handleSiteWorkspacesGetTrackerConsent,
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
 import { Route as websiteRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/website.tsx'
@@ -76,6 +77,7 @@ test('a restricted Member can check Website activity and read the consent policy
       body: [workspace({ role: 'member', permissions: [], requireTrackerConsent: true })],
     }),
     handleSiteLiveEventsList({ body: page([]) }),
+    handleSiteWorkspacesGetTrackerConsent({ body: { requireTrackerConsent: true, revision: 1 } }),
   )
   const { screen } = await renderWithRouter(<WebsiteSourcePage />, WEBSITE_ROUTE)
 

@@ -25,7 +25,7 @@ import (
 func reorder(t *testing.T, c *staffapi.Client, ids ...staffapi.EntityId) (*staffapi.StaffSignupItemList, error) {
 	t.Helper()
 	// test writes: the reorder is the operation under test: every caller asserts the order it sets or its refusal
-	return c.StaffSignupItemsReorder(t.Context(), &staffapi.StaffSignupItemOrder{Ids: ids})
+	return c.StaffSignupItemOrderingReplace(t.Context(), &staffapi.StaffSignupItemOrder{Ids: ids})
 }
 
 // deleteItem deletes the item and returns the answer.

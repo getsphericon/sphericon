@@ -36,7 +36,7 @@ export const staffSignupSurveyCounts = <ThrowOnError extends boolean = false>(op
       name: 'STAFF_JWT',
       type: 'apiKey'
     }],
-  url: '/signup-survey',
+  url: '/sign-up-survey',
   ...options
 });
 
@@ -54,7 +54,7 @@ export const staffSignupSurveyGet = <ThrowOnError extends boolean = false>(optio
       name: 'STAFF_JWT',
       type: 'apiKey'
     }],
-  url: '/signup-survey/users/{userId}',
+  url: '/sign-up-survey/users/{userId}',
   ...options
 });
 

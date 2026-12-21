@@ -34,7 +34,7 @@ func TestEventSourceInputDisablesAndEnablesWithoutChangingItsKey(t *testing.T) {
 		require.True(t, ok)
 		return found
 	}
-	disable := siteapi.SiteEventSourcesDisableParams{WorkspaceId: workspaceID, Platform: "segment", InputId: inputID}
+	disable := siteapi.SiteEventSourcesDisableParams{WorkspaceId: workspaceID, InputId: inputID}
 	testhelper.SiteRefusal(t, member.SiteEventSourcesDisable(ctx, disable), http.StatusForbidden)
 	require.NoError(t, admin.SiteEventSourcesDisable(ctx, disable))
 	live := siteapi.SiteLiveEventsListParams{WorkspaceId: workspaceID, InputId: siteapi.NewOptEntityId(inputID)}
@@ -53,7 +53,7 @@ func TestEventSourceInputDisablesAndEnablesWithoutChangingItsKey(t *testing.T) {
 	assert.Equal(t, issued.Resource.KeyExpiresAt, disabled.KeyExpiresAt)
 	assert.True(t, disabled.LastDeliveredAt.Null)
 
-	enable := siteapi.SiteEventSourcesEnableParams{WorkspaceId: workspaceID, Platform: "segment", InputId: inputID}
+	enable := siteapi.SiteEventSourcesEnableParams{WorkspaceId: workspaceID, InputId: inputID}
 	testhelper.SiteRefusal(t, member.SiteEventSourcesEnable(ctx, enable), http.StatusForbidden)
 	require.NoError(t, admin.SiteEventSourcesEnable(ctx, enable))
 	enabled := readInput()
@@ -74,7 +74,7 @@ func TestArchivingAndRestoringAnEventSourceInputRequiresAFreshKey(t *testing.T) 
 	const first = `{"type":"track","anonymousId":"a","event":"Viewed pricing","messageId":"first"}`
 	postEventSourceInput(t, env, issued.Key, first, http.StatusOK)
 	before := segmentSource(t, member)
-	archive := siteapi.SiteEventSourcesArchiveParams{WorkspaceId: workspaceID, Platform: "segment", InputId: inputID}
+	archive := siteapi.SiteEventSourcesArchiveParams{WorkspaceId: workspaceID, InputId: inputID}
 	testhelper.SiteRefusal(t, member.SiteEventSourcesArchive(ctx, archive), http.StatusForbidden)
 	require.NoError(t, admin.SiteEventSourcesArchive(ctx, archive))
 	archived := segmentSource(t, member)
@@ -84,14 +84,14 @@ func TestArchivingAndRestoringAnEventSourceInputRequiresAFreshKey(t *testing.T) 
 
 	const later = `{"type":"track","anonymousId":"a","event":"Viewed pricing","messageId":"later"}`
 	postEventSourceInput(t, env, issued.Key, later, http.StatusUnauthorized)
-	reissue := siteapi.SiteEventSourcesReissueKeyParams{WorkspaceId: workspaceID, Platform: "segment", InputId: inputID}
-	_, err := admin.SiteEventSourcesReissueKey(ctx, reissue)
+	reissue := siteapi.SiteEventSourcesIssueKeyParams{WorkspaceId: workspaceID, InputId: inputID}
+	_, err := admin.SiteEventSourcesIssueKey(ctx, reissue)
 	refusal := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, siteapi.ProblemCodeArchived, refusal.Code)
-	unarchive := siteapi.SiteEventSourcesUnarchiveParams{WorkspaceId: workspaceID, Platform: "segment", InputId: inputID}
+	unarchive := siteapi.SiteEventSourcesUnarchiveParams{WorkspaceId: workspaceID, InputId: inputID}
 	testhelper.SiteRefusal(t, member.SiteEventSourcesUnarchive(ctx, unarchive), http.StatusForbidden)
 	testhelper.SiteRefusal(t, admin.SiteEventSourcesUnarchive(ctx, siteapi.SiteEventSourcesUnarchiveParams{
-		WorkspaceId: workspaceID, Platform: "rudderstack", InputId: inputID,
+		WorkspaceId: workspaceID, InputId: testhelper.EID[siteapi.EntityId](999999),
 	}), http.StatusNotFound)
 	require.NoError(t, admin.SiteEventSourcesUnarchive(ctx, unarchive))
 	restored := segmentSource(t, member)
@@ -101,7 +101,7 @@ func TestArchivingAndRestoringAnEventSourceInputRequiresAFreshKey(t *testing.T) 
 	assert.Equal(t, before.InputId, restored.InputId)
 	assert.Equal(t, before.LastDeliveredAt, restored.LastDeliveredAt)
 	postEventSourceInput(t, env, issued.Key, later, http.StatusUnauthorized)
-	fresh, err := admin.SiteEventSourcesReissueKey(ctx, reissue)
+	fresh, err := admin.SiteEventSourcesIssueKey(ctx, reissue)
 	require.NoError(t, err)
 	postEventSourceInput(t, env, fresh.Key, later, http.StatusOK)
 }

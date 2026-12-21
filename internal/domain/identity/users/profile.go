@@ -9,24 +9,22 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
-// ProfileChange is what a User asks to change on their own profile. A nil Name keeps the name;
-// a nil Timezone keeps the User time zone (ADR 0068) unless ClearTimezone clears it, and a nil
-// RegionalFormat keeps the Regional format unless ClearRegionalFormat clears it; a nil
-// NewPassword keeps the password, and then CurrentPassword is not read. The email is the login
-// identity and changes through its own confirmed link, not here.
+// ProfileChange is what a User asks to change on their own profile, as patch fields: an absent
+// Name keeps the name; an absent Timezone keeps the User time zone (ADR 0068) and a null one
+// clears it, likewise the RegionalFormat; an absent NewPassword keeps the password, and then
+// CurrentPassword is not read. The email is the login identity and changes through its own
+// confirmed link, not here.
 type ProfileChange struct {
-	Name           *string
-	Timezone       *string
-	ClearTimezone  bool
-	RegionalFormat *string
-	// ClearRegionalFormat clears the Regional format; a RegionalFormat given with it wins.
-	ClearRegionalFormat bool
-	NewPassword         *string
-	CurrentPassword     string
+	Name            patch.Field[string]
+	Timezone        patch.Field[string]
+	RegionalFormat  patch.Field[string]
+	NewPassword     patch.Field[string]
+	CurrentPassword string
 }
 
 // provePassword proves that password is u's current one the way a login does (ADR 0025): the
@@ -148,38 +146,41 @@ type ProfileChanged struct {
 // a running throttle delay) comes back as it is. Nothing is written unless every rule holds; a
 // change that asks for nothing writes nothing and returns u.
 func (a *Module) ChangeProfile(ctx context.Context, u *ent.User, c ProfileChange) (ProfileChanged, error) {
+	timezone, hasTimezone := c.Timezone.Get()
+	regionalFormat, hasRegionalFormat := c.RegionalFormat.Get()
+	newPassword, hasNewPassword := c.NewPassword.Get()
 	w := profileWrite{
-		Timezone:            c.Timezone,
-		ClearTimezone:       c.ClearTimezone && c.Timezone == nil,
-		ClearRegionalFormat: c.ClearRegionalFormat && c.RegionalFormat == nil,
+		ClearTimezone:       c.Timezone.IsClear(),
+		ClearRegionalFormat: c.RegionalFormat.IsClear(),
 	}
-	if c.Name != nil {
-		name, err := validation.UserName(*c.Name)
+	if name, ok := c.Name.Get(); ok {
+		name, err := validation.UserName(name)
 		if err != nil {
 			return ProfileChanged{}, formLabels.Fields(err)
 		}
 		w.Name = &name
 	}
-	if c.Timezone != nil {
-		if err := workspaces.CheckZone(*c.Timezone); err != nil {
+	if hasTimezone {
+		if err := workspaces.CheckZone(timezone); err != nil {
 			return ProfileChanged{}, err
 		}
+		w.Timezone = &timezone
 	}
-	if c.RegionalFormat != nil {
-		tag, err := canonicalRegionalFormat(*c.RegionalFormat)
+	if hasRegionalFormat {
+		tag, err := canonicalRegionalFormat(regionalFormat)
 		if err != nil {
 			return ProfileChanged{}, err
 		}
 		w.RegionalFormat = &tag
 	}
-	if c.NewPassword != nil {
-		if err := formLabels.Fields(validation.Password(fieldname.NewPassword, *c.NewPassword)); err != nil {
+	if hasNewPassword {
+		if err := formLabels.Fields(validation.Password(fieldname.NewPassword, newPassword)); err != nil {
 			return ProfileChanged{}, err
 		}
 		if err := a.provePassword(ctx, u, c.CurrentPassword); err != nil {
 			return ProfileChanged{}, err
 		}
-		h, err := a.passwords.Hash(*c.NewPassword)
+		h, err := a.passwords.Hash(newPassword)
 		if err != nil {
 			return ProfileChanged{}, err
 		}

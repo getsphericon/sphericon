@@ -8,6 +8,7 @@ import (
 	serviceapi "github.com/getsphericon/sphericon/gen/service"
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
 	"github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
 // ServiceHoldsList lists a Workspace's active Service holds.
@@ -16,7 +17,7 @@ func (h *ServiceHandlers) ServiceHoldsList(ctx context.Context, params serviceap
 	if err != nil {
 		return nil, err
 	}
-	return &serviceapi.HoldList{Items: serviceMapper.HoldsToResources(rows)}, nil
+	return serviceMapper.HoldsListPage(pagination.Whole(rows)), nil
 }
 
 // ServiceHoldsSet sets or renews a hold.
@@ -60,5 +61,5 @@ func (h *Handlers) StaffWorkspacesClearHold(ctx context.Context, params staffeea
 	if err != nil {
 		return nil, err
 	}
-	return &staffeeapi.StaffWorkspaceChange{Changed: changed}, nil
+	return new(staffMapper.WorkspaceChangeToResult(resources.WorkspaceChange{Changed: changed})), nil
 }

@@ -41,7 +41,7 @@ func requesterOf(t *testing.T, env *testhelper.TestEnv, workspaceID int64) *exte
 	return env.ExternalWithToken(t, env.ScopedBearerFor(t, workspaceID, apitokens.ScopeConfirmationsSend, apitokens.ScopeContactsWrite))
 }
 
-func askConfirmation(t *testing.T, c *externalapi.Client, contactID int64) (externalapi.ConfirmationRequestsCreateRes, error) {
+func askConfirmation(t *testing.T, c *externalapi.Client, contactID int64) (*externalapi.ConfirmationRequestResult, error) {
 	t.Helper()
 	// test writes: the confirmation request through /api is the operation under test: every caller asserts its answer, its refusal or the mail it sends
 	return c.ConfirmationRequestsCreate(t.Context(), externalapi.ConfirmationRequestsCreateParams{ContactId: entityIDString(contactID)})
@@ -68,7 +68,7 @@ func TestAConfirmationRequestMakesAnUnconfirmedContactMailable(t *testing.T) {
 
 	res, err := askConfirmation(t, c, contactID)
 	require.NoError(t, err)
-	assert.Equal(t, &externalapi.ConfirmationRequestsCreateAccepted{Status: externalapi.ConfirmationRequestStatusAccepted}, res)
+	assert.Equal(t, &externalapi.ConfirmationRequestResult{Outcome: externalapi.ConfirmationRequestOutcomeSent}, res)
 	env.PerformEnqueuedJobs(t, confirmationrequests.SendArgs{})
 
 	mail := env.CustomerMail.Messages()
@@ -94,7 +94,7 @@ func TestAConfirmationRequestForAConfirmedAddressSendsNothing(t *testing.T) {
 	res, err := askConfirmation(t, requester(t, env), fixtures.ContactSqConfirmerConfirmedID)
 	require.NoError(t, err)
 	queued := env.JobRowsOf(t, confirmationrequests.SendArgs{}.Kind())
-	assert.Equal(t, &externalapi.ConfirmationRequestsCreateOK{Status: externalapi.ConfirmationRequestStatusConfirmed}, res)
+	assert.Equal(t, &externalapi.ConfirmationRequestResult{Outcome: externalapi.ConfirmationRequestOutcomeAlreadyConfirmed}, res)
 	assert.Empty(t, queued)
 }
 

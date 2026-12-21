@@ -65,7 +65,7 @@ type TelegramBots interface {
 type telegramChannel struct{ m *Module }
 
 func (c telegramChannel) adapter(ctx context.Context, s *ent.Scoped, integ *ent.Integration) (Adapter, error) {
-	if c.m.bots == nil || integ == nil {
+	if c.m.bots == nil {
 		return nil, messaging.ErrNoProvider
 	}
 	bot, err := c.m.bots.TelegramBot(ctx, s, integ)
@@ -80,7 +80,7 @@ func (c telegramChannel) adapter(ctx context.Context, s *ent.Scoped, integ *ent.
 // (ADR 0171).
 func (telegramChannel) targets(ctx context.Context, s *ent.Scoped, req Request, route Route, _ string) ([]target, error) {
 	contactID := req.contactID()
-	if contactID == 0 || route.Integration == nil {
+	if contactID == 0 {
 		return nil, nil
 	}
 	query := s.Binding().Query().

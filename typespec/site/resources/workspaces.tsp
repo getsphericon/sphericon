@@ -258,10 +258,35 @@ model SiteUpdateWorkspaceInput {
   /** Omit or send the address as read to keep it, send null to clear it, or replace its fields.
    * Clearing an address while marketing email is armed is refused (ADR 0156). */
   postalAddress?: PostalAddressInput | null;
+
+  /** An IANA time zone name such as `Europe/Berlin` (ADR 0057); the zone database decides what is
+   * valid, and omitted or as read keeps it. Another zone than the stored one needs the Permission
+   * `workspace:timezone`, which Owner and Admin hold, and is refused with 403 without it. */
+  timezone?: TimeZoneName;
 }
 
-/** Turn confirmed opt-in on or off (ADR 0013) */
-@takesTheRead(SiteWorkspaceResource)
+/** The Workspace's confirmed opt-in settings, the one form of the console (ADR 0013): whether it is
+ * on and the confirmation email it needs */
+model SiteConfirmedOptInResource {
+  /** Whether email reaches an address only once it holds a Confirmation. Off until an Owner or
+   * Admin turns it on, which needs the confirmation email set up. */
+  enabled: boolean;
+
+  /** Whether turning confirmed opt-in off would make the Consent statement required: the Instance
+   * asks for it and none is stated. The switch then states it in the same request
+   * (`statesConsent` of the update). */
+  consentStatementRequiredWithoutConfirmedOptIn: boolean;
+
+  /** The confirmation email */
+  confirmationEmail: SiteConfirmationEmail;
+
+  /** The Workspace's revision this answer shows (ADR 0119): a change of the confirmed opt-in settings may carry it, and it is ignored (ADR 0205) */
+  revision: Revision;
+}
+
+/** Change the confirmed opt-in settings, as the resource was read. The confirmation email, when
+ * sent, is saved before the switch, so one request may set it up and turn confirmed opt-in on. */
+@takesTheRead(SiteConfirmedOptInResource)
 model SiteSetConfirmedOptInInput {
   /** On: email reaches an address only once it holds a Confirmation. Turning it on affirms that
    * the Workspace's current mailable list consented, and records a `grandfathered` Confirmation
@@ -276,10 +301,23 @@ model SiteSetConfirmedOptInInput {
    * refused request changes neither. Ignored when nothing is asked: the policy goes on, a statement
    * exists, or the Instance asks for none. */
   statesConsent?: boolean;
+
+  /** Set up the confirmation email */
+  confirmationEmail?: SiteUpdateConfirmationEmailInput;
+}
+
+/** The Workspace's Engagement tracking default (ADR 0120) */
+model SiteEngagementTrackingDefaultResource {
+  /** `track`: a Destination with no consent recorded is tracked; `dont_track`: it is tracked only
+   * once it grants its consent. `track` until an Owner or Admin changes it. */
+  engagementTrackingDefault: EngagementTrackingDecision;
+
+  /** The Workspace's revision this answer shows (ADR 0119): a change of the default may carry it, and it is ignored (ADR 0205) */
+  revision: Revision;
 }
 
 /** Set the Engagement tracking default (ADR 0120) */
-@takesTheRead(SiteWorkspaceResource)
+@takesTheRead(SiteEngagementTrackingDefaultResource)
 model SiteSetEngagementTrackingDefaultInput {
   /** `track`: a Destination with no consent recorded is tracked; `dont_track`: it is tracked only
    * once it grants its consent. It decides every message rendered from then on, and every open or
@@ -287,14 +325,39 @@ model SiteSetEngagementTrackingDefaultInput {
   engagementTrackingDefault: EngagementTrackingDecision;
 }
 
+/** Whether the browser tracker requires consent (ADR 0296) */
+model SiteTrackerConsentResource {
+  /** Require an explicit site grant before browser tracking */
+  requireTrackerConsent: boolean;
+
+  /** The Workspace's revision this answer shows (ADR 0119): a change of the policy may carry it, and it is ignored (ADR 0205) */
+  revision: Revision;
+}
+
 /** Set whether the browser tracker requires consent (ADR 0296). */
-@takesTheRead(SiteWorkspaceResource)
+@takesTheRead(SiteTrackerConsentResource)
 model SiteSetTrackerConsentInput {
   requireTrackerConsent: boolean;
 }
 
+/** The Workspace's Link identity token settings (ADR 0160) */
+model SiteLinkIdentityResource {
+  /** Whether the click of a tracked link adds a Link identity token to a destination on one of
+   * `linkIdentityHosts`, so the tracker there binds the anonymous visitor to the recipient's
+   * contact. Off until an Owner or Admin turns it on. */
+  linkIdentityEnabled: boolean;
+
+  /** The hostnames of the Workspace's own sites, where its tracker runs: only an `https` link to
+   * one of them gets a Link identity token. Each is matched exactly, so a subdomain is listed on its
+   * own. */
+  linkIdentityHosts: string[];
+
+  /** The Workspace's revision this answer shows (ADR 0119): a change of the settings may carry it, and it is ignored (ADR 0205) */
+  revision: Revision;
+}
+
 /** Set the Link identity token settings (ADR 0160) */
-@takesTheRead(SiteWorkspaceResource)
+@takesTheRead(SiteLinkIdentityResource)
 model SiteSetLinkIdentityInput {
   /** On: the click of a tracked link adds the recipient's Link identity token to an `https`
    * destination on one of `linkIdentityHosts`. It cannot be on with no host listed (400). */
@@ -329,7 +392,7 @@ model SiteConfirmationEmailDefaults {
  * whose link records a Confirmation when the person presses Confirm. The Workspace sets its From,
  * subject and introductory paragraph; the Confirm button, the line that nothing happens if the
  * person did not ask, and the postal address when there is one are fixed. */
-model SiteConfirmationEmailResource {
+model SiteConfirmationEmail {
   /** The From address, on a verified Sending domain when it was saved; `''` until the email is
    * set up, and confirmed opt-in cannot be turned on before */
   fromEmail: string;
@@ -345,13 +408,10 @@ model SiteConfirmationEmailResource {
 
   /** What a blank name, subject or intro goes out as */
   defaults: SiteConfirmationEmailDefaults;
-
-  /** The Workspace's revision this answer shows (ADR 0119): a change of the confirmation email may carry it, and it is ignored (ADR 0205) */
-  revision: Revision;
 }
 
 /** Set up the confirmation email */
-@takesTheRead(SiteConfirmationEmailResource)
+@takesTheRead(SiteConfirmationEmail)
 model SiteUpdateConfirmationEmailInput {
   /** The From address: 400 unless its domain is a verified Sending domain of the Workspace */
   fromEmail: EmailAddress;
@@ -372,12 +432,6 @@ model SiteCreateWorkspaceInput {
   name: Name;
 }
 
-/** Delete a Workspace (ADR 0043): the typed name must equal the stored name. */
-model SiteDeleteWorkspaceInput {
-  /** The Workspace's name, typed to confirm the deletion */
-  name: string;
-}
-
 /** A Workspace in its deletion window, as an Owner of it sees it (ADR 0043): frozen and
  * hidden, restorable until its data is erased. */
 model SiteDeletedWorkspaceResource {
@@ -396,13 +450,6 @@ model SiteDeletedWorkspaceResource {
   /** Whether the caller is its only Owner: it then has no one to restore it once the
    * caller's User is deleted (ADR 0050) */
   onlyOwner: boolean;
-}
-
-/** Set the Workspace time zone */
-@takesTheRead(SiteWorkspaceResource)
-model SiteWorkspaceTimezoneInput {
-  /** An IANA time zone name such as `Europe/Berlin`; the zone database decides what is valid */
-  timezone: TimeZoneName;
 }
 
 /** A whole number of days the Attribution window lasts: 1 to 90 (ADR 0064) */
@@ -596,8 +643,24 @@ model SiteReplaceSendingRulesInput {
   sendingWindows: SendingWindowInput[];
 }
 
-/** Switch the Two-factor requirement on: the body may be the Workspace as read, and nothing in it is read (ADR 0206) */
-@takesTheRead(SiteWorkspaceResource)
+/** The Workspace's Two-factor requirement (ADR 0020) */
+model SiteSecondFactorRequirementResource {
+  /** When an Owner or Admin switched it on; null while every member may work without a Second factor */
+  secondFactorRequiredAt: Timestamp | null;
+
+  /** When arming marketing email locked it (ADR 0281). Null while the Workspace can switch the requirement off. */
+  marketingEmailArmedAt: Timestamp | null;
+
+  /** When the grace of the members the Workspace had when it was switched on ends: 7 days after
+   * `secondFactorRequiredAt`. A later member's grace counts from their joining. Null without a requirement. */
+  secondFactorRequirementGraceEndsAt: Timestamp | null;
+
+  /** The Workspace's revision this answer shows (ADR 0119): a change of the requirement may carry it, and it is ignored (ADR 0205) */
+  revision: Revision;
+}
+
+/** Switch the Two-factor requirement on: the body may be the requirement as read, and nothing in it is read (ADR 0206) */
+@takesTheRead(SiteSecondFactorRequirementResource)
 model SiteRequireSecondFactorInput {}
 
 @route("/workspaces")
@@ -623,46 +686,22 @@ namespace SiteWorkspaces {
       }
     | Problem;
 
-  /** List the Workspaces in their deletion window that the authenticated User owns, with
-   * the date their data will be erased. */
-  @get
-  @route("/deleted")
-  op listDeleted():
-    | {
-        @statusCode statusCode: 200;
-        @body body: SiteDeletedWorkspaceResource[];
-      }
-    | Problem;
-
-  /** Delete a Workspace (Owner only). The typed name must equal the Workspace's name,
-   * else 400. The Workspace is frozen at once and hidden: it answers 404 on its paths
-   * and leaves every Member's list; an Owner restores it within 30 days. Recorded as an
-   * Audit entry. */
-  @post
-  @route("/{workspaceId}/delete")
+  /** Delete a Workspace (Owner only). The Workspace is frozen at once and hidden: it answers 404 on
+   * its paths and leaves every Member's list; an Owner restores it within 30 days. The name an
+   * Owner types to confirm is the console's dialog alone (ADR 0330). Recorded as an Audit entry. */
+  @delete
+  @route("/{workspaceId}")
   @requiresPermissions(#[Permission.workspaceDelete])
-  op delete(@path workspaceId: EntityId, @body body: SiteDeleteWorkspaceInput):
+  op delete(@path workspaceId: EntityId):
     | SiteDeletedWorkspaceResource
-    | Problem;
-
-  /** Restore a Workspace in its deletion window (Owner only). It removes only the
-   * pending-deletion freeze: a Workspace suspension or Staff hold stays. A deleted
-   * Workspace is not exposed to anyone but its Owners, so a caller who is not an Owner
-   * gets 404 as for an unknown one. A Workspace past its window, or already being
-   * erased, answers 409; an erased one has no Owner left to ask, so it answers 404.
-   * Recorded as an Audit entry. */
-  @post
-  @route("/deleted/{deletedWorkspaceId}/restore")
-  op restore(@path deletedWorkspaceId: EntityId):
-    | SiteWorkspaceResource
     | Problem;
 
   /** Leave a Workspace (any Role): the caller's own Membership is removed at once, with no
    * Owner involved (Leaving, ADR 0050). 409 when the caller is the only Owner: another
    * Member must become Owner, or the Workspace be deleted, first. Recorded as an Audit
    * entry with the caller as actor. */
-  @post
-  @route("/{workspaceId}/leave")
+  @delete
+  @route("/{workspaceId}/membership")
   @requiresPermissions(#[])
   op leave(@path workspaceId: EntityId): NoContentResponse | Problem;
 
@@ -673,8 +712,11 @@ namespace SiteWorkspaces {
   @requiresPermissions(#[])
   op get(@path workspaceId: EntityId): SiteWorkspaceResource | Problem;
 
-  /** Rename a workspace or change its postal address (Owner and Admin only). The id
-   * never changes. */
+  /** Rename a workspace, change its postal address or its time zone (Owner and Admin only; the
+   * time zone, the zone of every Report day, ADR 0057, takes the Permission `workspace:timezone`,
+   * which they hold too). The id never changes. A name the zone database does not know is
+   * refused with 400. A change of the zone is recorded as an Audit entry and applies to all
+   * history at once. */
   @put
   @route("/{workspaceId}")
   @requiresPermissions(#[Permission.workspaceUpdate])
@@ -682,8 +724,19 @@ namespace SiteWorkspaces {
     | SiteWorkspaceUpdateResult
     | Problem;
 
-  /** Turn confirmed opt-in on or off (Owner and Admin, ADR 0013); only a person does it, here:
-   * neither `/api` nor MCP changes it. Turning it on records a `grandfathered` Confirmation for
+  /** Read the confirmed opt-in settings (Owner and Admin, ADR 0013): whether it is on and the
+   * confirmation email. */
+  @get
+  @route("/{workspaceId}/confirmed-opt-in")
+  @requiresPermissions(#[Permission.workspaceUpdate])
+  op getConfirmedOptIn(@path workspaceId: EntityId):
+    | SiteConfirmedOptInResource
+    | Problem;
+
+  /** Change the confirmed opt-in settings (Owner and Admin, ADR 0013): turn it on or off and set up
+   * the confirmation email, its From an address on a verified Sending domain of the Workspace
+   * (400 otherwise), its name, the subject and the introductory paragraph. Only a person turns it
+   * on or off, here: neither `/api` nor MCP does. Turning it on records a `grandfathered` Confirmation for
    * every email address of a Contact that is mailable now (no Suppression, no opt-out of
    * everything, no Confirmation yet), each with its `email.confirmed` Event recorded as
    * history that starts no Automation and reaches no webhook, before the policy turns on. It is
@@ -696,19 +749,28 @@ namespace SiteWorkspaces {
   op setConfirmedOptIn(
     @path workspaceId: EntityId,
     @body body: SiteSetConfirmedOptInInput,
-  ): SiteWorkspaceResource | Problem;
+  ): SiteConfirmedOptInResource | Problem;
 
   /** State that the people the Workspace mails agreed to receive its marketing (Owner and Admin,
    * ADR 0268). Stated once for the Workspace and never withdrawn; the Workspace keeps when and by
    * which User. Only a person states it, here: neither `/api` nor MCP does. Until it is stated, on a
    * `saas` Instance and while the Workspace does not require confirmed opt-in, marketing email is
-   * refused with 409 `consent_statement_required`. Stating it again changes nothing and keeps the
-   * first record. The first statement is recorded as an Audit entry. It records no Confirmation
-   * and changes no Contact. */
-  @put
-  @route("/{workspaceId}/consent-statement")
+   * refused with 409 `consent_statement_required`. Stating it again changes nothing, keeps the
+   * first record and answers it. The first statement is recorded as an Audit entry. It records no
+   * Confirmation and changes no Contact. */
+  @post
+  @route("/{workspaceId}/consent-statements")
   @requiresPermissions(#[Permission.workspaceUpdate])
-  op stateConsent(@path workspaceId: EntityId): SiteWorkspaceResource | Problem;
+  op stateConsent(@path workspaceId: EntityId): SiteConsentStatement | Problem;
+
+  /** Read the Engagement tracking default (ADR 0120): whether a Destination with no Engagement
+   * tracking consent recorded is tracked. Open to every member. */
+  @get
+  @route("/{workspaceId}/engagement-tracking-default")
+  @requiresPermissions(#[])
+  op getEngagementTrackingDefault(@path workspaceId: EntityId):
+    | SiteEngagementTrackingDefaultResource
+    | Problem;
 
   /** Set the Engagement tracking default (Owner and Admin, ADR 0120): whether a Destination with no
    * Engagement tracking consent recorded is tracked. Only a person changes it, here: neither `/api`
@@ -720,7 +782,15 @@ namespace SiteWorkspaces {
   op setEngagementTrackingDefault(
     @path workspaceId: EntityId,
     @body body: SiteSetEngagementTrackingDefaultInput,
-  ): SiteWorkspaceResource | Problem;
+  ): SiteEngagementTrackingDefaultResource | Problem;
+
+  /** Read whether the browser tracker requires consent (ADR 0296). Open to every member. */
+  @get
+  @route("/{workspaceId}/tracker-consent")
+  @requiresPermissions(#[])
+  op getTrackerConsent(@path workspaceId: EntityId):
+    | SiteTrackerConsentResource
+    | Problem;
 
   /** Set whether the browser tracker requires consent (Owner and Admin, ADR 0296). */
   @put
@@ -729,7 +799,15 @@ namespace SiteWorkspaces {
   op setTrackerConsent(
     @path workspaceId: EntityId,
     @body body: SiteSetTrackerConsentInput,
-  ): SiteWorkspaceResource | Problem;
+  ): SiteTrackerConsentResource | Problem;
+
+  /** Read the Link identity token settings (ADR 0160). Open to every member. */
+  @get
+  @route("/{workspaceId}/link-identity")
+  @requiresPermissions(#[])
+  op getLinkIdentity(@path workspaceId: EntityId):
+    | SiteLinkIdentityResource
+    | Problem;
 
   /** Set the Link identity token settings (Owner and Admin, ADR 0160): the switch and the
    * hostnames of the Workspace's sites. Only a person changes them, here: neither `/api` nor MCP
@@ -740,26 +818,16 @@ namespace SiteWorkspaces {
   op setLinkIdentity(
     @path workspaceId: EntityId,
     @body body: SiteSetLinkIdentityInput,
-  ): SiteWorkspaceResource | Problem;
+  ): SiteLinkIdentityResource | Problem;
 
-  /** Read the confirmation email's settings (Owner and Admin, ADR 0013) */
+  /** Read the Two-factor requirement (ADR 0020): when it was switched on and when arming marketing
+   * email locked it. Open to every member. */
   @get
-  @route("/{workspaceId}/confirmation-email")
-  @requiresPermissions(#[Permission.workspaceUpdate])
-  op getConfirmationEmail(@path workspaceId: EntityId):
-    | SiteConfirmationEmailResource
+  @route("/{workspaceId}/second-factor-requirement")
+  @requiresPermissions(#[])
+  op getSecondFactorRequirement(@path workspaceId: EntityId):
+    | SiteSecondFactorRequirementResource
     | Problem;
-
-  /** Set up the confirmation email (Owner and Admin, ADR 0013): its From, an address on a verified
-   * Sending domain of the Workspace (400 otherwise), its name, the subject and the introductory
-   * paragraph. A change is recorded as an Audit entry. */
-  @put
-  @route("/{workspaceId}/confirmation-email")
-  @requiresPermissions(#[Permission.workspaceUpdate])
-  op updateConfirmationEmail(
-    @path workspaceId: EntityId,
-    @body body: SiteUpdateConfirmationEmailInput,
-  ): SiteConfirmationEmailResource | Problem;
 
   /** Switch the Two-factor requirement on (owner and admin only): every User with a
    * Membership must then have a Second factor. Switching it on while it is already on keeps
@@ -770,7 +838,7 @@ namespace SiteWorkspaces {
   op requireSecondFactor(
     @path workspaceId: EntityId,
     @body body: SiteRequireSecondFactorInput,
-  ): SiteWorkspaceResource | Problem;
+  ): SiteSecondFactorRequirementResource | Problem;
 
   /** Switch the Two-factor requirement off (owner and admin only). It is the one operation a
    * User withheld by the requirement may still perform in the Workspace, so an Owner or Admin
@@ -781,26 +849,15 @@ namespace SiteWorkspaces {
   @allowedWhileWithheld
   @requiresPermissions(#[Permission.secondFactorManage])
   op liftSecondFactorRequirement(@path workspaceId: EntityId):
-    | SiteWorkspaceResource
+    | SiteSecondFactorRequirementResource
     | Problem;
 
-  /** Set the Workspace time zone (Owner and Admin only), the zone of every Report day (ADR 0057). 400 for
-   * a name the zone database does not know. A change is recorded as an Audit entry and applies
-   * to all history at once. */
-  @put
-  @route("/{workspaceId}/timezone")
-  @requiresPermissions(#[Permission.workspaceTimezone])
-  op setTimezone(
-    @path workspaceId: EntityId,
-    @body body: SiteWorkspaceTimezoneInput,
-  ): SiteWorkspaceResource | Problem;
-
-  /** Mint an Account link token (Owner only). Answers 404 when the installation has no
-   * Account link configured. */
+  /** Mint an Account link token (Owner only): it is calculated and stored nowhere. Answers 404 when
+   * the installation has no Account link configured. */
   @post
-  @route("/{workspaceId}/account-link")
+  @route("/{workspaceId}/account-link-tokens")
   @requiresPermissions(#[Permission.accountLinkOpen])
-  op accountLink(@path workspaceId: EntityId):
+  op mintAccountLinkToken(@path workspaceId: EntityId):
     | SiteAccountLinkResource
     | Problem;
 
@@ -888,4 +945,30 @@ model SiteSmsLengthLimit {
 
   /** The most characters of a text in UCS-2, counted in UTF-16 code units */
   ucs2: int32;
+}
+
+@route("/workspace-deletions")
+@tag("Site Workspaces")
+namespace SiteWorkspaceDeletions {
+  /** List the Workspaces in their deletion window that the authenticated User owns, with
+   * the date their data will be erased. */
+  @get
+  op list():
+    | {
+        @statusCode statusCode: 200;
+        @body body: SiteDeletedWorkspaceResource[];
+      }
+    | Problem;
+
+  /** Restore a Workspace in its deletion window (Owner only): delete its deletion. It removes only
+   * the pending-deletion freeze: a Workspace suspension or Staff hold stays. A deleted
+   * Workspace is not exposed to anyone but its Owners, so a caller who is not an Owner
+   * gets 404 as for an unknown one. A Workspace past its window, or already being
+   * erased, answers 409; an erased one has no Owner left to ask, so it answers 404.
+   * Recorded as an Audit entry. The Workspace's own paths answer 404 until then, and the
+   * caller holds no live Membership of it, so what the caller may do is decided by owning it. */
+  @delete
+  @route("/{workspaceId}")
+  @ofDeletedWorkspace
+  op restore(@path workspaceId: EntityId): SiteWorkspaceResource | Problem;
 }

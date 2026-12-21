@@ -61,23 +61,24 @@ func TestEventSourceInputsKeepTheirIdentityWhenRenamed(t *testing.T) {
 	assert.NotEqual(t, first.Key, second.Key)
 	assert.False(t, second.Resource.ServerOnly)
 
-	rename := siteapi.SiteEventSourcesRenameInputParams{WorkspaceId: acme(), Platform: "segment", InputId: first.Resource.InputId}
-	_, err = member.SiteEventSourcesRenameInput(ctx, &siteapi.SiteEventSourceInputName{Name: "Frontend"}, rename)
+	rename := siteapi.SiteEventSourcesUpdateParams{WorkspaceId: acme(), InputId: first.Resource.InputId}
+	_, err = member.SiteEventSourcesUpdate(ctx, &siteapi.SiteUpdateEventSourceInput{Name: "Frontend"}, rename)
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	otherWorkspace := rename
 	otherWorkspace.WorkspaceId = testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
-	_, err = env.SiteActor(t, fixtures.OwnerJaneEmail).SiteEventSourcesRenameInput(ctx,
-		&siteapi.SiteEventSourceInputName{Name: "Frontend"}, otherWorkspace)
+	_, err = env.SiteActor(t, fixtures.OwnerJaneEmail).SiteEventSourcesUpdate(ctx,
+		&siteapi.SiteUpdateEventSourceInput{Name: "Frontend"}, otherWorkspace)
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	renamed, err := admin.SiteEventSourcesRenameInput(ctx, &siteapi.SiteEventSourceInputName{Name: "Frontend"}, rename)
+	renamed, err := admin.SiteEventSourcesUpdate(ctx, &siteapi.SiteUpdateEventSourceInput{Name: "Frontend"}, rename)
 	require.NoError(t, err)
-	assert.Equal(t, first.Resource.InputId, renamed.InputId)
-	assert.Equal(t, first.Resource.KeyPrefix, renamed.KeyPrefix)
+	assert.Equal(t, first.Resource.InputId, renamed.Resource.InputId)
+	assert.Equal(t, first.Resource.KeyPrefix, renamed.Resource.KeyPrefix)
+	assert.Empty(t, renamed.Key, "a rename issues no Key")
 	listed := listEventSources(t, member)
 	segmentInputs := lo.Filter(listed, func(input siteapi.SiteEventSourceResource, _ int) bool {
 		return input.Platform == "segment"
 	})
-	assert.ElementsMatch(t, []siteapi.SiteEventSourceResource{*renamed, second.Resource}, segmentInputs)
+	assert.ElementsMatch(t, []siteapi.SiteEventSourceResource{renamed.Resource, second.Resource}, segmentInputs)
 }
 
 func TestEventSourceInputsShareVisitorHistoryAndKeepTheirOwnRetries(t *testing.T) {
@@ -98,8 +99,8 @@ func TestEventSourceInputsShareVisitorHistoryAndKeepTheirOwnRetries(t *testing.T
 	sendInputMessage(t, env, "segment", first.Key, track)
 	sendInputMessage(t, env, "segment", backend.Key, track)
 
-	_, err = admin.SiteEventSourcesRenameInput(ctx, &siteapi.SiteEventSourceInputName{Name: "Frontend"},
-		siteapi.SiteEventSourcesRenameInputParams{WorkspaceId: acme(), Platform: "segment", InputId: first.Resource.InputId})
+	_, err = admin.SiteEventSourcesUpdate(ctx, &siteapi.SiteUpdateEventSourceInput{Name: "Frontend"},
+		siteapi.SiteEventSourcesUpdateParams{WorkspaceId: acme(), InputId: first.Resource.InputId})
 	require.NoError(t, err)
 	sendInputMessage(t, env, "segment", first.Key, track)
 

@@ -34,7 +34,7 @@ func TestMCPEnrollmentsShowTheirOrdinal(t *testing.T) {
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeEnrollmentsRead))
 
 	res := call(t, s, "enrollments_get", map[string]any{
-		"automationId": testhelper.ID(fixtures.AutomationRepeatPurchaseID), "enrollmentId": testhelper.ID(fixtures.AutomationRunRepeatPurchaseSecondID),
+		"enrollmentId": testhelper.ID(fixtures.AutomationRunRepeatPurchaseSecondID),
 	})
 
 	require.False(t, res.IsError, res.Text)
@@ -53,7 +53,7 @@ func TestMCPWritesTheEnrollmentKeyAndReadsTheKeyValue(t *testing.T) {
 		"kind": "event", "selection": map[string]any{"kind": "customer", "action": "order.completed"}, "enrollmentKey": "order_id",
 	}})
 	enrollment := call(t, s, "enrollments_get", map[string]any{
-		"automationId": testhelper.ID(fixtures.AutomationOrderSeriesID), "enrollmentId": testhelper.ID(fixtures.AutomationRunOrderSeriesAID),
+		"enrollmentId": testhelper.ID(fixtures.AutomationRunOrderSeriesAID),
 	})
 
 	require.False(t, created.IsError, created.Text)

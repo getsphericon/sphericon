@@ -18,7 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func stateConsent(t *testing.T, c *siteapi.Client, id int64) (*siteapi.SiteWorkspaceResource, error) {
+func stateConsent(t *testing.T, c *siteapi.Client, id int64) (*siteapi.SiteConsentStatement, error) {
 	t.Helper()
 	// test writes: the Consent statement is the operation under test: every caller asserts what it records, its refusal or its Audit entry
 	return c.SiteWorkspacesStateConsent(t.Context(), siteapi.SiteWorkspacesStateConsentParams{WorkspaceId: testhelper.EID[siteapi.EntityId](id)})
@@ -34,13 +34,16 @@ func TestAnOwnerStatesTheConsentStatement(t *testing.T) {
 	require.NoError(t, err)
 	assert.True(t, before.Response.ConsentStatementRequired, "a saas Workspace without a statement is asked")
 
-	got, err := stateConsent(t, owner, fixtures.PostlessID)
+	statement, err := stateConsent(t, owner, fixtures.PostlessID)
 
 	require.NoError(t, err)
-	assert.False(t, got.ConsentStatementRequired)
-	statement, ok := got.ConsentStatement.Get()
-	require.True(t, ok, "the statement is shown")
 	assert.Equal(t, fixtures.PostlessOwnerEmail, string(statement.StatedBy.Value))
+	got, err := owner.SiteWorkspacesGet(t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.PostlessID)})
+	require.NoError(t, err)
+	assert.False(t, got.ConsentStatementRequired)
+	shown, ok := got.ConsentStatement.Get()
+	require.True(t, ok, "the statement is shown")
+	assert.Equal(t, *statement, shown)
 	after, err := external.WorkspaceGet(t.Context())
 	require.NoError(t, err)
 	assert.False(t, after.Response.ConsentStatementRequired)
@@ -69,7 +72,7 @@ func TestStatingTheConsentStatementAgainKeepsTheFirstRecord(t *testing.T) {
 	again, err := stateConsent(t, env.SiteActor(t, fixtures.PostlessOwnerEmail), fixtures.PostlessID)
 
 	require.NoError(t, err)
-	assert.Equal(t, first.ConsentStatement, again.ConsentStatement)
+	assert.Equal(t, first, again)
 	assert.JSONEq(t, was, entries(), "a second statement writes no Audit entry and changes none")
 }
 
@@ -110,8 +113,7 @@ func TestDeletingTheUserWhoStatedTheConsentKeepsTheStatementAndItsDate(t *testin
 	env := testhelper.Setup(t)
 	stated, err := stateConsent(t, env.SiteActor(t, fixtures.UnstatedAdminEmail), fixtures.UnstatedID)
 	require.NoError(t, err)
-	statement, ok := stated.ConsentStatement.Get()
-	require.True(t, ok)
+	statement := *stated
 	// test writes: deleting the User who stated the consent is the operation under test
 	err = deleteUser(t, env, env.SiteActor(t, fixtures.UnstatedAdminEmail), &deleteUserInput{
 		Email: fixtures.UnstatedAdminEmail, CurrentPassword: siteapi.NewOptString(fixtures.UnstatedAdminPassword),

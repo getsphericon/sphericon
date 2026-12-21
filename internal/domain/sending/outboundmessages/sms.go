@@ -53,7 +53,7 @@ type SMSSenders interface {
 type smsChannel struct{ m *Module }
 
 func (c smsChannel) adapter(ctx context.Context, s *ent.Scoped, integ *ent.Integration) (Adapter, error) {
-	if c.m.sms == nil || integ == nil {
+	if c.m.sms == nil {
 		return nil, messaging.ErrNoProvider
 	}
 	sender, err := c.m.sms.SMSSender(ctx, s, integ)

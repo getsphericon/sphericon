@@ -21,7 +21,7 @@ model SitePreviewSmsResult {
   parts: int32;
 }
 
-@route("/workspaces/{workspaceId}/sms-preview")
+@route("/workspaces/{workspaceId}/sms-previews")
 @tag("Site SMS Preview")
 namespace SiteSmsPreview {
   /**

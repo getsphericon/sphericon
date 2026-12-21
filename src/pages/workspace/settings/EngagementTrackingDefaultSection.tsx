@@ -1,7 +1,13 @@
 import { Button, Group, Stack, Text, Title } from '@mantine/core'
+import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { siteWorkspacesSetEngagementTrackingDefaultMutation } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
+import { BlockSkeleton } from '../../../components/Skeletons.tsx'
+import {
+  siteWorkspacesGetEngagementTrackingDefaultOptions,
+  siteWorkspacesSetEngagementTrackingDefaultMutation,
+} from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteWorkspaceResource } from '../../../generated/site/types.gen.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
@@ -16,13 +22,34 @@ export function EngagementTrackingDefaultSection({
   workspace: SiteWorkspaceResource
 }) {
   const { t } = useTranslation()
+  return (
+    <Stack gap="xs">
+      <Title order={4}>{t(($) => $.settings.engagementTrackingDefault.title)}</Title>
+      <Text variant="description" size="sm" c="dimmed">
+        {t(($) => $.settings.engagementTrackingDefault.description)}
+      </Text>
+      <QueryBoundary
+        fallback={<BlockSkeleton />}
+        errorTitle={t(($) => $.settings.engagementTrackingDefault.errorTitle)}
+      >
+        <EngagementTrackingDefault workspace={workspace} />
+      </QueryBoundary>
+    </Stack>
+  )
+}
+
+function EngagementTrackingDefault({ workspace }: { workspace: SiteWorkspaceResource }) {
+  const { t } = useTranslation()
   const confirm = useConfirmation()
+  const { data } = useSuspenseQuery(
+    siteWorkspacesGetEngagementTrackingDefaultOptions({ path: { workspaceId: workspace.id } }),
+  )
   const mutation = useResourceMutation({
     mutation: siteWorkspacesSetEngagementTrackingDefaultMutation(),
     successMessage: t(($) => $.settings.engagementTrackingDefault.saved),
     errorTitle: t(($) => $.settings.engagementTrackingDefault.errorTitle),
   })
-  const tracks = workspace.engagementTrackingDefault === 'track'
+  const tracks = data.engagementTrackingDefault === 'track'
   const change = () =>
     confirm({
       title: tracks
@@ -41,10 +68,6 @@ export function EngagementTrackingDefaultSection({
 
   return (
     <Stack gap="xs">
-      <Title order={4}>{t(($) => $.settings.engagementTrackingDefault.title)}</Title>
-      <Text variant="description" size="sm" c="dimmed">
-        {t(($) => $.settings.engagementTrackingDefault.description)}
-      </Text>
       <Text size="sm">
         {tracks
           ? t(($) => $.settings.engagementTrackingDefault.track)

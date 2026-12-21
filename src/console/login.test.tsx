@@ -1,8 +1,11 @@
 import { expect, test, vi } from 'vitest'
 
-import { handleStaffAuthLogin, handleStaffAuthSecondFactor } from '../generated/staff/msw.gen.ts'
+import {
+  handleStaffSessionCreate,
+  handleStaffSessionSecondFactorCreate,
+} from '../generated/staff/msw.gen.ts'
 import { Route as consoleHomeRoute } from '../routes/console/_authed/index.tsx'
-import { Route as loginRoute } from '../routes/console/login.tsx'
+import { Route as loginRoute } from '../routes/console/sign-in.tsx'
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { testId } from '../test/payloads.ts'
 import { problem } from '../test/problem.ts'
@@ -22,10 +25,10 @@ const CONSOLE_HOME = routeMount(consoleHomeRoute).initialPath
 test('a complete TOTP code opens the console automatically', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleStaffAuthLogin({
+    handleStaffSessionCreate({
       body: { outcome: 'challenge', challenge: 'signed', challengeLifetimeSeconds: 300 },
     }),
-    handleStaffAuthSecondFactor(recording(bodies, staff)),
+    handleStaffSessionSecondFactorCreate(recording(bodies, staff)),
   )
   const { screen, router } = await renderWithRouter(<ConsoleLoginPage />)
 
@@ -44,7 +47,7 @@ test('a complete TOTP code opens the console automatically', async () => {
 
 test('first login shows the enrolment secret and confirms it with the first code', async () => {
   worker.use(
-    handleStaffAuthLogin({
+    handleStaffSessionCreate({
       body: {
         outcome: 'enrolment',
         challenge: 'signed',
@@ -55,7 +58,7 @@ test('first login shows the enrolment secret and confirms it with the first code
         },
       },
     }),
-    handleStaffAuthSecondFactor({ body: staff }),
+    handleStaffSessionSecondFactorCreate({ body: staff }),
   )
   const { screen, router } = await renderWithRouter(<ConsoleLoginPage />)
 
@@ -81,10 +84,10 @@ test('Back to sign in abandons a pending Staff code even if the next challenge i
   const answer = Promise.withResolvers<Response>()
   const asked = Promise.withResolvers<Request>()
   worker.use(
-    handleStaffAuthLogin({
+    handleStaffSessionCreate({
       body: { outcome: 'challenge', challenge: 'signed', challengeLifetimeSeconds: 300 },
     }),
-    handleStaffAuthSecondFactor(async ({ request }) => {
+    handleStaffSessionSecondFactorCreate(async ({ request }) => {
       asked.resolve(request)
       return answer.promise
     }),
@@ -108,7 +111,9 @@ test('Back to sign in abandons a pending Staff code even if the next challenge i
 })
 
 test('Staff sign-in shows each refusal on the cleared field', async () => {
-  worker.use(handleStaffAuthLogin(() => problem(400, { errors: { password: 'Password refused' } })))
+  worker.use(
+    handleStaffSessionCreate(() => problem(400, { errors: { password: 'Password refused' } })),
+  )
   const { screen } = await renderWithRouter(<ConsoleLoginPage />, routeMount(loginRoute))
   await screen.getByLabelText(/^Email/).fill('ops@example.com')
   const password = screen.getByLabelText(/^Password/)
@@ -118,10 +123,10 @@ test('Staff sign-in shows each refusal on the cleared field', async () => {
   await expect.element(password).toHaveValue('')
 
   worker.use(
-    handleStaffAuthLogin({
+    handleStaffSessionCreate({
       body: { outcome: 'challenge', challenge: 'signed', challengeLifetimeSeconds: 300 },
     }),
-    handleStaffAuthSecondFactor(() => problem(400, { errors: { code: 'Code refused' } })),
+    handleStaffSessionSecondFactorCreate(() => problem(400, { errors: { code: 'Code refused' } })),
   )
   await password.fill('fresh')
   await screen.getByRole('button', { name: 'Sign in' }).click()
@@ -134,10 +139,10 @@ test('Staff sign-in shows each refusal on the cleared field', async () => {
 
 test('a rejected code clears and refocuses the input for an automatic retry', async () => {
   worker.use(
-    handleStaffAuthLogin({
+    handleStaffSessionCreate({
       body: { outcome: 'challenge', challenge: 'signed', challengeLifetimeSeconds: 300 },
     }),
-    handleStaffAuthSecondFactor(() => problem(401, { detail: 'Invalid code' })),
+    handleStaffSessionSecondFactorCreate(() => problem(401, { detail: 'Invalid code' })),
   )
   const { screen, router } = await renderWithRouter(<ConsoleLoginPage />)
 
@@ -153,14 +158,14 @@ test('a rejected code clears and refocuses the input for an automatic retry', as
   await expect.element(firstDigit).toHaveValue('')
   await expect.element(firstDigit).toHaveFocus()
 
-  worker.use(handleStaffAuthSecondFactor({ body: staff }))
+  worker.use(handleStaffSessionSecondFactorCreate({ body: staff }))
   await firstDigit.fill('654321')
   await expect.poll(() => router.state.location.pathname).toBe(CONSOLE_HOME)
 })
 
 test('an expired verification step asks for the password again', async () => {
   worker.use(
-    handleStaffAuthLogin({
+    handleStaffSessionCreate({
       body: { outcome: 'challenge', challenge: 'signed', challengeLifetimeSeconds: 1 },
     }),
   )
@@ -178,7 +183,7 @@ test('an expired verification step asks for the password again', async () => {
 })
 
 test('a wrong password shows the error and stays on the password step', async () => {
-  worker.use(handleStaffAuthLogin(() => problem(401, { detail: 'Invalid credentials' })))
+  worker.use(handleStaffSessionCreate(() => problem(401, { detail: 'Invalid credentials' })))
   const { screen, router } = await renderWithRouter(<ConsoleLoginPage />)
 
   await screen.getByLabelText(/^Email/).fill('ops@example.com')
@@ -190,7 +195,7 @@ test('a wrong password shows the error and stays on the password step', async ()
 })
 
 test('a rate-limited attempt says how long to wait', async () => {
-  worker.use(handleStaffAuthLogin(() => problem(429, { retryAfter: 90 })))
+  worker.use(handleStaffSessionCreate(() => problem(429, { retryAfter: 90 })))
   const { screen } = await renderWithRouter(<ConsoleLoginPage />)
 
   await screen.getByLabelText(/^Email/).fill('ops@example.com')

@@ -5,7 +5,7 @@ import {
   handleSiteSecondFactorGetStatus,
   handleSiteUserGetMe,
   handleSiteUserUpdateMe,
-  handleSiteWorkspacesListDeleted,
+  handleSiteWorkspaceDeletionsList,
 } from '../../generated/site/msw.gen.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId } from '../../test/payloads.ts'
@@ -37,7 +37,7 @@ function serve(puts: string[]) {
         identityProofFresh: false,
       },
     }),
-    handleSiteWorkspacesListDeleted({ body: [] }),
+    handleSiteWorkspaceDeletionsList({ body: [] }),
     handleSiteUserUpdateMe(async ({ request }) => {
       puts.push(await request.clone().text())
       return HttpResponse.json({ ...user, name: 'Renamed' })

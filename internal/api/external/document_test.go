@@ -138,7 +138,7 @@ func TestExternalBroadcastsSaveADocumentAndRefuseAnInvalidOne(t *testing.T) {
 	assert.Equal(t, externalapi.HexColor(kit.Response.AccentColor), res.Response.Content.Style.AccentColor, "a write without a style takes the Brand kit's")
 
 	// An update of the subject alone renders the body again from the stored content.
-	params := externalapi.BroadcastsUpdateParams{BroadcastId: res.Response.ID, IfMatch: res.ETag}
+	params := externalapi.EmailBroadcastsUpdateParams{BroadcastId: res.Response.ID, IfMatch: res.ETag}
 	// test writes: the update over /api is the operation under test: the Broadcast document it returns
 	renamed, err := testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("Hello")})}, params)
 	require.NoError(t, err)
@@ -146,7 +146,7 @@ func TestExternalBroadcastsSaveADocumentAndRefuseAnInvalidOne(t *testing.T) {
 	assert.Equal(t, res.Response.Content.Style, renamed.Content.Style)
 
 	// An invalid document of a draft written in the editor is refused with every reason.
-	authored := externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(env.BroadcastRevision(ctx, t, fixtures.BroadcastAuthoredID)), BroadcastId: entityIDString(fixtures.BroadcastAuthoredID)}
+	authored := externalapi.EmailBroadcastsUpdateParams{IfMatch: testhelper.ETag(env.BroadcastRevision(ctx, t, fixtures.BroadcastAuthoredID)), BroadcastId: entityIDString(fixtures.BroadcastAuthoredID)}
 	stored := *env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastAuthoredID).Body
 	// test writes: 400 lists every reason and nothing is stored
 	_, err = testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{

@@ -455,8 +455,9 @@ type Inputs interface {
 	// The evidence of consent a batch item carries, with when it was given.
 	ConsentEvidence(source externalapi.ImportedConsentEvidence) confirmations.Evidence
 	// An Engagement tracking observation: the provenance is the surface's, imported on /api, which
-	// the handler assigns.
+	// the handler assigns, and so is the state, a grant or a refusal by the operation.
 	// goverter:ignore Provenance
+	// goverter:ignore State
 	EngagementTracking(source *externalapi.RecordEngagementTrackingInput) engagementtracking.RecordInput
 	// goverter:enum:transform value
 	EngagementTrackingChannel(source externalapi.EngagementTrackingChannel) channels.Channel
@@ -1220,34 +1221,6 @@ func telegramContentPatch(c Inputs, o externalapi.OptTelegramBroadcastContentInp
 		return nil
 	}
 	return c.TelegramBroadcastContentPatch(in)
-}
-
-// BroadcastCreate is the domain's create input of a Broadcast's body, whatever its Channel.
-func BroadcastCreate(c Inputs, in *externalapi.CreateBroadcastInput) broadcasts.CreateInput {
-	switch sum := in.OneOf; sum.Type {
-	case externalapi.CreateSmsBroadcastInputCreateBroadcastInputSum:
-		return c.SmsBroadcastCreate(sum.CreateSmsBroadcastInput)
-	case externalapi.CreateTelegramBroadcastInputCreateBroadcastInputSum:
-		return c.TelegramBroadcastCreate(sum.CreateTelegramBroadcastInput)
-	case externalapi.CreateEmailBroadcastInputCreateBroadcastInputSum:
-	}
-	return c.EmailBroadcastCreate(in.OneOf.CreateEmailBroadcastInput)
-}
-
-// BroadcastUpdate is the domain's update of a Broadcast's body, whatever its Channel, on the Revision
-// the request's If-Match names, and the Channel the body names.
-func BroadcastUpdate(c Inputs, in *externalapi.UpdateBroadcastInput, ifMatch string) (broadcasts.UpdateInput, channels.Channel, error) {
-	switch sum := in.OneOf; sum.Type {
-	case externalapi.UpdateSmsBroadcastInputUpdateBroadcastInputSum:
-		out, err := c.SmsBroadcastUpdate(sum.UpdateSmsBroadcastInput, ifMatch)
-		return out, channels.SMS, err
-	case externalapi.UpdateTelegramBroadcastInputUpdateBroadcastInputSum:
-		out, err := c.TelegramBroadcastUpdate(sum.UpdateTelegramBroadcastInput, ifMatch)
-		return out, channels.Telegram, err
-	case externalapi.UpdateEmailBroadcastInputUpdateBroadcastInputSum:
-	}
-	out, err := c.EmailBroadcastUpdate(in.OneOf.UpdateEmailBroadcastInput, ifMatch)
-	return out, channels.Email, err
 }
 
 // consentChannelIn is the Channel of an opt-out: the contract's default, `email`, is set on the
