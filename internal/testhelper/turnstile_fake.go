@@ -20,9 +20,10 @@ const (
 // FakeTurnstile is an httptest Cloudflare `siteverify` the bot check is pointed at (WithTurnstile).
 // A token it issued (Pass, PassOnHost) is accepted once, for the action and host it was made for;
 // any other token is refused like Cloudflare refuses a forged or spent one, and so is a request with
-// the wrong secret, or without the caller's address or an idempotency key, which the Instance always
-// sends: a test asserts the outcome, never what was asked. Down makes it answer nothing, Failing
-// makes it answer a 5xx and Rejecting a 4xx, for the fail-closed cases.
+// the wrong secret, or without an idempotency key, which the Instance always sends: a test asserts
+// the outcome, never what was asked. Like Cloudflare it takes a request without `remoteip`, which is
+// optional there. Down makes it
+// answer nothing, Failing makes it answer a 5xx and Rejecting a 4xx, for the fail-closed cases.
 type FakeTurnstile struct {
 	Server *httptest.Server
 	// SiteKey and SecretKey are what the Instance is configured with.
@@ -95,7 +96,7 @@ func (f *FakeTurnstile) siteverify(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	secret, response := r.PostForm.Get("secret"), r.PostForm.Get("response")
-	askedFully := r.PostForm.Get("remoteip") != "" && r.PostForm.Get("idempotency_key") != ""
+	askedFully := r.PostForm.Get("idempotency_key") != ""
 	f.mu.Lock()
 	down, status, codes := f.down, f.status, f.codes
 	grant, ok := f.tokens[response]

@@ -189,3 +189,26 @@ func TestTheGeneratedCollectClientTypesTheRateLimitResponse(t *testing.T) {
 	limited := testhelper.CollectRefusal(t, err, http.StatusTooManyRequests)
 	assert.Equal(t, int32(60), limited.RetryAfter.Value)
 }
+
+// A harness actor's requests carry an address, so the per-IP bucket is keyed as in production.
+// Beyond the X-Forwarded-For test above: the key is the connection's own address (direct peers), and
+// an actor that names none comes from the harness's default address, ProxyAddr, with a bucket of its own.
+func TestActorsAtDifferentAddressesHaveSeparatePerIPBuckets(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithRateLimits(config.RateLimits{CollectIP: 1}))
+	first, sameAsFirst := env.CollectAcmeFrom(t, "203.0.113.70"), env.CollectAcmeFrom(t, "203.0.113.70")
+	second, behindTheProxy := env.CollectAcmeFrom(t, "203.0.113.71"), env.CollectAcme(t)
+
+	// test writes: the collect calls are the requests the per-IP limit counts and refuses
+	require.NoError(t, first.CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{}))
+	// test writes: the collect calls are the requests the per-IP limit counts and refuses
+	err := sameAsFirst.CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{})
+	testhelper.CollectRefusal(t, err, http.StatusTooManyRequests)
+
+	// test writes: the collect calls are the requests the per-IP limit counts and refuses
+	require.NoError(t, second.CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{}))
+	// test writes: the collect calls are the requests the per-IP limit counts and refuses
+	require.NoError(t, behindTheProxy.CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{}))
+	// test writes: the collect calls are the requests the per-IP limit counts and refuses
+	err = behindTheProxy.CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{})
+	testhelper.CollectRefusal(t, err, http.StatusTooManyRequests)
+}

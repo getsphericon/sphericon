@@ -311,6 +311,13 @@ func (env *TestEnv) CollectAcme(t *testing.T) *collectapi.Client {
 	return env.CollectWithKey(t, fixtures.AcmeCollectKey)
 }
 
+// CollectAcmeFrom is CollectAcme for a client at addr (its requests come from addr, not the proxy): a second client of the
+// same Workspace, for a test of a per-IP behavior.
+func (env *TestEnv) CollectAcmeFrom(t *testing.T, addr string) *collectapi.Client {
+	t.Helper()
+	return env.collectClient(t, fixtures.AcmeCollectKey, injectClient{handler: env.Server, addr: addr})
+}
+
 // CollectAnonymous returns a /collect client carrying no key.
 func (env *TestEnv) CollectAnonymous(t *testing.T) *collectapi.Client {
 	t.Helper()
