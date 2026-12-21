@@ -133,6 +133,6 @@ func TestOnsiteFormDraftRefusesASegmentTheWorkspaceDoesNotHave(t *testing.T) {
 		_, err := owner.SiteOnsiteFormsCreate(t.Context(), &siteapi.SiteOnsiteFormCreateInput{Name: "Members", Definition: definition},
 			siteapi.SiteOnsiteFormsCreateParams{WorkspaceID: workspace})
 		refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest, name)
-		assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/definition/segmentId", name)
+		assert.NotEmpty(t, refused.Fields["definition.segmentId"], name)
 	}
 }
