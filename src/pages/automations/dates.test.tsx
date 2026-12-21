@@ -1,16 +1,16 @@
+import { http } from 'msw'
 import { expect, test } from 'vitest'
 
-import {
-  handleSiteAutomationsUpdate,
-  handleSiteCustomFieldsList,
-  handleSiteWorkspacesList,
-} from '../../generated/site/msw.gen.ts'
+import { Weekday as zWeekday } from '../../generated/site-orval/forms.ts'
 import type {
   AutomationStep,
   AutomationTrigger,
   SiteCustomFieldResource,
-} from '../../generated/site/types.gen.ts'
-import { zWeekday } from '../../generated/site/zod.gen.ts'
+  SiteUpdateAutomationInput,
+} from '../../generated/site-orval/models.ts'
+import { getSiteAutomationsUpdateUrl } from '../../generated/site-orval/site-automations/site-automations.ts'
+import { getSiteCustomFieldsListMockHandler } from '../../generated/site-orval/site-custom-fields/site-custom-fields.msw.ts'
+import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import {
   draftAutomation,
   nodeButton,
@@ -20,8 +20,8 @@ import {
 } from '../../test/automationEditor.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { page as pageOf, stepId, testId, TIMESTAMPS, workspace } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 
 // The canvas edits the date Trigger and the Wait until (ADR 0126, #1613's editor).
@@ -66,8 +66,8 @@ const CATALOGUE = [
 async function editing(trigger: AutomationTrigger, steps: AutomationStep[]) {
   const { screen, bodies } = await renderEditor(
     draftAutomation(steps, { trigger, name: 'Birthday flow' }),
-    handleSiteCustomFieldsList({ body: pageOf(CATALOGUE) }),
-    handleSiteWorkspacesList({ body: [workspace({ timezone: 'Europe/Berlin' })] }),
+    getSiteCustomFieldsListMockHandler(pageOf(CATALOGUE)),
+    getSiteWorkspacesListMockHandler([workspace({ timezone: 'Europe/Berlin' })]),
   )
   return { screen, saved: () => bodies }
 }
@@ -314,15 +314,16 @@ test('a refusal of two nodes shows each its own error, on its node and in its pr
   const waitError = 'offsetDays: must be at most 365'
   const { screen } = await editing(DATE_TRIGGER, [TAG, ...WAITS.slice(1)])
   worker.use(
-    handleSiteAutomationsUpdate(() =>
-      problem(400, {
-        title: 'Unprocessable Entity',
-        detail: 'The request is not valid.',
-        errors: {
-          'trigger.localTime': [triggerError],
-          'steps.steps[1].until.offsetDays': [waitError],
-        },
-      }),
+    http.put<{ workspaceId: string; automationId: string }, SiteUpdateAutomationInput>(
+      getSiteAutomationsUpdateUrl(':workspaceId', ':automationId'),
+      () =>
+        siteRefusal(400, {
+          fields: {
+            'trigger.localTime': triggerError,
+            'steps.steps[1].until.offsetDays': waitError,
+          },
+          form: 'The request is not valid.',
+        }),
     ),
   )
 

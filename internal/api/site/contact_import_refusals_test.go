@@ -455,7 +455,7 @@ func TestAMappingRefusesATopicItDoesNotOffer(t *testing.T) {
 		in.Columns[1] = column
 		_, err := saveMapping(t, owner, imp, in)
 		refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest, msgAndArgs...)
-		assert.Contains(t, testhelper.FieldDetails(refused.Errors), testhelper.FieldPointer(field), msgAndArgs...)
+		assert.Contains(t, map[string]string(refused.Fields), field, msgAndArgs...)
 	}
 	email := siteapi.ContactImportRefusalChannelEmail
 

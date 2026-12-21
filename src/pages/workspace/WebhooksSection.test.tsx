@@ -1,26 +1,32 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 
+import type {
+  SiteWebhookEndpointResource,
+  CreateWebhookInput,
+  SiteUpdateWebhookInput,
+  TestWebhookInput,
+} from '../../generated/site-orval/models.ts'
+import { getSiteAuditListUrl } from '../../generated/site-orval/site-audit/site-audit.ts'
+import { getSiteEventsActionsMockHandler } from '../../generated/site-orval/site-events/site-events.msw.ts'
+import { getSiteWebhooksListMockHandler } from '../../generated/site-orval/site-webhooks/site-webhooks.msw.ts'
 import {
-  handleSiteAuditList,
-  handleSiteEventsActions,
-  handleSiteWorkspacesList,
-  handleSiteWebhooksCreate,
-  handleSiteWebhooksDelete,
-  handleSiteWebhooksList,
-  handleSiteWebhooksRegenerateSecret,
-  handleSiteWebhooksTest,
-  handleSiteWebhooksUpdate,
-} from '../../generated/site/msw.gen.ts'
-import type { SiteWebhookEndpointResource } from '../../generated/site/types.gen.ts'
+  getSiteWebhooksListUrl,
+  getSiteWebhooksCreateUrl,
+  getSiteWebhooksUpdateUrl,
+  getSiteWebhooksRegenerateSecretUrl,
+  getSiteWebhooksTestUrl,
+  getSiteWebhooksDeleteUrl,
+} from '../../generated/site-orval/site-webhooks/site-webhooks.ts'
+import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as webhooksRoute } from '../../routes/workspaces/$workspaceId/settings/webhooks.tsx'
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { eventActions, testId, TIMESTAMPS, workspace } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { WebhooksPage } from './settings/webhooks.tsx'
 
@@ -41,16 +47,20 @@ function endpoint(over: Partial<SiteWebhookEndpointResource> = {}): SiteWebhookE
 }
 
 const list = (items: SiteWebhookEndpointResource[]) =>
-  handleSiteWebhooksList({
-    body: { items, page: 1, pageSize: 20, totalItems: items.length, totalPages: 1 },
+  getSiteWebhooksListMockHandler({
+    items,
+    page: 1,
+    pageSize: 20,
+    totalItems: items.length,
+    totalPages: 1,
   })
 
 // Without a license the change-history link probes the Audit log and hides itself.
 beforeEach(() => {
   worker.use(
-    handleSiteAuditList(() => problem(402)),
-    handleSiteEventsActions({ body: eventActions([]) }),
-    handleSiteWorkspacesList({ body: [workspace({ permissions: ['webhooks:manage'] })] }),
+    http.get<{ workspaceId: string }>(getSiteAuditListUrl(':workspaceId'), () => siteRefusal(402)),
+    getSiteEventsActionsMockHandler(eventActions([])),
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['webhooks:manage'] })]),
   )
 })
 
@@ -90,7 +100,7 @@ test('pages and searches the endpoints through the route', async () => {
     ['1|second', { items: [second], page: 1, pageSize: 1, totalItems: 1, totalPages: 1 }],
   ])
   worker.use(
-    handleSiteWebhooksList(({ request }) => {
+    http.get<{ workspaceId: string }>(getSiteWebhooksListUrl(':workspaceId'), ({ request }) => {
       const params = new URL(request.url).searchParams
       const key = `${params.get('page')}|${params.get('search') ?? ''}`
       requests.push(key)
@@ -170,7 +180,13 @@ test('shows an endpoint turned off for failing with its last error', async () =>
 
 test('creates an endpoint from the form', async () => {
   const bodies: unknown[] = []
-  worker.use(list([]), handleSiteWebhooksCreate(recording(bodies, endpoint(), 201)))
+  worker.use(
+    list([]),
+    http.post<{ workspaceId: string }, CreateWebhookInput>(
+      getSiteWebhooksCreateUrl(':workspaceId'),
+      recording(bodies, endpoint(), 201),
+    ),
+  )
   const { screen } = await renderWithRouter(<WebhooksPage />, mount)
 
   await screen.getByRole('button', { name: 'Add endpoint' }).click()
@@ -185,7 +201,13 @@ test('creates an endpoint from the form', async () => {
 
 test('subscribes to complaints before any events have occurred', async () => {
   const bodies: unknown[] = []
-  worker.use(list([]), handleSiteWebhooksCreate(recording(bodies, endpoint(), 201)))
+  worker.use(
+    list([]),
+    http.post<{ workspaceId: string }, CreateWebhookInput>(
+      getSiteWebhooksCreateUrl(':workspaceId'),
+      recording(bodies, endpoint(), 201),
+    ),
+  )
   const { screen } = await renderWithRouter(<WebhooksPage />, mount)
 
   await screen.getByRole('button', { name: 'Add endpoint' }).click()
@@ -210,7 +232,10 @@ test('toggles an endpoint off', async () => {
   const bodies: unknown[] = []
   worker.use(
     list([endpoint({ eventTypes: [{ kind: 'system', action: 'email.opened' }] })]),
-    handleSiteWebhooksUpdate(recording(bodies, endpoint({ enabled: false }))),
+    http.put<{ workspaceId: string; webhookId: string }, SiteUpdateWebhookInput>(
+      getSiteWebhooksUpdateUrl(':workspaceId', ':webhookId'),
+      recording(bodies, endpoint({ enabled: false })),
+    ),
   )
   const { screen } = await renderWithRouter(<WebhooksPage />, mount)
 
@@ -224,10 +249,13 @@ test('regenerates the secret after confirmation', async () => {
   let regenerated = false
   worker.use(
     list([endpoint()]),
-    handleSiteWebhooksRegenerateSecret(() => {
-      regenerated = true
-      return HttpResponse.json(endpoint({ secret: 'whsec_2' }))
-    }),
+    http.post<{ workspaceId: string; webhookId: string }>(
+      getSiteWebhooksRegenerateSecretUrl(':workspaceId', ':webhookId'),
+      () => {
+        regenerated = true
+        return HttpResponse.json(endpoint({ secret: 'whsec_2' }))
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<WebhooksPage />, mount)
 
@@ -244,7 +272,8 @@ test('sends the subscribed complaint sample and shows what the receiver answered
   const bodies: unknown[] = []
   worker.use(
     list([endpoint({ eventTypes: [{ kind: 'system', action: 'email.complained' }] })]),
-    handleSiteWebhooksTest(
+    http.post<{ workspaceId: string; webhookId: string }, TestWebhookInput>(
+      getSiteWebhooksTestUrl(':workspaceId', ':webhookId'),
       recording(bodies, { delivered: false, kind: 'http_status', status: 410 }),
     ),
   )
@@ -266,7 +295,10 @@ test('keeps a comma in the configured customer action when sending a sample', as
   const eventType = { kind: 'customer' as const, action: 'cart updated, checkout opened' }
   worker.use(
     list([endpoint({ eventTypes: [eventType] })]),
-    handleSiteWebhooksTest(recording(bodies, { delivered: true, status: 204 })),
+    http.post<{ workspaceId: string; webhookId: string }, TestWebhookInput>(
+      getSiteWebhooksTestUrl(':workspaceId', ':webhookId'),
+      recording(bodies, { delivered: true, status: 204 }),
+    ),
   )
   const { screen } = await renderWithRouter(<WebhooksPage />, mount)
 
@@ -281,8 +313,9 @@ test('keeps a comma in the configured customer action when sending a sample', as
 test('shows a refusal of the test event type under it', async () => {
   worker.use(
     list([endpoint()]),
-    handleSiteWebhooksTest(() =>
-      problem(400, { errors: { eventType: ['no sample exists for this event'] } }),
+    http.post<{ workspaceId: string; webhookId: string }, TestWebhookInput>(
+      getSiteWebhooksTestUrl(':workspaceId', ':webhookId'),
+      () => siteRefusal(400, { fields: { eventType: 'no sample exists for this event' } }),
     ),
   )
   const { screen } = await renderWithRouter(<WebhooksPage />, mount)
@@ -299,7 +332,10 @@ test('shows a refusal of the test event type under it', async () => {
 test('says a delivered test event was delivered, with what the receiver answered', async () => {
   worker.use(
     list([endpoint()]),
-    handleSiteWebhooksTest(() => HttpResponse.json({ delivered: true, status: 204 })),
+    http.post<{ workspaceId: string; webhookId: string }, TestWebhookInput>(
+      getSiteWebhooksTestUrl(':workspaceId', ':webhookId'),
+      () => HttpResponse.json({ delivered: true, status: 204 }),
+    ),
   )
   const { screen } = await renderWithRouter(<WebhooksPage />, mount)
 
@@ -316,10 +352,13 @@ test('deletes an endpoint after confirmation', async () => {
   let deleted = false
   worker.use(
     list([endpoint()]),
-    handleSiteWebhooksDelete(() => {
-      deleted = true
-      return new HttpResponse(null, { status: 204 })
-    }),
+    http.delete<{ workspaceId: string; webhookId: string }>(
+      getSiteWebhooksDeleteUrl(':workspaceId', ':webhookId'),
+      () => {
+        deleted = true
+        return new HttpResponse(null, { status: 204 })
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<WebhooksPage />, mount)
 
@@ -338,7 +377,10 @@ test('deletes an endpoint after confirmation', async () => {
 test('reports a create failure', async () => {
   worker.use(
     list([]),
-    handleSiteWebhooksCreate(() => problem(400, { detail: 'url must be https' })),
+    http.post<{ workspaceId: string }, CreateWebhookInput>(
+      getSiteWebhooksCreateUrl(':workspaceId'),
+      () => siteRefusal(400, { fields: {}, form: 'url must be https' }),
+    ),
   )
   const { screen } = await renderWithRouter(<WebhooksPage />, mount)
 

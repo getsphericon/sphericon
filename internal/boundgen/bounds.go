@@ -253,10 +253,12 @@ var Bounds = []Bound{
 		Name: "Page", Doc: "is the 1-based number of a page of a list.",
 		Spec: site, Parameter: "PageQuery.page", Owners: []string{"internal/kernel/pagination"},
 	},
+	{Name: "Page", Spec: site, Parameter: "SiteTopicPageQuery.page"},
 	{
 		Name: "PageSize", Doc: "is how many items a page of a list holds.",
 		Spec: site, Parameter: "PageQuery.pageSize", Owners: []string{"internal/kernel/pagination"},
 	},
+	{Name: "PageSize", Spec: site, Parameter: "SiteTopicPageQuery.pageSize"},
 	{
 		Name: "TelegramButtons", Doc: "are the buttons of a Telegram message.",
 		Spec: site, Schema: "TelegramBroadcastContentInput", Property: "buttons",
@@ -500,9 +502,18 @@ var TransportOnly = []TransportBound{
 		Spec: site, Schema: "EventSourceInputLabel",
 		Doc: "rejects a blank input in the console form; the domain trims and checks the submitted Name.",
 	},
+	{
+		Spec: site, Schema: "SiteCreateTopicInput", Property: "name",
+		Doc: "rejects an empty name in the console form; the domain trims and checks the submitted Name.",
+	},
+	{
+		Spec: site, Schema: "SiteUpdateTopicInput", Property: "name",
+		Doc: "rejects an empty name in the console form; the domain trims and checks the submitted Name.",
+	},
 	{Spec: site, Schema: "ConnectionOptionsInput", Property: "search", Doc: "limits the search text sent on a read-only sender options lookup."},
 	{Spec: site, Schema: "ConnectionOptionsInput", Property: "pageToken", Doc: "limits the opaque cursor sent on a read-only sender options lookup."},
 	{Spec: site, Schema: "EntityId", Doc: "is the form of an entity's id in a path, which ogen parses before a module sees the number."},
+	{Spec: site, Schema: "SiteExcludedTopicId", Doc: "is the decimal Topic id used only to filter a selector read."},
 	{Spec: site, Schema: "Revision", Doc: "is the revision a write expects, a number the module compares and never stores as sent."},
 	{Spec: external, Operation: "AuditEntries_list", Parameter: limit, Doc: "is the size of a page of the Audit log a read returns."},
 	{Spec: external, Operation: "Contacts_list", Parameter: limit, Doc: "is the size of a page of the Contacts a read returns."},

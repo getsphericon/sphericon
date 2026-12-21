@@ -1,5 +1,5 @@
 import { Anchor, Button, Group, Stack, Text } from '@mantine/core'
-import { queryOptions, useSuspenseQuery } from '@tanstack/react-query'
+import { useSuspenseQuery } from '@tanstack/react-query'
 import { useLocation, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -13,17 +13,17 @@ import { refusedBy } from '../forms/refusals.ts'
 import type { Refused } from '../forms/refusals.ts'
 import { SaveForm } from '../forms/SaveForm.tsx'
 import { useAppForm } from '../forms/useAppForm.ts'
-import {
-  staffActivationConfirmationCreateMutation,
-  staffActivationCreateMutation,
-  staffActivationLookupCreateOptions,
-} from '../generated/staff/@tanstack/react-query.gen.ts'
+import { StaffActivationConfirmInput as zStaffActivationConfirmInput } from '../generated/staff-orval/forms.ts'
 import type {
   StaffActivationStartInput,
   StaffActivationStartResult,
-} from '../generated/staff/types.gen.ts'
-import { zStaffActivationConfirmInput } from '../generated/staff/zod.gen.ts'
-import { useResourceMutation } from '../hooks/useResourceMutation.ts'
+} from '../generated/staff-orval/models.ts'
+import {
+  getStaffActivationLookupCreateSuspenseQueryOptions,
+  useStaffActivationConfirmationCreate,
+  useStaffActivationCreate,
+} from '../generated/staff-orval/staffmember-auth/staffmember-auth.ts'
+import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { Route as consoleHomeRoute } from '../routes/console/_authed/index.tsx'
 import { Route as consoleActivationRoute } from '../routes/console/activate.tsx'
 
@@ -34,6 +34,8 @@ function ActivateTOTP({
   attempt: StaffActivationStartResult
   onRestart: () => void
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const navigate = useNavigate()
   const form = useAppForm({
@@ -44,17 +46,23 @@ function ActivateTOTP({
         refusedBy(formApi, save(value.code)),
     },
   })
-  const confirm = useResourceMutation({
-    mutation: { ...staffActivationConfirmationCreateMutation(), gcTime: 0 },
-    errorTitle: t(($) => $.console.activation.errorTitle),
-    form,
-    onDone: async () => {
-      await navigate({ to: consoleHomeRoute.to, replace: true })
+  const confirm = useStaffActivationConfirmationCreate({
+    mutation: {
+      gcTime: 0,
+      onSuccess: async () => {
+        await navigate({ to: consoleHomeRoute.to, replace: true })
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.console.activation.errorTitle),
+          form,
+        ),
     },
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(code: string) {
-    await confirm.mutateAsync({ body: { challenge: attempt.challenge, code } })
+    await confirm.mutateAsync({ data: { challenge: attempt.challenge, code } })
   }
   return (
     <Stack>
@@ -88,6 +96,8 @@ function ActivatePassword({
   email: string
   onStart: (attempt: StaffActivationStartResult) => void
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { password: '' },
@@ -96,15 +106,21 @@ function ActivatePassword({
         refusedBy(formApi, start({ token, password: value.password })),
     },
   })
-  const mutation = useResourceMutation({
-    mutation: { ...staffActivationCreateMutation(), gcTime: 0 },
-    invalidate: false,
-    errorTitle: t(($) => $.console.activation.errorTitle),
-    form,
-    onDone: onStart,
+  const mutation = useStaffActivationCreate({
+    mutation: {
+      gcTime: 0,
+      meta: { invalidates: false },
+      onSuccess: onStart,
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.console.activation.errorTitle),
+          form,
+        ),
+    },
   })
   async function start(body: StaffActivationStartInput) {
-    await mutation.mutateAsync({ body })
+    await mutation.mutateAsync({ data: body })
   }
   return (
     <SaveForm form={form} pending={mutation.isPending}>
@@ -130,12 +146,10 @@ function ActivatePassword({
 }
 
 function recipientOptions(token: string) {
-  return queryOptions({
-    ...staffActivationLookupCreateOptions({ body: { token } }),
-    gcTime: 0,
-    staleTime: 'static',
-    retry: false,
-  })
+  return getStaffActivationLookupCreateSuspenseQueryOptions(
+    { token },
+    { query: { gcTime: 0, staleTime: 'static', retry: false } },
+  )
 }
 
 function Activation({ token }: { token: string }) {

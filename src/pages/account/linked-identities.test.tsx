@@ -1,22 +1,26 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
+import type { PathParams } from 'msw'
 import { expect, test } from 'vitest'
 
+import type {
+  SiteLinkedIdentities,
+  SiteIdentityLinkInput,
+} from '../../generated/site-orval/models.ts'
+import { getSiteAuthSignInProvidersListMockHandler } from '../../generated/site-orval/site-auth/site-auth.msw.ts'
+import { getSiteIdentitiesListMockHandler } from '../../generated/site-orval/site-linked-identities/site-linked-identities.msw.ts'
 import {
-  handleSiteAuthSignInProvidersList,
-  handleSiteIdentitiesLinksCreate,
-  handleSiteIdentitiesList,
-  handleSiteIdentitiesUnlink,
-  handleSitePasskeysList,
-  handleSiteSecondFactorGetStatus,
-} from '../../generated/site/msw.gen.ts'
-import type { SiteLinkedIdentities } from '../../generated/site/types.gen.ts'
+  getSiteIdentitiesLinksCreateUrl,
+  getSiteIdentitiesUnlinkUrl,
+} from '../../generated/site-orval/site-linked-identities/site-linked-identities.ts'
+import { getSitePasskeysListMockHandler } from '../../generated/site-orval/site-passkeys/site-passkeys.msw.ts'
+import { getSiteSecondFactorGetStatusMockHandler } from '../../generated/site-orval/site-second-factor/site-second-factor.msw.ts'
 import { Route as securityRoute } from '../../routes/account/security.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { SecurityPage } from './security.tsx'
 
@@ -37,17 +41,15 @@ const NONE_LINKED: SiteLinkedIdentities = { items: [], ...WITH_PASSWORD }
 
 function serve(identities: SiteLinkedIdentities) {
   worker.use(
-    handleSiteSecondFactorGetStatus({
-      body: {
-        enabled: false,
-        pending: false,
-        recoveryCodesRemaining: 0,
-        passwordSet: true,
-        identityProofFresh: false,
-      },
+    getSiteSecondFactorGetStatusMockHandler({
+      enabled: false,
+      pending: false,
+      recoveryCodesRemaining: 0,
+      passwordSet: true,
+      identityProofFresh: false,
     }),
-    handleSiteAuthSignInProvidersList({ body: GOOGLE }),
-    handleSiteIdentitiesList({ body: identities }),
+    getSiteAuthSignInProvidersListMockHandler(GOOGLE),
+    getSiteIdentitiesListMockHandler(identities),
   )
 }
 
@@ -74,11 +76,14 @@ test('connecting a provider asks for the password and starts the link with it', 
   serve(NONE_LINKED)
   const sent: unknown[] = []
   worker.use(
-    handleSiteIdentitiesLinksCreate(async ({ request }) => {
-      sent.push(await request.json())
-      // Stay on the page: the test only inspects the link that was started.
-      return HttpResponse.json({ redirectUrl: '#done' })
-    }),
+    http.post<PathParams, SiteIdentityLinkInput>(
+      getSiteIdentitiesLinksCreateUrl(),
+      async ({ request }) => {
+        sent.push(await request.json())
+        // Stay on the page: the test only inspects the link that was started.
+        return HttpResponse.json({ redirectUrl: '#done' })
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<SecurityPage />, SECURITY)
 
@@ -94,7 +99,12 @@ test('connecting a provider asks for the password and starts the link with it', 
 test('a User with no password and a fresh proof connects without typing one', async () => {
   serve({ items: [], passwordSet: false, identityProofFresh: true })
   const sent: unknown[] = []
-  worker.use(handleSiteIdentitiesLinksCreate(recording(sent, { redirectUrl: '#done' })))
+  worker.use(
+    http.post<PathParams, SiteIdentityLinkInput>(
+      getSiteIdentitiesLinksCreateUrl(),
+      recording(sent, { redirectUrl: '#done' }),
+    ),
+  )
   const { screen } = await renderWithRouter(<SecurityPage />, SECURITY)
 
   await screen.getByRole('button', { name: 'Connect' }).click()
@@ -107,8 +117,11 @@ test('a User with no password and a fresh proof connects without typing one', as
 test('a User with no password whose proof is stale is sent to a fresh check first', async () => {
   serve({ items: [], passwordSet: false, identityProofFresh: false })
   worker.use(
-    handleSitePasskeysList({
-      body: { items: [], available: true, passwordSet: false, identityProofFresh: false },
+    getSitePasskeysListMockHandler({
+      items: [],
+      available: true,
+      passwordSet: false,
+      identityProofFresh: false,
     }),
   )
   const { screen } = await renderWithRouter(<SecurityPage />, SECURITY)
@@ -125,7 +138,9 @@ test('a User with no password whose proof is stale is sent to a fresh check firs
 test('a link the server refuses is reported', async () => {
   serve(NONE_LINKED)
   worker.use(
-    handleSiteIdentitiesLinksCreate(() => problem(403, 'the current password is incorrect')),
+    http.post<PathParams, SiteIdentityLinkInput>(getSiteIdentitiesLinksCreateUrl(), () =>
+      siteRefusal(403, { fields: {}, form: 'the current password is incorrect' }),
+    ),
   )
   const { screen } = await renderWithRouter(<SecurityPage />, SECURITY)
 
@@ -159,7 +174,7 @@ test('unlinking a provider asks first, then calls the unlink operation of that i
   serve(LINKED)
   const called: string[] = []
   worker.use(
-    handleSiteIdentitiesUnlink(({ params }) => {
+    http.delete<{ identityId: string }>(getSiteIdentitiesUnlinkUrl(':identityId'), ({ params }) => {
       called.push(params['identityId'])
       return new HttpResponse(null, { status: 204 })
     }),
@@ -175,11 +190,11 @@ test('unlinking a provider asks first, then calls the unlink operation of that i
 test('an unlink the server refuses is reported', async () => {
   serve(LINKED)
   worker.use(
-    handleSiteIdentitiesUnlink(() =>
-      problem(
-        409,
-        'this is your only way to sign in: set a password or link another provider first',
-      ),
+    http.delete<{ identityId: string }>(getSiteIdentitiesUnlinkUrl(':identityId'), () =>
+      siteRefusal(409, {
+        fields: {},
+        form: 'this is your only way to sign in: set a password or link another provider first',
+      }),
     ),
   )
   const { screen } = await renderWithRouter(<SecurityPage />, SECURITY)

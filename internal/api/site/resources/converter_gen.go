@@ -1501,22 +1501,22 @@ func (c *ConverterImpl) BroadcastRecipientToExport(source *ent.BroadcastRecipien
 	}
 	return siteapiContactExportBroadcastRecipient
 }
-func (c *ConverterImpl) BroadcastReviewToResource(source broadcasts.Review) site.BroadcastReview {
-	var siteapiBroadcastReview site.BroadcastReview
-	siteapiBroadcastReview.Revision = revision(source.Revision)
-	siteapiBroadcastReview.Authors = c.AuthorsToResources(source.Authors)
-	siteapiBroadcastReview.SegmentAuthor = optAuthor(c, source.SegmentAuthor)
-	siteapiBroadcastReview.Hosts = make([]site.ReviewHost, len(source.Hosts))
+func (c *ConverterImpl) BroadcastReviewToResource(source broadcasts.Review) site.SiteBroadcastReview {
+	var siteapiSiteBroadcastReview site.SiteBroadcastReview
+	siteapiSiteBroadcastReview.Revision = revision(source.Revision)
+	siteapiSiteBroadcastReview.Authors = c.AuthorsToResources(source.Authors)
+	siteapiSiteBroadcastReview.SegmentAuthor = optAuthor(c, source.SegmentAuthor)
+	siteapiSiteBroadcastReview.Hosts = make([]site.ReviewHost, len(source.Hosts))
 	for i := 0; i < len(source.Hosts); i++ {
-		siteapiBroadcastReview.Hosts[i] = c.ReviewHostToResource(source.Hosts[i])
+		siteapiSiteBroadcastReview.Hosts[i] = c.ReviewHostToResource(source.Hosts[i])
 	}
-	siteapiBroadcastReview.Recipients = optRecipients(source.Recipients)
-	siteapiBroadcastReview.Refusals = reviewRefusals(source.Refusals)
-	siteapiBroadcastReview.Warnings = make([]site.ReviewWarning, len(source.Warnings))
+	siteapiSiteBroadcastReview.Recipients = optRecipients(source.Recipients)
+	siteapiSiteBroadcastReview.Refusals = reviewRefusals(source.Refusals)
+	siteapiSiteBroadcastReview.Warnings = make([]site.ReviewWarning, len(source.Warnings))
 	for j := 0; j < len(source.Warnings); j++ {
-		siteapiBroadcastReview.Warnings[j] = c.ReviewWarningToResource(source.Warnings[j])
+		siteapiSiteBroadcastReview.Warnings[j] = c.ReviewWarningToResource(source.Warnings[j])
 	}
-	return siteapiBroadcastReview
+	return siteapiSiteBroadcastReview
 }
 func (c *ConverterImpl) BroadcastSendStateToResource(source sendstate.State) site.BroadcastSendState {
 	var siteapiBroadcastSendState site.BroadcastSendState
@@ -8040,6 +8040,34 @@ func (c *ConverterImpl) TopicBroadcasts(source []*ent.Broadcast) []site.SiteTopi
 	}
 	return siteapiSiteTopicBroadcastList
 }
+func (c *ConverterImpl) TopicChoicesListPage(source pagination.Page[*ent.Topic]) *site.SiteTopicChoicesListOK {
+	var siteapiSiteTopicChoicesListOK site.SiteTopicChoicesListOK
+	siteapiSiteTopicChoicesListOK.Items = make([]site.SiteTopicChoice, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		siteapiSiteTopicChoicesListOK.Items[i] = c.TopicToChoice(source.Items[i])
+	}
+	siteapiSiteTopicChoicesListOK.Page = count(source.Page)
+	siteapiSiteTopicChoicesListOK.PageSize = count(source.PageSize)
+	siteapiSiteTopicChoicesListOK.TotalItems = count(source.TotalItems)
+	siteapiSiteTopicChoicesListOK.TotalPages = count(source.TotalPages)
+	return &siteapiSiteTopicChoicesListOK
+}
+func (c *ConverterImpl) TopicCreated(source *ent.Topic) site.SiteCreatedTopic {
+	var siteapiSiteCreatedTopic site.SiteCreatedTopic
+	if source != nil {
+		siteapiSiteCreatedTopic.ID = EntityID((*source).ID)
+	}
+	return siteapiSiteCreatedTopic
+}
+func (c *ConverterImpl) TopicToChoice(source *ent.Topic) site.SiteTopicChoice {
+	var siteapiSiteTopicChoice site.SiteTopicChoice
+	if source != nil {
+		siteapiSiteTopicChoice.ID = EntityID((*source).ID)
+		siteapiSiteTopicChoice.Name = (*source).Name
+		siteapiSiteTopicChoice.Archived = topicChoiceArchived((*source).ArchivedAt)
+	}
+	return siteapiSiteTopicChoice
+}
 func (c *ConverterImpl) TopicToResource(source topicreading.Listed) site.SiteTopicResource {
 	var siteapiSiteTopicResource site.SiteTopicResource
 	var pInt64 *int64
@@ -8063,13 +8091,6 @@ func (c *ConverterImpl) TopicToResource(source topicreading.Listed) site.SiteTop
 	siteapiSiteTopicResource.ArchivedAt = nilTimestamp(pTimeTime)
 	siteapiSiteTopicResource.Automations = c.TopicAutomations(source.Automations)
 	siteapiSiteTopicResource.Broadcasts = c.TopicBroadcasts(source.Broadcasts)
-	var pInt642 *int64
-	if source.Topic != nil {
-		pInt642 = &source.Topic.Revision
-	}
-	if pInt642 != nil {
-		siteapiSiteTopicResource.Revision = revision(*pInt642)
-	}
 	var pTimeTime2 *time.Time
 	if source.Topic != nil {
 		pTimeTime2 = &source.Topic.CreatedAt

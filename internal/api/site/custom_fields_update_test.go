@@ -148,8 +148,8 @@ func TestChangingATypeIsRefusedWhileASegmentUsesTheField(t *testing.T) {
 	_, err = updateField(c, testhelper.EID[siteapi.EntityID](fixtures.DuffID), hasIt, in)
 	require.NoError(t, err)
 
-	assert.Equal(t, []string{"Ends soon"}, lo.Map(problem.UsedBy, func(u siteapi.UsedBy, _ int) string { return u.Name }))
-	assert.Equal(t, siteapi.UsedByKindSegment, problem.UsedBy[0].Kind)
+	assert.Equal(t, []string{"Ends soon"}, lo.Map(problem.UsedBy, func(u siteapi.SiteErrorUsedBy, _ int) string { return u.Name }))
+	assert.Equal(t, siteapi.SiteErrorUsedByKindSegment, problem.UsedBy[0].Kind)
 	endsOnField := fieldByKey(t, c, testhelper.EID[siteapi.EntityID](fixtures.DuffID), "ends_on")
 	assert.Equal(t, siteapi.CustomFieldTypeDatetime, endsOnField.Type, "the refused field keeps its type")
 }

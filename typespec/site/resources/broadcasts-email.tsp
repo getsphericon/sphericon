@@ -103,7 +103,7 @@ interface SiteEmailBroadcasts {
         @statusCode statusCode: 201;
         @body body: SiteEmailBroadcastResource;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Read an email broadcast, its progress included while it is sending and its lint warnings while it is a draft */
   @readsResource(SiteEmailBroadcastResource)
@@ -112,7 +112,7 @@ interface SiteEmailBroadcasts {
   @requiresPermissions(#[])
   get(...ResourceParameters<SiteEmailBroadcastResource>):
     | SiteEmailBroadcastResource
-    | Problem;
+    | SiteErrorResponse;
 
   /** Save a draft email broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past draft. */
   @updatesResource(SiteEmailBroadcastResource)
@@ -122,7 +122,7 @@ interface SiteEmailBroadcasts {
   update(
     ...ResourceParameters<SiteEmailBroadcastResource>,
     @body body: SiteUpdateEmailBroadcastInput,
-  ): SiteEmailBroadcastResource | Problem;
+  ): SiteEmailBroadcastResource | SiteErrorResponse;
 
   /**
    * Send a one-off rendered preview of an email broadcast to the address given, through the
@@ -139,5 +139,5 @@ interface SiteEmailBroadcasts {
   testSend(
     ...ResourceParameters<SiteEmailBroadcastResource>,
     @body body: SiteTestSendEmailBroadcastInput,
-  ): TestSendEmailBroadcastResult | Problem;
+  ): TestSendEmailBroadcastResult | SiteErrorResponse;
 }

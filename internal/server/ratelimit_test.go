@@ -85,8 +85,12 @@ func TestHumanEndpointsAnswer429OverTheLimit(t *testing.T) {
 			}
 			rec := sendEndpoint(t, env, endpoint, `{}`, nil)
 			require.Equal(t, http.StatusTooManyRequests, rec.Code)
-			assert.Equal(t, "application/problem+json", rec.Header().Get("Content-Type"))
-			assert.Contains(t, rec.Body.String(), `"status":429`)
+			assert.Equal(t, "application/json", rec.Header().Get("Content-Type"))
+			var refusal siteapi.SiteError
+			require.NoError(t, refusal.UnmarshalJSON(rec.Body.Bytes()))
+			assert.Empty(t, refusal.Fields)
+			assert.NotEmpty(t, refusal.Form.Value)
+			assert.Equal(t, int32(60), refusal.RetryAfter.Value)
 			assert.Equal(t, "60", rec.Header().Get("Retry-After"))
 			policies := testhelper.RateLimitItems(t, rec.Header(), "RateLimit-Policy")
 			assert.Equal(t, map[string]map[string]int{"human": {"q": humanLimit, "w": 60}}, policies)
@@ -156,11 +160,11 @@ func TestTheGeneratedClientTypesTheRateLimitResponse(t *testing.T) {
 	require.NoError(t, err)
 	// test writes: the sign-up calls are the requests the rate limit counts and refuses
 	_, err = client.SiteAuthSignUpsCreate(t.Context(), input)
-	var limited *siteapi.ProblemDetailsStatusCodeWithHeaders
+	var limited *siteapi.SiteErrorStatusCodeWithHeaders
 	require.ErrorAs(t, err, &limited, "expected the IP wait")
 	assert.Equal(t, siteapi.NewOptInt32(3600), limited.RetryAfter)
 	assert.Equal(t, siteapi.NewOptInt32(3600), limited.Response.RetryAfter)
-	assert.Equal(t, siteapi.NewOptInt32(http.StatusTooManyRequests), limited.Response.Status)
+	assert.Equal(t, http.StatusTooManyRequests, limited.StatusCode)
 	assert.Equal(t, siteapi.OptTimestamp{}, limited.Response.NextRequestAt)
 }
 

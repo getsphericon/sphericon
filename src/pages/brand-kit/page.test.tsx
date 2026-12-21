@@ -1,28 +1,33 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import {
-  handleSiteBrandKitGet,
-  handleSiteBrandKitRecreateStarterTemplates,
-  handleSiteBrandKitSave,
-  handleSiteImagesUpload,
-  handleSiteWorkspacesList,
-} from '../../generated/site/msw.gen.ts'
+  SiteBrandKitSaveBody as zSiteBrandKitSaveBody,
+  SiteBrandKitSaveResponse as zSiteBrandKitSaveResponse,
+} from '../../generated/site-orval/forms.ts'
 import type {
   EmailBlock,
   Permission,
   BrandKitResource,
   SiteWorkspaceResource,
-} from '../../generated/site/types.gen.ts'
-import { zSiteBrandKitSaveBody, zSiteBrandKitSaveResponse } from '../../generated/site/zod.gen.ts'
+  SiteSaveBrandKitInput,
+} from '../../generated/site-orval/models.ts'
+import { getSiteBrandKitGetMockHandler } from '../../generated/site-orval/site-brand-kit/site-brand-kit.msw.ts'
+import {
+  getSiteBrandKitSaveUrl,
+  getSiteBrandKitRecreateStarterTemplatesUrl,
+  getSiteBrandKitGetUrl,
+} from '../../generated/site-orval/site-brand-kit/site-brand-kit.ts'
+import { getSiteImagesUploadUrl } from '../../generated/site-orval/site-images/site-images.ts'
+import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as brandKitRoute } from '../../routes/workspaces/$workspaceId/brand-kit.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { DEFAULT_FOOTER, hex, workspace as workspacePayload } from '../../test/payloads.ts'
 import { pickPicture, UPLOADED_IMAGE, UPLOADED_PICTURE } from '../../test/pictureUpload.ts'
-import { problem } from '../../test/problem.ts'
 import { recording, requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { BrandKitPage } from './page.tsx'
 
@@ -37,7 +42,7 @@ const workspace = (permissions: Permission[]): SiteWorkspaceResource =>
   })
 
 const renderPage = async (permissions: Permission[]) => {
-  worker.use(handleSiteWorkspacesList({ body: [workspace(permissions)] }))
+  worker.use(getSiteWorkspacesListMockHandler([workspace(permissions)]))
   return renderWithRouter(<BrandKitPage />, routeMount(brandKitRoute, { workspaceId: '1' }))
 }
 
@@ -85,8 +90,11 @@ const UNSAVED: BrandKitResource = {
 test('brand_kit:manage saves the Brand kit and the first save announces the starter templates', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteBrandKitGet({ body: UNSAVED }),
-    handleSiteBrandKitSave(recording(bodies, KIT)),
+    getSiteBrandKitGetMockHandler(UNSAVED),
+    http.put<{ workspaceId: string }, SiteSaveBrandKitInput>(
+      getSiteBrandKitSaveUrl(':workspaceId'),
+      recording(bodies, KIT),
+    ),
   )
   const { screen } = await renderPage(['brand_kit:manage'])
 
@@ -106,7 +114,13 @@ test('brand_kit:manage saves the Brand kit and the first save announces the star
 // kit's value and its edit is saved into the kit.
 test("the kit's style fields show its values and save their edits", async () => {
   const bodies: unknown[] = []
-  worker.use(handleSiteBrandKitGet({ body: KIT }), handleSiteBrandKitSave(recording(bodies, KIT)))
+  worker.use(
+    getSiteBrandKitGetMockHandler(KIT),
+    http.put<{ workspaceId: string }, SiteSaveBrandKitInput>(
+      getSiteBrandKitSaveUrl(':workspaceId'),
+      recording(bodies, KIT),
+    ),
+  )
   const { screen } = await renderPage(['brand_kit:manage'])
 
   await expect.element(screen.getByLabelText('Accent color')).toHaveValue(KIT.accentColor)
@@ -123,11 +137,14 @@ test("the kit's style fields show its values and save their edits", async () => 
 test('a saved kit is recreated into starter templates only after a confirmation', async () => {
   const recreateRequests: string[] = []
   worker.use(
-    handleSiteBrandKitGet({ body: KIT }),
-    handleSiteBrandKitRecreateStarterTemplates(({ request }) => {
-      recreateRequests.push(requestTarget(request))
-      return HttpResponse.json([], { status: 201 })
-    }),
+    getSiteBrandKitGetMockHandler(KIT),
+    http.post<{ workspaceId: string }>(
+      getSiteBrandKitRecreateStarterTemplatesUrl(':workspaceId'),
+      ({ request }) => {
+        recreateRequests.push(requestTarget(request))
+        return HttpResponse.json([], { status: 201 })
+      },
+    ),
   )
   const { screen } = await renderPage(['brand_kit:manage'])
 
@@ -146,12 +163,17 @@ test('a saved kit is recreated into starter templates only after a confirmation'
 test('the recreation waits while the form holds a change, and a Save makes the form clean', async () => {
   let current = KIT
   worker.use(
-    handleSiteBrandKitGet(() => HttpResponse.json(current)),
-    handleSiteBrandKitSave(async ({ request }) => {
-      const body = zSiteBrandKitSaveBody.parse(await request.json())
-      current = zSiteBrandKitSaveResponse.parse({ ...KIT, ...body, revision: 3 })
-      return HttpResponse.json(current)
-    }),
+    http.get<{ workspaceId: string }>(getSiteBrandKitGetUrl(':workspaceId'), () =>
+      HttpResponse.json(current),
+    ),
+    http.put<{ workspaceId: string }, SiteSaveBrandKitInput>(
+      getSiteBrandKitSaveUrl(':workspaceId'),
+      async ({ request }) => {
+        const body = zSiteBrandKitSaveBody.parse(await request.json())
+        current = zSiteBrandKitSaveResponse.parse({ ...KIT, ...body, revision: 3 })
+        return HttpResponse.json(current)
+      },
+    ),
   )
   const { screen } = await renderPage(['brand_kit:manage'])
   const recreate = screen.getByRole('button', { name: 'Recreate the starter templates' })
@@ -167,7 +189,7 @@ test('the recreation waits while the form holds a change, and a Save makes the f
 })
 
 test('without brand_kit:manage the Brand kit shows but does not change', async () => {
-  worker.use(handleSiteBrandKitGet({ body: KIT }))
+  worker.use(getSiteBrandKitGetMockHandler(KIT))
   const { screen } = await renderPage([])
 
   await expect.element(screen.getByLabelText('Website')).toHaveValue('https://acme.co')
@@ -184,7 +206,7 @@ test('without brand_kit:manage the Brand kit shows but does not change', async (
 
 // The footer is written in the message editor (ADR 0255): what a new message starts with.
 test('the footer shows the default while none is set, and says a change applies to new messages only', async () => {
-  worker.use(handleSiteBrandKitGet({ body: UNSAVED }))
+  worker.use(getSiteBrandKitGetMockHandler(UNSAVED))
   const { screen } = await renderPage(['brand_kit:manage'])
 
   await expect
@@ -196,7 +218,7 @@ test('the footer shows the default while none is set, and says a change applies 
 })
 
 test('a saved footer is read back in the editor', async () => {
-  worker.use(handleSiteBrandKitGet({ body: KIT }))
+  worker.use(getSiteBrandKitGetMockHandler(KIT))
   const { screen } = await renderPage(['brand_kit:manage'])
 
   await expect.element(screen.getByText('Acme Inc, 1 Main St')).toBeVisible()
@@ -205,18 +227,16 @@ test('a saved footer is read back in the editor', async () => {
 
 test('a footer lacking a tag shows the warning a message gets', async () => {
   worker.use(
-    handleSiteBrandKitGet({
-      body: {
-        ...KIT,
-        footerWarnings: [
-          {
-            code: 'missing_unsubscribe_url',
-            message:
-              'the message has no {{ unsubscribe_url }}: the send will add an unsubscribe line',
-            element: 'body',
-          },
-        ],
-      },
+    getSiteBrandKitGetMockHandler({
+      ...KIT,
+      footerWarnings: [
+        {
+          code: 'missing_unsubscribe_url',
+          message:
+            'the message has no {{ unsubscribe_url }}: the send will add an unsubscribe line',
+          element: 'body',
+        },
+      ],
     }),
   )
   const { screen } = await renderPage(['brand_kit:manage'])
@@ -227,7 +247,13 @@ test('a footer lacking a tag shows the warning a message gets', async () => {
 // The default is no copy of the footer: the kit goes back to having none set, so it follows the default.
 test('Restore the default footer shows the default in the editor and the save clears the footer to none set', async () => {
   const bodies: unknown[] = []
-  worker.use(handleSiteBrandKitGet({ body: KIT }), handleSiteBrandKitSave(recording(bodies, KIT)))
+  worker.use(
+    getSiteBrandKitGetMockHandler(KIT),
+    http.put<{ workspaceId: string }, SiteSaveBrandKitInput>(
+      getSiteBrandKitSaveUrl(':workspaceId'),
+      recording(bodies, KIT),
+    ),
+  )
   const { screen } = await renderPage(['brand_kit:manage'])
   await expect.element(screen.getByText('Acme Inc, 1 Main St')).toBeVisible()
 
@@ -243,9 +269,10 @@ test('Restore the default footer shows the default in the editor and the save cl
 
 test('a refused value shows the reason the server gave', async () => {
   worker.use(
-    handleSiteBrandKitGet({ body: KIT }),
-    handleSiteBrandKitSave(() =>
-      problem(400, { detail: 'accentColor must be a color like #1a2b3c' }),
+    getSiteBrandKitGetMockHandler(KIT),
+    http.put<{ workspaceId: string }, SiteSaveBrandKitInput>(
+      getSiteBrandKitSaveUrl(':workspaceId'),
+      () => siteRefusal(400, { fields: {}, form: 'accentColor must be a color like #1a2b3c' }),
     ),
   )
   const { screen } = await renderPage(['brand_kit:manage'])
@@ -265,18 +292,26 @@ test('an uploaded logo fills the logo address, shows, and is saved', async () =>
   const bodies: unknown[] = []
   let current = KIT
   worker.use(
-    handleSiteBrandKitGet(() => HttpResponse.json(current)),
-    handleSiteImagesUpload(async ({ request }) => {
-      const file = await request.arrayBuffer()
-      uploads.push(`${requestTarget(request)} ${file.byteLength}`)
-      return HttpResponse.json(UPLOADED_IMAGE)
-    }),
-    handleSiteBrandKitSave(async ({ request }) => {
-      const body = await request.json()
-      bodies.push(body)
-      current = { ...KIT, logoUrl: body.logoUrl, revision: 3 }
-      return HttpResponse.json(current)
-    }),
+    http.get<{ workspaceId: string }>(getSiteBrandKitGetUrl(':workspaceId'), () =>
+      HttpResponse.json(current),
+    ),
+    http.post<{ workspaceId: string }, Blob>(
+      getSiteImagesUploadUrl(':workspaceId'),
+      async ({ request }) => {
+        const file = await request.arrayBuffer()
+        uploads.push(`${requestTarget(request)} ${file.byteLength}`)
+        return HttpResponse.json(UPLOADED_IMAGE)
+      },
+    ),
+    http.put<{ workspaceId: string }, SiteSaveBrandKitInput>(
+      getSiteBrandKitSaveUrl(':workspaceId'),
+      async ({ request }) => {
+        const body = await request.json()
+        bodies.push(body)
+        current = { ...KIT, logoUrl: body.logoUrl, revision: 3 }
+        return HttpResponse.json(current)
+      },
+    ),
   )
   const { screen } = await renderPage(['brand_kit:manage'])
 
@@ -302,11 +337,11 @@ test('an uploaded logo fills the logo address, shows, and is saved', async () =>
 
 // An instance with no storage for uploads leaves the logo to its address, and says why.
 test('without storage the Brand kit has only the logo address', async () => {
-  worker.use(handleSiteBrandKitGet({ body: KIT }))
+  worker.use(getSiteBrandKitGetMockHandler(KIT))
   worker.use(
-    handleSiteWorkspacesList({
-      body: [{ ...workspace(['brand_kit:manage']), imageUploadAvailable: false }],
-    }),
+    getSiteWorkspacesListMockHandler([
+      { ...workspace(['brand_kit:manage']), imageUploadAvailable: false },
+    ]),
   )
   const { screen } = await renderWithRouter(
     <BrandKitPage />,
@@ -329,8 +364,10 @@ test.each([
   [413, 'the request body is larger than the limit of 5242880 bytes'],
 ])('a refused upload (%i) shows its reason and keeps the logo', async (status, detail) => {
   worker.use(
-    handleSiteBrandKitGet({ body: KIT }),
-    handleSiteImagesUpload(() => problem(status, { detail })),
+    getSiteBrandKitGetMockHandler(KIT),
+    http.post<{ workspaceId: string }, Blob>(getSiteImagesUploadUrl(':workspaceId'), () =>
+      siteRefusal(status, { fields: {}, form: detail }),
+    ),
   )
   const { screen } = await renderPage(['brand_kit:manage'])
 

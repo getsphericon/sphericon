@@ -5,7 +5,7 @@ import type {
   AutomationStep,
   BranchCondition,
   WaitForEventStep,
-} from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
 import {
   draftAutomation,
   eventTrigger,

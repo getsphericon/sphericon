@@ -93,6 +93,7 @@ func TestAPanicIsAnswered500AndLoggedWithTheRequestID(t *testing.T) {
 
 	rec := serveRequest(t, h, http.MethodGet, "/service/explode", map[string]string{"X-Request-ID": "req-abc"})
 
+	assert.Equal(t, "service", rec.Header().Get("X-Test-Renderer"))
 	assert.Equal(t, http.StatusInternalServerError, rec.Code)
 	assert.Equal(t, "application/problem+json", rec.Header().Get("Content-Type"))
 	assert.Equal(t, "req-abc", rec.Header().Get("X-Request-ID"))

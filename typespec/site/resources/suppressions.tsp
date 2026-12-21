@@ -71,7 +71,7 @@ namespace SiteSuppressions {
         @statusCode statusCode: 201;
         @body body: SiteSuppressionResource;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** List suppressed addresses (every member) */
   @listsResource(SiteSuppressionResource)
@@ -82,7 +82,7 @@ namespace SiteSuppressions {
     ...ResourceCollectionParameters<SiteSuppressionResource>,
     ...PageQuery,
     ...SiteSuppressionListQuery,
-  ): Page<SiteSuppressionResource> | Problem;
+  ): Page<SiteSuppressionResource> | SiteErrorResponse;
 
   /** Lift a suppression: the row stays with its lift time and the address can receive mail again.
    * Lifting one that is already lifted is a 404. Owners and admins only. */
@@ -92,5 +92,5 @@ namespace SiteSuppressions {
   @requiresPermissions(#[Permission.suppressionsManage])
   op delete(...ResourceParameters<SiteSuppressionResource>):
     | NoContentResponse
-    | Problem;
+    | SiteErrorResponse;
 }

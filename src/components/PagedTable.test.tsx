@@ -112,16 +112,19 @@ test('the time of the last refresh sits in a polite live region', async () => {
   await expect.element(region.getByRole('time')).toBeInTheDocument()
 })
 
-test('a failed first load shows the alert with the load error title', async () => {
+test('a failed first load offers retry and shows the rows after it succeeds', async () => {
   const list = source()
   list.fail(true)
   const screen = await renderTable(list)
 
   await expect.element(screen.getByText('Failed to load')).toBeInTheDocument()
-  await expect.element(screen.getByText('row-1')).not.toBeInTheDocument()
+  list.fail(false)
+  await screen.getByRole('button', { name: 'Try again' }).click()
+
+  await expect.element(screen.getByText('row-2')).toBeVisible()
 })
 
-test('a failed refresh leaves the previous time in place', async () => {
+test('a failed refresh leaves the previous rows and time in place', async () => {
   const list = source()
   const screen = await renderTable(list)
   await expect.element(screen.getByText('row-1')).toBeInTheDocument()
@@ -131,6 +134,7 @@ test('a failed refresh leaves the previous time in place', async () => {
   await screen.getByRole('button', { name: 'Refresh' }).click()
   await expect.element(screen.getByText('Failed to load')).toBeInTheDocument()
 
+  await expect.element(screen.getByText('row-1')).toBeVisible()
   await expect.element(screen.getByRole('time')).toHaveAttribute('datetime', before)
 })
 

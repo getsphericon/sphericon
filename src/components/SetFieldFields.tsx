@@ -3,15 +3,15 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { withFieldGroup } from '../forms/useAppForm.ts'
-import { siteCustomFieldsListOptions } from '../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteRuleAction } from '../generated/site/types.gen.ts'
-import { SetFieldValueKind } from '../generated/site/types.gen.ts'
+import { SetFieldValueKind } from '../generated/site-orval/models.ts'
+import type { SiteRuleAction } from '../generated/site-orval/models.ts'
+import { getSiteCustomFieldsListQueryOptions } from '../generated/site-orval/site-custom-fields/site-custom-fields.ts'
 import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route.tsx'
 import { SetFieldLiteralInput } from './SetFieldLiteralInput.tsx'
 
 const noField: Pick<SiteRuleAction, 'field' | 'valueKind' | 'literal'> = {
   field: '',
-  valueKind: SetFieldValueKind.LITERAL,
+  valueKind: SetFieldValueKind.literal,
 }
 
 // The fields of a Set field, a Rule's Action and an Automation's Step: the Custom field it writes,
@@ -24,7 +24,7 @@ export const SetFieldFields = withFieldGroup({
   render: function Render({ group, fieldHint }) {
     const { t } = useTranslation()
     const { workspaceId } = workspaceRoute.useParams()
-    const catalogue = useQuery(siteCustomFieldsListOptions({ path: { workspaceId } }))
+    const catalogue = useQuery(getSiteCustomFieldsListQueryOptions(workspaceId))
     const key = useSelector(group.store, (state) => state.values.field)
     const kind = useSelector(group.store, (state) => state.values.valueKind)
     const fields = catalogue.data?.items ?? []
@@ -61,7 +61,7 @@ export const SetFieldFields = withFieldGroup({
             />
           )}
         </group.AppField>
-        {kind === SetFieldValueKind.LITERAL ? (
+        {kind === SetFieldValueKind.literal ? (
           <group.AppField name="literal">
             {() => (
               <SetFieldLiteralInput type={type} label={t(($) => $.rules.setField.literalLabel)} />

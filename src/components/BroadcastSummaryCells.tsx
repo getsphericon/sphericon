@@ -1,6 +1,6 @@
 import { Trans, useTranslation } from 'react-i18next'
 
-import type { SiteBroadcastSummary } from '../generated/site/types.gen.ts'
+import type { SiteBroadcastSummary } from '../generated/site-orval/models.ts'
 import { useFormat } from '../hooks/useFormat.ts'
 import { useScheduleText } from '../hooks/useScheduleText.ts'
 import { scheduleStart, shownSchedule } from '../utils/broadcastSchedule.ts'

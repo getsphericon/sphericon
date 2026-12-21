@@ -1,5 +1,5 @@
 import { Button, Card, Group, Loader, Stack, Text } from '@mantine/core'
-import { useMutation, usePrefetchQuery, useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { usePrefetchQuery, useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
@@ -12,14 +12,14 @@ import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
+import type { SitePendingSignup } from '../../generated/site-orval/models.ts'
 import {
-  siteAuthPendingSignUpDeclineMutation,
-  siteAuthPendingSignUpGetOptions,
-  siteAuthPendingSignUpAcceptMutation,
-  siteLegalDocumentsSignUpItemsListOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SitePendingSignup } from '../../generated/site/types.gen.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+  getSiteAuthPendingSignUpGetQueryOptions,
+  useSiteAuthPendingSignUpAccept,
+  useSiteAuthPendingSignUpDecline,
+} from '../../generated/site-orval/site-auth/site-auth.ts'
+import { getSiteLegalDocumentsSignUpItemsListSuspenseQueryOptions } from '../../generated/site-orval/site-legal-documents/site-legal-documents.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as indexRoute } from '../../routes/index.tsx'
 import { Route as signUpRoute } from '../../routes/sign-up.tsx'
 import { Route as signinPendingRoute } from '../../routes/sign-up/pending.tsx'
@@ -57,11 +57,11 @@ export function SigninPendingPage() {
   const { t } = useTranslation()
   const { token = '' } = signinPendingRoute.useSearch()
   const pendingQuery = useQuery({
-    ...siteAuthPendingSignUpGetOptions({ query: { reference: token } }),
+    ...getSiteAuthPendingSignUpGetQueryOptions({ reference: token }),
     retry: false,
   })
   // The Sign-up items do not depend on the pending sign-up: they start with it.
-  usePrefetchQuery(siteLegalDocumentsSignUpItemsListOptions())
+  usePrefetchQuery(getSiteLegalDocumentsSignUpItemsListSuspenseQueryOptions())
 
   if (isGone(pendingQuery.error)) {
     return <Gone />
@@ -87,10 +87,14 @@ export function SigninPendingPage() {
 // Who signs up, the answers to the Sign-up items in effect, unticked at first, and the two ways
 // out. A submit that finds the sign-up gone shows that in place of the whole page.
 function PendingSignup({ pending }: { pending: SitePendingSignup }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { token = '', redirect } = signinPendingRoute.useSearch()
-  const { items } = useSuspenseQuery(siteLegalDocumentsSignUpItemsListOptions()).data
+  const { items } = useSuspenseQuery(
+    getSiteLegalDocumentsSignUpItemsListSuspenseQueryOptions(),
+  ).data
   const form = useAppForm({
     defaultValues: { signupItems: blankAnswers(items) },
     validators: {
@@ -99,21 +103,27 @@ function PendingSignup({ pending }: { pending: SitePendingSignup }) {
     },
   })
 
-  const submitMutation = useResourceMutation({
-    mutation: siteAuthPendingSignUpAcceptMutation(),
-    errorTitle: t(($) => $.signinPending.errorTitle),
-    // An expired sign-up says so on the page; a refused box shows under it.
-    handleError: isGone,
-    form,
-    onDone: async () => (redirect ? navigate({ href: redirect }) : navigate({ to: indexRoute.to })),
+  const submitMutation = useSiteAuthPendingSignUpAccept({
+    mutation: {
+      onSuccess: async () =>
+        redirect ? navigate({ href: redirect }) : navigate({ to: indexRoute.to }),
+      onError: (error) => {
+        if (!isGone(error)) {
+          actionFeedback.error(
+            error,
+            t(($) => $.signinPending.errorTitle),
+            form,
+          )
+        }
+      },
+    },
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(signupItems: typeof form.state.values.signupItems) {
-    await submitMutation.mutateAsync({ body: { token, signupItems } })
+    await submitMutation.mutateAsync({ data: { token, signupItems } })
   }
-  const declineMutation = useMutation({
-    ...siteAuthPendingSignUpDeclineMutation(),
-    onSuccess: async () => navigate({ to: signUpRoute.to }),
+  const declineMutation = useSiteAuthPendingSignUpDecline({
+    mutation: { onSuccess: async () => navigate({ to: signUpRoute.to }) },
   })
 
   if (isGone(submitMutation.error)) {
@@ -133,7 +143,7 @@ function PendingSignup({ pending }: { pending: SitePendingSignup }) {
             <Button
               variant="default"
               loading={declineMutation.isPending}
-              onClick={() => declineMutation.mutate({ body: { token } })}
+              onClick={() => declineMutation.mutate({ data: { token } })}
             >
               {t(($) => $.signinPending.declineButton)}
             </Button>

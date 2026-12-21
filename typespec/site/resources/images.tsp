@@ -46,11 +46,13 @@ namespace SiteImages {
     @path workspaceId: EntityId,
     @header contentType: "application/octet-stream",
     @body body: bytes,
-  ): SiteImage | Problem;
+  ): SiteImage | SiteErrorResponse;
 
   /** List the Workspace's image library, newest first: the pictures its Members uploaded, for a
    * message to reuse one by its address. Every Member who may edit a message may list it. */
   @get
   @requiresPermissions(#[])
-  op list(@path workspaceId: EntityId, ...PageQuery): Page<SiteImage> | Problem;
+  op list(@path workspaceId: EntityId, ...PageQuery):
+    | Page<SiteImage>
+    | SiteErrorResponse;
 }

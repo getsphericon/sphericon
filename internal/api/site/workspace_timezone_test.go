@@ -107,7 +107,7 @@ func TestAnUnknownTimezoneIsRefusedAndTheZoneStays(t *testing.T) {
 
 	_, err := trySetTimezone(t, owner, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), "Mars/Olympus")
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(refused.Errors)["/timezone"][0], "unknown time zone")
+	assert.Contains(t, map[string]string(refused.Fields)["timezone"], "unknown time zone")
 
 	list, err := owner.SiteWorkspacesList(t.Context())
 	require.NoError(t, err)

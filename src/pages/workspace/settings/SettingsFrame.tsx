@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { PageHeader } from '../../../components/PageHeader.tsx'
 import type { PageKind } from '../../../components/PageHeader.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
-import type { SiteWorkspaceResource } from '../../../generated/site/types.gen.ts'
+import type { SiteWorkspaceResource } from '../../../generated/site-orval/models.ts'
 import { workspaceOptions } from '../../../utils/workspace.ts'
 
 // SettingsFrame is the chrome every settings page shares: its title, with the page's add control

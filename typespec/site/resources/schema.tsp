@@ -13,5 +13,5 @@ namespace SiteSchema {
   @useAuth(NoAuth)
   @post
   @route("/migrations")
-  op applyMigrations(): NoContentResponse | Problem;
+  op applyMigrations(): NoContentResponse | SiteErrorResponse;
 }

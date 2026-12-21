@@ -145,7 +145,7 @@ func TestAChangeOnAStaleVersionIsRefusedAndRecordsNothing(t *testing.T) {
 	_, err := setOptionalConsent(t, mary, fixtures.OperatorNewsKey, "an-older-version", true)
 
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, []string{"/version"}, lo.Keys(testhelper.FieldDetails(problem.Errors)))
+	assert.Equal(t, []string{"version"}, lo.Keys(map[string]string(problem.Fields)))
 	consents := optionalConsents(t, mary)
 	assert.Equal(t, []string{fixtures.OperatorNewsKey + ": declined"}, consents)
 }

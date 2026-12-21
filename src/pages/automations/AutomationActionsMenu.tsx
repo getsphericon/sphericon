@@ -4,12 +4,12 @@ import { useTranslation } from 'react-i18next'
 
 import { ResourceActionsChevron } from '../../components/ResourceActionsChevron.tsx'
 import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
+import type { SiteAutomationResource } from '../../generated/site-orval/models.ts'
 import {
-  siteAutomationsArchiveMutation,
-  siteAutomationsUnarchiveMutation,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteAutomationResource } from '../../generated/site/types.gen.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+  useSiteAutomationsArchive,
+  useSiteAutomationsUnarchive,
+} from '../../generated/site-orval/site-automations/site-automations.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { useDeactivateAutomation } from './deactivateAutomation.tsx'
 
 // The menu of an Automation's page, with the actions its row offers besides Publish and Edit
@@ -24,18 +24,30 @@ export function AutomationActionsMenu({
   workspaceId: string
   automation: SiteAutomationResource
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const path = { workspaceId, automationId: automation.id }
   const deactivation = useDeactivateAutomation(workspaceId)
-  const archive = useResourceMutation({
-    mutation: siteAutomationsArchiveMutation(),
-    successMessage: t(($) => $.notifications.automationArchived),
-    errorTitle: t(($) => $.alerts.automationArchiveErrorTitle),
+  const archive = useSiteAutomationsArchive({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.notifications.automationArchived)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.alerts.automationArchiveErrorTitle),
+        ),
+    },
   })
-  const restore = useResourceMutation({
-    mutation: siteAutomationsUnarchiveMutation(),
-    successMessage: t(($) => $.notifications.automationRestored),
-    errorTitle: t(($) => $.alerts.automationRestoreErrorTitle),
+  const restore = useSiteAutomationsUnarchive({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.notifications.automationRestored)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.alerts.automationRestoreErrorTitle),
+        ),
+    },
   })
   const label = t(($) => $.automations.actions)
 
@@ -45,7 +57,9 @@ export function AutomationActionsMenu({
         <Menu.Item
           leftSection={<IconArchiveOff size={16} />}
           disabled={restore.isPending}
-          onClick={() => restore.mutate({ path })}
+          onClick={() =>
+            restore.mutate({ workspaceId: path.workspaceId, automationId: path.automationId })
+          }
         >
           {t(($) => $.actions.unarchive)}
         </Menu.Item>
@@ -66,7 +80,9 @@ export function AutomationActionsMenu({
       <Menu.Item
         leftSection={<IconArchive size={16} />}
         disabled={archive.isPending}
-        onClick={() => archive.mutate({ path })}
+        onClick={() =>
+          archive.mutate({ workspaceId: path.workspaceId, automationId: path.automationId })
+        }
       >
         {t(($) => $.actions.archive)}
       </Menu.Item>

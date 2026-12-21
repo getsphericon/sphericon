@@ -7,7 +7,6 @@ import { useTranslation } from 'react-i18next'
 import { DataTable } from '../../components/DataTable.tsx'
 import { RevenuePerRecipientFigure } from '../../components/RevenuePerRecipientFigure.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
-import { siteAnalyticsRevenueOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   SiteAnalyticsChannel,
   SiteAnalyticsChannelFigures,
@@ -16,7 +15,8 @@ import type {
   SiteAnalyticsRange,
   SiteAnalyticsRevenuePeriod,
   RevenuePerRecipient,
-} from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
+import { getSiteAnalyticsRevenueSuspenseQueryOptions } from '../../generated/site-orval/site-analytics/site-analytics.ts'
 import { useAnalyticsChannelNames } from '../../hooks/useAnalyticsChannelNames.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { analyticsReportRoutes } from '../../utils/analyticsReports.ts'
@@ -100,7 +100,7 @@ export function ChannelTable({
   const { formatMoney } = useFormat()
   const { totals } = overview
   const revenue = useSuspenseQuery(
-    siteAnalyticsRevenueOptions({ path: { workspaceId }, query: { range } }),
+    getSiteAnalyticsRevenueSuspenseQueryOptions(workspaceId, { range }),
   ).data
   const currency = revenue.reportingCurrency
   // A Workspace that sends no Orders has no revenue column, as it has no revenue block.

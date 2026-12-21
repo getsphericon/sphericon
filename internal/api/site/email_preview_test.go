@@ -76,15 +76,15 @@ func TestSiteEmailPreviewRefusesAnInvalidDocumentWithEveryReason(t *testing.T) {
 			`[{"type":"heading","props":{"level":4}},{"type":"button","props":{"text":"Go","url":"javascript:alert(1)"}}]`),
 	}, siteapi.SiteEmailPreviewRenderParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/doc/0/props/level")
-	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/doc/1/props/url")
+	assert.Contains(t, map[string]string(refused.Fields), "doc[0].props.level")
+	assert.Contains(t, map[string]string(refused.Fields), "doc[1].props.url")
 
 	_, err = c.SiteEmailPreviewRender(ctx, &siteapi.SitePreviewEmailInput{
 		Style: siteapi.NewOptMessageStyleInput(siteapi.MessageStyleInput(teal)),
 		Doc:   testhelper.Blocks[[]siteapi.EmailBlock](t, testhelper.ParagraphBlocks("Hello")),
 	}, siteapi.SiteEmailPreviewRenderParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	styleRefused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(styleRefused.Errors), "/style/accentColor")
+	assert.Contains(t, map[string]string(styleRefused.Fields), "style.accentColor")
 	after := listTemplates(ctx, t, c, testhelper.EID[siteapi.EntityID](fixtures.AcmeID))
 	assert.Equal(t, before, after, "nothing is stored")
 }

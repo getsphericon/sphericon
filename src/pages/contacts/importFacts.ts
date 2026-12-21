@@ -1,5 +1,5 @@
-import type { ContactImportRefusalChannel } from '../../generated/site/types.gen.ts'
-import { zContactImportConsentChannel } from '../../generated/site/zod.gen.ts'
+import { ContactImportConsentChannel as zContactImportConsentChannel } from '../../generated/site-orval/forms.ts'
+import type { ContactImportRefusalChannel } from '../../generated/site-orval/models.ts'
 
 // The columns of a CSV import that bring the old platform's refusals and the consent a Workspace
 // collected, each with the time it occurred (ADR 0138): their kinds, as the value of a column's

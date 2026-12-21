@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import { OpensByHourChart } from '../../../../components/openFigure/OpenFigureChart.tsx'
 import { PageHeader } from '../../../../components/PageHeader.tsx'
-import { siteAnalyticsOpensByHourOptions } from '../../../../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteAnalyticsOpensByHourSuspenseQueryOptions } from '../../../../generated/site-orval/site-analytics/site-analytics.ts'
 import { useAnalyticsRange } from '../../../../hooks/useAnalyticsRange.ts'
 import { Route as opensByHourRoute } from '../../../../routes/workspaces/$workspaceId/analytics/email/opens-by-hour.tsx'
 import { ReportBoundary } from '../ReportBoundary.tsx'
@@ -27,7 +27,7 @@ function OpensByHourReport() {
   const range = useAnalyticsRange()
 
   const report = useSuspenseQuery(
-    siteAnalyticsOpensByHourOptions({ path: { workspaceId }, query: { range } }),
+    getSiteAnalyticsOpensByHourSuspenseQueryOptions(workspaceId, { range }),
   ).data
 
   return <OpensByHourChart report={report} />

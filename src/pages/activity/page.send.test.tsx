@@ -1,12 +1,10 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
-import {
-  handleSiteAutomationsGet,
-  handleSiteBroadcastsGet,
-  handleSiteEventsActions,
-  handleSiteEventsList,
-} from '../../generated/site/msw.gen.ts'
+import { getSiteAutomationsGetMockHandler } from '../../generated/site-orval/site-automations/site-automations.msw.ts'
+import { getSiteBroadcastsGetMockHandler } from '../../generated/site-orval/site-broadcasts/site-broadcasts.msw.ts'
+import { getSiteEventsActionsMockHandler } from '../../generated/site-orval/site-events/site-events.msw.ts'
+import { getSiteEventsListUrl } from '../../generated/site-orval/site-events/site-events.ts'
 import { Route as activityRoute } from '../../routes/workspaces/$workspaceId/activity.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
@@ -35,10 +33,10 @@ interface Query {
 // was asked, an empty page each, as the Events of an erased Contact leave it.
 function serveSend(queries: Query[]) {
   worker.use(
-    handleSiteEventsActions({ body: eventActions(['email.unsubscribed']) }),
-    handleSiteBroadcastsGet({ body: broadcastSummary({ id: BROADCAST_ID, name: 'Spring sale' }) }),
-    handleSiteAutomationsGet({ body: liveAutomation({ id: AUTOMATION_ID }) }),
-    handleSiteEventsList(({ request }) => {
+    getSiteEventsActionsMockHandler(eventActions(['email.unsubscribed'])),
+    getSiteBroadcastsGetMockHandler(broadcastSummary({ id: BROADCAST_ID, name: 'Spring sale' })),
+    getSiteAutomationsGetMockHandler(liveAutomation({ id: AUTOMATION_ID })),
+    http.get<{ workspaceId: string }>(getSiteEventsListUrl(':workspaceId'), ({ request }) => {
       const params = new URL(request.url).searchParams
       queries.push({
         action: params.get('action'),

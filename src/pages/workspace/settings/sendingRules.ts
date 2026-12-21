@@ -1,13 +1,13 @@
 import type * as z from 'zod'
 
-import type { SendingWindowWeek, Weekday } from '../../../generated/site/types.gen.ts'
 import {
-  zFrequencyCapChannel,
-  zSendingWindowDay,
-  zSendingWindowWeekInput,
-  zSiteReplaceSendingRulesInput,
-  zWeekday,
-} from '../../../generated/site/zod.gen.ts'
+  FrequencyCapChannel as zFrequencyCapChannel,
+  SendingWindowDay as zSendingWindowDay,
+  SendingWindowWeekInput as zSendingWindowWeekInput,
+  SiteReplaceSendingRulesInput as zSiteReplaceSendingRulesInput,
+  Weekday as zWeekday,
+} from '../../../generated/site-orval/forms.ts'
+import type { SendingWindowWeek, Weekday } from '../../../generated/site-orval/models.ts'
 
 // The days of the week, Monday first, and the Channels a Frequency cap counts on, both in the
 // contract's order.

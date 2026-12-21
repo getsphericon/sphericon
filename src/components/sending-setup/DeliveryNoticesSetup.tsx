@@ -3,7 +3,7 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import type { SiteIntegrationResource } from '../../generated/site/types.gen.ts'
+import type { SiteIntegrationResource } from '../../generated/site-orval/models.ts'
 import { QueryBoundary } from '../QueryBoundary.tsx'
 import { BlockSkeleton } from '../Skeletons.tsx'
 import { InboundForm, SmsCallbackDetails } from './InboundForm.tsx'

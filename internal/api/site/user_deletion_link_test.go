@@ -179,7 +179,7 @@ func TestAProviderOnlySoleOwnerOfALiveWorkspaceIsRefusedEvenWithTheLink(t *testi
 	err := deleteUser(t, env, pru, &deleteUserInput{Email: fixtures.ProviderOnlyOwnerPruEmail, Token: siteapi.NewOptString(token)})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	listed := lo.Map(refused.Workspaces, func(w siteapi.SoleOwnedWorkspace, _ int) string { return w.Name })
+	listed := lo.Map(refused.Workspaces, func(w siteapi.SiteErrorWorkspace, _ int) string { return w.Name })
 	assert.Equal(t, []string{fixtures.CyberdyneName}, listed)
 	exists := userExists(t, env, fixtures.ProviderOnlyOwnerPruEmail)
 	assert.True(t, exists)

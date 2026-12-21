@@ -7,18 +7,18 @@ import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { submitForm } from '../../forms/submitForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
+import { RuleConditionInput as zRuleConditionInput } from '../../generated/site-orval/forms.ts'
+import { EventCountOperator } from '../../generated/site-orval/models.ts'
+import { getSiteCustomFieldsListMockHandler } from '../../generated/site-orval/site-custom-fields/site-custom-fields.msw.ts'
 import {
-  handleSiteCustomFieldsList,
-  handleSiteEventsActions,
-  handleSiteEventsPropertyKeys,
-  handleSiteWorkspacesGetRevenueSettings,
-} from '../../generated/site/msw.gen.ts'
-import { EventCountOperator } from '../../generated/site/types.gen.ts'
-import { zRuleConditionInput } from '../../generated/site/zod.gen.ts'
+  getSiteEventsActionsMockHandler,
+  getSiteEventsPropertyKeysMockHandler,
+} from '../../generated/site-orval/site-events/site-events.msw.ts'
+import { getSiteWorkspacesGetRevenueSettingsMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { and, eventActions, page, propertyIs } from '../../test/payloads.ts'
-import { refusedWith } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { refusedWith } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import type { ConditionDraft } from './condition.ts'
 import { ConditionField } from './ConditionField.tsx'
@@ -67,16 +67,14 @@ async function renderField(start: ConditionDraft, refused: Record<string, string
 
 beforeEach(() => {
   worker.use(
-    handleSiteEventsActions({ body: eventActions(['purchase']) }),
-    handleSiteCustomFieldsList({ body: page([]) }),
-    handleSiteEventsPropertyKeys({ body: { keys: [] } }),
-    handleSiteWorkspacesGetRevenueSettings({
-      body: {
-        reportingCurrency: null,
-        attributionWindowDays: 5,
-        revision: 1,
-        authoritativeOrderFeeds: [],
-      },
+    getSiteEventsActionsMockHandler(eventActions(['purchase'])),
+    getSiteCustomFieldsListMockHandler(page([])),
+    getSiteEventsPropertyKeysMockHandler({ keys: [] }),
+    getSiteWorkspacesGetRevenueSettingsMockHandler({
+      reportingCurrency: null,
+      attributionWindowDays: 5,
+      revision: 1,
+      authoritativeOrderFeeds: [],
     }),
   )
 })
@@ -88,10 +86,10 @@ const tag = (name: string) => ({ kind: 'tag' as const, name, operator: 'has' as 
 const counted = {
   kind: 'event' as const,
   selection: { kind: 'customer' as const, action: 'purchase' },
-  operator: EventCountOperator.AT_LEAST,
+  operator: EventCountOperator.atLeast,
 }
-const orders = { measure: 'count' as const, operator: EventCountOperator.AT_LEAST }
-const revenue = { measure: 'revenue' as const, operator: EventCountOperator.AT_LEAST }
+const orders = { measure: 'count' as const, operator: EventCountOperator.atLeast }
+const revenue = { measure: 'revenue' as const, operator: EventCountOperator.atLeast }
 const keyless = {
   kind: 'property' as const,
   of: { kind: 'trigger' as const },

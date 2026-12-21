@@ -9,12 +9,10 @@ import {
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import {
-  siteUserGetMeOptions,
-  siteWorkspacesMintAccountLinkTokenMutation,
-} from '../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteUserGetMeQueryOptions } from '../generated/site-orval/site-user/site-user.ts'
+import { useSiteWorkspacesMintAccountLinkToken } from '../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { useLogout } from '../hooks/useLogout.ts'
-import { useResourceMutation } from '../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { Route as profileRoute } from '../routes/account/index.tsx'
 import { Route as settingsRoute } from '../routes/workspaces/$workspaceId/settings/index.tsx'
 import { workspaceOptions } from '../utils/workspace.ts'
@@ -24,17 +22,23 @@ import { MenuItemLink } from './RouterLink.tsx'
 // The Account link of a Workspace that offers one (`accountLinkAvailable`): the server mints a
 // short-lived token and names the page; the app only opens it.
 function AccountLinkItem({ workspaceId }: { workspaceId: string }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const { data: workspace } = useQuery(workspaceOptions(workspaceId))
-  const accountLink = useResourceMutation({
-    mutation: siteWorkspacesMintAccountLinkTokenMutation(),
-    // Opening the page changes nothing the app holds.
-    invalidate: false,
-    errorTitle: t(($) => $.userMenu.accountErrorTitle),
-    onDone: ({ url, token }) => {
-      const target = new URL(url)
-      target.searchParams.set('token', token)
-      window.open(target.toString(), '_blank', 'noopener')
+  const accountLink = useSiteWorkspacesMintAccountLinkToken({
+    mutation: {
+      meta: { invalidates: false },
+      onSuccess: ({ url, token }) => {
+        const target = new URL(url)
+        target.searchParams.set('token', token)
+        window.open(target.toString(), '_blank', 'noopener')
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.userMenu.accountErrorTitle),
+        ),
     },
   })
 
@@ -44,7 +48,7 @@ function AccountLinkItem({ workspaceId }: { workspaceId: string }) {
   return (
     <Menu.Item
       leftSection={<IconExternalLink size={16} />}
-      onClick={() => accountLink.mutate({ path: { workspaceId } })}
+      onClick={() => accountLink.mutate({ workspaceId })}
     >
       {t(($) => $.userMenu.account)}
     </Menu.Item>
@@ -57,7 +61,7 @@ function AccountLinkItem({ workspaceId }: { workspaceId: string }) {
 // items only render when one is set. Logout is useLogout.
 export function UserMenu({ workspaceId }: { workspaceId?: string }) {
   const { t } = useTranslation()
-  const me = useQuery(siteUserGetMeOptions()).data
+  const me = useQuery(getSiteUserGetMeQueryOptions()).data
 
   const logoutMutation = useLogout()
 
@@ -103,7 +107,7 @@ export function UserMenu({ workspaceId }: { workspaceId?: string }) {
         ) : null}
         <DeletedWorkspacesMenuSection />
         <Menu.Divider />
-        <Menu.Item leftSection={<IconLogout size={16} />} onClick={() => logoutMutation.mutate({})}>
+        <Menu.Item leftSection={<IconLogout size={16} />} onClick={() => logoutMutation.mutate()}>
           {t(($) => $.userMenu.logout)}
         </Menu.Item>
       </Menu.Dropdown>

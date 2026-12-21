@@ -7,12 +7,12 @@ import { HttpHeaderFields } from '../../components/HttpHeaderFields.tsx'
 import { MergeTagMenu } from '../../components/MergeTagMenu.tsx'
 import { SmsContentEditor } from '../../components/sms/SmsContentEditor.tsx'
 import { TelegramContentEditor } from '../../components/telegram/TelegramContentEditor.tsx'
-import type { WaitUntilMomentInput } from '../../generated/site/types.gen.ts'
 import {
-  zHttpStepInput,
-  zWaitStepInput,
-  zWaitUntilMomentInput,
-} from '../../generated/site/zod.gen.ts'
+  HttpStepInput as zHttpStepInput,
+  WaitStepInput as zWaitStepInput,
+  WaitUntilMomentInput as zWaitUntilMomentInput,
+} from '../../generated/site-orval/forms.ts'
+import type { WaitUntilMomentInput } from '../../generated/site-orval/models.ts'
 import { boundsOf, maxItemsOf } from '../../utils/bounds.ts'
 import { CONTACT_TAGS, insertTag } from '../../utils/mergeTags.ts'
 import type { BoundTags } from '../../utils/mergeTags.ts'
@@ -231,7 +231,9 @@ function TagForm({ step, onEdit }: StepFormProps<'apply_tag' | 'remove_tag'>) {
 }
 
 // The forms a Wait until waits on, in the contract's order.
-const WAIT_UNTIL_FORMS = zWaitUntilMomentInput.options.map((option) => option.shape.form.value)
+const WAIT_UNTIL_FORMS = zWaitUntilMomentInput.options.flatMap(
+  (option) => option.shape.form.options,
+)
 
 // A Wait until's panel (ADR 0126): the form it waits on, a time of day or a date the Contact
 // holds, and that form's own fields. The date form is the date Trigger's. Switching the form keeps

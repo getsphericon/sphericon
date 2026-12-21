@@ -8,7 +8,7 @@ import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { ReportLink } from '../../components/ResourceLinks.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
-import { siteEnrollmentsGetOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteEnrollmentsGetSuspenseQueryOptions } from '../../generated/site-orval/site-automations/site-automations.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as enrollmentRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/enrollments/$enrollmentId.tsx'
 import { Route as reportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
@@ -30,7 +30,7 @@ function Enrollment() {
   const path = enrollmentRoute.useParams()
   const { workspaceId, automationId } = path
   const { data: enrollment } = useSuspenseQuery(
-    siteEnrollmentsGetOptions({ path: { workspaceId, enrollmentId: path.enrollmentId } }),
+    getSiteEnrollmentsGetSuspenseQueryOptions(workspaceId, path.enrollmentId),
   )
   const { exitReason, failure, decidingAction } = enrollment
   return (

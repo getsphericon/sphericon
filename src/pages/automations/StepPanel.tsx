@@ -16,7 +16,7 @@ import { useTranslation } from 'react-i18next'
 
 import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
 import { LintWarnings } from '../../components/LintWarnings.tsx'
-import type { AutomationStructuralWarning, LintFinding } from '../../generated/site/types.gen.ts'
+import type { AutomationStructuralWarning, LintFinding } from '../../generated/site-orval/models.ts'
 import { automationTags } from '../../utils/mergeTags.ts'
 import { awaitedBefore, httpBefore, keptWarnings } from './awaitedNames.ts'
 import { allSteps, forkPaths } from './definition.ts'

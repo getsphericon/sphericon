@@ -720,7 +720,7 @@ func (UnimplementedHandler) SiteBroadcastsList(ctx context.Context, params SiteB
 // cannot be sent is still answered with 200; only an unknown broadcast is a 404.
 //
 // GET /workspaces/{workspaceId}/broadcasts/{broadcastId}/review
-func (UnimplementedHandler) SiteBroadcastsReview(ctx context.Context, params SiteBroadcastsReviewParams) (r *BroadcastReview, _ error) {
+func (UnimplementedHandler) SiteBroadcastsReview(ctx context.Context, params SiteBroadcastsReviewParams) (r *SiteBroadcastReview, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -3143,37 +3143,45 @@ func (UnimplementedHandler) SiteTokensUpdate(ctx context.Context, req *SiteUpdat
 	return r, ht.ErrNotImplemented
 }
 
+// SiteTopicChoicesList implements SiteTopicChoices_list operation.
+//
+// Search kept Topics, including archived Topics when recording or filtering historical opt-outs.
+//
+// GET /workspaces/{workspaceId}/topic-options
+func (UnimplementedHandler) SiteTopicChoicesList(ctx context.Context, params SiteTopicChoicesListParams) (r *SiteTopicChoicesListOK, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteTopicsArchive implements SiteTopics_archive operation.
 //
-// Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused
-// with 409 while live work uses it.
+// Archive a Topic. Refused while live work uses it.
 //
 // POST /workspaces/{workspaceId}/topics/{topicId}/archive
-func (UnimplementedHandler) SiteTopicsArchive(ctx context.Context, params SiteTopicsArchiveParams) (r *SiteTopicResource, _ error) {
-	return r, ht.ErrNotImplemented
+func (UnimplementedHandler) SiteTopicsArchive(ctx context.Context, params SiteTopicsArchiveParams) error {
+	return ht.ErrNotImplemented
 }
 
 // SiteTopicsCreate implements SiteTopics_create operation.
 //
-// Create a resource from the site UI.
+// Create a Topic from its name.
 //
 // POST /workspaces/{workspaceId}/topics
-func (UnimplementedHandler) SiteTopicsCreate(ctx context.Context, req *CreateTopicInput, params SiteTopicsCreateParams) (r *SiteTopicResource, _ error) {
+func (UnimplementedHandler) SiteTopicsCreate(ctx context.Context, req *SiteCreateTopicInput, params SiteTopicsCreateParams) (r *SiteCreatedTopic, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
 // SiteTopicsGet implements SiteTopics_get operation.
 //
-// Get a resource by ID for the site UI.
+// Resolve the label and availability of a saved Topic.
 //
 // GET /workspaces/{workspaceId}/topics/{topicId}
-func (UnimplementedHandler) SiteTopicsGet(ctx context.Context, params SiteTopicsGetParams) (r *SiteTopicResource, _ error) {
+func (UnimplementedHandler) SiteTopicsGet(ctx context.Context, params SiteTopicsGetParams) (r *SiteTopicChoice, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
 // SiteTopicsList implements SiteTopics_list operation.
 //
-// List resources for the site UI.
+// List Topics in the Workspace.
 //
 // GET /workspaces/{workspaceId}/topics
 func (UnimplementedHandler) SiteTopicsList(ctx context.Context, params SiteTopicsListParams) (r *SiteTopicsListOK, _ error) {
@@ -3182,20 +3190,20 @@ func (UnimplementedHandler) SiteTopicsList(ctx context.Context, params SiteTopic
 
 // SiteTopicsUnarchive implements SiteTopics_unarchive operation.
 //
-// Restore an archived resource.
+// Restore an archived Topic. Refused while a kept Topic has its name.
 //
 // POST /workspaces/{workspaceId}/topics/{topicId}/unarchive
-func (UnimplementedHandler) SiteTopicsUnarchive(ctx context.Context, params SiteTopicsUnarchiveParams) (r *SiteTopicResource, _ error) {
-	return r, ht.ErrNotImplemented
+func (UnimplementedHandler) SiteTopicsUnarchive(ctx context.Context, params SiteTopicsUnarchiveParams) error {
+	return ht.ErrNotImplemented
 }
 
 // SiteTopicsUpdate implements SiteTopics_update operation.
 //
-// Update a resource from the site UI.
+// Replace a kept Topic's editable values.
 //
 // PUT /workspaces/{workspaceId}/topics/{topicId}
-func (UnimplementedHandler) SiteTopicsUpdate(ctx context.Context, req *SiteUpdateTopicInput, params SiteTopicsUpdateParams) (r *SiteTopicResource, _ error) {
-	return r, ht.ErrNotImplemented
+func (UnimplementedHandler) SiteTopicsUpdate(ctx context.Context, req *SiteUpdateTopicInput, params SiteTopicsUpdateParams) error {
+	return ht.ErrNotImplemented
 }
 
 // SiteTrackingDomainsList implements SiteTrackingDomains_list operation.
@@ -3728,10 +3736,10 @@ func (UnimplementedHandler) SiteWorkspacesUpdateRevenueSettings(ctx context.Cont
 	return r, ht.ErrNotImplemented
 }
 
-// NewError creates *ProblemDetailsStatusCodeWithHeaders from error returned by handler.
+// NewError creates *SiteErrorStatusCodeWithHeaders from error returned by handler.
 //
 // Used for common default response.
-func (UnimplementedHandler) NewError(ctx context.Context, err error) (r *ProblemDetailsStatusCodeWithHeaders) {
-	r = new(ProblemDetailsStatusCodeWithHeaders)
+func (UnimplementedHandler) NewError(ctx context.Context, err error) (r *SiteErrorStatusCodeWithHeaders) {
+	r = new(SiteErrorStatusCodeWithHeaders)
 	return r
 }

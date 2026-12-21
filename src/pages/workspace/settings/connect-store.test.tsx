@@ -1,19 +1,19 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
-import {
-  handleSiteConnectionsCatalog,
-  handleSiteConnectionsGet,
-  handleSiteConnectionsList,
-  handleSiteDataSourcesList,
-  handleSiteEventSourcesList,
-  handleSiteWorkspacesList,
-} from '../../../generated/site/msw.gen.ts'
 import type {
   ConnectionDetails,
   SiteProviderCatalogEntry,
-} from '../../../generated/site/types.gen.ts'
+} from '../../../generated/site-orval/models.ts'
+import {
+  getSiteConnectionsCatalogMockHandler,
+  getSiteConnectionsListMockHandler,
+} from '../../../generated/site-orval/site-connections/site-connections.msw.ts'
+import { getSiteConnectionsGetUrl } from '../../../generated/site-orval/site-connections/site-connections.ts'
+import { getSiteDataSourcesListMockHandler } from '../../../generated/site-orval/site-data-sources/site-data-sources.msw.ts'
+import { getSiteEventSourcesListMockHandler } from '../../../generated/site-orval/site-event-sources/site-event-sources.msw.ts'
+import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/data-sources/stores/new.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
@@ -63,10 +63,10 @@ async function renderStore() {
 
 test('draws OAuth setup for a discovered Provider using its account schema', async () => {
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace({ permissions: ['integrations:manage'] })] }),
-    handleSiteConnectionsCatalog({ body: [provider] }),
-    handleSiteDataSourcesList({ body: [] }),
-    handleSiteConnectionsList({ body: [] }),
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
+    getSiteConnectionsCatalogMockHandler([provider]),
+    getSiteDataSourcesListMockHandler([]),
+    getSiteConnectionsListMockHandler([]),
   )
   const { screen } = await renderStore()
   await expect.element(screen.getByRole('heading', { name: 'Fixture Commerce' })).toBeVisible()
@@ -93,27 +93,25 @@ test.each([
 ] as const)('shows the guide and saved account through %s', async (setup, message) => {
   const { canAuthorizeAccount: _canAuthorize, ...catalog } = provider
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace({ permissions: ['integrations:manage'] })] }),
-    handleSiteConnectionsCatalog({ body: [{ ...catalog, setup }] }),
-    handleSiteDataSourcesList({ body: [] }),
-    handleSiteConnectionsList({
-      body: [
-        {
-          id: testId(8),
-          providerId: provider.providerId,
-          settingsVersion: 1,
-          name: 'Saved store',
-          paused: false,
-          managed: false,
-          canChangeAuthorization: true,
-          canSetPause: true,
-          canDelete: true,
-          orderSubscriptionState: 'inactive',
-          ...noProviderLimit(),
-          standing: standing(),
-        },
-      ],
-    }),
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
+    getSiteConnectionsCatalogMockHandler([{ ...catalog, setup }]),
+    getSiteDataSourcesListMockHandler([]),
+    getSiteConnectionsListMockHandler([
+      {
+        id: testId(8),
+        providerId: provider.providerId,
+        settingsVersion: 1,
+        name: 'Saved store',
+        paused: false,
+        managed: false,
+        canChangeAuthorization: true,
+        canSetPause: true,
+        canDelete: true,
+        orderSubscriptionState: 'inactive',
+        ...noProviderLimit(),
+        standing: standing(),
+      },
+    ]),
   )
   const { screen } = await renderStore()
   await expect.element(screen.getByRole('button', { name: 'Saved store' })).toBeVisible()
@@ -151,30 +149,31 @@ test('opens only the chosen account and keeps the guide beneath both stores', as
     oauthMetadata: { account: 'south.example.com', hasAuthorization: true, grantedScopes: [] },
   }
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace({ permissions: [] })] }),
-    handleSiteConnectionsCatalog({ body: [{ ...provider, canAuthorizeAccount: false }] }),
-    handleSiteDataSourcesList({
-      body: [
-        {
-          providerId: provider.providerId,
-          connectionCount: 2,
-          enabledCount: 1,
-          attentionCount: 0,
-          disabled: false,
-          lastActivityAt: '2026-12-17T10:00:00Z',
-          canViewLiveEvents: false,
-          storeActivity: [
-            { connectionId: first.id, lastActivityAt: null },
-            { connectionId: second.id, lastActivityAt: '2026-12-17T10:00:00Z' },
-          ],
-        },
-      ],
-    }),
-    handleSiteConnectionsList({ body: [first, second] }),
-    handleSiteConnectionsGet(({ params }) => {
-      expect(params.connectionId).toBe(second.id)
-      return HttpResponse.json(second)
-    }),
+    getSiteWorkspacesListMockHandler([workspace({ permissions: [] })]),
+    getSiteConnectionsCatalogMockHandler([{ ...provider, canAuthorizeAccount: false }]),
+    getSiteDataSourcesListMockHandler([
+      {
+        providerId: provider.providerId,
+        connectionCount: 2,
+        enabledCount: 1,
+        attentionCount: 0,
+        disabled: false,
+        lastActivityAt: '2026-12-17T10:00:00Z',
+        canViewLiveEvents: false,
+        storeActivity: [
+          { connectionId: first.id, lastActivityAt: null },
+          { connectionId: second.id, lastActivityAt: '2026-12-17T10:00:00Z' },
+        ],
+      },
+    ]),
+    getSiteConnectionsListMockHandler([first, second]),
+    http.get<{ workspaceId: string; connectionId: string }>(
+      getSiteConnectionsGetUrl(':workspaceId', ':connectionId'),
+      ({ params }) => {
+        expect(params.connectionId).toBe(second.id)
+        return HttpResponse.json(second)
+      },
+    ),
   )
   const { screen } = await renderStore()
   await expect.element(screen.getByRole('button', { name: 'North store' })).toBeVisible()
@@ -206,23 +205,21 @@ test('opens only the chosen account and keeps the guide beneath both stores', as
 
 test('a single service page lets a manager authorize a store and open Event source setup', async () => {
   worker.use(
-    handleSiteWorkspacesList({
-      body: [workspace({ permissions: ['event_sources:manage', 'integrations:manage'] })],
-    }),
-    handleSiteConnectionsCatalog({
-      body: [
-        {
-          ...provider,
-          capabilities: [...provider.capabilities, 'eventSource'],
-          eventSourceAvailable: true,
-          canAddEventSourceInput: true,
-          eventSourceSetup: 'eventSource',
-        },
-      ],
-    }),
-    handleSiteEventSourcesList({ body: [] }),
-    handleSiteDataSourcesList({ body: [] }),
-    handleSiteConnectionsList({ body: [] }),
+    getSiteWorkspacesListMockHandler([
+      workspace({ permissions: ['event_sources:manage', 'integrations:manage'] }),
+    ]),
+    getSiteConnectionsCatalogMockHandler([
+      {
+        ...provider,
+        capabilities: [...provider.capabilities, 'eventSource'],
+        eventSourceAvailable: true,
+        canAddEventSourceInput: true,
+        eventSourceSetup: 'eventSource',
+      },
+    ]),
+    getSiteEventSourcesListMockHandler([]),
+    getSiteDataSourcesListMockHandler([]),
+    getSiteConnectionsListMockHandler([]),
   )
   const { screen } = await renderWithRouter(
     <PlatformSourcePage />,

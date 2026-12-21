@@ -1,4 +1,4 @@
-import type { ContactImportKey, SiteContactResource } from '../generated/site/types.gen.ts'
+import type { ContactImportKey, SiteContactResource } from '../generated/site-orval/models.ts'
 import { formatPhone } from './phone.ts'
 
 type Named = Pick<SiteContactResource, 'firstName' | 'lastName'>

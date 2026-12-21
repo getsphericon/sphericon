@@ -602,6 +602,11 @@ func TokensList(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/tokens").Link(workspaceId)
 }
 
+// TopicChoicesList is the link of GET /site/workspaces/{workspaceId}/topic-options (SiteTopicChoices_list).
+func TopicChoicesList(workspaceId string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/topic-options").Link(workspaceId)
+}
+
 // TopicsGet is the link of GET /site/workspaces/{workspaceId}/topics/{topicId} (SiteTopics_get).
 func TopicsGet(workspaceId, topicId string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/topics/{topicId}").Link(workspaceId, topicId)

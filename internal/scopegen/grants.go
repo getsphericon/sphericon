@@ -11,7 +11,7 @@ import (
 // Permission a User must hold to grant it to an Agent connection.
 const grantExtension = "x-grant-permissions"
 
-// grantableEnums are the scope enums an OAuth client can be granted (typespec/common/scopes.tsp);
+// grantableEnums are the scope enums an OAuth client can be granted (typespec/site/transport/scopes.tsp);
 // each must declare grantExtension, and no other schema may.
 var grantableEnums = []string{"GrantableScope", "SendScope", "SetupScope"}
 

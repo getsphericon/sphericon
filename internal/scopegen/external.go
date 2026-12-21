@@ -12,8 +12,8 @@ import (
 // it names must be an ApiTokenScope.
 var ExternalScopes = Table{
 	Spec:    externalSpec,
-	Out:     "internal/api/auth/external_scopes_gen.go",
-	Package: "auth",
+	Out:     "internal/api/external/external_scopes_gen.go",
+	Package: "external",
 	Imports: []string{
 		`externalapi "github.com/getsphericon/sphericon/gen/external"`,
 		`"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"`,
@@ -62,8 +62,8 @@ func externalRows(doc Document) ([]string, error) {
 // none has no entry. Every Permission named must be in the contract's Permission enum.
 var ExternalPermissions = Table{
 	Spec:    externalSpec,
-	Out:     "internal/api/auth/external_permissions_gen.go",
-	Package: "auth",
+	Out:     "internal/api/external/external_permissions_gen.go",
+	Package: "external",
 	Imports: []string{
 		`externalapi "github.com/getsphericon/sphericon/gen/external"`,
 		`"github.com/getsphericon/sphericon/internal/domain/identity/memberships"`,

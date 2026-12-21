@@ -61,7 +61,7 @@ func TestAContactImportRefusesANewCustomFieldOfAKeyTaken(t *testing.T) {
 	_, paddedErr := saveMapping(t, owner, imp, padded)
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Contains(t, refused.Detail.Value, fixtures.CustomFieldAcmePlanKey)
+	assert.Contains(t, testhelper.SiteMessage(refused), fixtures.CustomFieldAcmePlanKey)
 	testhelper.SiteRefusal(t, paddedErr, http.StatusConflict, "a key is read without its spaces")
 }
 

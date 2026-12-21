@@ -3,7 +3,7 @@ import type {
   IntegrationChannel,
   SiteIntegrationResource,
   SiteProviderCatalogEntry,
-} from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
 
 // The Channels a Provider can send on, as the server reports them (the catalog entry's
 // `sendingChannels`): an account with no sender still says what it is for.

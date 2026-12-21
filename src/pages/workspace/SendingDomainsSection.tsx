@@ -18,25 +18,26 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
-  siteSendingDomainsCreateMutation,
-  siteSendingDomainsDeleteMutation,
-  siteSendingDomainsUpdateMutation,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+  CreateSendingDomainInput as zCreateSendingDomainInput,
+  UpdateSiteSendingDomainInput as zUpdateSiteSendingDomainInput,
+} from '../../generated/site-orval/forms.ts'
 import type {
   CreateSendingDomainInput,
   SendingDomainResource,
   UpdateSiteSendingDomainInput,
-} from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
 import {
-  zCreateSendingDomainInput,
-  zUpdateSiteSendingDomainInput,
-} from '../../generated/site/zod.gen.ts'
+  useSiteSendingDomainsDelete,
+  useSiteSendingDomainsCreate,
+  useSiteSendingDomainsUpdate,
+  getSiteSendingDomainsListQueryOptions,
+} from '../../generated/site-orval/site-sending-domains/site-sending-domains.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { useVerifySendingDomain } from '../../hooks/useVerifySendingDomain.ts'
 import { Route as listRoute } from '../../routes/workspaces/$workspaceId/settings/domains.tsx'
 import { withPage } from '../../searchSchemas.ts'
-import { sendingDomainsListQuery } from '../../utils/listQueries.ts'
+import { sendingDomainsListParams } from '../../utils/listParams.ts'
 
 // SendingDomainsTable lists the kept domains and opens the selected domain's detail.
 function SendingDomainsTable({
@@ -63,7 +64,7 @@ function SendingDomainsTable({
   const { t } = useTranslation()
   const search = listRoute.useSearch()
   const pageNavigate = listRoute.useNavigate()
-  const list = sendingDomainsListQuery(workspaceId, search)
+  const list = getSiteSendingDomainsListQueryOptions(workspaceId, sendingDomainsListParams(search))
 
   return (
     <>
@@ -187,6 +188,8 @@ export function SendingDomainsSection({
   canEdit: boolean
   create: { opened: boolean; close: () => void }
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const [selected, setSelected] = useState<SendingDomainResource | null>(null)
   const [editingReplyTo, setReplyToOf] = useState<SendingDomainResource | null>(null)
@@ -194,10 +197,15 @@ export function SendingDomainsSection({
   const verifyMutation = useVerifySendingDomain()
 
   const confirmDelete = useConfirmation()
-  const deletion = useResourceMutation({
-    mutation: siteSendingDomainsDeleteMutation(),
-    successMessage: t(($) => $.settings.sendingDomains.deleted),
-    errorTitle: t(($) => $.settings.sendingDomains.deleteError),
+  const deletion = useSiteSendingDomainsDelete({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.settings.sendingDomains.deleted)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.sendingDomains.deleteError),
+        ),
+    },
   })
   // A deleted domain is never restored: the person types the domain to confirm. The consequence names
   // the domain's own records, so it is set per delete, which useDeleteResource does not do.
@@ -205,7 +213,7 @@ export function SendingDomainsSection({
     confirmDelete({
       description: <DeleteConsequence record={record} />,
       typedName: record.domain,
-      onConfirm: () => deletion.mutate({ path: { workspaceId, sendingDomainId: record.id } }),
+      onConfirm: () => deletion.mutate({ workspaceId, sendingDomainId: record.id }),
     })
 
   return (
@@ -217,7 +225,7 @@ export function SendingDomainsSection({
         onShowRecords={setSelected}
         onCloseRecords={() => setSelected(null)}
         verifying={verifyMutation.isPending}
-        onVerify={(id) => verifyMutation.mutate({ path: { workspaceId, sendingDomainId: id } })}
+        onVerify={(id) => verifyMutation.mutate({ workspaceId, sendingDomainId: id })}
         onEditReplyTo={setReplyToOf}
         onDelete={deleteDomain}
       />
@@ -281,6 +289,8 @@ function SendingDomainAdd({
   workspaceId: string
   onCreated: (created: SendingDomainResource) => void
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const replyToProps = useReplyToFieldProps()
   const form = useAppForm({
@@ -291,16 +301,23 @@ function SendingDomainAdd({
         refusedBy(formApi, save(value)),
     },
   })
-  const mutation = useResourceMutation({
-    mutation: siteSendingDomainsCreateMutation(),
-    successMessage: t(($) => $.settings.sendingDomains.saved),
-    errorTitle: t(($) => $.settings.sendingDomains.createError),
-    form,
-    onDone: onCreated,
+  const mutation = useSiteSendingDomainsCreate({
+    mutation: {
+      onSuccess: (data) => {
+        actionFeedback.success(t(($) => $.settings.sendingDomains.saved))
+        return onCreated(data)
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.sendingDomains.createError),
+          form,
+        ),
+    },
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(body: CreateSendingDomainInput) {
-    await mutation.mutateAsync({ path: { workspaceId }, body })
+    await mutation.mutateAsync({ workspaceId, data: body })
   }
 
   return (
@@ -338,6 +355,8 @@ function SendingDomainReplyToForm({
   record: SendingDomainResource
   onDone: () => void
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const replyToProps = useReplyToFieldProps()
   const form = useAppForm({
@@ -348,15 +367,22 @@ function SendingDomainReplyToForm({
         refusedBy(formApi, save(value)),
     },
   })
-  const mutation = useResourceMutation({
-    mutation: siteSendingDomainsUpdateMutation(),
-    successMessage: t(($) => $.settings.sendingDomains.replyToSaved),
-    errorTitle: t(($) => $.settings.sendingDomains.replyToError),
-    form,
-    onDone,
+  const mutation = useSiteSendingDomainsUpdate({
+    mutation: {
+      onSuccess: () => {
+        actionFeedback.success(t(($) => $.settings.sendingDomains.replyToSaved))
+        return onDone()
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.sendingDomains.replyToError),
+          form,
+        ),
+    },
   })
   async function save(body: UpdateSiteSendingDomainInput) {
-    await mutation.mutateAsync({ path: { workspaceId, sendingDomainId: record.id }, body })
+    await mutation.mutateAsync({ workspaceId, sendingDomainId: record.id, data: body })
   }
 
   return (

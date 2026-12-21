@@ -17,12 +17,12 @@ import { providerGroups } from '../../../components/sending-setup/providerGroups
 import type { ProviderGroup } from '../../../components/sending-setup/providerGroups.ts'
 import { SendingProviderLogo } from '../../../components/sending-setup/ProviderHeader.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
+import type { SiteWorkspaceResource } from '../../../generated/site-orval/models.ts'
 import {
-  siteConnectionsCatalogOptions,
-  siteConnectionsListOptions,
-  siteIntegrationsListOptions,
-} from '../../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteWorkspaceResource } from '../../../generated/site/types.gen.ts'
+  getSiteConnectionsListSuspenseQueryOptions,
+  getSiteConnectionsCatalogSuspenseQueryOptions,
+} from '../../../generated/site-orval/site-connections/site-connections.ts'
+import { getSiteIntegrationsListSuspenseQueryOptions } from '../../../generated/site-orval/site-integrations/site-integrations.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
 import { Route as providerRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.tsx'
 import { Route as newAccountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/new.tsx'
@@ -86,12 +86,12 @@ function ProvidersTable({
   const { t } = useTranslation()
   const channelLabels = useChannelLabels()
   const workspaceId = workspace.id
-  const path = { workspaceId }
-  const sendersOptions = siteIntegrationsListOptions({ path })
+
+  const sendersOptions = getSiteIntegrationsListSuspenseQueryOptions(workspaceId)
   const [{ data: connections }, { data: catalog }, { data: senders }] = useSuspenseQueries({
     queries: [
-      siteConnectionsListOptions({ path }),
-      siteConnectionsCatalogOptions({ path }),
+      getSiteConnectionsListSuspenseQueryOptions(workspaceId),
+      getSiteConnectionsCatalogSuspenseQueryOptions(workspaceId),
       sendersOptions,
     ],
   })
@@ -107,8 +107,8 @@ function ProvidersTable({
       rowClick={{ link }}
       refreshQueryKey={sendersOptions.queryKey}
       refreshAlsoQueryKeys={[
-        siteConnectionsListOptions({ path }).queryKey,
-        siteConnectionsCatalogOptions({ path }).queryKey,
+        getSiteConnectionsListSuspenseQueryOptions(workspaceId).queryKey,
+        getSiteConnectionsCatalogSuspenseQueryOptions(workspaceId).queryKey,
       ]}
       emptyState={
         <EmptyState title={t(($) => $.settings.sendingProviders.empty)}>

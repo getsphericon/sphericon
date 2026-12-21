@@ -1,17 +1,21 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
+import type { PathParams } from 'msw'
 import { expect, test, vi } from 'vitest'
 
-import {
-  handleSiteOAuthDecide,
-  handleSiteOAuthDescribe,
-  handleSiteWorkspacesList,
-} from '../../generated/site/msw.gen.ts'
-import { SetupScope } from '../../generated/site/types.gen.ts'
-import type { GrantableScope, Permission, SendScope } from '../../generated/site/types.gen.ts'
+import { SetupScope } from '../../generated/site-orval/models.ts'
+import type {
+  GrantableScope,
+  Permission,
+  SendScope,
+  SiteOAuthDecisionInput,
+} from '../../generated/site-orval/models.ts'
+import { getSiteOAuthDescribeMockHandler } from '../../generated/site-orval/site-oauth/site-oauth.msw.ts'
+import { getSiteOAuthDecideUrl } from '../../generated/site-orval/site-oauth/site-oauth.ts'
+import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { OAuthConsent } from './consent.tsx'
 
@@ -38,28 +42,29 @@ const describeHandler = (
     requiredPermissions?: Record<string, Permission>
   } = {},
 ) =>
-  handleSiteOAuthDescribe({
-    body: {
-      clientName: 'Fixture Connector',
-      redirectUri: request.redirectUri,
-      localRedirect: extra.localRedirect ?? false,
-      ...(extra.clientHost ? { clientHost: extra.clientHost } : {}),
-      scopes: extra.scopes ?? ['contacts:read'],
-      sendScopes,
-      setupScopes: extra.setupScopes ?? [],
-      requiredPermissions: extra.requiredPermissions ?? {},
-    },
+  getSiteOAuthDescribeMockHandler({
+    clientName: 'Fixture Connector',
+    redirectUri: request.redirectUri,
+    localRedirect: extra.localRedirect ?? false,
+    ...(extra.clientHost ? { clientHost: extra.clientHost } : {}),
+    scopes: extra.scopes ?? ['contacts:read'],
+    sendScopes,
+    setupScopes: extra.setupScopes ?? [],
+    requiredPermissions: extra.requiredPermissions ?? {},
   })
 
 function mockConsentApi(onDecide: (body: unknown) => void, setupScopes: SetupScope[] = []) {
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace] }),
+    getSiteWorkspacesListMockHandler([workspace]),
     describeHandler(['emails:send'], { setupScopes }),
-    handleSiteOAuthDecide(async ({ request: req }) => {
-      onDecide(await req.json())
-      // Stay on the page: the test only inspects the decision that was sent.
-      return HttpResponse.json({ redirectUrl: '#done' })
-    }),
+    http.post<PathParams, SiteOAuthDecisionInput>(
+      getSiteOAuthDecideUrl(),
+      async ({ request: req }) => {
+        onDecide(await req.json())
+        // Stay on the page: the test only inspects the decision that was sent.
+        return HttpResponse.json({ redirectUrl: '#done' })
+      },
+    ),
   )
 }
 
@@ -77,7 +82,7 @@ test('shows the client and its permissions, with sending off by default', async 
 
 test('names the host of a metadata-document client and warns about a localhost redirect', async () => {
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace] }),
+    getSiteWorkspacesListMockHandler([workspace]),
     describeHandler([], { clientHost: 'claude.example', localRedirect: true }),
   )
   const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
@@ -152,8 +157,8 @@ test('denying sends approve=false', async () => {
 
 test('an invalid request shows an error instead of the form', async () => {
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteOAuthDescribe(() => problem(400, { detail: 'bad' })),
+    getSiteWorkspacesListMockHandler([workspace]),
+    http.get('/site/oauth/authorization', () => siteRefusal(400, { fields: {}, form: 'bad' })),
   )
   const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
 
@@ -162,10 +167,10 @@ test('an invalid request shows an error instead of the form', async () => {
 
 test('a refused grant explains the role, not a generic error', async () => {
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace] }),
+    getSiteWorkspacesListMockHandler([workspace]),
     describeHandler([]),
-    handleSiteOAuthDecide(() =>
-      problem(403, { detail: 'the role lacks the permission', code: 'permission_required' }),
+    http.post<PathParams, SiteOAuthDecisionInput>(getSiteOAuthDecideUrl(), () =>
+      siteRefusal(403, { fields: {}, form: 'the role lacks the permission' }),
     ),
   )
   const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
@@ -180,7 +185,7 @@ test('a refused grant explains the role, not a generic error', async () => {
 test('offers and sends only the scopes the role in the chosen workspace may grant', async () => {
   const decisions: unknown[] = []
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace] }),
+    getSiteWorkspacesListMockHandler([workspace]),
     describeHandler([], {
       scopes: ['contacts:read', 'webhooks:read'],
       setupScopes: ['sending_domains:write'],
@@ -189,10 +194,13 @@ test('offers and sends only the scopes the role in the chosen workspace may gran
         'sending_domains:write': 'sending_domains:manage',
       },
     }),
-    handleSiteOAuthDecide(async ({ request: req }) => {
-      decisions.push(await req.json())
-      return HttpResponse.json({ redirectUrl: '#done' })
-    }),
+    http.post<PathParams, SiteOAuthDecisionInput>(
+      getSiteOAuthDecideUrl(),
+      async ({ request: req }) => {
+        decisions.push(await req.json())
+        return HttpResponse.json({ redirectUrl: '#done' })
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
 
@@ -210,7 +218,7 @@ test('offers and sends only the scopes the role in the chosen workspace may gran
 
 test('a workspace where the role may grant none of the scopes cannot be approved', async () => {
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace] }),
+    getSiteWorkspacesListMockHandler([workspace]),
     describeHandler([], {
       scopes: ['webhooks:read'],
       requiredPermissions: { 'webhooks:read': 'webhooks:manage' },
@@ -274,7 +282,7 @@ test('denying never carries the setup opt-in', async () => {
 })
 
 test("warns beside contacts:read that Contacts' personal data reaches the agent", async () => {
-  worker.use(handleSiteWorkspacesList({ body: [workspace] }), describeHandler([]))
+  worker.use(getSiteWorkspacesListMockHandler([workspace]), describeHandler([]))
   const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
 
   await expect.element(screen.getByText('contacts:read', { exact: true })).toBeInTheDocument()
@@ -285,7 +293,7 @@ test("warns beside contacts:read that Contacts' personal data reaches the agent"
 
 test('shows no Contacts warning when the app does not ask for contacts:read', async () => {
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace] }),
+    getSiteWorkspacesListMockHandler([workspace]),
     describeHandler([], { scopes: ['webhooks:read'] }),
   )
   const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
@@ -302,12 +310,15 @@ test('shows no Contacts warning when the app does not ask for contacts:read', as
 test('with no workspace Allow says one is needed and sends nothing', async () => {
   const decisions: unknown[] = []
   worker.use(
-    handleSiteWorkspacesList({ body: [] }),
+    getSiteWorkspacesListMockHandler([]),
     describeHandler([]),
-    handleSiteOAuthDecide(async ({ request: req }) => {
-      decisions.push(await req.json())
-      return HttpResponse.json({ redirectUrl: '#done' })
-    }),
+    http.post<PathParams, SiteOAuthDecisionInput>(
+      getSiteOAuthDecideUrl(),
+      async ({ request: req }) => {
+        decisions.push(await req.json())
+        return HttpResponse.json({ redirectUrl: '#done' })
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
 
@@ -320,11 +331,11 @@ test('with no workspace Allow says one is needed and sends nothing', async () =>
 })
 
 test('a refusal of the workspace shows under it, and one with no field is a toast', async () => {
-  let answer = problem(400, { errors: { workspaceId: ['you are no longer a member of it'] } })
+  let answer = siteRefusal(400, { fields: { workspaceId: 'you are no longer a member of it' } })
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace] }),
+    getSiteWorkspacesListMockHandler([workspace]),
     describeHandler([]),
-    handleSiteOAuthDecide(() => answer),
+    http.post<PathParams, SiteOAuthDecisionInput>(getSiteOAuthDecideUrl(), () => answer),
   )
   const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
 
@@ -333,7 +344,7 @@ test('a refusal of the workspace shows under it, and one with no field is a toas
   await expect
     .element(screen.getByRole('combobox', { name: 'Workspace' }))
     .toHaveAccessibleDescription('you are no longer a member of it')
-  answer = problem(409, { detail: 'the authorization request has expired' })
+  answer = siteRefusal(409, { fields: {}, form: 'the authorization request has expired' })
   await screen.getByRole('button', { name: 'Allow access' }).click()
 
   await expect.element(screen.getByText('the authorization request has expired')).toBeVisible()

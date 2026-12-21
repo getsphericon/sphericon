@@ -1,15 +1,18 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
+import type { PathParams } from 'msw'
 import { expect, test } from 'vitest'
 
+import type { StaffReplaceAuthenticatorInput } from '../generated/staff-orval/models.ts'
+import { getStaffMeStartAuthenticatorReplacementMockHandler } from '../generated/staff-orval/staff-member/staff-member.msw.ts'
 import {
-  handleStaffInstanceGetLicense,
-  handleStaffMeGet,
-  handleStaffMeReplaceAuthenticator,
-  handleStaffMeStartAuthenticatorReplacement,
-} from '../generated/staff/msw.gen.ts'
+  getStaffMeGetUrl,
+  getStaffMeReplaceAuthenticatorUrl,
+  getStaffMeStartAuthenticatorReplacementUrl,
+} from '../generated/staff-orval/staff-member/staff-member.ts'
+import { getStaffInstanceGetLicenseMockHandler } from '../generated/staff-orval/staffmember-instance/staffmember-instance.msw.ts'
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { staffLicense, staffMe } from '../test/payloads.ts'
-import { problem } from '../test/problem.ts'
+import { staffProblem as problem } from '../test/problem.ts'
 import { recording } from '../test/recording.ts'
 import { renderApp } from '../test/renderWithRouter.tsx'
 import { worker } from '../test/worker.ts'
@@ -22,18 +25,19 @@ test('Staff account settings open directly and confirm a replacement authenticat
   // The server ends the session with the replacement: the next read of it is refused.
   let session = signedIn
   worker.use(
-    handleStaffMeGet(() => session()),
-    handleStaffInstanceGetLicense({ body: staffLicense() }),
-    handleStaffMeStartAuthenticatorReplacement({
-      body: {
-        challenge: 'staff-replacement',
-        enrolment: { secret: 'JBSWY3DPEHPK3PXP', uri: 'otpauth://totp/staff' },
+    http.get(getStaffMeGetUrl(), () => session()),
+    getStaffInstanceGetLicenseMockHandler(staffLicense()),
+    getStaffMeStartAuthenticatorReplacementMockHandler({
+      challenge: 'staff-replacement',
+      enrolment: { secret: 'JBSWY3DPEHPK3PXP', uri: 'otpauth://totp/staff' },
+    }),
+    http.post<PathParams, StaffReplaceAuthenticatorInput>(
+      getStaffMeReplaceAuthenticatorUrl(),
+      async (info) => {
+        session = () => problem(401, { detail: 'unauthorized' })
+        return await recording(bodies)(info)
       },
-    }),
-    handleStaffMeReplaceAuthenticator(async (info) => {
-      session = () => problem(401, { detail: 'unauthorized' })
-      return await recording(bodies)(info)
-    }),
+    ),
   )
   const { screen, router } = await renderApp('/console/account')
   await expect.element(screen.getByRole('heading', { name: 'Account settings' })).toBeVisible()
@@ -62,15 +66,16 @@ test('Staff account settings open directly and confirm a replacement authenticat
 test('a replacement with blank authenticator codes sends nothing', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleStaffMeGet(signedIn),
-    handleStaffInstanceGetLicense({ body: staffLicense() }),
-    handleStaffMeStartAuthenticatorReplacement({
-      body: {
-        challenge: 'staff-replacement',
-        enrolment: { secret: 'JBSWY3DPEHPK3PXP', uri: 'otpauth://totp/staff' },
-      },
+    http.get(getStaffMeGetUrl(), signedIn),
+    getStaffInstanceGetLicenseMockHandler(staffLicense()),
+    getStaffMeStartAuthenticatorReplacementMockHandler({
+      challenge: 'staff-replacement',
+      enrolment: { secret: 'JBSWY3DPEHPK3PXP', uri: 'otpauth://totp/staff' },
     }),
-    handleStaffMeReplaceAuthenticator(recording(bodies)),
+    http.post<PathParams, StaffReplaceAuthenticatorInput>(
+      getStaffMeReplaceAuthenticatorUrl(),
+      recording(bodies),
+    ),
   )
   const { screen } = await renderApp('/console/account')
 
@@ -91,9 +96,9 @@ test('a replacement with blank authenticator codes sends nothing', async () => {
 test('a Staff session that ended during a write leads to the login', async () => {
   let session = signedIn
   worker.use(
-    handleStaffMeGet(() => session()),
-    handleStaffInstanceGetLicense({ body: staffLicense() }),
-    handleStaffMeStartAuthenticatorReplacement(() => {
+    http.get(getStaffMeGetUrl(), () => session()),
+    getStaffInstanceGetLicenseMockHandler(staffLicense()),
+    http.post(getStaffMeStartAuthenticatorReplacementUrl(), () => {
       session = () => problem(401, { detail: 'unauthorized' })
       return problem(401, { detail: 'unauthorized' })
     }),

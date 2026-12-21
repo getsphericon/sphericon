@@ -6,9 +6,9 @@ import { refusedBy } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
-import { siteSmsBroadcastsTestSendMutation } from '../../../generated/site/@tanstack/react-query.gen.ts'
-import { zSiteTestSendSmsBroadcastInput } from '../../../generated/site/zod.gen.ts'
-import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
+import { SiteTestSendSmsBroadcastInput as zSiteTestSendSmsBroadcastInput } from '../../../generated/site-orval/forms.ts'
+import { useSiteSmsBroadcastsTestSend } from '../../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
+import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 
 type SmsTestSendValues = z.input<typeof zSiteTestSendSmsBroadcastInput>
 
@@ -19,6 +19,8 @@ const NO_PHONE: SmsTestSendValues = { phone: '' }
 // to, validated by its schema and refused by the server at its field. The send answers nothing but
 // that it went.
 export function SmsTestSendForm({ path }: { path: { workspaceId: string; broadcastId: string } }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: NO_PHONE,
@@ -28,14 +30,23 @@ export function SmsTestSendForm({ path }: { path: { workspaceId: string; broadca
         refusedBy(formApi, send(value)),
     },
   })
-  const mutation = useResourceMutation({
-    mutation: siteSmsBroadcastsTestSendMutation(),
-    successMessage: t(($) => $.notifications.testTextSent),
-    errorTitle: t(($) => $.alerts.broadcastSendErrorTitle),
-    form,
+  const mutation = useSiteSmsBroadcastsTestSend({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.notifications.testTextSent)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.alerts.broadcastSendErrorTitle),
+          form,
+        ),
+    },
   })
   async function send(value: SmsTestSendValues) {
-    await mutation.mutateAsync({ path, body: value })
+    await mutation.mutateAsync({
+      workspaceId: path.workspaceId,
+      broadcastId: path.broadcastId,
+      data: value,
+    })
   }
   return (
     <SaveForm form={form} pending={mutation.isPending}>

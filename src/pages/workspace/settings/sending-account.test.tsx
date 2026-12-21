@@ -1,25 +1,6 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
-import {
-  handleSiteAuditList,
-  handleSiteConnectionsCatalog,
-  handleSiteConnectionsCheck,
-  handleSiteConnectionsGet,
-  handleSiteConnectionsUpdate,
-  handleSiteIntegrationsCreate,
-  handleSiteIntegrationsDelete,
-  handleSiteIntegrationsGet,
-  handleSiteIntegrationsList,
-  handleSiteIntegrationsTestSend,
-  handleSiteIntegrationsUpdate,
-  handleSiteSendingDomainsCreate,
-  handleSiteSendingDomainsList,
-  handleSiteSendingDomainsVerify,
-  handleSiteSetupChecklistGet,
-  handleSiteWorkspacesList,
-  handleSiteWorkspacesStateConsent,
-} from '../../../generated/site/msw.gen.ts'
 import type {
   CallbackSetup,
   ConnectionCheck,
@@ -28,7 +9,43 @@ import type {
   SendingDomainResource,
   SiteIntegrationResource,
   SiteSetupSender,
-} from '../../../generated/site/types.gen.ts'
+  SiteUpdateConnectionInput,
+  SiteUpdateIntegrationInput,
+  SiteCreateIntegrationInput,
+  CreateSendingDomainInput,
+} from '../../../generated/site-orval/models.ts'
+import { getSiteAuditListUrl } from '../../../generated/site-orval/site-audit/site-audit.ts'
+import {
+  getSiteConnectionsCatalogMockHandler,
+  getSiteConnectionsCheckMockHandler,
+} from '../../../generated/site-orval/site-connections/site-connections.msw.ts'
+import {
+  getSiteConnectionsGetUrl,
+  getSiteConnectionsCheckUrl,
+  getSiteConnectionsUpdateUrl,
+} from '../../../generated/site-orval/site-connections/site-connections.ts'
+import {
+  getSiteIntegrationsListMockHandler,
+  getSiteIntegrationsGetMockHandler,
+} from '../../../generated/site-orval/site-integrations/site-integrations.msw.ts'
+import {
+  getSiteIntegrationsGetUrl,
+  getSiteIntegrationsListUrl,
+  getSiteIntegrationsUpdateUrl,
+  getSiteIntegrationsDeleteUrl,
+  getSiteIntegrationsCreateUrl,
+  getSiteIntegrationsTestSendUrl,
+} from '../../../generated/site-orval/site-integrations/site-integrations.ts'
+import { getSiteSendingDomainsListMockHandler } from '../../../generated/site-orval/site-sending-domains/site-sending-domains.msw.ts'
+import {
+  getSiteSendingDomainsListUrl,
+  getSiteSendingDomainsCreateUrl,
+  getSiteSendingDomainsVerifyUrl,
+} from '../../../generated/site-orval/site-sending-domains/site-sending-domains.ts'
+import { getSiteSetupChecklistGetMockHandler } from '../../../generated/site-orval/site-setup-checklist/site-setup-checklist.msw.ts'
+import { getSiteSetupChecklistGetUrl } from '../../../generated/site-orval/site-setup-checklist/site-setup-checklist.ts'
+import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
+import { getSiteWorkspacesStateConsentUrl } from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId.tsx'
 import { Route as senderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/$senderId.tsx'
 import { Route as newSenderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/new.tsx'
@@ -46,11 +63,11 @@ import {
   testId,
   workspace as workspacePayload,
 } from '../../../test/payloads.ts'
-import { problem } from '../../../test/problem.ts'
 import { recording } from '../../../test/recording.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { refusedStanding } from '../../../test/sendingProviders.ts'
+import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
 import { NewSenderModal } from './new-sending-account-sender.tsx'
 import { SendingAccountPage } from './sending-account.tsx'
@@ -71,48 +88,46 @@ const account: ConnectionResource = {
   standing: standing(),
 }
 
-const catalog = handleSiteConnectionsCatalog({
-  body: [
-    siteProvider({
-      providerId: 'smtp',
-      displayName: 'SMTP',
-      description: 'Send through any SMTP server.',
-      documentationUrl: '',
-      maturity: 'beta',
-      categories: ['email'],
-      capabilities: ['emailSend'],
-      setupSteps: ALL_SETUP_STEPS,
-      sendersPerAccount: 'many',
-      setup: 'accountSchema',
-      useSchemas: {
-        emailSend: JSON.stringify({
-          type: 'object',
-          required: ['from'],
-          properties: { from: { type: 'string', title: 'From address', 'x-identity': true } },
-        }),
-      },
-      accountSchema: JSON.stringify({
+const catalog = getSiteConnectionsCatalogMockHandler([
+  siteProvider({
+    providerId: 'smtp',
+    displayName: 'SMTP',
+    description: 'Send through any SMTP server.',
+    documentationUrl: '',
+    maturity: 'beta',
+    categories: ['email'],
+    capabilities: ['emailSend'],
+    setupSteps: ALL_SETUP_STEPS,
+    sendersPerAccount: 'many',
+    setup: 'accountSchema',
+    useSchemas: {
+      emailSend: JSON.stringify({
         type: 'object',
-        required: ['host'],
-        properties: { host: { type: 'string', title: 'Server host' } },
+        required: ['from'],
+        properties: { from: { type: 'string', title: 'From address', 'x-identity': true } },
       }),
-      logoHash: '',
+    },
+    accountSchema: JSON.stringify({
+      type: 'object',
+      required: ['host'],
+      properties: { host: { type: 'string', title: 'Server host' } },
     }),
-    siteProvider({
-      providerId: 'vonage',
-      displayName: 'Vonage',
-      description: 'Send texts through Vonage.',
-      documentationUrl: '',
-      maturity: 'stable',
-      categories: ['sms'],
-      capabilities: ['smsSend'],
-      setupSteps: ['deliveryNotifications'],
-      setup: 'accountSchema',
-      accountSchema: '',
-      logoHash: '',
-    }),
-  ],
-})
+    logoHash: '',
+  }),
+  siteProvider({
+    providerId: 'vonage',
+    displayName: 'Vonage',
+    description: 'Send texts through Vonage.',
+    documentationUrl: '',
+    maturity: 'stable',
+    categories: ['sms'],
+    capabilities: ['smsSend'],
+    setupSteps: ['deliveryNotifications'],
+    setup: 'accountSchema',
+    accountSchema: '',
+    logoHash: '',
+  }),
+])
 
 function sender(id: number, name: string, from: string) {
   return emailIntegration(testId(id), name, {
@@ -139,15 +154,17 @@ async function mount(
 ) {
   const workspace = workspacePayload({ ...workspaceFields, permissions })
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteConnectionsGet(({ params }) =>
-      params.connectionId === record.id ? HttpResponse.json(record) : problem(404),
+    getSiteWorkspacesListMockHandler([workspace]),
+    http.get<{ workspaceId: string; connectionId: string }>(
+      getSiteConnectionsGetUrl(':workspaceId', ':connectionId'),
+      ({ params }) =>
+        params.connectionId === record.id ? HttpResponse.json(record) : siteRefusal(404),
     ),
-    handleSiteAuditList(() => problem(402)),
+    http.get<{ workspaceId: string }>(getSiteAuditListUrl(':workspaceId'), () => siteRefusal(402)),
     ...extra,
     catalog,
-    handleSiteSetupChecklistGet({ body: checklist() }),
-    handleSiteSendingDomainsList({ body: page([]) }),
+    getSiteSetupChecklistGetMockHandler(checklist()),
+    getSiteSendingDomainsListMockHandler(page([])),
   )
   return renderWithRouter(<SendingAccountPage />, {
     ...routeMount(Route, {
@@ -166,21 +183,21 @@ test('shows the Provider, the working access and the senders of the account', as
   const { screen } = await mount(
     ['integrations:manage'],
     [
-      handleSiteConnectionsCheck({ body: available }),
-      handleSiteIntegrationsGet(({ params }) =>
-        HttpResponse.json({
-          ...sender(Number(params.integrationId), 'Newsletter', 'news@example.com'),
-        }),
+      getSiteConnectionsCheckMockHandler(available),
+      http.get<{ workspaceId: string; integrationId: string }>(
+        getSiteIntegrationsGetUrl(':workspaceId', ':integrationId'),
+        ({ params }) =>
+          HttpResponse.json({
+            ...sender(Number(params.integrationId), 'Newsletter', 'news@example.com'),
+          }),
       ),
-      handleSiteIntegrationsList({
-        body: [
-          { ...sender(1, 'Newsletter', 'news@example.com'), isDefault: true },
-          {
-            ...sender(2, 'Elsewhere', 'other@example.com'),
-            config: genericEmailConfig(testId(99), 'other@example.com'),
-          },
-        ],
-      }),
+      getSiteIntegrationsListMockHandler([
+        { ...sender(1, 'Newsletter', 'news@example.com'), isDefault: true },
+        {
+          ...sender(2, 'Elsewhere', 'other@example.com'),
+          config: genericEmailConfig(testId(99), 'other@example.com'),
+        },
+      ]),
     ],
   )
   await expect
@@ -229,37 +246,40 @@ test('replaces the token of the selected bot and checks its access again', async
   const { screen } = await mount(
     ['integrations:manage'],
     [
-      handleSiteConnectionsCatalog({
-        body: [
-          siteProvider({
-            providerId: 'telegram',
-            displayName: 'Telegram',
-            description: '',
-            documentationUrl: '',
-            categories: ['chat'],
-            capabilities: ['telegramBot'],
-            setup: 'accountSchema',
-            accountSchema: JSON.stringify({
-              type: 'object',
-              required: ['token'],
-              properties: { token: { type: 'string', title: 'Bot token', writeOnly: true } },
-            }),
-            logoHash: '',
+      getSiteConnectionsCatalogMockHandler([
+        siteProvider({
+          providerId: 'telegram',
+          displayName: 'Telegram',
+          description: '',
+          documentationUrl: '',
+          categories: ['chat'],
+          capabilities: ['telegramBot'],
+          setup: 'accountSchema',
+          accountSchema: JSON.stringify({
+            type: 'object',
+            required: ['token'],
+            properties: { token: { type: 'string', title: 'Bot token', writeOnly: true } },
           }),
-        ],
-      }),
-      handleSiteConnectionsCheck(({ params }) =>
-        HttpResponse.json({
-          ...available,
-          access: answerOf(tokenStates, access.get(params.connectionId)),
+          logoHash: '',
         }),
+      ]),
+      http.post<{ workspaceId: string; connectionId: string }>(
+        getSiteConnectionsCheckUrl(':workspaceId', ':connectionId'),
+        ({ params }) =>
+          HttpResponse.json({
+            ...available,
+            access: answerOf(tokenStates, access.get(params.connectionId)),
+          }),
       ),
-      handleSiteIntegrationsList({ body: [studyBot] }),
-      handleSiteConnectionsUpdate(async ({ params, request }) => {
-        const { authorization } = await request.json()
-        access.set(params.connectionId, authorization?.token)
-        return HttpResponse.json(bot)
-      }),
+      getSiteIntegrationsListMockHandler([studyBot]),
+      http.put<{ workspaceId: string; connectionId: string }, SiteUpdateConnectionInput>(
+        getSiteConnectionsUpdateUrl(':workspaceId', ':connectionId'),
+        async ({ params, request }) => {
+          const { authorization } = await request.json()
+          access.set(params.connectionId, authorization?.token)
+          return HttpResponse.json(bot)
+        },
+      ),
     ],
     { record: bot },
   )
@@ -289,13 +309,14 @@ test('checks the webhook independently of token access and updates it on retry',
   const { screen } = await mount(
     ['integrations:manage'],
     [
-      handleSiteConnectionsCheck(
+      http.post<{ workspaceId: string; connectionId: string }>(
+        getSiteConnectionsCheckUrl(':workspaceId', ':connectionId'),
         inTurn(
           () => HttpResponse.json(telegramReport('setupRequired')),
           () => HttpResponse.json(telegramReport('verified')),
         ),
       ),
-      handleSiteIntegrationsList({ body: [studyBot] }),
+      getSiteIntegrationsListMockHandler([studyBot]),
     ],
     { record: bot },
   )
@@ -313,14 +334,19 @@ test('sets the only sender of a bot account as its default from its row', async 
   const { screen } = await mount(
     ['integrations:manage'],
     [
-      handleSiteConnectionsCheck({ body: available }),
-      handleSiteIntegrationsList(() => HttpResponse.json([{ ...studyBot, isDefault }])),
-      handleSiteIntegrationsGet({ body: studyBot }),
-      handleSiteIntegrationsUpdate(async ({ params, request }) => {
-        const update = await request.json()
-        isDefault = params.integrationId === studyBot.id && update.isDefault === true
-        return HttpResponse.json({ ...studyBot, isDefault })
-      }),
+      getSiteConnectionsCheckMockHandler(available),
+      http.get<{ workspaceId: string }>(getSiteIntegrationsListUrl(':workspaceId'), () =>
+        HttpResponse.json([{ ...studyBot, isDefault }]),
+      ),
+      getSiteIntegrationsGetMockHandler(studyBot),
+      http.put<{ workspaceId: string; integrationId: string }, SiteUpdateIntegrationInput>(
+        getSiteIntegrationsUpdateUrl(':workspaceId', ':integrationId'),
+        async ({ params, request }) => {
+          const update = await request.json()
+          isDefault = params.integrationId === studyBot.id && update.isDefault === true
+          return HttpResponse.json({ ...studyBot, isDefault })
+        },
+      ),
     ],
     { record: bot },
   )
@@ -335,7 +361,7 @@ test('sets the only sender of a bot account as its default from its row', async 
 
 function senderResponse(records: SiteIntegrationResource[], id: string) {
   const record = records.find((item) => item.id === id)
-  return record ? HttpResponse.json(record) : problem(404)
+  return record ? HttpResponse.json(record) : siteRefusal(404)
 }
 
 test('promotes one sender and deletes the former default on a shared account', async () => {
@@ -345,21 +371,32 @@ test('promotes one sender and deletes the former default on a shared account', a
   const { screen } = await mount(
     ['integrations:manage'],
     [
-      handleSiteConnectionsCheck({ body: available }),
-      handleSiteIntegrationsGet(({ params }) => senderResponse(records, params.integrationId)),
-      handleSiteIntegrationsList(() => HttpResponse.json(records)),
-      handleSiteIntegrationsUpdate(async ({ params, request }) => {
-        const update = await request.json()
-        records = records.map((item) => ({
-          ...item,
-          isDefault: item.id === params.integrationId && update.isDefault === true,
-        }))
-        return senderResponse(records, params.integrationId)
-      }),
-      handleSiteIntegrationsDelete(({ params }) => {
-        records = records.filter(({ id }) => id !== params.integrationId)
-        return new HttpResponse(null, { status: 204 })
-      }),
+      getSiteConnectionsCheckMockHandler(available),
+      http.get<{ workspaceId: string; integrationId: string }>(
+        getSiteIntegrationsGetUrl(':workspaceId', ':integrationId'),
+        ({ params }) => senderResponse(records, params.integrationId),
+      ),
+      http.get<{ workspaceId: string }>(getSiteIntegrationsListUrl(':workspaceId'), () =>
+        HttpResponse.json(records),
+      ),
+      http.put<{ workspaceId: string; integrationId: string }, SiteUpdateIntegrationInput>(
+        getSiteIntegrationsUpdateUrl(':workspaceId', ':integrationId'),
+        async ({ params, request }) => {
+          const update = await request.json()
+          records = records.map((item) => ({
+            ...item,
+            isDefault: item.id === params.integrationId && update.isDefault === true,
+          }))
+          return senderResponse(records, params.integrationId)
+        },
+      ),
+      http.delete<{ workspaceId: string; integrationId: string }>(
+        getSiteIntegrationsDeleteUrl(':workspaceId', ':integrationId'),
+        ({ params }) => {
+          records = records.filter(({ id }) => id !== params.integrationId)
+          return new HttpResponse(null, { status: 204 })
+        },
+      ),
     ],
   )
   await expect.element(screen.getByText('Available', { exact: true })).toBeVisible()
@@ -382,14 +419,15 @@ test('says when access could not be confirmed and checks again on request', asyn
   const { screen } = await mount(
     ['integrations:manage'],
     [
-      handleSiteConnectionsCheck(
+      http.post<{ workspaceId: string; connectionId: string }>(
+        getSiteConnectionsCheckUrl(':workspaceId', ':connectionId'),
         inTurn(
           () =>
             HttpResponse.json({ ...available, access: 'unknown', issue: 'temporarilyUnavailable' }),
           () => HttpResponse.json(available),
         ),
       ),
-      handleSiteIntegrationsList({ body: [] }),
+      getSiteIntegrationsListMockHandler([]),
     ],
   )
   const access = screen.getByRole('region', { name: 'Access' })
@@ -405,15 +443,23 @@ test('says that an account without senders has none and adds a sender on the acc
   const { screen } = await mount(
     ['integrations:manage'],
     [
-      handleSiteConnectionsCheck({ body: available }),
-      handleSiteIntegrationsList(() => HttpResponse.json(records)),
-      handleSiteIntegrationsGet(() => HttpResponse.json(records[0])),
-      handleSiteIntegrationsCreate(async ({ request }) => {
-        bodies.push(await request.json())
-        const added = { ...sender(3, 'sales@example.com', 'sales@example.com'), isDefault: true }
-        records.push(added)
-        return HttpResponse.json(added, { status: 201 })
-      }),
+      getSiteConnectionsCheckMockHandler(available),
+      http.get<{ workspaceId: string }>(getSiteIntegrationsListUrl(':workspaceId'), () =>
+        HttpResponse.json(records),
+      ),
+      http.get<{ workspaceId: string; integrationId: string }>(
+        getSiteIntegrationsGetUrl(':workspaceId', ':integrationId'),
+        () => HttpResponse.json(records[0]),
+      ),
+      http.post<{ workspaceId: string }, SiteCreateIntegrationInput>(
+        getSiteIntegrationsCreateUrl(':workspaceId'),
+        async ({ request }) => {
+          bodies.push(await request.json())
+          const added = { ...sender(3, 'sales@example.com', 'sales@example.com'), isDefault: true }
+          records.push(added)
+          return HttpResponse.json(added, { status: 201 })
+        },
+      ),
     ],
   )
   const senders = screen.getByRole('region', { name: 'Senders' })
@@ -439,11 +485,9 @@ test('a Member without the permission to manage integrations reads the page and 
   const { screen } = await mount(
     [],
     [
-      handleSiteIntegrationsList({
-        body: [
-          { ...sender(1, 'Newsletter', 'news@example.com'), connectionHold: 'provider_refused' },
-        ],
-      }),
+      getSiteIntegrationsListMockHandler([
+        { ...sender(1, 'Newsletter', 'news@example.com'), connectionHold: 'provider_refused' },
+      ]),
     ],
     { record: { ...account, standing: refusedStanding } },
   )
@@ -474,7 +518,7 @@ test('a Managed Connection offers only the controls the Workspace is granted', a
   const managed = { ...account, managed: true, canSetPause: false, canChangeAuthorization: false }
   const { screen } = await mount(
     ['integrations:manage'],
-    [handleSiteConnectionsCheck({ body: available }), handleSiteIntegrationsList({ body: [] })],
+    [getSiteConnectionsCheckMockHandler(available), getSiteIntegrationsListMockHandler([])],
     { record: managed },
   )
   await expect.element(screen.getByText('Operator-managed')).toBeVisible()
@@ -488,11 +532,14 @@ test('a Managed Connection offers only the controls the Workspace is granted', a
 test('a Connection that is not in the Workspace is not found', async () => {
   const workspace = workspacePayload({ permissions: ['integrations:manage'] })
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteConnectionsGet(() => problem(404)),
-    handleSiteAuditList(() => problem(402)),
+    getSiteWorkspacesListMockHandler([workspace]),
+    http.get<{ workspaceId: string; connectionId: string }>(
+      getSiteConnectionsGetUrl(':workspaceId', ':connectionId'),
+      () => siteRefusal(404),
+    ),
+    http.get<{ workspaceId: string }>(getSiteAuditListUrl(':workspaceId'), () => siteRefusal(402)),
     catalog,
-    handleSiteIntegrationsList({ body: [] }),
+    getSiteIntegrationsListMockHandler([]),
   )
   const { screen } = await renderWithRouter(
     <SendingAccountPage />,
@@ -560,26 +607,42 @@ test('shows every part of the setup together while DNS is pending, and each can 
   const { screen } = await mount(
     manager,
     [
-      handleSiteConnectionsCheck({ body: available }),
-      handleSiteIntegrationsList(() => HttpResponse.json([stored])),
-      handleSiteIntegrationsGet(() => HttpResponse.json(stored)),
-      handleSiteIntegrationsUpdate(() => {
-        stored = { ...news, inbound: mailgunNotices }
-        return HttpResponse.json(stored)
-      }),
-      handleSiteSetupChecklistGet(() =>
+      getSiteConnectionsCheckMockHandler(available),
+      http.get<{ workspaceId: string }>(getSiteIntegrationsListUrl(':workspaceId'), () =>
+        HttpResponse.json([stored]),
+      ),
+      http.get<{ workspaceId: string; integrationId: string }>(
+        getSiteIntegrationsGetUrl(':workspaceId', ':integrationId'),
+        () => HttpResponse.json(stored),
+      ),
+      http.put<{ workspaceId: string; integrationId: string }, SiteUpdateIntegrationInput>(
+        getSiteIntegrationsUpdateUrl(':workspaceId', ':integrationId'),
+        () => {
+          stored = { ...news, inbound: mailgunNotices }
+          return HttpResponse.json(stored)
+        },
+      ),
+      http.get<{ workspaceId: string }>(getSiteSetupChecklistGetUrl(':workspaceId'), () =>
         HttpResponse.json(checklist(readiness(stored, { needsConsent: !stated }))),
       ),
-      handleSiteSendingDomainsList(() => HttpResponse.json(page(domains))),
-      handleSiteSendingDomainsCreate(() => {
-        domains = [dns]
-        return HttpResponse.json(dns, { status: 201 })
-      }),
-      handleSiteSendingDomainsVerify(() => {
-        domains = [{ ...dns, lastCheckedAt: TIMESTAMPS.updatedAt }]
-        return HttpResponse.json(domains[0])
-      }),
-      handleSiteWorkspacesStateConsent(() => {
+      http.get<{ workspaceId: string }>(getSiteSendingDomainsListUrl(':workspaceId'), () =>
+        HttpResponse.json(page(domains)),
+      ),
+      http.post<{ workspaceId: string }, CreateSendingDomainInput>(
+        getSiteSendingDomainsCreateUrl(':workspaceId'),
+        () => {
+          domains = [dns]
+          return HttpResponse.json(dns, { status: 201 })
+        },
+      ),
+      http.post<{ workspaceId: string; sendingDomainId: string }>(
+        getSiteSendingDomainsVerifyUrl(':workspaceId', ':sendingDomainId'),
+        () => {
+          domains = [{ ...dns, lastCheckedAt: TIMESTAMPS.updatedAt }]
+          return HttpResponse.json(domains[0])
+        },
+      ),
+      http.post<{ workspaceId: string }>(getSiteWorkspacesStateConsentUrl(':workspaceId'), () => {
         stated = true
         return HttpResponse.json({ statedAt: TIMESTAMPS.createdAt, statedBy: null })
       }),
@@ -638,10 +701,10 @@ test('a finished section is one line, a verified domain is shared, and a part th
   const { screen } = await mount(
     ['integrations:manage', 'sending_domains:manage', 'workspace:update'],
     [
-      handleSiteConnectionsCheck({ body: available }),
-      handleSiteIntegrationsList({ body: [news, updates, texts] }),
-      handleSiteSetupChecklistGet({
-        body: checklist(
+      getSiteConnectionsCheckMockHandler(available),
+      getSiteIntegrationsListMockHandler([news, updates, texts]),
+      getSiteSetupChecklistGetMockHandler(
+        checklist(
           readiness(news, {
             status: 'ready',
             routeReady: true,
@@ -650,16 +713,19 @@ test('a finished section is one line, a verified domain is shared, and a part th
           }),
           readiness(updates, { status: 'ready', routeReady: true, routeHold: null }),
         ),
-      }),
-      handleSiteSendingDomainsList({ body: page([verifiedDns]) }),
-      handleSiteIntegrationsTestSend(({ params }) => {
-        requests.push(params.integrationId)
-        return HttpResponse.json({
-          from: 'news@example.com',
-          sender: 'integration',
-          captured: false,
-        })
-      }),
+      ),
+      getSiteSendingDomainsListMockHandler(page([verifiedDns])),
+      http.post<{ workspaceId: string; integrationId: string }>(
+        getSiteIntegrationsTestSendUrl(':workspaceId', ':integrationId'),
+        ({ params }) => {
+          requests.push(params.integrationId)
+          return HttpResponse.json({
+            from: 'news@example.com',
+            sender: 'integration',
+            captured: false,
+          })
+        },
+      ),
     ],
   )
   const domain = screen.getByRole('region', { name: 'Sending domain example.com' })
@@ -707,9 +773,9 @@ async function mountTexter(texter: SiteIntegrationResource) {
   const { screen } = await mount(
     ['integrations:manage'],
     [
-      handleSiteConnectionsCheck({ body: available }),
-      handleSiteIntegrationsList({ body: [texter] }),
-      handleSiteSetupChecklistGet({ body: checklist(readiness(texter, {})) }),
+      getSiteConnectionsCheckMockHandler(available),
+      getSiteIntegrationsListMockHandler([texter]),
+      getSiteSetupChecklistGetMockHandler(checklist(readiness(texter, {}))),
     ],
   )
   return screen.getByRole('region', { name: 'Delivery notifications of Texter' })
@@ -748,11 +814,11 @@ test('a domain whose verification was lost is to do again, and leaving delivery 
   const { screen } = await mount(
     ['integrations:manage', 'sending_domains:manage'],
     [
-      handleSiteConnectionsCheck({ body: available }),
-      handleSiteIntegrationsList({ body: [news] }),
-      handleSiteIntegrationsGet({ body: news }),
-      handleSiteSetupChecklistGet({ body: checklist(readiness(news, {})) }),
-      handleSiteSendingDomainsList({ body: page([lost]) }),
+      getSiteConnectionsCheckMockHandler(available),
+      getSiteIntegrationsListMockHandler([news]),
+      getSiteIntegrationsGetMockHandler(news),
+      getSiteSetupChecklistGetMockHandler(checklist(readiness(news, {}))),
+      getSiteSendingDomainsListMockHandler(page([lost])),
     ],
   )
   const domain = screen.getByRole('region', { name: 'Sending domain example.com' })
@@ -785,11 +851,11 @@ test('the postal address and the Consent statement are asked for marketing email
   const { screen } = await mount(
     ['integrations:manage'],
     [
-      handleSiteConnectionsCheck({ body: available }),
-      handleSiteIntegrationsList({ body: [alerts] }),
-      handleSiteSetupChecklistGet({
-        body: checklist(readiness(alerts, { needsPostalAddress: true, needsConsent: true })),
-      }),
+      getSiteConnectionsCheckMockHandler(available),
+      getSiteIntegrationsListMockHandler([alerts]),
+      getSiteSetupChecklistGetMockHandler(
+        checklist(readiness(alerts, { needsPostalAddress: true, needsConsent: true })),
+      ),
     ],
   )
   await expect.element(screen.getByRole('region', { name: 'Senders' })).toBeVisible()
@@ -804,12 +870,12 @@ test('a Member without the permission to manage Sending domains or the Workspace
   const { screen } = await mount(
     ['integrations:manage'],
     [
-      handleSiteConnectionsCheck({ body: available }),
-      handleSiteIntegrationsList({ body: [news] }),
-      handleSiteSetupChecklistGet({
-        body: checklist(readiness(news, { needsPostalAddress: true, needsConsent: true })),
-      }),
-      handleSiteSendingDomainsList({ body: page([dns]) }),
+      getSiteConnectionsCheckMockHandler(available),
+      getSiteIntegrationsListMockHandler([news]),
+      getSiteSetupChecklistGetMockHandler(
+        checklist(readiness(news, { needsPostalAddress: true, needsConsent: true })),
+      ),
+      getSiteSendingDomainsListMockHandler(page([dns])),
     ],
     { workspaceFields: { postalAddress: null, consentStatementRequired: true } },
   )
@@ -846,9 +912,12 @@ test('shows the Provider limit of the account and sets it', async () => {
   const { screen } = await mount(
     ['integrations:manage'],
     [
-      handleSiteConnectionsCheck({ body: available }),
-      handleSiteIntegrationsList({ body: [] }),
-      handleSiteConnectionsUpdate(recording(saved, limited)),
+      getSiteConnectionsCheckMockHandler(available),
+      getSiteIntegrationsListMockHandler([]),
+      http.put<{ workspaceId: string; connectionId: string }, SiteUpdateConnectionInput>(
+        getSiteConnectionsUpdateUrl(':workspaceId', ':connectionId'),
+        recording(saved, limited),
+      ),
     ],
     { record: limited },
   )
@@ -870,7 +939,7 @@ test('shows the Provider limit of the account and sets it', async () => {
 })
 
 test('a Member without the permission to manage integrations reads the Provider limit only', async () => {
-  const { screen } = await mount([], [handleSiteIntegrationsList({ body: [] })])
+  const { screen } = await mount([], [getSiteIntegrationsListMockHandler([])])
 
   await expect.element(screen.getByText('Per second: Unlimited')).toBeVisible()
   await expect

@@ -6,8 +6,11 @@ import { useTranslation } from 'react-i18next'
 
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
-import { siteAnalyticsNewPeopleOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteAnalyticsOverview, SiteAnalyticsRange } from '../../generated/site/types.gen.ts'
+import type {
+  SiteAnalyticsOverview,
+  SiteAnalyticsRange,
+} from '../../generated/site-orval/models.ts'
+import { getSiteAnalyticsNewPeopleSuspenseQueryOptions } from '../../generated/site-orval/site-analytics/site-analytics.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as newPeopleRoute } from '../../routes/workspaces/$workspaceId/analytics/new-people.tsx'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
@@ -53,7 +56,7 @@ export function ContactsCard({
   const { formatChange, formatNumber, formatPercent } = useFormat()
   const series = useNewPeopleSeries()
   const people = useSuspenseQuery(
-    siteAnalyticsNewPeopleOptions({ path: { workspaceId }, query: { range } }),
+    getSiteAnalyticsNewPeopleSuspenseQueryOptions(workspaceId, { range }),
   ).data
   const { contacts, current, previous } = overview
   if (contacts.total === 0) {

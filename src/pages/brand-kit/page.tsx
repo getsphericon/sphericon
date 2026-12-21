@@ -20,14 +20,14 @@ import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
+import { SiteSaveBrandKitInput as zSiteSaveBrandKitInput } from '../../generated/site-orval/forms.ts'
+import type { BrandKitResource } from '../../generated/site-orval/models.ts'
 import {
-  siteBrandKitGetOptions,
-  siteBrandKitRecreateStarterTemplatesMutation,
-  siteBrandKitSaveMutation,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { BrandKitResource } from '../../generated/site/types.gen.ts'
-import { zSiteSaveBrandKitInput } from '../../generated/site/zod.gen.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+  getSiteBrandKitGetSuspenseQueryOptions,
+  useSiteBrandKitRecreateStarterTemplates,
+  useSiteBrandKitSave,
+} from '../../generated/site-orval/site-brand-kit/site-brand-kit.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as brandKitRoute } from '../../routes/workspaces/$workspaceId/brand-kit.tsx'
 import { NOTHING_BOUND } from '../../utils/mergeTags.ts'
 import { brandStyle } from '../../utils/messageStyle.ts'
@@ -63,11 +63,18 @@ function BrandKitActions({
   canChange: boolean
   busy: boolean
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
-  const recreateMutation = useResourceMutation({
-    mutation: siteBrandKitRecreateStarterTemplatesMutation(),
-    successMessage: t(($) => $.brandKit.recreated),
-    errorTitle: t(($) => $.brandKit.recreateErrorTitle),
+  const recreateMutation = useSiteBrandKitRecreateStarterTemplates({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.brandKit.recreated)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.brandKit.recreateErrorTitle),
+        ),
+    },
   })
 
   const confirmRecreate = () => {
@@ -78,7 +85,7 @@ function BrandKitActions({
         cancel: t(($) => $.actions.cancel),
         confirm: t(($) => $.brandKit.recreateConfirm),
       },
-      onConfirm: () => recreateMutation.mutate({ path: { workspaceId } }),
+      onConfirm: () => recreateMutation.mutate({ workspaceId }),
     })
   }
 
@@ -132,9 +139,11 @@ export function BrandKitPage() {
 // ignores what it does not take (whether it is saved, when, its revision) and the last save wins
 // (ADR 0205). The kit the server answered is the form's new start, so the form is clean once saved.
 function BrandKit({ workspaceId }: { workspaceId: string }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const [{ data: workspace }, { data: kit }] = useSuspenseQueries({
-    queries: [workspaceOptions(workspaceId), siteBrandKitGetOptions({ path: { workspaceId } })],
+    queries: [workspaceOptions(workspaceId), getSiteBrandKitGetSuspenseQueryOptions(workspaceId)],
   })
   const values: BrandKitValues = kit
   const form = useAppForm({
@@ -145,16 +154,23 @@ function BrandKit({ workspaceId }: { workspaceId: string }) {
         refusedBy(formApi, save(value)),
     },
   })
-  const mutation = useResourceMutation({
-    mutation: siteBrandKitSaveMutation(),
-    successMessage: t(($) => $.brandKit.saved),
-    errorTitle: t(($) => $.brandKit.errorTitle),
-    form,
-    onDone: (saved) => form.reset(saved),
+  const mutation = useSiteBrandKitSave({
+    mutation: {
+      onSuccess: (saved) => {
+        actionFeedback.success(t(($) => $.brandKit.saved))
+        return form.reset(saved)
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.brandKit.errorTitle),
+          form,
+        ),
+    },
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(value: BrandKitValues) {
-    await mutation.mutateAsync({ path: { workspaceId }, body: value })
+    await mutation.mutateAsync({ workspaceId, data: value })
   }
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)

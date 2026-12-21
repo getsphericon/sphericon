@@ -1,14 +1,17 @@
+import { http } from 'msw'
+import type { PathParams } from 'msw'
 import { expect, test } from 'vitest'
 
-import { handleSiteAuthPasswordUpdate } from '../../generated/site/msw.gen.ts'
+import type { SiteResetPasswordInput } from '../../generated/site-orval/models.ts'
+import { getSiteAuthPasswordUpdateUrl } from '../../generated/site-orval/site-auth/site-auth.ts'
 import { Route as resetPasswordRoute } from '../../routes/reset-password.tsx'
 import { Route as loginRoute } from '../../routes/sign-in.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { ResetPasswordPage } from './reset-password.tsx'
 
@@ -23,7 +26,12 @@ async function fill(screen: Screen, password: string, confirm: string) {
 
 test('sends the token and new password, then navigates to login', async () => {
   const bodies: unknown[] = []
-  worker.use(handleSiteAuthPasswordUpdate(recording(bodies, {})))
+  worker.use(
+    http.put<PathParams, SiteResetPasswordInput>(
+      getSiteAuthPasswordUpdateUrl(),
+      recording(bodies, {}),
+    ),
+  )
   const { screen, router } = await renderWithRouter(<ResetPasswordPage />, MOUNT)
 
   await fill(screen, 'new-secret', 'new-secret')
@@ -38,7 +46,12 @@ test('sends the token and new password, then navigates to login', async () => {
 
 test('rejects mismatching passwords without calling the API', async () => {
   const bodies: unknown[] = []
-  worker.use(handleSiteAuthPasswordUpdate(recording(bodies, {})))
+  worker.use(
+    http.put<PathParams, SiteResetPasswordInput>(
+      getSiteAuthPasswordUpdateUrl(),
+      recording(bodies, {}),
+    ),
+  )
   const { screen, router } = await renderWithRouter(<ResetPasswordPage />, MOUNT)
 
   await fill(screen, 'one', 'two')
@@ -50,8 +63,8 @@ test('rejects mismatching passwords without calling the API', async () => {
 
 test('shows the API error and clears both fields on failure', async () => {
   worker.use(
-    handleSiteAuthPasswordUpdate(() =>
-      problem(400, { code: 'invalid_reference', detail: 'Token expired' }),
+    http.put<PathParams, SiteResetPasswordInput>(getSiteAuthPasswordUpdateUrl(), () =>
+      siteRefusal(400, { fields: {}, form: 'Token expired', code: 'invalid_reference' }),
     ),
   )
   const { screen, router } = await renderWithRouter(<ResetPasswordPage />, MOUNT)
@@ -66,7 +79,9 @@ test('shows the API error and clears both fields on failure', async () => {
 
 test('keeps the password and shows blank and refused password errors under it', async () => {
   worker.use(
-    handleSiteAuthPasswordUpdate(() => problem(400, { errors: { password: 'Password refused' } })),
+    http.put<PathParams, SiteResetPasswordInput>(getSiteAuthPasswordUpdateUrl(), () =>
+      siteRefusal(400, { fields: { password: 'Password refused' } }),
+    ),
   )
   const { screen } = await renderWithRouter(<ResetPasswordPage />, MOUNT)
   const password = screen.getByLabelText(/^New password/)

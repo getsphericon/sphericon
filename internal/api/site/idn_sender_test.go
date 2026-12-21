@@ -76,7 +76,7 @@ func TestSiteAFromWhoseDomainDoesNotConvertIsRefusedOnItsField(t *testing.T) {
 	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: idStr(fixtures.BroadcastDraftID)})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/content/fromEmail")
+	assert.Contains(t, map[string]string(refused.Fields), "content.fromEmail")
 }
 
 // An SMTP Integration's default From, typed in Unicode, is stored and shown back in its ASCII form,
@@ -100,7 +100,7 @@ func TestSiteAnSMTPIntegrationsFromOnAnInternationalizedDomainIsKeptInASCII(t *t
 
 	_, err = c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{Config: config("info@xn--.example")}, params)
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/config/values/from")
+	assert.Contains(t, map[string]string(refused.Fields), "config.values.from")
 }
 
 // The removal check counts a live send whose From was typed in the Unicode form of the domain.
@@ -123,5 +123,5 @@ func TestSiteRemovingAnInternationalizedSendingDomainCountsASendFromItsUnicodeFo
 
 	refused := testhelper.SiteRefusal(t, deleteSendingDomainOf(t, c, workspaceID, domainID), http.StatusConflict)
 
-	assert.Contains(t, usedBy(refused), siteapi.UsedByKindBroadcast)
+	assert.Contains(t, usedBy(refused), siteapi.SiteErrorUsedByKindBroadcast)
 }

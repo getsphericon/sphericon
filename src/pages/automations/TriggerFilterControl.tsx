@@ -1,7 +1,7 @@
 import { Input } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
-import type { ChannelStateChannel } from '../../generated/site/types.gen.ts'
+import type { ChannelStateChannel } from '../../generated/site-orval/models.ts'
 import type { EventFilterDraft } from './definition.ts'
 import { EventFilterField } from './EventFilterField.tsx'
 import { useFilterErrors } from './useFilterErrors.ts'

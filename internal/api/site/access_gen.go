@@ -319,6 +319,7 @@ var operationAccess = map[siteapi.OperationName]access{
 	siteapi.SiteTokensDeleteOperation:                            {workspace: true, permissions: []memberships.Permission{memberships.PermTokensManage}},
 	siteapi.SiteTokensListOperation:                              {workspace: true},
 	siteapi.SiteTokensUpdateOperation:                            {workspace: true, permissions: []memberships.Permission{memberships.PermTokensManage}},
+	siteapi.SiteTopicChoicesListOperation:                        {workspace: true},
 	siteapi.SiteTopicsArchiveOperation:                           {workspace: true},
 	siteapi.SiteTopicsCreateOperation:                            {workspace: true},
 	siteapi.SiteTopicsGetOperation:                               {workspace: true},

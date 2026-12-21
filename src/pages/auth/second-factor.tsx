@@ -1,5 +1,4 @@
 import { Anchor, Button, Group, Stack, Text } from '@mantine/core'
-import { useMutation } from '@tanstack/react-query'
 import { useLocation, useRouter } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
@@ -9,8 +8,8 @@ import { placeRefusals, refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
-import { siteAuthSessionSecondFactorCreateMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
-import { zSiteLoginSecondFactorInput } from '../../generated/site/zod.gen.ts'
+import { SiteLoginSecondFactorInput as zSiteLoginSecondFactorInput } from '../../generated/site-orval/forms.ts'
+import { useSiteAuthSessionSecondFactorCreate } from '../../generated/site-orval/site-auth/site-auth.ts'
 import { useApiErrorMessage } from '../../hooks/useApiErrorMessage.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
 import { Route as indexRoute } from '../../routes/index.tsx'
@@ -38,22 +37,23 @@ export function SecondFactorPage() {
   })
   const signedIn = async () =>
     redirect ? router.history.replace(redirect) : navigate({ to: indexRoute.to, replace: true })
-  const showError = (error: unknown) =>
+  const showError = (error: unknown, message?: string) =>
     notify({
       outcome: 'error',
       title: t(($) => $.login.errorTitle),
-      message: apiErrorMessage(
-        error,
-        t(($) => $.login.errorMessage),
-      ),
+      message:
+        message ??
+        apiErrorMessage(
+          error,
+          t(($) => $.login.errorMessage),
+        ),
     })
   // The code step is one attempt: Start over abandons it (reset), and what its code earns comes
   // back only to the step it was typed on, through the callbacks of that mutate call, which TanStack
   // drops once the mutation is reset. Its challenge cannot tell the steps apart: a login within the
   // same second is handed the same string. A late success still signs in (the session is real).
-  const secondStepMutation = useMutation({
-    ...siteAuthSessionSecondFactorCreateMutation(),
-    onSuccess: signedIn,
+  const secondStepMutation = useSiteAuthSessionSecondFactorCreate({
+    mutation: { onSuccess: signedIn },
   })
   async function submitCode(code: string) {
     if (!challenge) {
@@ -61,12 +61,13 @@ export function SecondFactorPage() {
     }
 
     await secondStepMutation.mutateAsync(
-      { body: { challenge, code } },
+      { data: { challenge, code } },
       {
         onError: (error) => {
           codeForm.setFieldValue('code', '', { dontValidate: true })
-          if (placeRefusals(codeForm, error).unplaced) {
-            showError(error)
+          const refusal = placeRefusals(codeForm, error)
+          if (refusal.unplaced) {
+            showError(error, refusal.unplacedMessage)
           }
         },
       },

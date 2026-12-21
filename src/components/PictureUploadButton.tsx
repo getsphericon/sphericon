@@ -2,8 +2,8 @@ import { Button, FileButton } from '@mantine/core'
 import { IconUpload } from '@tabler/icons-react'
 import { useRef } from 'react'
 
-import { siteImagesUploadMutation } from '../generated/site/@tanstack/react-query.gen.ts'
-import { useResourceMutation } from '../hooks/useResourceMutation.ts'
+import { useSiteImagesUpload } from '../generated/site-orval/site-images/site-images.ts'
+import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { PICTURE_FILES } from '../utils/pictures.ts'
 
 interface Props {
@@ -19,12 +19,15 @@ interface Props {
 // Brand kit's logo. A refused file says why in a toast and hands nothing over. (A message's picture
 // goes in through its editor, useUploadImage.)
 export function PictureUploadButton({ workspaceId, label, errorTitle, onUploaded }: Props) {
+  const actionFeedback = useMutationFeedback()
+
   // The picker forgets the file once it is sent, so the same file can be picked again.
   const resetRef = useRef<() => void>(null)
-  const upload = useResourceMutation({
-    mutation: siteImagesUploadMutation(),
-    errorTitle,
-    onDone: (image) => onUploaded(image.url),
+  const upload = useSiteImagesUpload({
+    mutation: {
+      onSuccess: (image) => onUploaded(image.url),
+      onError: (error) => actionFeedback.error(error, errorTitle),
+    },
   })
 
   return (
@@ -33,7 +36,7 @@ export function PictureUploadButton({ workspaceId, label, errorTitle, onUploaded
       accept={PICTURE_FILES}
       onChange={(file) => {
         if (file !== null) {
-          upload.mutate({ path: { workspaceId }, body: file })
+          upload.mutate({ workspaceId, data: file })
           resetRef.current?.()
         }
       }}

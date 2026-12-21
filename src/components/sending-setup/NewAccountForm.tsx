@@ -9,14 +9,14 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { schemaDefaults, useSchemaParts } from '../../forms/schemaForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
-import { siteConnectionsCreateMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { SiteCreateConnectionInput as zSiteCreateConnectionInput } from '../../generated/site-orval/forms.ts'
 import type {
   IntegrationChannel,
   SiteCreateConnectionInput,
   SiteProviderCatalogEntry,
-} from '../../generated/site/types.gen.ts'
-import { zSiteCreateConnectionInput } from '../../generated/site/zod.gen.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+} from '../../generated/site-orval/models.ts'
+import { useSiteConnectionsCreate } from '../../generated/site-orval/site-connections/site-connections.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { LeaveDialog } from '../LeaveDialog.tsx'
 import { AdvancedSettings } from './AdvancedSettings.tsx'
 import { accountFieldSections, genericSenderChannels, senderUseSchema } from './providerSetup.ts'
@@ -72,6 +72,8 @@ export function NewAccountForm({
   accountNames: readonly string[]
   onSaved: (connectionId: string) => void
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const accountSchema = provider.accountSchema
   const access = useSchemaParts()
@@ -113,27 +115,32 @@ export function NewAccountForm({
           await create(value)
           return undefined
         } catch (error) {
-          const { fields } = placeRefusals(formApi, error)
+          const refusal = placeRefusals(formApi, error)
           // A refusal of the access shows where the access is.
-          if (Object.keys(fields).some((name) => ofAccess(name))) {
+          if (Object.keys(refusal.fields).some((name) => ofAccess(name))) {
             setStep(0)
           }
-          return { form: 'refused', fields }
+          return { form: refusal.form ?? 'refused', fields: refusal.fields }
         }
       },
     },
   })
-  const mutation = useResourceMutation({
-    mutation: siteConnectionsCreateMutation(),
-    errorTitle: t(($) => $.settings.connections.createError),
-    form,
-    onDone: (connection) => onSaved(connection.id),
+  const mutation = useSiteConnectionsCreate({
+    mutation: {
+      onSuccess: (connection) => onSaved(connection.id),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.connections.createError),
+          form,
+        ),
+    },
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function create(value: NewAccountValues) {
     return await mutation.mutateAsync({
-      path: { workspaceId },
-      body: {
+      workspaceId,
+      data: {
         name: value.name,
         providerId: provider.providerId,
         authorization: value.authorization,

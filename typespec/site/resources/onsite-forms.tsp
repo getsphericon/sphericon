@@ -1,4 +1,4 @@
-import "../../common/onsite-form-display.tsp";
+import "../transport/onsite-form-display.tsp";
 
 using TypeSpec.Http;
 using TypeSpec.Rest;
@@ -188,7 +188,7 @@ namespace SiteOnsiteFormReports {
   @requiresPermissions(#[])
   op get(@path workspaceId: EntityId, @path onsiteFormId: EntityId):
     | OnsiteFormReport
-    | Problem;
+    | SiteErrorResponse;
 }
 
 @tag("Site On-site forms")
@@ -203,7 +203,7 @@ interface SiteOnsiteForms {
     ...PageQuery,
     ...ArchivedFilter,
     ...SiteListSearch,
-  ): Page<SiteOnsiteFormListItem> | Problem;
+  ): Page<SiteOnsiteFormListItem> | SiteErrorResponse;
 
   /** Read the form's activity and editable definition, including for archived forms. */
   @readsResource(SiteOnsiteFormResource)
@@ -212,7 +212,7 @@ interface SiteOnsiteForms {
   @requiresPermissions(#[])
   get(...ResourceParameters<SiteOnsiteFormResource>):
     | SiteOnsiteFormDetail
-    | Problem;
+    | SiteErrorResponse;
 
   /** Create an inactive form with a draft. */
   @createsResource(SiteOnsiteFormResource)
@@ -222,7 +222,7 @@ interface SiteOnsiteForms {
   create(
     ...ResourceCollectionParameters<SiteOnsiteFormResource>,
     @body body: SiteOnsiteFormCreateInput,
-  ): SiteOnsiteFormResource | Problem;
+  ): SiteOnsiteFormResource | SiteErrorResponse;
 
   /** Save the next draft. */
   @autoRoute
@@ -231,7 +231,7 @@ interface SiteOnsiteForms {
   update(
     ...ResourceParameters<SiteOnsiteFormResource>,
     @body body: SiteOnsiteFormInput,
-  ): SiteOnsiteFormDetail | Problem;
+  ): SiteOnsiteFormDetail | SiteErrorResponse;
 
   /** Issue a temporary preview of the saved revision. */
   @action("preview")
@@ -240,7 +240,7 @@ interface SiteOnsiteForms {
   preview(
     ...ResourceParameters<SiteOnsiteFormResource>,
     @body body: RevisionInput,
-  ): SiteOnsiteFormPreview | Problem;
+  ): SiteOnsiteFormPreview | SiteErrorResponse;
 
   /** Make the approved definition live. */
   @action("publish")
@@ -249,7 +249,7 @@ interface SiteOnsiteForms {
   publish(
     ...ResourceParameters<SiteOnsiteFormResource>,
     @body body: RevisionInput,
-  ): SiteOnsiteFormResource | Problem;
+  ): SiteOnsiteFormResource | SiteErrorResponse;
 
   /** Review a saved draft or the live version that would be reactivated. */
   @action("review")
@@ -258,7 +258,7 @@ interface SiteOnsiteForms {
   @requiresPermissions(#[])
   review(...ResourceParameters<SiteOnsiteFormResource>):
     | SiteOnsiteFormReview
-    | Problem;
+    | SiteErrorResponse;
 
   /** Drop the named draft and its approvals while keeping the live version. */
   @action("revert")
@@ -267,7 +267,7 @@ interface SiteOnsiteForms {
   revert(
     ...ResourceParameters<SiteOnsiteFormResource>,
     @body body: RevisionInput,
-  ): SiteOnsiteFormResource | Problem;
+  ): SiteOnsiteFormResource | SiteErrorResponse;
 
   /** Stop showing the form. Visitors have one hour to finish the version already on screen. */
   @action("deactivate")
@@ -275,7 +275,7 @@ interface SiteOnsiteForms {
   @requiresPermissions(#[])
   deactivate(...ResourceParameters<SiteOnsiteFormResource>):
     | SiteOnsiteFormResource
-    | Problem;
+    | SiteErrorResponse;
 
   /** Archive the form and stop accepting submissions from all versions immediately. */
   @action("archive")
@@ -283,7 +283,7 @@ interface SiteOnsiteForms {
   @requiresPermissions(#[])
   archive(...ResourceParameters<SiteOnsiteFormResource>):
     | SiteOnsiteFormResource
-    | Problem;
+    | SiteErrorResponse;
 
   /** Restore the form as inactive. Previously closed versions remain closed. */
   @action("unarchive")
@@ -291,7 +291,7 @@ interface SiteOnsiteForms {
   @requiresPermissions(#[])
   unarchive(...ResourceParameters<SiteOnsiteFormResource>):
     | SiteOnsiteFormResource
-    | Problem;
+    | SiteErrorResponse;
 }
 
 /** A temporary reference to a saved On-site form draft. */

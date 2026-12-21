@@ -1,16 +1,17 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
+import type { SiteRuleResource, SiteUpdateRuleInput } from '../../generated/site-orval/models.ts'
+import { getSiteAutomationsListMockHandler } from '../../generated/site-orval/site-automations/site-automations.msw.ts'
+import { getSiteAutomationsListUrl } from '../../generated/site-orval/site-automations/site-automations.ts'
+import { getSiteCustomFieldsListMockHandler } from '../../generated/site-orval/site-custom-fields/site-custom-fields.msw.ts'
 import {
-  handleSiteAutomationsList,
-  handleSiteCustomFieldsList,
-  handleSiteEventsActions,
-  handleSiteEventsList,
-  handleSiteRulesGet,
-  handleSiteRulesUpdate,
-  handleSiteTopicsList,
-} from '../../generated/site/msw.gen.ts'
-import type { SiteRuleResource } from '../../generated/site/types.gen.ts'
+  getSiteEventsActionsMockHandler,
+  getSiteEventsListMockHandler,
+} from '../../generated/site-orval/site-events/site-events.msw.ts'
+import { getSiteRulesGetMockHandler } from '../../generated/site-orval/site-rules/site-rules.msw.ts'
+import { getSiteRulesUpdateUrl } from '../../generated/site-orval/site-rules/site-rules.ts'
+import { getSiteTopicsGetMockHandler } from '../../generated/site-orval/site-topics/site-topics.msw.ts'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
@@ -52,11 +53,11 @@ const STORED: SiteRuleResource = ruleRead({
 
 function serve(rule: SiteRuleResource) {
   worker.use(
-    handleSiteEventsActions({ body: eventActions(['marketing_turned_off']) }),
-    handleSiteEventsList({ body: page([]) }),
-    handleSiteAutomationsList({ body: page([]) }),
-    handleSiteCustomFieldsList({ body: page([]) }),
-    handleSiteRulesGet({ body: rule }),
+    getSiteEventsActionsMockHandler(eventActions(['marketing_turned_off'])),
+    getSiteEventsListMockHandler(page([])),
+    getSiteAutomationsListMockHandler(page([])),
+    getSiteCustomFieldsListMockHandler(page([])),
+    getSiteRulesGetMockHandler(rule),
   )
 }
 
@@ -71,7 +72,12 @@ async function switchToRecordOptOut(
 test('a record opt-out action leaves everything on email and saves the channel and the source', async () => {
   const bodies: unknown[] = []
   serve(STORED)
-  worker.use(handleSiteRulesUpdate(recording(bodies, STORED)))
+  worker.use(
+    http.put<{ workspaceId: string; ruleId: string }, SiteUpdateRuleInput>(
+      getSiteRulesUpdateUrl(':workspaceId', ':ruleId'),
+      recording(bodies, STORED),
+    ),
+  )
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
 
   await switchToRecordOptOut(screen)
@@ -94,7 +100,12 @@ test('a record opt-out action leaves everything on email and saves the channel a
 test('a record opt-out action on SMS takes everything only', async () => {
   const bodies: unknown[] = []
   serve(STORED)
-  worker.use(handleSiteRulesUpdate(recording(bodies, STORED)))
+  worker.use(
+    http.put<{ workspaceId: string; ruleId: string }, SiteUpdateRuleInput>(
+      getSiteRulesUpdateUrl(':workspaceId', ':ruleId'),
+      recording(bodies, STORED),
+    ),
+  )
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
 
   await switchToRecordOptOut(screen)
@@ -124,7 +135,7 @@ function serveLists(kept: object[], archived: object[]) {
     HttpResponse.json(
       page(new URL(request.url).searchParams.get('archived') === 'true' ? archived : kept),
     )
-  worker.use(handleSiteAutomationsList(answer), handleSiteTopicsList(answer))
+  worker.use(http.get<{ workspaceId: string }>(getSiteAutomationsListUrl(':workspaceId'), answer))
 }
 
 test('a saved record opt-out of an archived Topic shows its name', async () => {
@@ -143,7 +154,13 @@ test('a saved record opt-out of an archived Topic shows its name', async () => {
       },
     }),
   )
-  serveLists([], [{ id: testId(31), name: 'Old promotions', archivedAt: TIMESTAMPS.createdAt }])
+  worker.use(
+    getSiteTopicsGetMockHandler({
+      id: testId(31),
+      name: 'Old promotions',
+      archived: true,
+    }),
+  )
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
 
   await expect

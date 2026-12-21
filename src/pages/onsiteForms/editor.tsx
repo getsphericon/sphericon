@@ -1,10 +1,10 @@
 import { Accordion, Alert, Box, Button, Group, SegmentedControl, Stack, Text } from '@mantine/core'
 import { Puck, migrate } from '@puckeditor/core'
 import type { Viewports } from '@puckeditor/core'
-
-import '@puckeditor/core/puck.css'
 import type { FormDocument } from '@sphericon/analytics/form-blocks'
 import { FormStep, isFormDocument } from '@sphericon/analytics/form-document'
+
+import '@puckeditor/core/puck.css'
 import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
@@ -24,19 +24,19 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
-  siteOnsiteFormsGetOptions,
-  siteOnsiteFormsUpdateMutation,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+  FormScheduleInput as zFormScheduleInput,
+  SiteOnsiteFormDefinition as zSiteOnsiteFormDefinition,
+  SiteOnsiteFormURLRule as zSiteOnsiteFormUrlRule,
+} from '../../generated/site-orval/forms.ts'
 import type {
   SiteOnsiteFormDetail,
   SiteOnsiteFormEditableDefinition,
-} from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
 import {
-  zFormScheduleInput,
-  zSiteOnsiteFormDefinition,
-  zSiteOnsiteFormUrlRule,
-} from '../../generated/site/zod.gen.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+  getSiteOnsiteFormsGetSuspenseQueryOptions,
+  useSiteOnsiteFormsUpdate,
+} from '../../generated/site-orval/site-on-site-forms/site-on-site-forms.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { i18n } from '../../i18n.ts'
 import { Route } from '../../routes/workspaces/$workspaceId/onsite-forms/$onsiteFormId/edit.tsx'
 import { Route as detailRoute } from '../../routes/workspaces/$workspaceId/onsite-forms/$onsiteFormId/index.tsx'
@@ -64,7 +64,7 @@ function EditorContent() {
   const params = Route.useParams()
   const { workspaceId, onsiteFormId } = params
   const { data: form } = useSuspenseQuery(
-    siteOnsiteFormsGetOptions({ path: { workspaceId, onsiteFormId } }),
+    getSiteOnsiteFormsGetSuspenseQueryOptions(workspaceId, onsiteFormId),
   )
   const config = useMemo(() => canvasConfig(t), [t])
   const definition = form.definition
@@ -115,6 +115,8 @@ function DraftEditor({
   document: FormDocument
   config: ReturnType<typeof canvasConfig>
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const { workspaceId, onsiteFormId } = Route.useParams()
   const kind = useResourceKind('onsiteForm')
@@ -129,7 +131,7 @@ function DraftEditor({
     ],
     [t],
   )
-  const [step, setStep] = useState<FormStep>(FormStep.CAPTURE)
+  const [step, setStep] = useState<FormStep>(FormStep.capture)
   const defaults = { name: form.name, definition: { ...definition, content: document } }
   const [saved, setSaved] = useState({ definition: defaults.definition, revision: form.revision })
   const draft = useAppForm({
@@ -148,28 +150,33 @@ function DraftEditor({
   })
   const editedDefinition = useSelector(draft.store, (state) => state.values.definition)
   const dirty = !isEqual(editedDefinition, saved.definition)
-  const save = useResourceMutation({
+  const save = useSiteOnsiteFormsUpdate({
     mutation: {
-      ...siteOnsiteFormsUpdateMutation(),
       mutationKey: formDraftSaveKey(workspaceId, onsiteFormId),
-    },
-    successMessage: t(($) => $.onsiteForms.saved),
-    errorTitle: t(($) => $.onsiteForms.saveError),
-    form: draft,
-    onDone: (updated) => {
-      const next = updated.definition?.content
-      if (updated.definition && isFormDocument(next)) {
-        const nextDefinition = { ...updated.definition, content: next }
-        draft.reset({ name: updated.name, definition: nextDefinition })
-        setSaved({ definition: nextDefinition, revision: updated.revision })
-      }
+      onSuccess: (updated) => {
+        actionFeedback.success(t(($) => $.onsiteForms.saved))
+
+        const next = updated.definition?.content
+        if (updated.definition && isFormDocument(next)) {
+          const nextDefinition = { ...updated.definition, content: next }
+          draft.reset({ name: updated.name, definition: nextDefinition })
+          setSaved({ definition: nextDefinition, revision: updated.revision })
+        }
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.onsiteForms.saveError),
+          draft,
+        ),
     },
   })
 
   async function saveDraft(value: typeof defaults) {
     await save.mutateAsync({
-      path: { workspaceId, onsiteFormId },
-      body: { ...value, definition: writable(value.definition) },
+      workspaceId,
+      onsiteFormId,
+      data: { ...value, definition: writable(value.definition) },
     })
   }
 
@@ -218,7 +225,7 @@ function DraftEditor({
                       aria-label={t(($) => $.onsiteForms.step)}
                       value={step}
                       onChange={(value) =>
-                        setStep(value === FormStep.SUCCESS ? FormStep.SUCCESS : FormStep.CAPTURE)
+                        setStep(value === FormStep.success ? FormStep.success : FormStep.capture)
                       }
                       data={Object.values(FormStep).map((value) => ({
                         value,

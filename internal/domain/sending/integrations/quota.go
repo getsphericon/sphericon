@@ -129,10 +129,10 @@ type Standing struct {
 	now         func() time.Time
 }
 
-// NewStanding builds the role; connections keeps the Connection's provider state and now is the clock a
+// NewStanding builds the role. The accounts module keeps the Connection's provider state and now is the clock a
 // refusal is dated by.
-func NewStanding(connections *connections.Module, now func() time.Time) *Standing {
-	return &Standing{connections: connections, now: now}
+func NewStanding(accounts *connections.Module, now func() time.Time) *Standing {
+	return &Standing{connections: accounts, now: now}
 }
 
 // RecordRefused stores, at the clock, that the provider refused the credentials integ was sent

@@ -2,17 +2,17 @@ import { expect, test } from 'vitest'
 
 import { emptyGroup } from '../../components/conditions/condition.ts'
 import { stepId } from '../../test/payloads.ts'
-import type { BranchConditionDraft, BranchStep, SplitStep } from './definition.ts'
+import type { ConditionPanelDraft, BranchStep, SplitStep } from './definition.ts'
 import { canAddPath, canRemovePath, forkError, weightSum } from './forkRules.ts'
 
-const VIP: BranchConditionDraft = {
+const VIP: ConditionPanelDraft = {
   kind: 'group',
   combinator: 'and',
   entries: [{ kind: 'tag', name: 'vip', operator: 'has' }],
 }
 
 // A Condition still being typed: an event test whose count is blank.
-const TYPING: BranchConditionDraft = {
+const TYPING: ConditionPanelDraft = {
   kind: 'group',
   combinator: 'and',
   entries: [
@@ -25,7 +25,7 @@ const TYPING: BranchConditionDraft = {
 }
 
 // A Branch whose listed paths hold these Conditions as the builder leaves them, with no Steps.
-function branch(...conditions: BranchConditionDraft[]): BranchStep {
+function branch(...conditions: ConditionPanelDraft[]): BranchStep {
   return {
     id: stepId(20),
     kind: 'branch',

@@ -19,6 +19,8 @@ import (
 	serviceapi "github.com/getsphericon/sphericon/gen/service"
 	apicollect "github.com/getsphericon/sphericon/internal/api/collect"
 	"github.com/getsphericon/sphericon/internal/api/oauth"
+	"github.com/getsphericon/sphericon/internal/api/problem"
+	"github.com/getsphericon/sphericon/internal/api/problem/response"
 	apisite "github.com/getsphericon/sphericon/internal/api/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -31,6 +33,11 @@ import (
 type serviceFake struct{ handler http.Handler }
 
 func (f serviceFake) Server(...serviceapi.ServerOption) (http.Handler, error) { return f.handler, nil }
+
+func (serviceFake) WriteFailure(ctx context.Context, w http.ResponseWriter, failure response.Failure) {
+	w.Header().Set("X-Test-Renderer", "service")
+	problem.WriteFailure(ctx, w, failure)
+}
 
 // internalServer is the internal listener with handler as its service surface (under /service/):
 // the middleware every listener runs, around a handler the test controls. No request of these

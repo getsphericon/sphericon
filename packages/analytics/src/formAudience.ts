@@ -1,12 +1,12 @@
+import { formClient } from './formClient.ts'
 import type { PublicForm } from './formDisplay.ts'
-import { formAudienceGrantCreatePath } from './generated/forms/paths.gen.ts'
-import type { FormAudienceGrantInput } from './generated/forms/types.gen.ts'
 
 export function createFormAudience(
   { origin, key }: { origin: string; key: string },
   context: { granted: () => boolean; getVisitorId: () => string | undefined },
   reconsider: () => void,
 ) {
+  const client = formClient(origin)
   let request: AbortController | undefined
   let fingerprint: string | undefined
   let eligible = new Set<string>()
@@ -49,17 +49,11 @@ export function createFormAudience(
 
   async function read(visitorId: string, versions: string[], signal: AbortSignal): Promise<void> {
     try {
-      const body: FormAudienceGrantInput = { key, visitorId, versions }
-      const response = await fetch(new URL(formAudienceGrantCreatePath, origin), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-        cache: 'no-store',
-        credentials: 'omit',
-        referrerPolicy: 'no-referrer',
-        signal,
-      })
-      const ids: unknown = response.ok ? await response.json() : null
+      const response = await client.formAudienceGrantCreate(
+        { key, visitorId, versions },
+        { cache: 'no-store', signal },
+      )
+      const ids = response.status === 200 ? response.data : null
       if (
         !signal.aborted &&
         visitorId === context.getVisitorId() &&

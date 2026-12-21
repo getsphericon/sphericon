@@ -93,7 +93,7 @@ func TestSiteEventSourceKeyElevationWorksDuringAnAdapterOutage(t *testing.T) {
 	// test writes: an unknown platform is an invalid reference.
 	_, err = actor.SiteEventSourcesAddInput(ctx, &siteapi.SiteCreateEventSourceInput{Name: "Website"}, params)
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, siteapi.ProblemCodeInvalidReference, problem.Code)
+	assert.Equal(t, siteapi.SiteErrorCodeInvalidReference, problem.Code.Value)
 
 	globex := testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
 	summaries, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteDataSourcesList(ctx, siteapi.SiteDataSourcesListParams{WorkspaceID: globex})

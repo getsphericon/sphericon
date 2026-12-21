@@ -1,23 +1,7 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import type { RequestHandler } from 'msw'
 import { page } from 'vitest/browser'
 
-import {
-  handleSiteAutomationReportsGet,
-  handleSiteAutomationsGet,
-  handleSiteAutomationsReview,
-  handleSiteAutomationsCheckUnknownPath,
-  handleSiteAutomationsUpdate,
-  handleSiteContactsList,
-  handleSiteCustomFieldsList,
-  handleSiteEnrollmentsList,
-  handleSiteEventsActions,
-  handleSiteEventsPropertyKeys,
-  handleSiteIntegrationsList,
-  handleSiteTemplatesList,
-  handleSiteTopicsList,
-  handleSiteWorkspacesList,
-} from '../generated/site/msw.gen.ts'
 import type {
   AutomationPath,
   AutomationStep,
@@ -25,7 +9,27 @@ import type {
   AutomationVersion,
   SiteAutomationResource,
   SiteUpdateAutomationInput,
-} from '../generated/site/types.gen.ts'
+} from '../generated/site-orval/models.ts'
+import {
+  getSiteAutomationReportsGetMockHandler,
+  getSiteAutomationsCheckUnknownPathMockHandler,
+  getSiteEnrollmentsListMockHandler,
+  getSiteAutomationsReviewMockHandler,
+} from '../generated/site-orval/site-automations/site-automations.msw.ts'
+import {
+  getSiteAutomationsGetUrl,
+  getSiteAutomationsUpdateUrl,
+} from '../generated/site-orval/site-automations/site-automations.ts'
+import { getSiteContactsListMockHandler } from '../generated/site-orval/site-contacts/site-contacts.msw.ts'
+import { getSiteCustomFieldsListMockHandler } from '../generated/site-orval/site-custom-fields/site-custom-fields.msw.ts'
+import {
+  getSiteEventsActionsMockHandler,
+  getSiteEventsPropertyKeysMockHandler,
+} from '../generated/site-orval/site-events/site-events.msw.ts'
+import { getSiteIntegrationsListMockHandler } from '../generated/site-orval/site-integrations/site-integrations.msw.ts'
+import { getSiteTemplatesListMockHandler } from '../generated/site-orval/site-templates/site-templates.msw.ts'
+import { getSiteTopicChoicesListMockHandler } from '../generated/site-orval/site-topics/site-topics.msw.ts'
+import { getSiteWorkspacesListMockHandler } from '../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { AutomationEditPage } from '../pages/automations/edit.tsx'
 import { Route as automationsEditRoute } from '../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
 import {
@@ -82,18 +86,18 @@ export function draftAutomation(
 // with no author and no host (Publish confirms with it).
 function emptyReads() {
   return [
-    handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
-    handleSiteAutomationsCheckUnknownPath({ body: { needed: false } }),
-    handleSiteEventsActions({ body: eventActions() }),
-    handleSiteEventsPropertyKeys({ body: { keys: [] } }),
-    handleSiteCustomFieldsList({ body: pageOf([]) }),
-    handleSiteIntegrationsList({ body: [] }),
-    handleSiteContactsList({ body: pageOf([]) }),
-    handleSiteWorkspacesList({ body: [workspace()] }),
-    handleSiteEnrollmentsList({ body: pageOf([]) }),
-    handleSiteAutomationsReview({ body: EMPTY_PUBLICATION_REVIEW }),
-    handleSiteTemplatesList({ body: pageOf([]) }),
-    handleSiteTopicsList({ body: pageOf([]) }),
+    getSiteAutomationReportsGetMockHandler(NO_AUTOMATION_REPORT),
+    getSiteAutomationsCheckUnknownPathMockHandler({ needed: false }),
+    getSiteEventsActionsMockHandler(eventActions()),
+    getSiteEventsPropertyKeysMockHandler({ keys: [] }),
+    getSiteCustomFieldsListMockHandler(pageOf([])),
+    getSiteIntegrationsListMockHandler([]),
+    getSiteContactsListMockHandler(pageOf([])),
+    getSiteWorkspacesListMockHandler([workspace()]),
+    getSiteEnrollmentsListMockHandler(pageOf([])),
+    getSiteAutomationsReviewMockHandler(EMPTY_PUBLICATION_REVIEW),
+    getSiteTemplatesListMockHandler(pageOf([])),
+    getSiteTopicChoicesListMockHandler(pageOf([])),
   ]
 }
 
@@ -107,13 +111,19 @@ export async function renderEditor(stored: SiteAutomationResource, ...handlers: 
   let current = stored
   worker.use(
     ...emptyReads(),
-    handleSiteAutomationsGet(() => HttpResponse.json(current)),
-    handleSiteAutomationsUpdate(async ({ request }) => {
-      const body = await request.json()
-      bodies.push(body)
-      current = savedOver(current, body)
-      return HttpResponse.json(current)
-    }),
+    http.get<{ workspaceId: string; automationId: string }>(
+      getSiteAutomationsGetUrl(':workspaceId', ':automationId'),
+      () => HttpResponse.json(current),
+    ),
+    http.put<{ workspaceId: string; automationId: string }, SiteUpdateAutomationInput>(
+      getSiteAutomationsUpdateUrl(':workspaceId', ':automationId'),
+      async ({ request }) => {
+        const body = await request.json()
+        bodies.push(body)
+        current = savedOver(current, body)
+        return HttpResponse.json(current)
+      },
+    ),
   )
   // A later use() goes before the earlier ones, so the test's own handlers answer first.
   worker.use(...handlers)

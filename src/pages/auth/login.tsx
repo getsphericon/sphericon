@@ -19,13 +19,13 @@ import { placeRefusals, refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
-import { siteAuthSessionCreateMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { SiteLoginInput as zSiteLoginInput } from '../../generated/site-orval/forms.ts'
+import type { SiteLoginInput, SiteLoginResult } from '../../generated/site-orval/models.ts'
 import {
   siteAuthSessionPasskeyChallengeCreate,
   siteAuthSessionPasskeyCreate,
-} from '../../generated/site/sdk.gen.ts'
-import type { SiteLoginInput, SiteLoginResult } from '../../generated/site/types.gen.ts'
-import { zSiteLoginInput } from '../../generated/site/zod.gen.ts'
+  useSiteAuthSessionCreate,
+} from '../../generated/site-orval/site-auth/site-auth.ts'
 import { useApiErrorMessage } from '../../hooks/useApiErrorMessage.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
 import { Route as forgotPasswordRoute } from '../../routes/forgot-password.tsx'
@@ -46,19 +46,16 @@ type PasskeyAttempt = { from: 'button' } | { from: 'autofill'; signal: AbortSign
 // them in the email field and waits for the person to choose; an offer withdrawn while its options
 // were on their way never reaches the browser, as there is no ceremony yet for the page to cancel.
 async function loginWithPasskey(attempt: PasskeyAttempt) {
-  const begun = await siteAuthSessionPasskeyChallengeCreate({ throwOnError: true })
+  const begun = await siteAuthSessionPasskeyChallengeCreate()
   if (attempt.from === 'autofill') {
     attempt.signal.throwIfAborted()
   }
   const credential = await startAuthentication({
-    optionsJSON: begun.data.options,
+    optionsJSON: begun.options,
     useBrowserAutofill: attempt.from === 'autofill',
   })
-  const finished = await siteAuthSessionPasskeyCreate({
-    body: { credential: { ...credential } },
-    throwOnError: true,
-  })
-  return finished.data
+  const finished = await siteAuthSessionPasskeyCreate({ credential: { ...credential } })
+  return finished
 }
 
 // The person dismissed the browser's prompt, or a newer ceremony replaced this one: not a failure
@@ -93,14 +90,16 @@ export function LoginPage() {
     },
   })
 
-  const showError = (error: unknown) =>
+  const showError = (error: unknown, message?: string) =>
     notify({
       outcome: 'error',
       title: t(($) => $.login.errorTitle),
-      message: apiErrorMessage(
-        error,
-        t(($) => $.login.errorMessage),
-      ),
+      message:
+        message ??
+        apiErrorMessage(
+          error,
+          t(($) => $.login.errorMessage),
+        ),
     })
 
   // A session is real however it started, so a late success of a superseded attempt still signs
@@ -121,37 +120,39 @@ export function LoginPage() {
     }
   }
 
-  const loginMutation = useMutation({
-    ...siteAuthSessionCreateMutation(),
-    onSuccess: async (result: SiteLoginResult, variables) => {
-      if (leaving.current) {
-        return
-      }
-      if (result.outcome === 'challenge' && result.challenge) {
-        return navigate({
-          to: secondFactorRoute.to,
-          search: { redirect },
-          state: { signinEmail: variables.body.email, secondFactorChallenge: result.challenge },
-        })
-      }
-      return signedIn()
-    },
-    onError: async (error, variables) => {
-      if (leaving.current) {
-        return
-      }
-      // Drop the rejected password so the user retypes a fresh one.
-      form.setFieldValue('password', '', { dontValidate: true })
-      if (isEmailVerificationRequiredError(error)) {
-        await navigate({
-          to: checkEmailRoute.to,
-          state: { loginVerification: { email: variables.body.email, redirect } },
-        })
-        return
-      }
-      if (placeRefusals(form, error).unplaced) {
-        showError(error)
-      }
+  const loginMutation = useSiteAuthSessionCreate({
+    mutation: {
+      onSuccess: async (result: SiteLoginResult, variables) => {
+        if (leaving.current) {
+          return
+        }
+        if (result.outcome === 'challenge' && result.challenge) {
+          return navigate({
+            to: secondFactorRoute.to,
+            search: { redirect },
+            state: { signinEmail: variables.data.email, secondFactorChallenge: result.challenge },
+          })
+        }
+        return signedIn()
+      },
+      onError: async (error, variables) => {
+        if (leaving.current) {
+          return
+        }
+        // Drop the rejected password so the user retypes a fresh one.
+        form.setFieldValue('password', '', { dontValidate: true })
+        if (isEmailVerificationRequiredError(error)) {
+          await navigate({
+            to: checkEmailRoute.to,
+            state: { loginVerification: { email: variables.data.email, redirect } },
+          })
+          return
+        }
+        const refusal = placeRefusals(form, error)
+        if (refusal.unplaced) {
+          showError(error, refusal.unplacedMessage)
+        }
+      },
     },
   })
 
@@ -191,7 +192,7 @@ export function LoginPage() {
 
   // The form's submit and the login each name the other: a function declaration is hoisted.
   async function signIn(value: SiteLoginInput) {
-    await loginMutation.mutateAsync({ body: value })
+    await loginMutation.mutateAsync({ data: value })
   }
 
   return (

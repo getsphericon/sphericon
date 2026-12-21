@@ -34,5 +34,5 @@ namespace SiteEmailPreview {
   @requiresPermissions(#[])
   op render(@path workspaceId: EntityId, @body body: SitePreviewEmailInput):
     | SitePreviewEmailResult
-    | Problem;
+    | SiteErrorResponse;
 }

@@ -33,7 +33,7 @@ func TestAutomationPublishRequiresPublicNameInConsoleAndMCP(t *testing.T) {
 	// test writes: verify that Publish through the console refuses the missing Public name.
 	_, err = console.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: draft.Revision}, params)
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/publicName")
+	assert.Contains(t, map[string]string(refused.Fields), "publicName")
 	mcpRefusal := call(t, agent, "automations_publish", map[string]any{
 		"automationId": draft.ID, "ifMatch": testhelper.ETag(int64(draft.Revision)),
 	})

@@ -1,0 +1,13 @@
+diff --git a/dist/index.mjs b/dist/index.mjs
+index d41206034111b872586d911a80f44204576c3548..dd6747c350c71d0d887f30fb969bcf016fee0fe2 100644
+--- a/dist/index.mjs
++++ b/dist/index.mjs
+@@ -2200,7 +2200,7 @@ ${hookOptions}
+ 
+       ${queryOptionsMutator ? `const customOptions = ${queryOptionsMutator.name}({ queryKey, ${queryFnProperty}, ${queryOptionsImp}}${queryOptionsMutator.hasSecondArg ? `, { ${queryProperties} }` : ""}${queryOptionsMutator.hasThirdArg ? `, { url: \`${route}\`, ${getOperationMetaLiteral(operationId, operationName)} }` : ""});` : ""}
+ 
+-   return  ${useQueryOptionsHelper ? builderQueryOptionsLiteral : queryOptionsMutator ? "customOptions" : `{ queryKey, ${queryFnProperty}, ${queryOptionsImp}}`}${adapter.shouldCastQueryOptions?.() === false ? "" : ` as ${queryOptionFnReturnType} ${adapter.shouldAnnotateQueryKey() ? `& { queryKey: ${hasQueryV5 ? `DataTag<QueryKey, ${queryKeyDataType}${hasQueryV5WithDataTagError ? ", TError" : ""}>` : "QueryKey"} }` : ""}${useQueryOptionsHelper ? ` & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }` : ""}`}
++   return  ${useQueryOptionsHelper ? builderQueryOptionsLiteral : queryOptionsMutator ? "customOptions" : `{ queryKey, ${queryFnProperty}, ${queryOptionsImp}}`}${adapter.shouldCastQueryOptions?.() === false ? "" : ` as ${queryOptionFnReturnType} ${adapter.shouldAnnotateQueryKey() ? `& { queryKey: ${hasQueryV5 ? `DataTag<QueryKey, ${queryKeyDataType}${hasQueryV5WithDataTagError ? ", TError" : ""}>` : "QueryKey"} }` : ""}${useQueryOptionsHelper ? ` & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }` : ""}`}
+ }`;
+ 	const operationPrefix = adapter.hookPrefix;
+ 	const optionalQueryClientArgument = adapter.getOptionalQueryClientArgument();

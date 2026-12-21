@@ -65,7 +65,7 @@ namespace SiteConnections {
         @statusCode statusCode: 200;
         @body body: ConnectionResource[];
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Save an account's authorization, with its first sender when the request names one. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save. The account and its sender are saved in one write, together or not at all. An account of a Provider that sends is saved with its first sender, and one that sends nothing (a store, an event source) takes none. */
   @createsResource(ConnectionResource)
@@ -80,7 +80,7 @@ namespace SiteConnections {
         @statusCode statusCode: 201;
         @body body: ConnectionResource;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Read a Connection's metadata. */
   @readsResource(ConnectionResource)
@@ -89,7 +89,7 @@ namespace SiteConnections {
   @requiresPermissions(#[])
   op get(...ResourceParameters<ConnectionResource>):
     | ConnectionDetails
-    | Problem;
+    | SiteErrorResponse;
 
   /** Update a Connection. New credentials are checked with the Provider like a new account's: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked. */
   @updatesResource(ConnectionResource)
@@ -99,7 +99,7 @@ namespace SiteConnections {
   op update(
     ...ResourceParameters<ConnectionResource>,
     @body body: SiteUpdateConnectionInput,
-  ): ConnectionResource | Problem;
+  ): ConnectionResource | SiteErrorResponse;
 
   /** Suspend every attached use of the Connection. Pausing a paused Connection changes nothing. */
   @action("pause")
@@ -108,7 +108,7 @@ namespace SiteConnections {
   @requiresPermissions(#[Permission.integrationsManage])
   op pause(...ResourceParameters<ConnectionResource>):
     | ConnectionResource
-    | Problem;
+    | SiteErrorResponse;
 
   /** Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes nothing. */
   @action("resume")
@@ -117,7 +117,7 @@ namespace SiteConnections {
   @requiresPermissions(#[Permission.integrationsManage])
   op resume(...ResourceParameters<ConnectionResource>):
     | ConnectionResource
-    | Problem;
+    | SiteErrorResponse;
 
   /** Read where this Connection's paid order subscription stands. */
   @segment("order-subscription")
@@ -126,7 +126,7 @@ namespace SiteConnections {
   @requiresPermissions(#[Permission.integrationsManage])
   op getOrderSubscription(...ResourceParameters<ConnectionResource>):
     | OrderSubscription
-    | Problem;
+    | SiteErrorResponse;
 
   /** Register this Connection's live paid order subscription with the Provider. Registering an active subscription changes nothing. */
   @segment("order-subscription")
@@ -135,7 +135,7 @@ namespace SiteConnections {
   @requiresPermissions(#[Permission.integrationsManage])
   op putOrderSubscription(...ResourceParameters<ConnectionResource>):
     | OrderSubscription
-    | Problem;
+    | SiteErrorResponse;
 
   /** Release this Connection's live paid order subscription. Releasing an inactive subscription changes nothing. */
   @segment("order-subscription")
@@ -144,7 +144,7 @@ namespace SiteConnections {
   @requiresPermissions(#[Permission.integrationsManage])
   op deleteOrderSubscription(...ResourceParameters<ConnectionResource>):
     | NoContentResponse
-    | Problem;
+    | SiteErrorResponse;
 
   /** Test saved account access without sending a message or changing settings. */
   @action("check")
@@ -153,7 +153,7 @@ namespace SiteConnections {
   @requiresPermissions(#[Permission.integrationsManage])
   op check(...ResourceParameters<ConnectionResource>):
     | ConnectionCheck
-    | Problem;
+    | SiteErrorResponse;
 
   /** List affected uses and explain what currently blocks deletion. */
   @segment("dependencies")
@@ -162,7 +162,7 @@ namespace SiteConnections {
   @requiresPermissions(#[])
   op dependencies(...ResourceParameters<ConnectionResource>):
     | SiteConnectionDependencies
-    | Problem;
+    | SiteErrorResponse;
 
   /** Read the sender choices authorized for this Connection and the selected use settings. */
   @action("sender-options")
@@ -172,7 +172,7 @@ namespace SiteConnections {
   op senderOptions(
     ...ResourceParameters<ConnectionResource>,
     @body body: ConnectionOptionsInput,
-  ): ConnectionOptionsPage | Problem;
+  ): ConnectionOptionsPage | SiteErrorResponse;
 
   /** Read the sender choices the given access would offer, before any account is saved: nothing is stored. */
   @route("/workspaces/{workspaceId}/connection-previews/sender-options")
@@ -181,7 +181,7 @@ namespace SiteConnections {
   op previewSenderOptions(
     @path workspaceId: EntityId,
     @body body: PreviewSenderOptionsInput,
-  ): ConnectionOptionsPage | Problem;
+  ): ConnectionOptionsPage | SiteErrorResponse;
 
   /** Remove an unused Connection and its authorization. */
   @deletesResource(ConnectionResource)
@@ -190,7 +190,7 @@ namespace SiteConnections {
   @requiresPermissions(#[Permission.integrationsManage])
   op delete(...ResourceParameters<ConnectionResource>):
     | NoContentResponse
-    | Problem;
+    | SiteErrorResponse;
 }
 
 /** Relative endpoints for configuring and testing a platform's Event source. */
@@ -318,7 +318,7 @@ namespace SiteConnections {
         @header("Cache-Control") cacheControl: string;
         @header("ETag") etag: string;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Discover the effective Provider implementations on this Instance. */
   @route("/workspaces/{workspaceId}/provider-catalog")
@@ -329,7 +329,7 @@ namespace SiteConnections {
         @statusCode statusCode: 200;
         @body body: SiteProviderCatalogEntry[];
       }
-    | Problem;
+    | SiteErrorResponse;
 }
 
 /** Start a new Provider authorization or reauthorize a Connection. */
@@ -357,7 +357,7 @@ namespace SiteConnections {
   op createOAuthAttempt(
     @path workspaceId: EntityId,
     @body body: SiteStartConnectionOAuthInput,
-  ): SiteConnectionOAuthRedirect | Problem;
+  ): SiteConnectionOAuthRedirect | SiteErrorResponse;
 
   /** Finish an attempt with the query the Provider's redirect carried, and save the Connection. */
   @route("/workspaces/{workspaceId}/oauth-attempt-completions")
@@ -366,7 +366,7 @@ namespace SiteConnections {
   op createOAuthAttemptCompletion(
     @path workspaceId: EntityId,
     @body body: SiteCompleteConnectionOAuthInput,
-  ): ConnectionResource | Problem;
+  ): ConnectionResource | SiteErrorResponse;
 
   /** Revoke the Provider authorization for a Connection after releasing its live subscription. */
   @segment("authorization")
@@ -375,7 +375,7 @@ namespace SiteConnections {
   @requiresPermissions(#[Permission.integrationsManage])
   op deleteAuthorization(...ResourceParameters<ConnectionResource>):
     | NoContentResponse
-    | Problem;
+    | SiteErrorResponse;
 }
 
 namespace SiteConnections {
@@ -390,7 +390,7 @@ namespace SiteConnections {
   op createCustomerImportPreview(
     ...ResourceParameters<ConnectionResource>,
     @body body: CustomerImportPageInput,
-  ): CustomerImportPreview | Problem;
+  ): CustomerImportPreview | SiteErrorResponse;
 
   /** Read the saved import mode and the fields selected for manual import. */
   @segment("customer-import")
@@ -402,7 +402,7 @@ namespace SiteConnections {
   ])
   op getCustomerImport(...ResourceParameters<ConnectionResource>):
     | CustomerImportSettings
-    | Problem;
+    | SiteErrorResponse;
 
   /** Save the import mode and the fields selected for manual import. The answer reads back what was saved. */
   @segment("customer-import")
@@ -415,7 +415,7 @@ namespace SiteConnections {
   op updateCustomerImport(
     ...ResourceParameters<ConnectionResource>,
     @body body: SetCustomerImportInput,
-  ): CustomerImportSettings | Problem;
+  ): CustomerImportSettings | SiteErrorResponse;
 
   /** Import one page of customers using the saved configuration. */
   @action("customer-import/run")
@@ -428,7 +428,7 @@ namespace SiteConnections {
   op runCustomerImport(
     ...ResourceParameters<ConnectionResource>,
     @body body: CustomerImportPageInput,
-  ): CustomerImportPage | Problem;
+  ): CustomerImportPage | SiteErrorResponse;
 }
 
 namespace SiteConnections {
@@ -439,7 +439,7 @@ namespace SiteConnections {
   @requiresPermissions(#[Permission.integrationsManage])
   op getOrderImport(...ResourceParameters<ConnectionResource>):
     | OrderImportProgress
-    | Problem;
+    | SiteErrorResponse;
 
   /** Import the next page of historical orders, resuming at the saved checkpoint. */
   @action("order-import/run")
@@ -448,7 +448,7 @@ namespace SiteConnections {
   @requiresPermissions(#[Permission.integrationsManage])
   op runOrderImport(...ResourceParameters<ConnectionResource>):
     | OrderImportProgress
-    | Problem;
+    | SiteErrorResponse;
 }
 
 namespace SiteConnections {
@@ -460,7 +460,7 @@ namespace SiteConnections {
   op listStoreOrderEvents(
     ...ResourceParameters<ConnectionResource>,
     @query before?: EntityId,
-  ): StoreOrderEventHistory | Problem;
+  ): StoreOrderEventHistory | SiteErrorResponse;
 
   /** Requeue a store order delivery that exhausted its processing retries. An order delivery has its own id, so it is addressed on its own: its list stays under the Connection. */
   @route("/workspaces/{workspaceId}/order-events/{orderEventId}/retry")
@@ -469,7 +469,7 @@ namespace SiteConnections {
   op retryStoreOrderEvent(
     @path workspaceId: EntityId,
     @path orderEventId: EntityId,
-  ): NoContentResponse | Problem;
+  ): NoContentResponse | SiteErrorResponse;
 
   /** Drop a failed store order delivery without applying it; its order data is deleted. Addressed on its own like a retry. */
   @route("/workspaces/{workspaceId}/order-events/{orderEventId}/discard")
@@ -478,7 +478,7 @@ namespace SiteConnections {
   op discardStoreOrderEvent(
     @path workspaceId: EntityId,
     @path orderEventId: EntityId,
-  ): NoContentResponse | Problem;
+  ): NoContentResponse | SiteErrorResponse;
 
   /** Acknowledge a Conflict, keeping the fact already accepted. */
   @route("/workspaces/{workspaceId}/order-events/{orderEventId}/acknowledge")
@@ -487,7 +487,7 @@ namespace SiteConnections {
   op acknowledgeStoreOrderEvent(
     @path workspaceId: EntityId,
     @path orderEventId: EntityId,
-  ): NoContentResponse | Problem;
+  ): NoContentResponse | SiteErrorResponse;
 }
 
 /** The access of an account that is not saved yet, and what to look up with it. */
@@ -554,5 +554,5 @@ namespace SiteDataSources {
         @statusCode statusCode: 200;
         @body body: SiteDataSourceSummary[];
       }
-    | Problem;
+    | SiteErrorResponse;
 }

@@ -59,7 +59,7 @@ interface SiteTelegramBroadcasts {
         @statusCode statusCode: 201;
         @body body: SiteTelegramBroadcastResource;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Read a Telegram broadcast, its progress included while it is sending */
   @readsResource(SiteTelegramBroadcastResource)
@@ -68,7 +68,7 @@ interface SiteTelegramBroadcasts {
   @requiresPermissions(#[])
   get(...ResourceParameters<SiteTelegramBroadcastResource>):
     | SiteTelegramBroadcastResource
-    | Problem;
+    | SiteErrorResponse;
 
   /** Save a draft Telegram broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past draft. */
   @updatesResource(SiteTelegramBroadcastResource)
@@ -78,5 +78,5 @@ interface SiteTelegramBroadcasts {
   update(
     ...ResourceParameters<SiteTelegramBroadcastResource>,
     @body body: SiteUpdateTelegramBroadcastInput,
-  ): SiteTelegramBroadcastResource | Problem;
+  ): SiteTelegramBroadcastResource | SiteErrorResponse;
 }

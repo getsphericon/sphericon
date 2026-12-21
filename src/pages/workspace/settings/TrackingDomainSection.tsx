@@ -15,21 +15,21 @@ import { refusedBy } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
-import {
-  siteTrackingDomainsListOptions,
-  siteTrackingDomainsRemoveMutation,
-  siteTrackingDomainsSetMutation,
-  siteTrackingDomainsVerifyMutation,
-} from '../../../generated/site/@tanstack/react-query.gen.ts'
+import { SetTrackingDomainInput as zSetTrackingDomainInput } from '../../../generated/site-orval/forms.ts'
 import type {
   SetTrackingDomainInput,
   TrackingDomainResource,
   TrackingDomainServingState,
   SiteWorkspaceResource,
-} from '../../../generated/site/types.gen.ts'
-import { zSetTrackingDomainInput } from '../../../generated/site/zod.gen.ts'
+} from '../../../generated/site-orval/models.ts'
+import {
+  getSiteTrackingDomainsListSuspenseQueryOptions,
+  useSiteTrackingDomainsSet,
+  useSiteTrackingDomainsVerify,
+  useSiteTrackingDomainsRemove,
+} from '../../../generated/site-orval/site-tracking-domains/site-tracking-domains.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
-import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { can } from '../../../utils/permissions.ts'
 import { Setting } from './Setting.tsx'
 
@@ -94,6 +94,8 @@ function DnsRecords({ domain }: { domain: TrackingDomainResource }) {
 // host below a domain, or one of the Instance's own) shows on the field (ADR 0206). A Save the
 // server accepts closes the modal.
 function HostForm({ workspaceId, onClose }: { workspaceId: string; onClose: () => void }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { host: '' },
@@ -103,16 +105,23 @@ function HostForm({ workspaceId, onClose }: { workspaceId: string; onClose: () =
         refusedBy(formApi, save(value)),
     },
   })
-  const setMutation = useResourceMutation({
-    mutation: siteTrackingDomainsSetMutation(),
-    successMessage: t(($) => $.settings.trackingDomain.setDone),
-    errorTitle: t(($) => $.settings.trackingDomain.setError),
-    form,
-    onDone: onClose,
+  const setMutation = useSiteTrackingDomainsSet({
+    mutation: {
+      onSuccess: () => {
+        actionFeedback.success(t(($) => $.settings.trackingDomain.setDone))
+        return onClose()
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.trackingDomain.setError),
+          form,
+        ),
+    },
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(body: SetTrackingDomainInput) {
-    await setMutation.mutateAsync({ path: { workspaceId }, body })
+    await setMutation.mutateAsync({ workspaceId, data: body })
   }
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
@@ -144,34 +153,43 @@ function HostForm({ workspaceId, onClose }: { workspaceId: string; onClose: () =
 // TrackingDomains shows the current host, a pending replacement and the retired hosts, with the
 // actions a member with tracking_domains:manage may take; the section's boundary shows the load.
 function TrackingDomains({ workspaceId, canManage }: { workspaceId: string; canManage: boolean }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const confirm = useConfirmation()
   const replacementTitleId = useId()
   const [changeOpened, { open: openChange, close: closeChange }] = useDisclosure(false)
-  const domains = useSuspenseQuery(siteTrackingDomainsListOptions({ path: { workspaceId } })).data
+  const domains = useSuspenseQuery(getSiteTrackingDomainsListSuspenseQueryOptions(workspaceId)).data
   const current = domains.find((domain) => domain.rotationState === 'current')
   const replacement = domains.find((domain) => domain.rotationState === 'replacement')
   const retired = domains.filter((domain) => domain.rotationState === 'retired')
 
-  const verifyMutation = useResourceMutation({
-    mutation: siteTrackingDomainsVerifyMutation(),
-    successMessage: t(($) => $.settings.trackingDomain.verifyDone),
-    errorTitle: t(($) => $.settings.trackingDomain.verifyError),
+  const verifyMutation = useSiteTrackingDomainsVerify({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.settings.trackingDomain.verifyDone)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.trackingDomain.verifyError),
+        ),
+    },
   })
-  const removeMutation = useResourceMutation({
-    mutation: siteTrackingDomainsRemoveMutation(),
-    errorTitle: t(($) => $.settings.trackingDomain.removeError),
+  const removeMutation = useSiteTrackingDomainsRemove({
+    mutation: {
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.trackingDomain.removeError),
+        ),
+    },
   })
-  const verifyingId = verifyMutation.isPending
-    ? verifyMutation.variables.path.trackingDomainId
-    : null
-  const remove = (id: string) =>
-    removeMutation.mutate({ path: { workspaceId, trackingDomainId: id } })
+  const verifyingId = verifyMutation.isPending ? verifyMutation.variables.trackingDomainId : null
+  const remove = (id: string) => removeMutation.mutate({ workspaceId, trackingDomainId: id })
   const verifyButton = (domain: TrackingDomainResource) => (
     <Button
       size="compact-sm"
       loading={verifyingId === domain.id}
-      onClick={() => verifyMutation.mutate({ path: { workspaceId, trackingDomainId: domain.id } })}
+      onClick={() => verifyMutation.mutate({ workspaceId, trackingDomainId: domain.id })}
     >
       {t(($) => $.settings.trackingDomain.verify)}
     </Button>

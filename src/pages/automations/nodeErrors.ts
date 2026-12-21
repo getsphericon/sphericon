@@ -9,7 +9,6 @@ import type {
   FlowStep,
   StepDrafts,
   TimeOfDayDraft,
-  WaitForEventDraft,
 } from './definition.ts'
 import { TRIGGER_NODE_ID } from './flowLayout.ts'
 import { CONVERSION_WINDOW, forkError } from './forkRules.ts'
@@ -20,6 +19,7 @@ import { useStepInfo } from './stepKinds.ts'
 import { stepSchemas } from './stepSchemas.ts'
 import type { CheckedKind } from './stepSchemas.ts'
 import { useWaitForEventSchema } from './waitForEventRules.ts'
+import type { WaitForEventFormValues } from './waitForEventRules.ts'
 
 // What is wrong with a node of the canvas by the rules of its panel's form, which a Save checks
 // before it sends anything: the Trigger's date or filters, a fork's paths, a Wait until's moment, a
@@ -84,7 +84,7 @@ export function useNodeErrors(flow: Flow): NodeError[] {
 
   // The first thing wrong with a draft: a part left blank by its label, else the rule's own words.
   const draftError = <
-    T extends DateDraft | TimeOfDayDraft | WaitForEventDraft | StepDrafts[CheckedKind],
+    T extends DateDraft | TimeOfDayDraft | WaitForEventFormValues | StepDrafts[CheckedKind],
   >(
     schema: z.ZodType<unknown, T>,
     draft: T,

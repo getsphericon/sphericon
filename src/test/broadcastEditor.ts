@@ -1,12 +1,14 @@
+import type { SiteSegmentResource } from '../generated/site-orval/models.ts'
 import {
-  handleSiteSendingWindowForecastsCreate,
-  handleSiteBroadcastsReview,
-  handleSiteSegmentsGet,
-  handleSiteSegmentsList,
-  handleSiteSegmentsPreview,
-  handleSiteTopicsList,
-} from '../generated/site/msw.gen.ts'
-import type { SiteSegmentResource } from '../generated/site/types.gen.ts'
+  getSiteSendingWindowForecastsCreateMockHandler,
+  getSiteBroadcastsReviewMockHandler,
+} from '../generated/site-orval/site-broadcasts/site-broadcasts.msw.ts'
+import {
+  getSiteSegmentsListMockHandler,
+  getSiteSegmentsGetMockHandler,
+  getSiteSegmentsPreviewMockHandler,
+} from '../generated/site-orval/site-segments/site-segments.msw.ts'
+import { getSiteTopicChoicesListMockHandler } from '../generated/site-orval/site-topics/site-topics.msw.ts'
 import { EMPTY_CONDITION, page, testId, TIMESTAMPS } from './payloads.ts'
 import { pickBroadcastLocalTime, pickBroadcastTime } from './pickBroadcastTime.ts'
 import type { Screen } from './renderWithProviders.tsx'
@@ -35,20 +37,18 @@ export const REVIEWED = 4
 // ADR 0132, ADR 0149) unless a test says so.
 export function broadcastReads() {
   return [
-    handleSiteSegmentsList({ body: page([EVERYONE]) }),
-    handleSiteSegmentsGet({ body: EVERYONE }),
-    handleSiteSegmentsPreview({ body: { count: 0, recipients: 0, unknownEngagement: 0 } }),
-    handleSiteTopicsList({ body: page([]) }),
-    handleSiteSendingWindowForecastsCreate({ body: { held: 0, schedule: null } }),
-    handleSiteBroadcastsReview({
-      body: {
-        revision: REVIEWED,
-        authors: [],
-        hosts: [],
-        recipients: 0,
-        refusals: [],
-        warnings: [],
-      },
+    getSiteSegmentsListMockHandler(page([EVERYONE])),
+    getSiteSegmentsGetMockHandler(EVERYONE),
+    getSiteSegmentsPreviewMockHandler({ count: 0, recipients: 0, unknownEngagement: 0 }),
+    getSiteTopicChoicesListMockHandler(page([])),
+    getSiteSendingWindowForecastsCreateMockHandler({ held: 0, schedule: null }),
+    getSiteBroadcastsReviewMockHandler({
+      revision: REVIEWED,
+      authors: [],
+      hosts: [],
+      recipients: 0,
+      refusals: [],
+      warnings: [],
     }),
   ]
 }

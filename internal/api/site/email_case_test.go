@@ -73,5 +73,5 @@ func TestAnInvitationTakesTheAddressAsTyped(t *testing.T) {
 	_, err = owner.SiteInvitationsCreate(t.Context(),
 		&siteapi.SiteCreateInvitationInput{Emails: []siteapi.SiteInvitationAddress{"  newuser "}, Role: siteapi.SiteInvitableRoleMember}, params)
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/emails/0")
+	assert.Contains(t, map[string]string(problem.Fields), "emails[0]")
 }

@@ -11,7 +11,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
-	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -19,9 +18,7 @@ import (
 // dueFor is the ids of the Connections due a quota read, of the fixture Integrations ids.
 func dueFor(t *testing.T, env *testhelper.TestEnv) []int64 {
 	t.Helper()
-	periodic, err := testhelper.Module[*providercatalog.Module](env).PeriodicQuotaProviders(t.Context())
-	require.NoError(t, err)
-	due, err := testhelper.Module[*connections.Module](env).DueForQuotaRefresh(t.Context(), env.Unscoped, periodic, 1000)
+	due, err := testhelper.Module[*connections.Module](env).DueForQuotaRefresh(t.Context(), env.Unscoped, 1000)
 	require.NoError(t, err)
 	return lo.Map(due, func(c *ent.Connection, _ int) int64 { return c.ID })
 }

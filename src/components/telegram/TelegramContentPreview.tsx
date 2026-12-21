@@ -3,10 +3,10 @@ import { useDisclosure } from '@mantine/hooks'
 import { IconEye } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
-import { siteTelegramPreviewRenderMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useSiteTelegramPreviewRender } from '../../generated/site-orval/site-telegram-preview/site-telegram-preview.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
-import { getProblemFieldErrors } from '../../utils/apiErrors.ts'
+import { getSiteFieldErrors } from '../../utils/apiErrors.ts'
 import { PHONE_WIDTH } from '../../utils/messageWidth.ts'
 import type { TelegramContentValue } from '../../utils/telegramContent.ts'
 import { ApiErrorAlert } from '../ApiErrorAlert.tsx'
@@ -17,17 +17,26 @@ import { TelegramPreview } from './TelegramPreview.tsx'
 // by the server for a sample Contact as a send renders it, drawn with the message's image and
 // buttons. `content` reads what the editor holds when the Preview opens.
 export function TelegramContentPreview({ content }: { content: () => TelegramContentValue }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
   const [opened, { open, close }] = useDisclosure(false)
   // A text the server cannot render shows its reasons in the modal; any other failure is the toast.
-  const render = useResourceMutation({
-    mutation: siteTelegramPreviewRenderMutation(),
-    invalidate: false,
-    errorTitle: t(($) => $.telegramEditor.previewFailedTitle),
-    handleError: (error) => getProblemFieldErrors(error) !== undefined,
+  const render = useSiteTelegramPreviewRender({
+    mutation: {
+      meta: { invalidates: false },
+      onError: (error) => {
+        if (!(getSiteFieldErrors(error) !== undefined)) {
+          actionFeedback.error(
+            error,
+            t(($) => $.telegramEditor.previewFailedTitle),
+          )
+        }
+      },
+    },
   })
-  const reasons = Object.values(getProblemFieldErrors(render.error) ?? {}).flat()
+  const reasons = Object.values(getSiteFieldErrors(render.error) ?? {})
   const shown = render.variables === undefined ? undefined : content()
 
   return (
@@ -38,7 +47,7 @@ export function TelegramContentPreview({ content }: { content: () => TelegramCon
         leftSection={<IconEye size={14} />}
         onClick={() => {
           render.reset()
-          render.mutate({ path: { workspaceId }, body: { text: content().text } })
+          render.mutate({ workspaceId, data: { text: content().text } })
           open()
         }}
       >

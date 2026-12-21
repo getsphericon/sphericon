@@ -4,7 +4,7 @@ import { page, userEvent } from 'vitest/browser'
 
 import { worker } from '../../../src/test/worker.ts'
 import { formChallenge, formTestDocument, signupFields } from './formTestDocument.ts'
-import type { OnsiteFormObservationInput } from './generated/collect/types.gen.ts'
+import type { OnsiteFormObservationInput } from './generated/collect/models.ts'
 import { initTracking, setTrackerConsent } from './index.ts'
 
 test('tracks keyboard and pointer activation of URL buttons on both steps without blocking navigation', async () => {

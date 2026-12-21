@@ -243,11 +243,11 @@ func TestAWindowThatNeverOpensIsRefused(t *testing.T) {
 	_, countryErr := replaceSendingRules(t, owner, asInput(caps, []siteapi.SiteSendingWindow{smsDefaultWindow, windowOf("FR", weekOf("08:00", "20:00"))}))
 
 	channel := testhelper.SiteRefusal(t, channelErr, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(channel.Errors)["/sendingWindows/0/days"][0], "never opens")
+	assert.Contains(t, map[string]string(channel.Fields)["sendingWindows[0].days"], "never opens")
 	// No one input holds the week: the detail, which the console's toast shows, says it.
-	assert.Contains(t, channel.Detail.Value, "never opens")
+	assert.Contains(t, testhelper.SiteMessage(channel), "never opens")
 	country := testhelper.SiteRefusal(t, countryErr, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(country.Errors)["/sendingWindows/1/days"][0], "never opens")
+	assert.Contains(t, map[string]string(country.Fields)["sendingWindows[1].days"], "never opens")
 	stored := sendingRules(t, owner, testhelper.EID[siteapi.EntityID](fixtures.AcmeID))
 	assert.Equal(t, []siteapi.SiteSendingWindow{acmeWindow}, stored.SendingWindows)
 	audited := env.QueuedEvents(t, events.NameAuditEntry)
@@ -285,28 +285,28 @@ func TestARuleTheChannelOrItsShapeCannotHoldIsRefused(t *testing.T) {
 		message string
 	}{
 		{"a country on email", asInput([]siteapi.FrequencyCap{capOf(siteapi.FrequencyCapChannelEmail, "US", 3, 1440)}, windows),
-			"/frequencyCaps/0/country", "only on a phone channel"},
-		{"a maximum without a period", asInput([]siteapi.FrequencyCap{noPeriod}, windows), "/frequencyCaps/0/periodMinutes", "both a maximum and a period"},
+			"frequencyCaps[0].country", "only on a phone channel"},
+		{"a maximum without a period", asInput([]siteapi.FrequencyCap{noPeriod}, windows), "frequencyCaps[0].periodMinutes", "both a maximum and a period"},
 		{"two caps for SMS", asInput([]siteapi.FrequencyCap{smsDefaultCap, capOf(siteapi.FrequencyCapChannelSMS, "", 2, 60)}, windows),
-			"/frequencyCaps/1/channel", "already have a rule"},
+			"frequencyCaps[1].channel", "already have a rule"},
 		{"two caps for one country", asInput([]siteapi.FrequencyCap{capOf(siteapi.FrequencyCapChannelSMS, "US", 3, 1440), capOf(siteapi.FrequencyCapChannelSMS, "US", 2, 60)}, windows),
-			"/frequencyCaps/1/country", "already have a rule"},
+			"frequencyCaps[1].country", "already have a rule"},
 		{"two windows for SMS", asInput(nil, []siteapi.SiteSendingWindow{smsDefaultWindow, smsDefaultWindow}),
-			"/sendingWindows/1/channel", "already have a rule"},
+			"sendingWindows[1].channel", "already have a rule"},
 		{"two windows for one country", asInput(nil, []siteapi.SiteSendingWindow{windowOf("US", weekOf("08:00", "20:00", everyDay...)), windowOf("US", weekOf("09:00", "20:00", everyDay...))}),
-			"/sendingWindows/1/country", "already have a rule"},
+			"sendingWindows[1].country", "already have a rule"},
 		{"a window that closes as it opens", asInput(nil, []siteapi.SiteSendingWindow{windowOf("", weekOf("10:00", "10:00", siteapi.WeekdayMonday))}),
-			"/sendingWindows/0/days/monday/closes", "closes after it opens"},
+			"sendingWindows[0].days.monday.closes", "closes after it opens"},
 		{"a window that closes before it opens", asInput(nil, []siteapi.SiteSendingWindow{windowOf("", weekOf("20:00", "08:00", siteapi.WeekdaySunday))}),
-			"/sendingWindows/0/days/sunday/closes", "closes after it opens"},
+			"sendingWindows[0].days.sunday.closes", "closes after it opens"},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			_, err := replaceSendingRules(t, owner, c.in)
 
 			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-			assert.Contains(t, testhelper.FieldDetails(refused.Errors)[c.field][0], c.message)
-			assert.Contains(t, refused.Detail.Value, c.message, "the detail a toast shows where no input holds the field")
+			assert.Contains(t, map[string]string(refused.Fields)[c.field], c.message)
+			assert.Contains(t, testhelper.SiteMessage(refused), c.message, "the detail a toast shows where no input holds the field")
 		})
 	}
 	audited := env.QueuedEvents(t, events.NameAuditEntry)

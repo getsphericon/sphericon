@@ -7,7 +7,7 @@ import type {
   ConnectionCheckState,
   ConnectionHookState,
   ProviderCapability,
-} from '../../../generated/site/types.gen.ts'
+} from '../../../generated/site-orval/models.ts'
 import { useFormat } from '../../../hooks/useFormat.ts'
 import { numberFormat } from '../../../utils/intlFormats.ts'
 import { ACCOUNT_BALANCE_READ_PERMISSION } from '../../../utils/providerIds.ts'

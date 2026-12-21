@@ -19,7 +19,7 @@ import { useTranslation } from 'react-i18next'
 import { emptyGroup } from '../../components/conditions/condition.ts'
 import { EventActionOption } from '../../components/EventActionName.tsx'
 import type { Refusal } from '../../forms/refusals.ts'
-import { SystemEventAction } from '../../generated/site/types.gen.ts'
+import { SystemEventAction } from '../../generated/site-orval/models.ts'
 import { useAnalyticsChannelNames } from '../../hooks/useAnalyticsChannelNames.ts'
 import { useEventActionFilter } from '../../hooks/useEventActionLabel.ts'
 import type { EndingDraft } from './definition.ts'
@@ -80,7 +80,7 @@ function EndingEditor({
                 action: action.trim(),
                 channels: undefined,
                 coversAutomationEmail:
-                  action.trim() === SystemEventAction.EMAIL_UNSUBSCRIBED &&
+                  action.trim() === SystemEventAction.emailunsubscribed &&
                   draft.coversAutomationEmail === true,
               })
             }
@@ -114,7 +114,7 @@ function EndingEditor({
               }}
             />
           )}
-          {canScopeEmailOptOut && draft.action === SystemEventAction.EMAIL_UNSUBSCRIBED ? (
+          {canScopeEmailOptOut && draft.action === SystemEventAction.emailunsubscribed ? (
             <Checkbox
               label={t(($) => $.automations.exitCoversAutomationEmail)}
               description={t(($) => $.automations.exitCoversAutomationEmailHint)}

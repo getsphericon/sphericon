@@ -4,8 +4,8 @@ import { useQuery } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { siteWorkspacesGetRevenueSettingsOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
-import { zOrderRevenueTestInput } from '../../generated/site/zod.gen.ts'
+import { OrderRevenueTestInput as zOrderRevenueTestInput } from '../../generated/site-orval/forms.ts'
+import { getSiteWorkspacesGetRevenueSettingsQueryOptions } from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { minorUnitDigits, toMajorUnits, toMinorUnits } from '../../utils/money.ts'
 import { orderRevenue, orderRevenueOf } from './condition.ts'
@@ -35,7 +35,7 @@ export function OrderRevenueEditor(props: MantineValueEditorProps) {
   const context: ValueEditorContext = props.context ?? {}
   const { workspaceId } = context
   const settings = useQuery({
-    ...siteWorkspacesGetRevenueSettingsOptions({ path: { workspaceId: workspaceId ?? '' } }),
+    ...getSiteWorkspacesGetRevenueSettingsQueryOptions(workspaceId ?? ''),
     enabled: workspaceId !== undefined,
   })
   const reporting = settings.data?.reportingCurrency ?? undefined

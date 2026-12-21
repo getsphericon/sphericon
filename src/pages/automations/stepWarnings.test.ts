@@ -4,7 +4,7 @@ import type {
   AutomationStep,
   AutomationStepWarnings,
   LintFinding,
-} from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
 import { stepId, DEFAULT_STYLE } from '../../test/payloads.ts'
 import { allSteps, flowOf } from './definition.ts'
 import { namedStepWarnings } from './stepWarnings.ts'

@@ -44,7 +44,7 @@ func (h *Handlers) AuthTokensCreate(ctx context.Context, req *externalapi.Create
 // AuthInitialTokensCreate mints the Instance's first token, which no caller token can mint yet: the
 // request presents the bootstrap token instead (apitokens.Module.Bootstrap).
 func (h *Handlers) AuthInitialTokensCreate(ctx context.Context, req *externalapi.CreateAPITokenInput) (*externalapi.CreateAPITokenResponseHeaders, error) {
-	minted, err := h.Tokens.Bootstrap(ctx, auth.BootstrapToken(ctx), inputs.ApiTokenCreate(req))
+	minted, err := h.Tokens.Bootstrap(ctx, BootstrapToken(ctx), inputs.ApiTokenCreate(req))
 	if err != nil {
 		return nil, err
 	}

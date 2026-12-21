@@ -104,7 +104,7 @@ namespace SiteUser {
         @statusCode statusCode: 200;
         @body body: SiteUserResource;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Update the authenticated user's profile (name, time zone, Regional format and/or password). A password
    * change ends every session of the user (ADR 0020); the acting one continues
@@ -120,7 +120,7 @@ namespace SiteUser {
 
         @body body: SiteUserResource;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Request an email change; sends a confirmation link to the new address.
    * Requires the current password. A taken address answers 202 like a free one: its
@@ -129,7 +129,7 @@ namespace SiteUser {
   @route("/email-changes")
   op emailChangesCreate(@body body: SiteEmailChangeInput):
     | AcceptedResponse
-    | Problem;
+    | SiteErrorResponse;
 
   /** Sign out everywhere: end every session of the user, on every device,
    * including the one making the request (its cookie is cleared). */
@@ -142,7 +142,7 @@ namespace SiteUser {
         /** The expired session cookie */
         @header("Set-Cookie") setCookie: string;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Prove the User's password, and with a Second factor a current code, for the steps that ask
    * a fresh proof (ADR 0176): the acting session is reissued carrying the time of the proof,
@@ -158,7 +158,7 @@ namespace SiteUser {
         /** The acting session reissued with the proof */
         @header("Set-Cookie") setCookie: string;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Prove the mailbox of a User with no password with the token of the deletion link mailed by
    * `deletionLinksCreate` and, with a Second factor, a current code (ADR 0176, ADR 0050): the
@@ -174,7 +174,7 @@ namespace SiteUser {
         /** The acting session reissued with the proof */
         @header("Set-Cookie") setCookie: string;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Delete the User, immediately and irreversibly (User deletion, ADR 0050): every Membership,
    * Linked identity, the Second factor and the Recovery codes go, every session ends (the
@@ -192,7 +192,7 @@ namespace SiteUser {
         /** The expired session cookie */
         @header("Set-Cookie") setCookie: string;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Mail the one-time deletion link to a User with no password (ADR 0050): it goes to the
    * User's Verified email, is bound to the User (not the address), expires after an hour and
@@ -200,5 +200,5 @@ namespace SiteUser {
    * when the User has a password and proves it instead. */
   @post
   @route("/deletion-links")
-  op deletionLinksCreate(): AcceptedResponse | Problem;
+  op deletionLinksCreate(): AcceptedResponse | SiteErrorResponse;
 }

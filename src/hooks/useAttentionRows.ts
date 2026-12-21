@@ -1,6 +1,6 @@
 import { queryOptions, useQuery, useSuspenseQuery } from '@tanstack/react-query'
 
-import { siteAttentionGetOptions } from '../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteAttentionGetSuspenseQueryOptions } from '../generated/site-orval/site-attention/site-attention.ts'
 import { attentionRows } from '../utils/attention.ts'
 import type { AttentionRow } from '../utils/attention.ts'
 
@@ -8,7 +8,7 @@ import type { AttentionRow } from '../utils/attention.ts'
 // navigation's badge and the page count with (ADR 0209).
 const attentionRowsOptions = (workspaceId: string) =>
   queryOptions({
-    ...siteAttentionGetOptions({ path: { workspaceId } }),
+    ...getSiteAttentionGetSuspenseQueryOptions(workspaceId),
     select: (data) => attentionRows(data.items),
   })
 
@@ -23,6 +23,6 @@ export function useAttentionRows(workspaceId: string): AttentionRow[] {
 // brings the count in. It is of a successful read only: TanStack Query keeps the last rows when a
 // read again fails, and their count would then be stale.
 export function useAttentionCount(workspaceId: string): number {
-  const { data: rows = [], isSuccess } = useQuery(attentionRowsOptions(workspaceId))
+  const { data: rows, isSuccess } = useQuery(attentionRowsOptions(workspaceId))
   return isSuccess ? rows.length : 0
 }

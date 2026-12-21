@@ -291,13 +291,12 @@ components:
         wiring,
       ]
     because: the security handlers authenticate an HTTP request for a surface; a job, a command or the Edition has no request to authenticate
-  # The answer of every refusal on every surface (ADR 0103): shared surface code like the security
-  # handlers, so it sits among the drivers and the core never reaches it.
+  # Shared refusal classification and Problem Details rendering sit among the HTTP drivers.
   api-problem:
     in: internal/api/problem
     allow_importers:
       [api-site, api-external, api-collect, api-staff, api-hooks, api-sources, mcp, ee-api, wiring]
-    because: the Problem mapping is the surfaces' own code (it imports every surface's generated package); a core package returns its refusal and never decides the answer
+    because: HTTP surfaces classify refusals here and render them through their own contracts
   # What /site and /api are both built from (surface.Shared, which each surface's Deps embeds):
   # shared surface code like the security handlers, so it sits among the drivers.
   api-surface:
@@ -734,6 +733,7 @@ components:
         internal/goverterenum,
         internal/pagegen,
         internal/scopegen,
+        internal/surfacecheck,
         internal/ticketcheck,
         internal/upgradecheck,
       ]
@@ -878,7 +878,7 @@ rules:
     may_depend_on: [lib-calendar, lib-email-editor]
     because: the schema uses the calendar weekdays and the stored email style
   'api-{site,external,collect}':
-    because: a surface depends on the shared auth handlers, the Problem mapping, the modules /site and /api share (internal/api/surface) and the core, never on another surface
+    because: a surface depends on shared authentication, refusal classification and core modules
   api-staff:
     because: the Staff surface depends on the Problem mapping and the core (its session check is the Staff member module's), never on another surface
   api-oauth:
@@ -898,7 +898,7 @@ rules:
   api-auth:
     because: the security handlers sit below every surface
   api-problem:
-    because: the Problem mapping sits below every surface and reads only the refusals the core returns
+    because: refusal classification sits below the HTTP surfaces and reads the refusals the core returns
   api-surface:
     because: the modules /site and /api are both built from sit below those two surfaces and hold the core's modules and use cases, never a handler
   runner:
@@ -1100,7 +1100,7 @@ examples:
     expect: rejected
     because: scanning plain text must work independently of the message channel
   - from: libs/sms/sms.ts
-    to: src/generated/site/types.gen.ts
+    to: src/generated/site-orval/models.ts
     expect: rejected
     because: callers supply the encoding limits without the generated client
   - from: libs/liquid/liquid.go
@@ -1116,7 +1116,7 @@ examples:
     expect: allowed
     because: the renderer preserves Liquid tags
   - from: libs/email-editor/editor/EmailBlocksEditor.tsx
-    to: src/generated/site/types.gen.ts
+    to: src/generated/site-orval/models.ts
     expect: rejected
     because: the editor has no dependency on the console
   - from: libs/calendar/window/window.go
@@ -1338,7 +1338,8 @@ unowned:
   - commitlint.config.ts
   - i18next.config.ts
   - knip.ts
-  - openapi-ts.config.ts
+  - orval-packages.ts
+  - orval.config.ts
   - oxfmt.config.ts
   - oxlint.config.ts
   - vite.config.ts

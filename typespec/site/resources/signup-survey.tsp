@@ -1,4 +1,4 @@
-import "../../common/signup-survey.tsp";
+import "../transport/signup-survey.tsp";
 
 using TypeSpec.Http;
 
@@ -48,5 +48,7 @@ namespace SiteSignupSurvey {
    * answer, a value outside the lists or an `…Other` text over its length. Nothing is stored for
    * a refused request. */
   @post
-  op create(@body body: SiteSignupSurveyInput): NoContentResponse | Problem;
+  op create(@body body: SiteSignupSurveyInput):
+    | NoContentResponse
+    | SiteErrorResponse;
 }

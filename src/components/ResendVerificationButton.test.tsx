@@ -1,13 +1,13 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
+import type { PathParams } from 'msw'
 import { expect, test, vi } from 'vitest'
 
-import {
-  handleSiteAuthVerificationEmailsCreate,
-  handleSiteAuthSignInProvidersList,
-} from '../generated/site/msw.gen.ts'
+import type { SiteResendVerificationInput } from '../generated/site-orval/models.ts'
+import { getSiteAuthSignInProvidersListMockHandler } from '../generated/site-orval/site-auth/site-auth.msw.ts'
+import { getSiteAuthVerificationEmailsCreateUrl } from '../generated/site-orval/site-auth/site-auth.ts'
 import { inTurn } from '../test/answers.ts'
-import { problem } from '../test/problem.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
+import { siteRefusal } from '../test/siteRefusal.ts'
 import { widget } from '../test/turnstileState.ts'
 import { worker } from '../test/worker.ts'
 import { ResendVerificationButton } from './ResendVerificationButton.tsx'
@@ -19,17 +19,22 @@ test('with a site key the button waits for a token, sends it, and checks again a
   widget.resets = 0
   const bodies: { email: string; turnstileToken?: string }[] = []
   const answers = inTurn<Response>(
-    () => problem(400, { code: 'bot_check_failed', detail: 'the bot check failed' }),
+    () => siteRefusal(400, { fields: {}, form: 'the bot check failed' }),
     () => new HttpResponse(null, { status: 202 }),
   )
   worker.use(
-    handleSiteAuthSignInProvidersList({
-      body: { items: [], signUpOpen: true, turnstileSiteKey: 'site-key' },
+    getSiteAuthSignInProvidersListMockHandler({
+      items: [],
+      signUpOpen: true,
+      turnstileSiteKey: 'site-key',
     }),
-    handleSiteAuthVerificationEmailsCreate(async ({ request }) => {
-      bodies.push(await request.json())
-      return answers()
-    }),
+    http.post<PathParams, SiteResendVerificationInput>(
+      getSiteAuthVerificationEmailsCreateUrl(),
+      async ({ request }) => {
+        bodies.push(await request.json())
+        return answers()
+      },
+    ),
   )
   const { screen } = await renderWithRouter(
     <ResendVerificationButton email="user@example.com" variant="default" />,
@@ -62,10 +67,13 @@ test('without a site key no widget is rendered and the request carries no token'
   widget.renders.length = 0
   const bodies: unknown[] = []
   worker.use(
-    handleSiteAuthVerificationEmailsCreate(async ({ request }) => {
-      bodies.push(await request.json())
-      return new HttpResponse(null, { status: 202 })
-    }),
+    http.post<PathParams, SiteResendVerificationInput>(
+      getSiteAuthVerificationEmailsCreateUrl(),
+      async ({ request }) => {
+        bodies.push(await request.json())
+        return new HttpResponse(null, { status: 202 })
+      },
+    ),
   )
   const { screen } = await renderWithRouter(
     <ResendVerificationButton email="user@example.com" variant="default" />,

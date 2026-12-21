@@ -16,8 +16,9 @@ import { ResourceActionsChevron } from '../../components/ResourceActionsChevron.
 import { useResourceKind } from '../../components/resourceKind.tsx'
 import { EditLink } from '../../components/ResourceLinks.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
-import { siteContactsGetOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteContactResource } from '../../generated/site/types.gen.ts'
+import type { SiteContactResource } from '../../generated/site-orval/models.ts'
+import { getSiteContactsGetSuspenseQueryOptions } from '../../generated/site-orval/site-contacts/site-contacts.ts'
+import { getSiteEventsListSuspenseQueryOptions } from '../../generated/site-orval/site-events/site-events.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as channelsRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/channels.tsx'
 import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/edit.tsx'
@@ -28,7 +29,7 @@ import { withPage } from '../../searchSchemas.ts'
 import { contactIdentifier, contactName } from '../../utils/contactName.ts'
 import { countryName } from '../../utils/countries.ts'
 import { displayValue } from '../../utils/displayValue.ts'
-import { contactEventsListQuery } from '../../utils/listQueries.ts'
+import { contactEventsListParams } from '../../utils/listParams.ts'
 import { formatPhone } from '../../utils/phone.ts'
 import { AttributeTable } from './AttributeTable.tsx'
 import { ContactActionItems } from './ContactActionItems.tsx'
@@ -82,7 +83,10 @@ function ContactEvents({ workspaceId, contactId }: { workspaceId: string; contac
           machine Event (an open or click made by software, ADR 0053) is left out by the API
           unless `includeMachine` asks for it. */}
       <PagedTable
-        options={contactEventsListQuery(workspaceId, contactId, search)}
+        options={getSiteEventsListSuspenseQueryOptions(
+          workspaceId,
+          contactEventsListParams(contactId, search),
+        )}
         onPageChange={(next) => void navigate({ search: withPage(next) })}
         loadErrorTitle={t(($) => $.activity.loadErrorTitle)}
         collection={t(($) => $.contacts.eventsTitle)}
@@ -244,7 +248,7 @@ function ContactFrame(props: ContactFrameProps) {
 function ContactDetail({ workspaceId, contactId, activeTab, children }: ContactFrameProps) {
   const { t } = useTranslation()
   const { data: contact } = useSuspenseQuery(
-    siteContactsGetOptions({ path: { workspaceId, contactId } }),
+    getSiteContactsGetSuspenseQueryOptions(workspaceId, contactId),
   )
   const kind = useResourceKind('contact')
 

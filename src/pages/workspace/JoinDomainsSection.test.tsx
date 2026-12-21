@@ -1,15 +1,21 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 
+import type {
+  SiteJoinDomainResource,
+  SiteAddJoinDomainInput,
+  SiteSetDomainJoinInput,
+} from '../../generated/site-orval/models.ts'
 import {
-  handleSiteDomainJoinGet,
-  handleSiteDomainJoinSet,
-  handleSiteJoinDomainsAdd,
-  handleSiteJoinDomainsList,
-  handleSiteJoinDomainsRemove,
-  handleSiteJoinDomainsVerify,
-} from '../../generated/site/msw.gen.ts'
-import type { SiteJoinDomainResource } from '../../generated/site/types.gen.ts'
+  getSiteDomainJoinGetMockHandler,
+  getSiteJoinDomainsListMockHandler,
+} from '../../generated/site-orval/site-join-domains/site-join-domains.msw.ts'
+import {
+  getSiteJoinDomainsAddUrl,
+  getSiteJoinDomainsVerifyUrl,
+  getSiteJoinDomainsRemoveUrl,
+  getSiteDomainJoinSetUrl,
+} from '../../generated/site-orval/site-join-domains/site-join-domains.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
@@ -21,7 +27,7 @@ const WORKSPACE_ID = '101'
 
 // Every test starts with the switch off; the ones about it override this.
 beforeEach(() => {
-  worker.use(handleSiteDomainJoinGet({ body: { enabled: false, notifyMe: true, revision: 1 } }))
+  worker.use(getSiteDomainJoinGetMockHandler({ enabled: false, notifyMe: true, revision: 1 }))
 })
 
 function domain(over: Partial<SiteJoinDomainResource> = {}): SiteJoinDomainResource {
@@ -39,18 +45,16 @@ function domain(over: Partial<SiteJoinDomainResource> = {}): SiteJoinDomainResou
 
 test('shows a pending domain with the record to publish and a verified one without', async () => {
   worker.use(
-    handleSiteJoinDomainsList({
-      body: [
-        domain(),
-        domain({
-          id: testId(2),
-          domain: 'eu.acme.com',
-          verified: true,
-          record: { type: 'TXT', host: '_sphericon-join.eu.acme.com', value: 'sphericon-join=def' },
-          verifiedAt: '2026-03-04T10:00:00Z',
-        }),
-      ],
-    }),
+    getSiteJoinDomainsListMockHandler([
+      domain(),
+      domain({
+        id: testId(2),
+        domain: 'eu.acme.com',
+        verified: true,
+        record: { type: 'TXT', host: '_sphericon-join.eu.acme.com', value: 'sphericon-join=def' },
+        verifiedAt: '2026-03-04T10:00:00Z',
+      }),
+    ]),
   )
   const { screen } = await renderWithRouter(<JoinDomainsSection workspaceId={WORKSPACE_ID} />)
 
@@ -70,7 +74,7 @@ test('shows a pending domain with the record to publish and a verified one witho
 
 test('says when a pending domain was last checked', async () => {
   worker.use(
-    handleSiteJoinDomainsList({ body: [domain({ lastCheckedAt: new Date().toISOString() })] }),
+    getSiteJoinDomainsListMockHandler([domain({ lastCheckedAt: new Date().toISOString() })]),
   )
   const { screen } = await renderWithRouter(<JoinDomainsSection workspaceId={WORKSPACE_ID} />)
 
@@ -80,8 +84,11 @@ test('says when a pending domain was last checked', async () => {
 test('adds a domain', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteJoinDomainsList({ body: [] }),
-    handleSiteJoinDomainsAdd(recording(bodies, domain(), 201)),
+    getSiteJoinDomainsListMockHandler([]),
+    http.post<{ workspaceId: string }, SiteAddJoinDomainInput>(
+      getSiteJoinDomainsAddUrl(':workspaceId'),
+      recording(bodies, domain(), 201),
+    ),
   )
   const { screen } = await renderWithRouter(<JoinDomainsSection workspaceId={WORKSPACE_ID} />)
 
@@ -97,11 +104,14 @@ test('adds a domain', async () => {
 test('verifies a pending domain', async () => {
   let verified = false
   worker.use(
-    handleSiteJoinDomainsList({ body: [domain()] }),
-    handleSiteJoinDomainsVerify(() => {
-      verified = true
-      return HttpResponse.json(domain({ verified: true }))
-    }),
+    getSiteJoinDomainsListMockHandler([domain()]),
+    http.post<{ workspaceId: string; joinDomainId: string }>(
+      getSiteJoinDomainsVerifyUrl(':workspaceId', ':joinDomainId'),
+      () => {
+        verified = true
+        return HttpResponse.json(domain({ verified: true }))
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<JoinDomainsSection workspaceId={WORKSPACE_ID} />)
 
@@ -113,11 +123,14 @@ test('verifies a pending domain', async () => {
 test('removes a domain after confirmation', async () => {
   let removed = false
   worker.use(
-    handleSiteJoinDomainsList({ body: [domain()] }),
-    handleSiteJoinDomainsRemove(() => {
-      removed = true
-      return new HttpResponse(null, { status: 204 })
-    }),
+    getSiteJoinDomainsListMockHandler([domain()]),
+    http.delete<{ workspaceId: string; joinDomainId: string }>(
+      getSiteJoinDomainsRemoveUrl(':workspaceId', ':joinDomainId'),
+      () => {
+        removed = true
+        return new HttpResponse(null, { status: 204 })
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<JoinDomainsSection workspaceId={WORKSPACE_ID} />)
 
@@ -132,8 +145,8 @@ test('removes a domain after confirmation', async () => {
 
 test('shows the domain join switch as stored', async () => {
   worker.use(
-    handleSiteJoinDomainsList({ body: [] }),
-    handleSiteDomainJoinGet({ body: { enabled: true, notifyMe: false, revision: 1 } }),
+    getSiteJoinDomainsListMockHandler([]),
+    getSiteDomainJoinGetMockHandler({ enabled: true, notifyMe: false, revision: 1 }),
   )
   const { screen } = await renderWithRouter(<JoinDomainsSection workspaceId={WORKSPACE_ID} />)
 
@@ -150,9 +163,12 @@ test('shows the domain join switch as stored', async () => {
 test('switches domain join on', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteJoinDomainsList({ body: [] }),
-    handleSiteDomainJoinGet({ body: { enabled: false, notifyMe: true, revision: 1 } }),
-    handleSiteDomainJoinSet(recording(bodies, { enabled: true })),
+    getSiteJoinDomainsListMockHandler([]),
+    getSiteDomainJoinGetMockHandler({ enabled: false, notifyMe: true, revision: 1 }),
+    http.put<{ workspaceId: string }, SiteSetDomainJoinInput>(
+      getSiteDomainJoinSetUrl(':workspaceId'),
+      recording(bodies, { enabled: true }),
+    ),
   )
   const { screen } = await renderWithRouter(<JoinDomainsSection workspaceId={WORKSPACE_ID} />)
 
@@ -164,8 +180,11 @@ test('switches domain join on', async () => {
 test('asks "Tell me when someone joins" ticked, and sends it unticked when the person unticks it', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteJoinDomainsList({ body: [] }),
-    handleSiteDomainJoinSet(recording(bodies, { enabled: true })),
+    getSiteJoinDomainsListMockHandler([]),
+    http.put<{ workspaceId: string }, SiteSetDomainJoinInput>(
+      getSiteDomainJoinSetUrl(':workspaceId'),
+      recording(bodies, { enabled: true }),
+    ),
   )
   const { screen } = await renderWithRouter(<JoinDomainsSection workspaceId={WORKSPACE_ID} />)
 

@@ -50,8 +50,10 @@ func TestSiteAutomationsArchiveRefusedWithActiveEnrollments(t *testing.T) {
 
 	_, err := archiveAutomation(c, fixtures.AutomationWelcomeSeriesID)
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	usedBy := lo.Map(refused.UsedBy, func(u siteapi.UsedBy, _ int) siteapi.UsedBy { return siteapi.UsedBy{Kind: u.Kind, ID: u.ID} })
-	require.Equal(t, []siteapi.UsedBy{{Kind: siteapi.UsedByKindEnrollment, ID: idStr(fixtures.AutomationWelcomeSeriesID)}}, usedBy)
+	usedBy := lo.Map(refused.UsedBy, func(u siteapi.SiteErrorUsedBy, _ int) siteapi.SiteErrorUsedBy {
+		return siteapi.SiteErrorUsedBy{Kind: u.Kind, ID: u.ID}
+	})
+	require.Equal(t, []siteapi.SiteErrorUsedBy{{Kind: siteapi.SiteErrorUsedByKindEnrollment, ID: idStr(fixtures.AutomationWelcomeSeriesID)}}, usedBy)
 	assert.Equal(t, fixtures.AutomationWelcomeSeriesName, refused.UsedBy[0].Name)
 	assert.EqualValues(t, 3, refused.UsedBy[0].Count.Or(0))
 
@@ -205,7 +207,7 @@ func TestArchivedAutomationDoesNotUseTheDefaultIntegration(t *testing.T) {
 		return deleteIntegrationOf(t, c, testhelper.EID[siteapi.EntityID](fixtures.ArchivingID), fixtures.IntegrationArchivingDefaultID)
 	}
 	refused := testhelper.SiteRefusal(t, del(), http.StatusConflict)
-	assert.Equal(t, map[siteapi.UsedByKind][]string{siteapi.UsedByKindAutomation: {fixtures.AutomationArchivingWelcomeName}}, usedBy(refused))
+	assert.Equal(t, map[siteapi.SiteErrorUsedByKind][]string{siteapi.SiteErrorUsedByKindAutomation: {fixtures.AutomationArchivingWelcomeName}}, usedBy(refused))
 
 	// test writes: the archive is the transition under test, the Integration is refused before it and deleted after it
 	require.NoError(t, archiving.Automation().Archive(t.Context(), fixtures.AutomationArchivingWelcomeID, time.Now()))

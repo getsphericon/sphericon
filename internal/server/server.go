@@ -32,10 +32,14 @@ import (
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
 	apiauth "github.com/getsphericon/sphericon/internal/api/auth"
 	apicollect "github.com/getsphericon/sphericon/internal/api/collect"
+	"github.com/getsphericon/sphericon/internal/api/collect/collecterror"
 	apiexternal "github.com/getsphericon/sphericon/internal/api/external"
 	"github.com/getsphericon/sphericon/internal/api/oauth"
 	"github.com/getsphericon/sphericon/internal/api/problem"
+	externalproblem "github.com/getsphericon/sphericon/internal/api/problem/external"
+	"github.com/getsphericon/sphericon/internal/api/problem/response"
 	apisite "github.com/getsphericon/sphericon/internal/api/site"
+	"github.com/getsphericon/sphericon/internal/api/site/siteerror"
 	apistaff "github.com/getsphericon/sphericon/internal/api/staff"
 	"github.com/getsphericon/sphericon/internal/domain/identity/accountlink"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
@@ -48,6 +52,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
 	"github.com/getsphericon/sphericon/internal/kernel/clientip"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/server/spa"
 )
 
@@ -96,10 +101,17 @@ func New(cfg *config.Config, db *sql.DB, schema PendingMigrations, site *apisite
 	siteHandlers := apisite.NewHandlers(site)
 	siteSrv, err := siteapi.NewServer(
 		siteHandlers,
-		apiauth.NewSiteSecurityHandler(cfg.JWTSecret, site.Users, site.Clock, cfg.JWTVerifySecrets()...),
+		apisite.Security{Sessions: apiauth.NewSiteSecurityHandler(cfg.JWTSecret, site.Users, site.Clock, cfg.JWTVerifySecrets()...)},
 		siteapi.WithPathPrefix(paths.Site),
 		siteapi.WithMiddleware(siteHandlers.Access),
-		siteapi.WithErrorHandler(problem.ErrorHandler),
+		siteapi.WithErrorHandler(siteerror.ErrorHandler),
+		siteapi.WithNotFound(func(w http.ResponseWriter, r *http.Request) {
+			siteerror.Write(r.Context(), w, response.Body(http.StatusNotFound, ""))
+		}),
+		siteapi.WithMethodNotAllowed(func(w http.ResponseWriter, r *http.Request, allowed string) {
+			w.Header().Set("Allow", allowed)
+			siteerror.Write(r.Context(), w, response.Body(http.StatusMethodNotAllowed, ""))
+		}),
 	)
 	if err != nil {
 		return nil, err
@@ -144,10 +156,10 @@ func New(cfg *config.Config, db *sql.DB, schema PendingMigrations, site *apisite
 	collectKeys := apiauth.NewCollectSecurityHandler(surfaces.Workspaces)
 	colSrv, err := collectapi.NewServer(
 		collectErrors{Handler: collect, observer: observer},
-		collectKeys,
+		apicollect.Security{Keys: collectKeys},
 		collectapi.WithPathPrefix(paths.Collect),
 		collectapi.WithMiddleware(observer.observeTracking),
-		collectapi.WithErrorHandler(problem.ErrorHandler),
+		collectapi.WithErrorHandler(collecterror.ErrorHandler),
 	)
 	if err != nil {
 		return nil, err
@@ -198,7 +210,8 @@ func New(cfg *config.Config, db *sql.DB, schema PendingMigrations, site *apisite
 	// timeout's; CORS precedes the limiter so a 429 still reaches the browser; guard
 	// sits inside CORS so preflights are answered before the check. The instrumentation
 	// (ADR 0204) wraps them all, so it measures what the client got, a recovered panic too.
-	outer := chi.Middlewares{recoverer, requestID, accessLog, corsMiddleware(cfg.CORSOrigins)}
+	failures := requestFailures{}
+	outer := chi.Middlewares{failures.recoverer, requestID, accessLog, corsMiddleware(cfg.CORSOrigins)}
 	if cfg.IsDev {
 		// Development only: a 500 carries what failed, for the page to show (devdebug.go).
 		outer = append(chi.Middlewares{problem.DevDebug}, outer...)
@@ -213,7 +226,7 @@ func New(cfg *config.Config, db *sql.DB, schema PendingMigrations, site *apisite
 		outer = append(outer, SchemaGuard(schema))
 	}
 	files := NewUploads(siteSrv, cfg.BodyLimits)
-	inner := chi.Middlewares{clientip.New(cfg.TrustedProxyCIDRs).Middleware, limiter.Middleware(problem.WriteRateLimited), Timeouts(files, site.Clock), bodyLimit(cfg.BodyLimits, files), noNUL(files), collectEventLimit(cfg.BodyLimits.CollectEvent), guard}
+	inner := chi.Middlewares{clientip.New(cfg.TrustedProxyCIDRs).Middleware, failures.limitRequests(limiter), Timeouts(files, site.Clock), bodyLimit(cfg.BodyLimits, files), failures.noNUL(files), collectEventLimit(cfg.BodyLimits.CollectEvent), guard}
 	return chi.Chain(append(outer, inner...)...).Handler(trackingHostGate(cfg, domains, mux, surfaces.Links)), nil
 }
 
@@ -227,14 +240,15 @@ func ExternalSecurity(unscoped *ent.Unscoped, deps apiexternal.Deps) *apiauth.Ex
 // NewExternalAPI builds the external API (/api) ogen server: Bearer API-token
 // auth through security (ExternalSecurity, which /mcp shares), RFC 7807 errors, the Deprecation and
 // Sunset headers of a deprecated operation, mounted under the /api prefix.
-func NewExternalAPI(deps apiexternal.Deps, security *apiauth.ExternalSecurityHandler) (http.Handler, error) {
+func NewExternalAPI(deps apiexternal.Deps, tokens *apiauth.ExternalSecurityHandler) (http.Handler, error) {
+	security := apiexternal.Security{Tokens: tokens}
 	observer := intakeObserver{now: deps.Clock}
 	srv, err := externalapi.NewServer(
 		externalErrors{Handler: apiexternal.NewHandlers(deps), observer: observer},
 		security,
 		externalapi.WithPathPrefix(paths.API),
 		externalapi.WithMiddleware(observer.observeTracking),
-		externalapi.WithErrorHandler(problem.ErrorHandler),
+		externalapi.WithErrorHandler(externalproblem.ErrorHandler),
 	)
 	if err != nil {
 		return nil, err
@@ -242,7 +256,7 @@ func NewExternalAPI(deps apiexternal.Deps, security *apiauth.ExternalSecurityHan
 	// The Idempotency-Key is answered before the server runs the operation, and inside the
 	// deprecation headers and the version header so a replay carries them too.
 	keyed := apiexternal.Idempotency{Server: srv, Security: security, Keys: deps.Idempotency}
-	return DeprecationHeaders(srv, externalDeprecations, problem.Middleware[externalapi.Handler](APIVersionHeader(keyed.Handler(srv)))), nil
+	return DeprecationHeaders(srv, externalDeprecations, response.Middleware[externalapi.Handler](APIVersionHeader(keyed.Handler(srv)))), nil
 }
 
 // staffPrefix mounts the Staff surface (ADR 0026).
@@ -273,13 +287,13 @@ func NewStaffAPI(members *staffmembers.Module, items *signupitems.Module, inst *
 	}
 	rest := http.NotFoundHandler()
 	if sections != nil {
-		h, err := sections.Server(staffeeapi.WithErrorHandler(problem.ErrorHandler))
+		h, err := sections.Server()
 		if err != nil {
 			return nil, err
 		}
 		rest = problem.Middleware[staffeeapi.Handler](h)
 	}
-	srv, err := core.Server(staffapi.WithErrorHandler(problem.ErrorHandler), staffapi.WithNotFound(rest.ServeHTTP))
+	srv, err := core.Server(staffapi.WithNotFound(rest.ServeHTTP))
 	if err != nil {
 		return nil, err
 	}
@@ -299,10 +313,11 @@ func NewStaffAPI(members *staffmembers.Module, items *signupitems.Module, inst *
 	return mux, nil
 }
 
-// ServiceSurface is the service endpoints of the Staff surface (ee/api/staff), built
+// ServiceSurface is the service endpoints of the Enterprise Edition (ee/api/service), built
 // into an ogen server here so it renders errors like the other surfaces.
 type ServiceSurface interface {
 	Server(opts ...serviceapi.ServerOption) (http.Handler, error)
+	WriteFailure(ctx context.Context, w http.ResponseWriter, failure response.Failure)
 }
 
 // NewInternal builds the handler of the internal listener (ADR 0026): the service
@@ -316,13 +331,14 @@ func NewInternal(cfg *config.Config, tlsAsk http.Handler, limiter *ratelimit.Lim
 	mux := http.NewServeMux()
 	mux.Handle("GET "+paths.TLSAsk, tlsAsk)
 	if surface != nil {
-		srv, err := surface.Server(serviceapi.WithErrorHandler(problem.ErrorHandler))
+		srv, err := surface.Server()
 		if err != nil {
 			return nil, err
 		}
 		mux.Handle(paths.Service+"/", problem.Middleware[serviceapi.Handler](srv))
 	}
-	return chi.Chain(instrument(cfg.AppURL, false), recoverer, requestID, accessLog, clientip.New(cfg.TrustedProxyCIDRs).Middleware, limiter.Middleware(problem.WriteRateLimited), middleware.Timeout(requestTimeout), bodyLimit(cfg.BodyLimits, Uploads{}), noNUL(Uploads{})).Handler(mux), nil
+	failures := requestFailures{service: surface}
+	return chi.Chain(instrument(cfg.AppURL, false), failures.recoverer, requestID, accessLog, clientip.New(cfg.TrustedProxyCIDRs).Middleware, failures.limitRequests(limiter), middleware.Timeout(requestTimeout), bodyLimit(cfg.BodyLimits, Uploads{}), failures.noNUL(Uploads{})).Handler(mux), nil
 }
 
 // --- cross-cutting net/http middleware ---
@@ -361,16 +377,16 @@ func SchemaGuard(watch PendingMigrations) func(http.Handler) http.Handler {
 				return
 			}
 			w.Header().Set("Retry-After", "5")
-			body := problem.Body(http.StatusServiceUnavailable, fmt.Sprintf(
+			failure := response.Body(http.StatusServiceUnavailable, fmt.Sprintf(
 				"The database is %d migration(s) behind this build. Run `sphericon migrate` (in development `mise run db:migrate`), then reload.",
 				pending))
-			body.Code = siteapi.ProblemCodeMigrationsPending
-			problem.Write(r.Context(), w, http.StatusServiceUnavailable, body)
+			failure.Code = validation.CodeMigrationsPending
+			requestFailures{}.write(r.Context(), w, r, failure)
 		})
 	}
 }
 
-func recoverer(next http.Handler) http.Handler {
+func (failures requestFailures) recoverer(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		defer func(ctx context.Context) {
 			if rec := recover(); rec != nil {
@@ -393,11 +409,9 @@ func recoverer(next http.Handler) http.Handler {
 					semconv.ExceptionMessage(message),
 					semconv.ExceptionStacktrace(stack),
 				))
-				body := problem.Body(http.StatusInternalServerError, "internal server error")
-				if dbg := problem.Debug(r, w, message, stack); dbg != nil {
-					body.Debug = siteapi.NewOptProblemDebug(*dbg)
-				}
-				problem.Write(ctx, w, http.StatusInternalServerError, body)
+				failure := response.Body(http.StatusInternalServerError, "internal server error")
+				failure.Debug = response.Debug(r, w, message, stack)
+				failures.write(ctx, w, r, failure)
 			}
 		}(r.Context())
 		next.ServeHTTP(w, r)
@@ -588,6 +602,14 @@ func crossOriginGuard(appURL string, allowed []string) (func(http.Handler) http.
 	return func(next http.Handler) http.Handler {
 		guarded := cop.Handler(next)
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if siteRequest(r) {
+				if err := cop.Check(r); err != nil {
+					siteerror.Write(r.Context(), w, response.Body(http.StatusForbidden, "cross-origin request denied"))
+					return
+				}
+				next.ServeHTTP(w, r)
+				return
+			}
 			if cookiePath(r.URL.Path) {
 				guarded.ServeHTTP(w, r)
 				return
@@ -622,6 +644,15 @@ func Timeouts(files Uploads, now func() time.Time) func(http.Handler) http.Handl
 		}
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			upload, ok := files.of(r)
+			if siteRequest(r) {
+				timeout := requestTimeout
+				if ok {
+					timeout = upload.timeout
+					extendRead(w, r, now().Add(timeout))
+				}
+				serveSiteTimeout(w, r, next, timeout)
+				return
+			}
 			if !ok {
 				standard.ServeHTTP(w, r)
 				return
@@ -629,6 +660,18 @@ func Timeouts(files Uploads, now func() time.Time) func(http.Handler) http.Handl
 			extendRead(w, r, now().Add(upload.timeout))
 			long[upload.operation].ServeHTTP(w, r)
 		})
+	}
+}
+
+// Like chi's Timeout, this asks the handler to stop on cancellation. Site's deadline answer also
+// carries the validation envelope when no response was written before the deadline.
+func serveSiteTimeout(w http.ResponseWriter, r *http.Request, next http.Handler, timeout time.Duration) {
+	ctx, cancel := context.WithTimeout(r.Context(), timeout)
+	defer cancel()
+	tracked := middleware.NewWrapResponseWriter(w, r.ProtoMajor)
+	next.ServeHTTP(tracked, r.WithContext(ctx))
+	if errors.Is(ctx.Err(), context.DeadlineExceeded) && tracked.Status() == 0 {
+		siteerror.Write(ctx, tracked, response.Body(http.StatusGatewayTimeout, ""))
 	}
 }
 

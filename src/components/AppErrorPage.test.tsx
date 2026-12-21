@@ -1,7 +1,7 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
-import { handleSiteSchemaApplyMigrations } from '../generated/site/msw.gen.ts'
+import { getSiteSchemaApplyMigrationsUrl } from '../generated/site-orval/site-schema/site-schema.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { worker } from '../test/worker.ts'
 import { AppErrorPage } from './AppErrorPage.tsx'
@@ -9,16 +9,15 @@ import { AppErrorPage } from './AppErrorPage.tsx'
 test('shows what the server says is wrong', async () => {
   const error = {
     status: 503,
-    title: 'Service Unavailable',
-    code: 'unavailable',
-    detail: 'The database is 2 migration(s) behind this build. Run `mise run db:migrate`.',
+    fields: {},
+    form: 'The database is 2 migration(s) behind this build. Run `mise run db:migrate`.',
   }
   const { screen } = await renderWithRouter(<AppErrorPage error={error} />)
 
   await expect
     .element(screen.getByRole('heading', { name: 'Something went wrong' }))
     .toBeInTheDocument()
-  await expect.element(screen.getByText('503 Service Unavailable')).toBeInTheDocument()
+  await expect.element(screen.getByText('503')).toBeInTheDocument()
   await expect
     .element(screen.getByRole('button', { name: 'Copy mise run db:migrate' }))
     .toBeInTheDocument()
@@ -30,44 +29,45 @@ test('falls back to a plain sentence for an error with no problem body', async (
   await expect.element(screen.getByText('The page could not be loaded')).toBeInTheDocument()
 })
 
-test('shows the fault a development server attaches to a 500', async () => {
-  const error = {
+test('shows a Staff diagnostic in a development instance', async () => {
+  const error = Object.assign(new Error(), {
     status: 500,
-    title: 'Internal Server Error',
-    code: 'internal_error',
-    debug: {
-      error: 'nil pointer dereference',
-      stack: 'goroutine 7 [running]:\nmain.handler()',
-      requestId: '01ABC',
-      method: 'GET',
-      path: '/site/contacts',
+    info: {
+      status: 500,
+      title: 'Internal Server Error',
+      code: 'internal_error',
+      debug: {
+        error: 'nil pointer dereference',
+        stack: 'goroutine 7 [running]:\nmain.handler()',
+        requestId: '01ABC',
+        method: 'GET',
+        path: '/staff/jobs',
+      },
     },
-  }
+  })
   const { screen } = await renderWithRouter(<AppErrorPage error={error} />)
 
   await expect.element(screen.getByText('nil pointer dereference')).toBeInTheDocument()
   await expect.element(screen.getByText(/goroutine 7/)).toBeInTheDocument()
-  await expect.element(screen.getByText(/GET \/site\/contacts/)).toBeInTheDocument()
+  await expect.element(screen.getByText(/GET \/staff\/jobs/)).toBeInTheDocument()
 })
 
 const migrationsPending = {
   status: 503,
-  title: 'Service Unavailable',
+  fields: {},
   code: 'migrations_pending',
-  detail: 'The database is 2 migration(s) behind this build. Run `mise run db:migrate`.',
+  form: 'The database is 2 migration(s) behind this build. Run `mise run db:migrate`.',
 }
 
 test('a server whose migrations are pending offers to run them and says why they did not', async () => {
   const requests: string[] = []
   worker.use(
-    handleSiteSchemaApplyMigrations(({ request }) => {
+    http.post(getSiteSchemaApplyMigrationsUrl(), ({ request }) => {
       requests.push(request.method)
       return HttpResponse.json(
         {
-          status: 500,
-          title: 'Internal Server Error',
-          code: 'internal_error',
-          detail: 'migration 42 failed',
+          fields: {},
+          form: 'migration 42 failed',
         },
         { status: 500 },
       )

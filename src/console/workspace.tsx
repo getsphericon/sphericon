@@ -8,9 +8,9 @@ import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import { useResourceKind } from '../components/resourceKind.tsx'
 import { BlockSkeleton } from '../components/Skeletons.tsx'
 import { StatusLine } from '../components/StatusLine.tsx'
-import { StaffPermission } from '../generated/staff/types.gen.ts'
-import { staffWorkspacesGetOptions } from '../generated/staffee/@tanstack/react-query.gen.ts'
-import type { StaffAbuse, StaffSuspension } from '../generated/staffee/types.gen.ts'
+import { StaffPermission } from '../generated/staff-orval/models.ts'
+import type { StaffAbuse, StaffSuspension } from '../generated/staffee-orval/models.ts'
+import { getStaffWorkspacesGetSuspenseQueryOptions } from '../generated/staffee-orval/staffmember-workspaces/staffmember-workspaces.ts'
 import { Route as consoleWorkspaceRoute } from '../routes/console/_authed/_enterprise/workspaces.$workspaceId.tsx'
 import { AuditLogCard } from './AuditLogCard.tsx'
 import { DeliverabilityCard } from './deliverability.tsx'
@@ -136,10 +136,10 @@ function AbuseCard({ workspaceId, abuse }: { workspaceId: string; abuse: StaffAb
 function WorkspaceTabs({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
   const can = useStaffAccess()
-  const options = staffWorkspacesGetOptions({ path: { workspaceId } })
+  const options = getStaffWorkspacesGetSuspenseQueryOptions(workspaceId)
   const workspace = useSuspenseQuery(options).data
   const kind = useResourceKind('workspace')
-  const canReadAuditLog = can(StaffPermission.WORKSPACE_AUDIT_LOG_READ)
+  const canReadAuditLog = can(StaffPermission.workspace_audit_logread)
 
   return (
     <>
@@ -184,7 +184,7 @@ function WorkspaceTabs({ workspaceId }: { workspaceId: string }) {
               <WorkspaceSendCapCard
                 workspaceId={workspace.id}
                 sendCap={workspace.sendCap}
-                readOnly={!can(StaffPermission.WORKSPACE_SEND_CAPS_WRITE)}
+                readOnly={!can(StaffPermission.workspace_send_capswrite)}
               />
             ) : null}
             <DeliverabilityCard deliverability={workspace.deliverability} />
@@ -195,7 +195,7 @@ function WorkspaceTabs({ workspaceId }: { workspaceId: string }) {
             <AbuseCard workspaceId={workspace.id} abuse={workspace.abuse} />
             <HoldsCard
               workspaceId={workspace.id}
-              canManage={can(StaffPermission.WORKSPACE_HOLDS_WRITE)}
+              canManage={can(StaffPermission.workspace_holdswrite)}
               holds={workspace.holds}
               refreshQueryKey={options.queryKey}
             />

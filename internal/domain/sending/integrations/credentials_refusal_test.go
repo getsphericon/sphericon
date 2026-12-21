@@ -34,7 +34,7 @@ func standing(env *testhelper.TestEnv) *integrations.Standing {
 func newCredentials(t *testing.T, env *testhelper.TestEnv, s *ent.Scoped, connectionID int64) {
 	t.Helper()
 	// test writes: the save of new credentials is the operation under test: every caller asserts what it cleared
-	require.NoError(t, connections.RenewCredentials(t.Context(), s, connectionID))
+	require.NoError(t, testhelper.Module[*connections.Module](env).RenewCredentials(t.Context(), s, connectionID))
 }
 
 // A send the provider refused holds the Connection for the credentials it sent with only: one that

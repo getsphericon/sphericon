@@ -5,7 +5,9 @@ package e2e
 import (
 	"encoding/json"
 	"testing"
+	"time"
 
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
@@ -29,10 +31,24 @@ type Broadcast struct {
 
 // SendBroadcast creates a Broadcast from the Workspace's FromEmail/FromName, sets its
 // Segment to a Segment of all Contacts and schedules it for now. The send itself is an
-// asynchronous job: observe it with Inbox.Wait.
-func (w *Workspace) SendBroadcast(b Broadcast) {
+// asynchronous job: observe it with Inbox.Wait. The returned ID identifies the scheduled Broadcast.
+func (w *Workspace) SendBroadcast(b Broadcast) externalapi.EntityID {
 	w.t.Helper()
-	w.ActivateBroadcast(w.createBroadcast(b))
+	id := w.createBroadcast(b)
+	w.ActivateBroadcast(id)
+	return id
+}
+
+// RequireBroadcastSent waits for a scheduled Broadcast to finish sending. Delivery may be
+// observed in the Inbox before the Broadcast leaves the Sending state.
+func (w *Workspace) RequireBroadcastSent(id externalapi.EntityID) {
+	w.t.Helper()
+	require.EventuallyWithT(w.t, func(check *assert.CollectT) {
+		result, err := w.api.BroadcastsGet(w.t.Context(), externalapi.BroadcastsGetParams{BroadcastID: id})
+		if assert.NoError(check, err) {
+			assert.Equal(check, externalapi.BroadcastSendStateSent, result.Response.SendState)
+		}
+	}, 30*time.Second, 250*time.Millisecond)
 }
 
 // SendBroadcastTo is SendBroadcast to the Contacts of a Segment instead of all of them.

@@ -354,7 +354,7 @@
 							"type": "reference",
 							"target": {
 								"packageName": "@sphericon/analytics",
-								"packagePath": "src/generated/collect/types.gen.ts",
+								"packagePath": "src/generated/collect/models.ts",
 								"qualifiedName": "CollectIdentifyInput"
 							},
 							"name": "CollectIdentifyInput",
@@ -376,6 +376,47 @@
 					],
 					"name": "Omit",
 					"package": "typescript"
+				}
+			]
+		},
+		{
+			"id": 57,
+			"name": "JsonObject",
+			"variant": "declaration",
+			"kind": 256,
+			"flags": {},
+			"comment": {
+				"summary": [
+					{
+						"kind": "text",
+						"text": "A JSON object whose members the contract leaves open: custom field values, event properties,\nintegration params, an audit diff. One named model, so every surface's Go code has one type for\nit rather than one per field."
+					}
+				]
+			},
+			"indexSignatures": [
+				{
+					"id": 58,
+					"name": "__index",
+					"variant": "signature",
+					"kind": 8192,
+					"flags": {},
+					"parameters": [
+						{
+							"id": 59,
+							"name": "key",
+							"variant": "param",
+							"kind": 32768,
+							"flags": {},
+							"type": {
+								"type": "intrinsic",
+								"name": "string"
+							}
+						}
+					],
+					"type": {
+						"type": "intrinsic",
+						"name": "unknown"
+					}
 				}
 			]
 		},
@@ -487,6 +528,20 @@
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
+			"comment": {
+				"summary": [],
+				"blockTags": [
+					{
+						"tag": "@maxLength",
+						"content": [
+							{
+								"kind": "text",
+								"text": "320"
+							}
+						]
+					}
+				]
+			},
 			"type": {
 				"type": "intrinsic",
 				"name": "string"
@@ -520,57 +575,6 @@
 						"value": null
 					}
 				]
-			}
-		},
-		{
-			"id": 57,
-			"name": "JsonObject",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"comment": {
-				"summary": [
-					{
-						"kind": "text",
-						"text": "A JSON object whose members the contract leaves open: custom field values, event properties,\nintegration params, an audit diff. One named model, so every surface's Go code has one type for\nit rather than one per field."
-					}
-				]
-			},
-			"type": {
-				"type": "reflection",
-				"declaration": {
-					"id": 58,
-					"name": "__type",
-					"variant": "declaration",
-					"kind": 65536,
-					"flags": {},
-					"indexSignatures": [
-						{
-							"id": 59,
-							"name": "__index",
-							"variant": "signature",
-							"kind": 8192,
-							"flags": {},
-							"parameters": [
-								{
-									"id": 60,
-									"name": "key",
-									"variant": "param",
-									"kind": 32768,
-									"flags": {},
-									"type": {
-										"type": "intrinsic",
-										"name": "string"
-									}
-								}
-							],
-							"type": {
-								"type": "intrinsic",
-								"name": "unknown"
-							}
-						}
-					]
-				}
 			}
 		},
 		{
@@ -1305,6 +1309,7 @@
 			"title": "Interfaces",
 			"children": [
 				48,
+				57,
 				44
 			]
 		},
@@ -1313,7 +1318,6 @@
 			"children": [
 				56,
 				54,
-				57,
 				55
 			]
 		},
@@ -1562,27 +1566,27 @@
 		},
 		"49": {
 			"packageName": "@sphericon/analytics",
-			"packagePath": "src/generated/collect/types.gen.ts",
+			"packagePath": "src/generated/collect/models.ts",
 			"qualifiedName": "email"
 		},
 		"50": {
 			"packageName": "@sphericon/analytics",
-			"packagePath": "src/generated/collect/types.gen.ts",
+			"packagePath": "src/generated/collect/models.ts",
 			"qualifiedName": "phone"
 		},
 		"51": {
 			"packageName": "@sphericon/analytics",
-			"packagePath": "src/generated/collect/types.gen.ts",
+			"packagePath": "src/generated/collect/models.ts",
 			"qualifiedName": "subjectId"
 		},
 		"52": {
 			"packageName": "@sphericon/analytics",
-			"packagePath": "src/generated/collect/types.gen.ts",
+			"packagePath": "src/generated/collect/models.ts",
 			"qualifiedName": "identityToken"
 		},
 		"53": {
 			"packageName": "@sphericon/analytics",
-			"packagePath": "src/generated/collect/types.gen.ts",
+			"packagePath": "src/generated/collect/models.ts",
 			"qualifiedName": "traits"
 		},
 		"54": {
@@ -1597,23 +1601,18 @@
 		},
 		"56": {
 			"packageName": "@sphericon/analytics",
-			"packagePath": "src/generated/collect/types.gen.ts",
+			"packagePath": "src/generated/collect/models.ts",
 			"qualifiedName": "EmailAddress"
 		},
 		"57": {
 			"packageName": "@sphericon/analytics",
-			"packagePath": "src/generated/collect/types.gen.ts",
+			"packagePath": "src/generated/collect/models.ts",
 			"qualifiedName": "JsonObject"
 		},
 		"58": {
 			"packageName": "@sphericon/analytics",
-			"packagePath": "src/generated/collect/types.gen.ts",
-			"qualifiedName": "__type"
-		},
-		"59": {
-			"packageName": "@sphericon/analytics",
-			"packagePath": "src/generated/collect/types.gen.ts",
-			"qualifiedName": "__type.__index"
+			"packagePath": "src/generated/collect/models.ts",
+			"qualifiedName": "JsonObject.__index"
 		}
 	},
 	"files": {

@@ -78,7 +78,10 @@ func TestCollectAnswers429ForOneIPOverItsLimitWhileOthersAreServed(t *testing.T)
 	}
 	rec := postCollect(t, env, collectReq{key: fixtures.AcmeCollectKey, ip: "203.0.113.60"})
 	require.Equal(t, http.StatusTooManyRequests, rec.Code)
-	assert.NotEmpty(t, rec.Header().Get("Retry-After"))
+	assert.Equal(t, "application/problem+json", rec.Header().Get("Content-Type"))
+	retryAfter := rec.Header().Get("Retry-After")
+	require.NotEmpty(t, retryAfter)
+	assert.JSONEq(t, `{"code":"rate_limited","title":"Too Many Requests","status":429,"detail":"rate limit exceeded, retry later","retryAfter":`+retryAfter+`}`, rec.Body.String())
 
 	other := postCollect(t, env, collectReq{key: fixtures.AcmeCollectKey, ip: "203.0.113.61"})
 	assert.Equal(t, http.StatusNoContent, other.Code)

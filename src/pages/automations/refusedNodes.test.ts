@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest'
 
-import type { SiteUpdateAutomationInput } from '../../generated/site/types.gen.ts'
+import type { SiteUpdateAutomationInput } from '../../generated/site-orval/models.ts'
 import { stepId } from '../../test/payloads.ts'
-import { fieldProblems } from '../../test/problem.ts'
+import { siteFields } from '../../test/siteRefusal.ts'
 import { TRIGGER_NODE_ID } from './flowLayout.ts'
 import { refusedNodes, withoutRefusedField } from './refusedNodes.ts'
 import type { NodeRefusal } from './refusedNodes.ts'
@@ -66,11 +66,8 @@ const SENT: SiteUpdateAutomationInput = {
 // A 400 that lists these messages by location in the body sent.
 function refusal(errors: Record<string, string[]>) {
   return {
-    code: 'invalid_request',
     status: 400,
-    title: 'Bad Request',
-    detail: 'Refused',
-    errors: fieldProblems(errors),
+    fields: siteFields(errors),
   }
 }
 
@@ -184,14 +181,14 @@ test('a refusal of two nodes places each its own messages, in the order listed',
   )
 
   expect(nodes).toEqual([
-    [TRIGGER_NODE_ID, null, { localTime: ['must match HH:MM', 'a second message'] }],
+    [TRIGGER_NODE_ID, null, { localTime: ['must match HH:MM\na second message'] }],
     [stepId(22), null, { days: ['must be at most 365'] }],
   ])
 })
 
 // The page then shows it as it shows any refusal.
 test('a refusal that lists no field, or one no node holds, is placed on none', () => {
-  const unlisted = placed({ status: 400, detail: 'Refused' })
+  const unlisted = placed({ status: 400, fields: {}, form: 'Refused' })
   const empty = placed(refusal({}))
   const name = placed(refusal({ name: ['too long'] }))
   const mixed = placed(refusal({ 'steps.steps[1]': ['refused'], name: ['too long'] }))

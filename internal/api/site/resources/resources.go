@@ -17,7 +17,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/api/problem"
+	"github.com/getsphericon/sphericon/internal/api/site/siteerror"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
@@ -371,9 +371,13 @@ type Converter interface {
 	SegmentVersionsListPage(source pagination.Page[*ent.SegmentVersion]) (*siteapi.SiteSegmentVersionsListOK, error)
 	TopicAutomations(source []*ent.Automation) []siteapi.SiteTopicAutomation
 	TopicBroadcasts(source []*ent.Broadcast) []siteapi.SiteTopicBroadcast
-	// A Topic with the Automations and Broadcasts that belong to it; a write's answer lists none.
+	// A Topic list row with the kept Automations and Broadcasts that belong to it.
 	// goverter:autoMap Topic
 	TopicToResource(source topicreading.Listed) siteapi.SiteTopicResource
+	TopicCreated(source *ent.Topic) siteapi.SiteCreatedTopic
+
+	// goverter:map ArchivedAt Archived | topicChoiceArchived
+	TopicToChoice(source *ent.Topic) siteapi.SiteTopicChoice
 	TokenToResource(source *ent.APIToken) siteapi.SiteAPITokenResource
 	TokensToResources(source []*ent.APIToken) []siteapi.SiteAPITokenResource
 	// An Agent connection is an API token read with its Membership and that Membership's User loaded
@@ -1437,7 +1441,7 @@ type Converter interface {
 	// goverter:map SegmentAuthor | optAuthor
 	// goverter:map Recipients | optRecipients
 	// goverter:map Refusals | reviewRefusals
-	BroadcastReviewToResource(source broadcasts.Review) siteapi.BroadcastReview
+	BroadcastReviewToResource(source broadcasts.Review) siteapi.SiteBroadcastReview
 	// The warnings a review lists (ADR 0272): each with its code, message and the figures behind it,
 	// and for a Content check the lint finding.
 	// goverter:map Finding | optLintFinding
@@ -1545,6 +1549,7 @@ type Converter interface {
 	ContactsListPage(source pagination.Page[contacts.Listed]) *siteapi.SiteContactsListOK
 	SegmentsListPage(source pagination.Page[*ent.Segment]) (*siteapi.SiteSegmentsListOK, error)
 	TopicsListPage(source pagination.Page[topicreading.Listed]) *siteapi.SiteTopicsListOK
+	TopicChoicesListPage(source pagination.Page[*ent.Topic]) *siteapi.SiteTopicChoicesListOK
 	CustomFieldsListPage(source pagination.Page[*ent.CustomField]) *siteapi.SiteCustomFieldsListOK
 	TagsListPage(source pagination.Page[*ent.Tag]) *siteapi.SiteTagsListOK
 	TagsListForContactPage(source pagination.Page[*ent.Tag]) *siteapi.SiteTagsListForContactOK
@@ -3176,8 +3181,8 @@ func authorClient(c Converter, a ent.AuthorRecord) siteapi.OptAuthorClient {
 }
 
 // reviewRefusals are the refusals a review lists, as the problem of each would word them (ADR 0272).
-func reviewRefusals(rs []broadcasts.Refusal) []siteapi.ReviewRefusal {
-	return lo.Map(rs, func(r broadcasts.Refusal, _ int) siteapi.ReviewRefusal { return problem.ReviewRefusal(r.Err) })
+func reviewRefusals(rs []broadcasts.Refusal) []siteapi.SiteReviewRefusal {
+	return lo.Map(rs, func(r broadcasts.Refusal, _ int) siteapi.SiteReviewRefusal { return siteerror.ReviewRefusal(r.Err) })
 }
 
 // optLintFinding is the lint finding behind a Content check, absent for any other warning.

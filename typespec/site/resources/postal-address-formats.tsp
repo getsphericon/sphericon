@@ -50,10 +50,10 @@ model PostalAddressFormat {
 namespace SitePostalAddressFormats {
   /** The countries available for a Postal address. */
   @get
-  op listCountries(): PostalAddressCountries | Problem;
+  op listCountries(): PostalAddressCountries | SiteErrorResponse;
 
   /** The chosen country's Postal address format. An unknown country answers 404. */
   @get
   @route("/{country}")
-  op get(@path country: CountryCode): PostalAddressFormat | Problem;
+  op get(@path country: CountryCode): PostalAddressFormat | SiteErrorResponse;
 }

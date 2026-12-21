@@ -72,6 +72,7 @@ func TestANULInTheBodyTheQueryOrThePathNeverReachesTheHandler(t *testing.T) {
 	queryRec, querySeen := postThrough(t, "/service/contacts?email=a%00", `{}`)
 	pathRec, pathSeen := postThrough(t, "/service/contacts/1%00", `{}`)
 
+	assert.Equal(t, "service", bodyRec.Header().Get("X-Test-Renderer"))
 	assert.Equal(t, http.StatusBadRequest, bodyRec.Code)
 	assert.Equal(t, http.StatusBadRequest, queryRec.Code)
 	assert.Equal(t, http.StatusBadRequest, pathRec.Code)

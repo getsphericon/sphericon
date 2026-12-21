@@ -70,8 +70,8 @@ func TestSiteConnectionRefusesCredentialsTheProviderRejectsAtCreation(t *testing
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: acme})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 
-	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/authorization")
-	assert.NotContains(t, problem.Detail.Value, "wrong-secret")
+	assert.Contains(t, map[string]string(problem.Fields), "authorization")
+	assert.NotContains(t, testhelper.SiteMessage(problem), "wrong-secret")
 	after, err := owner.SiteConnectionsList(ctx, siteapi.SiteConnectionsListParams{WorkspaceID: acme})
 	require.NoError(t, err)
 	assert.Equal(t, before, after)
@@ -129,7 +129,7 @@ func TestSiteConnectionReplacesAuthorizationOnlyWhenTheProviderAcceptsIt(t *test
 		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiSecret": "wrong-secret"}),
 	}, update)
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/authorization")
+	assert.Contains(t, map[string]string(problem.Fields), "authorization")
 
 	// The stored credentials are still the ones the check is run on.
 	stored, err := owner.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams(update))

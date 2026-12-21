@@ -1,7 +1,7 @@
 import { ThemeIcon, Tooltip, VisuallyHidden } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
-import type { BroadcastChannel } from '../generated/site/types.gen.ts'
+import type { BroadcastChannel } from '../generated/site-orval/models.ts'
 import { channelIcons } from '../utils/channelIcons.ts'
 
 // ChannelIcon is a Channel as a dimmed icon with its name in a tooltip and, hidden, in the text: in

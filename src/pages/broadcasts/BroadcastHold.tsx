@@ -5,7 +5,7 @@ import type {
   HoldReason,
   SiteBroadcastFields,
   SiteBroadcastState,
-} from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { holdExplanation } from '../../utils/hold.ts'
 import { useContinueBroadcast } from './continueBroadcast.tsx'

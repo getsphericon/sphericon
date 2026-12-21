@@ -3,9 +3,12 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { numberOrNull } from '../../forms/fieldState.ts'
-import { siteEventsPropertyKeysOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { EntryPolicy } from '../../generated/site/types.gen.ts'
-import { zEntryCooldownHours, zEntryPolicy } from '../../generated/site/zod.gen.ts'
+import {
+  EntryCooldownHours as zEntryCooldownHours,
+  EntryPolicy as zEntryPolicy,
+} from '../../generated/site-orval/forms.ts'
+import type { EntryPolicy } from '../../generated/site-orval/models.ts'
+import { getSiteEventsPropertyKeysQueryOptions } from '../../generated/site-orval/site-events/site-events.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { boundsOf } from '../../utils/bounds.ts'
 import { entryPolicyOf } from './definition.ts'
@@ -93,7 +96,7 @@ export function EnrollmentKeyControl({
   const { workspaceId } = workspaceRoute.useParams()
   const trimmed = action.trim()
   const keys = useQuery({
-    ...siteEventsPropertyKeysOptions({ path: { workspaceId }, query: { action: trimmed } }),
+    ...getSiteEventsPropertyKeysQueryOptions(workspaceId, { action: trimmed }),
     enabled: trimmed !== '',
   })
 

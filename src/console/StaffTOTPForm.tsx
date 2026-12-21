@@ -5,11 +5,13 @@ import { refusedBy } from '../forms/refusals.ts'
 import type { Refused } from '../forms/refusals.ts'
 import { SaveForm } from '../forms/SaveForm.tsx'
 import { useAppForm } from '../forms/useAppForm.ts'
-import { staffSessionTotpConfirmationCreateMutation } from '../generated/staff/@tanstack/react-query.gen.ts'
-import { zStaffReconfirmTotpInput } from '../generated/staff/zod.gen.ts'
-import { useResourceMutation } from '../hooks/useResourceMutation.ts'
+import { StaffReconfirmTOTPInput as zStaffReconfirmTotpInput } from '../generated/staff-orval/forms.ts'
+import { useStaffSessionTotpConfirmationCreate } from '../generated/staff-orval/staffmember-auth/staffmember-auth.ts'
+import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 
 export function StaffTOTPForm({ onConfirmed }: { onConfirmed: () => void }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { code: '' },
@@ -19,15 +21,21 @@ export function StaffTOTPForm({ onConfirmed }: { onConfirmed: () => void }) {
         refusedBy(formApi, save(value.code)),
     },
   })
-  const reconfirm = useResourceMutation({
-    mutation: { ...staffSessionTotpConfirmationCreateMutation(), gcTime: 0 },
-    errorTitle: t(($) => $.console.reconfirm.errorTitle),
-    form,
-    onDone: onConfirmed,
+  const reconfirm = useStaffSessionTotpConfirmationCreate({
+    mutation: {
+      gcTime: 0,
+      onSuccess: onConfirmed,
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.console.reconfirm.errorTitle),
+          form,
+        ),
+    },
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(code: string) {
-    await reconfirm.mutateAsync({ body: { code } })
+    await reconfirm.mutateAsync({ data: { code } })
   }
 
   return (

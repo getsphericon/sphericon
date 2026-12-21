@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type {
   SiteAnalyticsClickCohort,
   SiteAnalyticsSurfaces,
-} from '../../../generated/site/types.gen.ts'
+} from '../../../generated/site-orval/models.ts'
 import { clickRateChange } from './periodChange.ts'
 import { PeriodStatCard } from './PeriodStatCard.tsx'
 

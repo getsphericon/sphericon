@@ -23,7 +23,7 @@ func TestSiteBroadcastTextItsChannelCannotSendIsRefusedAtTheText(t *testing.T) {
 	env.AcmeTwilio(t)
 	env.AcmeTelegram(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	text := testhelper.FieldPointer("content.text")
+	text := "content.text"
 	revision := func(id siteapi.EntityID) siteapi.Revision {
 		return siteapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(id)))
 	}
@@ -52,9 +52,9 @@ func TestSiteBroadcastTextItsChannelCannotSendIsRefusedAtTheText(t *testing.T) {
 				err := op(b.id)
 
 				refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-				details := testhelper.FieldDetails(refused.Errors)
+				details := map[string]string(refused.Fields)
 				require.Contains(t, details, text, "the refusal is placed on the text")
-				assert.Contains(t, details[text][0], b.detail)
+				assert.Contains(t, details[text], b.detail)
 			})
 		}
 	}
@@ -69,6 +69,6 @@ func TestSiteBroadcastReviewListsTheTextItsChannelCannotSend(t *testing.T) {
 	review, err := c.SiteBroadcastsReview(t.Context(), siteapi.SiteBroadcastsReviewParams{WorkspaceID: acme(), BroadcastID: idStr(fixtures.BroadcastSmsBlankDraftID)})
 
 	require.NoError(t, err)
-	assert.Equal(t, []string{"/content/text"}, lo.Map(review.Refusals, func(r siteapi.ReviewRefusal, _ int) string { return r.Field.Value }))
+	assert.Equal(t, []string{"content.text"}, lo.Map(review.Refusals, func(r siteapi.SiteReviewRefusal, _ int) string { return r.Field.Value }))
 	assert.Contains(t, review.Refusals[0].Message, "the text is empty")
 }

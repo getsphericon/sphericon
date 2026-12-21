@@ -1,30 +1,36 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 
-import {
-  handleSitePostalAddressFormatsGet,
-  handleSitePostalAddressFormatsListCountries,
-  handleSiteWorkspacesDelete,
-  handleSiteWorkspacesGet,
-  handleSiteWorkspacesGetControlGroup,
-  handleSiteWorkspacesGetControlGroupReport,
-  handleSiteWorkspacesGetRevenueSettings,
-  handleSiteWorkspacesGetSendingRules,
-  handleSiteWorkspacesLeave,
-  handleSiteWorkspacesList,
-  handleSiteWorkspacesUpdate,
-} from '../../../generated/site/msw.gen.ts'
-import { PostalAddressField } from '../../../generated/site/types.gen.ts'
+import { PostalAddressField } from '../../../generated/site-orval/models.ts'
 import type {
   PostalAddressFormat,
   SiteUpdateWorkspaceInput,
   SiteWorkspaceResource,
-} from '../../../generated/site/types.gen.ts'
+} from '../../../generated/site-orval/models.ts'
+import { getSitePostalAddressFormatsListCountriesMockHandler } from '../../../generated/site-orval/site-postal-address-formats/site-postal-address-formats.msw.ts'
+import {
+  getSitePostalAddressFormatsGetUrl,
+  getSitePostalAddressFormatsListCountriesUrl,
+} from '../../../generated/site-orval/site-postal-address-formats/site-postal-address-formats.ts'
+import {
+  getSiteWorkspacesGetRevenueSettingsMockHandler,
+  getSiteWorkspacesGetSendingRulesMockHandler,
+  getSiteWorkspacesGetControlGroupMockHandler,
+  getSiteWorkspacesGetControlGroupReportMockHandler,
+  getSiteWorkspacesListMockHandler,
+  getSiteWorkspacesGetMockHandler,
+} from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
+import {
+  getSiteWorkspacesListUrl,
+  getSiteWorkspacesGetUrl,
+  getSiteWorkspacesUpdateUrl,
+  getSiteWorkspacesDeleteUrl,
+  getSiteWorkspacesLeaveUrl,
+} from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { Route as generalRoute } from '../../../routes/workspaces/$workspaceId/settings/index.tsx'
 import { answerOf } from '../../../test/answers.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../../test/payloads.ts'
-import { problem } from '../../../test/problem.ts'
 import { readAgain } from '../../../test/queryClients.ts'
 import { recording } from '../../../test/recording.ts'
 import type { Screen } from '../../../test/renderWithProviders.tsx'
@@ -32,6 +38,7 @@ import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { revisioned } from '../../../test/revisioned.ts'
 import { routeMount } from '../../../test/routeMount.ts'
 import { settingOf } from '../../../test/settings.ts'
+import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
 import { GeneralPage } from './general.tsx'
 
@@ -43,14 +50,12 @@ async function openSetting(screen: Screen, pencil: string) {
   return screen.getByRole('dialog')
 }
 
-const countries = handleSitePostalAddressFormatsListCountries({
-  body: {
-    items: [
-      { code: 'DE', name: 'Germany' },
-      { code: 'US', name: 'United States' },
-      { code: 'HK', name: 'Hong Kong' },
-    ],
-  },
+const countries = getSitePostalAddressFormatsListCountriesMockHandler({
+  items: [
+    { code: 'DE', name: 'Germany' },
+    { code: 'US', name: 'United States' },
+    { code: 'HK', name: 'Hong Kong' },
+  ],
 })
 
 const FORMATS = new Map<string, PostalAddressFormat>([
@@ -58,16 +63,16 @@ const FORMATS = new Map<string, PostalAddressFormat>([
     'DE',
     {
       fields: [
-        PostalAddressField.LINE1,
-        PostalAddressField.LINE2,
-        PostalAddressField.LINE3,
-        PostalAddressField.POSTAL_CODE,
-        PostalAddressField.LOCALITY,
+        PostalAddressField.line1,
+        PostalAddressField.line2,
+        PostalAddressField.line3,
+        PostalAddressField.postalCode,
+        PostalAddressField.locality,
       ],
       required: [
-        PostalAddressField.LINE1,
-        PostalAddressField.POSTAL_CODE,
-        PostalAddressField.LOCALITY,
+        PostalAddressField.line1,
+        PostalAddressField.postalCode,
+        PostalAddressField.locality,
       ],
       regions: [],
     },
@@ -76,18 +81,18 @@ const FORMATS = new Map<string, PostalAddressFormat>([
     'US',
     {
       fields: [
-        PostalAddressField.LINE1,
-        PostalAddressField.LINE2,
-        PostalAddressField.LINE3,
-        PostalAddressField.LOCALITY,
-        PostalAddressField.REGION,
-        PostalAddressField.POSTAL_CODE,
+        PostalAddressField.line1,
+        PostalAddressField.line2,
+        PostalAddressField.line3,
+        PostalAddressField.locality,
+        PostalAddressField.region,
+        PostalAddressField.postalCode,
       ],
       required: [
-        PostalAddressField.LINE1,
-        PostalAddressField.LOCALITY,
-        PostalAddressField.REGION,
-        PostalAddressField.POSTAL_CODE,
+        PostalAddressField.line1,
+        PostalAddressField.locality,
+        PostalAddressField.region,
+        PostalAddressField.postalCode,
       ],
       regions: [{ code: 'CA', name: 'California' }],
     },
@@ -96,40 +101,44 @@ const FORMATS = new Map<string, PostalAddressFormat>([
     'HK',
     {
       fields: [
-        PostalAddressField.LINE1,
-        PostalAddressField.LINE2,
-        PostalAddressField.LINE3,
-        PostalAddressField.LOCALITY,
-        PostalAddressField.REGION,
+        PostalAddressField.line1,
+        PostalAddressField.line2,
+        PostalAddressField.line3,
+        PostalAddressField.locality,
+        PostalAddressField.region,
       ],
-      required: [PostalAddressField.LINE1, PostalAddressField.REGION],
+      required: [PostalAddressField.line1, PostalAddressField.region],
       regions: [{ code: 'Kowloon', name: 'Kowloon' }],
     },
   ],
 ])
 
-const formats = handleSitePostalAddressFormatsGet(({ params }) =>
-  HttpResponse.json(answerOf(FORMATS, params.country)),
+const formats = http.get<{ country: string }>(
+  getSitePostalAddressFormatsGetUrl(':country'),
+  ({ params }) => HttpResponse.json(answerOf(FORMATS, params.country)),
 )
 
-const revenueSettings = handleSiteWorkspacesGetRevenueSettings({
-  body: {
-    reportingCurrency: null,
-    attributionWindowDays: 5,
-    revision: 1,
-    authoritativeOrderFeeds: [],
-  },
+const revenueSettings = getSiteWorkspacesGetRevenueSettingsMockHandler({
+  reportingCurrency: null,
+  attributionWindowDays: 5,
+  revision: 1,
+  authoritativeOrderFeeds: [],
 })
 
-const sendingRules = handleSiteWorkspacesGetSendingRules({
-  body: { frequencyCaps: [], sendingWindows: [], revision: 1 },
+const sendingRules = getSiteWorkspacesGetSendingRulesMockHandler({
+  frequencyCaps: [],
+  sendingWindows: [],
+  revision: 1,
 })
 
 const controlGroup = [
-  handleSiteWorkspacesGetControlGroup({
-    body: { enabled: false, share: 5, startedAt: null, revision: 1 },
+  getSiteWorkspacesGetControlGroupMockHandler({
+    enabled: false,
+    share: 5,
+    startedAt: null,
+    revision: 1,
   }),
-  handleSiteWorkspacesGetControlGroupReport({ body: { periods: [] } }),
+  getSiteWorkspacesGetControlGroupReportMockHandler({ periods: [] }),
 ]
 
 const workspace: SiteWorkspaceResource = workspacePayload({
@@ -143,24 +152,29 @@ beforeEach(() => {
 
 // The handlers that serve the Workspace as the list and the read give it.
 const workspaceHandlers = (ws: SiteWorkspaceResource) => [
-  handleSiteWorkspacesList({ body: [ws] }),
-  handleSiteWorkspacesGet({ body: ws }),
+  getSiteWorkspacesListMockHandler([ws]),
+  getSiteWorkspacesGetMockHandler(ws),
 ]
 
 test('renames the workspace in its modal', async () => {
   const stored = revisioned<SiteWorkspaceResource>({ ...workspace, revision: 1 })
   const puts: SiteUpdateWorkspaceInput[] = []
   worker.use(
-    handleSiteWorkspacesList(() => HttpResponse.json([stored.current])),
-    handleSiteWorkspacesGet(() => HttpResponse.json(stored.current)),
-    handleSiteWorkspacesUpdate(async ({ request }) => {
-      const body = await request.json()
-      puts.push(body)
-      return stored.write(
-        () => ({ name: body.name }),
-        (current) => HttpResponse.json({ workspace: current, warnings: {} }),
-      )
-    }),
+    http.get(getSiteWorkspacesListUrl(), () => HttpResponse.json([stored.current])),
+    http.get<{ workspaceId: string }>(getSiteWorkspacesGetUrl(':workspaceId'), () =>
+      HttpResponse.json(stored.current),
+    ),
+    http.put<{ workspaceId: string }, SiteUpdateWorkspaceInput>(
+      getSiteWorkspacesUpdateUrl(':workspaceId'),
+      async ({ request }) => {
+        const body = await request.json()
+        puts.push(body)
+        return stored.write(
+          () => ({ name: body.name }),
+          (current) => HttpResponse.json({ workspace: current, warnings: {} }),
+        )
+      },
+    ),
   )
 
   const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
@@ -205,16 +219,21 @@ test('workspace:timezone sets the time zone in its modal', async () => {
   const stored = revisioned<SiteWorkspaceResource>({ ...workspace, revision: 1 })
   const bodies: unknown[] = []
   worker.use(
-    handleSiteWorkspacesList(() => HttpResponse.json([stored.current])),
-    handleSiteWorkspacesGet(() => HttpResponse.json(stored.current)),
-    handleSiteWorkspacesUpdate(async ({ request }) => {
-      const body = await request.json()
-      bodies.push(body)
-      return stored.write(
-        (current) => ({ timezone: body.timezone ?? current.timezone }),
-        (current) => HttpResponse.json({ workspace: current, warnings: {} }),
-      )
-    }),
+    http.get(getSiteWorkspacesListUrl(), () => HttpResponse.json([stored.current])),
+    http.get<{ workspaceId: string }>(getSiteWorkspacesGetUrl(':workspaceId'), () =>
+      HttpResponse.json(stored.current),
+    ),
+    http.put<{ workspaceId: string }, SiteUpdateWorkspaceInput>(
+      getSiteWorkspacesUpdateUrl(':workspaceId'),
+      async ({ request }) => {
+        const body = await request.json()
+        bodies.push(body)
+        return stored.write(
+          (current) => ({ timezone: body.timezone ?? current.timezone }),
+          (current) => HttpResponse.json({ workspace: current, warnings: {} }),
+        )
+      },
+    ),
   )
 
   const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
@@ -254,11 +273,13 @@ test('Cancel drops the edit of a setting', async () => {
 
 test('without workspace:timezone the time zone shows as text', async () => {
   worker.use(
-    handleSiteWorkspacesList({
-      body: [{ ...workspace, role: 'member', permissions: ['workspace:update'] }],
-    }),
-    handleSiteWorkspacesGet({
-      body: { ...workspace, role: 'member', permissions: ['workspace:update'] },
+    getSiteWorkspacesListMockHandler([
+      { ...workspace, role: 'member', permissions: ['workspace:update'] },
+    ]),
+    getSiteWorkspacesGetMockHandler({
+      ...workspace,
+      role: 'member',
+      permissions: ['workspace:update'],
     }),
   )
 
@@ -274,7 +295,9 @@ test('without workspace:timezone the time zone shows as text', async () => {
 })
 
 test('shows an error alert when the workspaces fail to load', async () => {
-  worker.use(handleSiteWorkspacesList(() => problem(500, { detail: 'boom' })))
+  worker.use(
+    http.get(getSiteWorkspacesListUrl(), () => siteRefusal(500, { fields: {}, form: 'boom' })),
+  )
   const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
 
   await expect.element(screen.getByRole('alert', { name: /Failed to load/ })).toBeInTheDocument()
@@ -284,16 +307,19 @@ test('workspace:delete deletes the workspace only after typing its name, which t
   const posts: string[] = []
   worker.use(
     ...workspaceHandlers(workspace),
-    handleSiteWorkspacesDelete(async ({ request }) => {
-      posts.push(await request.text())
-      return HttpResponse.json({
-        id: workspace.id,
-        name: workspace.name,
-        discardedAt: '2026-02-01T00:00:00Z',
-        eraseAt: '2026-03-03T00:00:00Z',
-        onlyOwner: false,
-      })
-    }),
+    http.delete<{ workspaceId: string }>(
+      getSiteWorkspacesDeleteUrl(':workspaceId'),
+      async ({ request }) => {
+        posts.push(await request.text())
+        return HttpResponse.json({
+          id: workspace.id,
+          name: workspace.name,
+          discardedAt: '2026-02-01T00:00:00Z',
+          eraseAt: '2026-03-03T00:00:00Z',
+          onlyOwner: false,
+        })
+      },
+    ),
   )
 
   const { screen, router } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
@@ -312,11 +338,13 @@ test('workspace:delete deletes the workspace only after typing its name, which t
 
 test('without workspace:delete the workspace can be left but not deleted', async () => {
   worker.use(
-    handleSiteWorkspacesList({
-      body: [{ ...workspace, role: 'admin', permissions: ['workspace:update'] }],
-    }),
-    handleSiteWorkspacesGet({
-      body: { ...workspace, role: 'admin', permissions: ['workspace:update'] },
+    getSiteWorkspacesListMockHandler([
+      { ...workspace, role: 'admin', permissions: ['workspace:update'] },
+    ]),
+    getSiteWorkspacesGetMockHandler({
+      ...workspace,
+      role: 'admin',
+      permissions: ['workspace:update'],
     }),
   )
 
@@ -332,7 +360,7 @@ test('leaves the workspace after confirmation', async () => {
   let left = false
   worker.use(
     ...workspaceHandlers({ ...workspace, role: 'member', permissions: [] }),
-    handleSiteWorkspacesLeave(() => {
+    http.delete<{ workspaceId: string }>(getSiteWorkspacesLeaveUrl(':workspaceId'), () => {
       left = true
       return new HttpResponse(null, { status: 204 })
     }),
@@ -352,11 +380,10 @@ test('leaves the workspace after confirmation', async () => {
 test('keeps the workspace and says why when the only owner tries to leave', async () => {
   worker.use(
     ...workspaceHandlers(workspace),
-    handleSiteWorkspacesLeave(() =>
-      problem(400, {
-        title: 'cannot leave as the only owner',
-        detail:
-          'you are the only owner: make another member an owner or delete the workspace first',
+    http.delete<{ workspaceId: string }>(getSiteWorkspacesLeaveUrl(':workspaceId'), () =>
+      siteRefusal(400, {
+        fields: {},
+        form: 'you are the only owner: make another member an owner or delete the workspace first',
       }),
     ),
   )
@@ -374,16 +401,21 @@ test('keeps the workspace and says why when the only owner tries to leave', asyn
 test('two settings of one Workspace save in turn, and the last write wins', async () => {
   const stored = revisioned<SiteWorkspaceResource>({ ...workspace, revision: 1 })
   worker.use(
-    handleSiteWorkspacesList(() => HttpResponse.json([stored.current])),
-    handleSiteWorkspacesGet(() => HttpResponse.json(stored.current)),
+    http.get(getSiteWorkspacesListUrl(), () => HttpResponse.json([stored.current])),
+    http.get<{ workspaceId: string }>(getSiteWorkspacesGetUrl(':workspaceId'), () =>
+      HttpResponse.json(stored.current),
+    ),
     // The name and the time zone are fields of the one update, which sends the Workspace as read.
-    handleSiteWorkspacesUpdate(async ({ request }) => {
-      const { name, timezone } = await request.json()
-      return stored.write(
-        (current) => ({ name, timezone: timezone ?? current.timezone }),
-        (current) => HttpResponse.json({ workspace: current, warnings: {} }),
-      )
-    }),
+    http.put<{ workspaceId: string }, SiteUpdateWorkspaceInput>(
+      getSiteWorkspacesUpdateUrl(':workspaceId'),
+      async ({ request }) => {
+        const { name, timezone } = await request.json()
+        return stored.write(
+          (current) => ({ name, timezone: timezone ?? current.timezone }),
+          (current) => HttpResponse.json({ workspace: current, warnings: {} }),
+        )
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
 
@@ -458,14 +490,15 @@ const california = {
 test('an address the server refuses shows each message under its field', async () => {
   worker.use(
     ...workspaceHandlers(california),
-    handleSiteWorkspacesUpdate(() =>
-      problem(400, {
-        title: 'Validation failed',
-        errors: {
-          'postalAddress.line1': ['This field is required'],
-          'postalAddress.postalCode': ['This field is required'],
-        },
-      }),
+    http.put<{ workspaceId: string }, SiteUpdateWorkspaceInput>(
+      getSiteWorkspacesUpdateUrl(':workspaceId'),
+      () =>
+        siteRefusal(400, {
+          fields: {
+            'postalAddress.line1': 'This field is required',
+            'postalAddress.postalCode': 'This field is required',
+          },
+        }),
     ),
   )
   const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
@@ -490,7 +523,8 @@ test('renames a workspace with its address as read', async () => {
   const writes: SiteUpdateWorkspaceInput[] = []
   worker.use(
     ...workspaceHandlers(stored),
-    handleSiteWorkspacesUpdate(
+    http.put<{ workspaceId: string }, SiteUpdateWorkspaceInput>(
+      getSiteWorkspacesUpdateUrl(':workspaceId'),
       recording(writes, { workspace: { ...stored, name: 'Renamed' }, warnings: {} }),
     ),
   )
@@ -508,17 +542,18 @@ test('the country list and the address format are read together, and a save does
   const held = Promise.withResolvers<undefined>()
   worker.use(
     ...workspaceHandlers(california),
-    handleSitePostalAddressFormatsListCountries(async () => {
+    http.get(getSitePostalAddressFormatsListCountriesUrl(), async () => {
       reads.push('countries')
       await held.promise
       return HttpResponse.json({ items: [{ code: 'US', name: 'United States' }] })
     }),
-    handleSitePostalAddressFormatsGet(({ params }) => {
+    http.get<{ country: string }>(getSitePostalAddressFormatsGetUrl(':country'), ({ params }) => {
       reads.push(`format ${params.country}`)
       return HttpResponse.json(answerOf(FORMATS, params.country))
     }),
-    handleSiteWorkspacesUpdate(() =>
-      HttpResponse.json({ workspace: { ...california, name: 'Renamed' }, warnings: {} }),
+    http.put<{ workspaceId: string }, SiteUpdateWorkspaceInput>(
+      getSiteWorkspacesUpdateUrl(':workspaceId'),
+      () => HttpResponse.json({ workspace: { ...california, name: 'Renamed' }, warnings: {} }),
     ),
   )
   const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
@@ -538,14 +573,17 @@ test('choosing another country starts a blank address in it', async () => {
   const writes: SiteUpdateWorkspaceInput[] = []
   worker.use(
     ...workspaceHandlers(california),
-    handleSiteWorkspacesUpdate(async ({ request }) => {
-      const body = await request.json()
-      writes.push(body)
-      return HttpResponse.json({
-        workspace: { ...california, postalAddress: body.postalAddress },
-        warnings: {},
-      })
-    }),
+    http.put<{ workspaceId: string }, SiteUpdateWorkspaceInput>(
+      getSiteWorkspacesUpdateUrl(':workspaceId'),
+      async ({ request }) => {
+        const body = await request.json()
+        writes.push(body)
+        return HttpResponse.json({
+          workspace: { ...california, postalAddress: body.postalAddress },
+          warnings: {},
+        })
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
   const dialog = await openSetting(screen, 'Edit postal address')
@@ -577,7 +615,10 @@ test('clearing the country saves a null postal address', async () => {
   const writes: SiteUpdateWorkspaceInput[] = []
   worker.use(
     ...workspaceHandlers(california),
-    handleSiteWorkspacesUpdate(recording(writes, { workspace, warnings: {} })),
+    http.put<{ workspaceId: string }, SiteUpdateWorkspaceInput>(
+      getSiteWorkspacesUpdateUrl(':workspaceId'),
+      recording(writes, { workspace, warnings: {} }),
+    ),
   )
   const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
   const dialog = await openSetting(screen, 'Edit postal address')
@@ -590,11 +631,12 @@ test('clearing the country saves a null postal address', async () => {
 test('shows a nested postal address refusal on its field', async () => {
   worker.use(
     ...workspaceHandlers(california),
-    handleSiteWorkspacesUpdate(() =>
-      problem(400, {
-        title: 'Validation failed',
-        errors: { 'postalAddress.line1': ['Enter a street address or PO box.'] },
-      }),
+    http.put<{ workspaceId: string }, SiteUpdateWorkspaceInput>(
+      getSiteWorkspacesUpdateUrl(':workspaceId'),
+      () =>
+        siteRefusal(400, {
+          fields: { 'postalAddress.line1': 'Enter a street address or PO box.' },
+        }),
     ),
   )
   const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
@@ -616,22 +658,27 @@ test('shows a successful save warning on the postal code until it changes', asyn
   ])
   let stored = california
   worker.use(
-    handleSiteWorkspacesList(() => HttpResponse.json([stored])),
-    handleSiteWorkspacesGet(() => HttpResponse.json(stored)),
-    handleSiteWorkspacesUpdate(async ({ request }) => {
-      const { name, postalAddress } = await request.json()
-      const postalCode = postalAddress?.postalCode ?? stored.postalAddress.postalCode
-      stored = {
-        ...stored,
-        name,
-        postalAddress: { ...stored.postalAddress, postalCode },
-        revision: stored.revision + 1,
-      }
-      return HttpResponse.json({
-        workspace: stored,
-        warnings: answerOf(warningsFor, postalAddress?.postalCode),
-      })
-    }),
+    http.get(getSiteWorkspacesListUrl(), () => HttpResponse.json([stored])),
+    http.get<{ workspaceId: string }>(getSiteWorkspacesGetUrl(':workspaceId'), () =>
+      HttpResponse.json(stored),
+    ),
+    http.put<{ workspaceId: string }, SiteUpdateWorkspaceInput>(
+      getSiteWorkspacesUpdateUrl(':workspaceId'),
+      async ({ request }) => {
+        const { name, postalAddress } = await request.json()
+        const postalCode = postalAddress?.postalCode ?? stored.postalAddress.postalCode
+        stored = {
+          ...stored,
+          name,
+          postalAddress: { ...stored.postalAddress, postalCode },
+          revision: stored.revision + 1,
+        }
+        return HttpResponse.json({
+          workspace: stored,
+          warnings: answerOf(warningsFor, postalAddress?.postalCode),
+        })
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
   const address = settingOf(screen, 'Postal address')

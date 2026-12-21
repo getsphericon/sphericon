@@ -1,18 +1,21 @@
+import { http } from 'msw'
+import type { PathParams } from 'msw'
 import { expect, test } from 'vitest'
 
-import {
-  handleSiteWorkspacesCreate,
-  handleSiteWorkspacesList,
-} from '../../generated/site/msw.gen.ts'
-import type { SiteWorkspaceResource } from '../../generated/site/types.gen.ts'
+import type {
+  SiteWorkspaceResource,
+  SiteCreateWorkspaceInput,
+} from '../../generated/site-orval/models.ts'
+import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
+import { getSiteWorkspacesCreateUrl } from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { Route as overviewRoute } from '../../routes/workspaces/$workspaceId/index.tsx'
 import { Route as newWorkspaceRoute } from '../../routes/workspaces/new.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { CreateWorkspacePage } from './create.tsx'
 
@@ -25,8 +28,9 @@ const existing: SiteWorkspaceResource = workspacePayload({
 test('a User with no workspace creates one by name and lands in it', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteWorkspacesList({ body: [] }),
-    handleSiteWorkspacesCreate(
+    getSiteWorkspacesListMockHandler([]),
+    http.post<PathParams, SiteCreateWorkspaceInput>(
+      getSiteWorkspacesCreateUrl(),
       recording(bodies, { ...existing, id: 'NewWs001', name: 'Brand' }, 201),
     ),
   )
@@ -48,7 +52,7 @@ test('a User with no workspace creates one by name and lands in it', async () =>
 })
 
 test('a User with workspaces can cancel back to the app', async () => {
-  worker.use(handleSiteWorkspacesList({ body: [existing] }))
+  worker.use(getSiteWorkspacesListMockHandler([existing]))
   const { screen } = await renderWithRouter(<CreateWorkspacePage />, MOUNT)
 
   await expect.element(screen.getByRole('link', { name: 'Cancel' })).toBeInTheDocument()
@@ -56,11 +60,12 @@ test('a User with workspaces can cancel back to the app', async () => {
 
 test('an unverified User is told to verify the email first', async () => {
   worker.use(
-    handleSiteWorkspacesList({ body: [] }),
-    handleSiteWorkspacesCreate(() =>
-      problem(403, {
+    getSiteWorkspacesListMockHandler([]),
+    http.post<PathParams, SiteCreateWorkspaceInput>(getSiteWorkspacesCreateUrl(), () =>
+      siteRefusal(403, {
+        fields: {},
+        form: 'verify your email first: follow the link we sent to your address',
         code: 'email_verification_required',
-        detail: 'verify your email first: follow the link we sent to your address',
       }),
     ),
   )

@@ -1,7 +1,8 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
 
-import { StaffLicenseFeature } from '../../../generated/staff/types.gen.ts'
-import { hasErrorStatus } from '../../../utils/apiErrors.ts'
+import { StaffLicenseFeature } from '../../../generated/staff-orval/models.ts'
+import { clearStaffQueries } from '../../../queryClient.ts'
+import { hasStaffErrorStatus } from '../../../utils/apiErrors.ts'
 import { Route as consoleLoginRoute } from '../sign-in.tsx'
 
 export const Route = createFileRoute('/console/_authed')({
@@ -13,18 +14,21 @@ export const Route = createFileRoute('/console/_authed')({
   // signed-in Staff member reads the License, so no permission decides it. Both are read in
   // parallel and an expired License key shows in the next read (ADR 0035).
   beforeLoad: async ({ context }) => {
-    const { staffMeGetOptions, staffInstanceGetLicenseOptions } =
-      await import('../../../generated/staff/@tanstack/react-query.gen.ts')
+    const [{ getStaffMeGetQueryOptions }, { getStaffInstanceGetLicenseQueryOptions }] =
+      await Promise.all([
+        import('../../../generated/staff-orval/staff-member/staff-member.ts'),
+        import('../../../generated/staff-orval/staffmember-instance/staffmember-instance.ts'),
+      ])
     const [staff, license] = await Promise.all([
-      context.queryClient.query({ ...staffMeGetOptions(), retry: false }),
-      context.queryClient.query({ ...staffInstanceGetLicenseOptions(), retry: false }),
+      context.queryClient.query({ ...getStaffMeGetQueryOptions(), retry: false }),
+      context.queryClient.query({ ...getStaffInstanceGetLicenseQueryOptions(), retry: false }),
     ]).catch((error: unknown) => {
-      if (hasErrorStatus(error, [401, 404])) {
-        context.queryClient.clear()
+      if (hasStaffErrorStatus(error, [401, 404])) {
+        clearStaffQueries(context.queryClient)
       }
       throw redirect({ to: consoleLoginRoute.to })
     })
-    const enterprise = license.features.includes(StaffLicenseFeature.STAFF)
+    const enterprise = license.features.includes(StaffLicenseFeature.staff)
     return { staff, enterprise }
   },
 })

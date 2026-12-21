@@ -28,7 +28,7 @@ func requireReleaseRefused(t *testing.T, c *siteapi.Client) {
 	t.Helper()
 	_, err := c.SiteInstanceGetRelease(t.Context())
 	refused := testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	assert.Equal(t, siteapi.ProblemCodePermissionRequired, refused.Code)
+	assert.NotEmpty(t, testhelper.SiteMessage(refused))
 }
 
 // John owns Acme, the oldest Workspace, and Jane owns Globex: an owner of any Workspace is told.

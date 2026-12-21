@@ -1,7 +1,7 @@
 import { Badge, Box, Group, Progress, Stack, Text, Title } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
-import type { SendCap } from '../../generated/site/types.gen.ts'
+import type { SendCap } from '../../generated/site-orval/models.ts'
 
 // The Workspace's Send cap (ADR 0067): the platform's limit on its sends per rolling 24 hours across
 // every provider, which the Workspace only reads, and how much of it the last 24 hours used. It is

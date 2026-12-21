@@ -52,7 +52,7 @@ func TestTurningConfirmedOptInOffWithoutTheConsentStatementIsRefusedAndThePolicy
 	_, err := turnOffConfirmedOptIn(t, owner, fixtures.UnstatedConfirmingID, false)
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Equal(t, siteapi.ProblemCodeConsentStatementRequired, refused.Code)
+	assert.Equal(t, siteapi.SiteErrorCodeConsentStatementRequired, refused.Code.Value)
 	ws := env.DB.Workspace.GetX(t.Context(), fixtures.UnstatedConfirmingID)
 	assert.True(t, ws.RequireConfirmedOptIn, "the policy stays on")
 	assert.Nil(t, ws.ConsentStatedAt, "nothing is stated")

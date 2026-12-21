@@ -1,6 +1,6 @@
 import { Button, Stack, Text } from '@mantine/core'
 import { startRegistration } from '@simplewebauthn/browser'
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { useSuspenseQuery, useMutation } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 
@@ -10,17 +10,18 @@ import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
+import { Name as zName } from '../../generated/site-orval/forms.ts'
+import type { SitePasskey, SitePasskeyList } from '../../generated/site-orval/models.ts'
 import {
-  sitePasskeysListOptions,
-  sitePasskeysRemoveMutation,
-  sitePasskeysRenameMutation,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
-import { sitePasskeysChallengeCreate, sitePasskeysCreate } from '../../generated/site/sdk.gen.ts'
-import type { SitePasskey, SitePasskeyList } from '../../generated/site/types.gen.ts'
-import { zName } from '../../generated/site/zod.gen.ts'
+  sitePasskeysChallengeCreate,
+  sitePasskeysCreate,
+  getSitePasskeysListSuspenseQueryOptions,
+  useSitePasskeysRename,
+  useSitePasskeysRemove,
+} from '../../generated/site-orval/site-passkeys/site-passkeys.ts'
 import { useActionModal } from '../../hooks/useActionModal.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { ProofGate, ProofPasswordField } from './ProofGate.tsx'
 import { SecurityBlock, SecurityRow, SecurityRows, SecuritySection } from './SecuritySection.tsx'
 
@@ -32,17 +33,16 @@ interface AddPasskey {
 // The browser's side of a registration (ADR 0052): the server's creation options go to the
 // authenticator and its answer goes back, with the name and the proof of identity.
 async function addPasskey(input: AddPasskey) {
-  const begun = await sitePasskeysChallengeCreate({ throwOnError: true })
-  const credential = await startRegistration({ optionsJSON: begun.data.options })
-  return sitePasskeysCreate({
-    body: { ...input, credential: { ...credential } },
-    throwOnError: true,
-  })
+  const begun = await sitePasskeysChallengeCreate()
+  const credential = await startRegistration({ optionsJSON: begun.options })
+  return sitePasskeysCreate({ ...input, credential: { ...credential } })
 }
 
 // AddPasskeyForm names the new Passkey and gives the proof before the browser's authenticator
 // answers.
 function AddPasskeyForm({ passwordless, onClose }: { passwordless: boolean; onClose: () => void }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { name: '', currentPassword: '' },
@@ -59,12 +59,18 @@ function AddPasskeyForm({ passwordless, onClose }: { passwordless: boolean; onCl
         refusedBy(formApi, save(value)),
     },
   })
-  const add = useResourceMutation({
-    mutation: { mutationFn: addPasskey },
-    successMessage: t(($) => $.security.passkeys.added),
-    errorTitle: t(($) => $.security.passkeys.addErrorTitle),
-    form,
-    onDone: onClose,
+  const add = useMutation({
+    mutationFn: addPasskey,
+    onSuccess: () => {
+      actionFeedback.success(t(($) => $.security.passkeys.added))
+      return onClose()
+    },
+    onError: (error) =>
+      actionFeedback.error(
+        error,
+        t(($) => $.security.passkeys.addErrorTitle),
+        form,
+      ),
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(value: AddPasskey) {
@@ -111,7 +117,7 @@ export function Passkeys() {
 
 function PasskeyList() {
   const { t } = useTranslation()
-  const data = useSuspenseQuery(sitePasskeysListOptions()).data
+  const data = useSuspenseQuery(getSitePasskeysListSuspenseQueryOptions()).data
 
   const add = useActionModal(
     t(($) => $.security.passkeys.addButton),
@@ -150,6 +156,8 @@ function PasskeyList() {
 
 // RenamePasskeyForm gives a Passkey a new name.
 function RenamePasskeyForm({ passkey, onClose }: { passkey: SitePasskey; onClose: () => void }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { name: passkey.name },
@@ -158,15 +166,22 @@ function RenamePasskeyForm({ passkey, onClose }: { passkey: SitePasskey; onClose
         refusedBy(formApi, save(value)),
     },
   })
-  const rename = useResourceMutation({
-    mutation: sitePasskeysRenameMutation(),
-    successMessage: t(($) => $.security.passkeys.renamed),
-    errorTitle: t(($) => $.security.passkeys.renameErrorTitle),
-    form,
-    onDone: onClose,
+  const rename = useSitePasskeysRename({
+    mutation: {
+      onSuccess: () => {
+        actionFeedback.success(t(($) => $.security.passkeys.renamed))
+        return onClose()
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.security.passkeys.renameErrorTitle),
+          form,
+        ),
+    },
   })
   async function save(body: typeof form.state.values) {
-    await rename.mutateAsync({ path: { passkeyId: passkey.id }, body })
+    await rename.mutateAsync({ passkeyId: passkey.id, data: body })
   }
 
   return (
@@ -202,6 +217,8 @@ function RemovePasskeyForm({
   passwordless: boolean
   onClose: () => void
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { currentPassword: '' },
@@ -210,15 +227,22 @@ function RemovePasskeyForm({
         refusedBy(formApi, save(value)),
     },
   })
-  const remove = useResourceMutation({
-    mutation: sitePasskeysRemoveMutation(),
-    successMessage: t(($) => $.security.passkeys.removed),
-    errorTitle: t(($) => $.security.passkeys.removeErrorTitle),
-    form,
-    onDone: onClose,
+  const remove = useSitePasskeysRemove({
+    mutation: {
+      onSuccess: () => {
+        actionFeedback.success(t(($) => $.security.passkeys.removed))
+        return onClose()
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.security.passkeys.removeErrorTitle),
+          form,
+        ),
+    },
   })
   async function save(body: typeof form.state.values) {
-    await remove.mutateAsync({ path: { passkeyId: passkey.id }, body })
+    await remove.mutateAsync({ passkeyId: passkey.id, data: body })
   }
 
   return (

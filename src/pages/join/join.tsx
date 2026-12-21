@@ -10,11 +10,14 @@ import { ButtonLink } from '../../components/RouterLink.tsx'
 import { SigninProviders } from '../../components/SigninProviders.tsx'
 import { SignUpForm } from '../../components/SignUpForm.tsx'
 import {
-  sitePublicJoinLinksAcceptMutation,
-  sitePublicJoinLinksLookupOptions,
-  siteWorkspacesListOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+  getSitePublicJoinLinksLookupSuspenseQueryOptions,
+  useSitePublicJoinLinksAccept,
+} from '../../generated/site-orval/site-join-link/site-join-link.ts'
+import {
+  getSiteWorkspacesListSuspenseQueryOptions,
+  getSiteWorkspacesListQueryOptions,
+} from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { requiresEmailVerification } from '../../instance.ts'
 import { Route as joinRoute } from '../../routes/join/$token.tsx'
 import { Route as loginRoute } from '../../routes/sign-in.tsx'
@@ -34,10 +37,10 @@ function JoinLoading() {
 // The reads of the page. The link is looked up with `retry: false`, as is the session probe (a
 // refused probe means signed out).
 const lookupOptions = (token: string) => ({
-  ...sitePublicJoinLinksLookupOptions({ path: { token } }),
+  ...getSitePublicJoinLinksLookupSuspenseQueryOptions(token),
   retry: false,
 })
-const sessionOptions = () => ({ ...siteWorkspacesListOptions(), retry: false })
+const sessionOptions = () => ({ ...getSiteWorkspacesListSuspenseQueryOptions(), retry: false })
 
 export function JoinWorkspacePage() {
   const { t } = useTranslation()
@@ -64,6 +67,8 @@ export function JoinWorkspacePage() {
 }
 
 function JoinWorkspace() {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { token } = joinRoute.useParams()
@@ -73,14 +78,19 @@ function JoinWorkspace() {
   const link = useSuspenseQuery(lookupOptions(token)).data
   // A signed-in person joins at once; anyone else signs up here or signs in first. A refused probe
   // means signed out, not a failure, so it stays out of the boundary.
-  const session = useQuery(sessionOptions())
+  const session = useQuery({ ...getSiteWorkspacesListQueryOptions(), retry: false })
   const verificationRequired = requiresEmailVerification()
 
-  const join = useResourceMutation({
-    mutation: sitePublicJoinLinksAcceptMutation(),
-    errorTitle: t(($) => $.joinWorkspace.errorTitle),
-    onDone: async ({ workspaceId }) =>
-      navigate({ to: overviewRoute.to, params: { workspaceId } }).then(() => undefined),
+  const join = useSitePublicJoinLinksAccept({
+    mutation: {
+      onSuccess: async ({ workspaceId }) =>
+        navigate({ to: overviewRoute.to, params: { workspaceId } }).then(() => undefined),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.joinWorkspace.errorTitle),
+        ),
+    },
   })
 
   if (session.isLoading) {
@@ -99,7 +109,7 @@ function JoinWorkspace() {
       ) : null}
 
       {session.isSuccess ? (
-        <Button loading={join.isPending} onClick={() => join.mutate({ path: { token } })}>
+        <Button loading={join.isPending} onClick={() => join.mutate({ token })}>
           {t(($) => $.joinWorkspace.joinButton, { workspace: link.workspaceName })}
         </Button>
       ) : (

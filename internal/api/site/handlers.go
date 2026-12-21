@@ -12,8 +12,8 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/auth"
-	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
+	"github.com/getsphericon/sphericon/internal/api/site/siteerror"
 	"github.com/getsphericon/sphericon/internal/api/surface"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsexport"
@@ -49,6 +49,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	"github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	"github.com/getsphericon/sphericon/internal/usecase/imageupload"
+	"github.com/getsphericon/sphericon/internal/usecase/topicreading"
 	"github.com/getsphericon/sphericon/internal/usecase/userdeletion"
 )
 
@@ -124,6 +125,8 @@ type Deps struct {
 	Analytics *analyticsreport.UseCase
 	// EventLog lists the Event log, each Event with what its row names.
 	EventLog *eventlog.UseCase
+	// TopicReading lists Topics with their Automations and Broadcasts (ADR 0276).
+	TopicReading *topicreading.UseCase
 	// Sessions issues the session cookie on login (ADR 0020). The composition
 	// root (server.New) builds it from the instance secret and SPHERICON_SESSION_TTL.
 	Sessions *auth.Sessions
@@ -185,10 +188,9 @@ func NewHandlers(d *Deps) *Handlers {
 
 var _ siteapi.Handler = (*Handlers)(nil)
 
-// NewError answers a refused or failed request with the contract's Problem: the status and
-// the body are decided once for every surface (internal/api/problem).
-func (*Handlers) NewError(ctx context.Context, err error) *siteapi.ProblemDetailsStatusCodeWithHeaders {
-	return problem.Site(ctx, err)
+// NewError answers a refusal with the console's validation result.
+func (*Handlers) NewError(ctx context.Context, err error) *siteapi.SiteErrorStatusCodeWithHeaders {
+	return siteerror.New(ctx, err)
 }
 
 // actor is the signed-in User in their session as the actor of an Audit entry (ADR 0022), with

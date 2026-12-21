@@ -6,11 +6,12 @@ import { PagedTable } from '../../components/PagedTable.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { AuthorLine } from '../../components/ReviewBlock.tsx'
 import { conditionText } from '../../components/segments/conditionText.ts'
+import { getSiteSegmentVersionsListQueryOptions } from '../../generated/site-orval/site-segments/site-segments.ts'
 import { useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
-import { segmentVersionsListQuery } from '../../utils/listQueries.ts'
+import { segmentVersionsListParams } from '../../utils/listParams.ts'
 
 // A Segment's versions, newest first, a page at a time (ADR 0316): each state its Condition has
 // had, with its number, when it was made, by whom and the Condition in words. The latest, which
@@ -34,7 +35,11 @@ export function SegmentVersions({
   return (
     <PagedTable
       onPageChange={(next) => void navigate({ to: '.', search: withPage(next) })}
-      options={segmentVersionsListQuery(workspaceId, segmentId, page)}
+      options={getSiteSegmentVersionsListQueryOptions(
+        workspaceId,
+        segmentId,
+        segmentVersionsListParams(page),
+      )}
       loadErrorTitle={t(($) => $.alerts.loadErrorTitle)}
       collection={t(($) => $.segments.versions.title)}
       empty={{ title: t(($) => $.segments.versions.empty) }}

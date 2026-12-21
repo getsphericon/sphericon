@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type {
   ProviderLimitStatus as ProviderLimitStatusValue,
   ProviderLimitValue,
-} from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 
 function LimitLine({ label, value }: { label: string; value: ProviderLimitValue }) {

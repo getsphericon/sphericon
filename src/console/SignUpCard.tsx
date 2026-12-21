@@ -1,9 +1,9 @@
 import { Alert, Card, Stack, Switch, Text, Title } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
-import { staffInstanceSetSignUpMutation } from '../generated/staff/@tanstack/react-query.gen.ts'
-import type { StaffInstanceSignUp } from '../generated/staff/types.gen.ts'
-import { useResourceMutation } from '../hooks/useResourceMutation.ts'
+import type { StaffInstanceSignUp } from '../generated/staff-orval/models.ts'
+import { useStaffInstanceSetSignUp } from '../generated/staff-orval/staffmember-instance/staffmember-instance.ts'
+import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 
 // The sign-up switch (ADR 0237): whether a person can create an account with a password. It
 // follows the Mode's default until a Staff member sets it, and the card says which. The Mode's
@@ -17,11 +17,18 @@ export function SignUpCard({
   signUp: StaffInstanceSignUp
   readOnly: boolean
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
-  const mutation = useResourceMutation({
-    mutation: staffInstanceSetSignUpMutation(),
-    successMessage: t(($) => $.console.instance.signUp.saved),
-    errorTitle: t(($) => $.console.instance.signUp.errorTitle),
+  const mutation = useStaffInstanceSetSignUp({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.console.instance.signUp.saved)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.console.instance.signUp.errorTitle),
+        ),
+    },
   })
   const selfHosted = !signUp.modeDefault
   const modeDefault = signUp.modeDefault
@@ -48,7 +55,7 @@ export function SignUpCard({
           label={t(($) => $.console.instance.signUp.switchLabel)}
           checked={signUp.open}
           disabled={readOnly || mutation.isPending}
-          onChange={(event) => mutation.mutate({ body: { open: event.currentTarget.checked } })}
+          onChange={(event) => mutation.mutate({ data: { open: event.currentTarget.checked } })}
         />
         <Text size="sm">{source}</Text>
         {signUp.open && selfHosted ? (

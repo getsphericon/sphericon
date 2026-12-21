@@ -2,7 +2,7 @@ import { Group, NumberInput, Stack, Text } from '@mantine/core'
 import type { MantineValueEditorProps } from '@react-querybuilder/mantine'
 import { useTranslation } from 'react-i18next'
 
-import { zOrderCountTestInput } from '../../generated/site/zod.gen.ts'
+import { OrderCountTestInput as zOrderCountTestInput } from '../../generated/site-orval/forms.ts'
 import type { ConditionDraft } from './condition.ts'
 import { eventCount, eventCountOf } from './condition.ts'
 import { ErrorLine } from './ErrorLine.tsx'

@@ -6,9 +6,9 @@ import { AuditActionName } from '../components/AuditActionName.tsx'
 import { CursorTable } from '../components/CursorTable.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../components/Skeletons.tsx'
-import { staffInstanceListAuditEntriesInfiniteOptions } from '../generated/staff/@tanstack/react-query.gen.ts'
-import { InstanceAuditAction } from '../generated/staff/types.gen.ts'
-import type { StaffInstanceAuditEntryResource } from '../generated/staff/types.gen.ts'
+import { InstanceAuditAction } from '../generated/staff-orval/models.ts'
+import type { StaffInstanceAuditEntryResource } from '../generated/staff-orval/models.ts'
+import { getStaffInstanceListAuditEntriesInfiniteQueryOptions } from '../generated/staff-orval/staffmember-instance/staffmember-instance.ts'
 import { AuditActionFilter } from './AuditActionFilter.tsx'
 import { formatDateTime } from './format.ts'
 
@@ -54,11 +54,11 @@ function AuditRows({
   onActionChange: (action: string | null) => void
 }) {
   const { t } = useTranslation()
-  const options = { query: { limit: PAGE_SIZE, ...(action && { action }) } }
+  const params = { limit: PAGE_SIZE, ...(action && { action }) }
 
   return (
     <CursorTable
-      options={staffInstanceListAuditEntriesInfiniteOptions(options)}
+      options={getStaffInstanceListAuditEntriesInfiniteQueryOptions(params)}
       loadMoreLabel={t(($) => $.console.instance.auditLog.loadMore)}
       loadErrorTitle={t(($) => $.console.instance.auditLog.loadError)}
       rowClick="none"

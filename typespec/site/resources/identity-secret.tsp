@@ -16,7 +16,9 @@ namespace SiteIdentitySecret {
   /** The workspace's identity secret. Owners and admins only */
   @get
   @requiresPermissions(#[Permission.tokensManage])
-  op get(@path workspaceId: EntityId): SiteIdentitySecretResource | Problem;
+  op get(@path workspaceId: EntityId):
+    | SiteIdentitySecretResource
+    | SiteErrorResponse;
 
   /** Generate the identity secret, or replace it: the one before stops verifying at once, and the
    * new one is in the response. Owners and admins only */
@@ -25,5 +27,5 @@ namespace SiteIdentitySecret {
   @requiresPermissions(#[Permission.tokensManage])
   op regenerate(@path workspaceId: EntityId):
     | SiteIdentitySecretResource
-    | Problem;
+    | SiteErrorResponse;
 }

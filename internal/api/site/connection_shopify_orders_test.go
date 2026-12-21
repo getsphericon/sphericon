@@ -47,6 +47,24 @@ func TestShopifyOrderSubscriptionAcceptsOnePurchaseAndReportsConflict(t *testing
 	exerciseStoreOrderRecovery(t)
 }
 
+func authorizeOrderSubscription(t *testing.T, owner *siteapi.Client, workspace siteapi.EntityID) *siteapi.ConnectionResource {
+	t.Helper()
+	ctx := t.Context()
+	// test writes: establish the OAuth state for the store whose events this test subscribes to.
+	start, err := owner.SiteConnectionsCreateOAuthAttempt(ctx, &siteapi.SiteStartConnectionOAuthInput{
+		ProviderID: "shopify", Name: "Purchase source", Account: shopifyFixtureShop,
+	}, siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceID: workspace})
+	require.NoError(t, err)
+	startURL, err := url.Parse(start.AuthorizationURL)
+	require.NoError(t, err)
+	// test writes: the OAuth flow creates the Connection on which this test activates and releases the paid order subscription.
+	row, err := owner.SiteConnectionsCreateOAuthAttemptCompletion(ctx, &siteapi.SiteCompleteConnectionOAuthInput{
+		CallbackQuery: shopifyCallback(t, shopifyFixtureShop, startURL.Query().Get("state")),
+	}, siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: workspace})
+	require.NoError(t, err)
+	return row
+}
+
 func exerciseStoreOrderRecovery(t *testing.T) []string {
 	t.Helper()
 	var target string
@@ -103,23 +121,12 @@ func exerciseStoreOrderRecovery(t *testing.T) []string {
 	workspace := testhelper.EID[siteapi.EntityID](fixtures.CappedID)
 	ctx := t.Context()
 
-	// test writes: establish the OAuth state for the store whose events this test subscribes to.
-	start, err := owner.SiteConnectionsCreateOAuthAttempt(ctx, &siteapi.SiteStartConnectionOAuthInput{
-		ProviderID: "shopify", Name: "Purchase source", Account: shopifyFixtureShop,
-	}, siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceID: workspace})
-	require.NoError(t, err)
-	startURL, err := url.Parse(start.AuthorizationURL)
-	require.NoError(t, err)
-	// test writes: the OAuth flow creates the Connection on which this test activates and releases the paid order subscription.
-	row, err := owner.SiteConnectionsCreateOAuthAttemptCompletion(ctx, &siteapi.SiteCompleteConnectionOAuthInput{
-		CallbackQuery: shopifyCallback(t, shopifyFixtureShop, startURL.Query().Get("state")),
-	}, siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: workspace})
-	require.NoError(t, err)
+	row := authorizeOrderSubscription(t, owner, workspace)
 	params := siteapi.SiteConnectionsPutOrderSubscriptionParams{WorkspaceID: workspace, ConnectionID: row.ID}
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
 	// test writes: a Connection in another Workspace cannot subscribe to order deliveries.
-	_, err = jane.SiteConnectionsPutOrderSubscription(ctx,
+	_, err := jane.SiteConnectionsPutOrderSubscription(ctx,
 		siteapi.SiteConnectionsPutOrderSubscriptionParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), ConnectionID: row.ID})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	// test writes: Shopify creates the subscription but the response is lost before the Connection can confirm it.

@@ -89,7 +89,7 @@ func TestSiteTemplatesCreateRefusesAnUnknownPurposeOnItsField(t *testing.T) {
 		siteapi.SiteTemplatesCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/purpose")
+	assert.Contains(t, map[string]string(refused.Fields), "purpose")
 }
 
 // A Template is made with a purpose, keeps it through an update, and the list filters by it (ADR 0255).
@@ -145,14 +145,14 @@ func TestSiteTransactionalTemplateRefusesTheFootersTagsOnTheirField(t *testing.T
 			Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("Thanks "+tag)),
 		}, params)
 		refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest, tag)
-		assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/doc", tag)
+		assert.Contains(t, map[string]string(refused.Fields), "doc", tag)
 
 		_, err = c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
 			Purpose: siteapi.TemplatePurposeTransactional, Name: siteapi.Name("Receipt subject " + tag),
 			Subject: siteapi.NewOptString("Receipt " + tag),
 		}, params)
 		refused = testhelper.SiteRefusal(t, err, http.StatusBadRequest, tag)
-		assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/subject", tag)
+		assert.Contains(t, map[string]string(refused.Fields), "subject", tag)
 
 		_, err = c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
 			Purpose: siteapi.TemplatePurposeMarketing, Name: siteapi.Name("Campaign " + tag),
@@ -176,7 +176,7 @@ func TestSiteTransactionalTemplateUpdateRefusesTheFootersTags(t *testing.T) {
 	}, siteapi.SiteTemplatesUpdateParams{WorkspaceID: workspaceID, TemplateID: receipt})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/doc")
+	assert.Contains(t, map[string]string(refused.Fields), "doc")
 	stored, err := c.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceID: workspaceID, TemplateID: receipt})
 	require.NoError(t, err)
 	assert.NotContains(t, stored.Body, "postal_address", "nothing was written")

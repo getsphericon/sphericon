@@ -5,7 +5,10 @@ import { useTranslation } from 'react-i18next'
 import { HttpHeaderFields } from '../../components/HttpHeaderFields.tsx'
 import { submitRefusals } from '../../forms/refusals.ts'
 import { withForm } from '../../forms/useAppForm.ts'
-import { zSiteRuleActionFields, zSiteUpdateRuleInput } from '../../generated/site/zod.gen.ts'
+import {
+  SiteRuleActionFields as zSiteRuleActionFields,
+  SiteUpdateRuleInput as zSiteUpdateRuleInput,
+} from '../../generated/site-orval/forms.ts'
 import { maxItemsOf } from '../../utils/bounds.ts'
 import { blankRule } from './ruleValues.ts'
 

@@ -1,5 +1,5 @@
 import { Card, Loader, Stack, Text } from '@mantine/core'
-import { useMutation, useSuspenseQuery } from '@tanstack/react-query'
+import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { ApiErrorAlert } from '../components/ApiErrorAlert.tsx'
@@ -7,15 +7,6 @@ import { CenteredLayout } from '../components/CenteredLayout.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
 import { PublicBrand, PublicBrandButton } from '../components/PublicBrand.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
-import {
-  sitePublicPreferencesGrantTrackingMutation,
-  sitePublicPreferencesOptOutMutation,
-  sitePublicPreferencesReadOptions,
-  sitePublicPreferencesRefuseTrackingMutation,
-  sitePublicPreferencesRequestConfirmationMutation,
-  sitePublicPreferencesRequestFreshLinkMutation,
-  sitePublicPreferencesReturnToSourceMutation,
-} from '../generated/site/@tanstack/react-query.gen.ts'
 import type {
   SendingSource,
   SitePreferenceChannel,
@@ -25,7 +16,16 @@ import type {
   SitePreferenceTracking,
   SitePreferenceGrant,
   SitePublicBrand,
-} from '../generated/site/types.gen.ts'
+} from '../generated/site-orval/models.ts'
+import {
+  getSitePublicPreferencesReadSuspenseQueryOptions,
+  useSitePublicPreferencesOptOut,
+  useSitePublicPreferencesReturnToSource,
+  useSitePublicPreferencesRefuseTracking,
+  useSitePublicPreferencesGrantTracking,
+  useSitePublicPreferencesRequestFreshLink,
+  useSitePublicPreferencesRequestConfirmation,
+} from '../generated/site-orval/site-consent/site-consent.ts'
 import { Route } from '../routes/preferences.tsx'
 import {
   hasErrorStatus,
@@ -85,7 +85,7 @@ const channelDisplay: Record<
 
 function Preferences({ token }: { token: string }) {
   const { t } = useTranslation()
-  const { data: page } = useSuspenseQuery(sitePublicPreferencesReadOptions({ path: { token } }))
+  const { data: page } = useSuspenseQuery(getSitePublicPreferencesReadSuspenseQueryOptions(token))
   const destination = page.destination?.label
   const display = page.channel && channelDisplay[page.channel]
   const firstKey = page.firstAction && sourceKey(page.firstAction)
@@ -207,8 +207,8 @@ function SourceChoice({
   widening: SitePreferenceGrant
 }) {
   const { t } = useTranslation()
-  const perform = useMutation(sitePublicPreferencesOptOutMutation())
-  const returnToSource = useMutation(sitePublicPreferencesReturnToSourceMutation())
+  const perform = useSitePublicPreferencesOptOut()
+  const returnToSource = useSitePublicPreferencesReturnToSource()
   const { source, state, publicName, covered } = choice
   const returnPath = source.kind === 'everything' ? choice.widening : widening
   const smsStop = channelWideStop && source.kind === 'everything'
@@ -229,7 +229,7 @@ function SourceChoice({
           <PublicBrandButton
             brand={brand}
             loading={returnToSource.isPending}
-            onClick={() => returnToSource.mutate({ path: { token }, body: { source } })}
+            onClick={() => returnToSource.mutate({ token, data: { source } })}
           >
             {t(($) => $.preferences.returnTo, { source: label })}
           </PublicBrandButton>
@@ -252,7 +252,7 @@ function SourceChoice({
       <PublicBrandButton
         brand={brand}
         loading={perform.isPending}
-        onClick={() => perform.mutate({ path: { token }, body: { source } })}
+        onClick={() => perform.mutate({ token, data: { source } })}
       >
         {smsStop
           ? t(($) => $.preferences.stopSms)
@@ -275,8 +275,8 @@ function TrackingChoice({
   showGrantReason: boolean
 }) {
   const { t } = useTranslation()
-  const refuse = useMutation(sitePublicPreferencesRefuseTrackingMutation())
-  const grant = useMutation(sitePublicPreferencesGrantTrackingMutation())
+  const refuse = useSitePublicPreferencesRefuseTracking()
+  const grant = useSitePublicPreferencesGrantTracking()
   const pending = refuse.isPending || grant.isPending
   const error = refuse.error ?? grant.error
   const canOfferGrant = tracking.state !== 'granted'
@@ -294,7 +294,7 @@ function TrackingChoice({
           loading={pending}
           onClick={() => {
             grant.reset()
-            refuse.mutate({ path: { token } })
+            refuse.mutate({ token })
           }}
         >
           {t(($) => $.preferenceTracking.refuse)}
@@ -306,7 +306,7 @@ function TrackingChoice({
           loading={pending}
           onClick={() => {
             refuse.reset()
-            grant.mutate({ path: { token } })
+            grant.mutate({ token })
           }}
         >
           {t(($) => $.preferenceTracking.grant)}
@@ -328,9 +328,8 @@ function TrackingChoice({
 
 function RequestFreshLinkButton({ brand, token }: { brand: SitePublicBrand; token: string }) {
   const { t } = useTranslation()
-  const request = useMutation({
-    ...sitePublicPreferencesRequestFreshLinkMutation(),
-    meta: { invalidates: false },
+  const request = useSitePublicPreferencesRequestFreshLink({
+    mutation: { meta: { invalidates: false } },
   })
   if (request.isSuccess) {
     return (
@@ -346,7 +345,7 @@ function RequestFreshLinkButton({ brand, token }: { brand: SitePublicBrand; toke
       <PublicBrandButton
         brand={brand}
         loading={request.isPending}
-        onClick={() => request.mutate({ path: { token } })}
+        onClick={() => request.mutate({ token })}
       >
         {t(($) => $.preferences.requestFreshLink)}
       </PublicBrandButton>
@@ -357,9 +356,8 @@ function RequestFreshLinkButton({ brand, token }: { brand: SitePublicBrand; toke
 
 function RequestConfirmationButton({ brand, token }: { brand: SitePublicBrand; token: string }) {
   const { t } = useTranslation()
-  const request = useMutation({
-    ...sitePublicPreferencesRequestConfirmationMutation(),
-    meta: { invalidates: false },
+  const request = useSitePublicPreferencesRequestConfirmation({
+    mutation: { meta: { invalidates: false } },
   })
   if (request.isSuccess) {
     return (
@@ -375,7 +373,7 @@ function RequestConfirmationButton({ brand, token }: { brand: SitePublicBrand; t
       <PublicBrandButton
         brand={brand}
         loading={request.isPending}
-        onClick={() => request.mutate({ path: { token } })}
+        onClick={() => request.mutate({ token })}
       >
         {t(($) => $.preferences.requestConfirmation)}
       </PublicBrandButton>
@@ -386,10 +384,7 @@ function RequestConfirmationButton({ brand, token }: { brand: SitePublicBrand; t
 
 function TestOptOut({ brand, token }: { brand: SitePublicBrand; token: string }) {
   const { t } = useTranslation()
-  const perform = useMutation({
-    ...sitePublicPreferencesOptOutMutation(),
-    meta: { invalidates: false },
-  })
+  const perform = useSitePublicPreferencesOptOut({ mutation: { meta: { invalidates: false } } })
   return (
     <>
       <Text>{t(($) => $.preferences.testLink)}</Text>
@@ -399,7 +394,7 @@ function TestOptOut({ brand, token }: { brand: SitePublicBrand; token: string })
         <PublicBrandButton
           brand={brand}
           loading={perform.isPending}
-          onClick={() => perform.mutate({ path: { token }, body: {} })}
+          onClick={() => perform.mutate({ token, data: {} })}
         >
           {t(($) => $.preferences.testAction)}
         </PublicBrandButton>

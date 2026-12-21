@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 
-import { handleSiteWorkspacesList } from '../../../generated/site/msw.gen.ts'
-import type { Permission } from '../../../generated/site/types.gen.ts'
+import type { Permission } from '../../../generated/site-orval/models.ts'
+import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as securityRoute } from '../../../routes/workspaces/$workspaceId/settings/security.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../../test/payloads.ts'
@@ -14,15 +14,13 @@ const SECURITY_ROUTE = routeMount(securityRoute, { workspaceId: '101' })
 
 function withPermissions(permissions: Permission[]) {
   worker.use(
-    handleSiteWorkspacesList({
-      body: [
-        workspacePayload({
-          postalAddress: null,
-          permissions,
-          mcpUrl: 'https://mcp.sphericon.test/',
-        }),
-      ],
-    }),
+    getSiteWorkspacesListMockHandler([
+      workspacePayload({
+        postalAddress: null,
+        permissions,
+        mcpUrl: 'https://mcp.sphericon.test/',
+      }),
+    ]),
   )
 }
 

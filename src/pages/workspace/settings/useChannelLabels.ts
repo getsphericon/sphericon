@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
-import type { IntegrationChannel } from '../../../generated/site/types.gen.ts'
+import type { IntegrationChannel } from '../../../generated/site-orval/models.ts'
 
 export function useChannelLabels(): Record<IntegrationChannel, string> {
   const { t } = useTranslation()

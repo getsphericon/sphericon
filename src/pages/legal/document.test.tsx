@@ -1,12 +1,12 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
-import { handleSiteLegalDocumentsGet } from '../../generated/site/msw.gen.ts'
+import { getSiteLegalDocumentsGetUrl } from '../../generated/site-orval/site-legal-documents/site-legal-documents.ts'
 import { Route as legalDocumentRoute } from '../../routes/legal.$key.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { LegalDocumentPage } from './document.tsx'
 
@@ -15,7 +15,7 @@ const mount = routeMount(legalDocumentRoute, { key: 'terms' })
 test('shows the current version of the document, its Markdown rendered', async () => {
   const keys: string[] = []
   worker.use(
-    handleSiteLegalDocumentsGet(({ params }) => {
+    http.get<{ key: string }>(getSiteLegalDocumentsGetUrl(':key'), ({ params }) => {
       keys.push(params.key)
       return HttpResponse.json({
         key: 'terms',
@@ -42,7 +42,11 @@ test('shows the current version of the document, its Markdown rendered', async (
 })
 
 test('an unknown document says it is not found', async () => {
-  worker.use(handleSiteLegalDocumentsGet(() => problem(404, { detail: 'no such legal document' })))
+  worker.use(
+    http.get<{ key: string }>(getSiteLegalDocumentsGetUrl(':key'), () =>
+      siteRefusal(404, { fields: {}, form: 'no such legal document' }),
+    ),
+  )
 
   const { screen } = await renderWithRouter(<LegalDocumentPage />, mount)
 

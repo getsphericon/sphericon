@@ -5,12 +5,12 @@ import { useTranslation } from 'react-i18next'
 import { LintWarnings } from '../../components/LintWarnings.tsx'
 import { ReviewBlock } from '../../components/ReviewBlock.tsx'
 import { ReviewConfirmation } from '../../components/ReviewConfirmation.tsx'
-import { siteAutomationsGetOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   AutomationStepWarnings,
   SiteAutomationDraftReview,
-} from '../../generated/site/types.gen.ts'
-import { useTopicOptions } from '../../hooks/useTopicOptions.ts'
+} from '../../generated/site-orval/models.ts'
+import { getSiteAutomationsGetSuspenseQueryOptions } from '../../generated/site-orval/site-automations/site-automations.ts'
+import { useSiteTopicsGet } from '../../generated/site-orval/site-topics/site-topics.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import {
   offersPublication,
@@ -62,17 +62,18 @@ function Review({ automationId, data }: { automationId: string; data: SiteAutoma
   const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
   const { data: automation } = useSuspenseQuery(
-    siteAutomationsGetOptions({ path: { workspaceId, automationId } }),
+    getSiteAutomationsGetSuspenseQueryOptions(workspaceId, automationId),
   )
   const steps = allSteps(editedFlow(automation).path)
-  const topics = useTopicOptions(workspaceId)
-  const topic = topics.find((option) => option.value === automation.topicId)
+  const { data: topic } = useSiteTopicsGet(workspaceId, automation.topicId ?? '', {
+    query: { enabled: automation.topicId !== null },
+  })
   return (
     <>
       {/* The Topic is fixed once a marketing message was sent (ADR 0276): told before it is armed. */}
       {topic !== undefined && (
         <Text size="sm">
-          {t(($) => $.automations.publishReview.topicFixed, { name: topic.label })}
+          {t(($) => $.automations.publishReview.topicFixed, { name: topic.name })}
         </Text>
       )}
       <ReviewBlock authors={data.authors} hosts={data.hosts} />

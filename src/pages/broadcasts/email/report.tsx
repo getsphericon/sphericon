@@ -5,11 +5,11 @@ import { useTranslation } from 'react-i18next'
 import { MailboxProviderTable } from '../../../components/MailboxProviderTable.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { PageSkeleton } from '../../../components/Skeletons.tsx'
-import { siteEmailBroadcastsGetOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   SiteEmailBroadcastFigures,
   SiteEmailBroadcastResource,
-} from '../../../generated/site/types.gen.ts'
+} from '../../../generated/site-orval/models.ts'
+import { getSiteEmailBroadcastsGetSuspenseQueryOptions } from '../../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import { Route as emailReportRoute } from '../../../routes/workspaces/$workspaceId/email-broadcasts/$broadcastId/report.tsx'
 import { BroadcastPreviewButton } from '../BroadcastPreview.tsx'
 import { BroadcastReportView } from '../report.tsx'
@@ -60,7 +60,7 @@ function EmailBroadcastReport() {
   const { t } = useTranslation()
   const { workspaceId, broadcastId } = emailReportRoute.useParams()
   const broadcast = useSuspenseQuery(
-    siteEmailBroadcastsGetOptions({ path: { workspaceId, broadcastId } }),
+    getSiteEmailBroadcastsGetSuspenseQueryOptions(workspaceId, broadcastId),
   ).data
   const subject = subjectLine(broadcast)
   return (

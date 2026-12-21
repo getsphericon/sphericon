@@ -1454,7 +1454,7 @@ func encodeSiteBroadcastsListResponse(response *SiteBroadcastsListOK, w http.Res
 	return nil
 }
 
-func encodeSiteBroadcastsReviewResponse(response *BroadcastReview, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteBroadcastsReviewResponse(response *SiteBroadcastReview, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err
@@ -6329,7 +6329,7 @@ func encodeSiteTokensUpdateResponse(response *SiteAPITokenResource, w http.Respo
 	return nil
 }
 
-func encodeSiteTopicsArchiveResponse(response *SiteTopicResource, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteTopicChoicesListResponse(response *SiteTopicChoicesListOK, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err
@@ -6350,7 +6350,13 @@ func encodeSiteTopicsArchiveResponse(response *SiteTopicResource, w http.Respons
 	return nil
 }
 
-func encodeSiteTopicsCreateResponse(response *SiteTopicResource, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteTopicsArchiveResponse(response *SiteTopicsArchiveNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.WriteHeader(204)
+
+	return nil
+}
+
+func encodeSiteTopicsCreateResponse(response *SiteCreatedTopic, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err
@@ -6371,7 +6377,7 @@ func encodeSiteTopicsCreateResponse(response *SiteTopicResource, w http.Response
 	return nil
 }
 
-func encodeSiteTopicsGetResponse(response *SiteTopicResource, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteTopicsGetResponse(response *SiteTopicChoice, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err
@@ -6413,44 +6419,14 @@ func encodeSiteTopicsListResponse(response *SiteTopicsListOK, w http.ResponseWri
 	return nil
 }
 
-func encodeSiteTopicsUnarchiveResponse(response *SiteTopicResource, w http.ResponseWriter, span trace.Span) error {
-	if err := func() error {
-		if err := response.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return errors.Wrap(err, "validate")
-	}
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
+func encodeSiteTopicsUnarchiveResponse(response *SiteTopicsUnarchiveNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.WriteHeader(204)
 
 	return nil
 }
 
-func encodeSiteTopicsUpdateResponse(response *SiteTopicResource, w http.ResponseWriter, span trace.Span) error {
-	if err := func() error {
-		if err := response.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return errors.Wrap(err, "validate")
-	}
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
+func encodeSiteTopicsUpdateResponse(response *SiteTopicsUpdateNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.WriteHeader(204)
 
 	return nil
 }
@@ -7471,7 +7447,7 @@ func encodeSiteWorkspacesUpdateRevenueSettingsResponse(response *SiteRevenueSett
 	return nil
 }
 
-func encodeErrorResponse(response *ProblemDetailsStatusCodeWithHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeErrorResponse(response *SiteErrorStatusCodeWithHeaders, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err
@@ -7480,7 +7456,7 @@ func encodeErrorResponse(response *ProblemDetailsStatusCodeWithHeaders, w http.R
 	}(); err != nil {
 		return errors.Wrap(err, "validate")
 	}
-	w.Header().Set("Content-Type", "application/problem+json")
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy,Retry-After")
 	// Encoding response headers.
 	{

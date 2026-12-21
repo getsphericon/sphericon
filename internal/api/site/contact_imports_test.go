@@ -122,7 +122,7 @@ func TestAContactImportIsForMembersHoldingContactsImport(t *testing.T) {
 
 	for _, err := range []error{upload, get, save, preview, run, link, report} {
 		refused := testhelper.SiteRefusal(t, err, http.StatusForbidden)
-		assert.Equal(t, siteapi.ProblemCodePermissionRequired, refused.Code)
+		assert.NotEmpty(t, testhelper.SiteMessage(refused))
 	}
 }
 
@@ -176,7 +176,7 @@ func TestAContactImportRequiresEveryColumnDecision(t *testing.T) {
 	in.Columns[5] = skipImportColumn()
 	_, unresolved := saveMapping(t, owner, imp, in)
 	refused := testhelper.SiteRefusal(t, unresolved, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/columns/1")
+	assert.Contains(t, map[string]string(refused.Fields), "columns[1]")
 
 	in.Columns[1] = refusalColumn(siteapi.ContactImportRefusalChannelEmail, siteapi.ContactImportRefusalUnsubscribeEverything, "unsubscribed")
 	full := in.Columns
@@ -209,9 +209,9 @@ func TestAContactImportRefusesAFileNotUTF8OrTooWide(t *testing.T) {
 	_, wide := uploadCSV(t, owner, strings.Repeat("c,", 200)+"c\n")
 
 	notUTF8 := testhelper.SiteRefusal(t, latin1, http.StatusBadRequest)
-	assert.Contains(t, notUTF8.Detail.Value, "UTF-8")
+	assert.Contains(t, testhelper.SiteMessage(notUTF8), "UTF-8")
 	tooWide := testhelper.SiteRefusal(t, wide, http.StatusBadRequest)
-	assert.Contains(t, tooWide.Detail.Value, "200 columns")
+	assert.Contains(t, testhelper.SiteMessage(tooWide), "200 columns")
 }
 
 // A file over the Instance's import limit is refused with the limit, whatever the default body cap.
@@ -224,7 +224,7 @@ func TestAContactImportRefusesAFileOverTheLimit(t *testing.T) {
 
 	require.NoError(t, small)
 	tooLarge := testhelper.SiteRefusal(t, large, http.StatusRequestEntityTooLarge)
-	assert.Contains(t, tooLarge.Detail.Value, "64 bytes")
+	assert.Contains(t, testhelper.SiteMessage(tooLarge), "64 bytes")
 }
 
 // The preview shows the first rows as the import would write them: a birthday not in its column's

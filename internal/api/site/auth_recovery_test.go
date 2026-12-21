@@ -82,9 +82,9 @@ func TestForgotPasswordRefusesAnAddressNoAccountCanBeMailedAt(t *testing.T) {
 	err := env.SiteAnonymous(t).SiteAuthPasswordResetsCreate(t.Context(),
 		&siteapi.SiteForgotPasswordInput{Email: "john@example"})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, map[string][]string{
-		"/email": {"enter an email address you can receive mail at, like name@example.com"},
-	}, testhelper.FieldDetails(problem.Errors))
+	assert.Equal(t, map[string]string{
+		"email": "enter an email address you can receive mail at, like name@example.com",
+	}, map[string]string(problem.Fields))
 }
 
 func TestResetPasswordRejectsInvalidToken(t *testing.T) {
@@ -207,7 +207,7 @@ func TestEmailChangeLinkDiesWithTheSessionsThatAskedForIt(t *testing.T) {
 				&siteapi.SiteConfirmEmailChangeInput{Token: tokenFromEmail(t, body)}, siteapi.SiteAuthEmailChangeConfirmationsCreateParams{})
 
 			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-			assert.Equal(t, "invalid or expired confirmation link", refused.Detail.Value)
+			assert.Equal(t, "invalid or expired confirmation link", testhelper.SiteMessage(refused))
 			john := userByEmail(t, env, fixtures.OwnerJohnEmail)
 			assert.Equal(t, fixtures.OwnerJohnEmail, john.Email.String())
 		})

@@ -9,7 +9,7 @@ import type {
   ConsentHistoryEntry,
   ConsentHistoryKind,
   DestinationConsentHistory,
-} from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
 import {
   useConfirmationProvenances,
   useOptOutVias,

@@ -30,7 +30,8 @@ status: accepted
 > `typespec/common` and named without a surface prefix: the Segment condition tree, the Rule and
 > Automation models and write bodies, an Integration's config, the Tracking and Sending domain, the
 > Webhook failure. A model whose fields differ between the two (an `@untrusted` mark, a field only
-> one shows) stays each surface's own.
+> one shows) stays each surface's own. ADR 0331 supersedes this amendment and gives each
+> surface ownership of its transport models.
 
 ## Context
 

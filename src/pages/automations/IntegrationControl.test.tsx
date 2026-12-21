@@ -4,13 +4,13 @@ import { expect, test } from 'vitest'
 import { refusedBy } from '../../forms/refusals.ts'
 import { submitForm } from '../../forms/submitForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
-import { handleSiteIntegrationsList } from '../../generated/site/msw.gen.ts'
+import { getSiteIntegrationsListMockHandler } from '../../generated/site-orval/site-integrations/site-integrations.msw.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { emailIntegration, testId } from '../../test/payloads.ts'
-import { refusedWith } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
+import { refusedWith } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { IntegrationControl } from './IntegrationControl.tsx'
 
@@ -42,7 +42,7 @@ function Harness({ refusal }: { refusal: Record<string, string[]> }) {
 }
 
 test("the form's error at the step's integrationId shows on the picker", async () => {
-  worker.use(handleSiteIntegrationsList({ body: [emailIntegration(testId(21), 'Mailgun relay')] }))
+  worker.use(getSiteIntegrationsListMockHandler([emailIntegration(testId(21), 'Mailgun relay')]))
   const { screen } = await renderWithRouter(
     <Harness refusal={{ integrationId: ['The integration is archived'] }} />,
     routeMount(workspaceRoute, { workspaceId: '1' }),

@@ -103,7 +103,7 @@ func TestSiteSchedulingAnEmailBroadcastNeedsTheConsentStatement(t *testing.T) {
 	_, err := stateConsent(t, c, fixtures.UnstatedID)
 	require.NoError(t, err)
 
-	assert.Equal(t, siteapi.ProblemCodeConsentStatementRequired, refused.Code)
+	assert.Equal(t, siteapi.SiteErrorCodeConsentStatementRequired, refused.Code.Value)
 	require.NoError(t, schedule())
 }
 

@@ -34,18 +34,21 @@ import type { Refused } from '../forms/refusals.ts'
 import { SaveForm } from '../forms/SaveForm.tsx'
 import { useAppForm } from '../forms/useAppForm.ts'
 import {
-  staffSignupItemsGetOptions,
-  staffSignupItemsListVersionsOptions,
-  staffSignupItemsDeleteMutation,
-  staffSignupItemsPublishMutation,
-  staffSignupItemsSaveDraftMutation,
-  staffSignupItemsUpdateMutation,
-} from '../generated/staff/@tanstack/react-query.gen.ts'
-import { SignupItemKind, StaffPermission } from '../generated/staff/types.gen.ts'
-import type { StaffSignupItemResource } from '../generated/staff/types.gen.ts'
-import { zSignupItemTitle, zStaffLegalDocumentPublishInput } from '../generated/staff/zod.gen.ts'
+  SignupItemTitle as zSignupItemTitle,
+  StaffLegalDocumentPublishInput as zStaffLegalDocumentPublishInput,
+} from '../generated/staff-orval/forms.ts'
+import { SignupItemKind, StaffPermission } from '../generated/staff-orval/models.ts'
+import type { StaffSignupItemResource } from '../generated/staff-orval/models.ts'
+import {
+  getStaffSignupItemsListVersionsSuspenseQueryOptions,
+  getStaffSignupItemsGetSuspenseQueryOptions,
+  useStaffSignupItemsUpdate,
+  useStaffSignupItemsDelete,
+  useStaffSignupItemsSaveDraft,
+  useStaffSignupItemsPublish,
+} from '../generated/staff-orval/staffmember-signup-items/staffmember-signup-items.ts'
 import { useConfirmation } from '../hooks/useConfirmation.tsx'
-import { useResourceMutation } from '../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { Route as consoleSignupItemRoute } from '../routes/console/_authed/sign-up-items.$itemId.tsx'
 import { Route as consoleSignupItemsRoute } from '../routes/console/_authed/sign-up-items.index.tsx'
 import { Route as legalDocumentRoute } from '../routes/legal.$key.tsx'
@@ -59,6 +62,8 @@ const titleSchema = z.object({ title: zSignupItemTitle })
 // The title the sign-up form shows: changing it is not a new version of the document. A save
 // resets the form to the title the server stored (trimmed).
 function TitleForm({ item }: { item: StaffSignupItemResource }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { title: item.title },
@@ -68,16 +73,23 @@ function TitleForm({ item }: { item: StaffSignupItemResource }) {
         refusedBy(formApi, save(value)),
     },
   })
-  const mutation = useResourceMutation({
-    mutation: staffSignupItemsUpdateMutation(),
-    successMessage: t(($) => $.console.signupItem.titleSaved),
-    errorTitle: t(($) => $.console.signupItem.titleError),
-    form,
-    onDone: (updated) => form.reset({ title: updated.title }),
+  const mutation = useStaffSignupItemsUpdate({
+    mutation: {
+      onSuccess: (updated) => {
+        actionFeedback.success(t(($) => $.console.signupItem.titleSaved))
+        form.reset({ title: updated.title })
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.console.signupItem.titleError),
+          form,
+        ),
+    },
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(body: typeof form.state.values) {
-    await mutation.mutateAsync({ path: { signupItemId: item.id }, body })
+    await mutation.mutateAsync({ signupItemId: item.id, data: body })
   }
 
   return (
@@ -108,14 +120,23 @@ function TitleForm({ item }: { item: StaffSignupItemResource }) {
 // (docs/standards/ui.md, "Deleting"). It is the last item of the page's actions menu, red: a
 // destructive action never stands in view (docs/standards/ui.md, "Page header").
 function DeleteItem({ item }: { item: StaffSignupItemResource }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const confirm = useConfirmation()
   const navigate = useNavigate()
-  const mutation = useResourceMutation({
-    mutation: staffSignupItemsDeleteMutation(),
-    successMessage: t(($) => $.console.signupItem.deleteDone),
-    errorTitle: t(($) => $.console.signupItem.deleteError),
-    onDone: async () => navigate({ to: consoleSignupItemsRoute.to }),
+  const mutation = useStaffSignupItemsDelete({
+    mutation: {
+      onSuccess: async () => {
+        actionFeedback.success(t(($) => $.console.signupItem.deleteDone))
+        return navigate({ to: consoleSignupItemsRoute.to })
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.console.signupItem.deleteError),
+        ),
+    },
   })
 
   return (
@@ -128,7 +149,7 @@ function DeleteItem({ item }: { item: StaffSignupItemResource }) {
           description: t(($) => $.console.signupItem.deleteDescription),
           confirmLabel: t(($) => $.console.signupItem.delete),
           typedName: item.key,
-          onConfirm: () => mutation.mutate({ path: { signupItemId: item.id } }),
+          onConfirm: () => mutation.mutate({ signupItemId: item.id }),
         })
       }
     >
@@ -153,7 +174,7 @@ function VersionHistory({ itemId }: { itemId: string }) {
 
 function VersionTable({ itemId }: { itemId: string }) {
   const { t } = useTranslation()
-  const options = staffSignupItemsListVersionsOptions({ path: { signupItemId: itemId } })
+  const options = getStaffSignupItemsListVersionsSuspenseQueryOptions(itemId)
   const versions = useSuspenseQuery(options).data.items
   return (
     <DataTable
@@ -182,10 +203,17 @@ function VersionTable({ itemId }: { itemId: string }) {
 // Whether the optional consent stands for consent to the operator's mailings: one item at most,
 // which the server enforces.
 function MailingsSwitch({ item }: { item: StaffSignupItemResource }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
-  const mutation = useResourceMutation({
-    mutation: staffSignupItemsUpdateMutation(),
-    errorTitle: t(($) => $.console.signupItem.mailingsError),
+  const mutation = useStaffSignupItemsUpdate({
+    mutation: {
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.console.signupItem.mailingsError),
+        ),
+    },
   })
 
   return (
@@ -196,8 +224,8 @@ function MailingsSwitch({ item }: { item: StaffSignupItemResource }) {
         disabled={mutation.isPending}
         onChange={(event) =>
           mutation.mutate({
-            path: { signupItemId: item.id },
-            body: { mailingsConsent: event.currentTarget.checked },
+            signupItemId: item.id,
+            data: { mailingsConsent: event.currentTarget.checked },
           })
         }
       />
@@ -212,6 +240,8 @@ function MailingsSwitch({ item }: { item: StaffSignupItemResource }) {
 // is published. Publishing takes the saved draft, so it waits while the text differs from it; a
 // save resets the editor to the draft the server stored.
 function DraftEditor({ item }: { item: StaffSignupItemResource }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { draft: item.draft },
@@ -220,15 +250,22 @@ function DraftEditor({ item }: { item: StaffSignupItemResource }) {
         refusedBy(formApi, save(value)),
     },
   })
-  const mutation = useResourceMutation({
-    mutation: staffSignupItemsSaveDraftMutation(),
-    successMessage: t(($) => $.console.signupItem.draftSaved),
-    errorTitle: t(($) => $.console.signupItem.draftError),
-    form,
-    onDone: (updated) => form.reset({ draft: updated.draft }),
+  const mutation = useStaffSignupItemsSaveDraft({
+    mutation: {
+      onSuccess: (updated) => {
+        actionFeedback.success(t(($) => $.console.signupItem.draftSaved))
+        form.reset({ draft: updated.draft })
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.console.signupItem.draftError),
+          form,
+        ),
+    },
   })
   async function save(body: typeof form.state.values) {
-    await mutation.mutateAsync({ path: { signupItemId: item.id }, body })
+    await mutation.mutateAsync({ signupItemId: item.id, data: body })
   }
   const markdown = useSelector(form.store, (state) => state.values.draft)
   // isDirty stays once the text changed, even when it is typed back; this follows the values.
@@ -276,6 +313,8 @@ function DraftEditor({ item }: { item: StaffSignupItemResource }) {
 // Publish the saved draft under a label: an immutable version that sign-up asks for at once; Users
 // who signed up before are asked nothing (ADR 0062).
 function PublishForm({ item, unsaved }: { item: StaffSignupItemResource; unsaved: boolean }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { label: '' },
@@ -285,15 +324,22 @@ function PublishForm({ item, unsaved }: { item: StaffSignupItemResource; unsaved
         refusedBy(formApi, save(value)),
     },
   })
-  const mutation = useResourceMutation({
-    mutation: staffSignupItemsPublishMutation(),
-    successMessage: t(($) => $.console.signupItem.published),
-    errorTitle: t(($) => $.console.signupItem.publishError),
-    form,
-    onDone: () => form.reset(),
+  const mutation = useStaffSignupItemsPublish({
+    mutation: {
+      onSuccess: () => {
+        actionFeedback.success(t(($) => $.console.signupItem.published))
+        form.reset()
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.console.signupItem.publishError),
+          form,
+        ),
+    },
   })
   async function save(body: typeof form.state.values) {
-    await mutation.mutateAsync({ path: { signupItemId: item.id }, body })
+    await mutation.mutateAsync({ signupItemId: item.id, data: body })
   }
   return (
     <SaveForm form={form} pending={mutation.isPending}>
@@ -346,9 +392,9 @@ export function ConsoleSignupItemPage() {
 function ConsoleSignupItem() {
   const { t } = useTranslation()
   const { itemId } = consoleSignupItemRoute.useParams()
-  const item = useSuspenseQuery(staffSignupItemsGetOptions({ path: { signupItemId: itemId } })).data
+  const item = useSuspenseQuery(getStaffSignupItemsGetSuspenseQueryOptions(itemId)).data
   const deleted = item.discardedAt !== undefined
-  const canEdit = useStaffAccess()(StaffPermission.SIGNUP_ITEMS_WRITE) && !deleted
+  const canEdit = useStaffAccess()(StaffPermission.signup_itemswrite) && !deleted
   // An item is said by its own kind ("Notice"), as a Broadcast is by its Channel.
   const kind = pageKind(
     resourceIcons.signupItem,
@@ -385,7 +431,7 @@ function ConsoleSignupItem() {
         </Alert>
       ) : null}
       {canEdit && <TitleForm item={item} />}
-      {canEdit && item.kind === SignupItemKind.OPTIONAL_CONSENT ? (
+      {canEdit && item.kind === SignupItemKind.optional_consent ? (
         <MailingsSwitch item={item} />
       ) : null}
       <Card withBorder>

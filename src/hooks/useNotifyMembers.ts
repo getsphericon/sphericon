@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { siteMembershipsListOptions } from '../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteMembershipsListQueryOptions } from '../generated/site-orval/site-memberships/site-memberships.ts'
 import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route.tsx'
 
 // The options of a Notify's Members picker (a Rule's Action and an Automation's Step): the
@@ -11,7 +11,7 @@ import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route
 export function useNotifyMembers(chosen: readonly string[] | undefined) {
   const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
-  const members = useQuery(siteMembershipsListOptions({ path: { workspaceId } }))
+  const members = useQuery(getSiteMembershipsListQueryOptions(workspaceId))
   const current = (members.data ?? []).map((member) => ({
     value: member.id,
     label: `${member.name} (${member.email})`,

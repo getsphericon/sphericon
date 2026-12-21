@@ -1,13 +1,14 @@
+import { http } from 'msw'
 import { useState } from 'react'
 import { expect, test, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
-import { handleSiteContactCsvExportsCreate } from '../generated/site/msw.gen.ts'
-import type { SiteContactCsvExportInput } from '../generated/site/types.gen.ts'
+import type { SiteContactCsvExportInput } from '../generated/site-orval/models.ts'
+import { getSiteContactCsvExportsCreateUrl } from '../generated/site-orval/site-contacts/site-contacts.ts'
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { testId } from '../test/payloads.ts'
-import { problem } from '../test/problem.ts'
 import { renderWithProviders } from '../test/renderWithProviders.tsx'
+import { siteRefusal } from '../test/siteRefusal.ts'
 import { worker } from '../test/worker.ts'
 import { ContactCsvExportModal } from './ContactCsvExportModal.tsx'
 
@@ -37,13 +38,16 @@ test("exports a Segment's Contacts with the columns chosen, and says when it is 
   const sent: SiteContactCsvExportInput[] = []
   const closed = vi.fn<() => void>()
   worker.use(
-    handleSiteContactCsvExportsCreate(async ({ request }) => {
-      sent.push(await request.json())
-      return problem(403, {
-        code: 'permission_required',
-        detail: 'your role in this workspace does not allow exporting contacts',
-      })
-    }),
+    http.post<{ workspaceId: string }, SiteContactCsvExportInput>(
+      getSiteContactCsvExportsCreateUrl(':workspaceId'),
+      async ({ request }) => {
+        sent.push(await request.json())
+        return siteRefusal(403, {
+          fields: {},
+          form: 'your role in this workspace does not allow exporting contacts',
+        })
+      },
+    ),
   )
   const screen = await renderWithProviders(
     <ContactCsvExportModal workspaceId="101" segmentId={testId(42)} opened onClose={closed} />,
@@ -66,10 +70,13 @@ test("exports a Segment's Contacts with the columns chosen, and says when it is 
 test('says under the columns that one is needed when none is chosen, and sends nothing', async () => {
   const sent: SiteContactCsvExportInput[] = []
   worker.use(
-    handleSiteContactCsvExportsCreate(async ({ request }) => {
-      sent.push(await request.json())
-      return problem(403, { code: 'permission_required', detail: 'not allowed' })
-    }),
+    http.post<{ workspaceId: string }, SiteContactCsvExportInput>(
+      getSiteContactCsvExportsCreateUrl(':workspaceId'),
+      async ({ request }) => {
+        sent.push(await request.json())
+        return siteRefusal(403, { fields: {}, form: 'not allowed' })
+      },
+    ),
   )
   const screen = await renderWithProviders(
     <ContactCsvExportModal workspaceId="101" opened onClose={vi.fn<() => void>()} />,
@@ -88,8 +95,9 @@ test('says under the columns that one is needed when none is chosen, and sends n
 // A refusal of the columns shows under them.
 test('shows a refusal of the columns under them', async () => {
   worker.use(
-    handleSiteContactCsvExportsCreate(() =>
-      problem(400, { errors: { columns: ['choose at least one column to export'] } }),
+    http.post<{ workspaceId: string }, SiteContactCsvExportInput>(
+      getSiteContactCsvExportsCreateUrl(':workspaceId'),
+      () => siteRefusal(400, { fields: { columns: 'choose at least one column to export' } }),
     ),
   )
   const screen = await renderWithProviders(

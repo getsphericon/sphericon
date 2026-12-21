@@ -35,6 +35,7 @@ const config: KnipConfig = {
         'mise/scripts/*.ts',
         'typespec/lib/decorators.ts',
         'typespec/lib/check-enum-copies.ts',
+        'typespec/lib/check-surface-boundaries.ts',
       ],
     },
   },

@@ -1,10 +1,9 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
-import {
-  handleSiteConnectionsCatalog,
-  handleSiteConnectionsCreateOAuthAttemptCompletion,
-} from '../../generated/site/msw.gen.ts'
+import type { SiteCompleteConnectionOAuthInput } from '../../generated/site-orval/models.ts'
+import { getSiteConnectionsCatalogMockHandler } from '../../generated/site-orval/site-connections/site-connections.msw.ts'
+import { getSiteConnectionsCreateOAuthAttemptCompletionUrl } from '../../generated/site-orval/site-connections/site-connections.ts'
 import { Route } from '../../routes/oauth/provider.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { SHOPIFY_SETUP_PROVIDER, testId } from '../../test/payloads.ts'
@@ -43,30 +42,31 @@ test.each([
     const id = testId(45)
     const callbackQuery = 'state=101.attempt&code=provider%2fcode&note=one+two'
     worker.use(
-      handleSiteConnectionsCatalog({
-        body: [
-          {
-            ...SHOPIFY_SETUP_PROVIDER,
-            providerId: 'store-provider',
-            capabilities: [...capabilities],
-          },
-        ],
-      }),
-      handleSiteConnectionsCreateOAuthAttemptCompletion(async ({ request }) => {
-        expect(await request.json()).toEqual({ callbackQuery })
-        return HttpResponse.json({
-          id,
-          name: 'Test store',
+      getSiteConnectionsCatalogMockHandler([
+        {
+          ...SHOPIFY_SETUP_PROVIDER,
           providerId: 'store-provider',
-          settingsVersion: 1,
-          paused: false,
-          managed: false,
-          canChangeAuthorization: true,
-          canSetPause: true,
-          canDelete: true,
-          orderSubscriptionState: 'inactive',
-        })
-      }),
+          capabilities: [...capabilities],
+        },
+      ]),
+      http.post<{ workspaceId: string }, SiteCompleteConnectionOAuthInput>(
+        getSiteConnectionsCreateOAuthAttemptCompletionUrl(':workspaceId'),
+        async ({ request }) => {
+          expect(await request.json()).toEqual({ callbackQuery })
+          return HttpResponse.json({
+            id,
+            name: 'Test store',
+            providerId: 'store-provider',
+            settingsVersion: 1,
+            paused: false,
+            managed: false,
+            canChangeAuthorization: true,
+            canSetPause: true,
+            canDelete: true,
+            orderSubscriptionState: 'inactive',
+          })
+        },
+      ),
     )
     const { screen } = await renderWithRouter(<ProviderOAuthPage />, {
       route: Route,

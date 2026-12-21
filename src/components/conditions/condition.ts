@@ -6,6 +6,25 @@ import * as z from 'zod'
 import type { Refusal } from '../../forms/refusals.ts'
 import { leafIssues } from '../../forms/validationIssues.ts'
 import {
+  AttributeTestInput as zAttributeTestInput,
+  BirthdayTestInput as zBirthdayTestInput,
+  BranchConditionInput as zBranchConditionInput,
+  CustomFieldTestInput as zCustomFieldTestInput,
+  EngagementTrackingTestInput as zEngagementTrackingTestInput,
+  ElementFilterInput as zElementFilterInput,
+  EventFilterInput as zEventFilterInput,
+  EventLeaf as zEventLeaf,
+  LineFilterInput as zLineFilterInput,
+  MomentTestInput as zMomentTestInput,
+  OrderLastWhenInput as zOrderLastWhenInput,
+  OrderRevenueTestInput as zOrderRevenueTestInput,
+  PropertyTestInput as zPropertyTestInput,
+  BooleanPropertyTestInput as zBooleanPropertyTestInput,
+  RuleConditionInput as zRuleConditionInput,
+  SegmentConditionInput as zSegmentConditionInput,
+  WaitForEventConditionInput as zWaitForEventConditionInput,
+} from '../../generated/site-orval/forms.ts'
+import {
   ChannelState,
   ChannelStateChannel,
   ChannelStateOperator,
@@ -21,7 +40,7 @@ import {
   PresenceOperator,
   SystemEventAction,
   TextOperator,
-} from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
 import type {
   BranchPropertySource,
   AttributeLeafInput,
@@ -65,26 +84,7 @@ import type {
   WaitForEventCondition,
   WaitForEventConditionInput,
   WithinLastTestInput,
-} from '../../generated/site/types.gen.ts'
-import {
-  zAttributeTestInput,
-  zBirthdayTestInput,
-  zBranchConditionInput,
-  zCustomFieldTestInput,
-  zEngagementTrackingTestInput,
-  zElementFilterInput,
-  zEventFilterInput,
-  zEventLeaf,
-  zLineFilterInput,
-  zMomentTestInput,
-  zOrderLastWhenInput,
-  zOrderRevenueTestInput,
-  zPropertyTestInput,
-  zBooleanPropertyTestInput,
-  zRuleConditionInput,
-  zSegmentConditionInput,
-  zWaitForEventConditionInput,
-} from '../../generated/site/zod.gen.ts'
+} from '../../generated/site-orval/models.ts'
 import {
   isCountSystemEvent,
   isInstanceActivity,
@@ -133,7 +133,7 @@ export type AnyCondition =
 // The empty group matches every contact, in either place.
 export const emptyGroup = {
   kind: 'group',
-  combinator: ConditionCombinator.AND,
+  combinator: ConditionCombinator.and,
   entries: [],
 } satisfies SegmentCondition & RuleCondition
 
@@ -298,8 +298,8 @@ const channelStateOperatorByName = byName(ChannelStateOperator)
 export const eventPresets = { performed: 'performed', notPerformed: 'notPerformed' } as const
 
 const presetBounds = new Map<string, Pick<EventLeaf, 'operator' | 'times'>>([
-  [eventPresets.performed, { operator: EventCountOperator.AT_LEAST, times: 1 }],
-  [eventPresets.notPerformed, { operator: EventCountOperator.AT_MOST, times: 0 }],
+  [eventPresets.performed, { operator: EventCountOperator.atLeast, times: 1 }],
+  [eventPresets.notPerformed, { operator: EventCountOperator.atMost, times: 0 }],
 ])
 
 // A Condition as the builder hands it out, complete or still being typed.
@@ -385,7 +385,9 @@ export function orderLastOf(when: unknown, filter?: ConditionDraft): unknown {
 
 // testsNothing tells a filter that holds no test, which is no filter: an empty group that is not
 // negated holds for every Event.
-export function testsNothing(filter: AnyCondition | ConditionDraft): boolean {
+export function testsNothing(
+  filter: Pick<ConditionDraft, 'not'> & { entries: readonly unknown[] },
+): boolean {
   return filter.entries.length === 0 && filter.not !== true
 }
 
@@ -489,8 +491,10 @@ export function namedOperator(operator: string): NamedOperator | undefined {
 
 // The kinds of test each leaf takes, in the contract's order: its generated test union's. A Custom
 // field's type narrows its own further, which the server lists per field and checks at save.
-function kindsOf(union: { options: readonly { shape: { kind: { value: TestKind } } }[] }) {
-  return union.options.map((option) => option.shape.kind.value)
+function kindsOf(union: {
+  options: readonly { shape: { kind: { options: readonly TestKind[] } } }[]
+}) {
+  return union.options.flatMap((option) => option.shape.kind.options)
 }
 export const leafTests = {
   attribute: kindsOf(zAttributeTestInput),
@@ -1038,7 +1042,7 @@ function toLeaf(rule: RuleType): NodeDraft[] {
 export function toDraft(query: RuleGroupType): ConditionDraft {
   return {
     kind: 'group',
-    combinator: combinatorByName.get(query.combinator) ?? ConditionCombinator.AND,
+    combinator: combinatorByName.get(query.combinator) ?? ConditionCombinator.and,
     ...(query.not === undefined ? {} : { not: query.not }),
     entries: query.rules.flatMap((node) => toNodes(node)),
   }
@@ -1081,8 +1085,8 @@ export function ruleAt(
 // the test that a send Step's message was opened. The builder warns in its row.
 export function ruleTestsOpen(rule: Pick<RuleType, 'field' | 'operator'>): boolean {
   return (
-    rule.field === eventFieldId(SystemEventAction.EMAIL_OPENED) ||
-    (rule.field.startsWith(stepMessageFieldPrefix) && rule.operator === MessageEngagement.OPENED)
+    rule.field === eventFieldId(SystemEventAction.emailopened) ||
+    (rule.field.startsWith(stepMessageFieldPrefix) && rule.operator === MessageEngagement.opened)
   )
 }
 
@@ -1091,15 +1095,15 @@ export function testsOpen(
   test: NodeDraft | { action: string } | Pick<AwaitedMessageInput, 'kind' | 'engagement'>,
 ): boolean {
   if ('action' in test) {
-    return test.action === SystemEventAction.EMAIL_OPENED
+    return test.action === SystemEventAction.emailopened
   }
   if (test.kind === 'group') {
     return test.entries.some(testsOpen)
   }
   if (test.kind === 'event') {
-    return test.selection.action === SystemEventAction.EMAIL_OPENED
+    return test.selection.action === SystemEventAction.emailopened
   }
-  return 'engagement' in test && test.engagement === MessageEngagement.OPENED
+  return 'engagement' in test && test.engagement === MessageEngagement.opened
 }
 
 // Each place's Condition schema, typed.
@@ -1128,7 +1132,7 @@ export function toCondition<P extends ConditionPlace>(
 
 // draftIssues is what keeps a draft from being the place's Condition, each issue at the part of the
 // leaf it is about.
-function draftIssues(draft: AnyCondition | ConditionDraft, place: ConditionPlace) {
+function draftIssues(draft: unknown, place: ConditionPlace) {
   return leafIssues(conditionSchemas[place].safeParse(draft).error?.issues ?? [])
 }
 
@@ -1137,7 +1141,7 @@ function draftIssues(draft: AnyCondition | ConditionDraft, place: ConditionPlace
 // were any.
 export function refuseDraft(
   context: z.core.$RefinementCtx,
-  draft: AnyCondition | ConditionDraft,
+  draft: unknown,
   { place, at = [] }: { place: ConditionPlace; at?: PropertyKey[] },
 ): boolean {
   const issues = draftIssues(draft, place)

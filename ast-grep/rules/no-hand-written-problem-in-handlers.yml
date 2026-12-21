@@ -31,3 +31,8 @@ ignores:
   - '**/*_gen.go'
   # The one place the problems are written: the mapping this rule sends every handler to.
   - internal/api/problem/**
+  # These surface adapters render the refusal that the handler returns.
+  - internal/api/collect/collecterror/error.go
+  - internal/api/staff/stafferror/error.go
+  - ee/api/service/serviceerror/error.go
+  - ee/api/staff/staffeeerror/error.go

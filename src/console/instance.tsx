@@ -6,16 +6,16 @@ import { PageHeader } from '../components/PageHeader.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../components/Skeletons.tsx'
 import { ReleaseAlert } from '../components/UpdateBanner.tsx'
+import { StaffInstanceTelemetryLock, StaffPermission } from '../generated/staff-orval/models.ts'
+import type { StaffInstanceState } from '../generated/staff-orval/models.ts'
 import {
-  staffInstanceAcknowledgeNoticeMutation,
-  staffInstanceGetLicenseOptions,
-  staffInstanceGetStateOptions,
-  staffInstanceGetWriteOptionsOptions,
-  staffInstanceSetTelemetryMutation,
-} from '../generated/staff/@tanstack/react-query.gen.ts'
-import { StaffInstanceTelemetryLock, StaffPermission } from '../generated/staff/types.gen.ts'
-import type { StaffInstanceState } from '../generated/staff/types.gen.ts'
-import { useResourceMutation } from '../hooks/useResourceMutation.ts'
+  getStaffInstanceGetLicenseSuspenseQueryOptions,
+  getStaffInstanceGetStateSuspenseQueryOptions,
+  getStaffInstanceGetWriteOptionsSuspenseQueryOptions,
+  useStaffInstanceSetTelemetry,
+  useStaffInstanceAcknowledgeNotice,
+} from '../generated/staff-orval/staffmember-instance/staffmember-instance.ts'
+import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { ActivityDestinationCard } from './ActivityDestinationCard.tsx'
 import { DefaultSendCapCard, NoDefaultSendCapAlert } from './DefaultSendCapCard.tsx'
 import { EmailFiguresCard } from './EmailFiguresCard.tsx'
@@ -28,12 +28,19 @@ import { useStaffAccess } from './useStaffAccess.ts'
 // The switch of the anonymous Telemetry report (ADR 0032). When the deployment decides (the saas
 // Mode or SPHERICON_DO_NOT_TRACK), it is read-only and says why.
 function TelemetrySection({ state, canWrite }: { state: StaffInstanceState; canWrite: boolean }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const { telemetry } = state
-  const mutation = useResourceMutation({
-    mutation: staffInstanceSetTelemetryMutation(),
-    successMessage: t(($) => $.console.instance.telemetry.saved),
-    errorTitle: t(($) => $.console.instance.telemetry.errorTitle),
+  const mutation = useStaffInstanceSetTelemetry({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.console.instance.telemetry.saved)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.console.instance.telemetry.errorTitle),
+        ),
+    },
   })
 
   return (
@@ -48,11 +55,11 @@ function TelemetrySection({ state, canWrite }: { state: StaffInstanceState; canW
           label={t(($) => $.console.instance.telemetry.switchLabel)}
           checked={telemetry.enabled}
           disabled={!canWrite || telemetry.locked || mutation.isPending}
-          onChange={(event) => mutation.mutate({ body: { enabled: event.currentTarget.checked } })}
+          onChange={(event) => mutation.mutate({ data: { enabled: event.currentTarget.checked } })}
         />
         {telemetry.locked ? (
           <Text size="sm">
-            {telemetry.lockedBy === StaffInstanceTelemetryLock.DO_NOT_TRACK
+            {telemetry.lockedBy === StaffInstanceTelemetryLock.do_not_track
               ? t(($) => $.console.instance.telemetry.lockedDoNotTrack)
               : t(($) => $.console.instance.telemetry.lockedEnvironment)}
           </Text>
@@ -67,7 +74,7 @@ function TelemetrySection({ state, canWrite }: { state: StaffInstanceState; canW
 // that has Send caps, that new Workspaces start with none while no default is set (ADR 0067).
 function InstanceAlerts({ state }: { state: StaffInstanceState }) {
   const { t } = useTranslation()
-  const license = useSuspenseQuery(staffInstanceGetLicenseOptions()).data
+  const license = useSuspenseQuery(getStaffInstanceGetLicenseSuspenseQueryOptions()).data
   const expiredOn = license.expiredAt ? formatLongDate(license.expiredAt) : null
 
   return (
@@ -89,8 +96,8 @@ function InstanceAlerts({ state }: { state: StaffInstanceState }) {
 
 // The sections that read the Instance state; the page's boundary shows the load and its failure.
 function InstanceState() {
-  const state = useSuspenseQuery(staffInstanceGetStateOptions()).data
-  const canWrite = useStaffAccess()(StaffPermission.INSTANCE_SETTINGS_WRITE)
+  const state = useSuspenseQuery(getStaffInstanceGetStateSuspenseQueryOptions()).data
+  const canWrite = useStaffAccess()(StaffPermission.instance_settingswrite)
 
   return (
     <>
@@ -106,17 +113,29 @@ function InstanceState() {
 
 // A writer without the read grant gets deployment capabilities and explicit write controls.
 function InstanceWriteControls() {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
-  const options = useSuspenseQuery(staffInstanceGetWriteOptionsOptions()).data
-  const telemetry = useResourceMutation({
-    mutation: staffInstanceSetTelemetryMutation(),
-    successMessage: t(($) => $.console.instance.telemetry.saved),
-    errorTitle: t(($) => $.console.instance.telemetry.errorTitle),
+  const options = useSuspenseQuery(getStaffInstanceGetWriteOptionsSuspenseQueryOptions()).data
+  const telemetry = useStaffInstanceSetTelemetry({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.console.instance.telemetry.saved)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.console.instance.telemetry.errorTitle),
+        ),
+    },
   })
-  const acknowledge = useResourceMutation({
-    mutation: staffInstanceAcknowledgeNoticeMutation(),
-    successMessage: t(($) => $.console.instance.notice.saved),
-    errorTitle: t(($) => $.console.instance.notice.errorTitle),
+  const acknowledge = useStaffInstanceAcknowledgeNotice({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.console.instance.notice.saved)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.console.instance.notice.errorTitle),
+        ),
+    },
   })
 
   return (
@@ -135,14 +154,14 @@ function InstanceWriteControls() {
                   <Button
                     variant="default"
                     disabled={telemetry.isPending}
-                    onClick={() => telemetry.mutate({ body: { enabled: true } })}
+                    onClick={() => telemetry.mutate({ data: { enabled: true } })}
                   >
                     {t(($) => $.console.instance.telemetry.enable)}
                   </Button>
                   <Button
                     variant="default"
                     disabled={telemetry.isPending}
-                    onClick={() => telemetry.mutate({ body: { enabled: false } })}
+                    onClick={() => telemetry.mutate({ data: { enabled: false } })}
                   >
                     {t(($) => $.console.instance.telemetry.disable)}
                   </Button>
@@ -152,7 +171,7 @@ function InstanceWriteControls() {
                 <Button
                   variant="default"
                   loading={acknowledge.isPending}
-                  onClick={() => acknowledge.mutate({})}
+                  onClick={() => acknowledge.mutate()}
                 >
                   {t(($) => $.console.instance.notice.acknowledgeAction)}
                 </Button>
@@ -173,20 +192,20 @@ export function ConsoleInstancePage() {
   return (
     <Stack maw={720}>
       <PageHeader title={t(($) => $.console.instance.title)} />
-      {(can(StaffPermission.INSTANCE_SETTINGS_READ) ||
-        can(StaffPermission.INSTANCE_SETTINGS_WRITE)) && (
+      {(can(StaffPermission.instance_settingsread) ||
+        can(StaffPermission.instance_settingswrite)) && (
         <QueryBoundary
           fallback={<BlockSkeleton />}
           errorTitle={t(($) => $.console.instance.loadError)}
         >
-          {can(StaffPermission.INSTANCE_SETTINGS_READ) ? (
+          {can(StaffPermission.instance_settingsread) ? (
             <InstanceState />
           ) : (
             <InstanceWriteControls />
           )}
         </QueryBoundary>
       )}
-      {can(StaffPermission.INSTANCE_SETTINGS_READ) && (
+      {can(StaffPermission.instance_settingsread) && (
         <QueryBoundary
           fallback={<BlockSkeleton />}
           errorTitle={t(($) => $.console.instance.emailFigures.loadError)}
@@ -194,7 +213,7 @@ export function ConsoleInstancePage() {
           <EmailFiguresCard />
         </QueryBoundary>
       )}
-      {can(StaffPermission.INSTANCE_ACTIVITY_DESTINATION_WRITE) && (
+      {can(StaffPermission.instance_activity_destinationwrite) && (
         <QueryBoundary
           fallback={<BlockSkeleton />}
           errorTitle={t(($) => $.console.instance.activity.loadDestinationError)}
@@ -202,7 +221,7 @@ export function ConsoleInstancePage() {
           <ActivityDestinationCard />
         </QueryBoundary>
       )}
-      {can(StaffPermission.INSTANCE_AUDIT_LOG_READ) && <InstanceAuditLogCard />}
+      {can(StaffPermission.instance_audit_logread) && <InstanceAuditLogCard />}
     </Stack>
   )
 }

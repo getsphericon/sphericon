@@ -1,13 +1,15 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
+import type { PathParams } from 'msw'
 import { expect, test } from 'vitest'
 
-import {
-  handleStaffSessionTotpConfirmationCreate,
-  handleStaffMembersGrant,
-  handleStaffMembersList,
-} from '../generated/staff/msw.gen.ts'
-import { StaffPermission } from '../generated/staff/types.gen.ts'
-import type { StaffMemberResource } from '../generated/staff/types.gen.ts'
+import { StaffPermission } from '../generated/staff-orval/models.ts'
+import type {
+  StaffMemberResource,
+  StaffReconfirmTOTPInput,
+} from '../generated/staff-orval/models.ts'
+import { getStaffMembersListMockHandler } from '../generated/staff-orval/staff-members/staff-members.msw.ts'
+import { getStaffMembersListUrl } from '../generated/staff-orval/staff-members/staff-members.ts'
+import { getStaffSessionTotpConfirmationCreateUrl } from '../generated/staff-orval/staffmember-auth/staffmember-auth.ts'
 import { Route as consoleMembersRoute } from '../routes/console/_authed/members.tsx'
 import { inTurn } from '../test/answers.ts'
 import { expectAccessible } from '../test/expectAccessible.ts'
@@ -31,25 +33,31 @@ test('granting a permission can confirm TOTP and retry on the same account', asy
   const attempts: { id: string; permission: string }[] = []
   const codes: string[] = []
   const grant = inTurn(reconfirmationRequired, () => {
-    member = { ...member, permissions: [StaffPermission.JOBS_READ] }
+    member = { ...member, permissions: [StaffPermission.jobsread] }
     return new HttpResponse(null, { status: 204 })
   })
   worker.use(
     signedInStaff([
-      StaffPermission.STAFF_MEMBERS_READ,
-      StaffPermission.STAFF_GRANTS_GRANT,
-      StaffPermission.JOBS_READ,
+      StaffPermission.staff_membersread,
+      StaffPermission.staff_grantsgrant,
+      StaffPermission.jobsread,
     ]),
-    handleStaffMembersList(() => HttpResponse.json({ items: [member] })),
-    handleStaffMembersGrant(({ params: { memberId, permission } }) => {
-      attempts.push({ id: memberId, permission })
-      return grant()
-    }),
-    handleStaffSessionTotpConfirmationCreate(async ({ request }) => {
-      const { code } = await request.json()
-      codes.push(code)
-      return new HttpResponse(null, { status: 204 })
-    }),
+    http.get(getStaffMembersListUrl(), () => HttpResponse.json({ items: [member] })),
+    http.put<{ memberId: string; permission: string }>(
+      '/staff/members/:memberId/grants/:permission',
+      ({ params: { memberId, permission } }) => {
+        attempts.push({ id: memberId, permission })
+        return grant()
+      },
+    ),
+    http.post<PathParams, StaffReconfirmTOTPInput>(
+      getStaffSessionTotpConfirmationCreateUrl(),
+      async ({ request }) => {
+        const { code } = await request.json()
+        codes.push(code)
+        return new HttpResponse(null, { status: 204 })
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<ConsoleMembersPage />, PAGE)
   const permissions = screen.getByRole('button', { name: `Permissions for ${EMAIL}` })
@@ -70,24 +78,22 @@ test('granting a permission can confirm TOTP and retry on the same account', asy
 
   await expect.element(dialog.getByText('View jobs')).toBeInTheDocument()
   expect(codes).toEqual(['123456'])
-  const request = { id: member.id, permission: StaffPermission.JOBS_READ }
+  const request = { id: member.id, permission: StaffPermission.jobsread }
   expect(attempts).toEqual([request, request])
 })
 
 test('viewing Staff members can include disabled identities without showing changes', async () => {
   worker.use(
-    signedInStaff([StaffPermission.STAFF_MEMBERS_READ]),
-    handleStaffMembersList({
-      body: {
-        items: [
-          {
-            id: testId(7),
-            email: EMAIL,
-            permissions: [StaffPermission.JOBS_READ],
-            disabledAt: '2026-12-01T10:00:00Z',
-          },
-        ],
-      },
+    signedInStaff([StaffPermission.staff_membersread]),
+    getStaffMembersListMockHandler({
+      items: [
+        {
+          id: testId(7),
+          email: EMAIL,
+          permissions: [StaffPermission.jobsread],
+          disabledAt: '2026-12-01T10:00:00Z',
+        },
+      ],
     }),
   )
   const { screen } = await renderWithRouter(<ConsoleMembersPage />, PAGE)

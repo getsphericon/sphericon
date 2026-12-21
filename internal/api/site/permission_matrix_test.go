@@ -1,7 +1,6 @@
 package site_test
 
 import (
-	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -9,26 +8,18 @@ import (
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// outcome is what the /site server answered a request with: its status and its problem code.
-type outcome struct {
-	status int
-	code   string
-}
-
-var (
-	// refused is a member without the Permission the operation declares (ADR 0061).
-	refused  = outcome{http.StatusForbidden, string(siteapi.ProblemCodePermissionRequired)}
-	ok       = outcome{http.StatusOK, ""}
-	created  = outcome{http.StatusCreated, ""}
-	noRecord = outcome{http.StatusNotFound, string(siteapi.ProblemCodeNotFound)}
-	rejected = outcome{http.StatusBadRequest, string(siteapi.ProblemCodeInvalidRequest)}
+const (
+	refused  = http.StatusForbidden
+	ok       = http.StatusOK
+	created  = http.StatusCreated
+	noRecord = http.StatusNotFound
+	rejected = http.StatusBadRequest
 )
 
 // guarded is one operation of /site that declares a Permission, sent as each Role of Acme.
@@ -38,7 +29,7 @@ var (
 type guarded struct {
 	permission           siteapi.Permission
 	method, path, body   string
-	owner, admin, member outcome
+	owner, admin, member int
 }
 
 // acmePath is the /site path of a Workspace operation of Acme.
@@ -91,12 +82,12 @@ func TestTheMatrixHasAnOperationForEveryPermission(t *testing.T) {
 }
 
 // Every cell of the Permission matrix of ADR 0061, through a real request: a Role that holds the
-// Permission reaches the operation, one that does not is answered 403 permission_required.
+// Permission reaches the operation, one that does not is answered 403.
 func TestEveryRoleGetsWhatThePermissionMatrixGrants(t *testing.T) {
 	for _, g := range permissionMatrix {
 		cells := []struct {
 			email string
-			want  outcome
+			want  int
 		}{
 			{fixtures.OwnerJohnEmail, g.owner},
 			{fixtures.AdminAliceEmail, g.admin},
@@ -140,21 +131,11 @@ func TestAnUnknownOrForeignWorkspaceIsNotFoundBeforeAPermissionIsChecked(t *test
 }
 
 // send makes the request as the fixture user with the given login email and reads the answer.
-func send(t *testing.T, env *testhelper.TestEnv, email, method, path, body string) outcome {
+func send(t *testing.T, env *testhelper.TestEnv, email, method, path, body string) int {
 	t.Helper()
 	req := httptest.NewRequestWithContext(t.Context(), method, path, strings.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 	req.AddCookie(testhelper.RequestCookie("JWT", env.SiteToken(t, email, nil)))
 	rec := env.Serve(req)
-	var answer any
-	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &answer), rec.Body.String())
-	return outcome{status: rec.Code, code: codeOf(answer)}
-}
-
-// codeOf is the code of a problem answer, empty for any other body (an object without one, a
-// list).
-func codeOf(answer any) string {
-	problem, _ := answer.(map[string]any)
-	code, _ := problem["code"].(string)
-	return code
+	return rec.Code
 }

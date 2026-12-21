@@ -25,7 +25,7 @@ func TestSiteRefusesContentThatCannotRender(t *testing.T) {
 		Name:    "Broken", Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("{% if %}")),
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceID: workspaceID})
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, refused.Detail.Or(""), "render body")
+	assert.Contains(t, testhelper.SiteMessage(refused), "render body")
 
 	_, err = c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
 		Name:      "Broken",
@@ -33,7 +33,7 @@ func TestSiteRefusesContentThatCannotRender(t *testing.T) {
 		SegmentID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.SegmentAllContactsAcmeID)),
 	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: workspaceID})
 	refusedBroadcast := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, refusedBroadcast.Detail.Or(""), "render body")
+	assert.Contains(t, testhelper.SiteMessage(refusedBroadcast), "render body")
 
 	_, err = c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.Content.Subject = "{% if %}"
@@ -45,5 +45,5 @@ func TestSiteRefusesContentThatCannotRender(t *testing.T) {
 		Steps: testhelper.SitePathEdit(siteapi.EmailStepInput{Subject: "Hi", Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("{% if %}"))}),
 	}, siteapi.SiteAutomationsCreateParams{WorkspaceID: workspaceID})
 	refusedAutomation := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, refusedAutomation.Detail.Or(""), "render body")
+	assert.Contains(t, testhelper.SiteMessage(refusedAutomation), "render body")
 }

@@ -1,15 +1,22 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 
+import type {
+  ChannelConsent,
+  StandingOptOut,
+  ContactOptOutInput,
+} from '../../generated/site-orval/models.ts'
+import { getSiteAutomationsListMockHandler } from '../../generated/site-orval/site-automations/site-automations.msw.ts'
+import { getSiteAutomationsListUrl } from '../../generated/site-orval/site-automations/site-automations.ts'
+import { getSiteContactConsentsGetMockHandler } from '../../generated/site-orval/site-consent/site-consent.msw.ts'
 import {
-  handleSiteAutomationsList,
-  handleSiteConfirmationRequestsCreate,
-  handleSiteContactConsentsGet,
-  handleSiteContactOptOutsCreate,
-  handleSiteContactsGet,
-  handleSiteTopicsList,
-} from '../../generated/site/msw.gen.ts'
-import type { ChannelConsent, StandingOptOut } from '../../generated/site/types.gen.ts'
+  getSiteConfirmationRequestsCreateUrl,
+  getSiteContactConsentsGetUrl,
+  getSiteContactOptOutsCreateUrl,
+} from '../../generated/site-orval/site-consent/site-consent.ts'
+import { getSiteContactsGetMockHandler } from '../../generated/site-orval/site-contacts/site-contacts.msw.ts'
+import { getSiteTopicChoicesListMockHandler } from '../../generated/site-orval/site-topics/site-topics.msw.ts'
+import { answerOf } from '../../test/answers.ts'
 import { ADA, renderChannels, serveContactChannels } from '../../test/contactChannels.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
@@ -46,7 +53,7 @@ beforeEach(() => {
 // The consent read of Ada: her address's email entry, with the fields given, and the names of the
 // Workspace's senders.
 function emailConsent(fields: Partial<ChannelConsent> = {}, names: ConsentNames = SENDERS) {
-  return handleSiteContactConsentsGet({ body: contactConsent([channelConsent(fields)], names) })
+  return getSiteContactConsentsGetMockHandler(contactConsent([channelConsent(fields)], names))
 }
 
 test('an address a Broadcast reaches reads Can receive, with what that means on demand', async () => {
@@ -277,10 +284,13 @@ test('the section sends a confirmation request after confirming, and the address
   const asked: string[] = []
   worker.use(
     emailConsent({ state: 'needs_confirmation' }),
-    handleSiteConfirmationRequestsCreate(({ params }) => {
-      asked.push(params.contactId)
-      return HttpResponse.json({ outcome: 'sent' })
-    }),
+    http.post<{ workspaceId: string; contactId: string }>(
+      getSiteConfirmationRequestsCreateUrl(':workspaceId', ':contactId'),
+      ({ params }) => {
+        asked.push(params.contactId)
+        return HttpResponse.json({ outcome: 'sent' })
+      },
+    ),
   )
 
   const { screen } = await renderChannels()
@@ -307,10 +317,10 @@ test('the section sends a confirmation request after confirming, and the address
 
 test('a Contact without an email address has no email section', async () => {
   worker.use(
-    handleSiteContactsGet({ body: { ...ADA, email: '' } }),
-    handleSiteContactConsentsGet({
-      body: contactConsent([channelConsent({ channel: 'sms', destination: '+14155550810' })]),
-    }),
+    getSiteContactsGetMockHandler({ ...ADA, email: '' }),
+    getSiteContactConsentsGetMockHandler(
+      contactConsent([channelConsent({ channel: 'sms', destination: '+14155550810' })]),
+    ),
   )
 
   const { screen } = await renderChannels()
@@ -343,13 +353,21 @@ function recordingOptOut(recorded: StandingOptOut) {
   const bodies: unknown[] = []
   const targets: string[] = []
   worker.use(
-    handleSiteContactConsentsGet(() =>
-      HttpResponse.json(
-        contactConsent([channelConsent({ optOuts: bodies.length > 0 ? [recorded] : [] })], SENDERS),
-      ),
+    http.get<{ workspaceId: string; contactId: string }>(
+      getSiteContactConsentsGetUrl(':workspaceId', ':contactId'),
+      () =>
+        HttpResponse.json(
+          contactConsent(
+            [channelConsent({ optOuts: bodies.length > 0 ? [recorded] : [] })],
+            SENDERS,
+          ),
+        ),
     ),
-    handleSiteContactOptOutsCreate(recording(bodies)),
-    handleSiteAutomationsList(({ request }) => {
+    http.post<{ workspaceId: string; contactId: string }, ContactOptOutInput>(
+      getSiteContactOptOutsCreateUrl(':workspaceId', ':contactId'),
+      recording(bodies),
+    ),
+    http.get<{ workspaceId: string }>(getSiteAutomationsListUrl(':workspaceId'), ({ request }) => {
       targets.push(requestTarget(request))
       return HttpResponse.json(page([WELCOME_SERIES]))
     }),
@@ -392,25 +410,20 @@ test('Record opt-out offers each scope, asks first, and the new row appears in t
 test('an opt-out of a Topic is recorded as one, named by the Topic, and leaves the address able to receive', async () => {
   const { bodies } = recordingOptOut(optOut({ kind: 'topic', topicId: TOPIC_ID }))
   worker.use(
-    handleSiteTopicsList({
-      body: page([
-        {
-          id: TOPIC_ID,
-          name: 'Promotions',
-          archivedAt: null,
-          automations: [],
-          broadcasts: [],
-          revision: 1,
-          ...TIMESTAMPS,
-        },
-      ]),
-    }),
+    getSiteTopicChoicesListMockHandler(({ request }) =>
+      answerOf(
+        new Map([['true', page([{ id: TOPIC_ID, name: 'Promotions', archived: true }])]]),
+        new URL(request.url).searchParams.get('includeArchived'),
+      ),
+    ),
   )
 
   const { screen } = await renderChannels()
 
   await screen.getByRole('button', { name: 'Record opt-out' }).click()
-  await screen.getByRole('menuitem', { name: 'Promotions' }).click()
+  await screen.getByRole('menuitem', { name: 'Choose a topic' }).click()
+  await screen.getByRole('combobox', { name: 'Topic' }).click()
+  await screen.getByRole('option', { name: 'Promotions (archived)' }).click()
   await screen.getByRole('dialog').getByRole('button', { name: 'Record opt-out' }).click()
 
   await expect
@@ -438,7 +451,7 @@ test('an opt-out of all broadcasts is recorded as one, after its confirmation', 
 
 test('a scope the address already left is not offered again', async () => {
   worker.use(
-    handleSiteAutomationsList({ body: page([WELCOME_SERIES]) }),
+    getSiteAutomationsListMockHandler(page([WELCOME_SERIES])),
     emailConsent({
       state: 'opted_out',
       optOuts: [

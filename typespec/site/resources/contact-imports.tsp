@@ -592,7 +592,7 @@ namespace SiteContactImports {
     @path workspaceId: EntityId,
     @header contentType: "text/csv",
     @body body: bytes,
-  ): SiteContactImport | Problem;
+  ): SiteContactImport | SiteErrorResponse;
 
   /** Read an import: its progress state, its mapping and how far its run is */
   @get
@@ -600,7 +600,7 @@ namespace SiteContactImports {
   @requiresPermissions(#[Permission.contactsImport])
   op get(@path workspaceId: EntityId, @path importId: EntityId):
     | SiteContactImport
-    | Problem;
+    | SiteErrorResponse;
 
   /**
    * Save how the import reads its file, one entry per column; it is then `ready`. Refused before it
@@ -615,7 +615,7 @@ namespace SiteContactImports {
     @path workspaceId: EntityId,
     @path importId: EntityId,
     @body body: ContactImportMappingInput,
-  ): SiteContactImport | Problem;
+  ): SiteContactImport | SiteErrorResponse;
 
   /** Preview the saved mapping over the file, writing nothing */
   @get
@@ -623,7 +623,7 @@ namespace SiteContactImports {
   @requiresPermissions(#[Permission.contactsImport])
   op preview(@path workspaceId: EntityId, @path importId: EntityId):
     | SiteContactImportPreview
-    | Problem;
+    | SiteErrorResponse;
 
   /**
    * Run a `ready` import: its job writes the rows through the Contact intake, acting as the Member,
@@ -640,7 +640,7 @@ namespace SiteContactImports {
   @requiresPermissions(#[Permission.contactsImport])
   op run(@path workspaceId: EntityId, @path importId: EntityId):
     | SiteContactImport
-    | Problem;
+    | SiteErrorResponse;
 
   /**
    * Stop a running import: its job stops after the batch it is writing and it ends `cancelled`,
@@ -652,7 +652,7 @@ namespace SiteContactImports {
   @requiresPermissions(#[Permission.contactsImport])
   op cancel(@path workspaceId: EntityId, @path importId: EntityId):
     | SiteContactImport
-    | Problem;
+    | SiteErrorResponse;
 
   /** A link to the refused rows' report, good once, for this session, for a minute */
   @post
@@ -660,7 +660,7 @@ namespace SiteContactImports {
   @requiresPermissions(#[Permission.contactsImport])
   op reportLink(@path workspaceId: EntityId, @path importId: EntityId):
     | DownloadLink
-    | Problem;
+    | SiteErrorResponse;
 
   /**
    * Download the refused rows' report the link names: the file's header and each reported row's
@@ -680,5 +680,5 @@ namespace SiteContactImports {
         @header("Content-Disposition") contentDisposition: string;
         @body body: bytes;
       }
-    | Problem;
+    | SiteErrorResponse;
 }

@@ -11,15 +11,17 @@ import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
-import { sitePrivacyErasuresCreateMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
-import { sitePrivacyLookupsCreate } from '../../generated/site/sdk.gen.ts'
-import type { SiteContactHoldings } from '../../generated/site/types.gen.ts'
-import { zSitePrivacyLookupsCreateBody } from '../../generated/site/zod.gen.ts'
+import { SitePrivacyLookupsCreateBody as zSitePrivacyLookupsCreateBody } from '../../generated/site-orval/forms.ts'
+import type { SiteContactHoldings } from '../../generated/site-orval/models.ts'
+import {
+  sitePrivacyLookupsCreate,
+  useSitePrivacyErasuresCreate,
+} from '../../generated/site-orval/site-contacts/site-contacts.ts'
 import { useApiErrorMessage } from '../../hooks/useApiErrorMessage.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { exportRefused, useContactExport } from '../../hooks/useContactExport.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { hasErrorStatus } from '../../utils/apiErrors.ts'
 import { StandingRefusals } from './StandingRefusals.tsx'
 
@@ -30,12 +32,7 @@ function privacyLookupOptions(workspaceId: string, address: string) {
   return queryOptions({
     queryKey: ['privacy-lookup', workspaceId, address],
     queryFn: async ({ signal }): Promise<SiteContactHoldings> => {
-      const { data } = await sitePrivacyLookupsCreate({
-        path: { workspaceId },
-        body: { address },
-        signal,
-        throwOnError: true,
-      })
+      const data = await sitePrivacyLookupsCreate(workspaceId, { address }, { signal })
       return data
     },
     retry: false,
@@ -77,28 +74,29 @@ function EraseAction({
   const notify = useNotify()
   const confirm = useConfirmation()
   const apiErrorMessage = useApiErrorMessage()
-  const erase = useMutation({
-    ...sitePrivacyErasuresCreateMutation(),
-    onSuccess: () => {
-      notify({
-        outcome: 'success',
-        title: t(($) => $.notifications.successTitle),
-        message: t(($) => $.settings.privacy.erased),
-      })
-    },
-    onError: (error) => {
-      if (hasErrorStatus(error, [404])) {
-        notify({ message: t(($) => $.settings.privacy.nothingFound) })
-        return
-      }
-      notify({
-        outcome: 'error',
-        title: t(($) => $.alerts.eraseErrorTitle),
-        message: apiErrorMessage(
-          error,
-          t(($) => $.notifications.errorMessage),
-        ),
-      })
+  const erase = useSitePrivacyErasuresCreate({
+    mutation: {
+      onSuccess: () => {
+        notify({
+          outcome: 'success',
+          title: t(($) => $.notifications.successTitle),
+          message: t(($) => $.settings.privacy.erased),
+        })
+      },
+      onError: (error) => {
+        if (hasErrorStatus(error, [404])) {
+          notify({ message: t(($) => $.settings.privacy.nothingFound) })
+          return
+        }
+        notify({
+          outcome: 'error',
+          title: t(($) => $.alerts.eraseErrorTitle),
+          message: apiErrorMessage(
+            error,
+            t(($) => $.notifications.errorMessage),
+          ),
+        })
+      },
     },
   })
 
@@ -113,7 +111,7 @@ function EraseAction({
           title: t(($) => $.settings.privacy.eraseConfirmTitle, { email }),
           description: t(($) => $.settings.privacy.eraseConfirmDescription),
           confirmLabel: t(($) => $.contacts.erase),
-          onConfirm: () => erase.mutate({ path: { workspaceId }, body: { email } }),
+          onConfirm: () => erase.mutate({ workspaceId, data: { email } }),
         })
       }
     >
@@ -221,6 +219,8 @@ type LookupValues = z.input<typeof zSitePrivacyLookupsCreateBody>
 // QueryClient reads again after an Erase. It mounts with its modal, so the address and what is
 // held for it go when the modal closes.
 function PrivacyLookup({ workspaceId }: { workspaceId: string }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const [address, setAddress] = useState('')
@@ -233,15 +233,16 @@ function PrivacyLookup({ workspaceId }: { workspaceId: string }) {
         refusedBy(formApi, lookUp(value)),
     },
   })
-  const lookupMutation = useResourceMutation({
-    // A read the person's submit makes: it fills the lookup's query, which shows the result.
-    mutation: {
-      mutationFn: async (values: LookupValues) =>
-        queryClient.query(privacyLookupOptions(workspaceId, values.address)),
-    },
-    invalidate: false,
-    errorTitle: t(($) => $.settings.privacy.lookupError),
-    form,
+  const lookupMutation = useMutation({
+    mutationFn: async (values: LookupValues) =>
+      queryClient.query(privacyLookupOptions(workspaceId, values.address)),
+    meta: { invalidates: false },
+    onError: (error) =>
+      actionFeedback.error(
+        error,
+        t(($) => $.settings.privacy.lookupError),
+        form,
+      ),
   })
   async function lookUp(value: LookupValues) {
     // The address the result is about, as Export and Erase find the person by it.

@@ -1,14 +1,14 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
+import type { PathParams, HttpResponseResolver } from 'msw'
 import { expect, test } from 'vitest'
 
-import {
-  handleSiteOAuthDecide,
-  handleSiteOAuthDescribe,
-  handleSiteWorkspacesList,
-} from '../../generated/site/msw.gen.ts'
+import type { SiteOAuthDecisionInput } from '../../generated/site-orval/models.ts'
+import { getSiteOAuthDescribeMockHandler } from '../../generated/site-orval/site-oauth/site-oauth.msw.ts'
+import { getSiteOAuthDecideUrl } from '../../generated/site-orval/site-oauth/site-oauth.ts'
+import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { workspace as workspacePayload } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { OAuthConsent } from './consent.tsx'
 
@@ -30,22 +30,20 @@ const workspace = (id: string, name: string) =>
 
 function serve(
   workspaces: ReturnType<typeof workspace>[],
-  decide: Parameters<typeof handleSiteOAuthDecide>[0],
+  decide: HttpResponseResolver<PathParams, SiteOAuthDecisionInput>,
 ) {
   worker.use(
-    handleSiteWorkspacesList({ body: workspaces }),
-    handleSiteOAuthDescribe({
-      body: {
-        clientName: 'Fixture Connector',
-        redirectUri: request.redirectUri,
-        localRedirect: false,
-        scopes: ['contacts:read'],
-        sendScopes: [],
-        setupScopes: [],
-        requiredPermissions: {},
-      },
+    getSiteWorkspacesListMockHandler(workspaces),
+    getSiteOAuthDescribeMockHandler({
+      clientName: 'Fixture Connector',
+      redirectUri: request.redirectUri,
+      localRedirect: false,
+      scopes: ['contacts:read'],
+      sendScopes: [],
+      setupScopes: [],
+      requiredPermissions: {},
     }),
-    handleSiteOAuthDecide(decide),
+    http.post<PathParams, SiteOAuthDecisionInput>(getSiteOAuthDecideUrl(), decide),
   )
 }
 
@@ -82,7 +80,9 @@ test('without a workspace Deny says one is needed and decides nothing', async ()
 })
 
 test('an unexpected failure is toasted with the API detail', async () => {
-  serve([workspace('1', 'Acme')], () => problem(500, { detail: 'the code store is down' }))
+  serve([workspace('1', 'Acme')], () =>
+    siteRefusal(500, { fields: {}, form: 'the code store is down' }),
+  )
   const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
 
   await screen.getByRole('button', { name: 'Allow access' }).click()

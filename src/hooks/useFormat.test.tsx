@@ -1,15 +1,15 @@
 import { QueryClientProvider, useQueryClient } from '@tanstack/react-query'
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { StrictMode } from 'react'
 import { expect, test } from 'vitest'
 import { render } from 'vitest-browser-react'
 
+import type { SiteUserResource } from '../generated/site-orval/models.ts'
 import {
-  siteUserGetMeOptions,
-  siteUserGetMeQueryKey,
-} from '../generated/site/@tanstack/react-query.gen.ts'
-import { handleSiteUserGetMe } from '../generated/site/msw.gen.ts'
-import type { SiteUserResource } from '../generated/site/types.gen.ts'
+  getSiteUserGetMeQueryKey,
+  getSiteUserGetMeQueryOptions,
+  getSiteUserGetMeUrl,
+} from '../generated/site-orval/site-user/site-user.ts'
 import { testId } from '../test/payloads.ts'
 import { trackQueryClient } from '../test/queryClients.ts'
 import { makeQueryClient, renderWithProviders } from '../test/renderWithProviders.tsx'
@@ -42,7 +42,7 @@ function Harness({ profile = me }: { profile?: SiteUserResource }) {
       <button
         type="button"
         onClick={() => {
-          queryClient.setQueryData(siteUserGetMeQueryKey(), profile)
+          queryClient.setQueryData(getSiteUserGetMeQueryKey(), profile)
         }}
       >
         {LOAD}
@@ -89,7 +89,7 @@ function Figures() {
       <button
         type="button"
         onClick={() => {
-          queryClient.setQueryData(siteUserGetMeQueryKey(), {
+          queryClient.setQueryData(getSiteUserGetMeQueryKey(), {
             ...me,
             timezone: null,
             regionalFormat: 'de-DE',
@@ -128,7 +128,7 @@ function ProfileReaders() {
 test('a profile reader that leaves while the profile loads does not cancel the load', async () => {
   const { promise: answered, resolve: answer } = Promise.withResolvers<undefined>()
   worker.use(
-    handleSiteUserGetMe(async () => {
+    http.get(getSiteUserGetMeUrl(), async () => {
       await answered
       return HttpResponse.json(me)
     }),
@@ -136,7 +136,7 @@ test('a profile reader that leaves while the profile loads does not cancel the l
   const queryClient = makeQueryClient()
   trackQueryClient(queryClient)
 
-  const loading = queryClient.query(siteUserGetMeOptions())
+  const loading = queryClient.query(getSiteUserGetMeQueryOptions())
   const screen = await render(
     <StrictMode>
       <QueryClientProvider client={queryClient}>

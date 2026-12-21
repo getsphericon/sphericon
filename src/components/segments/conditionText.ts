@@ -5,7 +5,7 @@ import {
   ConditionCombinator,
   EventCountOperator,
   HasOperator,
-} from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
 import type {
   BooleanPropertyTest,
   CustomFieldTest,
@@ -20,7 +20,7 @@ import type {
   OrderLeaf,
   SegmentCondition,
   SegmentConditionNode,
-} from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
 import { eventSubject } from './conditionSubjects.ts'
 
 // What conditionText writes with: the catalog, the words of an Event action (useEventActionLabel)
@@ -82,7 +82,7 @@ export function conditionText(words: ConditionWords, condition: SegmentCondition
   const event = (leaf: EventLeaf): string => {
     const subject = eventSubject(t, labelOf, leaf.selection.action)
     let text: string
-    if (leaf.operator === EventCountOperator.AT_LEAST) {
+    if (leaf.operator === EventCountOperator.atLeast) {
       text =
         leaf.times === 1
           ? subject
@@ -125,7 +125,7 @@ export function conditionText(words: ConditionWords, condition: SegmentCondition
       }
       case 'revenue': {
         const amount = words.formatMoney(test.amount, test.currency)
-        const atLeast = test.operator === EventCountOperator.AT_LEAST
+        const atLeast = test.operator === EventCountOperator.atLeast
         if (line === undefined) {
           text = atLeast
             ? t(($) => $.segments.conditionText.orderRevenueAtLeast, { amount })
@@ -139,7 +139,7 @@ export function conditionText(words: ConditionWords, condition: SegmentCondition
         break
       }
       case 'count':
-        if (test.operator === EventCountOperator.AT_LEAST) {
+        if (test.operator === EventCountOperator.atLeast) {
           text = t(($) => $.segments.conditionText.orderAtLeast, { count: test.times })
         } else {
           text =
@@ -217,7 +217,7 @@ export function conditionText(words: ConditionWords, condition: SegmentCondition
         break
       case 'tag':
         text =
-          entry.operator === HasOperator.HAS
+          entry.operator === HasOperator.has
             ? t(($) => $.segments.conditionText.hasTag, { name: entry.name })
             : t(($) => $.segments.conditionText.doesNotHaveTag, { name: entry.name })
         break
@@ -251,7 +251,7 @@ export function conditionText(words: ConditionWords, condition: SegmentCondition
   // A group's entries joined by its combinator, the whole negated when it is.
   function joined<G extends Group>(group: G, write: (entry: G['entries'][number]) => string) {
     const word =
-      group.combinator === ConditionCombinator.AND
+      group.combinator === ConditionCombinator.and
         ? t(($) => $.segments.conditionText.and)
         : t(($) => $.segments.conditionText.or)
     const text = group.entries.map((entry) => write(entry)).join(` ${word} `)

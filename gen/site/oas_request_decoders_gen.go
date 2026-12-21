@@ -8283,7 +8283,7 @@ func (s *Server) decodeSiteTokensUpdateRequest(r *http.Request) (
 }
 
 func (s *Server) decodeSiteTopicsCreateRequest(r *http.Request) (
-	req *CreateTopicInput,
+	req *SiteCreateTopicInput,
 	rawBody []byte,
 	close func() error,
 	rerr error,
@@ -8330,7 +8330,7 @@ func (s *Server) decodeSiteTopicsCreateRequest(r *http.Request) (
 		rawBody = append(rawBody, buf...)
 		d := jx.DecodeBytes(buf)
 
-		var request CreateTopicInput
+		var request SiteCreateTopicInput
 		if err := func() error {
 			if err := request.Decode(d); err != nil {
 				return err

@@ -11,8 +11,7 @@ import { pick } from 'es-toolkit'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import type { SortDirection } from '../generated/site/types.gen.ts'
-import type { ApiErrorLike } from '../utils/apiErrors.ts'
+import type { SortDirection } from '../generated/site-orval/models.ts'
 import { columnFilters as columnFiltersOf, filterValues } from '../utils/columnFilters.ts'
 import { serverPage } from '../utils/serverPage.ts'
 import { ApiErrorAlert } from './ApiErrorAlert.tsx'
@@ -30,8 +29,8 @@ interface Page {
   totalItems: number
 }
 
-interface PagedTableProps<TPage extends Page, TError extends ApiErrorLike, TKey extends QueryKey> {
-  // The list query of the route's search (src/utils/listQueries.ts), which the route's loader
+interface PagedTableProps<TPage extends Page, TError, TKey extends QueryKey> {
+  // The generated list query with the route's canonical parameters, which the route's loader
   // loads first, and the move to another page (a navigation with withPage).
   options: UseQueryOptions<TPage, TError, TPage, TKey>
   onPageChange: (page: number) => void
@@ -97,7 +96,7 @@ interface PageHeaderSlots {
 // is the boundary's. The page, the order and the filters live in the route's search, so they are
 // linkable and Back returns to them; the grid holds none of its own. A link that changes the list
 // (a filter, the Archived chip) sets the first page, which the route leaves out of the URL.
-export function PagedTable<TPage extends Page, TError extends ApiErrorLike, TKey extends QueryKey>({
+export function PagedTable<TPage extends Page, TError, TKey extends QueryKey>({
   collection,
   pageHeader,
   loadErrorTitle,
@@ -124,7 +123,7 @@ export function PagedTable<TPage extends Page, TError extends ApiErrorLike, TKey
 }
 
 // The rows of the list with its toolbar and pagination, or its empty state.
-function PagedTableBody<TPage extends Page, TError extends ApiErrorLike, TKey extends QueryKey>({
+function PagedTableBody<TPage extends Page, TError, TKey extends QueryKey>({
   options,
   empty,
   loadErrorTitle,
@@ -147,7 +146,6 @@ function PagedTableBody<TPage extends Page, TError extends ApiErrorLike, TKey ex
     // alert.
     throwOnError: (_error, query) => query.state.data === undefined,
   })
-  const items = list.data?.items ?? []
   const sorting: SortingState = sort ? [{ id: sort.column, desc: sort.direction === 'desc' }] : []
   const navigate = useNavigate()
   // A change of the grid's search, which starts again from the first page.
@@ -155,10 +153,8 @@ function PagedTableBody<TPage extends Page, TError extends ApiErrorLike, TKey ex
     void navigate({ to: '.', search: (prev) => ({ ...prev, ...patch, page: 1 }), replace: true })
   // The grid's text search is typed faster than a navigation lands: the field shows what is typed
   // and the route gets it 300 ms after the last keystroke (useTableSearch).
-  const text = useTableSearch(
-    typeof search?.search === 'string' ? search.search : undefined,
-    (next) => changeSearch({ search: next }),
-  )
+  const term = searchTerm(search)
+  const text = useTableSearch(term, (next) => changeSearch({ search: next }))
   // The route's params of the grid's search: the text search and each filtering column's id.
   const ids = filterIds(columns)
   const unfiltered = Object.fromEntries(ids.map((id) => [id, undefined]))
@@ -177,16 +173,19 @@ function PagedTableBody<TPage extends Page, TError extends ApiErrorLike, TKey ex
         ) : null}
       </VisuallyHidden>
       {/* A failed refresh keeps the rows under the alert; a failed first load is the boundary's. */}
-      {list.isError ? <ApiErrorAlert error={list.error} title={loadErrorTitle} /> : null}
+      {list.isError ? (
+        <ApiErrorAlert error={list.error} title={loadErrorTitle} severity="warning" />
+      ) : null}
       <DataTable<TPage['items'][number]>
         // Striped, so the eye keeps its row across the columns (docs/standards/ui.md).
         striped
         // The table is named by its collection, whether or not a page header shows the title.
-        attributes={{ table: { 'aria-label': collection } }}
+        // Keep the rows visible while their search is pending, with the toolbar still interactive.
+        attributes={{ table: { 'aria-label': collection }, tbody: { inert: text.pending } }}
         rowClick={rowClick}
-        data={items}
+        data={list.data?.items ?? []}
         columns={columns}
-        loading={list.isFetching}
+        loading={text.pending || list.isFetching}
         loadingVariant="bar"
         options={{
           // The grid pages once the list has come: on the first load it shows its default count
@@ -236,6 +235,10 @@ function PagedTableBody<TPage extends Page, TError extends ApiErrorLike, TKey ex
       </DataTable>
     </>
   )
+}
+
+function searchTerm(search: Record<string, unknown> | undefined) {
+  return typeof search?.search === 'string' ? search.search : undefined
 }
 
 // The ids of the columns that filter (a `filterFn`), each the name of its filter in the route's

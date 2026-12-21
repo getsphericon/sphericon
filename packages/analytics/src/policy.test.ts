@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest'
 
+import { formTestConfig } from './formTestConfig.ts'
 import {
   getTrackerConsent,
   initTracking,
@@ -15,9 +16,7 @@ afterEach(() => {
 })
 
 function policy(required: boolean, age = 0) {
-  return Object.assign(new Response(null, { headers: { Age: String(age) } }), {
-    json: async () => Promise.resolve({ requireTrackerConsent: required, forms: [] }),
-  })
+  return formTestConfig({ requireTrackerConsent: required, forms: [] }, String(age))
 }
 
 test('refreshes empty Workspace configuration by cache age and recovers on a visible page', async () => {
@@ -43,6 +42,7 @@ test('refreshes empty Workspace configuration by cache age and recovers on a vis
   await vi.advanceTimersByTimeAsync(19_999)
   const url = new URL('https://forms.example/forms/config?key=ck_refresh')
   const request = {
+    method: 'GET',
     credentials: 'omit',
     referrerPolicy: 'no-referrer',
     signal: expect.any(AbortSignal),

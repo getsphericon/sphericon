@@ -30,7 +30,7 @@ namespace SiteJoinLink {
   /** Read the Join link (Owner and Admin only). */
   @get
   @requiresPermissions(#[Permission.membersManage])
-  op get(@path workspaceId: EntityId): SiteJoinLinkResource | Problem;
+  op get(@path workspaceId: EntityId): SiteJoinLinkResource | SiteErrorResponse;
 
   /** Make the Join link, or replace the one the workspace has: the old one ends at once. Recorded as
    * `join_link.create`. */
@@ -41,13 +41,13 @@ namespace SiteJoinLink {
         @statusCode statusCode: 201;
         @body body: SiteJoinLinkResource;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Revoke the Join link: nobody joins by it any more. 404 when there is none. Recorded as
    * `join_link.revoke`. */
   @delete
   @requiresPermissions(#[Permission.membersManage])
-  op revoke(@path workspaceId: EntityId): NoContentResponse | Problem;
+  op revoke(@path workspaceId: EntityId): NoContentResponse | SiteErrorResponse;
 }
 
 /** What a Join link reveals before it is followed, for rendering the join page */
@@ -78,7 +78,7 @@ namespace SitePublicJoinLinks {
         @statusCode statusCode: 200;
         @body body: SiteJoinLinkLookupResult;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Join the workspace as the signed-in Verified User, who becomes a `member` at once; an existing
    * member joins nothing and gets the workspace. 401 without a session, 404 for a link that admits
@@ -93,5 +93,5 @@ namespace SitePublicJoinLinks {
         @statusCode statusCode: 200;
         @body body: SiteJoinedWorkspace;
       }
-    | Problem;
+    | SiteErrorResponse;
 }

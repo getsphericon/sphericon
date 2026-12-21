@@ -14,11 +14,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// The failures below are injected into the write collect makes: its error handler leaves every
-// failure but a lost database to the one every surface shares.
-
-// A foreign reference id in a request body is a client error, never a 500 (ADR 0017): the
-// scoped client's ErrNotInWorkspace renders as a 400 problem.
+// Collect reports a foreign reference as a 400 problem (ADR 0017) without exposing
+// the scoped client's entity name or the error it wrapped.
 func TestAReferenceToAnotherWorkspaceIsA400(t *testing.T) {
 	env := testhelper.Setup(t)
 	failVisitorWrites(env, fmt.Errorf("Segment: %w", ent.ErrNotInWorkspace))
@@ -30,5 +27,5 @@ func TestAReferenceToAnotherWorkspaceIsA400(t *testing.T) {
 	var body map[string]any
 	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &body))
 	assert.InDelta(t, http.StatusBadRequest, body["status"], 0)
-	assert.Contains(t, body["detail"], "not in the workspace")
+	assert.Equal(t, "A referenced resource is unavailable in this Workspace.", body["detail"])
 }

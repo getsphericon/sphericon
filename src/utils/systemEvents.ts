@@ -3,8 +3,8 @@ import {
   InstanceActivityAction,
   ReservedActionPrefix,
   SystemEventAction,
-} from '../generated/site/types.gen.ts'
-import type { ChannelStateChannel } from '../generated/site/types.gen.ts'
+} from '../generated/site-orval/models.ts'
+import type { ChannelStateChannel } from '../generated/site-orval/models.ts'
 import { systemEventCatalogue } from '../generated/systemEvents.ts'
 
 const systemActions = new Set<string>(Object.values(SystemEventAction))

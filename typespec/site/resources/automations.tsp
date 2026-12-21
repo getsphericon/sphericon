@@ -201,7 +201,7 @@ interface SiteAutomations
   publish(
     ...ResourceParameters<SiteAutomationResource>,
     @body body: RevisionInput,
-  ): SiteAutomationResource | Problem;
+  ): SiteAutomationResource | SiteErrorResponse;
 
   /** Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live, or when the automation is archived. */
   @action("revert")
@@ -209,7 +209,7 @@ interface SiteAutomations
   @requiresPermissions(#[])
   revert(...ResourceParameters<SiteAutomationResource>):
     | SiteAutomationResource
-    | Problem;
+    | SiteErrorResponse;
 
   /**
    * What publishing the automation would approve (ADR 0132): every author of a change to its draft
@@ -223,7 +223,7 @@ interface SiteAutomations
   @requiresPermissions(#[])
   review(...ResourceParameters<SiteAutomationResource>):
     | SiteAutomationDraftReview
-    | Problem;
+    | SiteErrorResponse;
 
   /** Deactivate an automation (ADR 0212): it enrolls nobody new and every active enrollment ends now, `exited`, so no waiting step of theirs sends; a message already claimed goes out. The answer carries `ended`, the enrollments it ended. Takes no body. 409 when it is archived. */
   @action("deactivate")
@@ -231,7 +231,7 @@ interface SiteAutomations
   @requiresPermissions(#[])
   deactivate(...ResourceParameters<SiteAutomationResource>):
     | SiteAutomationResource
-    | Problem;
+    | SiteErrorResponse;
 
   /**
    * Whether a Branch with these Conditions needs an unknown path, as Publish decides it: the editor
@@ -243,7 +243,7 @@ interface SiteAutomations
   checkUnknownPath(
     @path workspaceId: EntityId,
     @body body: BranchUnknownPathInput,
-  ): BranchUnknownPathResult | Problem;
+  ): BranchUnknownPathResult | SiteErrorResponse;
 
   /** Render an HTTP step's body for a Contact and validate it, calling nothing */
   @route("/workspaces/{workspaceId}/http-step-previews")
@@ -252,7 +252,7 @@ interface SiteAutomations
   previewHttpStep(
     @path workspaceId: EntityId,
     @body body: DryRunHttpStepInput,
-  ): DryRunHttpStepResult | Problem;
+  ): DryRunHttpStepResult | SiteErrorResponse;
 }
 
 @route("/workspaces/{workspaceId}/automations/{automationId}/report")
@@ -278,7 +278,7 @@ namespace SiteAutomationReports {
     /** The version whose Splits are read, by number (defaults to the live one); 404 when the automation has no such published version */
     @query
     version?: int32,
-  ): AutomationReport | Problem;
+  ): AutomationReport | SiteErrorResponse;
 }
 
 @@doc(
@@ -310,7 +310,7 @@ namespace SiteAutomationPathPreviews {
     @path workspaceId: EntityId,
     @path automationId: EntityId,
     @body input: PathPreviewInput,
-  ): PathPreviewResult | Problem;
+  ): PathPreviewResult | SiteErrorResponse;
 }
 
 /** An Automation offered as an enrollment target. */
@@ -344,7 +344,7 @@ namespace SiteAutomationEnrollmentTargets {
     ...PageQuery,
     @query sourceAutomationId?: EntityId,
     @query search?: string,
-  ): Page<EnrollmentTarget> | Problem;
+  ): Page<EnrollmentTarget> | SiteErrorResponse;
 
   /** Read a saved target independently of suggestions, with its current availability. */
   @get
@@ -354,5 +354,5 @@ namespace SiteAutomationEnrollmentTargets {
     @path workspaceId: EntityId,
     @path targetId: EntityId,
     @query sourceAutomationId?: EntityId,
-  ): SavedEnrollmentTarget | Problem;
+  ): SavedEnrollmentTarget | SiteErrorResponse;
 }

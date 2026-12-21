@@ -70,7 +70,7 @@ func TestSiteSegmentsPreviewRefusesReservedCustomerAction(t *testing.T) {
 
 	_, err := tryPreviewOne(t, c, `{"kind":"group","combinator":"or","not":true,"entries":[{"kind":"event","selection":{"kind":"customer","action":" Contact.Consent_Superseded "},"operator":"atMost","times":0}]}`)
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/condition/entries/0/entries/0/selection")
+	assert.Contains(t, map[string]string(refused.Fields), "condition.entries[0].entries[0].selection")
 }
 
 func TestSiteSegmentsPreviewRefusesWrongTypeInNegatedSystemEventFilter(t *testing.T) {
@@ -79,7 +79,7 @@ func TestSiteSegmentsPreviewRefusesWrongTypeInNegatedSystemEventFilter(t *testin
 
 	_, err := tryPreviewOne(t, c, `{"kind":"event","selection":{"kind":"system","action":"contact.tagged","channels":[]},"operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[{"kind":"group","combinator":"or","not":true,"entries":[{"kind":"property","key":"tag","test":{"kind":"number","operator":"gt","value":2}}]}]}}`)
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/condition/entries/0/filter/entries/0/entries/0/test")
+	assert.Contains(t, map[string]string(refused.Fields), "condition.entries[0].filter.entries[0].entries[0].test")
 }
 
 func TestSiteSegmentsPreviewRefusesChannelOutsideTheSystemSelection(t *testing.T) {
@@ -88,7 +88,7 @@ func TestSiteSegmentsPreviewRefusesChannelOutsideTheSystemSelection(t *testing.T
 
 	_, err := tryPreviewOne(t, c, `{"kind":"event","selection":{"kind":"system","action":"email.opened","channels":["email","sms"]},"operator":"atMost","times":0}`)
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/condition/entries/0/selection")
+	assert.Contains(t, map[string]string(refused.Fields), "condition.entries[0].selection")
 }
 
 // A count or a window outside the contract's range is refused at the edge (400); atLeast 0 is in
@@ -187,7 +187,7 @@ func TestSiteSegmentsPreviewReadsACustomFieldTestAsTheFieldsType(t *testing.T) {
 
 // refusedWith reports whether err is a refusal of the site answered with status.
 func refusedWith(err error, status int) bool {
-	refused, ok := errors.AsType[*siteapi.ProblemDetailsStatusCodeWithHeaders](err)
+	refused, ok := errors.AsType[*siteapi.SiteErrorStatusCodeWithHeaders](err)
 	return ok && refused.StatusCode == status
 }
 
@@ -323,7 +323,7 @@ func TestSiteSegmentsUpdateContractRejectsNullCondition(t *testing.T) {
 	raw := env.SiteActorVia(t, fixtures.OwnerJohnEmail, siteapi.WithRequestEditor(testhelper.RawBody(`{"revision": 1, "condition": null}`)))
 	_, err = raw.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{}, params)
 	bad := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, siteapi.NewOptInt32(http.StatusBadRequest), bad.Status)
+	assert.NotEmpty(t, testhelper.SiteMessage(bad))
 
 	// Absent condition still updates the name and keeps the Condition.
 	updated, err := reader.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{Name: siteapi.NewOptName("Renamed")}, params)

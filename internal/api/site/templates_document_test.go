@@ -146,18 +146,18 @@ func TestSiteTemplatesRefuseAnInvalidDocumentWithEveryReason(t *testing.T) {
 	for _, tc := range []struct {
 		name, doc, path string
 	}{
-		{"an unknown type", `[{"type":"table"}]`, "/doc/0/type"},
-		{"a heading of level 4", `[{"type":"heading","props":{"level":4}}]`, "/doc/0/props/level"},
-		{"a color outside the nine", `[{"type":"paragraph","props":{"textColor":"teal"}}]`, "/doc/0/props/textColor"},
-		{"a javascript: link", `[{"type":"paragraph","content":[{"type":"link","href":"javascript:alert(1)","content":[]}]}]`, "/doc/0/content/0/href"},
-		{"an invalid variable name", `[{"type":"paragraph","content":[{"type":"variable","props":{"name":"first name"}}]}]`, "/doc/0/content/0/props/name"},
-		{"too deep a nesting", deepDocument(40), "/doc"},
+		{"an unknown type", `[{"type":"table"}]`, "doc[0].type"},
+		{"a heading of level 4", `[{"type":"heading","props":{"level":4}}]`, "doc[0].props.level"},
+		{"a color outside the nine", `[{"type":"paragraph","props":{"textColor":"teal"}}]`, "doc[0].props.textColor"},
+		{"a javascript: link", `[{"type":"paragraph","content":[{"type":"link","href":"javascript:alert(1)","content":[]}]}]`, "doc[0].content[0].href"},
+		{"an invalid variable name", `[{"type":"paragraph","content":[{"type":"variable","props":{"name":"first name"}}]}]`, "doc[0].content[0].props.name"},
+		{"too deep a nesting", deepDocument(40), "doc"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			_, err := c.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{Doc: testhelper.SiteBlocks(t, tc.doc)}, params)
 
 			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-			details := testhelper.FieldDetails(refused.Errors)
+			details := map[string]string(refused.Fields)
 			under := lo.SomeBy(lo.Keys(details), func(path string) bool { return strings.HasPrefix(path, tc.path) })
 			assert.True(t, under, "refused under %s: %v", tc.path, details)
 		})
@@ -167,15 +167,15 @@ func TestSiteTemplatesRefuseAnInvalidDocumentWithEveryReason(t *testing.T) {
 	teal.AccentColor = "teal"
 	_, err := c.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{Style: siteapi.NewOptMessageStyleInput(siteapi.MessageStyleInput(teal))}, params)
 	styleRefused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(styleRefused.Errors), "/style/accentColor", "a style is held to the contract's rules, as the Brand kit's")
+	assert.Contains(t, map[string]string(styleRefused.Fields), "style.accentColor", "a style is held to the contract's rules, as the Brand kit's")
 
 	_, err = c.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{
 		Name: siteapi.NewOptName("Renamed"),
 		Doc:  testhelper.SiteBlocks(t, `[{"type":"heading","props":{"level":4}},{"type":"button","props":{"text":"Go","url":"javascript:alert(1)"}}]`),
 	}, params)
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/doc/0/props/level")
-	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/doc/1/props/url")
+	assert.Contains(t, map[string]string(refused.Fields), "doc[0].props.level")
+	assert.Contains(t, map[string]string(refused.Fields), "doc[1].props.url")
 	after := env.Unscoped.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
 	assert.Equal(t, welcome.Name, after.Name, "nothing is stored")
 	assert.Equal(t, welcome.Body, after.Body)

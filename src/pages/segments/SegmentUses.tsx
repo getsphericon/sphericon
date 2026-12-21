@@ -6,8 +6,11 @@ import { useTranslation } from 'react-i18next'
 import { DataTable } from '../../components/DataTable.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
 import { isBehind } from '../../components/segments/pinnedVersion.ts'
-import { siteSegmentUsesListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SegmentUse } from '../../generated/site/types.gen.ts'
+import type { SegmentUse } from '../../generated/site-orval/models.ts'
+import {
+  getSiteSegmentUsesListSuspenseQueryOptions,
+  getSiteSegmentUsesListQueryOptions,
+} from '../../generated/site-orval/site-segments/site-segments.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as automationReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
 import { Route as onsiteFormRoute } from '../../routes/workspaces/$workspaceId/onsite-forms/$onsiteFormId/index.tsx'
@@ -46,7 +49,7 @@ export function SegmentUses({
   latest: number
 }) {
   const { t } = useTranslation()
-  const options = siteSegmentUsesListOptions({ path: { workspaceId, segmentId } })
+  const options = getSiteSegmentUsesListSuspenseQueryOptions(workspaceId, segmentId)
   const { data } = useSuspenseQuery(options)
   return (
     <DataTable
@@ -104,7 +107,7 @@ export function SegmentSaveNotice({
   const { t } = useTranslation()
   const { locale } = useFormat()
   // A failed read only hides the notice: the save is not blocked by it.
-  const { data } = useQuery(siteSegmentUsesListOptions({ path: { workspaceId, segmentId } }))
+  const { data } = useQuery(getSiteSegmentUsesListQueryOptions(workspaceId, segmentId))
   const pinned = (data?.items ?? []).filter((use) => use.segmentVersion === version)
   if (pinned.length === 0) {
     return null

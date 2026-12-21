@@ -88,7 +88,7 @@ interface SiteWebhooks
   @requiresPermissions(#[Permission.webhooksManage])
   regenerateSecret(...ResourceParameters<SiteWebhookEndpointResource>):
     | SiteWebhookEndpointResource
-    | Problem;
+    | SiteErrorResponse;
 
   /** Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer. Owners and admins only. */
   @action("test")
@@ -97,7 +97,7 @@ interface SiteWebhooks
   test(
     ...ResourceParameters<SiteWebhookEndpointResource>,
     @body body: TestWebhookInput,
-  ): WebhookTestResult | Problem;
+  ): WebhookTestResult | SiteErrorResponse;
 }
 
 @@doc(SiteWebhooks.list, "List webhook endpoints. Owners and admins only.");

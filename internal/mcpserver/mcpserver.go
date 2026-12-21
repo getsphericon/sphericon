@@ -27,7 +27,6 @@ import (
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	externalapi "github.com/getsphericon/sphericon/gen/external"
 	apiauth "github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -41,7 +40,7 @@ const instructions = "Sphericon marketing automation. Tools mirror the Sphericon
 // Authenticator validates a Bearer API token whatever it is used for (the external API's security
 // handler). A tool call meets its operation's scopes when it is dispatched to /api.
 type Authenticator interface {
-	Authenticate(ctx context.Context, t externalapi.BearerAuth) (context.Context, error)
+	Authenticate(ctx context.Context, token string) (context.Context, error)
 }
 
 var _ Authenticator = (*apiauth.ExternalSecurityHandler)(nil)
@@ -145,7 +144,7 @@ func requireToken(auth Authenticator, metadataURL string, next http.Handler) htt
 			problem.WriteDetail(r.Context(), w, http.StatusUnauthorized, "missing bearer token")
 			return
 		}
-		authed, err := auth.Authenticate(r.Context(), externalapi.BearerAuth{Token: token})
+		authed, err := auth.Authenticate(r.Context(), token)
 		if err != nil {
 			if errors.Is(err, apiauth.ErrUnauthorized) {
 				challenge(w, `error="invalid_token"`)

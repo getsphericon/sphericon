@@ -24,7 +24,7 @@ func TestGenerateProblemStatusesMapsEachStatusToItsGenericCode(t *testing.T) {
 	require.NoError(t, err)
 
 	out := string(src)
-	require.Contains(t, out, "package problem")
+	require.Contains(t, out, "package response")
 	require.Regexp(t, `400:\s+validation.CodeInvalidRequest,`, out)
 	require.Regexp(t, `404:\s+validation.CodeNotFound,`, out)
 	require.NotContains(t, out, "CodeAlreadyExists", "a code that is not the generic code of its status has no row")

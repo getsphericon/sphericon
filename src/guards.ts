@@ -2,7 +2,7 @@ import type { QueryClient } from '@tanstack/react-query'
 import { redirect } from '@tanstack/react-router'
 
 import { requireUser } from './currentUser.ts'
-import { siteWorkspacesListOptions } from './generated/site/@tanstack/react-query.gen.ts'
+import { getSiteWorkspacesListQueryOptions } from './generated/site-orval/site-workspaces/site-workspaces.ts'
 import { Route as loginRoute } from './routes/sign-in.tsx'
 import { Route as signupSurveyRoute } from './routes/sign-up_/survey.tsx'
 import { hasErrorStatus } from './utils/apiErrors.ts'
@@ -10,7 +10,7 @@ import { hasErrorStatus } from './utils/apiErrors.ts'
 // Their workspaces, read through the cache the layouts share.
 async function workspacesFor(queryClient: QueryClient, returnTo?: string) {
   try {
-    return await queryClient.query(siteWorkspacesListOptions())
+    return await queryClient.query(getSiteWorkspacesListQueryOptions())
   } catch (error) {
     if (!hasErrorStatus(error, [401])) {
       throw error

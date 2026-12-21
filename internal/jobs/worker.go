@@ -46,7 +46,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/preferencerequests"
 	"github.com/getsphericon/sphericon/internal/domain/sending/privaterelayranges"
-	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -131,8 +130,6 @@ type Deps struct {
 	OrderHooks *callbackinterpretation.OrderHooks
 	// Connections lists the store Connections whose orders the periodic sweep reconciles.
 	Connections *connections.Module
-	// ProviderCatalog names the Providers whose quota the hourly tick reads.
-	ProviderCatalog *providercatalog.Module
 	// MessageObservations records what a provider reported of a message and holds a Broadcast that bounces too much (ADR 0269).
 	MessageObservations *messageobservation.UseCase
 	// Bus queues, in the orders job's transaction, the jobs that wait for the Order (ADR 0235).
@@ -433,7 +430,7 @@ func corePeriodic(deps Deps) []periodic {
 		scheduled[DeliverabilityWarningArgs](every(deliverabilitywarning.Interval), NewDeliverabilityWarningWorker(deps.DeliverabilityWarning)),
 		// Refresh provider quotas hourly (ADR 0023). A restart must neither contact
 		// providers nor postpone the next refresh by another hour.
-		scheduled[RefreshSendQuotasArgs](cronUTC("0 * * * *"), NewRefreshSendQuotasWorker(unscoped, deps.Connections, deps.ProviderCatalog)),
+		scheduled[RefreshSendQuotasArgs](cronUTC("0 * * * *"), NewRefreshSendQuotasWorker(unscoped, deps.Connections)),
 		// Drop failed-attempt rows past their window (ADR 0025).
 		scheduled(every(time.Hour), NewPruneWorker[PurgeAuthAttemptsArgs](deps)),
 		// Remind Users a day before their Two-factor grace ends (ADR 0020).

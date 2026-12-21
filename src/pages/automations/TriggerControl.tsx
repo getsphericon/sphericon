@@ -2,7 +2,7 @@ import { Autocomplete, MultiSelect } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
 import { EventActionOption } from '../../components/EventActionName.tsx'
-import type { ChannelStateChannel } from '../../generated/site/types.gen.ts'
+import type { ChannelStateChannel } from '../../generated/site-orval/models.ts'
 import { useAnalyticsChannelNames } from '../../hooks/useAnalyticsChannelNames.ts'
 import { useEventActionFilter } from '../../hooks/useEventActionLabel.ts'
 import { automationEventChannels } from './eventSelection.ts'

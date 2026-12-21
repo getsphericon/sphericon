@@ -1,11 +1,13 @@
+import { http } from 'msw'
 import { expect, test } from 'vitest'
 
-import {
-  handleSiteAutomationsUpdate,
-  handleSiteIntegrationsList,
-  handleSiteWorkspacesList,
-} from '../../generated/site/msw.gen.ts'
-import type { AutomationStep } from '../../generated/site/types.gen.ts'
+import type {
+  AutomationStep,
+  SiteUpdateAutomationInput,
+} from '../../generated/site-orval/models.ts'
+import { getSiteAutomationsUpdateUrl } from '../../generated/site-orval/site-automations/site-automations.ts'
+import { getSiteIntegrationsListMockHandler } from '../../generated/site-orval/site-integrations/site-integrations.msw.ts'
+import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import {
   draftAutomation,
   eventTrigger,
@@ -20,7 +22,7 @@ import {
   testId,
   workspace as workspacePayload,
 } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 
 const STEP: AutomationStep = {
@@ -69,8 +71,8 @@ const INTEGRATIONS = [
 test('an SMS step round-trips: its Integration and text load, an edit saves them back', async () => {
   const { screen, bodies } = await renderEditor(
     draftAutomation([STEP], { trigger: eventTrigger('cart_abandoned'), name: 'Cart reminder' }),
-    handleSiteIntegrationsList({ body: INTEGRATIONS }),
-    handleSiteWorkspacesList({ body: [WORKSPACE] }),
+    getSiteIntegrationsListMockHandler(INTEGRATIONS),
+    getSiteWorkspacesListMockHandler([WORKSPACE]),
   )
 
   await nodeButton(screen, 'Send SMS').click()
@@ -112,15 +114,17 @@ test("a refusal of an SMS step's text shows under its field", async () => {
   const refusal = 'the text takes more segments than the provider sends'
   const { screen } = await renderEditor(
     draftAutomation([STEP], { trigger: eventTrigger('cart_abandoned'), name: 'Cart reminder' }),
-    handleSiteIntegrationsList({ body: INTEGRATIONS }),
-    handleSiteWorkspacesList({ body: [WORKSPACE] }),
+    getSiteIntegrationsListMockHandler(INTEGRATIONS),
+    getSiteWorkspacesListMockHandler([WORKSPACE]),
   )
   worker.use(
-    handleSiteAutomationsUpdate(() =>
-      problem(400, {
-        detail: 'The request is not valid.',
-        errors: { 'steps.steps[0].text': [refusal] },
-      }),
+    http.put<{ workspaceId: string; automationId: string }, SiteUpdateAutomationInput>(
+      getSiteAutomationsUpdateUrl(':workspaceId', ':automationId'),
+      () =>
+        siteRefusal(400, {
+          fields: { 'steps.steps[0].text': refusal },
+          form: 'The request is not valid.',
+        }),
     ),
   )
 

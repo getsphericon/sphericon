@@ -1,17 +1,17 @@
 import { expect, test } from 'vitest'
 
-import {
-  handleSiteConnectionsCatalog,
-  handleSiteConnectionsList,
-  handleSiteIntegrationsList,
-  handleSiteWorkspacesList,
-} from '../../../generated/site/msw.gen.ts'
 import type {
   ConnectionResource,
   SiteIntegrationResource,
   SiteProviderCatalogEntry,
   SiteWorkspaceResource,
-} from '../../../generated/site/types.gen.ts'
+} from '../../../generated/site-orval/models.ts'
+import {
+  getSiteConnectionsCatalogMockHandler,
+  getSiteConnectionsListMockHandler,
+} from '../../../generated/site-orval/site-connections/site-connections.msw.ts'
+import { getSiteIntegrationsListMockHandler } from '../../../generated/site-orval/site-integrations/site-integrations.msw.ts'
+import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { workspace as workspacePayload, SHOPIFY_SETUP_PROVIDER } from '../../../test/payloads.ts'
@@ -40,10 +40,10 @@ function serve(
   },
 ) {
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteConnectionsCatalog({ body: data.catalog ?? [] }),
-    handleSiteConnectionsList({ body: data.connections ?? [] }),
-    handleSiteIntegrationsList({ body: data.senders ?? [] }),
+    getSiteWorkspacesListMockHandler([workspace]),
+    getSiteConnectionsCatalogMockHandler(data.catalog ?? []),
+    getSiteConnectionsListMockHandler(data.connections ?? []),
+    getSiteIntegrationsListMockHandler(data.senders ?? []),
   )
 }
 

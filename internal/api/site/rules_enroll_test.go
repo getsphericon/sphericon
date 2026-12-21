@@ -2,7 +2,6 @@ package site_test
 
 import (
 	"net/http"
-	"strings"
 	"testing"
 
 	"github.com/samber/lo"
@@ -100,6 +99,6 @@ func ruleEnrollInput(t *testing.T, targetID siteapi.EntityID) *siteapi.SiteCreat
 func assertRuleEnrollRefusal(t *testing.T, err error, detail string) {
 	t.Helper()
 	refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	details := testhelper.FieldDetails(refusal.Errors)["/actions/0/automationId"]
-	assert.Contains(t, strings.Join(details, "\n"), detail)
+	details := map[string]string(refusal.Fields)["actions[0].automationId"]
+	assert.Contains(t, details, detail)
 }

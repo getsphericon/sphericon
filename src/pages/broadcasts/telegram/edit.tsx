@@ -8,13 +8,13 @@ import { refusedBy } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
 import { useAppForm } from '../../../forms/useAppForm.ts'
 import { useSubmitActions } from '../../../forms/useSubmitActions.ts'
+import { SiteUpdateTelegramBroadcastInput as zSiteUpdateTelegramBroadcastInput } from '../../../generated/site-orval/forms.ts'
+import type { SiteTelegramBroadcastResource } from '../../../generated/site-orval/models.ts'
 import {
-  siteTelegramBroadcastsGetOptions,
-  siteTelegramBroadcastsUpdateMutation,
-} from '../../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteTelegramBroadcastResource } from '../../../generated/site/types.gen.ts'
-import { zSiteUpdateTelegramBroadcastInput } from '../../../generated/site/zod.gen.ts'
-import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
+  getSiteTelegramBroadcastsGetSuspenseQueryOptions,
+  useSiteTelegramBroadcastsUpdate,
+} from '../../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
+import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { Route as telegramEditRoute } from '../../../routes/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/edit.tsx'
 import { broadcastRoutes } from '../../../utils/broadcastRoutes.ts'
 import { BroadcastEditor } from '../BroadcastEditor.tsx'
@@ -42,7 +42,7 @@ export function TelegramBroadcastEditPage() {
 function TelegramBroadcastEdit() {
   const { workspaceId, broadcastId } = telegramEditRoute.useParams()
   const { data } = useSuspenseQuery(
-    siteTelegramBroadcastsGetOptions({ path: { workspaceId, broadcastId } }),
+    getSiteTelegramBroadcastsGetSuspenseQueryOptions(workspaceId, broadcastId),
   )
   if (data.sendState !== 'draft' || data.archivedAt) {
     return (
@@ -59,9 +59,10 @@ function TelegramBroadcastEdit() {
 // The form holds the read Broadcast; the Broadcast the Save answers is its new start. Telegram has
 // no Test send: the author would need a Binding of their own (ADR 0080).
 function TelegramBroadcastEditForm({ broadcast }: { broadcast: SiteTelegramBroadcastResource }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const { workspaceId, broadcastId } = telegramEditRoute.useParams()
-  const path = { workspaceId, broadcastId }
 
   const values: TelegramBroadcastValues = broadcast
   const submits = useSubmitActions<BroadcastAction>()
@@ -76,16 +77,23 @@ function TelegramBroadcastEditForm({ broadcast }: { broadcast: SiteTelegramBroad
         ),
     },
   })
-  const update = useResourceMutation({
-    mutation: siteTelegramBroadcastsUpdateMutation(),
-    successMessage: t(($) => $.notifications.broadcastUpdated),
-    errorTitle: t(($) => $.alerts.broadcastSaveErrorTitle),
-    form,
-    onDone: (updated) => form.reset(updated),
+  const update = useSiteTelegramBroadcastsUpdate({
+    mutation: {
+      onSuccess: (updated) => {
+        actionFeedback.success(t(($) => $.notifications.broadcastUpdated))
+        return form.reset(updated)
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.alerts.broadcastSaveErrorTitle),
+          form,
+        ),
+    },
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(value: TelegramBroadcastValues) {
-    await update.mutateAsync({ path, body: value })
+    await update.mutateAsync({ workspaceId, broadcastId, data: value })
   }
 
   return (

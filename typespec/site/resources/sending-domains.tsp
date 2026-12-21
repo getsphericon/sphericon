@@ -5,7 +5,7 @@ using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 
-// The resource is common/sending-domains.tsp's; /site addresses it under the Workspace.
+// The Site addresses the Sending domain defined in its transport contract under the Workspace.
 @@parentResource(SendingDomainResource, SiteWorkspaceResource);
 
 /** Change a Sending domain's default `Reply-To` (ADR 0257). Verification is untouched. */
@@ -42,7 +42,7 @@ interface SiteSendingDomains {
 
     /** Filter by current verification status. */
     @query verified?: boolean,
-  ): Page<SendingDomainResource> | Problem;
+  ): Page<SendingDomainResource> | SiteErrorResponse;
 
   /** Add a sending domain; mints the DKIM keypair and returns the DNS records. Owners and admins only. */
   @createsResource(SendingDomainResource)
@@ -57,7 +57,7 @@ interface SiteSendingDomains {
         @statusCode statusCode: 201;
         @body body: SendingDomainResource;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Get a sending domain by ID for the site UI, deleted or not */
   @readsResource(SendingDomainResource)
@@ -66,7 +66,7 @@ interface SiteSendingDomains {
   @requiresPermissions(#[])
   get(...ResourceParameters<SendingDomainResource>):
     | SiteSendingDomainDetail
-    | Problem;
+    | SiteErrorResponse;
 
   /** Change a sending domain's default `Reply-To` (`null` clears it, omitted keeps it, ADR 0206). It takes only that field and never touches verification. A deleted domain answers 404. Owners and admins only. */
   @updatesResource(SendingDomainResource)
@@ -76,7 +76,7 @@ interface SiteSendingDomains {
   update(
     ...ResourceParameters<SendingDomainResource>,
     @body body: UpdateSiteSendingDomainInput,
-  ): SendingDomainResource | Problem;
+  ): SendingDomainResource | SiteErrorResponse;
 
   /**
    * Delete a sending domain for good: it leaves the list and is never restored; what it sent keeps its history.
@@ -88,7 +88,7 @@ interface SiteSendingDomains {
   @requiresPermissions(#[Permission.sendingDomainsManage])
   delete(...ResourceParameters<SendingDomainResource>):
     | NoContentResponse
-    | Problem;
+    | SiteErrorResponse;
 
   /**
    * Re-check the DNS now and answer once the check is done: `verified` and `lastCheckedAt` of
@@ -100,5 +100,5 @@ interface SiteSendingDomains {
   @requiresPermissions(#[Permission.sendingDomainsManage])
   verify(...ResourceParameters<SendingDomainResource>):
     | SendingDomainResource
-    | Problem;
+    | SiteErrorResponse;
 }

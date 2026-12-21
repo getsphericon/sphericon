@@ -88,7 +88,7 @@ namespace SiteCapturedMessages {
     ...ResourceCollectionParameters<SiteCapturedMessageResource>,
     ...PageQuery,
     ...SiteListSearch,
-  ): Page<SiteCapturedMessageSummary> | Problem;
+  ): Page<SiteCapturedMessageSummary> | SiteErrorResponse;
 
   /** Read one Captured message in full: headers, HTML, text and links. Every member may read. */
   @readsResource(SiteCapturedMessageResource)
@@ -97,7 +97,7 @@ namespace SiteCapturedMessages {
   @requiresPermissions(#[])
   op get(...ResourceParameters<SiteCapturedMessageResource>):
     | SiteCapturedMessageResource
-    | Problem;
+    | SiteErrorResponse;
 
   /** Delete one Captured message. Every member may delete. */
   @deletesResource(SiteCapturedMessageResource)
@@ -106,11 +106,13 @@ namespace SiteCapturedMessages {
   @requiresPermissions(#[])
   op delete(...ResourceParameters<SiteCapturedMessageResource>):
     | NoContentResponse
-    | Problem;
+    | SiteErrorResponse;
 
   /** Delete every Captured message of the workspace. Every member may delete. */
   @route("/workspaces/{workspaceId}/captured-messages")
   @delete
   @requiresPermissions(#[])
-  op deleteAll(@path workspaceId: EntityId): NoContentResponse | Problem;
+  op deleteAll(@path workspaceId: EntityId):
+    | NoContentResponse
+    | SiteErrorResponse;
 }

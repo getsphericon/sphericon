@@ -1,6 +1,6 @@
 import { Group, Stack, Text } from '@mantine/core'
 
-import type { SiteContactResource } from '../generated/site/types.gen.ts'
+import type { SiteContactResource } from '../generated/site-orval/models.ts'
 import { contactFullName, contactIdentifier, contactName } from '../utils/contactName.ts'
 import { ContactProfileLink } from './ContactProfileLink.tsx'
 import { RemoteAvatar } from './RemoteAvatar.tsx'

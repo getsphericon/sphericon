@@ -4,11 +4,12 @@ import { useTranslation } from 'react-i18next'
 
 import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
+import { getSiteSkippedEntriesListQueryOptions } from '../../generated/site-orval/site-automations/site-automations.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as skippedEntriesRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/skipped-entries.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { contactProfile } from '../../utils/contactProfile.ts'
-import { skippedEntriesListQuery } from '../../utils/listQueries.ts'
+import { skippedEntriesListParams } from '../../utils/listParams.ts'
 
 /**
  * The entries the automation's entry checks refused, newest first, each with its reason, optionally
@@ -25,7 +26,11 @@ export function SkippedEntriesPage() {
     <Stack flex={1}>
       <PagedTable
         onPageChange={(next) => void pageNavigate({ search: withPage(next) })}
-        options={skippedEntriesListQuery(workspaceId, automationId, search)}
+        options={getSiteSkippedEntriesListQueryOptions(
+          workspaceId,
+          automationId,
+          skippedEntriesListParams(search),
+        )}
         loadErrorTitle={t(($) => $.automations.skippedEntriesLoadError)}
         collection={t(($) => $.automations.skippedEntriesTitle)}
         search={search}

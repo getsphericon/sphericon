@@ -51,11 +51,13 @@ namespace SiteSetupChecklist {
   /** The Workspace's Setup checklist for the calling Member */
   @get
   @requiresPermissions(#[])
-  op get(@path workspaceId: EntityId): SiteSetupProgress | Problem;
+  op get(@path workspaceId: EntityId): SiteSetupProgress | SiteErrorResponse;
 
   /** Dismiss the checklist for the calling Member */
   @post
   @route("dismiss")
   @requiresPermissions(#[])
-  op dismiss(@path workspaceId: EntityId): NoContentResponse | Problem;
+  op dismiss(@path workspaceId: EntityId):
+    | NoContentResponse
+    | SiteErrorResponse;
 }

@@ -15,7 +15,7 @@
 //
 // Input: a request becomes a module's input only through the generated goverter Inputs of its
 // surface (resources/inputs.go). A struct literal of a module input type in a handler package (/site,
-// /api, /staff and the Enterprise /staff and /service in ee/api/staff) is a hand-written mapping. A field the request does not carry (the actor) is a
+// /api, /staff and the Enterprise /staff in ee/api/staff and /service in ee/api/service) is a hand-written mapping. A field the request does not carry (the actor) is a
 // `goverter:ignore` with its reason, and the handler assigns it after the call; an assignment is not
 // a literal and is not reported.
 //
@@ -267,7 +267,7 @@ func qualified(n *types.Named) string { return n.Obj().Pkg().Name() + "." + n.Ob
 // handlers, which hand a module what the request says. Their subpackages are not handlers: resources
 // holds the goverter Inputs and its extend helpers, the one place a module input is built by hand (a
 // oneOf is beyond goverter).
-var handlerPackages = []string{"internal/api/site", "internal/api/external", "internal/api/staff", "ee/api/staff"}
+var handlerPackages = []string{"internal/api/site", "internal/api/external", "internal/api/staff", "ee/api/staff", "ee/api/service"}
 
 // reportInputLiterals reports each struct literal of a module input type in a handler package.
 func reportInputLiterals(pass *analysis.Pass, insp *inspector.Inspector, skipped func(token.Pos) bool) {

@@ -144,6 +144,26 @@ func (m *Module) List(ctx context.Context, ws *ent.Scoped, p pagination.Params, 
 	return pagination.List(ctx, p, listQuery(ws, filter).Order(ent.Asc(topic.FieldID)))
 }
 
+// ChoiceFilter describes which Topics can appear in a selector.
+type ChoiceFilter struct {
+	Search          string
+	IncludeArchived bool
+	ExcludedIDs     []int64
+}
+
+// ListChoices searches eligible Topics before paging. Historical opt-outs may name
+// archived Topics, while a new sender can only choose a kept Topic.
+func (m *Module) ListChoices(ctx context.Context, ws *ent.Scoped, p pagination.Params, filter ChoiceFilter) (pagination.Page[*ent.Topic], error) {
+	q := ws.Topic().Query()
+	if filter.IncludeArchived {
+		q = ws.Topic().QueryWithArchived()
+	}
+	if len(filter.ExcludedIDs) > 0 {
+		q.Where(topic.IDNotIn(filter.ExcludedIDs...))
+	}
+	return pagination.List(ctx, p, searchQuery(q, filter.Search).Order(ent.Asc(topic.FieldID)))
+}
+
 // Page returns one page of the Workspace's Topics, newest first with the id as the tiebreaker
 // (ADR 0222): the kept ones, or with Archived the archived ones. A cursor no page handed out is
 // pagination.ErrBadCursor.
@@ -176,8 +196,12 @@ func listQuery(ws *ent.Scoped, filter ListFilter) *ent.TopicQuery {
 	if filter.Archived {
 		q = ws.Topic().QueryArchived()
 	}
-	if filter.Search != "" {
-		q.Where(topic.NameContainsFold(filter.Search))
+	return searchQuery(q, filter.Search)
+}
+
+func searchQuery(q *ent.TopicQuery, search string) *ent.TopicQuery {
+	if search != "" {
+		q.Where(topic.NameContainsFold(search))
 	}
 	return q
 }

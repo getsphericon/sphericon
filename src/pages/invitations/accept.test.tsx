@@ -1,22 +1,28 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test, vi } from 'vitest'
 
+import { SignupItemKind } from '../../generated/site-orval/models.ts'
+import type {
+  SiteInvitationLookupResult,
+  SiteAcceptInvitationInput,
+} from '../../generated/site-orval/models.ts'
+import { getSiteAuthSignInProvidersListMockHandler } from '../../generated/site-orval/site-auth/site-auth.msw.ts'
+import { getSitePublicInvitationsLookupMockHandler } from '../../generated/site-orval/site-invitations/site-invitations.msw.ts'
 import {
-  handleSiteAuthSignInProvidersList,
-  handleSiteLegalDocumentsSignUpItemsList,
-  handleSitePublicInvitationsAccept,
-  handleSitePublicInvitationsLookup,
-  handleSiteWorkspacesList,
-} from '../../generated/site/msw.gen.ts'
-import { SignupItemKind } from '../../generated/site/types.gen.ts'
-import type { SiteInvitationLookupResult } from '../../generated/site/types.gen.ts'
+  getSitePublicInvitationsAcceptUrl,
+  getSitePublicInvitationsLookupUrl,
+} from '../../generated/site-orval/site-invitations/site-invitations.ts'
+import { getSiteLegalDocumentsSignUpItemsListMockHandler } from '../../generated/site-orval/site-legal-documents/site-legal-documents.msw.ts'
+import { getSiteLegalDocumentsSignUpItemsListUrl } from '../../generated/site-orval/site-legal-documents/site-legal-documents.ts'
+import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
+import { getSiteWorkspacesListUrl } from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { Route as acceptInvitationRoute } from '../../routes/invitations/$token.tsx'
 import { Route as loginRoute } from '../../routes/sign-in.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { AcceptInvitationPage } from './accept.tsx'
 
@@ -28,9 +34,12 @@ const invite: SiteInvitationLookupResult = { workspaceName: 'Acme', email: 'ada@
 test('a signed-out invitee supplies a name and password to accept', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteWorkspacesList(() => problem(401)),
-    handleSitePublicInvitationsLookup({ body: invite }),
-    handleSitePublicInvitationsAccept(recording(bodies, {})),
+    http.get(getSiteWorkspacesListUrl(), () => siteRefusal(401)),
+    getSitePublicInvitationsLookupMockHandler(invite),
+    http.post<{ token: string }, SiteAcceptInvitationInput>(
+      getSitePublicInvitationsAcceptUrl(':token'),
+      recording(bodies, {}),
+    ),
   )
   const { screen, router } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)
 
@@ -53,16 +62,16 @@ test('the session and the Sign-up items are read while the invitation is looked 
   const reads: string[] = []
   const held = Promise.withResolvers<undefined>()
   worker.use(
-    handleSitePublicInvitationsLookup(async () => {
+    http.get<{ token: string }>(getSitePublicInvitationsLookupUrl(':token'), async () => {
       reads.push('lookup')
       await held.promise
       return HttpResponse.json(invite)
     }),
-    handleSiteWorkspacesList(() => {
+    http.get(getSiteWorkspacesListUrl(), () => {
       reads.push('session')
-      return problem(401)
+      return siteRefusal(401)
     }),
-    handleSiteLegalDocumentsSignUpItemsList(() => {
+    http.get(getSiteLegalDocumentsSignUpItemsListUrl(), () => {
       reads.push('items')
       return HttpResponse.json({ items: [] })
     }),
@@ -79,9 +88,12 @@ test('the session and the Sign-up items are read while the invitation is looked 
 test('a signed-in invitee can join with an empty body', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteWorkspacesList({ body: [] }),
-    handleSitePublicInvitationsLookup({ body: invite }),
-    handleSitePublicInvitationsAccept(recording(bodies, {})),
+    getSiteWorkspacesListMockHandler([]),
+    getSitePublicInvitationsLookupMockHandler(invite),
+    http.post<{ token: string }, SiteAcceptInvitationInput>(
+      getSitePublicInvitationsAcceptUrl(':token'),
+      recording(bodies, {}),
+    ),
   )
   const { screen } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)
 
@@ -93,8 +105,8 @@ test('a signed-in invitee can join with an empty body', async () => {
 
 test('a signed-out invitee with an account is sent to sign in and back to the accept page', async () => {
   worker.use(
-    handleSitePublicInvitationsLookup({ body: invite }),
-    handleSiteWorkspacesList(() => problem(401)),
+    getSitePublicInvitationsLookupMockHandler(invite),
+    http.get(getSiteWorkspacesListUrl(), () => siteRefusal(401)),
   )
   const { screen, router } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)
 
@@ -109,9 +121,12 @@ test('a signed-out invitee with an account is sent to sign in and back to the ac
 
 test('an accept failure shows the API error and stays on the page', async () => {
   worker.use(
-    handleSiteWorkspacesList({ body: [] }),
-    handleSitePublicInvitationsLookup({ body: invite }),
-    handleSitePublicInvitationsAccept(() => problem(410, { detail: 'Invitation revoked' })),
+    getSiteWorkspacesListMockHandler([]),
+    getSitePublicInvitationsLookupMockHandler(invite),
+    http.post<{ token: string }, SiteAcceptInvitationInput>(
+      getSitePublicInvitationsAcceptUrl(':token'),
+      () => siteRefusal(410, { fields: {}, form: 'Invitation revoked' }),
+    ),
   )
   const { screen, router } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)
 
@@ -125,10 +140,11 @@ test('an accept failure shows the API error and stays on the page', async () => 
 
 test('shows a refused password under it, with no toast', async () => {
   worker.use(
-    handleSiteWorkspacesList(() => problem(401)),
-    handleSitePublicInvitationsLookup({ body: invite }),
-    handleSitePublicInvitationsAccept(() =>
-      problem(400, { errors: { password: ['Use at least 8 characters.'] } }),
+    http.get(getSiteWorkspacesListUrl(), () => siteRefusal(401)),
+    getSitePublicInvitationsLookupMockHandler(invite),
+    http.post<{ token: string }, SiteAcceptInvitationInput>(
+      getSitePublicInvitationsAcceptUrl(':token'),
+      () => siteRefusal(400, { fields: { password: 'Use at least 8 characters.' } }),
     ),
   )
   const { screen } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)
@@ -145,7 +161,10 @@ test('shows a refused password under it, with no toast', async () => {
 
 test('shows a loading state while the invitation is looked up', async () => {
   worker.use(
-    handleSitePublicInvitationsLookup(async () => new Promise<Response>(vi.fn<() => void>())),
+    http.get<{ token: string }>(
+      getSitePublicInvitationsLookupUrl(':token'),
+      async () => new Promise<Response>(vi.fn<() => void>()),
+    ),
   )
   const { screen } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)
 
@@ -153,7 +172,11 @@ test('shows a loading state while the invitation is looked up', async () => {
 })
 
 test('an unknown invitation shows the invalid alert', async () => {
-  worker.use(handleSitePublicInvitationsLookup(() => problem(404)))
+  worker.use(
+    http.get<{ token: string }>(getSitePublicInvitationsLookupUrl(':token'), () =>
+      siteRefusal(404),
+    ),
+  )
   const { screen } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)
 
   await expect
@@ -163,10 +186,11 @@ test('an unknown invitation shows the invalid alert', async () => {
 
 test('an invitation offers each enabled provider and hands the provider flow its token', async () => {
   worker.use(
-    handleSiteWorkspacesList(() => problem(401)),
-    handleSitePublicInvitationsLookup({ body: invite }),
-    handleSiteAuthSignInProvidersList({
-      body: { items: [{ name: 'google', displayName: 'Google' }], signUpOpen: true },
+    http.get(getSiteWorkspacesListUrl(), () => siteRefusal(401)),
+    getSitePublicInvitationsLookupMockHandler(invite),
+    getSiteAuthSignInProvidersListMockHandler({
+      items: [{ name: 'google', displayName: 'Google' }],
+      signUpOpen: true,
     }),
   )
   const { screen } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)
@@ -181,14 +205,14 @@ const SIGNUP_ITEMS = [
   {
     key: 'terms',
     title: 'Terms of service',
-    kind: SignupItemKind.REQUIRED_ACCEPTANCE,
+    kind: SignupItemKind.required_acceptance,
     version: '2026-02',
   },
-  { key: 'news', title: 'News from us', kind: SignupItemKind.OPTIONAL_CONSENT, version: '2026-01' },
+  { key: 'news', title: 'News from us', kind: SignupItemKind.optional_consent, version: '2026-01' },
   {
     key: 'data-notice',
     title: 'How we use your data',
-    kind: SignupItemKind.NOTICE,
+    kind: SignupItemKind.notice,
     version: '2026-01',
   },
 ]
@@ -196,10 +220,13 @@ const SIGNUP_ITEMS = [
 test('an invitee who sets up an account answers the Sign-up items, each unticked at first', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteWorkspacesList(() => problem(401)),
-    handleSitePublicInvitationsLookup({ body: invite }),
-    handleSiteLegalDocumentsSignUpItemsList({ body: { items: SIGNUP_ITEMS } }),
-    handleSitePublicInvitationsAccept(recording(bodies, {})),
+    http.get(getSiteWorkspacesListUrl(), () => siteRefusal(401)),
+    getSitePublicInvitationsLookupMockHandler(invite),
+    getSiteLegalDocumentsSignUpItemsListMockHandler({ items: SIGNUP_ITEMS }),
+    http.post<{ token: string }, SiteAcceptInvitationInput>(
+      getSitePublicInvitationsAcceptUrl(':token'),
+      recording(bodies, {}),
+    ),
   )
   const { screen } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)
 
@@ -230,14 +257,15 @@ test('an invitee who sets up an account answers the Sign-up items, each unticked
 
 test('shows the refusal of a required acceptance under its box, and clears it once ticked', async () => {
   worker.use(
-    handleSiteWorkspacesList(() => problem(401)),
-    handleSitePublicInvitationsLookup({ body: invite }),
-    handleSiteLegalDocumentsSignUpItemsList({ body: { items: SIGNUP_ITEMS } }),
-    handleSitePublicInvitationsAccept(() =>
-      problem(400, {
-        detail: 'accept the Terms of service to sign up',
-        errors: { 'signupItems[0].accepted': ['accept the Terms of service to sign up'] },
-      }),
+    http.get(getSiteWorkspacesListUrl(), () => siteRefusal(401)),
+    getSitePublicInvitationsLookupMockHandler(invite),
+    getSiteLegalDocumentsSignUpItemsListMockHandler({ items: SIGNUP_ITEMS }),
+    http.post<{ token: string }, SiteAcceptInvitationInput>(
+      getSitePublicInvitationsAcceptUrl(':token'),
+      () =>
+        siteRefusal(400, {
+          fields: { 'signupItems[0].accepted': 'accept the Terms of service to sign up' },
+        }),
     ),
   )
   const { screen } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)
@@ -257,10 +285,13 @@ test('shows the refusal of a required acceptance under its box, and clears it on
 test('a signed-in invitee joins without answering the Sign-up items', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteWorkspacesList({ body: [] }),
-    handleSitePublicInvitationsLookup({ body: invite }),
-    handleSiteLegalDocumentsSignUpItemsList({ body: { items: SIGNUP_ITEMS } }),
-    handleSitePublicInvitationsAccept(recording(bodies, {})),
+    getSiteWorkspacesListMockHandler([]),
+    getSitePublicInvitationsLookupMockHandler(invite),
+    getSiteLegalDocumentsSignUpItemsListMockHandler({ items: SIGNUP_ITEMS }),
+    http.post<{ token: string }, SiteAcceptInvitationInput>(
+      getSitePublicInvitationsAcceptUrl(':token'),
+      recording(bodies, {}),
+    ),
   )
   const { screen } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)
 
@@ -273,8 +304,8 @@ test('a signed-in invitee joins without answering the Sign-up items', async () =
 
 test('a provider sign-in refused for the invited address says so on the invitation', async () => {
   worker.use(
-    handleSiteWorkspacesList(() => problem(401)),
-    handleSitePublicInvitationsLookup({ body: invite }),
+    http.get(getSiteWorkspacesListUrl(), () => siteRefusal(401)),
+    getSitePublicInvitationsLookupMockHandler(invite),
   )
   const { screen } = await renderWithRouter(
     <AcceptInvitationPage />,

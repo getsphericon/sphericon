@@ -53,12 +53,12 @@ export function canvasConfig(t: TFunction): FormConfig {
         capture: {
           type: 'slot',
           label: t(($) => $.onsiteForms.captureStep),
-          allow: [...onsiteFormRules.slots[FormStep.CAPTURE]],
+          allow: [...onsiteFormRules.slots[FormStep.capture]],
         },
         success: {
           type: 'slot',
           label: t(($) => $.onsiteForms.successStep),
-          allow: [...onsiteFormRules.slots[FormStep.SUCCESS]],
+          allow: [...onsiteFormRules.slots[FormStep.success]],
         },
       },
       render: FormCanvas,

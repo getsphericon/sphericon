@@ -14,15 +14,15 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { useSubmitActions } from '../../forms/useSubmitActions.ts'
+import { SiteOAuthDecideBody as zSiteOAuthDecideBody } from '../../generated/site-orval/forms.ts'
+import { GrantableScope } from '../../generated/site-orval/models.ts'
+import type { SiteOAuthDecisionInput } from '../../generated/site-orval/models.ts'
 import {
-  siteOAuthDecideMutation,
-  siteOAuthDescribeOptions,
-  siteWorkspacesListOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
-import { GrantableScope } from '../../generated/site/types.gen.ts'
-import type { SiteOAuthDecisionInput } from '../../generated/site/types.gen.ts'
-import { zSiteOAuthDecideBody } from '../../generated/site/zod.gen.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+  getSiteOAuthDescribeSuspenseQueryOptions,
+  useSiteOAuthDecide,
+} from '../../generated/site-orval/site-oauth/site-oauth.ts'
+import { getSiteWorkspacesListSuspenseQueryOptions } from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as oauthConsentRoute } from '../../routes/oauth/consent.tsx'
 import { isForbiddenError } from '../../utils/apiErrors.ts'
 import { can } from '../../utils/permissions.ts'
@@ -92,21 +92,21 @@ interface DecisionAction {
 }
 
 function ConsentForm({ request }: { request: ConsentRequest }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
 
   const [{ data: info }, { data: workspaces }] = useSuspenseQueries({
     queries: [
       {
-        ...siteOAuthDescribeOptions({
-          query: {
-            clientId: request.clientId,
-            redirectUri: request.redirectUri,
-            scope: request.scope,
-          },
+        ...getSiteOAuthDescribeSuspenseQueryOptions({
+          clientId: request.clientId,
+          redirectUri: request.redirectUri,
+          scope: request.scope,
         }),
         retry: false,
       },
-      siteWorkspacesListOptions(),
+      getSiteWorkspacesListSuspenseQueryOptions(),
     ],
   })
 
@@ -129,14 +129,19 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
   })
   submits.handle(async () => decideWith(form.state.values, false))
 
-  const decide = useResourceMutation({
-    mutation: siteOAuthDecideMutation(),
-    errorTitle: t(($) => $.oauthConsent.errorTitle),
-    // A 403 is explained inline (below) so it stays visible.
-    handleError: (error) => isForbiddenError(error),
-    form,
-    // Hand the browser back to the client (an external URL the server built).
-    onDone: (data) => window.location.assign(data.redirectUrl),
+  const decide = useSiteOAuthDecide({
+    mutation: {
+      onSuccess: (data) => window.location.assign(data.redirectUrl),
+      onError: (error) => {
+        if (!isForbiddenError(error)) {
+          actionFeedback.error(
+            error,
+            t(($) => $.oauthConsent.errorTitle),
+            form,
+          )
+        }
+      },
+    },
   })
 
   const options = workspaces.map((w) => ({ value: w.id, label: w.name }))
@@ -158,7 +163,7 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
       return
     }
     await decide.mutateAsync({
-      body: {
+      data: {
         clientId: request.clientId,
         redirectUri: request.redirectUri,
         codeChallenge: request.codeChallenge,
@@ -211,7 +216,7 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
                 ))}
               </Group>
               {/* Reading Contacts hands their personal data to the agent and its provider (ADR 0132). */}
-              {scopes.includes(GrantableScope.CONTACTS_READ) ? (
+              {scopes.includes(GrantableScope['contacts:read']) ? (
                 <Group gap="xs" wrap="nowrap" align="flex-start">
                   <ThemeIcon variant="light" color="yellow" size="sm">
                     <IconAlertTriangle size={14} />

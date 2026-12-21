@@ -1,14 +1,14 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
+import type { ContactImportMappingInput, Permission } from '../../generated/site-orval/models.ts'
+import { getSiteContactImportsGetMockHandler } from '../../generated/site-orval/site-contact-imports/site-contact-imports.msw.ts'
 import {
-  handleSiteContactImportsGet,
-  handleSiteContactImportsPreview,
-  handleSiteContactImportsSaveMapping,
-  handleSiteCustomFieldsList,
-  handleSiteWorkspacesList,
-} from '../../generated/site/msw.gen.ts'
-import type { ContactImportMappingInput, Permission } from '../../generated/site/types.gen.ts'
+  getSiteContactImportsPreviewUrl,
+  getSiteContactImportsSaveMappingUrl,
+} from '../../generated/site-orval/site-contact-imports/site-contact-imports.ts'
+import { getSiteCustomFieldsListMockHandler } from '../../generated/site-orval/site-custom-fields/site-custom-fields.msw.ts'
+import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as importPageRoute } from '../../routes/workspaces/$workspaceId/contacts/imports/$importId.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { contactImport, page, testId, workspace } from '../../test/payloads.ts'
@@ -26,20 +26,22 @@ const UPLOADED = contactImport({
 // The import's page for a Member holding permissions, its Workspace with no Custom field.
 async function renderImport(permissions: Permission[], sent: ContactImportMappingInput[] = []) {
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace({ permissions })] }),
-    handleSiteContactImportsGet({ body: UPLOADED }),
-    handleSiteCustomFieldsList({ body: page([]) }),
-    handleSiteContactImportsPreview(() =>
-      HttpResponse.json({
-        rows: [],
-        totalRows: 1,
-        rowsWithoutKey: 0,
-        malformedRows: 0,
-        distinctTags: 0,
-        newCustomFields: sent.length,
-        optOuts: 0,
-        suppressions: 0,
-      }),
+    getSiteWorkspacesListMockHandler([workspace({ permissions })]),
+    getSiteContactImportsGetMockHandler(UPLOADED),
+    getSiteCustomFieldsListMockHandler(page([])),
+    http.get<{ workspaceId: string; importId: string }>(
+      getSiteContactImportsPreviewUrl(':workspaceId', ':importId'),
+      () =>
+        HttpResponse.json({
+          rows: [],
+          totalRows: 1,
+          rowsWithoutKey: 0,
+          malformedRows: 0,
+          distinctTags: 0,
+          newCustomFields: sent.length,
+          optOuts: 0,
+          suppressions: 0,
+        }),
     ),
   )
   return renderWithRouter(
@@ -51,7 +53,8 @@ async function renderImport(permissions: Permission[], sent: ContactImportMappin
 test('maps a column to a new datetime field, and its preview counts the new field', async () => {
   const sent: ContactImportMappingInput[] = []
   worker.use(
-    handleSiteContactImportsSaveMapping(
+    http.put<{ workspaceId: string; importId: string }, ContactImportMappingInput>(
+      getSiteContactImportsSaveMappingUrl(':workspaceId', ':importId'),
       recording(sent, () =>
         HttpResponse.json({ ...UPLOADED, progressState: 'ready', mapping: sent.at(-1) }),
       ),

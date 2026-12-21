@@ -1,18 +1,18 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import {
-  handleSiteBroadcastsArchive,
-  handleSiteBroadcastsList,
-  handleSiteBroadcastsUnarchive,
-} from '../../generated/site/msw.gen.ts'
+  getSiteBroadcastsListUrl,
+  getSiteBroadcastsArchiveUrl,
+  getSiteBroadcastsUnarchiveUrl,
+} from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { page, testId, TIMESTAMPS } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { formatDate, formatLocalTime, formatRelative } from '../../utils/datetime.ts'
 import { BroadcastsListPage } from './list.tsx'
@@ -43,7 +43,11 @@ const HELD = {
 }
 
 test('lists broadcasts with status and hold badge', async () => {
-  worker.use(handleSiteBroadcastsList(() => HttpResponse.json(page([DRAFT, HELD]))))
+  worker.use(
+    http.get<{ workspaceId: string }>(getSiteBroadcastsListUrl(':workspaceId'), () =>
+      HttpResponse.json(page([DRAFT, HELD])),
+    ),
+  )
 
   const { screen } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
 
@@ -65,7 +69,7 @@ test('each row shows when, recipients and click rate by its state', async () => 
   const sentAt = '2026-03-02T10:00:00Z'
   const failedAt = '2026-03-03T10:00:00Z'
   worker.use(
-    handleSiteBroadcastsList(() =>
+    http.get<{ workspaceId: string }>(getSiteBroadcastsListUrl(':workspaceId'), () =>
       HttpResponse.json(
         page([
           { ...DRAFT, updatedAt: editedAt },
@@ -146,7 +150,11 @@ test("shows a scheduled local time as the recipient's local time and a moment as
     schedule: { kind: 'moment', at: '2030-05-06T07:08:00Z' },
   }
   const sending = { ...local, id: testId(5), name: 'Sending launch', sendState: 'sending' }
-  worker.use(handleSiteBroadcastsList(() => HttpResponse.json(page([local, moment, sending]))))
+  worker.use(
+    http.get<{ workspaceId: string }>(getSiteBroadcastsListUrl(':workspaceId'), () =>
+      HttpResponse.json(page([local, moment, sending])),
+    ),
+  )
 
   const { screen } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
 
@@ -179,7 +187,11 @@ test("shows a scheduled local time as the recipient's local time and a moment as
 })
 
 test('Report and Edit link with the broadcast id; Edit is only enabled for drafts', async () => {
-  worker.use(handleSiteBroadcastsList(() => HttpResponse.json(page([DRAFT, HELD]))))
+  worker.use(
+    http.get<{ workspaceId: string }>(getSiteBroadcastsListUrl(':workspaceId'), () =>
+      HttpResponse.json(page([DRAFT, HELD])),
+    ),
+  )
 
   const { screen } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
   await expect.element(screen.getByText('Spring launch')).toBeInTheDocument()
@@ -208,7 +220,11 @@ test('Report and Edit link with the broadcast id; Edit is only enabled for draft
 // to email's.
 test('an SMS broadcast links to its own pages and an email one to its own', async () => {
   const sms = { ...DRAFT, id: testId(3), name: 'Flash sale', channel: 'sms' }
-  worker.use(handleSiteBroadcastsList(() => HttpResponse.json(page([DRAFT, sms]))))
+  worker.use(
+    http.get<{ workspaceId: string }>(getSiteBroadcastsListUrl(':workspaceId'), () =>
+      HttpResponse.json(page([DRAFT, sms])),
+    ),
+  )
 
   const { screen, router } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
   const menu = async (name: RegExp) =>
@@ -243,7 +259,11 @@ test('an SMS broadcast links to its own pages and an email one to its own', asyn
 // A Telegram Broadcast links to its own routes too.
 test('a Telegram broadcast links to its own pages', async () => {
   const telegram = { ...DRAFT, id: testId(4), name: 'Course news', channel: 'telegram' }
-  worker.use(handleSiteBroadcastsList(() => HttpResponse.json(page([telegram]))))
+  worker.use(
+    http.get<{ workspaceId: string }>(getSiteBroadcastsListUrl(':workspaceId'), () =>
+      HttpResponse.json(page([telegram])),
+    ),
+  )
 
   const { screen } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
   await screen
@@ -264,15 +284,18 @@ test('a draft has no Delete: archiving it calls archive and refreshes the list',
   const listRequests: string[] = []
   let listed = [DRAFT, HELD]
   worker.use(
-    handleSiteBroadcastsList(({ request }) => {
+    http.get<{ workspaceId: string }>(getSiteBroadcastsListUrl(':workspaceId'), ({ request }) => {
       listRequests.push(requestTarget(request))
       return HttpResponse.json(page(listed, 2))
     }),
-    handleSiteBroadcastsArchive(({ params }) => {
-      archived.push(params.broadcastId)
-      listed = [HELD]
-      return HttpResponse.json({ ...DRAFT, archivedAt: '2026-01-01T00:00:00Z' })
-    }),
+    http.post<{ workspaceId: string; broadcastId: string }>(
+      getSiteBroadcastsArchiveUrl(':workspaceId', ':broadcastId'),
+      ({ params }) => {
+        archived.push(params.broadcastId)
+        listed = [HELD]
+        return HttpResponse.json({ ...DRAFT, archivedAt: '2026-01-01T00:00:00Z' })
+      },
+    ),
   )
 
   const { screen } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
@@ -292,7 +315,11 @@ test('a draft has no Delete: archiving it calls archive and refreshes the list',
 })
 
 test('a sending broadcast is work in flight and offers no Archive', async () => {
-  worker.use(handleSiteBroadcastsList(() => HttpResponse.json(page([HELD]))))
+  worker.use(
+    http.get<{ workspaceId: string }>(getSiteBroadcastsListUrl(':workspaceId'), () =>
+      HttpResponse.json(page([HELD])),
+    ),
+  )
 
   const { screen } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
   await screen.getByRole('button', { name: 'More actions' }).click()
@@ -304,7 +331,7 @@ test('a sending broadcast is work in flight and offers no Archive', async () => 
 test('the page in the URL is the page of the broadcasts requested', async () => {
   const pages: (string | null)[] = []
   worker.use(
-    handleSiteBroadcastsList(({ request }) => {
+    http.get<{ workspaceId: string }>(getSiteBroadcastsListUrl(':workspaceId'), ({ request }) => {
       pages.push(new URL(request.url).searchParams.get('page'))
       return HttpResponse.json(page([DRAFT], 25))
     }),
@@ -316,7 +343,11 @@ test('the page in the URL is the page of the broadcasts requested', async () => 
 })
 
 test('choosing a page of the broadcasts puts it in the URL', async () => {
-  worker.use(handleSiteBroadcastsList(() => HttpResponse.json(page([DRAFT], 50))))
+  worker.use(
+    http.get<{ workspaceId: string }>(getSiteBroadcastsListUrl(':workspaceId'), () =>
+      HttpResponse.json(page([DRAFT], 50)),
+    ),
+  )
 
   const { screen, router } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
   await expect.element(screen.getByText('Spring launch')).toBeInTheDocument()
@@ -327,8 +358,13 @@ test('choosing a page of the broadcasts puts it in the URL', async () => {
 
 test('a failed archive shows the error toast and keeps the broadcast', async () => {
   worker.use(
-    handleSiteBroadcastsList(() => HttpResponse.json(page([DRAFT]))),
-    handleSiteBroadcastsArchive(() => problem(500)),
+    http.get<{ workspaceId: string }>(getSiteBroadcastsListUrl(':workspaceId'), () =>
+      HttpResponse.json(page([DRAFT])),
+    ),
+    http.post<{ workspaceId: string; broadcastId: string }>(
+      getSiteBroadcastsArchiveUrl(':workspaceId', ':broadcastId'),
+      () => siteRefusal(500),
+    ),
   )
 
   const { screen } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
@@ -351,14 +387,17 @@ test('the archived filter lists archived broadcasts and restores one', async () 
   const flags: (string | null)[] = []
   const restored: string[] = []
   worker.use(
-    handleSiteBroadcastsList(({ request }) => {
+    http.get<{ workspaceId: string }>(getSiteBroadcastsListUrl(':workspaceId'), ({ request }) => {
       flags.push(new URL(request.url).searchParams.get('archived'))
       return HttpResponse.json(page([{ ...SENT, archivedAt: '2026-01-01T00:00:00Z' }]))
     }),
-    handleSiteBroadcastsUnarchive(({ params }) => {
-      restored.push(params.broadcastId)
-      return HttpResponse.json(SENT)
-    }),
+    http.post<{ workspaceId: string; broadcastId: string }>(
+      getSiteBroadcastsUnarchiveUrl(':workspaceId', ':broadcastId'),
+      ({ params }) => {
+        restored.push(params.broadcastId)
+        return HttpResponse.json(SENT)
+      },
+    ),
   )
 
   const { screen } = await renderWithRouter(<BroadcastsListPage />, ARCHIVED_ROUTE)
@@ -375,14 +414,17 @@ test('archiving a sent broadcast calls archive and refreshes the list', async ()
   const archived: string[] = []
   const listRequests: string[] = []
   worker.use(
-    handleSiteBroadcastsList(({ request }) => {
+    http.get<{ workspaceId: string }>(getSiteBroadcastsListUrl(':workspaceId'), ({ request }) => {
       listRequests.push(requestTarget(request))
       return HttpResponse.json(page([SENT]))
     }),
-    handleSiteBroadcastsArchive(({ params }) => {
-      archived.push(params.broadcastId)
-      return HttpResponse.json({ ...SENT, archivedAt: '2026-01-01T00:00:00Z' })
-    }),
+    http.post<{ workspaceId: string; broadcastId: string }>(
+      getSiteBroadcastsArchiveUrl(':workspaceId', ':broadcastId'),
+      ({ params }) => {
+        archived.push(params.broadcastId)
+        return HttpResponse.json({ ...SENT, archivedAt: '2026-01-01T00:00:00Z' })
+      },
+    ),
   )
 
   const { screen } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
@@ -397,7 +439,7 @@ test('archiving a sent broadcast calls archive and refreshes the list', async ()
 test('each broadcast shows its Channel, and the list filters by Channels through the URL', async () => {
   const channels: string[][] = []
   worker.use(
-    handleSiteBroadcastsList(({ request }) => {
+    http.get<{ workspaceId: string }>(getSiteBroadcastsListUrl(':workspaceId'), ({ request }) => {
       channels.push(new URL(request.url).searchParams.getAll('channel'))
       return HttpResponse.json(page([DRAFT]))
     }),
@@ -418,7 +460,7 @@ test('each broadcast shows its Channel, and the list filters by Channels through
 test('a list opened on Channels asks the API for those Channels only', async () => {
   const channels: string[][] = []
   worker.use(
-    handleSiteBroadcastsList(({ request }) => {
+    http.get<{ workspaceId: string }>(getSiteBroadcastsListUrl(':workspaceId'), ({ request }) => {
       channels.push(new URL(request.url).searchParams.getAll('channel'))
       return HttpResponse.json(page([DRAFT]))
     }),
@@ -438,7 +480,7 @@ test('a list opened on Channels asks the API for those Channels only', async () 
 test('typing a name puts it in the URL and asks the API for it', async () => {
   const names: (string | null)[] = []
   worker.use(
-    handleSiteBroadcastsList(({ request }) => {
+    http.get<{ workspaceId: string }>(getSiteBroadcastsListUrl(':workspaceId'), ({ request }) => {
       names.push(new URL(request.url).searchParams.get('search'))
       return HttpResponse.json(page([DRAFT]))
     }),
@@ -459,7 +501,7 @@ test('typing a name puts it in the URL and asks the API for it', async () => {
 test('the list filters by status through the URL', async () => {
   const statuses: string[][] = []
   worker.use(
-    handleSiteBroadcastsList(({ request }) => {
+    http.get<{ workspaceId: string }>(getSiteBroadcastsListUrl(':workspaceId'), ({ request }) => {
       statuses.push(new URL(request.url).searchParams.getAll('sendState'))
       return HttpResponse.json(page([DRAFT]))
     }),
@@ -485,7 +527,7 @@ test('the list filters by status through the URL', async () => {
 // A cancelled broadcast says in the list how many it left unsent (ADR 0150).
 test('a cancelled broadcast shows how many it left unsent', async () => {
   worker.use(
-    handleSiteBroadcastsList(() =>
+    http.get<{ workspaceId: string }>(getSiteBroadcastsListUrl(':workspaceId'), () =>
       HttpResponse.json(
         page([
           {
@@ -507,7 +549,11 @@ test('a cancelled broadcast shows how many it left unsent', async () => {
 })
 
 test('one chip clears its column and Clear filters clears every chip, Archived too', async () => {
-  worker.use(handleSiteBroadcastsList(() => HttpResponse.json(page([DRAFT]))))
+  worker.use(
+    http.get<{ workspaceId: string }>(getSiteBroadcastsListUrl(':workspaceId'), () =>
+      HttpResponse.json(page([DRAFT])),
+    ),
+  )
   const { screen, router } = await renderWithRouter(
     <BroadcastsListPage />,
     withSearch(LIST_ROUTE, {

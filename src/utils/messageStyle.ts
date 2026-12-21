@@ -1,6 +1,6 @@
 import { pick } from 'es-toolkit'
 
-import type { MessageStyle } from '../generated/site/types.gen.ts'
+import type { MessageStyle } from '../generated/site-orval/models.ts'
 
 // The style of a form's shape before it holds a message (a `withForm` part's default values): no
 // message is ever saved in it, since every form starts from a read message or the Brand kit's.

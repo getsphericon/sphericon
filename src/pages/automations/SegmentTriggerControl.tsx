@@ -8,15 +8,14 @@ import { ConditionPreview } from '../../components/conditions/ConditionPreview.t
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { isBehind } from '../../components/segments/pinnedVersion.ts'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
+import { siteSegmentsListQueryPageSizeMax } from '../../generated/site-orval/forms.ts'
+import type { SiteSegmentResource } from '../../generated/site-orval/models.ts'
 import {
-  siteSegmentsGetOptions,
-  siteSegmentsListOptions,
-  siteSegmentVersionsGetOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteSegmentResource } from '../../generated/site/types.gen.ts'
-import { zSiteSegmentsListQuery } from '../../generated/site/zod.gen.ts'
+  getSiteSegmentsListSuspenseQueryOptions,
+  getSiteSegmentsGetQueryOptions,
+  getSiteSegmentVersionsGetQueryOptions,
+} from '../../generated/site-orval/site-segments/site-segments.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
-import { maxPageSize } from '../../utils/bounds.ts'
 import type { TriggerDraft } from './definition.ts'
 import { PanelNode } from './stepValidator.ts'
 import { useControlError } from './useFilterErrors.ts'
@@ -56,14 +55,12 @@ function LoadedSegmentTriggerControl({
   const errorOf = useControlError()
   const panel = useContext(PanelNode)
   const segments = useSuspenseQuery(
-    siteSegmentsListOptions({
-      path: { workspaceId },
-      query: { pageSize: maxPageSize(zSiteSegmentsListQuery), ...(query && { search: query }) },
+    getSiteSegmentsListSuspenseQueryOptions(workspaceId, {
+      pageSize: siteSegmentsListQueryPageSizeMax,
+      ...(query && { search: query }),
     }),
   )
-  const sourceOptions = siteSegmentsGetOptions({
-    path: { workspaceId, segmentId: segment?.id ?? '' },
-  })
+  const sourceOptions = getSiteSegmentsGetQueryOptions(workspaceId, segment?.id ?? '')
   // Nothing is chosen yet: the placeholder id only keys the query, which skipToken never runs.
   const source = useQuery({ ...sourceOptions, ...(!segment && { queryFn: skipToken }) })
   const options = segmentOptions(segments.data.items, segment, source.data)
@@ -135,9 +132,7 @@ function PinnedSegment({
 }) {
   const { t } = useTranslation()
   const pinned = segment.trigger?.segmentVersion ?? null
-  const versionOptions = siteSegmentVersionsGetOptions({
-    path: { workspaceId, segmentId: segment.id, number: pinned ?? 0 },
-  })
+  const versionOptions = getSiteSegmentVersionsGetQueryOptions(workspaceId, segment.id, pinned ?? 0)
   // A draft pins no version: the placeholder number only keys the query, which skipToken never runs.
   const version = useQuery({
     ...versionOptions,

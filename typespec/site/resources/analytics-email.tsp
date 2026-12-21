@@ -144,7 +144,7 @@ namespace SiteAnalytics {
 
     /** Window to report over (defaults to 7d) */
     @query range?: SiteAnalyticsRange = SiteAnalyticsRange.`7d`,
-  ): SiteAnalyticsEmailReport | Problem;
+  ): SiteAnalyticsEmailReport | SiteErrorResponse;
 
   /** A page of the email report: human opens by hour of day and day of week in the Workspace time zone */
   @get
@@ -155,7 +155,7 @@ namespace SiteAnalytics {
 
     /** Window to aggregate over (defaults to 7d) */
     @query range?: SiteAnalyticsRange = SiteAnalyticsRange.`7d`,
-  ): SiteAnalyticsOpensByHour | Problem;
+  ): SiteAnalyticsOpensByHour | SiteErrorResponse;
 
   /** A page of the email report: the Complaint and Bounce rates of each Sending domain over the range, and the emails sent in it by Mailbox provider */
   @get
@@ -166,5 +166,5 @@ namespace SiteAnalytics {
 
     /** Window to report over (defaults to 7d) */
     @query range?: SiteAnalyticsRange = SiteAnalyticsRange.`7d`,
-  ): SiteAnalyticsDeliverabilityReport | Problem;
+  ): SiteAnalyticsDeliverabilityReport | SiteErrorResponse;
 }

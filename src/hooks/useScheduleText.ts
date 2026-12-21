@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
-import type { BroadcastSchedule } from '../generated/site/types.gen.ts'
+import type { BroadcastSchedule } from '../generated/site-orval/models.ts'
 import { useFormat } from './useFormat.ts'
 
 // useScheduleText writes when a Broadcast goes out (ADR 0157): a moment as the instant in the User's

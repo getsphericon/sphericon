@@ -79,7 +79,7 @@ namespace SiteContactCsvExports {
         @statusCode statusCode: 201;
         @body body: SiteContactCsvExportLink;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /**
    * Download the CSV export a link was issued for. The link works once, for the session that asked
@@ -94,5 +94,5 @@ namespace SiteContactCsvExports {
 
     /** The token of the link */
     @path token: string,
-  ): SiteContactCsvExportFile | Problem;
+  ): SiteContactCsvExportFile | SiteErrorResponse;
 }

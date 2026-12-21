@@ -8,12 +8,12 @@ import { refusedBy } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
 import { useAppForm } from '../../../forms/useAppForm.ts'
 import { useSubmitActions } from '../../../forms/useSubmitActions.ts'
+import type { SiteEmailBroadcastResource } from '../../../generated/site-orval/models.ts'
 import {
-  siteEmailBroadcastsGetOptions,
-  siteEmailBroadcastsUpdateMutation,
-} from '../../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteEmailBroadcastResource } from '../../../generated/site/types.gen.ts'
-import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
+  getSiteEmailBroadcastsGetSuspenseQueryOptions,
+  useSiteEmailBroadcastsUpdate,
+} from '../../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
+import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { Route as emailEditRoute } from '../../../routes/workspaces/$workspaceId/email-broadcasts/$broadcastId/edit.tsx'
 import { broadcastRoutes } from '../../../utils/broadcastRoutes.ts'
 import { BroadcastEditor } from '../BroadcastEditor.tsx'
@@ -43,7 +43,7 @@ export function EmailBroadcastEditPage() {
 function EmailBroadcastEdit() {
   const { workspaceId, broadcastId } = emailEditRoute.useParams()
   const { data } = useSuspenseQuery(
-    siteEmailBroadcastsGetOptions({ path: { workspaceId, broadcastId } }),
+    getSiteEmailBroadcastsGetSuspenseQueryOptions(workspaceId, broadcastId),
   )
   if (data.sendState !== 'draft' || data.archivedAt) {
     return (
@@ -56,6 +56,8 @@ function EmailBroadcastEdit() {
 // The form holds the read Broadcast; the Broadcast the Save answers is its new start, so the form is
 // clean once it is saved. A test goes to an address.
 function EmailBroadcastEditForm({ broadcast }: { broadcast: SiteEmailBroadcastResource }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const { workspaceId, broadcastId } = emailEditRoute.useParams()
   const path = { workspaceId, broadcastId }
@@ -74,16 +76,27 @@ function EmailBroadcastEditForm({ broadcast }: { broadcast: SiteEmailBroadcastRe
         ),
     },
   })
-  const update = useResourceMutation({
-    mutation: siteEmailBroadcastsUpdateMutation(),
-    successMessage: t(($) => $.notifications.broadcastUpdated),
-    errorTitle: t(($) => $.alerts.broadcastSaveErrorTitle),
-    form,
-    onDone: (updated) => form.reset(updated),
+  const update = useSiteEmailBroadcastsUpdate({
+    mutation: {
+      onSuccess: (updated) => {
+        actionFeedback.success(t(($) => $.notifications.broadcastUpdated))
+        return form.reset(updated)
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.alerts.broadcastSaveErrorTitle),
+          form,
+        ),
+    },
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(value: EmailBroadcastValues) {
-    await update.mutateAsync({ path, body: value })
+    await update.mutateAsync({
+      workspaceId: path.workspaceId,
+      broadcastId: path.broadcastId,
+      data: value,
+    })
   }
 
   return (

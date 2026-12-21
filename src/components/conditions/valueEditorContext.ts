@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react'
 
 import type { Refusal } from '../../forms/refusals.ts'
-import type { ChannelStateChannel } from '../../generated/site/types.gen.ts'
+import type { ChannelStateChannel } from '../../generated/site-orval/models.ts'
 import type { AnyCondition, ConditionDraft } from './condition.ts'
 
 // The values offered for a property's text test, by the property's key.

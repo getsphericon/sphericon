@@ -1,4 +1,4 @@
-import type { AutomationStepWarnings } from '../../generated/site/types.gen.ts'
+import type { AutomationStepWarnings } from '../../generated/site-orval/models.ts'
 import type { FlowStep } from './definition.ts'
 import { messageSubject } from './messageSteps.ts'
 

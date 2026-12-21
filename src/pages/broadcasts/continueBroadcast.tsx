@@ -1,17 +1,24 @@
 import { useTranslation } from 'react-i18next'
 
-import { siteBroadcastsContinueMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { useSiteBroadcastsContinue } from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 
 // Continue confirms the outstanding recipient count and the decision to accept these refusals.
 export function useContinueBroadcast(workspaceId: string) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const confirm = useConfirmation()
-  const continueBroadcast = useResourceMutation({
-    mutation: siteBroadcastsContinueMutation(),
-    successMessage: t(($) => $.notifications.broadcastContinued),
-    errorTitle: t(($) => $.alerts.broadcastContinueErrorTitle),
+  const continueBroadcast = useSiteBroadcastsContinue({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.notifications.broadcastContinued)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.alerts.broadcastContinueErrorTitle),
+        ),
+    },
   })
 
   return (broadcast: {
@@ -32,8 +39,9 @@ export function useContinueBroadcast(workspaceId: string) {
       cancelLabel: t(($) => $.broadcasts.continue.keep),
       onConfirm: () =>
         continueBroadcast.mutate({
-          path: { workspaceId, broadcastId: broadcast.id },
-          body: { revision: broadcast.revision },
+          workspaceId,
+          broadcastId: broadcast.id,
+          data: { revision: broadcast.revision },
         }),
     })
 }

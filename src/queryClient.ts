@@ -1,8 +1,8 @@
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query'
 import type { DefaultOptions } from '@tanstack/react-query'
 
-import { siteWorkspacesListQueryKey } from './generated/site/@tanstack/react-query.gen.ts'
-import { hasErrorStatus, isSecondFactorRequiredError } from './utils/apiErrors.ts'
+import { getSiteWorkspacesListQueryKey } from './generated/site-orval/site-workspaces/site-workspaces.ts'
+import { hasStaffErrorStatus, isSecondFactorRequiredError } from './utils/apiErrors.ts'
 
 declare module '@tanstack/react-query' {
   interface Register {
@@ -31,11 +31,19 @@ async function rereadShown(client: QueryClient) {
   await client.invalidateQueries({ predicate: (query) => query.state.data !== undefined })
 }
 
-// Whether a query or mutation key (the generated operations' `{ _id, baseUrl }`) belongs to the
-// Staff surface.
+// Orval uses the URL for reads and the operation ID for writes.
 function isStaffKey(key: readonly unknown[] | undefined) {
-  const head: unknown = key?.[0]
-  return typeof head === 'object' && head !== null && 'baseUrl' in head && head.baseUrl === '/staff'
+  const head = key?.[0]
+  const operation = head === 'infinite' ? key?.[1] : head
+  return (
+    typeof operation === 'string' &&
+    (operation.startsWith('/staff/') || /^staff[A-Z]/.test(operation))
+  )
+}
+
+// The Staff guard discards its session data without affecting a signed-in Site user.
+export function clearStaffQueries(client: QueryClient) {
+  client.removeQueries({ predicate: (query) => isStaffKey(query.queryKey) })
 }
 
 // The router is made over this client (its context) and the client's cache callbacks need the
@@ -108,10 +116,10 @@ export function createQueryClient(defaultOptions: DefaultOptions = {}) {
     }
   }
   function onRefusal(error: Error, staff: boolean) {
-    if (isSecondFactorRequiredError(error)) {
-      void queryClient.invalidateQueries({ queryKey: siteWorkspacesListQueryKey() })
+    if (!staff && isSecondFactorRequiredError(error)) {
+      void queryClient.invalidateQueries({ queryKey: getSiteWorkspacesListQueryKey() })
     }
-    if (staff && hasErrorStatus(error, [401])) {
+    if (staff && hasStaffErrorStatus(error, [401])) {
       void endStaffSession()
     }
   }

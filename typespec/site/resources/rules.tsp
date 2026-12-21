@@ -285,13 +285,15 @@ interface SiteRules
   @requiresPermissions(#[])
   publish(...ResourceParameters<SiteRuleResource>, @body body: RevisionInput):
     | SiteRuleResource
-    | Problem;
+    | SiteErrorResponse;
 
   /** Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live. */
   @action("revert")
   @autoRoute
   @requiresPermissions(#[])
-  revert(...ResourceParameters<SiteRuleResource>): SiteRuleResource | Problem;
+  revert(...ResourceParameters<SiteRuleResource>):
+    | SiteRuleResource
+    | SiteErrorResponse;
 
   /**
    * What publishing the Rule would approve (ADR 0132): every author of a change to its draft since it
@@ -305,7 +307,7 @@ interface SiteRules
   @requiresPermissions(#[])
   review(...ResourceParameters<SiteRuleResource>):
     | SiteRuleDraftReview
-    | Problem;
+    | SiteErrorResponse;
 
   /** Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs nothing. */
   @route("/workspaces/{workspaceId}/rules/{ruleId}/firing-previews")
@@ -315,7 +317,7 @@ interface SiteRules
     @path workspaceId: EntityId,
     @path ruleId: EntityId,
     @body body: DryRunRuleInput,
-  ): RuleDryRunResource | Problem;
+  ): RuleDryRunResource | SiteErrorResponse;
 
   /** Deactivate a Rule: it stops firing */
   @action("deactivate")
@@ -323,7 +325,7 @@ interface SiteRules
   @requiresPermissions(#[])
   deactivate(...ResourceParameters<SiteRuleResource>):
     | SiteRuleResource
-    | Problem;
+    | SiteErrorResponse;
 }
 
 @route("/workspaces/{workspaceId}/rules/{ruleId}/firings")
@@ -342,5 +344,5 @@ namespace SiteRuleFirings {
 
     /** Only Firings with a recorded Action whose name or type contains this text, ignoring case. */
     @query search?: string,
-  ): Page<RuleFiringResource> | Problem;
+  ): Page<RuleFiringResource> | SiteErrorResponse;
 }

@@ -1,11 +1,11 @@
 import { parseSchema } from '../../forms/schemaForm.ts'
+import { IntegrationChannel as zIntegrationChannel } from '../../generated/site-orval/forms.ts'
 import type {
   IntegrationChannel,
   ProviderCapability,
   ProviderSetup,
   SiteProviderCatalogEntry,
-} from '../../generated/site/types.gen.ts'
-import { zIntegrationChannel } from '../../generated/site/zod.gen.ts'
+} from '../../generated/site-orval/models.ts'
 
 const SENDER_CHANNELS = zIntegrationChannel.options
 

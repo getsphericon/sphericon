@@ -8,20 +8,20 @@ import { ReviewBlock } from '../../components/ReviewBlock.tsx'
 import { ReviewConfirmation } from '../../components/ReviewConfirmation.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { SegmentAudience } from '../../components/segments/SegmentAudience.tsx'
-import {
-  siteSendingWindowForecastsCreateOptions,
-  siteBroadcastsReviewOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
-import { ProblemCode } from '../../generated/site/types.gen.ts'
+import { SiteErrorCode } from '../../generated/site-orval/models.ts'
 import type {
   BroadcastChannel,
-  ReviewRefusal,
+  SiteReviewRefusal,
   ReviewWarning,
   SiteBroadcastFields,
   SiteSendingWindowForecastInput,
   SiteBroadcastScheduleInput,
   SiteBroadcastState,
-} from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
+import {
+  getSiteBroadcastsReviewSuspenseQueryOptions,
+  getSiteSendingWindowForecastsCreateSuspenseQueryOptions,
+} from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { Route as settingsRoute } from '../../routes/workspaces/$workspaceId/settings/index.tsx'
@@ -63,7 +63,7 @@ export function DeliveryConfirmation({
   // The Recipients the review counted; undefined while no audience is chosen.
   recipients: number | undefined
   // Every reason Schedule would refuse the Broadcast, which the editor also placed on their fields.
-  refusals: readonly ReviewRefusal[]
+  refusals: readonly SiteReviewRefusal[]
   // What the review warns of; none of it blocks.
   warnings: readonly ReviewWarning[]
   schedule: SiteBroadcastScheduleInput | null
@@ -118,7 +118,7 @@ export function DeliveryConfirmation({
             {refusals.map((r) => (
               <List.Item key={`${r.code}${r.field ?? ''}${r.message}`}>
                 {r.message}
-                {r.code === ProblemCode.CONSENT_STATEMENT_REQUIRED && (
+                {r.code === SiteErrorCode.consent_statement_required && (
                   <>
                     {' '}
                     <AnchorLink to={settingsRoute.to} params={{ workspaceId }}>
@@ -145,7 +145,7 @@ export function DeliveryConfirmation({
 function Review({ broadcastId }: { broadcastId: string }) {
   const { workspaceId } = workspaceRoute.useParams()
   const { data } = useSuspenseQuery(
-    siteBroadcastsReviewOptions({ path: { workspaceId, broadcastId } }),
+    getSiteBroadcastsReviewSuspenseQueryOptions(workspaceId, broadcastId),
   )
   return (
     <ReviewBlock authors={data.authors} segmentAuthor={data.segmentAuthor} hosts={data.hosts} />
@@ -230,9 +230,9 @@ function OutsideWindow({
   const { formatDateTime, formatPercent } = useFormat()
   const { workspaceId } = workspaceRoute.useParams()
   const { data } = useSuspenseQuery(
-    siteSendingWindowForecastsCreateOptions({
-      path: { workspaceId },
-      body: { ...audience, ...(schedule !== null && { schedule }) },
+    getSiteSendingWindowForecastsCreateSuspenseQueryOptions(workspaceId, {
+      ...audience,
+      ...(schedule !== null && { schedule }),
     }),
   )
   const answered = data.schedule

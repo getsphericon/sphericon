@@ -1,18 +1,18 @@
-import { handleStaffMeGet } from '../generated/staff/msw.gen.ts'
-import { ProblemCode } from '../generated/staff/types.gen.ts'
-import type { StaffPermission } from '../generated/staff/types.gen.ts'
+import { ProblemCode } from '../generated/staff-orval/models.ts'
+import type { StaffPermission } from '../generated/staff-orval/models.ts'
+import { getStaffMeGetMockHandler } from '../generated/staff-orval/staff-member/staff-member.msw.ts'
 import { staffMe } from './payloads.ts'
-import { problem } from './problem.ts'
+import { staffProblem as problem } from './problem.ts'
 import type { Screen } from './renderWithProviders.tsx'
 
 // The handler that signs in a Staff member with the permissions given, every one without.
 export function signedInStaff(permissions?: StaffPermission[]) {
-  return handleStaffMeGet({ body: staffMe(permissions) })
+  return getStaffMeGetMockHandler(staffMe(permissions))
 }
 
 // The refusal of a write made on a Staff session whose TOTP confirmation is stale.
 export function reconfirmationRequired() {
-  return problem(403, { code: ProblemCode.STAFF_TOTP_RECONFIRMATION_REQUIRED })
+  return problem(403, { code: ProblemCode.staff_totp_reconfirmation_required })
 }
 
 // The dialog that asks a Staff member to confirm their session.

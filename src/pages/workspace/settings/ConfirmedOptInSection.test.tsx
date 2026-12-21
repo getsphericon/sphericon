@@ -1,25 +1,28 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
-import {
-  handleSiteWorkspacesGetConfirmedOptIn,
-  handleSiteWorkspacesList,
-  handleSiteWorkspacesSetConfirmedOptIn,
-} from '../../../generated/site/msw.gen.ts'
 import type {
   SiteConfirmationEmail,
   SiteConfirmedOptInResource,
   SiteSetConfirmedOptInInput,
   SiteWorkspaceResource,
-} from '../../../generated/site/types.gen.ts'
+} from '../../../generated/site-orval/models.ts'
+import {
+  getSiteWorkspacesListMockHandler,
+  getSiteWorkspacesGetConfirmedOptInMockHandler,
+} from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
+import {
+  getSiteWorkspacesGetConfirmedOptInUrl,
+  getSiteWorkspacesSetConfirmedOptInUrl,
+} from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../../test/payloads.ts'
-import { problem } from '../../../test/problem.ts'
 import { recording } from '../../../test/recording.ts'
 import type { Screen } from '../../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { revisioned } from '../../../test/revisioned.ts'
 import { settingOf } from '../../../test/settings.ts'
+import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
 import { ConfirmedOptInSection } from './ConfirmedOptInSection.tsx'
 
@@ -61,8 +64,8 @@ const emailSetting = (screen: Screen) => settingOf(screen, 'Confirmation email')
 
 test('confirmed opt-in cannot be turned on before the confirmation email is set up', async () => {
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace()] }),
-    handleSiteWorkspacesGetConfirmedOptIn({ body: optIn() }),
+    getSiteWorkspacesListMockHandler([workspace()]),
+    getSiteWorkspacesGetConfirmedOptInMockHandler(optIn()),
   )
 
   const { screen } = await renderWithRouter(<ConfirmedOptInSection workspace={workspace()} />)
@@ -82,19 +85,24 @@ test('an admin sets up the confirmation email in its modal', async () => {
   const stored = revisioned(optIn())
   const sent: SiteSetConfirmedOptInInput[] = []
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace()] }),
-    handleSiteWorkspacesGetConfirmedOptIn(() => HttpResponse.json(stored.current)),
-    handleSiteWorkspacesSetConfirmedOptIn(async ({ request }) => {
-      const body = await request.json()
-      sent.push(body)
-      return stored.write((current) => ({
-        confirmationEmail: {
-          ...current.confirmationEmail,
-          ...body.confirmationEmail,
-          defaults: current.confirmationEmail.defaults,
-        },
-      }))
-    }),
+    getSiteWorkspacesListMockHandler([workspace()]),
+    http.get<{ workspaceId: string }>(getSiteWorkspacesGetConfirmedOptInUrl(':workspaceId'), () =>
+      HttpResponse.json(stored.current),
+    ),
+    http.put<{ workspaceId: string }, SiteSetConfirmedOptInInput>(
+      getSiteWorkspacesSetConfirmedOptInUrl(':workspaceId'),
+      async ({ request }) => {
+        const body = await request.json()
+        sent.push(body)
+        return stored.write((current) => ({
+          confirmationEmail: {
+            ...current.confirmationEmail,
+            ...body.confirmationEmail,
+            defaults: current.confirmationEmail.defaults,
+          },
+        }))
+      },
+    ),
   )
 
   const { screen } = await renderWithRouter(<ConfirmedOptInSection workspace={workspace()} />)
@@ -130,13 +138,12 @@ test('an admin sets up the confirmation email in its modal', async () => {
 
 test('a From the server refuses shows under it and keeps the modal open', async () => {
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace()] }),
-    handleSiteWorkspacesGetConfirmedOptIn({ body: optIn() }),
-    handleSiteWorkspacesSetConfirmedOptIn(() =>
-      problem(400, {
-        title: 'Validation failed',
-        errors: { fromEmail: ['Use an address on a verified sending domain'] },
-      }),
+    getSiteWorkspacesListMockHandler([workspace()]),
+    getSiteWorkspacesGetConfirmedOptInMockHandler(optIn()),
+    http.put<{ workspaceId: string }, SiteSetConfirmedOptInInput>(
+      getSiteWorkspacesSetConfirmedOptInUrl(':workspaceId'),
+      () =>
+        siteRefusal(400, { fields: { fromEmail: 'Use an address on a verified sending domain' } }),
     ),
   )
 
@@ -157,11 +164,14 @@ test('a From the server refuses shows under it and keeps the modal open', async 
 test('turning confirmed opt-in on asks the person to affirm the list consented', async () => {
   const sent: SiteSetConfirmedOptInInput[] = []
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace()] }),
-    handleSiteWorkspacesGetConfirmedOptIn({
-      body: optIn({ confirmationEmail: email({ fromEmail: 'hello@mail.acme.com' }) }),
-    }),
-    handleSiteWorkspacesSetConfirmedOptIn(recording(sent, optIn({ enabled: true }))),
+    getSiteWorkspacesListMockHandler([workspace()]),
+    getSiteWorkspacesGetConfirmedOptInMockHandler(
+      optIn({ confirmationEmail: email({ fromEmail: 'hello@mail.acme.com' }) }),
+    ),
+    http.put<{ workspaceId: string }, SiteSetConfirmedOptInInput>(
+      getSiteWorkspacesSetConfirmedOptInUrl(':workspaceId'),
+      recording(sent, optIn({ enabled: true })),
+    ),
   )
 
   const { screen } = await renderWithRouter(<ConfirmedOptInSection workspace={workspace()} />)
@@ -181,15 +191,18 @@ test('turning confirmed opt-in off asks for the Consent statement in the same di
   const sent: SiteSetConfirmedOptInInput[] = []
   const on = workspace({ requireConfirmedOptIn: true })
   worker.use(
-    handleSiteWorkspacesList({ body: [on] }),
-    handleSiteWorkspacesGetConfirmedOptIn({
-      body: optIn({
+    getSiteWorkspacesListMockHandler([on]),
+    getSiteWorkspacesGetConfirmedOptInMockHandler(
+      optIn({
         enabled: true,
         consentStatementRequiredWithoutConfirmedOptIn: true,
         confirmationEmail: email({ fromEmail: 'hello@mail.acme.com' }),
       }),
-    }),
-    handleSiteWorkspacesSetConfirmedOptIn(recording(sent, optIn())),
+    ),
+    http.put<{ workspaceId: string }, SiteSetConfirmedOptInInput>(
+      getSiteWorkspacesSetConfirmedOptInUrl(':workspaceId'),
+      recording(sent, optIn()),
+    ),
   )
 
   const { screen } = await renderWithRouter(<ConfirmedOptInSection workspace={on} />)
@@ -207,14 +220,17 @@ test('turning confirmed opt-in off asks for nothing when no statement is needed'
   const sent: SiteSetConfirmedOptInInput[] = []
   const on = workspace({ requireConfirmedOptIn: true })
   worker.use(
-    handleSiteWorkspacesList({ body: [on] }),
-    handleSiteWorkspacesGetConfirmedOptIn({
-      body: optIn({
+    getSiteWorkspacesListMockHandler([on]),
+    getSiteWorkspacesGetConfirmedOptInMockHandler(
+      optIn({
         enabled: true,
         confirmationEmail: email({ fromEmail: 'hello@mail.acme.com' }),
       }),
-    }),
-    handleSiteWorkspacesSetConfirmedOptIn(recording(sent, optIn())),
+    ),
+    http.put<{ workspaceId: string }, SiteSetConfirmedOptInInput>(
+      getSiteWorkspacesSetConfirmedOptInUrl(':workspaceId'),
+      recording(sent, optIn()),
+    ),
   )
 
   const { screen } = await renderWithRouter(<ConfirmedOptInSection workspace={on} />)
@@ -225,7 +241,7 @@ test('turning confirmed opt-in off asks for nothing when no statement is needed'
 })
 
 test('a member sees whether confirmed opt-in is on and cannot change it', async () => {
-  worker.use(handleSiteWorkspacesList({ body: [workspace()] }))
+  worker.use(getSiteWorkspacesListMockHandler([workspace()]))
 
   const { screen } = await renderWithRouter(
     <ConfirmedOptInSection

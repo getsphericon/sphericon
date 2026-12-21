@@ -90,7 +90,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, input CreateInput) (
 		row, err = saveAccount(ctx, ts, prepared)
 		return err
 	})
-	return withStandingOrError(ctx, s, row, err)
+	return m.withStandingOrError(ctx, s, row, err)
 }
 
 type preparedCreate struct {
@@ -177,7 +177,7 @@ func (m *Module) All(ctx context.Context, s *ent.Scoped) ([]*ent.Connection, err
 	if err != nil {
 		return nil, err
 	}
-	return rows, WithStanding(ctx, s, rows...)
+	return rows, m.WithStanding(ctx, s, rows...)
 }
 
 // Page reads a page of Connection metadata, newest first.
@@ -198,12 +198,12 @@ func (m *Module) Page(ctx context.Context, s *ent.Scoped, params pagination.Newe
 	page := pagination.NewestPageOf(rows, limit, func(row *ent.Connection) pagination.Newest {
 		return pagination.NewestOf(row.CreatedAt, row.ID)
 	})
-	return page, WithStanding(ctx, s, page.Items...)
+	return page, m.WithStanding(ctx, s, page.Items...)
 }
 
 func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Connection, error) {
 	row, err := readConnection(ctx, s, id, metadataFields)
-	return withStandingOrError(ctx, s, row, err)
+	return m.withStandingOrError(ctx, s, row, err)
 }
 
 var oauthMetadataFields = append(slices.Clone(metadataFields),
@@ -226,7 +226,7 @@ func (m *Module) GetWithOAuthMetadata(ctx context.Context, s *ent.Scoped, id int
 	if err != nil {
 		return Details{}, err
 	}
-	if err := WithStanding(ctx, s, row); err != nil {
+	if err := m.WithStanding(ctx, s, row); err != nil {
 		return Details{}, err
 	}
 	metadata, err := m.oauthMetadata(row)
@@ -392,7 +392,7 @@ func (m *Module) ApplyUpdate(ctx context.Context, s *ent.Scoped, p *PreparedUpda
 		return nil, err
 	}
 	// The account may be another one's: what the provider said of the old credentials goes with them.
-	if err := RenewCredentials(ctx, s, row.ID); err != nil {
+	if err := m.RenewCredentials(ctx, s, row.ID); err != nil {
 		return nil, err
 	}
 	return row, m.bus.RecordAuditIn(ctx, s, &events.AuditEntry{
@@ -433,7 +433,7 @@ var metadataFields = []string{
 
 func (m *Module) SetPaused(ctx context.Context, s *ent.Scoped, id int64, paused bool) (*ent.Connection, error) {
 	row, err := m.setPaused(ctx, s, id, paused)
-	return withStandingOrError(ctx, s, row, err)
+	return m.withStandingOrError(ctx, s, row, err)
 }
 
 func (m *Module) setPaused(ctx context.Context, s *ent.Scoped, id int64, paused bool) (*ent.Connection, error) {

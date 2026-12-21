@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { handleSiteAnalyticsSubscribedPeople } from '../../../generated/site/msw.gen.ts'
+import { getSiteAnalyticsSubscribedPeopleMockHandler } from '../../../generated/site-orval/site-analytics/site-analytics.msw.ts'
 import { Route as subscribedPeopleRoute } from '../../../routes/workspaces/$workspaceId/analytics/subscribed-people.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
@@ -34,7 +34,7 @@ const report = {
 }
 
 test('renders a section per Channel, each with its current number and its flow', async () => {
-  worker.use(handleSiteAnalyticsSubscribedPeople({ body: report }))
+  worker.use(getSiteAnalyticsSubscribedPeopleMockHandler(report))
   const { screen } = await renderWithRouter(<SubscribedPeoplePage />, mount)
 
   const email = screen.getByRole('region', { name: 'Email' })
@@ -54,14 +54,12 @@ test('renders a section per Channel, each with its current number and its flow',
 
 test('a window without subscription changes shows the empty state, the current number stays', async () => {
   worker.use(
-    handleSiteAnalyticsSubscribedPeople({
-      body: {
-        channels: [
-          { channel: 'email', current: 7, series: quiet },
-          { channel: 'telegram', current: 0, series: quiet },
-          { channel: 'sms', current: 0, series: quiet },
-        ],
-      },
+    getSiteAnalyticsSubscribedPeopleMockHandler({
+      channels: [
+        { channel: 'email', current: 7, series: quiet },
+        { channel: 'telegram', current: 0, series: quiet },
+        { channel: 'sms', current: 0, series: quiet },
+      ],
     }),
   )
   const { screen } = await renderWithRouter(<SubscribedPeoplePage />, mount)

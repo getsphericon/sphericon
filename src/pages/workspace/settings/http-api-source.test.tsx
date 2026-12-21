@@ -1,10 +1,8 @@
 import { expect, test } from 'vitest'
 
-import {
-  handleSitePersonalTokensList,
-  handleSiteTokensList,
-  handleSiteWorkspacesList,
-} from '../../../generated/site/msw.gen.ts'
+import { getSitePersonalTokensListMockHandler } from '../../../generated/site-orval/site-personal-tokens/site-personal-tokens.msw.ts'
+import { getSiteTokensListMockHandler } from '../../../generated/site-orval/site-tokens/site-tokens.msw.ts'
+import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as apiKeysRoute } from '../../../routes/workspaces/$workspaceId/settings/api-keys.tsx'
 import { Route as httpApiRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/http-api.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
@@ -22,9 +20,9 @@ const mount = {
 
 test('a Member can read the scope and find API access without managing Workspace tokens', async () => {
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace({ role: 'member' })] }),
-    handleSitePersonalTokensList({ body: [] }),
-    handleSiteTokensList({ body: [] }),
+    getSiteWorkspacesListMockHandler([workspace({ role: 'member' })]),
+    getSitePersonalTokensListMockHandler([]),
+    getSiteTokensListMockHandler([]),
   )
   const { screen } = await renderWithRouter(<HttpApiSourcePage />, mount)
 
@@ -39,7 +37,7 @@ test('a Member can read the scope and find API access without managing Workspace
 })
 
 test('the HTTP API guide shows an authenticated sample for this instance', async () => {
-  worker.use(handleSiteWorkspacesList({ body: [workspace()] }))
+  worker.use(getSiteWorkspacesListMockHandler([workspace()]))
   const { screen } = await renderWithRouter(<HttpApiSourcePage />, mount)
 
   await expect.element(screen.getByRole('heading', { name: 'HTTP API', level: 1 })).toBeVisible()
@@ -53,9 +51,9 @@ test('the HTTP API guide shows an authenticated sample for this instance', async
 
 test('a manager can open token creation from the HTTP API guide', async () => {
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace({ permissions: ['tokens:manage'] })] }),
-    handleSitePersonalTokensList({ body: [] }),
-    handleSiteTokensList({ body: [] }),
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['tokens:manage'] })]),
+    getSitePersonalTokensListMockHandler([]),
+    getSiteTokensListMockHandler([]),
   )
   const { screen } = await renderWithRouter(<HttpApiSourcePage />, mount)
 

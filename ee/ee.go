@@ -13,6 +13,7 @@ import (
 
 	entgo "entgo.io/ent"
 
+	"github.com/getsphericon/sphericon/ee/api/service"
 	staffhandlers "github.com/getsphericon/sphericon/ee/api/staff"
 	"github.com/getsphericon/sphericon/ee/domain/identity/servicecredentials"
 	"github.com/getsphericon/sphericon/ee/domain/insights/abusedetector"
@@ -21,7 +22,6 @@ import (
 	"github.com/getsphericon/sphericon/ee/domain/insights/workspaceoversight"
 	"github.com/getsphericon/sphericon/ee/licensekey"
 	"github.com/getsphericon/sphericon/ent"
-	serviceapi "github.com/getsphericon/sphericon/gen/service"
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
@@ -149,13 +149,11 @@ func (e *Edition) StaffSections() interface {
 // Service is the service endpoints of the Staff surface (ADR 0026) for the
 // composition root to mount on the internal listener, or nil without the `staff`
 // license, in which case no listener is bound and nothing is served.
-func (e *Edition) Service() interface {
-	Server(opts ...serviceapi.ServerOption) (http.Handler, error)
-} {
+func (e *Edition) Service() *service.ServiceSurface {
 	if e.staffSessions == nil {
 		return nil
 	}
-	return staffhandlers.NewServiceSurface(e.Staff, e.ServiceCredentials)
+	return service.NewServiceSurface(e.Staff, e.ServiceCredentials)
 }
 
 // Holds is the read side of a Workspace's freezes on the send chokepoint (ADR 0009, 0015).

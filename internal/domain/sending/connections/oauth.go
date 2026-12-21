@@ -123,7 +123,7 @@ func (m *Module) StartOAuth(ctx context.Context, s *ent.Scoped, input OAuthStart
 // it names, which clear what the provider said of the old ones (RenewCredentials).
 func (m *Module) CompleteOAuth(ctx context.Context, s *ent.Scoped, callbackQuery string) (*ent.Connection, error) {
 	row, err := m.completeOAuth(ctx, s, callbackQuery)
-	return withStandingOrError(ctx, s, row, err)
+	return m.withStandingOrError(ctx, s, row, err)
 }
 
 func (m *Module) completeOAuth(ctx context.Context, s *ent.Scoped, callbackQuery string) (*ent.Connection, error) {
@@ -162,7 +162,7 @@ func (m *Module) completeOAuth(ctx context.Context, s *ent.Scoped, callbackQuery
 		if err != nil || attempt.ConnectionID == 0 {
 			return err
 		}
-		if err := RenewCredentials(ctx, ts, row.ID); err != nil {
+		if err := m.RenewCredentials(ctx, ts, row.ID); err != nil {
 			return err
 		}
 		return recordOAuthChange(ctx, ts, pub, row)

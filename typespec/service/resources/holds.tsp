@@ -1,4 +1,4 @@
-import "../../common/hold-input.tsp";
+import "../transport/hold-input.tsp";
 
 using TypeSpec.Http;
 using TypeSpec.OpenAPI;

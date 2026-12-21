@@ -7,7 +7,7 @@ import {
   ChannelStateChannel,
   InstanceActivityAction,
   WebhookOperationalAction,
-} from '../generated/site/types.gen.ts'
+} from '../generated/site-orval/models.ts'
 import { systemEventCatalogue } from '../generated/systemEvents.ts'
 import { actionFilter } from '../utils/actionFilter.ts'
 import type { CodeKey } from '../utils/codeKey.ts'

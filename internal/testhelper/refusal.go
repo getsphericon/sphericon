@@ -3,6 +3,8 @@ package testhelper
 import (
 	"context"
 	"encoding/json/jsontext"
+	"maps"
+	"slices"
 	"strings"
 	"testing"
 
@@ -34,10 +36,22 @@ func refusal[P any, E statusProblem[P]](tb testing.TB, err error, status int, ms
 	return refused.GetResponse()
 }
 
-// SiteRefusal is the problem a /site call was refused with, checked to have come with status.
-func SiteRefusal(tb testing.TB, err error, status int, msgAndArgs ...any) siteapi.ProblemDetails {
+// SiteRefusal reads the console validation result and checks the HTTP status.
+func SiteRefusal(tb testing.TB, err error, status int, msgAndArgs ...any) siteapi.SiteError {
 	tb.Helper()
-	return refusal[siteapi.ProblemDetails, *siteapi.ProblemDetailsStatusCodeWithHeaders](tb, err, status, msgAndArgs...)
+	return refusal[siteapi.SiteError, *siteapi.SiteErrorStatusCodeWithHeaders](tb, err, status, msgAndArgs...)
+}
+
+// SiteMessage reads the response's general refusal or the first field message in name order.
+func SiteMessage(body siteapi.SiteError) string {
+	if message, ok := body.Form.Get(); ok {
+		return message
+	}
+	names := slices.Sorted(maps.Keys(body.Fields))
+	if len(names) > 0 {
+		return body.Fields[names[0]]
+	}
+	return ""
 }
 
 // ExternalRefusal is the problem an /api call was refused with, checked to have come with status.

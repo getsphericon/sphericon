@@ -1,15 +1,19 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 import { page as browserPage, userEvent } from 'vitest/browser'
 
+import type {
+  SiteUpdateTelegramBroadcastInput,
+  SiteScheduleBroadcastInput,
+} from '../../../generated/site-orval/models.ts'
 import {
-  handleSiteBroadcastsSchedule,
-  handleSiteIntegrationsList,
-  handleSiteSegmentsPreview,
-  handleSiteTelegramBroadcastsGet,
-  handleSiteTelegramBroadcastsUpdate,
-  handleSiteWorkspacesList,
-} from '../../../generated/site/msw.gen.ts'
+  getSiteTelegramBroadcastsGetUrl,
+  getSiteTelegramBroadcastsUpdateUrl,
+  getSiteBroadcastsScheduleUrl,
+} from '../../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
+import { getSiteIntegrationsListMockHandler } from '../../../generated/site-orval/site-integrations/site-integrations.msw.ts'
+import { getSiteSegmentsPreviewMockHandler } from '../../../generated/site-orval/site-segments/site-segments.msw.ts'
+import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as telegramEditRoute } from '../../../routes/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/edit.tsx'
 import {
   broadcastReads,
@@ -32,10 +36,10 @@ import {
   servePictureUploads,
   UPLOADED_PICTURE,
 } from '../../../test/pictureUpload.ts'
-import { problem } from '../../../test/problem.ts'
 import { recording } from '../../../test/recording.ts'
 import { appShell, renderApp, renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
+import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
 import { TelegramBroadcastEditPage } from './edit.tsx'
 
@@ -64,12 +68,19 @@ const BLANK = telegramBroadcast({ content: { ...telegramBroadcast().content, tex
 function serve(stored: object = BLANK) {
   const saved: unknown[] = []
   worker.use(
-    handleSiteWorkspacesList({ body: [WORKSPACE] }),
-    handleSiteTelegramBroadcastsGet(() => HttpResponse.json(stored)),
-    handleSiteTelegramBroadcastsUpdate(recording(saved, stored)),
-    handleSiteIntegrationsList({
-      body: [emailIntegration(testId(1), 'Primary SMTP'), TELEGRAM_INTEGRATION],
-    }),
+    getSiteWorkspacesListMockHandler([WORKSPACE]),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteTelegramBroadcastsGetUrl(':workspaceId', ':broadcastId'),
+      () => HttpResponse.json(stored),
+    ),
+    http.put<{ workspaceId: string; broadcastId: string }, SiteUpdateTelegramBroadcastInput>(
+      getSiteTelegramBroadcastsUpdateUrl(':workspaceId', ':broadcastId'),
+      recording(saved, stored),
+    ),
+    getSiteIntegrationsListMockHandler([
+      emailIntegration(testId(1), 'Primary SMTP'),
+      TELEGRAM_INTEGRATION,
+    ]),
     ...broadcastReads(),
   )
   return saved
@@ -214,8 +225,9 @@ test('a Telegram broadcast offers no test send and can be scheduled', async () =
   const schedules: unknown[] = []
   serve(telegramBroadcast())
   worker.use(
-    handleSiteSegmentsPreview({ body: { count: 3, recipients: 2, unknownEngagement: 0 } }),
-    handleSiteBroadcastsSchedule(
+    getSiteSegmentsPreviewMockHandler({ count: 3, recipients: 2, unknownEngagement: 0 }),
+    http.post<{ workspaceId: string; broadcastId: string }, SiteScheduleBroadcastInput>(
+      getSiteBroadcastsScheduleUrl(':workspaceId', ':broadcastId'),
       recording(schedules, broadcastSummary({ channel: 'telegram', sendState: 'scheduled' })),
     ),
   )
@@ -236,7 +248,10 @@ test('a Telegram broadcast offers no test send and can be scheduled', async () =
 test('an email broadcast at the Telegram edit path shows the not-found page', async () => {
   worker.use(
     ...appShell(),
-    handleSiteTelegramBroadcastsGet(() => problem(404, { title: 'Not found' })),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteTelegramBroadcastsGetUrl(':workspaceId', ':broadcastId'),
+      () => siteRefusal(404, { fields: {}, form: 'Not found' }),
+    ),
   )
 
   await renderApp(EDIT_ROUTE.initialPath)

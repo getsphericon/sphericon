@@ -1,7 +1,7 @@
 import { Stack, Text, Title } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
-import type { MailboxProviderFigures, RateTriple } from '../generated/site/types.gen.ts'
+import type { MailboxProviderFigures, RateTriple } from '../generated/site-orval/models.ts'
 import { useFormat } from '../hooks/useFormat.ts'
 import { DataTable } from './DataTable.tsx'
 import { RateCell } from './RateCell.tsx'

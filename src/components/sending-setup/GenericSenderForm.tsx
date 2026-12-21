@@ -2,19 +2,19 @@ import { Button, Group, Stack } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useTranslation } from 'react-i18next'
 
-import { placeRefusals } from '../../forms/refusals.ts'
+import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { schemaDefaults, useSchemaParts } from '../../forms/schemaForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
-import { siteIntegrationsCreateMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { SiteCreateIntegrationInput as zSiteCreateIntegrationInput } from '../../generated/site-orval/forms.ts'
 import type {
   ConnectionResource,
   IntegrationChannel,
   SiteProviderCatalogEntry,
-} from '../../generated/site/types.gen.ts'
-import { zSiteCreateIntegrationInput } from '../../generated/site/zod.gen.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+} from '../../generated/site-orval/models.ts'
+import { useSiteIntegrationsCreate } from '../../generated/site-orval/site-integrations/site-integrations.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { LeaveDialog } from '../LeaveDialog.tsx'
 import { senderUseSchema } from './providerSetup.ts'
 import type { SenderValues } from './senderValues.ts'
@@ -38,6 +38,8 @@ export function GenericSenderForm({
   onBack: () => void
   onDone: () => void
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const setup = useSchemaParts()
   const schema = senderUseSchema(provider, channel)
@@ -57,26 +59,27 @@ export function GenericSenderForm({
     validators: {
       onDynamic: zSiteCreateIntegrationInput,
       // The server's refusals come back at the field they name (`config.values.<property>`).
-      onSubmitAsync: async ({ value, formApi }): Promise<Refused> => {
-        try {
-          await save(value)
-          return undefined
-        } catch (error) {
-          return { form: 'refused', fields: placeRefusals(formApi, error).fields }
-        }
-      },
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
     },
   })
-  const mutation = useResourceMutation({
-    mutation: siteIntegrationsCreateMutation(),
-    successMessage: t(($) => $.settings.integrations.saved),
-    errorTitle: t(($) => $.settings.integrations.createError),
-    form,
-    onDone,
+  const mutation = useSiteIntegrationsCreate({
+    mutation: {
+      onSuccess: () => {
+        actionFeedback.success(t(($) => $.settings.integrations.saved))
+        return onDone()
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.integrations.createError),
+          form,
+        ),
+    },
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(body: SenderValues) {
-    return await mutation.mutateAsync({ path: { workspaceId }, body })
+    return await mutation.mutateAsync({ workspaceId, data: body })
   }
   const submitting = useSelector(form.store, (state) => state.isSubmitting)
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)

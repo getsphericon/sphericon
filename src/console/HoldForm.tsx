@@ -7,16 +7,20 @@ import { refusedBy } from '../forms/refusals.ts'
 import type { Refused } from '../forms/refusals.ts'
 import { SaveForm } from '../forms/SaveForm.tsx'
 import { useAppForm } from '../forms/useAppForm.ts'
-import { staffWorkspacesSetHoldMutation } from '../generated/staffee/@tanstack/react-query.gen.ts'
-import type { StaffHold } from '../generated/staffee/types.gen.ts'
-import { zHoldInput, zStaffWorkspacesSetHoldPath } from '../generated/staffee/zod.gen.ts'
-import { useResourceMutation } from '../hooks/useResourceMutation.ts'
+import {
+  HoldInput as zHoldInput,
+  HoldActionUrl,
+  StaffWorkspacesSetHoldParams,
+} from '../generated/staffee-orval/forms.ts'
+import type { StaffHold } from '../generated/staffee-orval/models.ts'
+import { useStaffWorkspacesSetHold } from '../generated/staffee-orval/staffmember-workspaces/staffmember-workspaces.ts'
+import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { useChangeNotice } from './useChangeNotice.ts'
 
 const holdForm = zHoldInput.extend({
-  key: zStaffWorkspacesSetHoldPath.shape.holdKey.min(1),
+  key: StaffWorkspacesSetHoldParams.shape.holdKey.min(1),
   expiresAt: z.string().min(1),
-  actionUrl: z.union([z.literal(''), zHoldInput.shape.actionUrl.unwrap().unwrap()]),
+  actionUrl: z.union([z.literal(''), HoldActionUrl]),
 })
 
 export function HoldForm({
@@ -28,6 +32,8 @@ export function HoldForm({
   hold: StaffHold | null
   onClose: () => void
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const notifySaved = useChangeNotice(
     t(($) => $.console.workspace.holds.saved),
@@ -47,13 +53,18 @@ export function HoldForm({
         refusedBy(formApi, save(value)),
     },
   })
-  const mutation = useResourceMutation({
-    mutation: staffWorkspacesSetHoldMutation(),
-    errorTitle: t(($) => $.console.workspace.holds.saveError),
-    form,
-    onDone: (change) => {
-      notifySaved(change)
-      onClose()
+  const mutation = useStaffWorkspacesSetHold({
+    mutation: {
+      onSuccess: (change) => {
+        notifySaved(change)
+        onClose()
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.console.workspace.holds.saveError),
+          form,
+        ),
     },
   })
 
@@ -65,8 +76,9 @@ export function HoldForm({
     expiresAt,
   }: typeof form.state.values) {
     await mutation.mutateAsync({
-      path: { workspaceId, holdKey: key },
-      body: {
+      workspaceId,
+      holdKey: key,
+      data: {
         reasonCode,
         message,
         actionUrl: actionUrl || null,

@@ -1,22 +1,10 @@
+import { formClient } from './formClient.ts'
 import { isFormDocument } from './formDocument.ts'
 import { renderForm } from './formPopup.ts'
 import type { FormPreview } from './formPreviewLink.ts'
-import {
-  formConfigReadPath,
-  formContentReadPath,
-  formPreviewReadPath,
-} from './generated/forms/paths.gen.ts'
-import type {
-  FormConfig,
-  FormPreviewContent,
-  PublishedFormContent,
-} from './generated/forms/types.gen.ts'
+import type { FormPreviewContent } from './generated/forms/models.ts'
 
-const previewRequest = {
-  cache: 'no-store',
-  credentials: 'omit',
-  referrerPolicy: 'no-referrer',
-} as const
+const previewRequest = { cache: 'no-store' } as const
 
 async function readDraft(
   origin: string,
@@ -24,13 +12,8 @@ async function readDraft(
   token: string,
 ): Promise<FormPreviewContent | undefined> {
   // The reference belongs in the request body so it stays out of request URLs and access logs.
-  const response = await fetch(new URL(formPreviewReadPath, origin), {
-    ...previewRequest,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ key, token }),
-  })
-  return response.ok ? response.json() : undefined
+  const response = await formClient(origin).formPreviewRead({ key, token }, previewRequest)
+  return response.status === 200 ? response.data : undefined
 }
 
 async function readLive(
@@ -38,24 +21,20 @@ async function readLive(
   key: string,
   id: string,
 ): Promise<FormPreviewContent | undefined> {
-  const configURL = new URL(formConfigReadPath, origin)
-  configURL.searchParams.set('key', key)
-  const response = await fetch(configURL, previewRequest)
-  if (!response.ok) {
+  const client = formClient(origin)
+  const response = await client.formConfigRead({ key }, previewRequest)
+  if (response.status !== 200) {
     return undefined
   }
-  const config: FormConfig = await response.json()
-  const form = config.forms.find((candidate) => candidate.id === id)
+  const form = response.data.forms.find((candidate) => candidate.id === id)
   if (!form) {
     return undefined
   }
-  const contentURL = new URL(formContentReadPath, origin)
-  contentURL.search = new URLSearchParams({ key, id, version: form.version }).toString()
-  const published = await fetch(contentURL, previewRequest)
-  if (!published.ok) {
+  const published = await client.formContentRead({ key, id, version: form.version }, previewRequest)
+  if (published.status !== 200) {
     return undefined
   }
-  const body: PublishedFormContent = await published.json()
+  const body = published.data
   return body.id === id && body.version === form.version
     ? { content: body.content, format: form.format }
     : undefined

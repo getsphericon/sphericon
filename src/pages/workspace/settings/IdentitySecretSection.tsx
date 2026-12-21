@@ -5,11 +5,11 @@ import { useTranslation } from 'react-i18next'
 import { CopyTextButton } from '../../../components/CopyTextButton.tsx'
 import { HighlightedCode } from '../../../components/HighlightedCode.tsx'
 import {
-  siteIdentitySecretGetOptions,
-  siteIdentitySecretRegenerateMutation,
-} from '../../../generated/site/@tanstack/react-query.gen.ts'
+  getSiteIdentitySecretGetQueryOptions,
+  useSiteIdentitySecretRegenerate,
+} from '../../../generated/site-orval/site-identity-secret/site-identity-secret.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
-import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 
 // IdentitySecretSection holds the Workspace's Identity secret (ADR 0171): the site's server signs an
 // Identity token with it for the person signed in, and an identify that carries the token is proven.
@@ -25,26 +25,33 @@ export function IdentitySecretSection({
   // How the signed token reaches the tracker: the call the source's clients make.
   sample: { code: string; language: string }
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
-  const query = useQuery(siteIdentitySecretGetOptions({ path: { workspaceId } }))
-  const regenerate = useResourceMutation({
-    mutation: siteIdentitySecretRegenerateMutation(),
-    successMessage: t(($) => $.settings.identitySecret.generated),
-    errorTitle: t(($) => $.settings.identitySecret.generateError),
+  const query = useQuery(getSiteIdentitySecretGetQueryOptions(workspaceId))
+  const regenerate = useSiteIdentitySecretRegenerate({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.settings.identitySecret.generated)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.identitySecret.generateError),
+        ),
+    },
   })
   const confirm = useConfirmation()
   const secret = query.data?.secret
 
   const onGenerate = () => {
     if (!secret) {
-      regenerate.mutate({ path: { workspaceId } })
+      regenerate.mutate({ workspaceId })
       return
     }
     confirm({
       title: t(($) => $.settings.identitySecret.regenerateConfirmTitle),
       description: t(($) => $.settings.identitySecret.regenerateConfirmBody),
       confirmLabel: t(($) => $.settings.identitySecret.regenerate),
-      onConfirm: () => regenerate.mutate({ path: { workspaceId } }),
+      onConfirm: () => regenerate.mutate({ workspaceId }),
     })
   }
 

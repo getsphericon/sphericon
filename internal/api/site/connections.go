@@ -5,7 +5,6 @@ import (
 	"context"
 	"strings"
 
-	"github.com/getsphericon/sphericon/ent"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -36,15 +35,11 @@ func (h *Handlers) SiteConnectionsLogo(ctx context.Context, params siteapi.SiteC
 }
 
 func (h *Handlers) SiteConnectionsList(ctx context.Context, _ siteapi.SiteConnectionsListParams) ([]siteapi.ConnectionResource, error) {
-	rows, err := h.Connections.All(ctx, workspaceScope(ctx))
+	rows, err := h.SenderAttention.Accounts(ctx, workspaceScope(ctx))
 	if err != nil {
 		return nil, err
 	}
-	usage, err := h.Limits.Usage(ctx, workspaceScope(ctx))
-	if err != nil {
-		return nil, err
-	}
-	return mapper.ConnectionsToResources(rows, usage), nil
+	return mapper.ConnectionsToResources(rows.Value, rows.Usage), nil
 }
 
 func (h *Handlers) SiteConnectionsCreate(ctx context.Context, req *siteapi.SiteCreateConnectionInput, _ siteapi.SiteConnectionsCreateParams) (*siteapi.ConnectionResource, error) {
@@ -56,14 +51,11 @@ func (h *Handlers) SiteConnectionsCreate(ctx context.Context, req *siteapi.SiteC
 		}
 		sender = &in
 	}
-	row, err := h.Integrations.CreateAccount(ctx, workspaceScope(ctx), inputs.ConnectionCreate(req), sender)
+	row, err := h.SenderAttention.CreateAccount(ctx, workspaceScope(ctx), inputs.ConnectionCreate(req), sender)
 	if err != nil {
 		return nil, err
 	}
-	resource, err := h.connectionResource(ctx, row)
-	if err != nil {
-		return nil, err
-	}
+	resource := mapper.ConnectionToResource(row.Value, row.Usage)
 	return &resource, nil
 }
 
@@ -72,11 +64,7 @@ func (h *Handlers) SiteConnectionsGet(ctx context.Context, params siteapi.SiteCo
 	if err != nil {
 		return nil, err
 	}
-	usage, err := h.Limits.Usage(ctx, workspaceScope(ctx))
-	if err != nil {
-		return nil, err
-	}
-	resource := mapper.ConnectionDetailsToResource(details, usage)
+	resource := mapper.ConnectionDetailsToResource(details.Value, details.Usage)
 	// The provider's word about the account is the Connection's own (ADR 0327): a hold or a warning on
 	// it needs a Member as much as a sender through it does.
 	resource.NeedsAttention = resource.NeedsAttention || !resource.Standing.Hold.Null || len(resource.Standing.Warnings) > 0
@@ -84,14 +72,11 @@ func (h *Handlers) SiteConnectionsGet(ctx context.Context, params siteapi.SiteCo
 }
 
 func (h *Handlers) SiteConnectionsUpdate(ctx context.Context, req *siteapi.SiteUpdateConnectionInput, params siteapi.SiteConnectionsUpdateParams) (*siteapi.ConnectionResource, error) {
-	row, err := h.Integrations.UpdateConnection(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionID), inputs.ConnectionUpdate(req))
+	row, err := h.SenderAttention.UpdateConnection(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionID), inputs.ConnectionUpdate(req))
 	if err != nil {
 		return nil, err
 	}
-	resource, err := h.connectionResource(ctx, row)
-	if err != nil {
-		return nil, err
-	}
+	resource := mapper.ConnectionToResource(row.Value, row.Usage)
 	return &resource, nil
 }
 
@@ -104,14 +89,11 @@ func (h *Handlers) SiteConnectionsResume(ctx context.Context, params siteapi.Sit
 }
 
 func (h *Handlers) setPaused(ctx context.Context, connectionID siteapi.EntityID, paused bool) (*siteapi.ConnectionResource, error) {
-	row, err := h.Connections.SetPaused(ctx, workspaceScope(ctx), resources.EntityKey(connectionID), paused)
+	row, err := h.SenderAttention.SetPaused(ctx, workspaceScope(ctx), resources.EntityKey(connectionID), paused)
 	if err != nil {
 		return nil, err
 	}
-	resource, err := h.connectionResource(ctx, row)
-	if err != nil {
-		return nil, err
-	}
+	resource := mapper.ConnectionToResource(row.Value, row.Usage)
 	return &resource, nil
 }
 
@@ -163,14 +145,11 @@ func (h *Handlers) SiteConnectionsCreateOAuthAttempt(ctx context.Context, req *s
 }
 
 func (h *Handlers) SiteConnectionsCreateOAuthAttemptCompletion(ctx context.Context, req *siteapi.SiteCompleteConnectionOAuthInput, _ siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams) (*siteapi.ConnectionResource, error) {
-	row, err := h.Connections.CompleteOAuth(ctx, workspaceScope(ctx), req.CallbackQuery)
+	row, err := h.SenderAttention.CompleteOAuth(ctx, workspaceScope(ctx), req.CallbackQuery)
 	if err != nil {
 		return nil, err
 	}
-	resource, err := h.connectionResource(ctx, row)
-	if err != nil {
-		return nil, err
-	}
+	resource := mapper.ConnectionToResource(row.Value, row.Usage)
 	return &resource, nil
 }
 
@@ -197,13 +176,4 @@ func (h *Handlers) SiteConnectionsPutOrderSubscription(ctx context.Context, para
 func (h *Handlers) SiteConnectionsDeleteOrderSubscription(ctx context.Context, params siteapi.SiteConnectionsDeleteOrderSubscriptionParams) error {
 	_, err := h.Connections.UnsubscribeOrders(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionID), h.AppURL)
 	return err
-}
-
-// connectionResource shows a Connection with the sends through it over the last 24 hours, which sit beside its Provider limit (ADR 0327).
-func (h *Handlers) connectionResource(ctx context.Context, row *ent.Connection) (siteapi.ConnectionResource, error) {
-	usage, err := h.Limits.Usage(ctx, workspaceScope(ctx))
-	if err != nil {
-		return siteapi.ConnectionResource{}, err
-	}
-	return mapper.ConnectionToResource(row, usage), nil
 }

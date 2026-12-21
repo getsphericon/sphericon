@@ -1,12 +1,12 @@
 import * as z from 'zod'
 
-import type { SiteBroadcastScheduleInput } from '../../generated/site/types.gen.ts'
+import { SiteBroadcastScheduleInput as zSiteBroadcastScheduleInput } from '../../generated/site-orval/forms.ts'
 import type {
-  zSiteUpdateEmailBroadcastInput,
-  zSiteUpdateSmsBroadcastInput,
-  zSiteUpdateTelegramBroadcastInput,
-} from '../../generated/site/zod.gen.ts'
-import { zSiteBroadcastScheduleInput } from '../../generated/site/zod.gen.ts'
+  SiteUpdateEmailBroadcastInput as zSiteUpdateEmailBroadcastInput,
+  SiteUpdateSmsBroadcastInput as zSiteUpdateSmsBroadcastInput,
+  SiteUpdateTelegramBroadcastInput as zSiteUpdateTelegramBroadcastInput,
+} from '../../generated/site-orval/forms.ts'
+import type { SiteBroadcastScheduleInput } from '../../generated/site-orval/models.ts'
 
 // The edit form of every Channel holds its Broadcast as `/site` reads it (ADR 0203, ADR 0206, ADR
 // 0210): its name, its content in the shape of its Channel, its Segment (null while its audience is

@@ -51,7 +51,7 @@ func TestSiteSegmentOnlyADraftNamesIsArchivedAndTheDraftIsNotScheduled(t *testin
 	_, err = c.SiteBroadcastsSchedule(t.Context(), &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, testhelper.Key(idStr(fixtures.BroadcastProSegmentID)))), Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour))},
 		siteapi.SiteBroadcastsScheduleParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: idStr(fixtures.BroadcastProSegmentID)})
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, refused.Detail.Value, fixtures.SegmentProPlanName)
+	assert.Contains(t, testhelper.SiteMessage(refused), fixtures.SegmentProPlanName)
 
 	draft, err := c.SiteBroadcastsGet(t.Context(), siteapi.SiteBroadcastsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: idStr(fixtures.BroadcastProSegmentID)})
 	require.NoError(t, err)
@@ -76,8 +76,7 @@ func TestSiteArchivedSegmentIsReadOnlyUntilUnarchived(t *testing.T) {
 	renamed, err := rename()
 	require.NoError(t, err)
 
-	conflict := testhelper.SiteRefusal(t, refused, http.StatusConflict)
-	assert.EqualValues(t, http.StatusConflict, conflict.Status.Or(0))
+	testhelper.SiteRefusal(t, refused, http.StatusConflict)
 	assert.Equal(t, fixtures.SegmentArchivedName, kept.Name)
 	assert.Equal(t, "Renamed", renamed.Name)
 }

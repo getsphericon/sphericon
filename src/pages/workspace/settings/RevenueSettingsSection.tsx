@@ -13,15 +13,15 @@ import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
 import {
-  siteWorkspacesGetRevenueSettingsOptions,
-  siteWorkspacesUpdateRevenueSettingsMutation,
-} from '../../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteWorkspaceResource } from '../../../generated/site/types.gen.ts'
+  AttributionWindowDays as zAttributionWindowDays,
+  SiteUpdateRevenueSettingsInput as zSiteUpdateRevenueSettingsInput,
+} from '../../../generated/site-orval/forms.ts'
+import type { SiteWorkspaceResource } from '../../../generated/site-orval/models.ts'
 import {
-  zAttributionWindowDays,
-  zSiteUpdateRevenueSettingsInput,
-} from '../../../generated/site/zod.gen.ts'
-import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
+  getSiteWorkspacesGetRevenueSettingsSuspenseQueryOptions,
+  useSiteWorkspacesUpdateRevenueSettings,
+} from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
+import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { boundsOf } from '../../../utils/bounds.ts'
 import { can } from '../../../utils/permissions.ts'
 import { Setting } from './Setting.tsx'
@@ -45,9 +45,13 @@ function RevenueForm({
   setting: 'reportingCurrency' | 'attributionWindowDays'
   onClose: () => void
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
-  const path = { workspaceId }
-  const { data } = useSuspenseQuery(siteWorkspacesGetRevenueSettingsOptions({ path }))
+
+  const { data } = useSuspenseQuery(
+    getSiteWorkspacesGetRevenueSettingsSuspenseQueryOptions(workspaceId),
+  )
   const values: RevenueValues = {
     reportingCurrency: data.reportingCurrency,
     attributionWindowDays: data.attributionWindowDays,
@@ -61,16 +65,23 @@ function RevenueForm({
         refusedBy(formApi, save(value)),
     },
   })
-  const mutation = useResourceMutation({
-    mutation: siteWorkspacesUpdateRevenueSettingsMutation(),
-    successMessage: t(($) => $.settings.saved),
-    errorTitle: t(($) => $.settings.revenue.errorTitle),
-    form,
-    onDone: onClose,
+  const mutation = useSiteWorkspacesUpdateRevenueSettings({
+    mutation: {
+      onSuccess: () => {
+        actionFeedback.success(t(($) => $.settings.saved))
+        return onClose()
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.revenue.errorTitle),
+          form,
+        ),
+    },
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(value: RevenueValues) {
-    await mutation.mutateAsync({ path, body: value })
+    await mutation.mutateAsync({ workspaceId, data: value })
   }
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
@@ -121,7 +132,7 @@ function RevenueSettings({ workspace }: { workspace: SiteWorkspaceResource }) {
   const { t } = useTranslation()
   const workspaceId = workspace.id
   const { data } = useSuspenseQuery(
-    siteWorkspacesGetRevenueSettingsOptions({ path: { workspaceId } }),
+    getSiteWorkspacesGetRevenueSettingsSuspenseQueryOptions(workspaceId),
   )
   // An Owner or Admin changes them; a Member reads them (the server refuses a Member).
   const canEdit = can(workspace, 'revenue:configure')

@@ -2,7 +2,7 @@ import { NumberInput, Select, TextInput } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
 import { useBoundField } from '../forms/useBoundField.ts'
-import { CustomFieldType } from '../generated/site/types.gen.ts'
+import { CustomFieldType } from '../generated/site-orval/models.ts'
 
 // The literal of a Set field, an input fit for the type of the Custom field it writes: a number, a
 // choice of yes and no, or text (a string, or a date in ISO form). The form holds the value as the
@@ -18,7 +18,7 @@ export function SetFieldLiteralInput({
   const { t } = useTranslation()
   const { field, error } = useBoundField<unknown>()
   const value = field.state.value
-  if (type === CustomFieldType.NUMBER) {
+  if (type === CustomFieldType.number) {
     return (
       <NumberInput
         label={label}
@@ -31,7 +31,7 @@ export function SetFieldLiteralInput({
       />
     )
   }
-  if (type === CustomFieldType.BOOL) {
+  if (type === CustomFieldType.bool) {
     return (
       <Select
         label={label}
@@ -51,7 +51,7 @@ export function SetFieldLiteralInput({
     <TextInput
       label={label}
       description={
-        type === CustomFieldType.DATETIME
+        type === CustomFieldType.datetime
           ? t(($) => $.rules.setField.literalDatetimeHint)
           : undefined
       }

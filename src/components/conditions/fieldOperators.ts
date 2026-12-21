@@ -7,8 +7,8 @@ import {
   EventCountOperator,
   HasOperator,
   StateOperator,
-} from '../../generated/site/types.gen.ts'
-import type { SiteCustomFieldResource } from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
+import type { SiteCustomFieldResource } from '../../generated/site-orval/models.ts'
 import { leafTests, listOperator, namedOperator, operatorName, testOperators } from './condition.ts'
 import type { NamedOperator, TestKind } from './condition.ts'
 
@@ -174,7 +174,7 @@ export function operatorsOf(t: TFunction, field: SiteCustomFieldResource): Opera
 
 // The value input a Custom field takes for its text test: a number field's is a number.
 export function inputTypeOfField(field: SiteCustomFieldResource): InputType {
-  return field.type === CustomFieldType.NUMBER ? 'number' : 'text'
+  return field.type === CustomFieldType.number ? 'number' : 'text'
 }
 
 type InputOf = (field: Pick<Field, 'inputType'>) => InputType | null

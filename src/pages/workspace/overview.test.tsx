@@ -1,20 +1,7 @@
-import { delay, HttpResponse } from 'msw'
+import { http, delay, HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 
-import {
-  handleSiteAnalyticsNewPeople,
-  handleSiteAnalyticsOverview,
-  handleSiteAnalyticsRevenue,
-  handleSiteAttentionGet,
-  handleSiteBroadcastsList,
-  handleSiteConnectionsCatalog,
-  handleSiteConnectionsList,
-  handleSiteIntegrationsList,
-  handleSiteSetupChecklistDismiss,
-  handleSiteSetupChecklistGet,
-  handleSiteWorkspacesList,
-} from '../../generated/site/msw.gen.ts'
-import { BroadcastChannel, SiteAnalyticsRange } from '../../generated/site/types.gen.ts'
+import { BroadcastChannel, SiteAnalyticsRange } from '../../generated/site-orval/models.ts'
 import type {
   SiteAnalyticsChannelFigures,
   SiteAnalyticsChannelPoint,
@@ -24,7 +11,32 @@ import type {
   SiteAnalyticsRevenue,
   SiteAnalyticsRevenuePeriod,
   SiteBroadcastSummary,
-} from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
+import {
+  getSiteAnalyticsOverviewMockHandler,
+  getSiteAnalyticsRevenueMockHandler,
+  getSiteAnalyticsNewPeopleMockHandler,
+} from '../../generated/site-orval/site-analytics/site-analytics.msw.ts'
+import {
+  getSiteAnalyticsOverviewUrl,
+  getSiteAnalyticsRevenueUrl,
+  getSiteAnalyticsNewPeopleUrl,
+} from '../../generated/site-orval/site-analytics/site-analytics.ts'
+import { getSiteAttentionGetMockHandler } from '../../generated/site-orval/site-attention/site-attention.msw.ts'
+import { getSiteBroadcastsListMockHandler } from '../../generated/site-orval/site-broadcasts/site-broadcasts.msw.ts'
+import { getSiteBroadcastsListUrl } from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
+import {
+  getSiteConnectionsListMockHandler,
+  getSiteConnectionsCatalogMockHandler,
+} from '../../generated/site-orval/site-connections/site-connections.msw.ts'
+import { getSiteIntegrationsListMockHandler } from '../../generated/site-orval/site-integrations/site-integrations.msw.ts'
+import { getSiteIntegrationsListUrl } from '../../generated/site-orval/site-integrations/site-integrations.ts'
+import { getSiteSetupChecklistGetMockHandler } from '../../generated/site-orval/site-setup-checklist/site-setup-checklist.msw.ts'
+import {
+  getSiteSetupChecklistGetUrl,
+  getSiteSetupChecklistDismissUrl,
+} from '../../generated/site-orval/site-setup-checklist/site-setup-checklist.ts'
+import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as overviewRoute } from '../../routes/workspaces/$workspaceId/index.tsx'
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -150,27 +162,25 @@ const mount = base
 
 beforeEach(() => {
   worker.use(
-    handleSiteBroadcastsList({ body: page([]) }),
-    handleSiteAnalyticsOverview({ body: overview }),
-    handleSiteSetupChecklistGet({ body: finished }),
-    handleSiteAnalyticsRevenue({ body: revenue }),
-    handleSiteAttentionGet({ body: { items: [] } }),
-    handleSiteAnalyticsNewPeople({ body: { total: 0, timeseries: [] } }),
+    getSiteBroadcastsListMockHandler(page([])),
+    getSiteAnalyticsOverviewMockHandler(overview),
+    getSiteSetupChecklistGetMockHandler(finished),
+    getSiteAnalyticsRevenueMockHandler(revenue),
+    getSiteAttentionGetMockHandler({ items: [] }),
+    getSiteAnalyticsNewPeopleMockHandler({ total: 0, timeseries: [] }),
   )
 })
 
 test("what needs attention is the navigation's to say, not the overview's", async () => {
   worker.use(
-    handleSiteAttentionGet({
-      body: {
-        items: [
-          attentionItem(
-            { kind: 'sendingDomainNotBulkReady', severity: 'degraded' },
-            testId(1),
-            'mail.acme.com',
-          ),
-        ],
-      },
+    getSiteAttentionGetMockHandler({
+      items: [
+        attentionItem(
+          { kind: 'sendingDomainNotBulkReady', severity: 'degraded' },
+          testId(1),
+          'mail.acme.com',
+        ),
+      ],
     }),
   )
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
@@ -200,12 +210,12 @@ test('Continue setup on Overview opens the account page of a pending sender', as
     config: genericEmailConfig(testId(10), 'news@acme.com'),
   })
   worker.use(
-    handleSiteSetupChecklistGet({ body: pending }),
-    handleSiteWorkspacesList({
-      body: [workspace({ permissions: ['integrations:manage', 'sending_domains:manage'] })],
-    }),
-    handleSiteIntegrationsList({ body: [sender] }),
-    handleSiteConnectionsList({ body: [] }),
+    getSiteSetupChecklistGetMockHandler(pending),
+    getSiteWorkspacesListMockHandler([
+      workspace({ permissions: ['integrations:manage', 'sending_domains:manage'] }),
+    ]),
+    getSiteIntegrationsListMockHandler([sender]),
+    getSiteConnectionsListMockHandler([]),
   )
 
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
@@ -234,16 +244,16 @@ test('Continue setup links to the account page from its first render', async () 
     config: genericEmailConfig(testId(10), 'news@acme.com'),
   })
   worker.use(
-    handleSiteSetupChecklistGet({ body: pending }),
-    handleSiteWorkspacesList({
-      body: [workspace({ permissions: ['integrations:manage', 'sending_domains:manage'] })],
-    }),
+    getSiteSetupChecklistGetMockHandler(pending),
+    getSiteWorkspacesListMockHandler([
+      workspace({ permissions: ['integrations:manage', 'sending_domains:manage'] }),
+    ]),
     // The senders arrive after the checklist: the link must not first point at the list.
-    handleSiteIntegrationsList(async () => {
+    http.get<{ workspaceId: string }>(getSiteIntegrationsListUrl(':workspaceId'), async () => {
       await delay(300)
       return HttpResponse.json([sender])
     }),
-    handleSiteConnectionsList({ body: [] }),
+    getSiteConnectionsListMockHandler([]),
   )
 
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
@@ -260,12 +270,12 @@ test('a sender with no Connection has no account page: Continue setup opens the 
     config: genericEmailConfig(undefined, 'news@acme.com'),
   })
   worker.use(
-    handleSiteSetupChecklistGet({ body: pending }),
-    handleSiteWorkspacesList({
-      body: [workspace({ permissions: ['integrations:manage', 'sending_domains:manage'] })],
-    }),
-    handleSiteConnectionsList({ body: [] }),
-    handleSiteIntegrationsList({ body: [bare] }),
+    getSiteSetupChecklistGetMockHandler(pending),
+    getSiteWorkspacesListMockHandler([
+      workspace({ permissions: ['integrations:manage', 'sending_domains:manage'] }),
+    ]),
+    getSiteConnectionsListMockHandler([]),
+    getSiteIntegrationsListMockHandler([bare]),
   )
 
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
@@ -281,20 +291,18 @@ test('a sender with no Connection has no account page: Continue setup opens the 
 
 test('a Transactional route counts as ready while its marketing details are missing', async () => {
   worker.use(
-    handleSiteSetupChecklistGet({
-      body: {
-        ...pending,
-        senders: [
-          {
-            ...pendingSender,
-            status: 'missingBusinessDetails',
-            routeReady: true,
-            routeHold: null,
-            needsPostalAddress: true,
-            transactionalReady: true,
-          },
-        ],
-      },
+    getSiteSetupChecklistGetMockHandler({
+      ...pending,
+      senders: [
+        {
+          ...pendingSender,
+          status: 'missingBusinessDetails',
+          routeReady: true,
+          routeHold: null,
+          needsPostalAddress: true,
+          transactionalReady: true,
+        },
+      ],
     }),
   )
 
@@ -315,8 +323,10 @@ test('a Transactional route counts as ready while its marketing details are miss
 test('a Member dismisses their unfinished checklist', async () => {
   let dismissed = false
   worker.use(
-    handleSiteSetupChecklistGet(() => HttpResponse.json({ ...pending, dismissed })),
-    handleSiteSetupChecklistDismiss(() => {
+    http.get<{ workspaceId: string }>(getSiteSetupChecklistGetUrl(':workspaceId'), () =>
+      HttpResponse.json({ ...pending, dismissed }),
+    ),
+    http.post<{ workspaceId: string }>(getSiteSetupChecklistDismissUrl(':workspaceId'), () => {
       dismissed = true
       return new HttpResponse(null, { status: 204 })
     }),
@@ -331,7 +341,7 @@ test('a Member dismisses their unfinished checklist', async () => {
 })
 
 test('a finished checklist is not shown', async () => {
-  worker.use(handleSiteSetupChecklistGet({ body: finished }))
+  worker.use(getSiteSetupChecklistGetMockHandler(finished))
 
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
 
@@ -356,7 +366,7 @@ test('one table lists what is going out soonest first, then what went out last w
     ],
   ])
   worker.use(
-    handleSiteBroadcastsList(({ request }) => {
+    http.get<{ workspaceId: string }>(getSiteBroadcastsListUrl(':workspaceId'), ({ request }) => {
       const query = new URL(request.url).searchParams
       asked.push(`${query.getAll('sendState').join('+')} by ${query.get('order')}`)
       return HttpResponse.json({ items: answerOf(byOrder, query.get('order')), totalItems: 2 })
@@ -400,7 +410,7 @@ test("a Broadcast scheduled for a local time shows it as the recipient's local t
     ],
   ])
   worker.use(
-    handleSiteBroadcastsList(({ request }) => {
+    http.get<{ workspaceId: string }>(getSiteBroadcastsListUrl(':workspaceId'), ({ request }) => {
       const items = answerOf(byOrder, new URL(request.url).searchParams.get('order'))
       return HttpResponse.json({ items, totalItems: items.length })
     }),
@@ -436,7 +446,7 @@ test('a Broadcast sending to an audience not counted yet shows no count, and a h
     ],
   ])
   worker.use(
-    handleSiteBroadcastsList(({ request }) => {
+    http.get<{ workspaceId: string }>(getSiteBroadcastsListUrl(':workspaceId'), ({ request }) => {
       const order = new URL(request.url).searchParams.get('order')
       return HttpResponse.json({ items: answerOf(byOrder, order), totalItems: 2 })
     }),
@@ -483,7 +493,7 @@ test('a Broadcast going or gone out links to the report of its Channel, whicheve
     ],
   ])
   worker.use(
-    handleSiteBroadcastsList(({ request }) => {
+    http.get<{ workspaceId: string }>(getSiteBroadcastsListUrl(':workspaceId'), ({ request }) => {
       const order = new URL(request.url).searchParams.get('order')
       return HttpResponse.json({ items: answerOf(byOrder, order), totalItems: channels.length })
     }),
@@ -531,25 +541,23 @@ test('a new Workspace sees what to do and no wall of zeros', async () => {
 
 test('setup from an empty Workspace opens the shared sending provider picker', async () => {
   worker.use(
-    handleSiteSetupChecklistGet({ body: { ...pending, senders: [] } }),
-    handleSiteWorkspacesList({ body: [workspace({ permissions: ['integrations:manage'] })] }),
-    handleSiteConnectionsCatalog({
-      body: [
-        siteProvider({
-          providerId: 'smtp',
-          displayName: 'SMTP',
-          description: '',
-          documentationUrl: '',
-          categories: ['email'],
-          capabilities: ['emailSend'],
-          setup: 'accountSchema',
-          accountSchema: '',
-          logoHash: '',
-        }),
-      ],
-    }),
-    handleSiteConnectionsList({ body: [] }),
-    handleSiteIntegrationsList({ body: [] }),
+    getSiteSetupChecklistGetMockHandler({ ...pending, senders: [] }),
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
+    getSiteConnectionsCatalogMockHandler([
+      siteProvider({
+        providerId: 'smtp',
+        displayName: 'SMTP',
+        description: '',
+        documentationUrl: '',
+        categories: ['email'],
+        capabilities: ['emailSend'],
+        setup: 'accountSchema',
+        accountSchema: '',
+        logoHash: '',
+      }),
+    ]),
+    getSiteConnectionsListMockHandler([]),
+    getSiteIntegrationsListMockHandler([]),
   )
 
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
@@ -584,7 +592,7 @@ const sentByEmailAndSMS: SiteAnalyticsOverview = {
 }
 
 test('the period shows a row per Channel, each figure with the previous period and the change since', async () => {
-  worker.use(handleSiteAnalyticsOverview({ body: sentByEmailAndSMS }))
+  worker.use(getSiteAnalyticsOverviewMockHandler(sentByEmailAndSMS))
 
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
 
@@ -644,7 +652,7 @@ test('the period shows a row per Channel, each figure with the previous period a
 })
 
 test('a Channel with an Integration and nothing sent shows its row of zeros', async () => {
-  worker.use(handleSiteAnalyticsOverview({ body: { ...overview, channels: [row('telegram')] } }))
+  worker.use(getSiteAnalyticsOverviewMockHandler({ ...overview, channels: [row('telegram')] }))
 
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
 
@@ -658,21 +666,17 @@ test('a Channel with an Integration and nothing sent shows its row of zeros', as
 
 test('the Contacts card shows the new Contacts by source and links to the report', async () => {
   worker.use(
-    handleSiteAnalyticsOverview({
-      body: {
-        ...overview,
-        contacts: { total: 120 },
-        current: { ...period, newContacts: 5 },
-      },
+    getSiteAnalyticsOverviewMockHandler({
+      ...overview,
+      contacts: { total: 120 },
+      current: { ...period, newContacts: 5 },
     }),
-    handleSiteAnalyticsNewPeople({
-      body: {
-        total: 5,
-        timeseries: [
-          { date: '2026-10-30', manual: 0, api: 1, tracker: 0, eventSource: 0, import: 2 },
-          { date: '2026-10-31', manual: 0, api: 2, tracker: 0, eventSource: 0, import: 0 },
-        ],
-      },
+    getSiteAnalyticsNewPeopleMockHandler({
+      total: 5,
+      timeseries: [
+        { date: '2026-10-30', manual: 0, api: 1, tracker: 0, eventSource: 0, import: 2 },
+        { date: '2026-10-31', manual: 0, api: 2, tracker: 0, eventSource: 0, import: 0 },
+      ],
     }),
   )
 
@@ -691,12 +695,12 @@ test('the Contacts card shows the new Contacts by source and links to the report
 
 test('revenue compares the total, the credited share and the orders with the previous period', async () => {
   worker.use(
-    handleSiteAnalyticsRevenue({
-      body: withRevenue(
+    getSiteAnalyticsRevenueMockHandler(
+      withRevenue(
         { total: 123456, credited: 30864, orders: 17, creditedOrders: 5 },
         { total: 61728, credited: 30864, orders: 0, creditedOrders: 0 },
       ),
-    }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
@@ -708,9 +712,9 @@ test('revenue compares the total, the credited share and the orders with the pre
 
 test('revenue shows the total, the credited share and the orders in the Reporting currency', async () => {
   worker.use(
-    handleSiteAnalyticsRevenue({
-      body: withRevenue({ total: 123456, credited: 30864, orders: 17, creditedOrders: 5 }),
-    }),
+    getSiteAnalyticsRevenueMockHandler(
+      withRevenue({ total: 123456, credited: 30864, orders: 17, creditedOrders: 5 }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
@@ -731,8 +735,8 @@ const earned = (amount: number, trackedMessages: number) => ({
 
 test('the Channels show the revenue credited through each, with the previous period', async () => {
   worker.use(
-    handleSiteAnalyticsRevenue({
-      body: withRevenue(
+    getSiteAnalyticsRevenueMockHandler(
+      withRevenue(
         {
           total: 123456,
           credited: 40000,
@@ -756,36 +760,34 @@ test('the Channels show the revenue credited through each, with the previous per
           ],
         },
       ),
-    }),
+    ),
   )
 
   worker.use(
-    handleSiteAnalyticsOverview({
-      body: {
-        ...sentByEmailAndSMS,
-        channels: [
-          row(
-            'email',
-            {
-              sent: 100,
-              tracked: 80,
-              clicked: 20,
-              clickRate: 0.25,
-              unsubscribed: 3,
-              revenuePerRecipient: earned(24000, 80),
-            },
-            {
-              sent: 50,
-              tracked: 40,
-              clicked: 4,
-              clickRate: 0.1,
-              unsubscribed: 1,
-              revenuePerRecipient: earned(2000, 40),
-            },
-          ),
-          row('sms', { sent: 30, tracked: 10, clicked: 1, clickRate: 0.1, unsubscribed: 1 }),
-        ],
-      },
+    getSiteAnalyticsOverviewMockHandler({
+      ...sentByEmailAndSMS,
+      channels: [
+        row(
+          'email',
+          {
+            sent: 100,
+            tracked: 80,
+            clicked: 20,
+            clickRate: 0.25,
+            unsubscribed: 3,
+            revenuePerRecipient: earned(24000, 80),
+          },
+          {
+            sent: 50,
+            tracked: 40,
+            clicked: 4,
+            clickRate: 0.1,
+            unsubscribed: 1,
+            revenuePerRecipient: earned(2000, 40),
+          },
+        ),
+        row('sms', { sent: 30, tracked: 10, clicked: 1, clickRate: 0.1, unsubscribed: 1 }),
+      ],
     }),
   )
 
@@ -815,8 +817,8 @@ test('the Channels show the revenue credited through each, with the previous per
 
 test('a Workspace that never sent an Order has no revenue column', async () => {
   worker.use(
-    handleSiteAnalyticsOverview({ body: sentByEmailAndSMS }),
-    handleSiteAnalyticsRevenue({ body: { ...revenue, firstOrderAt: null } }),
+    getSiteAnalyticsOverviewMockHandler(sentByEmailAndSMS),
+    getSiteAnalyticsRevenueMockHandler({ ...revenue, firstOrderAt: null }),
   )
 
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
@@ -833,16 +835,19 @@ test('a new period keeps the figures on screen until its own are in', async () =
   const held = Promise.withResolvers<undefined>()
   worker.use(
     // The overview of the default period answers at once, the one of 90 days once held is resolved.
-    handleSiteAnalyticsOverview(async ({ request }) => {
-      await answerOf(
-        new Map([
-          ['30d', Promise.resolve(undefined)],
-          ['90d', held.promise],
-        ]),
-        new URL(request.url).searchParams.get('range'),
-      )
-      return HttpResponse.json(sentByEmailAndSMS)
-    }),
+    http.get<{ workspaceId: string }>(
+      getSiteAnalyticsOverviewUrl(':workspaceId'),
+      async ({ request }) => {
+        await answerOf(
+          new Map([
+            ['30d', Promise.resolve(undefined)],
+            ['90d', held.promise],
+          ]),
+          new URL(request.url).searchParams.get('range'),
+        )
+        return HttpResponse.json(sentByEmailAndSMS)
+      },
+    ),
   )
   const { screen, router } = await renderWithRouter(<OverviewPage />, mount)
   await expect.element(screen.getByRole('row', { name: /^Email/ })).toBeInTheDocument()
@@ -861,7 +866,7 @@ test('a new period keeps the figures on screen until its own are in', async () =
 test('the period of the URL is the one sent to the server', async () => {
   const ranges: (string | null)[] = []
   worker.use(
-    handleSiteAnalyticsRevenue(({ request }) => {
+    http.get<{ workspaceId: string }>(getSiteAnalyticsRevenueUrl(':workspaceId'), ({ request }) => {
       ranges.push(new URL(request.url).searchParams.get('range'))
       return HttpResponse.json(revenue)
     }),
@@ -869,22 +874,18 @@ test('the period of the URL is the one sent to the server', async () => {
 
   await renderWithRouter(<OverviewPage />, withSearch(base, { range: '7d' }))
 
-  await expect.poll(() => ranges).toEqual([SiteAnalyticsRange['7D']])
+  await expect.poll(() => ranges).toEqual([SiteAnalyticsRange['7d']])
 })
 
 test('picking a period puts it in the URL', async () => {
-  worker.use(
-    handleSiteAnalyticsOverview({
-      body: { ...overview, contacts: { total: 3 } },
-    }),
-  )
+  worker.use(getSiteAnalyticsOverviewMockHandler({ ...overview, contacts: { total: 3 } }))
   const { screen, router } = await renderWithRouter(<OverviewPage />, mount)
 
   await screen.getByText('Last 90 days').click()
 
   await expect
     .poll(() => router.state.location.search)
-    .toEqual({ range: SiteAnalyticsRange['90D'] })
+    .toEqual({ range: SiteAnalyticsRange['90d'] })
   expect(router.state.location.pathname).toBe(base.initialPath)
 })
 
@@ -892,12 +893,15 @@ test('the page reads one overview for its period, and the new people with it, no
   const reads: string[] = []
   const held = Promise.withResolvers<undefined>()
   worker.use(
-    handleSiteAnalyticsOverview(async ({ request }) => {
-      reads.push(`overview ${new URL(request.url).searchParams.get('range')}`)
-      await held.promise
-      return HttpResponse.json({ ...overview, contacts: { total: 3 } })
-    }),
-    handleSiteAnalyticsNewPeople(() => {
+    http.get<{ workspaceId: string }>(
+      getSiteAnalyticsOverviewUrl(':workspaceId'),
+      async ({ request }) => {
+        reads.push(`overview ${new URL(request.url).searchParams.get('range')}`)
+        await held.promise
+        return HttpResponse.json({ ...overview, contacts: { total: 3 } })
+      },
+    ),
+    http.get<{ workspaceId: string }>(getSiteAnalyticsNewPeopleUrl(':workspaceId'), () => {
       reads.push('new people')
       return HttpResponse.json({ total: 0, timeseries: [] })
     }),
@@ -915,17 +919,15 @@ test('the page reads one overview for its period, and the new people with it, no
 test('the default period is the absent param: opened bare, the URL stays bare, and picking it back clears it', async () => {
   const ranges: (string | null)[] = []
   worker.use(
-    handleSiteAnalyticsOverview({
-      body: { ...overview, contacts: { total: 3 } },
-    }),
-    handleSiteAnalyticsRevenue(({ request }) => {
+    getSiteAnalyticsOverviewMockHandler({ ...overview, contacts: { total: 3 } }),
+    http.get<{ workspaceId: string }>(getSiteAnalyticsRevenueUrl(':workspaceId'), ({ request }) => {
       ranges.push(new URL(request.url).searchParams.get('range'))
       return HttpResponse.json(revenue)
     }),
   )
   const { screen, router } = await renderWithRouter(<OverviewPage />, base)
 
-  await expect.poll(() => ranges).toEqual([SiteAnalyticsRange['30D']])
+  await expect.poll(() => ranges).toEqual([SiteAnalyticsRange['30d']])
   expect(router.state.location.searchStr).toBe('')
 
   await screen.getByText('Last 90 days').click()
@@ -936,7 +938,7 @@ test('the default period is the absent param: opened bare, the URL stays bare, a
 })
 
 test('a Workspace that never sent an Order has no revenue block, whatever its currency', async () => {
-  worker.use(handleSiteAnalyticsRevenue({ body: { ...revenue, firstOrderAt: null } }))
+  worker.use(getSiteAnalyticsRevenueMockHandler({ ...revenue, firstOrderAt: null }))
 
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
 
@@ -947,9 +949,9 @@ test('a Workspace that never sent an Order has no revenue block, whatever its cu
 
 test('orders in another currency are named with the way to change the currency', async () => {
   worker.use(
-    handleSiteAnalyticsRevenue({
-      body: withRevenue({ otherCurrencyOrders: [{ currency: 'EUR', orders: 3 }] }),
-    }),
+    getSiteAnalyticsRevenueMockHandler(
+      withRevenue({ otherCurrencyOrders: [{ currency: 'EUR', orders: 3 }] }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
@@ -963,7 +965,7 @@ test('orders in another currency are named with the way to change the currency',
 })
 
 test('revenue is shown beside an unfinished checklist too', async () => {
-  worker.use(handleSiteSetupChecklistGet({ body: pending }))
+  worker.use(getSiteSetupChecklistGetMockHandler(pending))
 
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
 

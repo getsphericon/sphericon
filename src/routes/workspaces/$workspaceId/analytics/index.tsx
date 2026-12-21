@@ -1,6 +1,6 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
 
-import { siteIntegrationsListOptions } from '../../../../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteIntegrationsListQueryOptions } from '../../../../generated/site-orval/site-integrations/site-integrations.ts'
 import { i18n } from '../../../../i18n.ts'
 import { analyticsReportRoutes, landingChannel } from '../../../../utils/analyticsReports.ts'
 import { workspacePageHead } from '../../../../utils/pageHead.ts'
@@ -9,7 +9,7 @@ import { workspacePageHead } from '../../../../utils/pageHead.ts'
 export const Route = createFileRoute('/workspaces/$workspaceId/analytics/')({
   beforeLoad: async ({ context, params, search }) => {
     const integrations = await context.queryClient.query(
-      siteIntegrationsListOptions({ path: { workspaceId: params.workspaceId } }),
+      getSiteIntegrationsListQueryOptions(params.workspaceId),
     )
     throw redirect({
       to: analyticsReportRoutes[landingChannel(integrations)].to,

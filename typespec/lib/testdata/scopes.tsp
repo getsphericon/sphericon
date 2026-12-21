@@ -1,9 +1,9 @@
 // `@everyOperationDeclares("scopes", "problem")`, as /api declares it, and @requiresScopes: each
 // rule fails on its own.
 import "@typespec/http";
-import "../../common/scopes.tsp";
-import "../../common/scalars.tsp";
-import "../../common/errors.tsp";
+import "../../external/transport/scopes.tsp";
+import "../../external/transport/scalars.tsp";
+import "../../external/transport/errors.tsp";
 
 using TypeSpec.Http;
 using Sphericon;

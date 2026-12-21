@@ -143,7 +143,8 @@ jobs:
               - '!oxlint.config.ts'
               - '!oxfmt.config.ts'
               - '!i18next.config.ts'
-              - '!openapi-ts.config.ts'
+              - '!orval-packages.ts'
+              - '!orval.config.ts'
               - '!tsr.config.json'
             frontend:
               - '**'
@@ -344,9 +345,8 @@ jobs:
             echo "cached=true" >> "$GITHUB_OUTPUT"
           fi
 
-      # scip-typescript type-checks the frontend against its dependencies.
+      # The surface boundary check compiles TypeSpec even when the SCIP indexes are cached.
       - name: Install dependencies
-        if: steps.indexes.outputs.cached != 'true'
         run: pnpm install --frozen-lockfile
 
       - name: Cache Go

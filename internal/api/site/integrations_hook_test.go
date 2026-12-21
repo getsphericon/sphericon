@@ -48,7 +48,7 @@ func TestSiteAccountOfAOneSenderProviderIsClaimedOnce(t *testing.T) {
 	require.NoError(t, create(owner, fixtures.AcmeID, "shared-account"))
 
 	refusal := testhelper.SiteRefusal(t, create(other, fixtures.GlobexID, "shared-account"), http.StatusConflict)
-	assert.Contains(t, testhelper.FieldDetails(refusal.Errors), "/authorization/apiKey")
+	assert.Contains(t, map[string]string(refusal.Fields), "authorization.apiKey")
 	testhelper.SiteRefusal(t, create(owner, fixtures.AcmeID, "shared-account"), http.StatusConflict)
 	require.NoError(t, create(other, fixtures.GlobexID, "another-account"), "another account is free")
 }

@@ -56,7 +56,7 @@ func TestSiteContactUpdateRefusesAMemberTheContactDoesNotHave(t *testing.T) {
 
 	require.NoError(t, getErr)
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, []string{unknownProperty}, testhelper.FieldDetails(refused.Errors)["/nickname"])
+	assert.Equal(t, unknownProperty, map[string]string(refused.Fields)["nickname"])
 	assert.Equal(t, *read, *after, "a refused update writes nothing")
 }
 
@@ -277,7 +277,7 @@ func TestSiteWorkspaceUpdateChecksAnAddressThatChanged(t *testing.T) {
 	_, err = c.SiteWorkspacesUpdate(ctx, &body, siteapi.SiteWorkspacesUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/postalAddress/postalCode")
+	assert.Contains(t, map[string]string(refused.Fields), "postalAddress.postalCode")
 }
 
 func TestSiteConfirmationEmailUpdateTakesTheEmailAsRead(t *testing.T) {

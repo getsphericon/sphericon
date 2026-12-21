@@ -11,18 +11,19 @@ import {
   formTestDocument,
   signupFields,
 } from '../../../../packages/analytics/src/formTestDocument.ts'
-import {
-  handleSiteLiveEventsList,
-  handleSiteTrackingDomainsList,
-  handleSiteWorkspacesGet,
-  handleSiteWorkspacesGetTrackerConsent,
-  handleSiteWorkspacesList,
-} from '../../../generated/site/msw.gen.ts'
+import { getSiteLiveEventsListMockHandler } from '../../../generated/site-orval/live-events/live-events.msw.ts'
+import { getSiteLiveEventsListUrl } from '../../../generated/site-orval/live-events/live-events.ts'
 import type {
   Permission,
   TrackingDomainResource,
   SiteWorkspaceResource,
-} from '../../../generated/site/types.gen.ts'
+} from '../../../generated/site-orval/models.ts'
+import { getSiteTrackingDomainsListMockHandler } from '../../../generated/site-orval/site-tracking-domains/site-tracking-domains.msw.ts'
+import {
+  getSiteWorkspacesListMockHandler,
+  getSiteWorkspacesGetMockHandler,
+  getSiteWorkspacesGetTrackerConsentMockHandler,
+} from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as trackingRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/website.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { page, testId, TIMESTAMPS, workspace as workspacePayload } from '../../../test/payloads.ts'
@@ -42,12 +43,13 @@ const workspace: SiteWorkspaceResource = workspacePayload({
 // unexpected request would fail the test.
 function serveWorkspace(served: SiteWorkspaceResource = workspace) {
   worker.use(
-    handleSiteWorkspacesList({ body: [served] }),
-    handleSiteWorkspacesGet({ body: served }),
-    handleSiteWorkspacesGetTrackerConsent({
-      body: { requireTrackerConsent: served.requireTrackerConsent, revision: served.revision },
+    getSiteWorkspacesListMockHandler([served]),
+    getSiteWorkspacesGetMockHandler(served),
+    getSiteWorkspacesGetTrackerConsentMockHandler({
+      requireTrackerConsent: served.requireTrackerConsent,
+      revision: served.revision,
     }),
-    handleSiteLiveEventsList(({ request }) => {
+    http.get<{ workspaceId: string }>(getSiteLiveEventsListUrl(':workspaceId'), ({ request }) => {
       const query = new URL(request.url).searchParams
       expect(query.get('source')).toBe('browser')
       expect(query.get('call')).toBe('event')
@@ -64,13 +66,11 @@ function serveTrackingDomains(
   permissions: Permission[] = ['tracking_domains:manage'],
 ) {
   worker.use(
-    handleSiteWorkspacesList({
-      body: [{ ...workspace, permissions, trackingTarget: 'edge.sphericon.test' }],
-    }),
-    handleSiteLiveEventsList({
-      body: page([]),
-    }),
-    handleSiteTrackingDomainsList({ body: domains }),
+    getSiteWorkspacesListMockHandler([
+      { ...workspace, permissions, trackingTarget: 'edge.sphericon.test' },
+    ]),
+    getSiteLiveEventsListMockHandler(page([])),
+    getSiteTrackingDomainsListMockHandler(domains),
   )
 }
 
@@ -371,8 +371,8 @@ test('shows the latest accepted website event and links to Website activity', as
   serveWorkspace()
   const receivedAt = '2026-01-02T12:00:00Z'
   worker.use(
-    handleSiteLiveEventsList({
-      body: page([
+    getSiteLiveEventsListMockHandler(
+      page([
         {
           id: testId(1),
           requestId: 'website-request',
@@ -387,7 +387,7 @@ test('shows the latest accepted website event and links to Website activity', as
           identityVerification: '',
         },
       ]),
-    }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<WebsiteSourcePage />, TRACKING_ROUTE)

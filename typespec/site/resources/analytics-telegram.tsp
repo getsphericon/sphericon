@@ -63,5 +63,5 @@ namespace SiteAnalytics {
 
     /** Window to report over (defaults to 7d) */
     @query range?: SiteAnalyticsRange = SiteAnalyticsRange.`7d`,
-  ): SiteAnalyticsTelegramReport | Problem;
+  ): SiteAnalyticsTelegramReport | SiteErrorResponse;
 }

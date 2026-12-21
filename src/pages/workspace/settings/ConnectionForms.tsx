@@ -6,9 +6,9 @@ import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { ConnectionForm } from '../../../components/sending-setup/ConnectionForm.tsx'
 import { usesConnectionSettings } from '../../../components/sending-setup/providerSetup.ts'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
-import { siteConnectionsCatalogOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
-import { ProviderSetup } from '../../../generated/site/types.gen.ts'
-import type { ConnectionCheck, ConnectionResource } from '../../../generated/site/types.gen.ts'
+import { ProviderSetup } from '../../../generated/site-orval/models.ts'
+import type { ConnectionCheck, ConnectionResource } from '../../../generated/site-orval/models.ts'
+import { getSiteConnectionsCatalogSuspenseQueryOptions } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { useProviderEntry } from '../../../hooks/useProviderEntry.ts'
 import { catalogEntry } from '../../../utils/catalogEntry.ts'
 import { ConnectionCheckReport } from './ConnectionCheckReport.tsx'
@@ -58,7 +58,7 @@ export function ConnectionCheckModal({
           </Alert>
         )}
         {report && <ConnectionCheckReport report={report} />}
-        {entry?.setup === ProviderSetup.OAUTH && permissionDenied && (
+        {entry?.setup === ProviderSetup.oauth && permissionDenied && (
           <Text size="sm">
             {t(($) => $.settings.connectionOAuth.fixedScopes, { provider: entry.displayName })}
           </Text>
@@ -109,7 +109,7 @@ export function EditConnectionForm(props: EditConnectionFormProps) {
 
 function EditAuthorizedConnectionForm({ workspaceId, record, onDone }: EditConnectionFormProps) {
   const { data: catalog } = useSuspenseQuery(
-    siteConnectionsCatalogOptions({ path: { workspaceId } }),
+    getSiteConnectionsCatalogSuspenseQueryOptions(workspaceId),
   )
   const entry = catalogEntry(catalog, record.providerId)
   return (

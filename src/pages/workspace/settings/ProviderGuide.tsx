@@ -1,7 +1,7 @@
 import { Anchor, Stack, Tabs, Text, Title } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
-import type { SiteProviderCatalogEntry } from '../../../generated/site/types.gen.ts'
+import type { SiteProviderCatalogEntry } from '../../../generated/site-orval/models.ts'
 
 export function ProviderGuide({
   entry,

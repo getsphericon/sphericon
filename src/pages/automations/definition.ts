@@ -1,7 +1,16 @@
 import { omit } from 'es-toolkit'
-import type * as z from 'zod'
 
 import { emptyGroup, testsNothing } from '../../components/conditions/condition.ts'
+import type { ConditionDraft } from '../../components/conditions/condition.ts'
+import {
+  BranchConditionInput as zBranchConditionInput,
+  DateOccurrenceInput as zDateOccurrenceInput,
+  EntryPolicy as zEntryPolicy,
+  EventFilterInput as zEventFilterInput,
+  WaitForEventAwaitsInput as zWaitForEventAwaitsInput,
+  WaitForEventConditionInput as zWaitForEventConditionInput,
+  WaitUntilTimeOfDayInput as zWaitUntilTimeOfDayInput,
+} from '../../generated/site-orval/forms.ts'
 import type {
   AutomationHttpHeader,
   AutomationPath,
@@ -20,6 +29,7 @@ import type {
   EntryPolicy,
   AutomationExitMatcher,
   AutomationExitMatcherInput,
+  EventFilter,
   EventMatcher,
   EventMatcherInput,
   IntegrationChannel,
@@ -39,16 +49,7 @@ import type {
   WaitUntilMoment,
   WaitUntilMomentInput,
   Weekday,
-} from '../../generated/site/types.gen.ts'
-import {
-  zBranchConditionInput,
-  zDateOccurrenceInput,
-  zEntryPolicy,
-  zEventFilterInput,
-  zWaitForEventAwaitsInput,
-  zWaitForEventConditionInput,
-  zWaitUntilTimeOfDayInput,
-} from '../../generated/site/zod.gen.ts'
+} from '../../generated/site-orval/models.ts'
 import { fieldNameOfPath } from '../../utils/apiErrors.ts'
 import { automationEventSelection, automationStartSelection } from './eventSelection.ts'
 
@@ -159,16 +160,13 @@ export type EditedStep = {
 // A path of Steps, with the id it keeps across versions: the root, or a path of a fork.
 export type FlowPath = Pick<AutomationPath, 'id'> & { steps: FlowStep[] }
 
-// A Condition as a panel's form holds it: the builder's draft (the empty group for none, complete
-// or still being typed), typed as the contract's input. The generated schema reaches its entries
-// through a lazy schema typed any, so the form's type of it stops at its entries, as TanStack Form's
-// field names need: they are every path of the values, and a recursive type has no end of them.
-export type BranchConditionDraft = z.input<typeof zBranchConditionInput>
-export type WaitForEventConditionDraft = z.input<typeof zWaitForEventConditionInput>
+// ConditionField edits the tree as one field. Stop the form's field paths at the entries,
+// which may be nested groups or leaves with incomplete tests.
+export type ConditionPanelDraft = Omit<ConditionDraft, 'entries'> & { entries: readonly unknown[] }
 
 // A Branch's listed path (ADR 0124): its Condition as the builder leaves it and its Steps.
 export interface BranchPathDraft extends FlowPath {
-  condition: BranchConditionDraft
+  condition: ConditionPanelDraft
 }
 
 // A Split's path: its weight as typed (null while blank) and its Steps.
@@ -202,8 +200,8 @@ export type ListedFork = BranchStep | SplitStep
 export type AwaitedForm = WaitForEventAwaitsInput['kind']
 
 // The forms of what a Wait for event awaits, in the contract's order.
-export const AWAITED_FORMS: AwaitedForm[] = zWaitForEventAwaitsInput.options.map(
-  (option) => option.shape.kind.value,
+export const AWAITED_FORMS: AwaitedForm[] = zWaitForEventAwaitsInput.options.flatMap(
+  (option) => option.shape.kind.options,
 )
 
 // What a Wait for event's panel edits (ADR 0124): its name, fixed once the Step is saved (ADR 0136);
@@ -217,7 +215,7 @@ export interface WaitForEventDraft {
   timeoutSeconds: number | null
   form: AwaitedForm
   matchers: EndingDraft[]
-  condition: WaitForEventConditionDraft
+  condition: ConditionPanelDraft
   messageStep: string
   engagement: MessageEngagement
 }
@@ -253,10 +251,8 @@ export type FlowStep = EditedStep | ForkStep | EndStep | KeptStep
 // The kinds a person puts on the canvas.
 export type InsertedKind = EditedKind | ForkStep['kind'] | EndStep['kind']
 
-// An Event filter as a panel holds it (ADR 0133): the builder's draft (the empty group for none,
-// complete or still being typed), typed as the contract's input, whose type stops at its entries as
-// a Condition's does (BranchConditionDraft).
-export type EventFilterDraft = z.input<typeof zEventFilterInput>
+// A filter as the panel holds it, from a stored matcher or edited in the builder.
+export type EventFilterDraft = EventFilter | ConditionDraft
 
 // An Event matcher as a panel holds it (ADR 0133): an exit or goal event of the Trigger node, or one a
 // Wait for event awaits. Its action, and its filter as the builder leaves it.
@@ -892,7 +888,7 @@ function setFieldValueOf(draft: StepDrafts['set_field']): SetFieldStepValueInput
 
 // A Branch path's Condition when it is complete and tests something: a path without one refuses the
 // save (ADR 0124).
-export function branchConditionOf(draft: BranchConditionDraft): BranchConditionInput | undefined {
+export function branchConditionOf(draft: ConditionPanelDraft): BranchConditionInput | undefined {
   const parsed = zBranchConditionInput.safeParse(draft)
   return parsed.success && parsed.data.entries.length > 0 ? parsed.data : undefined
 }
@@ -932,7 +928,7 @@ function stepInput(step: FlowStep): AutomationStepInput | null {
 // A Wait for event's Condition: undefined for none (a group that tests nothing), null while it is
 // still being typed, which is not one to save.
 export function waitForEventConditionOf(
-  draft: WaitForEventConditionDraft,
+  draft: ConditionPanelDraft,
 ): WaitForEventConditionInput | null | undefined {
   if (testsNothing(draft)) {
     return undefined

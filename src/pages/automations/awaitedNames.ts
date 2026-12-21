@@ -1,7 +1,7 @@
 import { mergeTag, splitLiquid } from '@sphericon/liquid'
 import { uniq } from 'es-toolkit'
 
-import { zStepName } from '../../generated/site/zod.gen.ts'
+import { StepName as zStepName } from '../../generated/site-orval/forms.ts'
 import { allSteps, forkPaths, stepsBefore } from './definition.ts'
 import type { FlowPath, FlowStep } from './definition.ts'
 

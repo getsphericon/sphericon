@@ -2,10 +2,11 @@ import { Button } from '@mantine/core'
 import type { ButtonProps } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
-import { siteAuthVerificationEmailsCreateMutation } from '../generated/site/@tanstack/react-query.gen.ts'
+import { useSiteAuthVerificationEmailsCreate } from '../generated/site-orval/site-auth/site-auth.ts'
 import { useBotCheck } from '../hooks/useBotCheck.tsx'
-import { useResourceMutation } from '../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { useVerificationMailWait } from '../hooks/useVerificationMailWait.ts'
+import { getSiteError } from '../utils/apiErrors.ts'
 
 interface ResendVerificationButtonProps {
   // The address the verification link goes to.
@@ -15,28 +16,35 @@ interface ResendVerificationButtonProps {
 
 // Requests a verification link again and shows the address wait returned by the server (ADR 0223).
 export function ResendVerificationButton({ email, variant }: ResendVerificationButtonProps) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const wait = useVerificationMailWait(email)
   const botCheck = useBotCheck('verification_resend')
-  const mutation = useResourceMutation({
-    mutation: siteAuthVerificationEmailsCreateMutation(),
-    successMessage: t(($) => $.login.resendSuccess),
-    errorTitle: t(($) => $.login.resendErrorTitle),
-    onDone: ({ nextRequestAt }, variables) => {
-      // A token is good for one request: the button may be pressed again, so it gets a new one.
-      botCheck.reset()
-      if (nextRequestAt) {
-        wait.remember(variables.body.email, nextRequestAt)
-      }
-    },
-    // A refused request names the wait that applies; another refusal (the IP limit) has none.
-    handleError: ({ nextRequestAt }, variables) => {
-      botCheck.reset()
-      if (!nextRequestAt) {
-        return false
-      }
-      wait.remember(variables.body.email, nextRequestAt)
-      return true
+  const mutation = useSiteAuthVerificationEmailsCreate({
+    mutation: {
+      onSuccess: ({ nextRequestAt }, variables) => {
+        actionFeedback.success(t(($) => $.login.resendSuccess))
+
+        // A token is good for one request: the button may be pressed again, so it gets a new one.
+        botCheck.reset()
+        if (nextRequestAt) {
+          wait.remember(variables.data.email, nextRequestAt)
+        }
+      },
+      onError: (error, variables) => {
+        const { nextRequestAt } = getSiteError(error) ?? {}
+
+        botCheck.reset()
+        if (!nextRequestAt) {
+          return actionFeedback.error(
+            error,
+            t(($) => $.login.resendErrorTitle),
+          )
+        }
+        wait.remember(variables.data.email, nextRequestAt)
+        return
+      },
     },
   })
 
@@ -55,7 +63,7 @@ export function ResendVerificationButton({ email, variant }: ResendVerificationB
         disabled={mutation.isPending || wait.seconds > 0 || !botCheck.ready}
         onClick={() =>
           mutation.mutate({
-            body: {
+            data: {
               email,
               ...botCheck.body,
             },

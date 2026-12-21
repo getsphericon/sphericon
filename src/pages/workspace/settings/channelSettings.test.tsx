@@ -1,27 +1,31 @@
+import { http } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 
+import type { SiteIntegrationResource } from '../../../generated/site-orval/models.ts'
 import {
-  handleSiteConnectionsCatalog,
-  handleSiteConnectionsList,
-  handleSiteIntegrationsGet,
-  handleSiteIntegrationsList,
-  handleSiteWorkspacesList,
-} from '../../../generated/site/msw.gen.ts'
-import type { SiteIntegrationResource } from '../../../generated/site/types.gen.ts'
+  getSiteConnectionsCatalogMockHandler,
+  getSiteConnectionsListMockHandler,
+} from '../../../generated/site-orval/site-connections/site-connections.msw.ts'
+import {
+  getSiteIntegrationsListMockHandler,
+  getSiteIntegrationsGetMockHandler,
+} from '../../../generated/site-orval/site-integrations/site-integrations.msw.ts'
+import { getSiteIntegrationsGetUrl } from '../../../generated/site-orval/site-integrations/site-integrations.ts'
+import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as senderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/$senderId.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { testId, TIMESTAMPS, workspace as workspacePayload } from '../../../test/payloads.ts'
-import { problem } from '../../../test/problem.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
+import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
 import { SenderModal } from './sending-sender.tsx'
 
 beforeEach(() => {
   worker.use(
-    handleSiteConnectionsCatalog({ body: [] }),
-    handleSiteConnectionsList({ body: [] }),
-    handleSiteIntegrationsList({ body: [] }),
+    getSiteConnectionsCatalogMockHandler([]),
+    getSiteConnectionsListMockHandler([]),
+    getSiteIntegrationsListMockHandler([]),
   )
 })
 
@@ -74,8 +78,8 @@ const mountSender = (id: string) =>
 
 test('a sender with no Connection offers to attach one in its modal', async () => {
   worker.use(
-    handleSiteWorkspacesList({ body: [{ ...workspace, permissions: ['integrations:manage'] }] }),
-    handleSiteIntegrationsGet({ body: telegramBot }),
+    getSiteWorkspacesListMockHandler([{ ...workspace, permissions: ['integrations:manage'] }]),
+    getSiteIntegrationsGetMockHandler(telegramBot),
   )
   const { screen } = await renderWithRouter(<SenderModal />, mountSender(telegramBot.id))
 
@@ -86,8 +90,8 @@ test('a sender with no Connection offers to attach one in its modal', async () =
 
 test('a sender is edited only with permission to manage integrations', async () => {
   worker.use(
-    handleSiteWorkspacesList({ body: [{ ...workspace, permissions: [] }] }),
-    handleSiteIntegrationsGet({ body: telegramBot }),
+    getSiteWorkspacesListMockHandler([{ ...workspace, permissions: [] }]),
+    getSiteIntegrationsGetMockHandler(telegramBot),
   )
   const { screen } = await renderWithRouter(<SenderModal />, mountSender(telegramBot.id))
   await expect.element(screen.getByRole('dialog', { name: 'News bot' })).toBeVisible()
@@ -97,8 +101,11 @@ test('a sender is edited only with permission to manage integrations', async () 
 
 test('a direct link to a deleted sender shows the missing page', async () => {
   worker.use(
-    handleSiteWorkspacesList({ body: [{ ...workspace, permissions: ['integrations:manage'] }] }),
-    handleSiteIntegrationsGet(() => problem(404)),
+    getSiteWorkspacesListMockHandler([{ ...workspace, permissions: ['integrations:manage'] }]),
+    http.get<{ workspaceId: string; integrationId: string }>(
+      getSiteIntegrationsGetUrl(':workspaceId', ':integrationId'),
+      () => siteRefusal(404),
+    ),
   )
   const { screen } = await renderWithRouter(<SenderModal />, mountSender(telegramBot.id))
   await expect.element(screen.getByText('404', { exact: true })).toBeVisible()

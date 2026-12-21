@@ -8,12 +8,13 @@ import { PagedTable } from '../components/PagedTable.tsx'
 import { RelativeTime } from '../components/RelativeTime.tsx'
 import { MenuItemLink } from '../components/RouterLink.tsx'
 import { RowLink } from '../components/RowLink.tsx'
-import type { StaffWorkspaceResource } from '../generated/staffee/types.gen.ts'
-import { zStaffWorkspaceReview } from '../generated/staffee/zod.gen.ts'
+import { StaffWorkspaceReview as zStaffWorkspaceReview } from '../generated/staffee-orval/forms.ts'
+import type { StaffWorkspaceResource } from '../generated/staffee-orval/models.ts'
+import { getStaffWorkspacesListQueryOptions } from '../generated/staffee-orval/staffmember-workspaces/staffmember-workspaces.ts'
 import { Route as consoleWorkspaceRoute } from '../routes/console/_authed/_enterprise/workspaces.$workspaceId.tsx'
 import { Route as consoleWorkspacesRoute } from '../routes/console/_authed/_enterprise/workspaces.index.tsx'
 import { withPage } from '../searchSchemas.ts'
-import { staffWorkspacesListQuery } from '../utils/listQueries.ts'
+import { staffWorkspaceParams } from '../utils/staffWorkspaceParams.ts'
 import { formatDateTime } from './format.ts'
 import { WorkspaceActionsMenu } from './SuspensionActions.tsx'
 import { WorkspaceState } from './WorkspaceState.tsx'
@@ -33,7 +34,7 @@ export function ConsoleWorkspacesPage() {
   return (
     <PagedTable
       onPageChange={(next) => void routeNavigate({ search: withPage(next) })}
-      options={staffWorkspacesListQuery(listSearch)}
+      options={getStaffWorkspacesListQueryOptions(staffWorkspaceParams(listSearch))}
       search={listSearch}
       loadErrorTitle={t(($) => $.console.workspaces.loadError)}
       collection={t(($) => $.console.workspaces.title)}

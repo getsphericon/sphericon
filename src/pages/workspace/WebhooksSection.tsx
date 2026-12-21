@@ -41,19 +41,15 @@ import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { useBoundField } from '../../forms/useBoundField.ts'
 import {
-  siteEventsActionsOptions,
-  siteWebhooksCreateMutation,
-  siteWebhooksDeleteMutation,
-  siteWebhooksRegenerateSecretMutation,
-  siteWebhooksTestMutation,
-  siteWebhooksUpdateMutation,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+  CreateWebhookInput as zCreateWebhookInput,
+  TestWebhookInput as zTestWebhookInput,
+} from '../../generated/site-orval/forms.ts'
 import {
   ChannelStateChannel,
   InstanceActivityAction,
   SystemEventAction,
   WebhookOperationalAction,
-} from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
 import type {
   SiteWebhookEndpointResource,
   WebhookErrorKind,
@@ -61,8 +57,16 @@ import type {
   WebhookEventSelection,
   WebhookEventSelectionInput,
   WebhookTestResult,
-} from '../../generated/site/types.gen.ts'
-import { zCreateWebhookInput, zTestWebhookInput } from '../../generated/site/zod.gen.ts'
+} from '../../generated/site-orval/models.ts'
+import { getSiteEventsActionsSuspenseQueryOptions } from '../../generated/site-orval/site-events/site-events.ts'
+import {
+  useSiteWebhooksTest,
+  useSiteWebhooksUpdate,
+  useSiteWebhooksDelete,
+  useSiteWebhooksRegenerateSecret,
+  useSiteWebhooksCreate,
+  getSiteWebhooksListSuspenseQueryOptions,
+} from '../../generated/site-orval/site-webhooks/site-webhooks.ts'
 import { useAuditLogOffered } from '../../hooks/useAuditLogOffered.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
@@ -72,13 +76,13 @@ import {
   useEventActionGroups,
 } from '../../hooks/useEventActionLabel.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as listRoute } from '../../routes/workspaces/$workspaceId/settings/webhooks.tsx'
 import { Route as webhookRoute } from '../../routes/workspaces/$workspaceId/settings/webhooks_/$webhookId.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { actionFilter } from '../../utils/actionFilter.ts'
 import { AUDIT_TARGET_WEBHOOK_ENDPOINT } from '../../utils/auditFilter.ts'
-import { webhooksListQuery } from '../../utils/listQueries.ts'
+import { webhooksListParams } from '../../utils/listParams.ts'
 import { can } from '../../utils/permissions.ts'
 import { isSystemEvent, permitsSystemEvent } from '../../utils/systemEvents.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
@@ -89,7 +93,7 @@ function useWebhookOptions(workspaceId: string) {
   const { data: workspace } = useSuspenseQuery(workspaceOptions(workspaceId))
   const suppressionsOffered = can(workspace, 'suppressions:manage')
   const groups = useEventActionGroups()
-  const recorded = useSuspenseQuery(siteEventsActionsOptions({ path: { workspaceId } }))
+  const recorded = useSuspenseQuery(getSiteEventsActionsSuspenseQueryOptions(workspaceId))
   const customerActions = recorded.data.actions.filter(
     (action) => eventSelection(action).kind === 'customer',
   )
@@ -99,12 +103,12 @@ function useWebhookOptions(workspaceId: string) {
       ...customerActions,
       ...Object.values(InstanceActivityAction),
       ...Object.values(WebhookOperationalAction).filter((action) => {
-        if (action === WebhookOperationalAction.AUDIT_ENTRY) {
+        if (action === WebhookOperationalAction.auditentry) {
           return auditOffered
         }
         if (
-          action === WebhookOperationalAction.SUPPRESSION_ADDED ||
-          action === WebhookOperationalAction.SUPPRESSION_LIFTED
+          action === WebhookOperationalAction.suppressionadded ||
+          action === WebhookOperationalAction.suppressionlifted
         ) {
           return suppressionsOffered
         }
@@ -270,7 +274,7 @@ function TestResultAlert({ result }: { result: WebhookTestResult }) {
 // the receiver answered is the result under the form. Send waits only for an endpoint to test.
 function sampleSelection(selection: WebhookEventSelection | undefined): WebhookEventSelectionInput {
   if (!selection) {
-    return { kind: 'system', action: SystemEventAction.CONTACT_CREATED }
+    return { kind: 'system', action: SystemEventAction.contactcreated }
   }
   const channel = selection.kind === 'system' ? selection.channels?.[0] : undefined
   return selection.kind === 'system' && channel !== undefined
@@ -315,6 +319,8 @@ function TestEventForm({
   id: string | null
   initialAction: WebhookEventSelectionInput
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const options = useWebhookOptions(workspaceId)
   const [result, setResult] = useState<WebhookTestResult | null>(null)
@@ -327,18 +333,20 @@ function TestEventForm({
         refusedBy(formApi, send(value)),
     },
   })
-  const testMutation = useResourceMutation({
-    mutation: siteWebhooksTestMutation(),
-    errorTitle: t(($) => $.settings.webhooks.testError),
-    form,
-    onDone: (data) => setResult(data),
+  const testMutation = useSiteWebhooksTest({
+    mutation: {
+      onSuccess: (data) => setResult(data),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.webhooks.testError),
+          form,
+        ),
+    },
   })
   async function send(value: TestEventValues) {
     if (id !== null) {
-      await testMutation.mutateAsync({
-        path: { workspaceId, webhookId: id },
-        body: value,
-      })
+      await testMutation.mutateAsync({ workspaceId, webhookId: id, data: value })
     }
   }
 
@@ -444,7 +452,7 @@ function WebhooksTable({ workspaceId }: { workspaceId: string }) {
   const webhookDetail = (record: { id: string }) =>
     linkOptions({ to: webhookRoute.to, params: { workspaceId, webhookId: record.id } })
   // Whether the Audit log is offered for the rows' History: asked once the list has rows.
-  const list = webhooksListQuery(workspaceId, search)
+  const list = getSiteWebhooksListSuspenseQueryOptions(workspaceId, webhooksListParams(search))
   const endpoints = useSuspenseQuery(list).data
   const historyOffered = useAuditLogOffered(workspaceId, endpoints.items.length > 0)
 
@@ -503,6 +511,8 @@ export function WebhookActions({
   onPage?: boolean
   onDeleted?: () => Promise<void>
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const [testing, setTesting] = useState(false)
   const [editing, setEditing] = useState(false)
@@ -511,24 +521,41 @@ export function WebhookActions({
   const confirm = useConfirmation()
   const path = { workspaceId, webhookId: record.id }
 
-  const updateMutation = useResourceMutation({
-    mutation: siteWebhooksUpdateMutation(),
-    errorTitle: t(($) => $.settings.webhooks.saveError),
-  })
-  const deleteEndpoint = useDeleteResource({
-    mutation: siteWebhooksDeleteMutation(),
-    pathOf: (id) => ({ workspaceId, webhookId: id }),
-    errorTitle: t(($) => $.settings.webhooks.deleteError),
-    title: t(($) => $.settings.webhooks.deleteConfirmTitle),
-    consequence: t(($) => $.settings.webhooks.deleteConfirmDescription),
-    onDone: async () => {
-      await onDeleted?.()
+  const updateMutation = useSiteWebhooksUpdate({
+    mutation: {
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.webhooks.saveError),
+        ),
     },
   })
-  const regenerateMutation = useResourceMutation({
-    mutation: siteWebhooksRegenerateSecretMutation(),
-    successMessage: t(($) => $.settings.webhooks.regenerated),
-    errorTitle: t(($) => $.settings.webhooks.regenerateError),
+  const deleteEndpointMutation = useSiteWebhooksDelete({
+    mutation: {
+      onSuccess: async () => {
+        await onDeleted?.()
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.webhooks.deleteError),
+        ),
+    },
+  })
+  const deleteEndpoint = useDeleteResource({
+    title: t(($) => $.settings.webhooks.deleteConfirmTitle),
+    consequence: t(($) => $.settings.webhooks.deleteConfirmDescription),
+    remove: (id) => deleteEndpointMutation.mutate({ workspaceId, webhookId: id }),
+  })
+  const regenerateMutation = useSiteWebhooksRegenerateSecret({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.settings.webhooks.regenerated)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.webhooks.regenerateError),
+        ),
+    },
   })
 
   const items = (
@@ -551,7 +578,13 @@ export function WebhookActions({
       {/* Turning an endpoint on or off writes that alone, and the last write wins (ADR 0205). */}
       <Menu.Item
         leftSection={<IconPower size={16} />}
-        onClick={() => updateMutation.mutate({ path, body: { enabled: !record.enabled } })}
+        onClick={() =>
+          updateMutation.mutate({
+            workspaceId: path.workspaceId,
+            webhookId: path.webhookId,
+            data: { enabled: !record.enabled },
+          })
+        }
       >
         {record.enabled
           ? t(($) => $.settings.webhooks.disable)
@@ -565,7 +598,11 @@ export function WebhookActions({
             title: t(($) => $.settings.webhooks.regenerateConfirmTitle),
             description: t(($) => $.settings.webhooks.regenerateConfirmBody),
             confirmLabel: t(($) => $.settings.webhooks.regenerate),
-            onConfirm: () => regenerateMutation.mutate({ path }),
+            onConfirm: () =>
+              regenerateMutation.mutate({
+                workspaceId: path.workspaceId,
+                webhookId: path.webhookId,
+              }),
           })
         }
       >
@@ -677,6 +714,8 @@ function LoadedWebhookForm({
   record?: SiteWebhookEndpointResource
   onDone: () => void
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const options = useWebhookOptions(workspaceId)
   const form = useAppForm({
@@ -687,26 +726,36 @@ function LoadedWebhookForm({
         refusedBy(formApi, save(value)),
     },
   })
-  const mutation = useResourceMutation({
-    mutation: siteWebhooksCreateMutation(),
-    errorTitle: t(($) => $.settings.webhooks.createError),
-    form,
-    onDone,
+  const mutation = useSiteWebhooksCreate({
+    mutation: {
+      onSuccess: onDone,
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.webhooks.createError),
+          form,
+        ),
+    },
   })
-  const update = useResourceMutation({
-    mutation: siteWebhooksUpdateMutation(),
-    errorTitle: t(($) => $.settings.webhooks.saveError),
-    form,
-    onDone,
+  const update = useSiteWebhooksUpdate({
+    mutation: {
+      onSuccess: onDone,
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.webhooks.saveError),
+          form,
+        ),
+    },
   })
   const pending = mutation.isPending || update.isPending
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(values: WebhookValues) {
     const body = values
     if (record) {
-      await update.mutateAsync({ path: { workspaceId, webhookId: record.id }, body })
+      await update.mutateAsync({ workspaceId, webhookId: record.id, data: body })
     } else {
-      await mutation.mutateAsync({ path: { workspaceId }, body })
+      await mutation.mutateAsync({ workspaceId, data: body })
     }
   }
 

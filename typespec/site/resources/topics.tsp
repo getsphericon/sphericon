@@ -1,5 +1,3 @@
-import "../../common/cursor-pages.tsp";
-
 using TypeSpec.Http;
 using TypeSpec.Rest;
 using TypeSpec.Rest.Resource;
@@ -7,10 +5,21 @@ using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 
-/** Request body for renaming a topic from the console: the /api body, which a console write never gives a `revision` (ADR 0205) */
-@takesTheRead(SiteTopicResource)
+/** Editable values for creating a Topic in the console. */
+model SiteCreateTopicInput {
+  @minLength(1)
+  name: Name;
+}
+
+/** Replacement editable values for renaming a Topic in the console. */
 model SiteUpdateTopicInput {
-  ...UpdateTopicInput;
+  @minLength(1)
+  name: Name;
+}
+
+/** The ID of the Topic created in the console. */
+model SiteCreatedTopic {
+  id: EntityId;
 }
 
 /** An Automation that belongs to a topic, as the topic's page lists it (ADR 0276) */
@@ -40,7 +49,7 @@ model SiteTopicBroadcast {
   sendState: BroadcastSendState;
 }
 
-/** Topic resource used by the site UI (ADR 0276) */
+/** Topic row in the console list (ADR 0276) */
 @resource("topics")
 @segment("topics")
 @parentResource(SiteWorkspaceResource)
@@ -55,14 +64,11 @@ model SiteTopicResource {
   /** When the topic was archived; null while it is kept */
   archivedAt: Timestamp | null;
 
-  /** The kept Automations that belong to the topic, by id: what the topic's page lists. Filled by a read, empty in the answer of a write */
+  /** The kept Automations that belong to the Topic, ordered by ID */
   automations: SiteTopicAutomation[];
 
-  /** The kept Broadcasts that belong to the topic, by id: what the topic's page lists. Filled by a read, empty in the answer of a write */
+  /** The kept Broadcasts that belong to the Topic, ordered by ID */
   broadcasts: SiteTopicBroadcast[];
-
-  /** The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205) */
-  revision: Revision;
 
   /** Creation timestamp */
   createdAt: Timestamp;
@@ -71,13 +77,100 @@ model SiteTopicResource {
   updatedAt: Timestamp;
 }
 
+/** Paging parameters for the console's Topic lists. */
+model SiteTopicPageQuery {
+  /** Page number (1-based). */
+  @query @minValue(1) page?: int32 = 1;
+
+  /** Page size. */
+  @query
+  @minValue(1)
+  @maxValue(100)
+  pageSize?: int32 = 25;
+}
+
+/** One page of a console Topic list. */
+model SiteTopicPage<Row> {
+  /** Topic rows for this page. */
+  items: Row[];
+
+  /** Page number (1-based). */
+  page: int32;
+
+  /** Page size. */
+  pageSize: int32;
+
+  /** Total number of matching Topics. */
+  totalItems: int32;
+
+  /** Total number of pages. */
+  totalPages: int32;
+}
+
 @tag("Site Topics")
-interface SiteTopics
-  extends WorkspaceCrudArchivable<
-      SiteTopicResource,
-      CreateTopicInput,
-      SiteUpdateTopicInput,
-      #[],
-      #[],
-      ArchivedFilter & SiteListSearch
-    > {}
+interface SiteTopics {
+  /** List Topics in the Workspace. */
+  @listsResource(SiteTopicResource)
+  @get
+  @autoRoute
+  @requiresPermissions(#[])
+  list(
+    ...ResourceCollectionParameters<SiteTopicResource>,
+    ...SiteTopicPageQuery,
+
+    /** Lists archived Topics instead of kept Topics when true. */
+    @query archived?: boolean,
+
+    ...SiteListSearch,
+  ): SiteTopicPage<SiteTopicResource> | SiteErrorResponse;
+
+  /** Create a Topic from its name. */
+  @createsResource(SiteTopicResource)
+  @post
+  @autoRoute
+  @requiresPermissions(#[])
+  create(
+    ...ResourceCollectionParameters<SiteTopicResource>,
+    @body body: SiteCreateTopicInput,
+  ):
+    | {
+        @statusCode statusCode: 201;
+        @body body: SiteCreatedTopic;
+      }
+    | SiteErrorResponse;
+
+  /** Resolve the label and availability of a saved Topic. */
+  @readsResource(SiteTopicResource)
+  @get
+  @autoRoute
+  @requiresPermissions(#[])
+  get(...ResourceParameters<SiteTopicResource>):
+    | SiteTopicChoice
+    | SiteErrorResponse;
+
+  /** Replace a kept Topic's editable values. */
+  @updatesResource(SiteTopicResource)
+  @put
+  @autoRoute
+  @requiresPermissions(#[])
+  update(
+    ...ResourceParameters<SiteTopicResource>,
+    @body body: SiteUpdateTopicInput,
+  ): NoContentResponse | SiteErrorResponse;
+
+  /** Archive a Topic. Refused while live work uses it. */
+  @action("archive")
+  @autoRoute
+  @requiresPermissions(#[])
+  archive(...ResourceParameters<SiteTopicResource>):
+    | NoContentResponse
+    | SiteErrorResponse;
+
+  /** Restore an archived Topic. Refused while a kept Topic has its name. */
+  @action("unarchive")
+  @autoRoute
+  @requiresPermissions(#[])
+  unarchive(...ResourceParameters<SiteTopicResource>):
+    | NoContentResponse
+    | SiteErrorResponse;
+}

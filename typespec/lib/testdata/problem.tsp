@@ -1,8 +1,8 @@
 // `@everyOperationDeclares("problem")`, as every surface but the Telemetry report declares it: every
 // operation answers its errors with the one Problem, as its `default` response (ADR 0103).
 import "@typespec/http";
-import "../../common/scalars.tsp";
-import "../../common/errors.tsp";
+import "../../external/transport/scalars.tsp";
+import "../../external/transport/errors.tsp";
 
 using TypeSpec.Http;
 using Sphericon;

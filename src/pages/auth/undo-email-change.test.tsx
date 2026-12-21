@@ -1,7 +1,10 @@
+import { http } from 'msw'
+import type { PathParams } from 'msw'
 import { StrictMode } from 'react'
 import { expect, test } from 'vitest'
 
-import { handleSiteAuthEmailChangeReversalsCreate } from '../../generated/site/msw.gen.ts'
+import type { SiteUndoEmailChangeInput } from '../../generated/site-orval/models.ts'
+import { getSiteAuthEmailChangeReversalsCreateUrl } from '../../generated/site-orval/site-auth/site-auth.ts'
 import { Route as forgotPasswordRoute } from '../../routes/forgot-password.tsx'
 import { Route as undoEmailChangeRoute } from '../../routes/undo-email-change.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -16,7 +19,12 @@ const MOUNT = withSearch(mount, { token: 'tok-n' })
 
 test('restores the email once and offers password reset', async () => {
   const bodies: unknown[] = []
-  worker.use(handleSiteAuthEmailChangeReversalsCreate(recording(bodies, {})))
+  worker.use(
+    http.post<PathParams, SiteUndoEmailChangeInput>(
+      getSiteAuthEmailChangeReversalsCreateUrl(),
+      recording(bodies, {}),
+    ),
+  )
   const { screen } = await renderWithRouter(
     <StrictMode>
       <UndoEmailChangePage />

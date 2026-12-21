@@ -1,23 +1,26 @@
 import { useQuery } from '@tanstack/react-query'
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
 import {
-  siteTemplatesGetOptions,
-  siteTemplatesListOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+  SiteTemplatesUpdateBody as zSiteTemplatesUpdateBody,
+  SiteTemplatesUpdateResponse as zSiteTemplatesUpdateResponse,
+} from '../../generated/site-orval/forms.ts'
+import type {
+  SiteCreateTemplateInput,
+  SiteUpdateTemplateInput,
+} from '../../generated/site-orval/models.ts'
+import { getSiteBrandKitGetMockHandler } from '../../generated/site-orval/site-brand-kit/site-brand-kit.msw.ts'
+import { getSiteTemplatesListMockHandler } from '../../generated/site-orval/site-templates/site-templates.msw.ts'
 import {
-  handleSiteBrandKitGet,
-  handleSiteTemplatesCreate,
-  handleSiteTemplatesGet,
-  handleSiteTemplatesList,
-  handleSiteTemplatesUpdate,
-} from '../../generated/site/msw.gen.ts'
-import {
-  zSiteTemplatesUpdateBody,
-  zSiteTemplatesUpdateResponse,
-} from '../../generated/site/zod.gen.ts'
+  getSiteTemplatesCreateUrl,
+  getSiteTemplatesGetQueryOptions,
+  getSiteTemplatesGetUrl,
+  getSiteTemplatesListQueryOptions,
+  getSiteTemplatesListUrl,
+  getSiteTemplatesUpdateUrl,
+} from '../../generated/site-orval/site-templates/site-templates.ts'
 import { Route as templatesEditRoute } from '../../routes/workspaces/$workspaceId/templates/$templateId/edit.tsx'
 import { Route as templatesCreateRoute } from '../../routes/workspaces/$workspaceId/templates/new.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -30,11 +33,11 @@ import {
   DEFAULT_FOOTER,
   UNSAVED_BRAND_KIT,
 } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { recording, requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
 import { routeMount } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { TemplateCreatePage, TemplateEditPage } from './resource.tsx'
 
@@ -56,12 +59,12 @@ const LIST_REQUEST = 'GET /site/workspaces/101/templates'
 const DETAIL_REQUEST = `GET /site/workspaces/101/templates/${testId(7)}`
 
 function ListProbe() {
-  useQuery(siteTemplatesListOptions({ path: { workspaceId: '101' } }))
+  useQuery(getSiteTemplatesListQueryOptions('101'))
   return null
 }
 
 function DetailProbe() {
-  useQuery(siteTemplatesGetOptions({ path: { workspaceId: '101', templateId: testId(7) } }))
+  useQuery(getSiteTemplatesGetQueryOptions('101', testId(7)))
   return null
 }
 
@@ -69,9 +72,12 @@ test('creating a template sends the form as it is, refreshes the list and opens 
   const bodies: unknown[] = []
   const listRequests: string[] = []
   worker.use(
-    handleSiteBrandKitGet({ body: UNSAVED_BRAND_KIT }),
-    handleSiteTemplatesCreate(recording(bodies, { id: testId(42), name: 'Welcome' }, 201)),
-    handleSiteTemplatesList(({ request }) => {
+    getSiteBrandKitGetMockHandler(UNSAVED_BRAND_KIT),
+    http.post<{ workspaceId: string }, SiteCreateTemplateInput>(
+      getSiteTemplatesCreateUrl(':workspaceId'),
+      recording(bodies, { id: testId(42), name: 'Welcome' }, 201),
+    ),
+    http.get<{ workspaceId: string }>(getSiteTemplatesListUrl(':workspaceId'), ({ request }) => {
       listRequests.push(requestTarget(request))
       return HttpResponse.json(page([]))
     }),
@@ -116,9 +122,12 @@ test('creating a template sends the form as it is, refreshes the list and opens 
 test('a template is created with the purpose chosen', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteBrandKitGet({ body: UNSAVED_BRAND_KIT }),
-    handleSiteTemplatesCreate(recording(bodies, { id: testId(43), name: 'Receipt' }, 201)),
-    handleSiteTemplatesList({ body: page([]) }),
+    getSiteBrandKitGetMockHandler(UNSAVED_BRAND_KIT),
+    http.post<{ workspaceId: string }, SiteCreateTemplateInput>(
+      getSiteTemplatesCreateUrl(':workspaceId'),
+      recording(bodies, { id: testId(43), name: 'Receipt' }, 201),
+    ),
+    getSiteTemplatesListMockHandler(page([])),
   )
 
   const { screen } = await renderWithRouter(<TemplateCreatePage />, CREATE_ROUTE)
@@ -136,9 +145,12 @@ test('a template is created with the purpose chosen', async () => {
 test('switching the purpose adds or removes the footer and keeps what was typed', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteBrandKitGet({ body: UNSAVED_BRAND_KIT }),
-    handleSiteTemplatesCreate(recording(bodies, { id: testId(44), name: 'Receipt' }, 201)),
-    handleSiteTemplatesList({ body: page([]) }),
+    getSiteBrandKitGetMockHandler(UNSAVED_BRAND_KIT),
+    http.post<{ workspaceId: string }, SiteCreateTemplateInput>(
+      getSiteTemplatesCreateUrl(':workspaceId'),
+      recording(bodies, { id: testId(44), name: 'Receipt' }, 201),
+    ),
+    getSiteTemplatesListMockHandler(page([])),
   )
   const footer = /If you no longer wish to receive these emails/
 
@@ -172,11 +184,14 @@ test('switching the purpose adds or removes the footer and keeps what was typed'
 test('a blank name is refused under its field, and nothing is created', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteBrandKitGet({ body: UNSAVED_BRAND_KIT }),
-    handleSiteTemplatesCreate(async ({ request }) => {
-      bodies.push(await request.json())
-      return problem(400, { title: 'Unprocessable', errors: { name: ['Name is required'] } })
-    }),
+    getSiteBrandKitGetMockHandler(UNSAVED_BRAND_KIT),
+    http.post<{ workspaceId: string }, SiteCreateTemplateInput>(
+      getSiteTemplatesCreateUrl(':workspaceId'),
+      async ({ request }) => {
+        bodies.push(await request.json())
+        return siteRefusal(400, { fields: { name: 'Name is required' } })
+      },
+    ),
   )
 
   const { screen, router } = await renderWithRouter(<TemplateCreatePage />, CREATE_ROUTE)
@@ -220,8 +235,14 @@ test('saving a template keeps a nested unsubscribe link usable after editing', a
     },
   ]
   worker.use(
-    handleSiteTemplatesGet(() => HttpResponse.json({ ...STORED, doc })),
-    handleSiteTemplatesUpdate(recording(bodies, { ...STORED, revision: 2 })),
+    http.get<{ workspaceId: string; templateId: string }>(
+      getSiteTemplatesGetUrl(':workspaceId', ':templateId'),
+      () => HttpResponse.json({ ...STORED, doc }),
+    ),
+    http.put<{ workspaceId: string; templateId: string }, SiteUpdateTemplateInput>(
+      getSiteTemplatesUpdateUrl(':workspaceId', ':templateId'),
+      recording(bodies, { ...STORED, revision: 2 }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<TemplateEditPage />, EDIT_ROUTE)
@@ -239,16 +260,22 @@ test('editing shows a loader, then the Template as read; a cleared field is sent
   const detailRequests: string[] = []
   const detailGate = requestGate()
   worker.use(
-    handleSiteTemplatesUpdate(recording(bodies, { ...STORED, subject: '', revision: 2 })),
-    handleSiteTemplatesList(({ request }) => {
+    http.put<{ workspaceId: string; templateId: string }, SiteUpdateTemplateInput>(
+      getSiteTemplatesUpdateUrl(':workspaceId', ':templateId'),
+      recording(bodies, { ...STORED, subject: '', revision: 2 }),
+    ),
+    http.get<{ workspaceId: string }>(getSiteTemplatesListUrl(':workspaceId'), ({ request }) => {
       listRequests.push(requestTarget(request))
       return HttpResponse.json(page([]))
     }),
-    handleSiteTemplatesGet(async ({ request }) => {
-      detailRequests.push(requestTarget(request))
-      await detailGate.hold()
-      return HttpResponse.json(STORED)
-    }),
+    http.get<{ workspaceId: string; templateId: string }>(
+      getSiteTemplatesGetUrl(':workspaceId', ':templateId'),
+      async ({ request }) => {
+        detailRequests.push(requestTarget(request))
+        await detailGate.hold()
+        return HttpResponse.json(STORED)
+      },
+    ),
   )
 
   const { screen } = await renderWithRouter(
@@ -287,11 +314,17 @@ test('a save shows the warnings it answers, each with its message and element', 
   const after = { ...STORED, revision: 2, warnings: [missingAlt] }
   let current: typeof before | typeof after = before
   worker.use(
-    handleSiteTemplatesUpdate(() => {
-      current = after
-      return HttpResponse.json(after)
-    }),
-    handleSiteTemplatesGet(() => HttpResponse.json(current)),
+    http.put<{ workspaceId: string; templateId: string }, SiteUpdateTemplateInput>(
+      getSiteTemplatesUpdateUrl(':workspaceId', ':templateId'),
+      () => {
+        current = after
+        return HttpResponse.json(after)
+      },
+    ),
+    http.get<{ workspaceId: string; templateId: string }>(
+      getSiteTemplatesGetUrl(':workspaceId', ':templateId'),
+      () => HttpResponse.json(current),
+    ),
   )
 
   const { screen } = await renderWithRouter(<TemplateEditPage />, EDIT_ROUTE)
@@ -310,9 +343,13 @@ test('a save shows the warnings it answers, each with its message and element', 
 test('a footer tag in a transactional template is refused under the document, and nothing is saved', async () => {
   const refusal = 'A transactional template has no footer, so it cannot use the footer tags'
   worker.use(
-    handleSiteTemplatesGet(() => HttpResponse.json({ ...STORED, purpose: 'transactional' })),
-    handleSiteTemplatesUpdate(() =>
-      problem(400, { title: 'Unprocessable', errors: { doc: [refusal] } }),
+    http.get<{ workspaceId: string; templateId: string }>(
+      getSiteTemplatesGetUrl(':workspaceId', ':templateId'),
+      () => HttpResponse.json({ ...STORED, purpose: 'transactional' }),
+    ),
+    http.put<{ workspaceId: string; templateId: string }, SiteUpdateTemplateInput>(
+      getSiteTemplatesUpdateUrl(':workspaceId', ':templateId'),
+      () => siteRefusal(400, { fields: { doc: refusal } }),
     ),
   )
 
@@ -328,12 +365,18 @@ test('a footer tag in a transactional template is refused under the document, an
 test('leaving with changes asks, and after a Save leaving asks nothing', async () => {
   let current = STORED
   worker.use(
-    handleSiteTemplatesGet(() => HttpResponse.json(current)),
-    handleSiteTemplatesUpdate(async ({ request }) => {
-      const body = zSiteTemplatesUpdateBody.parse(await request.json())
-      current = zSiteTemplatesUpdateResponse.parse({ ...STORED, ...body, revision: 2 })
-      return HttpResponse.json(current)
-    }),
+    http.get<{ workspaceId: string; templateId: string }>(
+      getSiteTemplatesGetUrl(':workspaceId', ':templateId'),
+      () => HttpResponse.json(current),
+    ),
+    http.put<{ workspaceId: string; templateId: string }, SiteUpdateTemplateInput>(
+      getSiteTemplatesUpdateUrl(':workspaceId', ':templateId'),
+      async ({ request }) => {
+        const body = zSiteTemplatesUpdateBody.parse(await request.json())
+        current = zSiteTemplatesUpdateResponse.parse({ ...STORED, ...body, revision: 2 })
+        return HttpResponse.json(current)
+      },
+    ),
   )
   const { screen, router } = await renderWithRouter(<TemplateEditPage />, EDIT_ROUTE)
   await screen.getByText('Welcome to the course').click()

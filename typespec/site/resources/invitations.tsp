@@ -97,7 +97,7 @@ namespace SiteInvitations {
         @statusCode statusCode: 200;
         @body body: SiteInvitationResource[];
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Invite email addresses with one role; each accept link is returned once. The Workspace may
    * invite a limited number of addresses a day: a request that would pass it is refused whole (409)
@@ -114,7 +114,7 @@ namespace SiteInvitations {
         @statusCode statusCode: 201;
         @body body: SiteCreateInvitationsResponse;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Renew a pending invitation: a fresh link that ends the old one, mailed best-effort and returned
    * once. It counts against the daily limit as an invite does (409 past it). */
@@ -126,7 +126,7 @@ namespace SiteInvitations {
         @statusCode statusCode: 200;
         @body body: SiteIssuedInvitation;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Revoke a pending invitation */
   @deletesResource(SiteInvitationResource)
@@ -135,7 +135,7 @@ namespace SiteInvitations {
   @requiresPermissions(#[Permission.membersManage])
   op delete(...ResourceParameters<SiteInvitationResource>):
     | NoContentResponse
-    | Problem;
+    | SiteErrorResponse;
 }
 
 /** What an invite link reveals before acceptance, for rendering the accept page */
@@ -179,7 +179,7 @@ namespace SitePublicInvitations {
         @statusCode statusCode: 200;
         @body body: SiteInvitationLookupResult;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Accept an invite: create or complete the User, or attach the signed-in Verified
    * User, and create the Membership. 401 without a session and 403 for another User's
@@ -190,5 +190,5 @@ namespace SitePublicInvitations {
   @rateLimited("human")
   op accept(@path token: string, @body body: SiteAcceptInvitationInput):
     | OkResponse
-    | Problem;
+    | SiteErrorResponse;
 }

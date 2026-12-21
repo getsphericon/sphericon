@@ -65,7 +65,7 @@ func TestSiteRevertRefusesARuleNeverPublished(t *testing.T) {
 	})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Equal(t, "no unpublished changes to revert", refused.Detail.Or(""))
+	assert.Equal(t, "no unpublished changes to revert", testhelper.SiteMessage(refused))
 }
 
 func TestSiteRulePublicationDecisionAndReviewedRevision(t *testing.T) {

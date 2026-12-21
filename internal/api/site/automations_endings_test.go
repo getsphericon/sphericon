@@ -66,10 +66,10 @@ func TestSiteEndingFilterRefusesATestOfTheContactByItsPath(t *testing.T) {
 	}{
 		{"in an exit", func(body, filter map[string]any) {
 			body["exitEvents"] = []any{map[string]any{"selection": map[string]any{"kind": "customer", "action": "order.closed"}, "filter": filter}}
-		}, "/exitEvents/0/filter/entries/1/entries/0"},
+		}, "exitEvents[0].filter.entries[1].entries[0]"},
 		{"in the goal", func(body, filter map[string]any) {
 			body["goalEvent"] = map[string]any{"selection": map[string]any{"kind": "customer", "action": "order.closed"}, "filter": filter}
-		}, "/goalEvent/filter/entries/1/entries/0"},
+		}, "goalEvent.filter.entries[1].entries[0]"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			env := testhelper.Setup(t)
@@ -81,7 +81,7 @@ func TestSiteEndingFilterRefusesATestOfTheContactByItsPath(t *testing.T) {
 				siteapi.SiteAutomationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 
 			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-			assert.Equal(t, []string{tc.path}, slices.Collect(maps.Keys(testhelper.FieldDetails(refused.Errors))))
+			assert.Equal(t, []string{tc.path}, slices.Collect(maps.Keys(map[string]string(refused.Fields))))
 		})
 	}
 }
@@ -98,7 +98,7 @@ func TestSiteGoalFilterRefusesAnUnknownTag(t *testing.T) {
 		siteapi.SiteAutomationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, refused.Detail.Or(""), `"no-such-tag"`)
+	assert.Contains(t, testhelper.SiteMessage(refused), `"no-such-tag"`)
 }
 
 // An exit or goal event is a closed object (ADR 0148): a property the contract does not declare is
@@ -113,7 +113,7 @@ func TestSiteEndingRefusesAPropertyTheContractDoesNotDeclare(t *testing.T) {
 		siteapi.SiteAutomationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, []string{unknownProperty}, testhelper.FieldDetails(refused.Errors)["/exitEvents/0/kind"])
+	assert.Equal(t, unknownProperty, map[string]string(refused.Fields)["exitEvents[0].kind"])
 }
 
 func TestSiteScopedUnsubscribeExitRoundTrips(t *testing.T) {

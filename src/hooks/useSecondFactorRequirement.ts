@@ -1,35 +1,34 @@
 import { useTranslation } from 'react-i18next'
 
 import {
-  siteWorkspacesLiftSecondFactorRequirementMutation,
-  siteWorkspacesRequireSecondFactorMutation,
-} from '../generated/site/@tanstack/react-query.gen.ts'
-import { useResourceMutation } from './useResourceMutation.ts'
+  useSiteWorkspacesRequireSecondFactor,
+  useSiteWorkspacesLiftSecondFactorRequirement,
+} from '../generated/site-orval/site-workspaces/site-workspaces.ts'
+import { useMutationFeedback } from './useMutationFeedback.ts'
 
 // useRequireSecondFactor switches a Workspace's Two-factor requirement (ADR 0020) on and
 // refreshes the Workspace list, which carries the requirement and the signed-in User's grace.
 // Owner and Admin only; the server refuses a Member.
 export function useRequireSecondFactor() {
-  return useResourceMutation({
-    mutation: siteWorkspacesRequireSecondFactorMutation(),
-    ...useRequirementTexts(),
-  })
+  return useSiteWorkspacesRequireSecondFactor({ mutation: useRequirementFeedback() })
 }
 
 // useLiftSecondFactorRequirement switches the requirement off: the one operation a User the
 // requirement withholds may still perform in the Workspace.
 export function useLiftSecondFactorRequirement() {
-  return useResourceMutation({
-    mutation: siteWorkspacesLiftSecondFactorRequirementMutation(),
-    ...useRequirementTexts(),
-  })
+  return useSiteWorkspacesLiftSecondFactorRequirement({ mutation: useRequirementFeedback() })
 }
 
-// useRequirementTexts is what both switches tell the User.
-function useRequirementTexts() {
+// useRequirementFeedback is what both switches tell the User.
+function useRequirementFeedback() {
   const { t } = useTranslation()
+  const feedback = useMutationFeedback()
   return {
-    successMessage: t(($) => $.secondFactorRequirement.saved),
-    errorTitle: t(($) => $.secondFactorRequirement.errorTitle),
+    onSuccess: () => feedback.success(t(($) => $.secondFactorRequirement.saved)),
+    onError: (error: unknown) =>
+      feedback.error(
+        error,
+        t(($) => $.secondFactorRequirement.errorTitle),
+      ),
   }
 }

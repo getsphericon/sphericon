@@ -1,12 +1,12 @@
 import type * as z from 'zod'
 
 import { emptyGroup } from '../../components/conditions/condition.ts'
-import { RuleActionType } from '../../generated/site/types.gen.ts'
 import {
-  zSiteCreateRuleInput,
-  zSiteRuleActionInput,
-  zSiteUpdateRuleInput,
-} from '../../generated/site/zod.gen.ts'
+  SiteCreateRuleInput as zSiteCreateRuleInput,
+  SiteRuleActionInput as zSiteRuleActionInput,
+  SiteUpdateRuleInput as zSiteUpdateRuleInput,
+} from '../../generated/site-orval/forms.ts'
+import { RuleActionType } from '../../generated/site-orval/models.ts'
 
 // The Rule the form edits is the /site Rule as it is (ADR 0203, ADR 0206): an edit starts from the
 // read Rule, whose Trigger events, Condition and Actions are the version an edit starts from, and a
@@ -15,10 +15,9 @@ import {
 
 // What the form holds is the update's input, which its schema checks: every field of an Action
 // given as a read gives them, and the Condition as the query builder holds it (a widget's own shape,
-// ADR 0206: a count or a property's key is blank while it is typed), which the schema refuses until
-// it is a Condition. The generated schema reaches a Condition's entries through a lazy schema typed
-// any, so the form's type of a Condition stops at its entries, as TanStack Form's field names need:
-// they are every path of the values, and a recursive type has no end of them.
+// ADR 0206: a count or a property's key is blank while it is typed). The generated recursive
+// schemas accept unknown inputs, so TanStack Form does not have to compute field names inside
+// the tree. The Condition builders bind those fields and edit the draft.
 export type RuleValues = z.input<typeof zSiteUpdateRuleInput>
 
 // A new Rule and a new Action start from the create model's defaults, as the contract declares
@@ -26,4 +25,4 @@ export type RuleValues = z.input<typeof zSiteUpdateRuleInput>
 // default Condition (its server generator implements none for an object) and reads a new Rule's
 // left out as the empty group, which matches every Contact: the builder starts from that group.
 export const blankRule: RuleValues = { ...zSiteCreateRuleInput.parse({}), condition: emptyGroup }
-export const newAction = () => zSiteRuleActionInput.parse({ type: RuleActionType.APPLY_TAG })
+export const newAction = () => zSiteRuleActionInput.parse({ type: RuleActionType.apply_tag })

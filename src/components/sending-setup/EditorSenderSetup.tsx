@@ -3,7 +3,10 @@ import { useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import type { IntegrationChannel, SiteIntegrationResource } from '../../generated/site/types.gen.ts'
+import type {
+  IntegrationChannel,
+  SiteIntegrationResource,
+} from '../../generated/site-orval/models.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { Route as sendingProvidersRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
 import { can } from '../../utils/permissions.ts'

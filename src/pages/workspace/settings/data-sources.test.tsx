@@ -1,27 +1,33 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { beforeEach, expect, onTestFinished, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
-import {
-  handleSiteAttentionGet,
-  handleSiteConnectionsCatalog,
-  handleSiteEventSourcesAddInput,
-  handleSiteEventSourcesDisable,
-  handleSiteEventSourcesIssueKey,
-  handleSiteEventSourcesList,
-  handleSiteEventSourcesRevokeKeys,
-  handleSiteConnectionsList,
-  handleSiteDataSourcesList,
-  handleSiteLiveEventsList,
-  handleSitePersonalTokensList,
-  handleSiteTokensList,
-  handleSiteWorkspacesList,
-} from '../../../generated/site/msw.gen.ts'
+import { getSiteLiveEventsListMockHandler } from '../../../generated/site-orval/live-events/live-events.msw.ts'
 import type {
   SiteDataSourceSummary,
   SiteEventSourceResource,
   SiteProviderCatalogEntry,
-} from '../../../generated/site/types.gen.ts'
+  SiteCreateEventSourceInput,
+} from '../../../generated/site-orval/models.ts'
+import { getSiteAttentionGetMockHandler } from '../../../generated/site-orval/site-attention/site-attention.msw.ts'
+import { getSiteAttentionGetUrl } from '../../../generated/site-orval/site-attention/site-attention.ts'
+import {
+  getSiteConnectionsListMockHandler,
+  getSiteConnectionsCatalogMockHandler,
+} from '../../../generated/site-orval/site-connections/site-connections.msw.ts'
+import { getSiteDataSourcesListMockHandler } from '../../../generated/site-orval/site-data-sources/site-data-sources.msw.ts'
+import { getSiteDataSourcesListUrl } from '../../../generated/site-orval/site-data-sources/site-data-sources.ts'
+import { getSiteEventSourcesListMockHandler } from '../../../generated/site-orval/site-event-sources/site-event-sources.msw.ts'
+import {
+  getSiteEventSourcesListUrl,
+  getSiteEventSourcesAddInputUrl,
+  getSiteEventSourcesDisableUrl,
+  getSiteEventSourcesRevokeKeysUrl,
+  getSiteEventSourcesIssueKeyUrl,
+} from '../../../generated/site-orval/site-event-sources/site-event-sources.ts'
+import { getSitePersonalTokensListMockHandler } from '../../../generated/site-orval/site-personal-tokens/site-personal-tokens.msw.ts'
+import { getSiteTokensListMockHandler } from '../../../generated/site-orval/site-tokens/site-tokens.msw.ts'
+import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as apiKeysRoute } from '../../../routes/workspaces/$workspaceId/settings/api-keys.tsx'
 import { Route as backendRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/backend.tsx'
 import { Route as guideRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/guides/$providerId.tsx'
@@ -86,7 +92,7 @@ const workflow: SiteProviderCatalogEntry = siteProvider({
 })
 
 beforeEach(() => {
-  worker.use(handleSiteEventSourcesList({ body: [] }), handleSiteDataSourcesList({ body: [] }))
+  worker.use(getSiteEventSourcesListMockHandler([]), getSiteDataSourcesListMockHandler([]))
 })
 
 function summary(overrides: Partial<SiteDataSourceSummary> = {}): SiteDataSourceSummary {
@@ -105,10 +111,10 @@ function summary(overrides: Partial<SiteDataSourceSummary> = {}): SiteDataSource
 
 test('a new Workspace can find Website and Mobile app setup before its first event', async () => {
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace()] }),
-    handleSiteLiveEventsList({ body: page([]) }),
-    handleSiteConnectionsList({ body: [] }),
-    handleSiteConnectionsCatalog({ body: [] }),
+    getSiteWorkspacesListMockHandler([workspace()]),
+    getSiteLiveEventsListMockHandler(page([])),
+    getSiteConnectionsListMockHandler([]),
+    getSiteConnectionsCatalogMockHandler([]),
   )
   const { screen } = await renderWithRouter(<DataSourcesPage />, {
     ...routeMount(dataSourcesRoute, { workspaceId: '101' }),
@@ -147,13 +153,11 @@ test('a new Workspace can find Website and Mobile app setup before its first eve
 
 test('groups the available ways to add a data source', async () => {
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace({ permissions: ['event_sources:manage'] })] }),
-    handleSiteLiveEventsList({ body: page([]) }),
-    handleSiteConnectionsList({ body: [] }),
-    handleSiteEventSourcesList({ body: [] }),
-    handleSiteConnectionsCatalog({
-      body: [segment, SHOPIFY_SETUP_PROVIDER, workflow],
-    }),
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['event_sources:manage'] })]),
+    getSiteLiveEventsListMockHandler(page([])),
+    getSiteConnectionsListMockHandler([]),
+    getSiteEventSourcesListMockHandler([]),
+    getSiteConnectionsCatalogMockHandler([segment, SHOPIFY_SETUP_PROVIDER, workflow]),
   )
   const { screen } = await renderWithRouter(<DataSourcesPage />, {
     ...routeMount(dataSourcesRoute, { workspaceId: '101' }),
@@ -195,10 +199,10 @@ test('groups the available ways to add a data source', async () => {
 
 test('the HTTP API tile opens the curl sample without a list of SDKs', async () => {
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace()] }),
-    handleSiteLiveEventsList({ body: page([]) }),
-    handleSiteConnectionsList({ body: [] }),
-    handleSiteConnectionsCatalog({ body: [] }),
+    getSiteWorkspacesListMockHandler([workspace()]),
+    getSiteLiveEventsListMockHandler(page([])),
+    getSiteConnectionsListMockHandler([]),
+    getSiteConnectionsCatalogMockHandler([]),
   )
   const { screen } = await renderWithRouter(<DataSourcesPage />, {
     ...routeMount(dataSourcesRoute, { workspaceId: '101' }),
@@ -223,10 +227,10 @@ test('the HTTP API tile opens the curl sample without a list of SDKs', async () 
 
 test('a Member can open the one platform guide from the catalog without granting access', async () => {
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace({ permissions: [] })] }),
-    handleSiteLiveEventsList({ body: page([]) }),
-    handleSiteConnectionsList({ body: [] }),
-    handleSiteConnectionsCatalog({ body: [segment] }),
+    getSiteWorkspacesListMockHandler([workspace({ permissions: [] })]),
+    getSiteLiveEventsListMockHandler(page([])),
+    getSiteConnectionsListMockHandler([]),
+    getSiteConnectionsCatalogMockHandler([segment]),
   )
   const { screen } = await renderWithRouter(<DataSourcesPage />, {
     ...routeMount(dataSourcesRoute, { workspaceId: '101' }),
@@ -247,38 +251,34 @@ test('a Member can open the one platform guide from the catalog without granting
 
 test('a connected service with several Capabilities has one catalog link and one destination', async () => {
   worker.use(
-    handleSiteDataSourcesList({ body: [summary()] }),
-    handleSiteWorkspacesList({ body: [workspace({ permissions: ['event_sources:manage'] })] }),
-    handleSiteLiveEventsList({ body: page([]) }),
-    handleSiteConnectionsList({ body: [] }),
-    handleSiteConnectionsCatalog({
-      body: [
-        {
-          ...segment,
-          capabilities: [...segment.capabilities, ...SHOPIFY_SETUP_PROVIDER.capabilities],
-          storeProvider: true,
-        },
-      ],
-    }),
-    handleSiteEventSourcesList({
-      body: [
-        {
-          id: testId(7),
-          platform: 'segment',
-          inputId: testId(70),
-          inputName: 'Website feed',
-          enabled: true,
-          archivedAt: null,
-          keyExpiresAt: null,
-          keyLastUsedAt: null,
-          keyPrefix: 'abcdefghij12',
-          keyIssuedAt: '2026-01-01T00:00:00Z',
-          serverOnly: false,
-          lastDeliveredAt: null,
-          createdAt: '2026-01-01T00:00:00Z',
-        },
-      ],
-    }),
+    getSiteDataSourcesListMockHandler([summary()]),
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['event_sources:manage'] })]),
+    getSiteLiveEventsListMockHandler(page([])),
+    getSiteConnectionsListMockHandler([]),
+    getSiteConnectionsCatalogMockHandler([
+      {
+        ...segment,
+        capabilities: [...segment.capabilities, ...SHOPIFY_SETUP_PROVIDER.capabilities],
+        storeProvider: true,
+      },
+    ]),
+    getSiteEventSourcesListMockHandler([
+      {
+        id: testId(7),
+        platform: 'segment',
+        inputId: testId(70),
+        inputName: 'Website feed',
+        enabled: true,
+        archivedAt: null,
+        keyExpiresAt: null,
+        keyLastUsedAt: null,
+        keyPrefix: 'abcdefghij12',
+        keyIssuedAt: '2026-01-01T00:00:00Z',
+        serverOnly: false,
+        lastDeliveredAt: null,
+        createdAt: '2026-01-01T00:00:00Z',
+      },
+    ]),
   )
   const requests: Request[] = []
   const recordRequest = ({ request }: { request: Request }) => {
@@ -325,57 +325,63 @@ test('manages an unfamiliar Event source from the catalog and the configured lis
   let inputs: SiteEventSourceResource[] = []
   const setupSection = { title: 'Forward events', body: 'Use the connection’s Key.' }
   worker.use(
-    handleSiteAttentionGet({ body: { items: [] } }),
-    handleSiteWorkspacesList({ body: [workspace({ permissions: ['event_sources:manage'] })] }),
-    handleSiteLiveEventsList({ body: page([]) }),
-    handleSiteConnectionsList({ body: [] }),
-    handleSiteConnectionsCatalog({
-      body: [
-        {
-          ...segment,
-          providerId,
-          displayName: 'Example Event Feed',
-          documentationUrl: 'https://example.com/event-feed',
-          setupSections: [setupSection],
-          eventSourceSetup: 'eventSource',
-          canAddEventSourceInput: true,
-          eventSourcePaths: {
-            delivery: '/sources/fixture-event-feed',
-            testAuth: '/sources/fixture-event-feed/test-auth',
-            testDelivery: '/sources/fixture-event-feed/test',
-          },
+    getSiteAttentionGetMockHandler({ items: [] }),
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['event_sources:manage'] })]),
+    getSiteLiveEventsListMockHandler(page([])),
+    getSiteConnectionsListMockHandler([]),
+    getSiteConnectionsCatalogMockHandler([
+      {
+        ...segment,
+        providerId,
+        displayName: 'Example Event Feed',
+        documentationUrl: 'https://example.com/event-feed',
+        setupSections: [setupSection],
+        eventSourceSetup: 'eventSource',
+        canAddEventSourceInput: true,
+        eventSourcePaths: {
+          delivery: '/sources/fixture-event-feed',
+          testAuth: '/sources/fixture-event-feed/test-auth',
+          testDelivery: '/sources/fixture-event-feed/test',
         },
-      ],
-    }),
-    handleSiteEventSourcesList(() => HttpResponse.json(inputs)),
-    handleSiteEventSourcesAddInput(async ({ request, params }) => {
-      expect(params.platform).toBe(providerId)
-      const { name, serverOnly = false } = await request.json()
-      const prefix = name.toLowerCase() + '-key'
-      const resource: SiteEventSourceResource = {
-        id: testId(7),
-        platform: providerId,
-        inputId: testId(70 + inputs.length),
-        inputName: name,
-        enabled: true,
-        archivedAt: null,
-        keyExpiresAt: null,
-        keyLastUsedAt: null,
-        keyPrefix: prefix,
-        keyIssuedAt: '2026-01-01T00:00:00Z',
-        serverOnly,
-        lastDeliveredAt: null,
-        createdAt: '2026-01-01T00:00:00Z',
-      }
-      inputs.push(resource)
-      return HttpResponse.json({ resource, key: 'omes_' + prefix + '_secret' }, { status: 201 })
-    }),
-    handleSiteEventSourcesDisable(({ params }) => {
-      expect(params.inputId).toBe(testId(70))
-      inputs = inputs.map((input) => ({ ...input, enabled: input.inputId !== params.inputId }))
-      return new HttpResponse(null, { status: 204 })
-    }),
-    handleSiteDataSourcesList(() =>
+      },
+    ]),
+    http.get<{ workspaceId: string }>(getSiteEventSourcesListUrl(':workspaceId'), () =>
+      HttpResponse.json(inputs),
+    ),
+    http.post<{ workspaceId: string; platform: string }, SiteCreateEventSourceInput>(
+      getSiteEventSourcesAddInputUrl(':workspaceId', ':platform'),
+      async ({ request, params }) => {
+        expect(params.platform).toBe(providerId)
+        const { name, serverOnly = false } = await request.json()
+        const prefix = name.toLowerCase() + '-key'
+        const resource: SiteEventSourceResource = {
+          id: testId(7),
+          platform: providerId,
+          inputId: testId(70 + inputs.length),
+          inputName: name,
+          enabled: true,
+          archivedAt: null,
+          keyExpiresAt: null,
+          keyLastUsedAt: null,
+          keyPrefix: prefix,
+          keyIssuedAt: '2026-01-01T00:00:00Z',
+          serverOnly,
+          lastDeliveredAt: null,
+          createdAt: '2026-01-01T00:00:00Z',
+        }
+        inputs.push(resource)
+        return HttpResponse.json({ resource, key: 'omes_' + prefix + '_secret' }, { status: 201 })
+      },
+    ),
+    http.post<{ workspaceId: string; inputId: string }>(
+      getSiteEventSourcesDisableUrl(':workspaceId', ':inputId'),
+      ({ params }) => {
+        expect(params.inputId).toBe(testId(70))
+        inputs = inputs.map((input) => ({ ...input, enabled: input.inputId !== params.inputId }))
+        return new HttpResponse(null, { status: 204 })
+      },
+    ),
+    http.get<{ workspaceId: string }>(getSiteDataSourcesListUrl(':workspaceId'), () =>
       HttpResponse.json(
         [
           summary({
@@ -462,14 +468,12 @@ test('manages an unfamiliar Event source from the catalog and the configured lis
 
 test('a Member can follow instructions for an unfamiliar workflow and open API access', async () => {
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace({ role: 'member', permissions: [] })] }),
-    handleSiteLiveEventsList({ body: page([]) }),
-    handleSiteConnectionsList({ body: [] }),
-    handleSitePersonalTokensList({ body: [] }),
-    handleSiteTokensList({ body: [] }),
-    handleSiteConnectionsCatalog({
-      body: [{ ...workflow, setup: 'executorUnavailable' }],
-    }),
+    getSiteWorkspacesListMockHandler([workspace({ role: 'member', permissions: [] })]),
+    getSiteLiveEventsListMockHandler(page([])),
+    getSiteConnectionsListMockHandler([]),
+    getSitePersonalTokensListMockHandler([]),
+    getSiteTokensListMockHandler([]),
+    getSiteConnectionsCatalogMockHandler([{ ...workflow, setup: 'executorUnavailable' }]),
   )
   const { screen } = await renderWithRouter(<DataSourcesPage />, {
     ...routeMount(dataSourcesRoute, { workspaceId: '101' }),
@@ -539,37 +543,46 @@ test('a quiet source keeps its delivery history and settings after reconnecting'
   }
   let attention = [quiet]
   worker.use(
-    handleSiteDataSourcesList({
-      body: [
-        summary({
-          connectionCount: 3,
-          enabledCount: 2,
-          attentionCount: 1,
-          lastActivityAt: '2026-01-03T00:00:00Z',
-        }),
-      ],
-    }),
-    handleSiteWorkspacesList({ body: [workspace({ permissions: ['event_sources:manage'] })] }),
-    handleSiteLiveEventsList({ body: page([]) }),
-    handleSiteConnectionsList({ body: [] }),
-    handleSiteConnectionsCatalog({
-      body: [segment, { ...segment, providerId: 'rudderstack', displayName: 'RudderStack' }],
-    }),
-    handleSiteEventSourcesList(() => HttpResponse.json([disabledSibling, listed])),
-    handleSiteAttentionGet(() => HttpResponse.json({ items: attention })),
-    handleSiteEventSourcesRevokeKeys(() => {
-      listed = { ...listed, keyPrefix: null, keyIssuedAt: null }
-      attention = []
-      return new HttpResponse(null, { status: 204 })
-    }),
-    handleSiteEventSourcesIssueKey(() => {
-      listed = { ...listed, keyPrefix: 'klmnopqrst34', keyIssuedAt: '2026-01-03T00:00:00Z' }
-      attention = [quiet]
-      return HttpResponse.json(
-        { key: 'omes_klmnopqrst34_reconnect', resource: listed },
-        { status: 201 },
-      )
-    }),
+    getSiteDataSourcesListMockHandler([
+      summary({
+        connectionCount: 3,
+        enabledCount: 2,
+        attentionCount: 1,
+        lastActivityAt: '2026-01-03T00:00:00Z',
+      }),
+    ]),
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['event_sources:manage'] })]),
+    getSiteLiveEventsListMockHandler(page([])),
+    getSiteConnectionsListMockHandler([]),
+    getSiteConnectionsCatalogMockHandler([
+      segment,
+      { ...segment, providerId: 'rudderstack', displayName: 'RudderStack' },
+    ]),
+    http.get<{ workspaceId: string }>(getSiteEventSourcesListUrl(':workspaceId'), () =>
+      HttpResponse.json([disabledSibling, listed]),
+    ),
+    http.get<{ workspaceId: string }>(getSiteAttentionGetUrl(':workspaceId'), () =>
+      HttpResponse.json({ items: attention }),
+    ),
+    http.delete<{ workspaceId: string; inputId: string }>(
+      getSiteEventSourcesRevokeKeysUrl(':workspaceId', ':inputId'),
+      () => {
+        listed = { ...listed, keyPrefix: null, keyIssuedAt: null }
+        attention = []
+        return new HttpResponse(null, { status: 204 })
+      },
+    ),
+    http.post<{ workspaceId: string; inputId: string }>(
+      getSiteEventSourcesIssueKeyUrl(':workspaceId', ':inputId'),
+      () => {
+        listed = { ...listed, keyPrefix: 'klmnopqrst34', keyIssuedAt: '2026-01-03T00:00:00Z' }
+        attention = [quiet]
+        return HttpResponse.json(
+          { key: 'omes_klmnopqrst34_reconnect', resource: listed },
+          { status: 201 },
+        )
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<DataSourcesPage />, {
     ...routeMount(dataSourcesRoute, { workspaceId: '101' }),
@@ -626,24 +639,22 @@ test('a quiet source keeps its delivery history and settings after reconnecting'
 
 test('a read-only Member sees one disabled service for two stores without observed activity', async () => {
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace({ permissions: [] })] }),
-    handleSiteLiveEventsList({ body: page([]) }),
-    handleSiteConnectionsCatalog({ body: [SHOPIFY_SETUP_PROVIDER] }),
-    handleSiteDataSourcesList({
-      body: [
-        summary({
-          providerId: 'shopify',
-          canViewLiveEvents: false,
-          connectionCount: 2,
-          enabledCount: 0,
-          disabled: true,
-          storeActivity: [
-            { connectionId: testId(45), lastActivityAt: null },
-            { connectionId: testId(46), lastActivityAt: null },
-          ],
-        }),
-      ],
-    }),
+    getSiteWorkspacesListMockHandler([workspace({ permissions: [] })]),
+    getSiteLiveEventsListMockHandler(page([])),
+    getSiteConnectionsCatalogMockHandler([SHOPIFY_SETUP_PROVIDER]),
+    getSiteDataSourcesListMockHandler([
+      summary({
+        providerId: 'shopify',
+        canViewLiveEvents: false,
+        connectionCount: 2,
+        enabledCount: 0,
+        disabled: true,
+        storeActivity: [
+          { connectionId: testId(45), lastActivityAt: null },
+          { connectionId: testId(46), lastActivityAt: null },
+        ],
+      }),
+    ]),
   )
   const { screen } = await renderWithRouter(
     <DataSourcesPage />,
@@ -667,12 +678,14 @@ test('a read-only Member sees one disabled service for two stores without observ
 test('Refresh reads every query the rows are drawn from', async () => {
   let connected: SiteDataSourceSummary[] = []
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace({ permissions: ['event_sources:manage'] })] }),
-    handleSiteLiveEventsList({ body: page([]) }),
-    handleSiteConnectionsList({ body: [] }),
-    handleSiteConnectionsCatalog({ body: [segment] }),
-    handleSiteAttentionGet({ body: { items: [] } }),
-    handleSiteDataSourcesList(() => HttpResponse.json(connected)),
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['event_sources:manage'] })]),
+    getSiteLiveEventsListMockHandler(page([])),
+    getSiteConnectionsListMockHandler([]),
+    getSiteConnectionsCatalogMockHandler([segment]),
+    getSiteAttentionGetMockHandler({ items: [] }),
+    http.get<{ workspaceId: string }>(getSiteDataSourcesListUrl(':workspaceId'), () =>
+      HttpResponse.json(connected),
+    ),
   )
   const { screen } = await renderWithRouter(
     <DataSourcesPage />,

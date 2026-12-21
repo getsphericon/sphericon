@@ -93,7 +93,7 @@ namespace SiteSecondFactor {
         @statusCode statusCode: 200;
         @body body: SiteSecondFactorStatus;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Start enrolling a TOTP Second factor, proving the password: creates a pending
    * secret (replacing an earlier pending one). It counts as a Second factor only
@@ -107,7 +107,7 @@ namespace SiteSecondFactor {
         @statusCode statusCode: 200;
         @body body: SiteSecondFactorEnrollment;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Confirm the pending enrollment with the password and a code from the app. On
    * success the Second factor is active, every other session ends and the acting
@@ -125,7 +125,7 @@ namespace SiteSecondFactor {
 
         @body body: SiteRecoveryCodes;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Replace the Recovery codes with a fresh set (the previous set stops working).
    * Every other session ends; the acting one continues under the cookie set here.
@@ -142,7 +142,7 @@ namespace SiteSecondFactor {
 
         @body body: SiteRecoveryCodes;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Disable the Second factor, proving the password and a current code. Every
    * other session ends; the acting one continues under the cookie set here. 403 on
@@ -156,5 +156,5 @@ namespace SiteSecondFactor {
         /** The acting session reissued under the new session epoch */
         @header("Set-Cookie") setCookie: string;
       }
-    | Problem;
+    | SiteErrorResponse;
 }

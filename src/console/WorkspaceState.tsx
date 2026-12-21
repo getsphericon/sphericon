@@ -1,7 +1,7 @@
 import { Badge, Group } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
-import type { StaffWorkspaceResource } from '../generated/staffee/types.gen.ts'
+import type { StaffWorkspaceResource } from '../generated/staffee-orval/models.ts'
 
 // A Workspace's state: suspended or active, and whether it is warned or exempt, on the list and
 // on its page's status line.

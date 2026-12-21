@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import type {
   AutomationStructuralWarning,
   AutomationWarningSetting,
-} from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
 import type { FlowStep } from './definition.ts'
 import { messageSubject } from './messageSteps.ts'
 import { useStepInfo } from './stepKinds.ts'

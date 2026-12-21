@@ -1,11 +1,9 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
-import {
-  handleSiteCapturedMessagesDelete,
-  handleSiteCapturedMessagesGet,
-} from '../../generated/site/msw.gen.ts'
-import type { SiteCapturedMessageResource } from '../../generated/site/types.gen.ts'
+import type { SiteCapturedMessageResource } from '../../generated/site-orval/models.ts'
+import { getSiteCapturedMessagesGetMockHandler } from '../../generated/site-orval/site-captured-messages/site-captured-messages.msw.ts'
+import { getSiteCapturedMessagesDeleteUrl } from '../../generated/site-orval/site-captured-messages/site-captured-messages.ts'
 import { Route as capturedMessageRoute } from '../../routes/workspaces/$workspaceId/captured-messages/$messageId/index.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId } from '../../test/payloads.ts'
@@ -41,7 +39,7 @@ const MESSAGE: SiteCapturedMessageResource = {
   links: ['https://t.test/e/c/abc', 'https://t.test/e/confirm/def'],
 }
 
-const serve = () => worker.use(handleSiteCapturedMessagesGet({ body: MESSAGE }))
+const serve = () => worker.use(getSiteCapturedMessagesGetMockHandler(MESSAGE))
 
 test('renders the message in a frame with no same-origin allowance and no script', async () => {
   serve()
@@ -86,8 +84,9 @@ test('keeps the images of the message from loading until they are shown', async 
 
 test('shows a link-only receipt without an image notice', async () => {
   worker.use(
-    handleSiteCapturedMessagesGet({
-      body: { ...MESSAGE, html: '<p>Receipt: <a href="https://t.test/">open</a></p>' },
+    getSiteCapturedMessagesGetMockHandler({
+      ...MESSAGE,
+      html: '<p>Receipt: <a href="https://t.test/">open</a></p>',
     }),
   )
   const { screen } = await renderWithRouter(<CapturedMessagePage />, MESSAGE_ROUTE)
@@ -115,10 +114,13 @@ test('deletes the message from its menu once the confirmation is accepted', asyn
   let deleted = false
   serve()
   worker.use(
-    handleSiteCapturedMessagesDelete(() => {
-      deleted = true
-      return new HttpResponse(null, { status: 204 })
-    }),
+    http.delete<{ workspaceId: string; capturedMessageId: string }>(
+      getSiteCapturedMessagesDeleteUrl(':workspaceId', ':capturedMessageId'),
+      () => {
+        deleted = true
+        return new HttpResponse(null, { status: 204 })
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<CapturedMessagePage />, MESSAGE_ROUTE)
 

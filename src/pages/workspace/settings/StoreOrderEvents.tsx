@@ -8,13 +8,13 @@ import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import {
-  siteConnectionsAcknowledgeStoreOrderEventMutation,
-  siteConnectionsDiscardStoreOrderEventMutation,
-  siteConnectionsListStoreOrderEventsInfiniteOptions,
-  siteConnectionsRetryStoreOrderEventMutation,
-} from '../../../generated/site/@tanstack/react-query.gen.ts'
+  getSiteConnectionsListStoreOrderEventsInfiniteQueryOptions,
+  useSiteConnectionsAcknowledgeStoreOrderEvent,
+  useSiteConnectionsDiscardStoreOrderEvent,
+  useSiteConnectionsRetryStoreOrderEvent,
+} from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
-import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { suspenseInfinite } from '../../../utils/suspenseInfinite.ts'
 
 export function StoreOrderEvents({
@@ -26,20 +26,39 @@ export function StoreOrderEvents({
   connectionId: string
   canRetry: boolean
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
-  const path = { workspaceId, connectionId }
-  const history = suspenseInfinite(siteConnectionsListStoreOrderEventsInfiniteOptions({ path }))
-  const retry = useResourceMutation({
-    mutation: siteConnectionsRetryStoreOrderEventMutation(),
-    errorTitle: t(($) => $.settings.orderEvents.retryError),
+
+  const history = suspenseInfinite(
+    getSiteConnectionsListStoreOrderEventsInfiniteQueryOptions(workspaceId, connectionId),
+  )
+  const retry = useSiteConnectionsRetryStoreOrderEvent({
+    mutation: {
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.orderEvents.retryError),
+        ),
+    },
   })
-  const discard = useResourceMutation({
-    mutation: siteConnectionsDiscardStoreOrderEventMutation(),
-    errorTitle: t(($) => $.settings.orderEvents.discardError),
+  const discard = useSiteConnectionsDiscardStoreOrderEvent({
+    mutation: {
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.orderEvents.discardError),
+        ),
+    },
   })
-  const acknowledge = useResourceMutation({
-    mutation: siteConnectionsAcknowledgeStoreOrderEventMutation(),
-    errorTitle: t(($) => $.settings.orderEvents.acknowledgeError),
+  const acknowledge = useSiteConnectionsAcknowledgeStoreOrderEvent({
+    mutation: {
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.orderEvents.acknowledgeError),
+        ),
+    },
   })
   const confirmDiscard = useConfirmation()
   // A discarded delivery is never applied and its order data is deleted: the person is asked first.
@@ -48,7 +67,7 @@ export function StoreOrderEvents({
       title: t(($) => $.settings.orderEvents.discardTitle),
       description: t(($) => $.settings.orderEvents.discardDescription),
       confirmLabel: t(($) => $.settings.orderEvents.discard),
-      onConfirm: () => discard.mutate({ path: { workspaceId, orderEventId: eventId } }),
+      onConfirm: () => discard.mutate({ workspaceId, orderEventId: eventId }),
     })
   const settling = retry.isPending || discard.isPending || acknowledge.isPending
   const errorTitle = t(($) => $.settings.orderEvents.retryHistory)
@@ -61,7 +80,7 @@ export function StoreOrderEvents({
           queryFn: async (context) => {
             const page = await history.queryFn({
               ...context,
-              pageParam: context.pageParam || context.queryKey[0],
+              pageParam: context.pageParam,
             })
             return { items: page.items, nextCursor: page.nextBefore ?? null }
           },
@@ -102,11 +121,9 @@ export function StoreOrderEvents({
                     <Button
                       size="compact-xs"
                       variant="subtle"
-                      loading={retry.isPending && retry.variables.path.orderEventId === event.id}
+                      loading={retry.isPending && retry.variables.orderEventId === event.id}
                       disabled={settling}
-                      onClick={() =>
-                        retry.mutate({ path: { workspaceId, orderEventId: event.id } })
-                      }
+                      onClick={() => retry.mutate({ workspaceId, orderEventId: event.id })}
                     >
                       {t(($) => $.settings.orderEvents.retry)}
                     </Button>
@@ -128,12 +145,10 @@ export function StoreOrderEvents({
                     size="compact-xs"
                     variant="subtle"
                     loading={
-                      acknowledge.isPending && acknowledge.variables.path.orderEventId === event.id
+                      acknowledge.isPending && acknowledge.variables.orderEventId === event.id
                     }
                     disabled={settling}
-                    onClick={() =>
-                      acknowledge.mutate({ path: { workspaceId, orderEventId: event.id } })
-                    }
+                    onClick={() => acknowledge.mutate({ workspaceId, orderEventId: event.id })}
                   >
                     {t(($) => $.settings.orderEvents.acknowledge)}
                   </Button>

@@ -12,21 +12,21 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { schemaDefaults, useSchemaParts } from '../../forms/schemaForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
-import {
-  siteIntegrationsGetOptions,
-  siteIntegrationsRegenerateKeyMutation,
-  siteIntegrationsUpdateMutation,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+import { SiteUpdateIntegrationInput as zSiteUpdateIntegrationInput } from '../../generated/site-orval/forms.ts'
 import type {
   IntegrationChannel,
   SiteInboundInput,
   SiteIntegrationResource,
-} from '../../generated/site/types.gen.ts'
-import { zSiteUpdateIntegrationInput } from '../../generated/site/zod.gen.ts'
+} from '../../generated/site-orval/models.ts'
+import {
+  getSiteIntegrationsGetSuspenseQueryOptions,
+  useSiteIntegrationsUpdate,
+  useSiteIntegrationsRegenerateKey,
+} from '../../generated/site-orval/site-integrations/site-integrations.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useIntegrationGone } from '../../hooks/useIntegrationGone.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { ReadOnlyValue } from '../sending-domains/SendingDomainRecordsModal.tsx'
 import { callbackSetupOf } from './senderSetup.ts'
 import { useProviderName } from './useProviderName.ts'
@@ -84,27 +84,40 @@ export function InboundForm({
   // Where the form's actions (Skip, Regenerate) go: a setup section puts them in its header.
   frame?: (parts: { actions: ReactNode; body: ReactNode }) => ReactNode
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const confirm = useConfirmation()
   const path = { workspaceId, integrationId: id }
-  const { data } = useSuspenseQuery(siteIntegrationsGetOptions({ path }))
+  const { data } = useSuspenseQuery(
+    getSiteIntegrationsGetSuspenseQueryOptions(path.workspaceId, path.integrationId),
+  )
   const telegram = READS_UPDATES[data.channel]
   const [editing, setEditing] = useState(false)
   const gone = useIntegrationGone(onClose)
   const saveError = t(($) => $.settings.integrations.inbound.saveError)
   // Retiring the old secrets of a rotation and a new hook key act on the stored Integration.
-  const retire = useResourceMutation({
-    mutation: siteIntegrationsUpdateMutation(),
-    successMessage: t(($) => $.settings.integrations.inbound.retired),
-    errorTitle: saveError,
-    handleError: (error) => gone(error, saveError),
+  const retire = useSiteIntegrationsUpdate({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.settings.integrations.inbound.retired)),
+      onError: (error) => {
+        if (!gone(error, saveError)) {
+          actionFeedback.error(error, saveError)
+        }
+      },
+    },
   })
   const regenerateError = t(($) => $.settings.integrations.inbound.regenerateError)
-  const regenerate = useResourceMutation({
-    mutation: siteIntegrationsRegenerateKeyMutation(),
-    successMessage: t(($) => $.settings.integrations.inbound.regenerated),
-    errorTitle: regenerateError,
-    handleError: (error) => gone(error, regenerateError),
+  const regenerate = useSiteIntegrationsRegenerateKey({
+    mutation: {
+      onSuccess: () =>
+        actionFeedback.success(t(($) => $.settings.integrations.inbound.regenerated)),
+      onError: (error) => {
+        if (!gone(error, regenerateError)) {
+          actionFeedback.error(error, regenerateError)
+        }
+      },
+    },
   })
   const busy = retire.isPending || regenerate.isPending
   const saved = data.inbound
@@ -116,7 +129,8 @@ export function InboundForm({
       title: t(($) => $.settings.integrations.inbound.regenerateConfirmTitle),
       description: texts.regenerateConfirm,
       confirmLabel: t(($) => $.settings.integrations.inbound.regenerate),
-      onConfirm: () => regenerate.mutate({ path }),
+      onConfirm: () =>
+        regenerate.mutate({ workspaceId: path.workspaceId, integrationId: path.integrationId }),
     })
   }
 
@@ -177,7 +191,13 @@ export function InboundForm({
               variant="light"
               loading={retire.isPending}
               disabled={busy}
-              onClick={() => retire.mutate({ path, body: { retireSecrets: true } })}
+              onClick={() =>
+                retire.mutate({
+                  workspaceId: path.workspaceId,
+                  integrationId: path.integrationId,
+                  data: { retireSecrets: true },
+                })
+              }
             >
               {t(($) => $.settings.integrations.inbound.retire)}
             </Button>
@@ -245,6 +265,8 @@ function AdapterForm({
   onCancel: () => void
   onSaved: (sender: SiteIntegrationResource) => void
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const setup = useSchemaParts()
   const saved = data.inbound
@@ -261,18 +283,26 @@ function AdapterForm({
   })
   const gone = useIntegrationGone(onCancel)
   const saveError = t(($) => $.settings.integrations.inbound.saveError)
-  const mutation = useResourceMutation({
-    mutation: siteIntegrationsUpdateMutation(),
-    successMessage: t(($) => $.settings.integrations.inbound.saved),
-    errorTitle: saveError,
-    // Leave the form if its Integration was deleted.
-    handleError: (error) => gone(error, saveError),
-    form,
-    onDone: onSaved,
+  const mutation = useSiteIntegrationsUpdate({
+    mutation: {
+      onSuccess: (updated) => {
+        actionFeedback.success(t(($) => $.settings.integrations.inbound.saved))
+        return onSaved(updated)
+      },
+      onError: (error) => {
+        if (!gone(error, saveError)) {
+          actionFeedback.error(error, saveError, form)
+        }
+      },
+    },
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(body: AdapterValues) {
-    await mutation.mutateAsync({ path, body })
+    await mutation.mutateAsync({
+      workspaceId: path.workspaceId,
+      integrationId: path.integrationId,
+      data: body,
+    })
   }
   const held = useSelector(form.store, (state) => state.values.inbound ?? null)
   const adapters = data.inboundAdapters

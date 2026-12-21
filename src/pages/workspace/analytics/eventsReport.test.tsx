@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { handleSiteAnalyticsEvents } from '../../../generated/site/msw.gen.ts'
+import { getSiteAnalyticsEventsMockHandler } from '../../../generated/site-orval/site-analytics/site-analytics.msw.ts'
 import { Route as activityRoute } from '../../../routes/workspaces/$workspaceId/activity.tsx'
 import { Route as eventsRoute } from '../../../routes/workspaces/$workspaceId/analytics/events.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
@@ -16,13 +16,11 @@ const feedPath = routeMount(activityRoute, { workspaceId: '101' }).initialPath
 
 test('lists each action with its counts and last occurrence', async () => {
   worker.use(
-    handleSiteAnalyticsEvents({
-      body: {
-        actions: [
-          { action: 'purchase', count: 12, contacts: 7, lastAt: '2026-01-02T03:04:00Z' },
-          { action: 'email.opened', count: 3, contacts: 2, lastAt: '2026-01-01T00:00:00Z' },
-        ],
-      },
+    getSiteAnalyticsEventsMockHandler({
+      actions: [
+        { action: 'purchase', count: 12, contacts: 7, lastAt: '2026-01-02T03:04:00Z' },
+        { action: 'email.opened', count: 3, contacts: 2, lastAt: '2026-01-01T00:00:00Z' },
+      ],
     }),
   )
 
@@ -37,10 +35,8 @@ test('lists each action with its counts and last occurrence', async () => {
 
 test('an action opens the Activity feed filtered by it', async () => {
   worker.use(
-    handleSiteAnalyticsEvents({
-      body: {
-        actions: [{ action: 'purchase', count: 12, contacts: 7, lastAt: '2026-01-02T03:04:00Z' }],
-      },
+    getSiteAnalyticsEventsMockHandler({
+      actions: [{ action: 'purchase', count: 12, contacts: 7, lastAt: '2026-01-02T03:04:00Z' }],
     }),
   )
 
@@ -53,13 +49,11 @@ test('an action opens the Activity feed filtered by it', async () => {
 
 test("a System event shows its action under its words, a customer's action is its action", async () => {
   worker.use(
-    handleSiteAnalyticsEvents({
-      body: {
-        actions: [
-          { action: 'purchase', count: 12, contacts: 7, lastAt: '2026-01-02T03:04:00Z' },
-          { action: 'email.opened', count: 3, contacts: 2, lastAt: '2026-01-01T00:00:00Z' },
-        ],
-      },
+    getSiteAnalyticsEventsMockHandler({
+      actions: [
+        { action: 'purchase', count: 12, contacts: 7, lastAt: '2026-01-02T03:04:00Z' },
+        { action: 'email.opened', count: 3, contacts: 2, lastAt: '2026-01-01T00:00:00Z' },
+      ],
     }),
   )
 
@@ -73,7 +67,7 @@ test("a System event shows its action under its words, a customer's action is it
 })
 
 test('shows an empty state when the window holds no events', async () => {
-  worker.use(handleSiteAnalyticsEvents({ body: { actions: [] } }))
+  worker.use(getSiteAnalyticsEventsMockHandler({ actions: [] }))
 
   const { screen } = await renderWithRouter(<EventsReportPage />, mount)
 

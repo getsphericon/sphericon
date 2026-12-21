@@ -293,7 +293,7 @@ func (w *Workspace) RequireOptedOutByAction(contactID externalapi.EntityID) {
 func (w *Workspace) CreateTopic() externalapi.EntityID {
 	w.t.Helper()
 	// The Workspace's API token carries no topics scope: a person makes the Topic in the console.
-	res, err := w.site.SiteTopicsCreate(w.t.Context(), &siteapi.CreateTopicInput{Name: siteapi.Name("e2e topic " + uniq())},
+	res, err := w.site.SiteTopicsCreate(w.t.Context(), &siteapi.SiteCreateTopicInput{Name: siteapi.Name("e2e topic " + uniq())},
 		siteapi.SiteTopicsCreateParams{WorkspaceID: w.workspaceID})
 	require.NoError(w.t, err, "create topic")
 	return externalapi.EntityID(res.ID)
@@ -359,4 +359,34 @@ func (w *Workspace) requireEverythingWidening(visitor *siteapi.Client, token str
 	require.True(w.t, set, "the page says how the recipient can return from everything")
 	require.Equal(w.t, want, got)
 	return page
+}
+
+// RecordEmailOptOutOfTopic records the Contact's opt-out through the console's API.
+func (w *Workspace) RecordEmailOptOutOfTopic(contactID, topicID externalapi.EntityID) {
+	w.t.Helper()
+	err := w.site.SiteContactOptOutsCreate(w.t.Context(), &siteapi.ContactOptOutInput{
+		Channel: siteapi.ChannelStateChannelEmail,
+		SendingSource: siteapi.SendingSourceInput{
+			Kind: siteapi.SendingSourceKindTopic, TopicID: siteapi.NewOptEntityID(siteapi.EntityID(topicID)),
+		},
+	}, siteapi.SiteContactOptOutsCreateParams{WorkspaceID: w.workspaceID, ContactID: siteapi.EntityID(contactID)})
+	require.NoError(w.t, err, "record the Topic opt-out")
+}
+
+// ArchiveTopic archives a Topic through the console's API.
+func (w *Workspace) ArchiveTopic(topicID externalapi.EntityID) {
+	w.t.Helper()
+	err := w.site.SiteTopicsArchive(w.t.Context(), siteapi.SiteTopicsArchiveParams{
+		WorkspaceID: w.workspaceID, TopicID: siteapi.EntityID(topicID),
+	})
+	require.NoError(w.t, err, "archive Topic")
+}
+
+// RestoreTopic restores an archived Topic through the console's API.
+func (w *Workspace) RestoreTopic(topicID externalapi.EntityID) {
+	w.t.Helper()
+	err := w.site.SiteTopicsUnarchive(w.t.Context(), siteapi.SiteTopicsUnarchiveParams{
+		WorkspaceID: w.workspaceID, TopicID: siteapi.EntityID(topicID),
+	})
+	require.NoError(w.t, err, "restore Topic")
 }

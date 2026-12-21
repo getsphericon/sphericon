@@ -9,19 +9,19 @@ import { headerControl } from '../../components/headerControl.ts'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
-import {
-  siteConfirmationRequestsCreateMutation,
-  siteContactConsentsGetOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   ChannelConsent,
   ChannelState,
   StandingOptOut,
-} from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
+import {
+  getSiteContactConsentsGetSuspenseQueryOptions,
+  useSiteConfirmationRequestsCreate,
+} from '../../generated/site-orval/site-consent/site-consent.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useOptOutVias } from '../../hooks/useConsentLabels.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { channelConsent, channelStateColors } from './channelConsent.ts'
 import { ConfirmationTable } from './ConfirmationTable.tsx'
 import { ConsentHistory, PastConsent } from './ConsentHistory.tsx'
@@ -52,7 +52,7 @@ export function EmailSection(props: Props) {
 function EmailConsent({ workspaceId, contactId }: Props) {
   const { t } = useTranslation()
   const consent = useSuspenseQuery(
-    siteContactConsentsGetOptions({ path: { workspaceId, contactId } }),
+    getSiteContactConsentsGetSuspenseQueryOptions(workspaceId, contactId),
   ).data
   const email = channelConsent(consent, 'email')
   if (!email) {
@@ -94,18 +94,27 @@ function EmailConsent({ workspaceId, contactId }: Props) {
 }
 
 function ConfirmationRequestButton({ workspaceId, contactId }: Props) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const confirm = useConfirmation()
   // A confirmation email of double opt-in (ADR 0013): sent by a job, or nothing when the address is
   // confirmed already, which the answer says.
-  const confirmationRequest = useResourceMutation({
-    mutation: siteConfirmationRequestsCreateMutation(),
-    invalidate: false,
-    successMessage: (data) =>
-      data.outcome === 'alreadyConfirmed'
-        ? t(($) => $.contacts.confirmationRequestConfirmed)
-        : t(($) => $.contacts.confirmationRequestSent),
-    errorTitle: t(($) => $.contacts.confirmationRequestError),
+  const confirmationRequest = useSiteConfirmationRequestsCreate({
+    mutation: {
+      meta: { invalidates: false },
+      onSuccess: (data) =>
+        actionFeedback.success(
+          data.outcome === 'alreadyConfirmed'
+            ? t(($) => $.contacts.confirmationRequestConfirmed)
+            : t(($) => $.contacts.confirmationRequestSent),
+        ),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.contacts.confirmationRequestError),
+        ),
+    },
   })
 
   return (
@@ -118,7 +127,7 @@ function ConfirmationRequestButton({ workspaceId, contactId }: Props) {
           title: t(($) => $.contacts.confirmationRequestConfirmTitle),
           description: t(($) => $.contacts.confirmationRequestConfirmDescription),
           confirmLabel: t(($) => $.contacts.confirmationRequest),
-          onConfirm: () => confirmationRequest.mutate({ path: { workspaceId, contactId } }),
+          onConfirm: () => confirmationRequest.mutate({ workspaceId, contactId }),
         })
       }
     >

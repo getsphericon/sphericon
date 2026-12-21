@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import { siteContactsGetOptions } from '../../../../../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteContactsGetQueryOptions } from '../../../../../generated/site-orval/site-contacts/site-contacts.ts'
 import { preload } from '../../../../../utils/preload.ts'
 
 export const Route = createFileRoute('/workspaces/$workspaceId/contacts/$contactId')({
@@ -8,9 +8,7 @@ export const Route = createFileRoute('/workspaces/$workspaceId/contacts/$contact
   loader: async ({ context, params }) => {
     await preload(
       context.queryClient,
-      siteContactsGetOptions({
-        path: { workspaceId: params.workspaceId, contactId: params.contactId },
-      }),
+      getSiteContactsGetQueryOptions(params.workspaceId, params.contactId),
     )
   },
 })

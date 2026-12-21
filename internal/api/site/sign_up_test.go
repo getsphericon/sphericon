@@ -137,8 +137,8 @@ func TestSigningUpValidatesNameAndEmail(t *testing.T) {
 
 	_, err := c.SiteAuthSignUpsCreate(t.Context(), &siteapi.SiteSignUpInput{Name: "  ", Email: "blank@example.com", SignupItems: testhelper.RequiredSignupAnswers()})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/name")
-	assert.NotContains(t, testhelper.FieldDetails(problem.Errors), "/email")
+	assert.Contains(t, map[string]string(problem.Fields), "name")
+	assert.NotContains(t, map[string]string(problem.Fields), "email")
 	exists, err := env.DB.User.Query().Where(entuser.Email("blank@example.com")).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, exists, "a rejected Sign-up creates no user")
@@ -161,11 +161,11 @@ func TestSigningUpRefusesAnUnreachableAddressAndAShortPassword(t *testing.T) {
 
 	err := trySignUpWithPassword(t, env, "Grace Hopper", "grace@example", "1")
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, map[string][]string{
-		"/email":    {"enter an email address you can receive mail at, like name@example.com"},
-		"/password": {"the password must be 8 to 256 characters long"},
-	}, testhelper.FieldDetails(problem.Errors))
-	assert.Equal(t, "check the email and password", problem.Detail.Value, "the detail names only the failed fields")
+	assert.Equal(t, map[string]string{
+		"email":    "enter an email address you can receive mail at, like name@example.com",
+		"password": "the password must be 8 to 256 characters long",
+	}, map[string]string(problem.Fields))
+	assert.Equal(t, "check the email and password", testhelper.SiteMessage(problem), "the detail names only the failed fields")
 	exists, err := env.DB.User.Query().Where(entuser.Email("grace@example")).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, exists, "a rejected Sign-up creates no user")
@@ -177,7 +177,7 @@ func TestASignUpFailingEveryFieldNamesThemAllInItsDetail(t *testing.T) {
 
 	err := trySignUpWithPassword(t, env, " ", "grace@example", "")
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, "check the name, email and password", problem.Detail.Value)
+	assert.Equal(t, "check the name, email and password", testhelper.SiteMessage(problem))
 }
 
 func TestLoginRefusesAnUnverifiedUserWithATypedAnswerAndNoSession(t *testing.T) {
@@ -191,9 +191,9 @@ func TestLoginRefusesAnUnverifiedUserWithATypedAnswerAndNoSession(t *testing.T) 
 	rec := postLogin(t, env, "grace@example.com", formPassword)
 
 	require.Equal(t, http.StatusForbidden, rec.Code, rec.Body.String())
-	var body siteapi.ProblemDetails
+	var body siteapi.SiteError
 	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &body))
-	assert.Equal(t, siteapi.ProblemCodeEmailVerificationRequired, body.Code)
+	assert.Equal(t, siteapi.SiteErrorCodeEmailVerificationRequired, body.Code.Value)
 	assert.Nil(t, sessionCookie(rec.Result()))
 }
 
@@ -336,9 +336,9 @@ func setupWithClock(t *testing.T) (*testhelper.Clock, *testhelper.TestEnv) {
 	return clock, testhelper.Setup(t, testhelper.WithClock(clock.Now))
 }
 
-func verificationRefusal(t *testing.T, err error) *siteapi.ProblemDetailsStatusCodeWithHeaders {
+func verificationRefusal(t *testing.T, err error) *siteapi.SiteErrorStatusCodeWithHeaders {
 	t.Helper()
-	var refused *siteapi.ProblemDetailsStatusCodeWithHeaders
+	var refused *siteapi.SiteErrorStatusCodeWithHeaders
 	require.ErrorAs(t, err, &refused, "expected verification request limit")
 	assert.Equal(t, http.StatusTooManyRequests, refused.StatusCode)
 	assert.Equal(t, refused.RetryAfter, refused.Response.RetryAfter)
@@ -429,7 +429,7 @@ func TestWithTheGateOffSigningUpNeedsAPasswordAndRefusesATakenAddress(t *testing
 
 	missing := trySignUpWithPassword(t, env, "Grace Hopper", "grace@example.com", "")
 	problem := testhelper.SiteRefusal(t, missing, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/password")
+	assert.Contains(t, map[string]string(problem.Fields), "password")
 	exists, err := env.DB.User.Query().Where(entuser.Email("grace@example.com")).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, exists, "a rejected Sign-up creates no user")
@@ -697,7 +697,7 @@ func TestSigningUpAndResendingAtTheSameTimeShareOneSlot(t *testing.T) {
 		if err == nil {
 			return http.StatusAccepted
 		}
-		if refused, ok := errors.AsType[*siteapi.ProblemDetailsStatusCodeWithHeaders](err); ok {
+		if refused, ok := errors.AsType[*siteapi.SiteErrorStatusCodeWithHeaders](err); ok {
 			assert.Equal(t, siteapi.NewOptInt32(3600), refused.Response.RetryAfter)
 			assert.True(t, refused.Response.NextRequestAt.Set)
 			return refused.StatusCode
@@ -758,7 +758,7 @@ func TestSigningUpNeedsAPassword(t *testing.T) {
 		&siteapi.SiteSignUpInput{Name: "Grace Hopper", Email: "grace@example.com", SignupItems: testhelper.RequiredSignupAnswers()})
 
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/password")
+	assert.Contains(t, map[string]string(problem.Fields), "password")
 	exists, err := env.DB.User.Query().Where(entuser.Email("grace@example.com")).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, exists)

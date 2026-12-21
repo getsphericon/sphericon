@@ -66,7 +66,7 @@ belong to a `workspace`.
   migrations diffed by ent, applied by [goose](https://github.com/pressly/goose).
 - **Frontend** — React 19 + Vite, [Mantine](https://mantine.dev/),
   [TanStack Router/Query](https://tanstack.com/), and the generated
-  [`@hey-api/openapi-ts`](https://heyapi.dev/) client + react-query hooks.
+  [Orval](https://orval.dev/) client + react-query hooks.
 - **API contracts** — [TypeSpec](https://typespec.io/) as the single source of truth.
 
 ## Code generation
@@ -77,9 +77,9 @@ anything under `openapi/`, `gen/`, `ent/` (except `ent/schema/`), or `src/genera
 
 ```
 typespec/{site,external,collect}   ──tsp compile──▶  openapi/*.openapi.json
-  openapi/site      ──ogen──▶ gen/site       (Go server)  ──openapi-ts──▶ src/generated/site (TS client + react-query + zod)
+  openapi/site      ──ogen──▶ gen/site       (Go server)  ──Orval──▶ src/generated/site-orval (TS client + react-query + zod)
   openapi/external  ──ogen──▶ gen/external   (Go server)
-  openapi/collect   ──ogen──▶ gen/collect    (Go server)  ──openapi-ts──▶ packages/analytics/src/generated/collect (types only)
+  openapi/collect   ──ogen──▶ gen/collect    (Go server)  ──Orval──▶ packages/analytics/src/generated/collect (Fetch client and models)
 ent/schema/*.go     ──entc──▶ ent/*          (Go ORM)
 ```
 

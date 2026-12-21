@@ -12,13 +12,13 @@ import { AnchorLink } from '../../components/RouterLink.tsx'
 import type { WorkspacePage } from '../../components/RouterLink.tsx'
 import { connectionPageLink, senderPageLink } from '../../components/sending-setup/senderLink.ts'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
+import { HoldReason } from '../../generated/site-orval/models.ts'
+import type { SiteAttentionItem, SiteAttentionSubject } from '../../generated/site-orval/models.ts'
 import {
-  siteConnectionsCatalogOptions,
-  siteConnectionsListOptions,
-  siteIntegrationsListOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
-import { HoldReason } from '../../generated/site/types.gen.ts'
-import type { SiteAttentionItem, SiteAttentionSubject } from '../../generated/site/types.gen.ts'
+  getSiteConnectionsCatalogQueryOptions,
+  getSiteConnectionsListQueryOptions,
+} from '../../generated/site-orval/site-connections/site-connections.ts'
+import { getSiteIntegrationsListQueryOptions } from '../../generated/site-orval/site-integrations/site-integrations.ts'
 import { useAttentionRows } from '../../hooks/useAttentionRows.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as attentionRoute } from '../../routes/workspaces/$workspaceId/attention.tsx'
@@ -153,7 +153,7 @@ function ActionLink({
 function actionOf(item: SiteAttentionItem): Action | null {
   if (
     (item.kind === 'broadcastHeld' || item.kind === 'automationCannotSend') &&
-    item.holdReason === HoldReason.UNVERIFIED_DOMAIN
+    item.holdReason === HoldReason.unverified_domain
   ) {
     return 'domains'
   }
@@ -269,7 +269,7 @@ function AttentionRows({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
   const rows = useAttentionRows(workspaceId)
   const { data: catalog } = useQuery({
-    ...siteConnectionsCatalogOptions({ path: { workspaceId } }),
+    ...getSiteConnectionsCatalogQueryOptions(workspaceId),
     enabled: rows.some((row) => row.items[0].kind === 'eventSourceQuiet'),
   })
   const eventSourceNames = new Map(catalog?.map((entry) => [entry.providerId, entry.displayName]))
@@ -277,7 +277,7 @@ function AttentionRows({ workspaceId }: { workspaceId: string }) {
     row.items.some((item) => item.subject?.type === 'integration'),
   )
   const { data: senders = [] } = useQuery({
-    ...siteIntegrationsListOptions({ path: { workspaceId } }),
+    ...getSiteIntegrationsListQueryOptions(workspaceId),
     enabled: aboutSenders,
   })
   const senderPage = (senderId: string) => {
@@ -288,7 +288,7 @@ function AttentionRows({ workspaceId }: { workspaceId: string }) {
     row.items.some((item) => item.subject?.type === 'connection'),
   )
   const { data: connections = [] } = useQuery({
-    ...siteConnectionsListOptions({ path: { workspaceId } }),
+    ...getSiteConnectionsListQueryOptions(workspaceId),
     enabled: aboutConnections,
   })
   const connectionPage = (connectionId: string) => {

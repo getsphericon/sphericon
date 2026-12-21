@@ -2,8 +2,8 @@ import { Text, Tooltip } from '@mantine/core'
 import { linkOptions } from '@tanstack/react-router'
 import { Trans, useTranslation } from 'react-i18next'
 
-import { SendingSourceKind, SystemEventAction } from '../generated/site/types.gen.ts'
-import type { JsonObject, SiteEventResource } from '../generated/site/types.gen.ts'
+import { SendingSourceKind, SystemEventAction } from '../generated/site-orval/models.ts'
+import type { JsonObject, SiteEventResource } from '../generated/site-orval/models.ts'
 import { Route as automationReportRoute } from '../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
 import { Route as onsiteFormRoute } from '../routes/workspaces/$workspaceId/onsite-forms/$onsiteFormId/index.tsx'
 import { Route as tagsRoute } from '../routes/workspaces/$workspaceId/tags/index.tsx'
@@ -22,17 +22,17 @@ interface Row {
 
 // The unsubscribes of every Channel, whose rows say alike what the person left (Unsubscribed).
 const UNSUBSCRIBE_ACTIONS: ReadonlySet<string> = new Set([
-  SystemEventAction.EMAIL_UNSUBSCRIBED,
-  SystemEventAction.SMS_UNSUBSCRIBED,
-  SystemEventAction.TELEGRAM_UNSUBSCRIBED,
+  SystemEventAction.emailunsubscribed,
+  SystemEventAction.smsunsubscribed,
+  SystemEventAction.telegramunsubscribed,
 ])
 
 const ENROLLMENT_ACTIONS: ReadonlySet<string> = new Set([
-  SystemEventAction.AUTOMATION_ENROLLED,
-  SystemEventAction.AUTOMATION_COMPLETED,
-  SystemEventAction.AUTOMATION_GOAL_REACHED,
-  SystemEventAction.AUTOMATION_EXITED,
-  SystemEventAction.AUTOMATION_FAILED,
+  SystemEventAction.automationenrolled,
+  SystemEventAction.automationcompleted,
+  SystemEventAction.automationgoal_reached,
+  SystemEventAction.automationexited,
+  SystemEventAction.automationfailed,
 ])
 
 // EventSummary is an Event's row in a feed (a Contact's events, the Activity feed): a System event
@@ -49,15 +49,15 @@ export function EventSummary({ workspaceId, event }: Row) {
     return <EnrollmentChange {...row} />
   }
   switch (event.action) {
-    case SystemEventAction.CONTACT_TAGGED:
+    case SystemEventAction.contacttagged:
       return <TagChange {...row} verb={t(($) => $.eventRows.tagged)} />
-    case SystemEventAction.CONTACT_UNTAGGED:
+    case SystemEventAction.contactuntagged:
       return <TagChange {...row} verb={t(($) => $.eventRows.untagged)} />
-    case SystemEventAction.CONTACT_FIELD_CHANGED:
+    case SystemEventAction.contactfield_changed:
       return <FieldChange event={event} />
-    case SystemEventAction.ONSITE_FORM_SUBMITTED:
+    case SystemEventAction.onsite_formsubmitted:
       return <OnsiteFormSubmit {...row} />
-    case SystemEventAction.EMAIL_RESUBSCRIBED:
+    case SystemEventAction.emailresubscribed:
       return <Resubscribed {...row} />
     case PAGE_VIEW_ACTION:
       return <PageView event={event} />
@@ -70,17 +70,17 @@ function MessageEventSummary(row: Row) {
   const { t } = useTranslation()
   const { event } = row
   switch (event.action) {
-    case SystemEventAction.MESSAGE_SENT:
+    case SystemEventAction.messagesent:
       return <MessageSent {...row} />
-    case SystemEventAction.MESSAGE_DELIVERED:
+    case SystemEventAction.messagedelivered:
       return <DeliveredMessage {...row} />
-    case SystemEventAction.EMAIL_DELAYED:
+    case SystemEventAction.emaildelayed:
       return <EmailEvent {...row} prefix={t(($) => $.eventRows.delayed)} />
-    case SystemEventAction.EMAIL_DROPPED:
+    case SystemEventAction.emaildropped:
       return <EmailEvent {...row} prefix={t(($) => $.eventRows.dropped)} />
-    case SystemEventAction.EMAIL_OPENED:
+    case SystemEventAction.emailopened:
       return <EmailEvent {...row} prefix={t(($) => $.eventRows.opened)} />
-    case SystemEventAction.EMAIL_COMPLAINED:
+    case SystemEventAction.emailcomplained:
       return (
         <EmailEvent
           {...row}
@@ -88,11 +88,11 @@ function MessageEventSummary(row: Row) {
           suffix={t(($) => $.eventRows.asSpam)}
         />
       )
-    case SystemEventAction.EMAIL_BOUNCED:
+    case SystemEventAction.emailbounced:
       return <BouncedEmail {...row} />
-    case SystemEventAction.MESSAGE_CLICKED:
+    case SystemEventAction.messageclicked:
       return <ClickedLink {...row} />
-    case SystemEventAction.MESSAGE_UNDELIVERED:
+    case SystemEventAction.messageundelivered:
       return <SmsUndelivered event={event} />
     default:
       return <EventLabel event={event} />
@@ -128,7 +128,7 @@ function MessageSent(row: Row) {
 function EventLabel({ event }: { event: SiteEventResource }) {
   const { t } = useTranslation()
   const source =
-    event.system?.action === SystemEventAction.CONTACT_CREATED && event.system.properties?.source
+    event.system?.action === SystemEventAction.contactcreated && event.system.properties?.source
   if (!source) {
     return <EventActionName action={event.action} />
   }
@@ -201,7 +201,7 @@ function TagChange({ workspaceId, event, verb }: Row & { verb: string }) {
 function FieldChange({ event }: { event: SiteEventResource }) {
   const { t } = useTranslation()
   const change =
-    event.system?.action === SystemEventAction.CONTACT_FIELD_CHANGED
+    event.system?.action === SystemEventAction.contactfield_changed
       ? event.system.properties
       : undefined
   const coreField = change?.fieldKind === 'core' ? change.coreField : undefined
@@ -244,16 +244,16 @@ function EnrollmentChange({ workspaceId, event }: Row) {
   const { t } = useTranslation()
   const { automation, system } = event
   const verbs: Record<string, string> = {
-    [SystemEventAction.AUTOMATION_ENROLLED]: t(($) => $.eventRows.entered),
-    [SystemEventAction.AUTOMATION_COMPLETED]: t(($) => $.eventRows.completed),
-    [SystemEventAction.AUTOMATION_GOAL_REACHED]: t(($) => $.eventRows.reachedGoalOf),
-    [SystemEventAction.AUTOMATION_EXITED]: t(($) => $.eventRows.left),
-    [SystemEventAction.AUTOMATION_FAILED]: t(($) => $.eventRows.enrollmentFailed),
+    [SystemEventAction.automationenrolled]: t(($) => $.eventRows.entered),
+    [SystemEventAction.automationcompleted]: t(($) => $.eventRows.completed),
+    [SystemEventAction.automationgoal_reached]: t(($) => $.eventRows.reachedGoalOf),
+    [SystemEventAction.automationexited]: t(($) => $.eventRows.left),
+    [SystemEventAction.automationfailed]: t(($) => $.eventRows.enrollmentFailed),
   }
   const exitReason =
-    system?.action === SystemEventAction.AUTOMATION_EXITED ? system.properties?.reason : undefined
+    system?.action === SystemEventAction.automationexited ? system.properties?.reason : undefined
   const failureKind =
-    system?.action === SystemEventAction.AUTOMATION_FAILED
+    system?.action === SystemEventAction.automationfailed
       ? system.properties?.failureKind
       : undefined
   let reason
@@ -360,24 +360,24 @@ function Unsubscribed(row: Row) {
 // kind, or an Automation the Event no longer names.
 function useUnsubscribeScope({ workspaceId, event }: Row, property = 'sendingSource') {
   const { t } = useTranslation()
-  if (event.action === SystemEventAction.SMS_UNSUBSCRIBED) {
+  if (event.action === SystemEventAction.smsunsubscribed) {
     return t(($) => $.eventRows.everythingOnSms)
   }
-  if (event.action === SystemEventAction.TELEGRAM_UNSUBSCRIBED) {
+  if (event.action === SystemEventAction.telegramunsubscribed) {
     return t(($) => $.eventRows.everythingOnTelegram)
   }
   const kind = text(event.properties, property)
-  if (kind === SendingSourceKind.EVERYTHING) {
+  if (kind === SendingSourceKind.everything) {
     return t(($) => $.eventRows.everything)
   }
-  if (kind === SendingSourceKind.BROADCASTS) {
+  if (kind === SendingSourceKind.broadcasts) {
     return t(($) => $.eventRows.allBroadcasts)
   }
   const { automation, topic } = event
-  if (kind === SendingSourceKind.TOPIC && topic !== null) {
+  if (kind === SendingSourceKind.topic && topic !== null) {
     return topic.name
   }
-  if (kind === SendingSourceKind.AUTOMATION && automation !== null && automation.id !== null) {
+  if (kind === SendingSourceKind.automation && automation !== null && automation.id !== null) {
     return <AutomationName workspaceId={workspaceId} id={automation.id} name={automation.name} />
   }
   return undefined
@@ -404,7 +404,7 @@ function Resubscribed(row: Row) {
 // to its sender while that still exists. Undefined when the opt-out answered no message (by hand,
 // imported, a keyword) or the message is no longer known.
 function unsubscribeMessage(row: Row) {
-  if (row.event.action === SystemEventAction.EMAIL_UNSUBSCRIBED) {
+  if (row.event.action === SystemEventAction.emailunsubscribed) {
     const subject = subjectOf(row.event)
     return subject === undefined ? undefined : <SentMessage {...row} name={subject} />
   }

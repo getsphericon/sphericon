@@ -1,6 +1,6 @@
 // `@everyOperationDeclares("staffPermissions")`, as /staff declares it (ADR 0230).
 import "@typespec/http";
-import "../../common/staff-permissions.tsp";
+import "../../staff/transport/staff-permissions.tsp";
 
 using TypeSpec.Http;
 using Sphericon;

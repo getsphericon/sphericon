@@ -1,10 +1,10 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import {
-  handleSiteContactImportsCancel,
-  handleSiteContactImportsGet,
-} from '../../generated/site/msw.gen.ts'
+  getSiteContactImportsGetUrl,
+  getSiteContactImportsCancelUrl,
+} from '../../generated/site-orval/site-contact-imports/site-contact-imports.ts'
 import { Route as importPageRoute } from '../../routes/workspaces/$workspaceId/contacts/imports/$importId.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { contactImport, TIMESTAMPS, testId } from '../../test/payloads.ts'
@@ -33,11 +33,17 @@ async function renderImport() {
 test('cancels a running import after a confirmation', async () => {
   let imp = RUNNING
   worker.use(
-    handleSiteContactImportsGet(() => HttpResponse.json(imp)),
-    handleSiteContactImportsCancel(() => {
-      imp = { ...RUNNING, cancelRequestedAt: TIMESTAMPS.updatedAt }
-      return HttpResponse.json(imp)
-    }),
+    http.get<{ workspaceId: string; importId: string }>(
+      getSiteContactImportsGetUrl(':workspaceId', ':importId'),
+      () => HttpResponse.json(imp),
+    ),
+    http.post<{ workspaceId: string; importId: string }>(
+      getSiteContactImportsCancelUrl(':workspaceId', ':importId'),
+      () => {
+        imp = { ...RUNNING, cancelRequestedAt: TIMESTAMPS.updatedAt }
+        return HttpResponse.json(imp)
+      },
+    ),
   )
   const { screen } = await renderImport()
 
@@ -55,8 +61,10 @@ test('cancels a running import after a confirmation', async () => {
 // An import whose job's tries were spent says it failed, keeps what it wrote and offers its report.
 test('shows a failed import with its report', async () => {
   worker.use(
-    handleSiteContactImportsGet(() =>
-      HttpResponse.json({ ...RUNNING, progressState: 'failed', endedAt: TIMESTAMPS.updatedAt }),
+    http.get<{ workspaceId: string; importId: string }>(
+      getSiteContactImportsGetUrl(':workspaceId', ':importId'),
+      () =>
+        HttpResponse.json({ ...RUNNING, progressState: 'failed', endedAt: TIMESTAMPS.updatedAt }),
     ),
   )
   const { screen } = await renderImport()

@@ -4,14 +4,14 @@
 package paginationbounds
 
 // Page is the 1-based number of a page of a list.
-// From site parameter PageQuery.page.
+// From site parameter PageQuery.page, site parameter SiteTopicPageQuery.page.
 const (
 	PageMin     = 1
 	PageDefault = 1
 )
 
 // PageSize is how many items a page of a list holds.
-// From site parameter PageQuery.pageSize.
+// From site parameter PageQuery.pageSize, site parameter SiteTopicPageQuery.pageSize.
 const (
 	PageSizeMin     = 1
 	PageSizeMax     = 100

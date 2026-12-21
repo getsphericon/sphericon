@@ -1,14 +1,22 @@
+import { http } from 'msw'
 import { expect, test } from 'vitest'
 
+import type {
+  ConnectionDetails,
+  SiteIntegrationResource,
+  SiteSaveIntegrationCredentialsInput,
+} from '../../generated/site-orval/models.ts'
 import {
-  handleSiteConnectionsCatalog,
-  handleSiteConnectionsGet,
-  handleSiteConnectionsList,
-  handleSiteWorkspacesList,
-  handleSiteIntegrationsGet,
-  handleSiteIntegrationsSaveCredentials,
-} from '../../generated/site/msw.gen.ts'
-import type { ConnectionDetails, SiteIntegrationResource } from '../../generated/site/types.gen.ts'
+  getSiteConnectionsGetMockHandler,
+  getSiteConnectionsListMockHandler,
+  getSiteConnectionsCatalogMockHandler,
+} from '../../generated/site-orval/site-connections/site-connections.msw.ts'
+import {
+  getSiteIntegrationsSaveCredentialsMockHandler,
+  getSiteIntegrationsGetMockHandler,
+} from '../../generated/site-orval/site-integrations/site-integrations.msw.ts'
+import { getSiteIntegrationsSaveCredentialsUrl } from '../../generated/site-orval/site-integrations/site-integrations.ts'
+import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as senderRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/$senderId.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
@@ -20,10 +28,10 @@ import {
   testId,
   workspace,
 } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { SenderModal } from './settings/sending-sender.tsx'
 
@@ -92,70 +100,65 @@ const senders = {
 
 async function open(
   integration: SiteIntegrationResource,
-  save = handleSiteIntegrationsSaveCredentials({ body: integration }),
+  save = getSiteIntegrationsSaveCredentialsMockHandler(integration),
 ) {
   const ws = workspace({ permissions: ['integrations:manage'] })
   worker.use(
-    handleSiteWorkspacesList({ body: [ws] }),
-    handleSiteIntegrationsGet({ body: integration }),
-    handleSiteConnectionsGet({
-      body:
-        'connectionId' in integration.config && integration.config.connectionId === smsAccount.id
-          ? smsAccount
-          : relayAccount,
-    }),
+    getSiteWorkspacesListMockHandler([ws]),
+    getSiteIntegrationsGetMockHandler(integration),
+    getSiteConnectionsGetMockHandler(
+      'connectionId' in integration.config && integration.config.connectionId === smsAccount.id
+        ? smsAccount
+        : relayAccount,
+    ),
     save,
-    handleSiteConnectionsList({
-      body: [relayAccount, smsAccount],
-    }),
-    handleSiteConnectionsCatalog({
-      body: [
-        siteProvider({
-          providerId: 'smtp',
-          displayName: 'SMTP',
-          description: '',
-          documentationUrl: '',
-          maturity: 'stable',
-          categories: ['email'],
-          capabilities: ['emailSend'],
-          setup: 'accountSchema',
-          logoHash: '',
-          accountSchema: '',
-          useSchemas: {
-            emailSend: JSON.stringify({
-              type: 'object',
-              required: ['from'],
-              properties: {
-                from: { type: 'string', title: 'From address', 'x-identity': true },
-                fromName: { type: 'string', title: 'From name' },
-              },
-            }),
-          },
-        }),
-        siteProvider({
-          providerId: 'twilio',
-          displayName: 'Twilio',
-          description: '',
-          documentationUrl: '',
-          maturity: 'stable',
-          categories: ['sms'],
-          capabilities: ['smsSend'],
-          setup: 'accountSchema',
-          logoHash: '',
-          accountSchema: '',
-          useSchemas: {
-            smsSend: JSON.stringify({
-              type: 'object',
-              properties: {
-                from: { type: 'string', title: 'Send from' },
-                region: { type: 'string', title: 'Region' },
-              },
-              required: ['from'],
-            }),
-          },
-        }),
-      ],
-    }),
+    getSiteConnectionsListMockHandler([relayAccount, smsAccount]),
+    getSiteConnectionsCatalogMockHandler([
+      siteProvider({
+        providerId: 'smtp',
+        displayName: 'SMTP',
+        description: '',
+        documentationUrl: '',
+        maturity: 'stable',
+        categories: ['email'],
+        capabilities: ['emailSend'],
+        setup: 'accountSchema',
+        logoHash: '',
+        accountSchema: '',
+        useSchemas: {
+          emailSend: JSON.stringify({
+            type: 'object',
+            required: ['from'],
+            properties: {
+              from: { type: 'string', title: 'From address', 'x-identity': true },
+              fromName: { type: 'string', title: 'From name' },
+            },
+          }),
+        },
+      }),
+      siteProvider({
+        providerId: 'twilio',
+        displayName: 'Twilio',
+        description: '',
+        documentationUrl: '',
+        maturity: 'stable',
+        categories: ['sms'],
+        capabilities: ['smsSend'],
+        setup: 'accountSchema',
+        logoHash: '',
+        accountSchema: '',
+        useSchemas: {
+          smsSend: JSON.stringify({
+            type: 'object',
+            properties: {
+              from: { type: 'string', title: 'Send from' },
+              region: { type: 'string', title: 'Region' },
+            },
+            required: ['from'],
+          }),
+        },
+      }),
+    ]),
   )
   const { screen } = await renderWithRouter(
     <SenderModal />,
@@ -173,7 +176,10 @@ test("saves a generic email sender with the values of its Provider's use schema"
   const bodies: unknown[] = []
   const { dialog } = await open(
     senders.smtp,
-    handleSiteIntegrationsSaveCredentials(recording(bodies, senders.smtp)),
+    http.put<{ workspaceId: string; integrationId: string }, SiteSaveIntegrationCredentialsInput>(
+      getSiteIntegrationsSaveCredentialsUrl(':workspaceId', ':integrationId'),
+      recording(bodies, senders.smtp),
+    ),
   )
 
   await expect.element(dialog.getByLabelText(/^From address/)).toHaveValue('a@acme.com')
@@ -200,7 +206,10 @@ test('saves an SMS sender without the callbacks flag the API only reads', async 
   const bodies: unknown[] = []
   const { dialog } = await open(
     senders.sms,
-    handleSiteIntegrationsSaveCredentials(recording(bodies, senders.sms)),
+    http.put<{ workspaceId: string; integrationId: string }, SiteSaveIntegrationCredentialsInput>(
+      getSiteIntegrationsSaveCredentialsUrl(':workspaceId', ':integrationId'),
+      recording(bodies, senders.sms),
+    ),
   )
 
   await dialog.getByLabelText(/^Send from/).fill('+15017250605')
@@ -245,7 +254,13 @@ test('saves an SMS sender with the choices its number depends on', async () => {
       callbackSetup: 'registered' as const,
     },
   })
-  const { dialog } = await open(sms, handleSiteIntegrationsSaveCredentials(recording(bodies, sms)))
+  const { dialog } = await open(
+    sms,
+    http.put<{ workspaceId: string; integrationId: string }, SiteSaveIntegrationCredentialsInput>(
+      getSiteIntegrationsSaveCredentialsUrl(':workspaceId', ':integrationId'),
+      recording(bodies, sms),
+    ),
+  )
 
   await dialog.getByLabelText(/^Send from/).fill('+15017250605')
   await dialog.getByRole('button', { name: 'Save sender' }).click()
@@ -268,8 +283,10 @@ test('saves an SMS sender with the choices its number depends on', async () => {
 test('marks the exact From field when the server refuses the address', async () => {
   const { dialog } = await open(
     senders.smtp,
-    handleSiteIntegrationsSaveCredentials(() =>
-      problem(400, { errors: { 'config.values.from': 'Use an address from this account.' } }),
+    http.put<{ workspaceId: string; integrationId: string }, SiteSaveIntegrationCredentialsInput>(
+      getSiteIntegrationsSaveCredentialsUrl(':workspaceId', ':integrationId'),
+      () =>
+        siteRefusal(400, { fields: { 'config.values.from': 'Use an address from this account.' } }),
     ),
   )
 

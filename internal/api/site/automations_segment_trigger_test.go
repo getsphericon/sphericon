@@ -87,7 +87,7 @@ func TestSiteSegmentTriggerFollowsTheLatestVersionInADraftAndPinsItAtPublish(t *
 		Name: "Cannot select archived audience", Trigger: selected,
 	}, siteapi.SiteAutomationsCreateParams{WorkspaceID: ws})
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, []string{"the Segment is unavailable in this Workspace"}, testhelper.FieldDetails(refused.Errors)["/trigger/segmentId"])
+	assert.Equal(t, "the Segment is unavailable in this Workspace", map[string]string(refused.Fields)["trigger.segmentId"])
 	kept, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceID: ws, AutomationID: created.ID})
 	require.NoError(t, err)
 	live = segmentTriggerOf(t, &kept.Live)
@@ -124,12 +124,12 @@ func TestSiteSegmentTriggerRefusesAFollowedVersionItCannotObserve(t *testing.T) 
 		Revision: asRead(created.Revision), Trigger: siteapi.NewOptAutomationTriggerInput(selected),
 	}, siteapi.SiteAutomationsUpdateParams{WorkspaceID: ws, AutomationID: created.ID})
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, []string{`the "attribute" condition is unavailable for Segment entry`},
-		testhelper.FieldDetails(refused.Errors)["/trigger/condition/entries/0"])
+	assert.Equal(t, `the "attribute" condition is unavailable for Segment entry`,
+		map[string]string(refused.Fields)["trigger.condition.entries[0]"])
 	_, err = c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: created.Revision},
 		siteapi.SiteAutomationsPublishParams{WorkspaceID: ws, AutomationID: created.ID})
 	refused = testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/trigger/condition/entries/0")
+	assert.Contains(t, map[string]string(refused.Fields), "trigger.condition.entries[0]")
 	membershipEvents := env.StoredEvents(t, "segment.entered", "segment.exited")
 	assert.Empty(t, membershipEvents)
 }
@@ -147,7 +147,7 @@ func TestSiteSegmentTriggerRejectsNestedEventThatOnlyPermitsCount(t *testing.T) 
 	}, siteapi.SiteAutomationsCreateParams{WorkspaceID: ws})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/trigger/condition/entries/0/entries/0/selection")
+	assert.Contains(t, map[string]string(refused.Fields), "trigger.condition.entries[0].entries[0].selection")
 }
 
 // test writes: create a Segment and a draft that chooses it, archive the Segment, and publish.
@@ -173,7 +173,7 @@ func TestSiteAutomationPublishRefusesAnArchivedSegmentItWouldPinAnew(t *testing.
 	_, err = c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: created.Revision},
 		siteapi.SiteAutomationsPublishParams{WorkspaceID: ws, AutomationID: created.ID})
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, []string{"the Segment is archived"}, testhelper.FieldDetails(refused.Errors)["/trigger/segmentId"])
+	assert.Equal(t, "the Segment is archived", map[string]string(refused.Fields)["trigger.segmentId"])
 }
 
 // test writes: publish a draft, archive its Segment, and publish the draft again.

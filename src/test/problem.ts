@@ -16,7 +16,7 @@ const STATUS_CODES: Record<number, string> = {
 
 // fieldProblems is a problem's `errors` list from the messages by the form's field name
 // (`entries[1].name`), as the backend answers: a JSON Pointer to each field, a code and the detail.
-export function fieldProblems(byField: Record<string, string[]>) {
+function fieldProblems(byField: Record<string, string[]>) {
   return Object.entries(byField).flatMap(([name, details]) =>
     details.map((detail) => ({
       pointer: pointerOf(name),
@@ -24,16 +24,6 @@ export function fieldProblems(byField: Record<string, string[]>) {
       detail,
     })),
   )
-}
-
-// refusedWith is a write the server refuses at the fields named, as the generated client rejects:
-// with the problem body itself. A form's submit validator hands it to `refusedBy`.
-export async function refusedWith(byField: Record<string, string[]>): Promise<never> {
-  return await Promise.reject({
-    code: 'invalid_request',
-    status: 400,
-    errors: fieldProblems(byField),
-  })
 }
 
 function pointerOf(name: string) {
@@ -48,7 +38,7 @@ function pointerOf(name: string) {
 // the problem title, or the extra members of the problem document (detail, retryAfter, ...); an
 // `errors` given as messages by field name is listed as the backend lists them. The status member
 // is always set.
-export function problem(status: number, fields: string | Record<string, unknown> = 'Boom') {
+export function staffProblem(status: number, fields: string | Record<string, unknown> = 'Boom') {
   const members: Record<string, unknown> =
     typeof fields === 'string' ? { title: fields } : { ...fields }
   const errors = members.errors

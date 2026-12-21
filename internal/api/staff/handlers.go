@@ -13,8 +13,8 @@ import (
 
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	"github.com/getsphericon/sphericon/internal/api/auth"
-	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/api/staff/resources"
+	"github.com/getsphericon/sphericon/internal/api/staff/stafferror"
 	"github.com/getsphericon/sphericon/internal/domain/identity/login"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
@@ -49,11 +49,10 @@ func NewSurface(m *staffmembers.Module, items *signupitems.Module, inst *instanc
 }
 
 // Server builds the ogen server under the /staff prefix. opts carry what the composition root
-// owns (the RFC 7807 error handler, and the not-found handler that serves the Enterprise
-// sections, or answers 404 without them).
+// owns, including the not-found handler that serves the Enterprise sections.
 func (s *Surface) Server(opts ...staffapi.ServerOption) (http.Handler, error) {
 	return staffapi.NewServer(s.handlers, s.security,
-		append([]staffapi.ServerOption{staffapi.WithPathPrefix(paths.Staff)}, opts...)...)
+		append([]staffapi.ServerOption{staffapi.WithPathPrefix(paths.Staff), staffapi.WithErrorHandler(stafferror.ErrorHandler)}, opts...)...)
 }
 
 // Handlers implements staffapi.Handler.
@@ -67,10 +66,9 @@ type Handlers struct {
 
 var _ staffapi.Handler = (*Handlers)(nil)
 
-// NewError answers a refused or failed request with the contract's Problem: the status and
-// the body are decided once for every surface (internal/api/problem).
+// NewError answers a handler failure with this surface’s Problem Details.
 func (*Handlers) NewError(ctx context.Context, err error) *staffapi.ProblemDetailsStatusCodeWithHeaders {
-	return problem.Staff(ctx, err)
+	return stafferror.NewError(ctx, err)
 }
 
 // StaffSessionCreate is the password step, run by the login module: it answers a challenge

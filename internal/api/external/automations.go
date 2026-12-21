@@ -7,7 +7,7 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
-	"github.com/getsphericon/sphericon/internal/api/problem"
+	"github.com/getsphericon/sphericon/internal/api/problem/response"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -94,7 +94,7 @@ func (h *Handlers) AutomationsUnarchive(ctx context.Context, params externalapi.
 // AutomationsPublish needs automations:publish, which authoring scopes never imply (ADR 0016,
 // ADR 0065). Over MCP, it additionally needs mcp:send (the send effect).
 func (h *Handlers) AutomationsPublish(ctx context.Context, params externalapi.AutomationsPublishParams) (*externalapi.AutomationsGetOKHeaders, error) {
-	revision, err := problem.RevisionOf(params.IfMatch)
+	revision, err := response.RevisionOf(params.IfMatch)
 	if err != nil {
 		return nil, err
 	}
@@ -131,7 +131,7 @@ func (h *Handlers) AutomationsReport(ctx context.Context, params externalapi.Aut
 // AutomationsRevert drops the draft and changes nothing that sends, so it is authoring:
 // automations:write.
 func (h *Handlers) AutomationsRevert(ctx context.Context, params externalapi.AutomationsRevertParams) (*externalapi.AutomationsGetOKHeaders, error) {
-	revision, err := problem.RevisionOf(params.IfMatch)
+	revision, err := response.RevisionOf(params.IfMatch)
 	if err != nil {
 		return nil, err
 	}

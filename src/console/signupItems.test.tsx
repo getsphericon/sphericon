@@ -1,31 +1,39 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
+import type { PathParams } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
-import {
-  handleStaffMeGet,
-  handleStaffSignupItemsCreate,
-  handleStaffSignupItemsGet,
-  handleStaffSignupItemsList,
-  handleStaffSignupItemsListVersions,
-  handleStaffSignupItemsPublish,
-  handleStaffSignupItemOrderingReplace,
-  handleStaffSignupItemsDelete,
-  handleStaffSignupItemsSaveDraft,
-  handleStaffSignupItemsUpdate,
-} from '../generated/staff/msw.gen.ts'
-import { SignupItemKind, StaffPermission } from '../generated/staff/types.gen.ts'
+import { SignupItemKind, StaffPermission } from '../generated/staff-orval/models.ts'
 import type {
   StaffLegalDocumentVersion,
   StaffSignupItemInput,
   StaffSignupItemResource,
   StaffSignupItemUpdate,
-} from '../generated/staff/types.gen.ts'
+  StaffSignupItemOrder,
+  StaffLegalDocumentDraftInput,
+  StaffLegalDocumentPublishInput,
+} from '../generated/staff-orval/models.ts'
+import { getStaffMeGetMockHandler } from '../generated/staff-orval/staff-member/staff-member.msw.ts'
+import {
+  getStaffSignupItemsGetMockHandler,
+  getStaffSignupItemsListVersionsMockHandler,
+  getStaffSignupItemsListMockHandler,
+} from '../generated/staff-orval/staffmember-signup-items/staffmember-signup-items.msw.ts'
+import {
+  getStaffSignupItemOrderingReplaceUrl,
+  getStaffSignupItemsCreateUrl,
+  getStaffSignupItemsGetUrl,
+  getStaffSignupItemsSaveDraftUrl,
+  getStaffSignupItemsListVersionsUrl,
+  getStaffSignupItemsPublishUrl,
+  getStaffSignupItemsUpdateUrl,
+  getStaffSignupItemsDeleteUrl,
+} from '../generated/staff-orval/staffmember-signup-items/staffmember-signup-items.ts'
 import { Route as consoleSignupItemRoute } from '../routes/console/_authed/sign-up-items.$itemId.tsx'
 import { Route as consoleSignupItemsRoute } from '../routes/console/_authed/sign-up-items.index.tsx'
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { testId } from '../test/payloads.ts'
-import { problem } from '../test/problem.ts'
+import { staffProblem as problem } from '../test/problem.ts'
 import { recording, requestTarget } from '../test/recording.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { routeMount } from '../test/routeMount.ts'
@@ -38,12 +46,10 @@ const ITEM = routeMount(consoleSignupItemRoute, { itemId: testId(7) })
 
 beforeEach(() => {
   worker.use(
-    handleStaffMeGet({
-      body: {
-        id: testId(1),
-        email: 'staff@sphericon.test',
-        permissions: Object.values(StaffPermission),
-      },
+    getStaffMeGetMockHandler({
+      id: testId(1),
+      email: 'staff@sphericon.test',
+      permissions: Object.values(StaffPermission),
     }),
   )
 })
@@ -53,7 +59,7 @@ function item(over: Partial<StaffSignupItemResource> = {}): StaffSignupItemResou
     id: testId(7),
     key: 'terms',
     title: 'Terms of service',
-    kind: SignupItemKind.REQUIRED_ACCEPTANCE,
+    kind: SignupItemKind.required_acceptance,
     position: 1,
     mailingsConsent: false,
     draft: '',
@@ -69,26 +75,24 @@ function version(label: string, email = 'staff@sphericon.test'): StaffLegalDocum
 // The item page reads the item and its published versions.
 function serveItem(body: StaffSignupItemResource, versions: StaffLegalDocumentVersion[] = []) {
   worker.use(
-    handleStaffSignupItemsGet({ body }),
-    handleStaffSignupItemsListVersions({ body: { items: versions } }),
+    getStaffSignupItemsGetMockHandler(body),
+    getStaffSignupItemsListVersionsMockHandler({ items: versions }),
   )
 }
 
 test('lists the items with their current version, or that none is published', async () => {
   worker.use(
-    handleStaffSignupItemsList({
-      body: {
-        items: [
-          item({ currentVersion: version('2026-10') }),
-          item({
-            id: testId(8),
-            key: 'news',
-            title: 'News',
-            kind: SignupItemKind.OPTIONAL_CONSENT,
-            mailingsConsent: true,
-          }),
-        ],
-      },
+    getStaffSignupItemsListMockHandler({
+      items: [
+        item({ currentVersion: version('2026-10') }),
+        item({
+          id: testId(8),
+          key: 'news',
+          title: 'News',
+          kind: SignupItemKind.optional_consent,
+          mailingsConsent: true,
+        }),
+      ],
     }),
   )
 
@@ -109,12 +113,15 @@ test('moving an item sends the new order of every item', async () => {
     item({ id: testId(9), key: 'news', title: 'News', position: 3 }),
   ]
   worker.use(
-    handleStaffSignupItemsList({ body: { items } }),
-    handleStaffSignupItemOrderingReplace(async ({ request }) => {
-      const { ids } = await request.json()
-      orders.push(ids)
-      return HttpResponse.json({ items })
-    }),
+    getStaffSignupItemsListMockHandler({ items }),
+    http.put<PathParams, StaffSignupItemOrder>(
+      getStaffSignupItemOrderingReplaceUrl(),
+      async ({ request }) => {
+        const { ids } = await request.json()
+        orders.push(ids)
+        return HttpResponse.json({ items })
+      },
+    ),
   )
   const { screen, router } = await renderWithRouter(<ConsoleSignupItemsPage />, LIST)
 
@@ -131,11 +138,12 @@ test('moving an item sends the new order of every item', async () => {
 test('adding an item sends it and opens it', async () => {
   const sent: StaffSignupItemInput[] = []
   worker.use(
-    handleStaffSignupItemsList({ body: { items: [] } }),
-    handleStaffSignupItemsCreate(
+    getStaffSignupItemsListMockHandler({ items: [] }),
+    http.post<PathParams, StaffSignupItemInput>(
+      getStaffSignupItemsCreateUrl(),
       recording(
         sent,
-        item({ id: testId(9), key: 'news', title: 'News', kind: SignupItemKind.OPTIONAL_CONSENT }),
+        item({ id: testId(9), key: 'news', title: 'News', kind: SignupItemKind.optional_consent }),
         201,
       ),
     ),
@@ -154,7 +162,7 @@ test('adding an item sends it and opens it', async () => {
   await expect
     .poll(() => sent)
     .toEqual([
-      { key: 'news', title: 'News', kind: SignupItemKind.OPTIONAL_CONSENT, mailingsConsent: true },
+      { key: 'news', title: 'News', kind: SignupItemKind.optional_consent, mailingsConsent: true },
     ])
   await expect
     .poll(() => router.state.location.pathname)
@@ -164,8 +172,11 @@ test('adding an item sends it and opens it', async () => {
 test('an item is checked against the contract before it is sent', async () => {
   const sent: unknown[] = []
   worker.use(
-    handleStaffSignupItemsList({ body: { items: [] } }),
-    handleStaffSignupItemsCreate(recording(sent, item(), 201)),
+    getStaffSignupItemsListMockHandler({ items: [] }),
+    http.post<PathParams, StaffSignupItemInput>(
+      getStaffSignupItemsCreateUrl(),
+      recording(sent, item(), 201),
+    ),
   )
   const { screen } = await renderWithRouter(<ConsoleSignupItemsPage />, LIST)
 
@@ -193,8 +204,8 @@ test('an item is checked against the contract before it is sent', async () => {
 // the field.
 test('a title the server refuses shows under the field', async () => {
   worker.use(
-    handleStaffSignupItemsList({ body: { items: [] } }),
-    handleStaffSignupItemsCreate(() =>
+    getStaffSignupItemsListMockHandler({ items: [] }),
+    http.post<PathParams, StaffSignupItemInput>(getStaffSignupItemsCreateUrl(), () =>
       problem(400, {
         detail: 'The title is blank',
         errors: { title: ['Enter a title'] },
@@ -220,14 +231,19 @@ test('saving the draft sends its Markdown, and the preview renders it', async ()
   // The item is read again after the save, with the draft it stored.
   let stored = item()
   worker.use(
-    handleStaffSignupItemsGet(() => HttpResponse.json(stored)),
-    handleStaffSignupItemsListVersions({ body: { items: [] } }),
-    handleStaffSignupItemsSaveDraft(async ({ request }) => {
-      const { draft } = await request.json()
-      drafts.push(draft)
-      stored = item({ draft })
-      return HttpResponse.json(stored)
-    }),
+    http.get<{ signupItemId: string }>(getStaffSignupItemsGetUrl(':signupItemId'), () =>
+      HttpResponse.json(stored),
+    ),
+    getStaffSignupItemsListVersionsMockHandler({ items: [] }),
+    http.put<{ signupItemId: string }, StaffLegalDocumentDraftInput>(
+      getStaffSignupItemsSaveDraftUrl(':signupItemId'),
+      async ({ request }) => {
+        const { draft } = await request.json()
+        drafts.push(draft)
+        stored = item({ draft })
+        return HttpResponse.json(stored)
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<ConsoleSignupItemPage />, ITEM)
   // No draft is written yet: the editor starts blank, which is none to publish.
@@ -255,15 +271,22 @@ test('publishing a version sends the label at once and lists it', async () => {
   let stored = item({ draft: '# Terms' })
   let versions: StaffLegalDocumentVersion[] = []
   worker.use(
-    handleStaffSignupItemsGet(() => HttpResponse.json(stored)),
-    handleStaffSignupItemsListVersions(() => HttpResponse.json({ items: versions })),
-    handleStaffSignupItemsPublish(async ({ request }) => {
-      const { label } = await request.json()
-      labels.push(label)
-      stored = { ...stored, currentVersion: version(label) }
-      versions = [version(label)]
-      return HttpResponse.json(stored, { status: 201 })
-    }),
+    http.get<{ signupItemId: string }>(getStaffSignupItemsGetUrl(':signupItemId'), () =>
+      HttpResponse.json(stored),
+    ),
+    http.get<{ signupItemId: string }>(getStaffSignupItemsListVersionsUrl(':signupItemId'), () =>
+      HttpResponse.json({ items: versions }),
+    ),
+    http.post<{ signupItemId: string }, StaffLegalDocumentPublishInput>(
+      getStaffSignupItemsPublishUrl(':signupItemId'),
+      async ({ request }) => {
+        const { label } = await request.json()
+        labels.push(label)
+        stored = { ...stored, currentVersion: version(label) }
+        versions = [version(label)]
+        return HttpResponse.json(stored, { status: 201 })
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<ConsoleSignupItemPage />, ITEM)
 
@@ -291,13 +314,15 @@ test('a draft with unsaved edits cannot be published until it is saved', async (
 })
 
 test('a label the item already has is refused with the reason', async () => {
-  serveItem(item({ kind: SignupItemKind.NOTICE, draft: '# Terms' }))
+  serveItem(item({ kind: SignupItemKind.notice, draft: '# Terms' }))
   worker.use(
-    handleStaffSignupItemsPublish(() =>
-      problem(400, {
-        detail: 'this item already has a version with this label',
-        errors: { label: ['this item already has a version with this label'] },
-      }),
+    http.post<{ signupItemId: string }, StaffLegalDocumentPublishInput>(
+      getStaffSignupItemsPublishUrl(':signupItemId'),
+      () =>
+        problem(400, {
+          detail: 'this item already has a version with this label',
+          errors: { label: ['this item already has a version with this label'] },
+        }),
     ),
   )
   const { screen } = await renderWithRouter(<ConsoleSignupItemPage />, ITEM)
@@ -330,11 +355,14 @@ test('retitling sends the new title', async () => {
   const updates: StaffSignupItemUpdate[] = []
   serveItem(item())
   worker.use(
-    handleStaffSignupItemsUpdate(async ({ request }) => {
-      const body = await request.json()
-      updates.push(body)
-      return HttpResponse.json(item({ title: body.title ?? 'Terms of service' }))
-    }),
+    http.patch<{ signupItemId: string }, StaffSignupItemUpdate>(
+      getStaffSignupItemsUpdateUrl(':signupItemId'),
+      async ({ request }) => {
+        const body = await request.json()
+        updates.push(body)
+        return HttpResponse.json(item({ title: body.title ?? 'Terms of service' }))
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<ConsoleSignupItemPage />, ITEM)
 
@@ -350,10 +378,13 @@ test('deleting asks for the key first, then goes back to the list', async () => 
   const deleteRequests: string[] = []
   serveItem(item())
   worker.use(
-    handleStaffSignupItemsDelete(({ request }) => {
-      deleteRequests.push(requestTarget(request))
-      return new HttpResponse(null, { status: 204 })
-    }),
+    http.delete<{ signupItemId: string }>(
+      getStaffSignupItemsDeleteUrl(':signupItemId'),
+      ({ request }) => {
+        deleteRequests.push(requestTarget(request))
+        return new HttpResponse(null, { status: 204 })
+      },
+    ),
   )
   const { screen, router } = await renderWithRouter(<ConsoleSignupItemPage />, ITEM)
 
@@ -386,19 +417,22 @@ test('a deleted item is shown read-only', async () => {
 
 test('an optional consent is marked as the mailings consent', async () => {
   const marks: (boolean | undefined)[] = []
-  serveItem(item({ kind: SignupItemKind.OPTIONAL_CONSENT, key: 'news' }))
+  serveItem(item({ kind: SignupItemKind.optional_consent, key: 'news' }))
   worker.use(
-    handleStaffSignupItemsUpdate(async ({ request }) => {
-      const { mailingsConsent } = await request.json()
-      marks.push(mailingsConsent)
-      return HttpResponse.json(
-        item({
-          kind: SignupItemKind.OPTIONAL_CONSENT,
-          key: 'news',
-          mailingsConsent: mailingsConsent ?? false,
-        }),
-      )
-    }),
+    http.patch<{ signupItemId: string }, StaffSignupItemUpdate>(
+      getStaffSignupItemsUpdateUrl(':signupItemId'),
+      async ({ request }) => {
+        const { mailingsConsent } = await request.json()
+        marks.push(mailingsConsent)
+        return HttpResponse.json(
+          item({
+            kind: SignupItemKind.optional_consent,
+            key: 'news',
+            mailingsConsent: mailingsConsent ?? false,
+          }),
+        )
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<ConsoleSignupItemPage />, ITEM)
 

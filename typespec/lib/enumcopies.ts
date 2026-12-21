@@ -70,6 +70,12 @@ export function findEnumCopies(program: Program, root: string): string[] {
       if (i === j || b.enum.members.size < minCopied) {
         continue
       }
+      // The Site error contract owns its enums (ADR 0332). Spreading the legacy Problem catalog
+      // would couple its recovery codes and detail types back to the other surfaces.
+      const siteErrors = 'typespec/site/errors.tsp'
+      if (a.file !== b.file && (a.file === siteErrors || b.file === siteErrors)) {
+        continue
+      }
       const all = [...b.enum.members.values()].map((m) => key(m.name, m.value))
       if (all.some((k) => !own.has(k)) || spreadFrom(b.enum).has(a.enum)) {
         continue

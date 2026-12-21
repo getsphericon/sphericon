@@ -1,20 +1,25 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
+import type { PathParams } from 'msw'
 import { expect, test } from 'vitest'
 
+import type {
+  SiteUserResource,
+  SiteUpdateMeInput,
+  SiteEmailChangeInput,
+} from '../../generated/site-orval/models.ts'
+import { getSiteSecondFactorGetStatusMockHandler } from '../../generated/site-orval/site-second-factor/site-second-factor.msw.ts'
 import {
-  handleSiteSecondFactorGetStatus,
-  handleSiteUserEmailChangesCreate,
-  handleSiteUserGetMe,
-  handleSiteUserSessionsDelete,
-  handleSiteUserUpdateMe,
-  handleSiteWorkspaceDeletionsList,
-} from '../../generated/site/msw.gen.ts'
-import type { SiteUserResource } from '../../generated/site/types.gen.ts'
+  getSiteUserGetMeUrl,
+  getSiteUserUpdateMeUrl,
+  getSiteUserEmailChangesCreateUrl,
+  getSiteUserSessionsDeleteUrl,
+} from '../../generated/site-orval/site-user/site-user.ts'
+import { getSiteWorkspaceDeletionsListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as loginRoute } from '../../routes/sign-in.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { ProfilePage } from './profile.tsx'
 
@@ -55,22 +60,23 @@ function serveProfile(
     }
   const json = () => HttpResponse.json(me)
   worker.use(
-    handleSiteUserGetMe(async ({ request }) => serve('get', json)(request)),
-    handleSiteSecondFactorGetStatus({
-      body: {
-        enabled: false,
-        pending: false,
-        recoveryCodesRemaining: 0,
-        passwordSet: true,
-        identityProofFresh: false,
-      },
+    http.get(getSiteUserGetMeUrl(), async ({ request }) => serve('get', json)(request)),
+    getSiteSecondFactorGetStatusMockHandler({
+      enabled: false,
+      pending: false,
+      recoveryCodesRemaining: 0,
+      passwordSet: true,
+      identityProofFresh: false,
     }),
-    handleSiteWorkspaceDeletionsList({ body: [] }),
-    handleSiteUserUpdateMe(async ({ request }) => serve('update', json)(request)),
-    handleSiteUserEmailChangesCreate(async ({ request }) =>
-      serve('emailChange', noContent)(request),
+    getSiteWorkspaceDeletionsListMockHandler([]),
+    http.put<PathParams, SiteUpdateMeInput>(getSiteUserUpdateMeUrl(), async ({ request }) =>
+      serve('update', json)(request),
     ),
-    handleSiteUserSessionsDelete(async ({ request }) =>
+    http.post<PathParams, SiteEmailChangeInput>(
+      getSiteUserEmailChangesCreateUrl(),
+      async ({ request }) => serve('emailChange', noContent)(request),
+    ),
+    http.delete(getSiteUserSessionsDeleteUrl(), async ({ request }) =>
       serve('signOutEverywhere', noContent)(request),
     ),
   )
@@ -97,7 +103,7 @@ test('changing the password sends the current and new password', async () => {
 
 test('a refused password change is reported and the modal stays open', async () => {
   serveProfile([], {
-    update: () => problem(400, { detail: 'wrong password' }),
+    update: () => siteRefusal(400, { fields: {}, form: 'wrong password' }),
   })
   const { screen } = await renderWithRouter(<ProfilePage />)
 
@@ -112,7 +118,7 @@ test('a refused password change is reported and the modal stays open', async () 
 
 test('reports a failed profile update', async () => {
   serveProfile([], {
-    update: () => problem(400, { detail: 'wrong password' }),
+    update: () => siteRefusal(400, { fields: {}, form: 'wrong password' }),
   })
   const { screen } = await renderWithRouter(<ProfilePage />)
 
@@ -144,7 +150,7 @@ test('requests an email change and closes the modal', async () => {
 
 test('reports a failed email change', async () => {
   serveProfile([], {
-    emailChange: () => problem(409, { detail: 'taken' }),
+    emailChange: () => siteRefusal(409, { fields: {}, form: 'taken' }),
   })
   const { screen } = await renderWithRouter(<ProfilePage />)
 
@@ -174,7 +180,7 @@ test('signing out everywhere asks first, then ends the sessions and goes to logi
 
 test('reports a failed sign out everywhere and stays put', async () => {
   serveProfile([], {
-    signOutEverywhere: () => problem(500, { detail: 'boom' }),
+    signOutEverywhere: () => siteRefusal(500, { fields: {}, form: 'boom' }),
   })
   const { screen, router } = await renderWithRouter(<ProfilePage />)
 

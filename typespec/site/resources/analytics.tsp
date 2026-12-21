@@ -1,6 +1,6 @@
-import "../../common/rates.tsp";
-import "../../common/mailbox-providers.tsp";
-import "../../common/abuse.tsp";
+import "../transport/rates.tsp";
+import "../transport/mailbox-providers.tsp";
+import "../transport/abuse.tsp";
 
 using TypeSpec.Http;
 using TypeSpec.OpenAPI;
@@ -441,7 +441,7 @@ namespace SiteAnalytics {
 
     /** Window to aggregate over (defaults to 7d) */
     @query range?: SiteAnalyticsRange = SiteAnalyticsRange.`7d`,
-  ): SiteAnalyticsOverview | Problem;
+  ): SiteAnalyticsOverview | SiteErrorResponse;
 
   /** Revenue of the Workspace's Orders over the range, in its Reporting currency (ADR 0064).
    * Open to every member. */
@@ -453,7 +453,7 @@ namespace SiteAnalytics {
 
     /** Window to sum over (defaults to 30d) */
     @query range?: SiteAnalyticsRange = SiteAnalyticsRange.`30d`,
-  ): SiteAnalyticsRevenue | Problem;
+  ): SiteAnalyticsRevenue | SiteErrorResponse;
 
   /** New people report: Contacts created per Report day, split by Contact source */
   @get
@@ -464,7 +464,7 @@ namespace SiteAnalytics {
 
     /** Window to aggregate over (defaults to 7d) */
     @query range?: SiteAnalyticsRange = SiteAnalyticsRange.`7d`,
-  ): SiteNewPeopleReport | Problem;
+  ): SiteNewPeopleReport | SiteErrorResponse;
 
   /** Subscribed people report, per Channel: who subscribed and unsubscribed per Report day, and how many are subscribed now */
   @get
@@ -475,7 +475,7 @@ namespace SiteAnalytics {
 
     /** Window to report over (defaults to 7d) */
     @query range?: SiteAnalyticsRange = SiteAnalyticsRange.`7d`,
-  ): SiteAnalyticsSubscribedPeople | Problem;
+  ): SiteAnalyticsSubscribedPeople | SiteErrorResponse;
 
   /** Clicks by link over the whole workspace, split by the Broadcast or Automation that carried each link */
   @get
@@ -486,7 +486,7 @@ namespace SiteAnalytics {
 
     /** Window to aggregate over (defaults to 7d) */
     @query range?: SiteAnalyticsRange = SiteAnalyticsRange.`7d`,
-  ): SiteAnalyticsClicksByLink | Problem;
+  ): SiteAnalyticsClicksByLink | SiteErrorResponse;
 
   /** Events in the range, grouped by action */
   @get
@@ -497,7 +497,7 @@ namespace SiteAnalytics {
 
     /** Window to report over (defaults to 7d) */
     @query range?: SiteAnalyticsRange = SiteAnalyticsRange.`7d`,
-  ): SiteAnalyticsEvents | Problem;
+  ): SiteAnalyticsEvents | SiteErrorResponse;
 }
 
 /** The last qualifying action of one identified Contact on the chosen Report day. */
@@ -520,5 +520,5 @@ namespace SiteAnalytics {
   @requiresPermissions(#[])
   op recentActivity(@path workspaceId: EntityId, @query day?: string):
     | SiteRecentActivity
-    | Problem;
+    | SiteErrorResponse;
 }

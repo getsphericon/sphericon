@@ -1,16 +1,20 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 import { page as browserPage } from 'vitest/browser'
 
+import { HostUse } from '../../generated/site-orval/models.ts'
+import type { SiteRuleResource, RevisionInput } from '../../generated/site-orval/models.ts'
 import {
-  handleSiteRulesPublish,
-  handleSiteRulesDeactivate,
-  handleSiteRulesDelete,
-  handleSiteRulesList,
-  handleSiteRulesReview,
-} from '../../generated/site/msw.gen.ts'
-import { HostUse } from '../../generated/site/types.gen.ts'
-import type { SiteRuleResource } from '../../generated/site/types.gen.ts'
+  getSiteRulesListMockHandler,
+  getSiteRulesReviewMockHandler,
+} from '../../generated/site-orval/site-rules/site-rules.msw.ts'
+import {
+  getSiteRulesListUrl,
+  getSiteRulesPublishUrl,
+  getSiteRulesReviewUrl,
+  getSiteRulesDeactivateUrl,
+  getSiteRulesDeleteUrl,
+} from '../../generated/site-orval/site-rules/site-rules.ts'
 import { Route as rulesRoute } from '../../routes/workspaces/$workspaceId/rules/index.tsx'
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -24,13 +28,13 @@ import {
   testId,
   TIMESTAMPS,
 } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { confirmPublish } from '../../test/publishConfirmation.ts'
 import { idle } from '../../test/queryClients.ts'
 import { requestTarget } from '../../test/recording.ts'
 import { appShell, renderApp, renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { RulesListPage } from './list.tsx'
 
@@ -93,7 +97,7 @@ const CHANGED: SiteRuleResource = ruleRead({
 })
 
 test('lists the workspace rules with their status, what they do and when they last fired', async () => {
-  worker.use(handleSiteRulesList({ body: page([WELCOME, LIVE, CHANGED]) }))
+  worker.use(getSiteRulesListMockHandler(page([WELCOME, LIVE, CHANGED])))
 
   const { screen } = await renderWithRouter(<RulesListPage />, LIST_ROUTE)
 
@@ -129,7 +133,7 @@ test('lists the workspace rules with their status, what they do and when they la
 test('the list asks the API with the search, the state and the order in the URL', async () => {
   const requested: Record<string, string>[] = []
   worker.use(
-    handleSiteRulesList(({ request }) => {
+    http.get<{ workspaceId: string }>(getSiteRulesListUrl(':workspaceId'), ({ request }) => {
       requested.push(Object.fromEntries(new URL(request.url).searchParams))
       return HttpResponse.json(page([LIVE]))
     }),
@@ -155,7 +159,7 @@ test('the list asks the API with the search, the state and the order in the URL'
 })
 
 test('the Status filter keeps its three states and puts them in the URL', async () => {
-  worker.use(handleSiteRulesList({ body: page([WELCOME]) }))
+  worker.use(getSiteRulesListMockHandler(page([WELCOME])))
 
   const { screen, router } = await renderWithRouter(<RulesListPage />, LIST_ROUTE)
   await expect.element(screen.getByText('Tag signups')).toBeInTheDocument()
@@ -168,7 +172,7 @@ test('the Status filter keeps its three states and puts them in the URL', async 
 })
 
 test('a sortable header orders the list; the default order is the plain URL', async () => {
-  worker.use(handleSiteRulesList({ body: page([WELCOME]) }))
+  worker.use(getSiteRulesListMockHandler(page([WELCOME])))
 
   const { screen, router } = await renderWithRouter(<RulesListPage />, LIST_ROUTE)
   await screen.getByRole('columnheader', { name: /^Name/ }).getByRole('button').click()
@@ -192,22 +196,25 @@ test('publishing a draft rule calls publish and refreshes the list', async () =>
   const listRequests: string[] = []
   let listed = [WELCOME]
   worker.use(
-    handleSiteRulesList(({ request }) => {
+    http.get<{ workspaceId: string }>(getSiteRulesListUrl(':workspaceId'), ({ request }) => {
       listRequests.push(requestTarget(request))
       return HttpResponse.json(page(listed))
     }),
-    handleSiteRulesReview({ body: EMPTY_PUBLICATION_REVIEW }),
-    handleSiteRulesPublish(({ params }) => {
-      published.push(params.ruleId)
-      const live = ruleRead({
-        ...WELCOME,
-        activityState: 'active' as const,
-        live: WELCOME.draft,
-        draft: null,
-      })
-      listed = [live]
-      return HttpResponse.json(live)
-    }),
+    getSiteRulesReviewMockHandler(EMPTY_PUBLICATION_REVIEW),
+    http.post<{ workspaceId: string; ruleId: string }, RevisionInput>(
+      getSiteRulesPublishUrl(':workspaceId', ':ruleId'),
+      ({ params }) => {
+        published.push(params.ruleId)
+        const live = ruleRead({
+          ...WELCOME,
+          activityState: 'active' as const,
+          live: WELCOME.draft,
+          draft: null,
+        })
+        listed = [live]
+        return HttpResponse.json(live)
+      },
+    ),
   )
 
   const { screen } = await renderWithRouter(<RulesListPage />, LIST_ROUTE)
@@ -228,12 +235,15 @@ test('publishing a draft rule calls publish and refreshes the list', async () =>
 test('Publish from the row menu names the revision its review was read on, and a refusal is said', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteRulesList({ body: page([WELCOME]) }),
-    handleSiteRulesReview({ body: { ...EMPTY_PUBLICATION_REVIEW, revision: 3 } }),
-    handleSiteRulesPublish(async ({ request }) => {
-      bodies.push(await request.json())
-      return problem(409, { title: 'Changed', code: 'revision_changed' })
-    }),
+    getSiteRulesListMockHandler(page([WELCOME])),
+    getSiteRulesReviewMockHandler({ ...EMPTY_PUBLICATION_REVIEW, revision: 3 }),
+    http.post<{ workspaceId: string; ruleId: string }, RevisionInput>(
+      getSiteRulesPublishUrl(':workspaceId', ':ruleId'),
+      async ({ request }) => {
+        bodies.push(await request.json())
+        return siteRefusal(409, { fields: {}, form: 'Changed' })
+      },
+    ),
   )
 
   const { screen } = await renderWithRouter(<RulesListPage />, LIST_ROUTE)
@@ -250,20 +260,26 @@ test('Publish from the row menu confirms with the draft review and publishes onl
   const published: string[] = []
   const reviewed: string[] = []
   worker.use(
-    handleSiteRulesList({ body: page([WELCOME]) }),
-    handleSiteRulesReview(({ params }) => {
-      reviewed.push(params.ruleId)
-      return HttpResponse.json({
-        publicationDecision: 'publish',
-        revision: 1,
-        authors: [agentConnectionAuthor('agent.example')],
-        hosts: [{ host: 'hooks.example.net', new: false, uses: [HostUse.HTTP] }],
-      })
-    }),
-    handleSiteRulesPublish(({ params }) => {
-      published.push(params.ruleId)
-      return HttpResponse.json({ ...WELCOME, activityState: 'active' })
-    }),
+    getSiteRulesListMockHandler(page([WELCOME])),
+    http.get<{ workspaceId: string; ruleId: string }>(
+      getSiteRulesReviewUrl(':workspaceId', ':ruleId'),
+      ({ params }) => {
+        reviewed.push(params.ruleId)
+        return HttpResponse.json({
+          publicationDecision: 'publish',
+          revision: 1,
+          authors: [agentConnectionAuthor('agent.example')],
+          hosts: [{ host: 'hooks.example.net', new: false, uses: [HostUse.http] }],
+        })
+      },
+    ),
+    http.post<{ workspaceId: string; ruleId: string }, RevisionInput>(
+      getSiteRulesPublishUrl(':workspaceId', ':ruleId'),
+      ({ params }) => {
+        published.push(params.ruleId)
+        return HttpResponse.json({ ...WELCOME, activityState: 'active' })
+      },
+    ),
   )
 
   const { screen } = await renderWithRouter(<RulesListPage />, LIST_ROUTE)
@@ -300,11 +316,14 @@ test('Publish from the row menu confirms with the draft review and publishes onl
 test('deactivating an active rule asks first, then calls deactivate', async () => {
   const deactivated: string[] = []
   worker.use(
-    handleSiteRulesList({ body: page([LIVE]) }),
-    handleSiteRulesDeactivate(({ params }) => {
-      deactivated.push(params.ruleId)
-      return HttpResponse.json({ ...LIVE, status: 'inactive' })
-    }),
+    getSiteRulesListMockHandler(page([LIVE])),
+    http.post<{ workspaceId: string; ruleId: string }>(
+      getSiteRulesDeactivateUrl(':workspaceId', ':ruleId'),
+      ({ params }) => {
+        deactivated.push(params.ruleId)
+        return HttpResponse.json({ ...LIVE, status: 'inactive' })
+      },
+    ),
   )
 
   const { screen } = await renderWithRouter(<RulesListPage />, LIST_ROUTE)
@@ -322,9 +341,12 @@ test('deactivating an active rule asks first, then calls deactivate', async () =
 
 test('a failed publish shows the problem', async () => {
   worker.use(
-    handleSiteRulesList({ body: page([WELCOME]) }),
-    handleSiteRulesReview({ body: EMPTY_PUBLICATION_REVIEW }),
-    handleSiteRulesPublish(() => problem(400, { detail: 'a Rule needs an Action' })),
+    getSiteRulesListMockHandler(page([WELCOME])),
+    getSiteRulesReviewMockHandler(EMPTY_PUBLICATION_REVIEW),
+    http.post<{ workspaceId: string; ruleId: string }, RevisionInput>(
+      getSiteRulesPublishUrl(':workspaceId', ':ruleId'),
+      () => siteRefusal(400, { fields: {}, form: 'a Rule needs an Action' }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<RulesListPage />, LIST_ROUTE)
@@ -341,11 +363,14 @@ test('a failed publish shows the problem', async () => {
 test('a rule is deleted, never archived, after a confirmation', async () => {
   const deleted: string[] = []
   worker.use(
-    handleSiteRulesList({ body: page([WELCOME]) }),
-    handleSiteRulesDelete(({ params }) => {
-      deleted.push(params.ruleId)
-      return new HttpResponse(null, { status: 204 })
-    }),
+    getSiteRulesListMockHandler(page([WELCOME])),
+    http.delete<{ workspaceId: string; ruleId: string }>(
+      getSiteRulesDeleteUrl(':workspaceId', ':ruleId'),
+      ({ params }) => {
+        deleted.push(params.ruleId)
+        return new HttpResponse(null, { status: 204 })
+      },
+    ),
   )
 
   const { screen } = await renderWithRouter(<RulesListPage />, LIST_ROUTE)
@@ -368,7 +393,7 @@ test('opening the list at a page asks for that page once', async () => {
   const requests: string[] = []
   worker.use(
     ...appShell(),
-    handleSiteRulesList(({ request }) => {
+    http.get<{ workspaceId: string }>(getSiteRulesListUrl(':workspaceId'), ({ request }) => {
       requests.push(requestTarget(request))
       return HttpResponse.json({ ...page([WELCOME], 11), page: 2, pageSize: 10, totalPages: 2 })
     }),
@@ -399,7 +424,7 @@ test('the next page keeps the rows on screen until its list is in', async () => 
   ])
   worker.use(
     ...appShell(),
-    handleSiteRulesList(async ({ request }) => {
+    http.get<{ workspaceId: string }>(getSiteRulesListUrl(':workspaceId'), async ({ request }) => {
       const { list, ready } = answerOf(pages, new URL(request.url).searchParams.get('page'))
       await ready()
       return HttpResponse.json(list)

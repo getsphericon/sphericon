@@ -13,10 +13,9 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
-	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/api/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
@@ -65,9 +64,7 @@ func TestBearerAuthResolvesAValidTokenToItsWorkspaceAndScopes(t *testing.T) {
 	env := testhelper.Setup(t)
 	h := auth.NewExternalSecurityHandler(auth.ExternalSecurityDeps{Ent: env.Unscoped, Bus: env.Bus, Tokens: testhelper.Module[*apitokens.Module](env)})
 
-	ctx, err := h.Authenticate(t.Context(), externalapi.BearerAuth{
-		Token: credentials.APIToken.Value(fixtures.AnchorTokenPrefix, fixtures.AnchorTokenSecret),
-	})
+	ctx, err := h.Authenticate(t.Context(), credentials.APIToken.Value(fixtures.AnchorTokenPrefix, fixtures.AnchorTokenSecret))
 	require.NoError(t, err)
 	got := auth.GetTokenAuth(ctx)
 	require.NotNil(t, got)
@@ -76,7 +73,7 @@ func TestBearerAuthResolvesAValidTokenToItsWorkspaceAndScopes(t *testing.T) {
 	assert.Contains(t, got.Scopes, "contacts:read")
 
 	scoped := env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeEventsRead)
-	ctx, err = h.Authenticate(t.Context(), externalapi.BearerAuth{Token: scoped})
+	ctx, err = h.Authenticate(t.Context(), scoped)
 	require.NoError(t, err)
 	assert.EqualValues(t, fixtures.GlobexID, auth.GetTokenAuth(ctx).WorkspaceID, "the token's own workspace, whichever it is")
 	assert.Equal(t, []string{"events:read"}, auth.GetTokenAuth(ctx).Scopes)
@@ -101,7 +98,7 @@ func TestBearerAuthRejectsEveryUnusableToken(t *testing.T) {
 		"expired":          expired,
 		"valid prefix cut": valid[:len(valid)-len(fixtures.AnchorTokenSecret)-1],
 	} {
-		got, err := h.Authenticate(ctx, externalapi.BearerAuth{Token: token})
+		got, err := h.Authenticate(ctx, token)
 		require.ErrorIs(t, err, auth.ErrUnauthorized, name)
 		assert.Nil(t, auth.GetTokenAuth(got), name)
 	}
@@ -113,21 +110,22 @@ func TestBearerAuthRejectsEveryUnusableToken(t *testing.T) {
 func TestBearerAuthLetsATokenCallOnlyWhatItsScopesCover(t *testing.T) {
 	env := testhelper.Setup(t)
 	h := auth.NewExternalSecurityHandler(auth.ExternalSecurityDeps{Ent: env.Unscoped, Bus: env.Bus, Tokens: testhelper.Module[*apitokens.Module](env)})
+	security := external.Security{Tokens: h}
 	reader := externalapi.BearerAuth{Token: env.ScopedBearer(t, apitokens.ScopeContactsRead)}
 
-	ctx, err := h.HandleBearerAuth(t.Context(), externalapi.ContactsListOperation, reader)
+	ctx, err := security.HandleBearerAuth(t.Context(), externalapi.ContactsListOperation, reader)
 	require.NoError(t, err)
 	assert.NotNil(t, auth.GetTokenAuth(ctx))
 
-	_, err = h.HandleBearerAuth(t.Context(), externalapi.AuthMeGetOperation, reader)
+	_, err = security.HandleBearerAuth(t.Context(), externalapi.AuthMeGetOperation, reader)
 	require.NoError(t, err, "an operation that declares no scope is open to any valid token")
 
-	_, err = h.HandleBearerAuth(t.Context(), externalapi.ContactsCreateOperation, reader)
+	_, err = security.HandleBearerAuth(t.Context(), externalapi.ContactsCreateOperation, reader)
 	require.ErrorIs(t, err, auth.ErrScopeRequired)
 	require.NotErrorIs(t, err, auth.ErrUnauthorized)
 
-	_, err = h.HandleBearerAuth(t.Context(), "NotListed", reader)
-	require.ErrorIs(t, err, auth.ErrClosedToTokens)
+	_, err = security.HandleBearerAuth(t.Context(), "NotListed", reader)
+	require.ErrorIs(t, err, external.ErrClosedToTokens)
 	require.NotErrorIs(t, err, auth.ErrUnauthorized)
 }
 
@@ -135,9 +133,7 @@ func TestBearerAuthStorageFailureIsNotAnUnauthorizedAnswer(t *testing.T) {
 	h := auth.NewExternalSecurityHandler(auth.ExternalSecurityDeps{
 		Tokens: apitokens.New(testhelper.UnscopedOf(testhelper.ClosedClient(t)), nil, nil, nil, "", time.Now),
 	})
-	_, err := h.Authenticate(t.Context(), externalapi.BearerAuth{
-		Token: credentials.APIToken.Value(fixtures.AnchorTokenPrefix, fixtures.AnchorTokenSecret),
-	})
+	_, err := h.Authenticate(t.Context(), credentials.APIToken.Value(fixtures.AnchorTokenPrefix, fixtures.AnchorTokenSecret))
 	require.Error(t, err)
 	assert.NotErrorIs(t, err, auth.ErrUnauthorized, "a database outage is a 500, not a 401 for a valid token")
 }
@@ -147,18 +143,18 @@ func TestCollectKeyResolvesTheOwningWorkspace(t *testing.T) {
 	h := auth.NewCollectSecurityHandler(testhelper.Module[*workspaces.Module](env))
 
 	for key, ws := range map[string]int64{fixtures.AcmeCollectKey: fixtures.AcmeID, fixtures.GlobexCollectKey: fixtures.GlobexID} {
-		ctx, err := h.HandleAPIKeyAuth(t.Context(), "", collectapi.APIKeyAuth{APIKey: key})
+		ctx, err := h.Authenticate(t.Context(), key)
 		require.NoError(t, err)
 		assert.Equal(t, ws, collectWorkspaceID(ctx))
 	}
 
 	for name, key := range map[string]string{"empty": "", "unknown": "omck_nope", "ingest key is not a collect key": fixtures.IntegrationAcmeGenericAIngestKey} {
-		ctx, err := h.HandleAPIKeyAuth(t.Context(), "", collectapi.APIKeyAuth{APIKey: key})
+		ctx, err := h.Authenticate(t.Context(), key)
 		require.ErrorIs(t, err, auth.ErrUnauthorized, name)
 		assert.Zero(t, collectWorkspaceID(ctx), name)
 	}
 
-	_, err := auth.NewCollectSecurityHandler(workspaces.New(testhelper.ClosedClient(t), nil, time.Now)).HandleAPIKeyAuth(t.Context(), "", collectapi.APIKeyAuth{APIKey: fixtures.AcmeCollectKey})
+	_, err := auth.NewCollectSecurityHandler(workspaces.New(testhelper.ClosedClient(t), nil, time.Now)).Authenticate(t.Context(), fixtures.AcmeCollectKey)
 	require.Error(t, err)
 	require.NotErrorIs(t, err, auth.ErrUnauthorized)
 }
@@ -169,9 +165,7 @@ func TestSiteAuthResolvesTheDashboardUserByTheIDInTheToken(t *testing.T) {
 	require.NoError(t, err)
 	h := auth.NewSiteSecurityHandler(cfg.JWTSecret, testhelper.Module[*users.Module](env), time.Now)
 
-	ctx, err := h.HandleAPIKeyAuth(t.Context(), "", siteapi.APIKeyAuth{
-		APIKey: env.SiteToken(t, fixtures.OwnerJohnEmail, nil),
-	})
+	ctx, err := h.Authenticate(t.Context(), env.SiteToken(t, fixtures.OwnerJohnEmail, nil))
 	require.NoError(t, err)
 	got := auth.GetSiteAuth(ctx)
 	require.NotNil(t, got)
@@ -205,12 +199,12 @@ func TestSiteAuthRejectsEveryUnusableCredential(t *testing.T) {
 		"another issuer":   {h, edited(func(c *auth.SessionClaims) { c.Issuer = "sphericon-staff" })},
 		"another audience": {h, edited(func(c *auth.SessionClaims) { c.Audience = jwt.ClaimStrings{"sphericon-staff"} })},
 	} {
-		ctx, err := tc.handler.HandleAPIKeyAuth(t.Context(), "", siteapi.APIKeyAuth{APIKey: tc.token})
+		ctx, err := tc.handler.Authenticate(t.Context(), tc.token)
 		require.ErrorIs(t, err, auth.ErrUnauthorized, name)
 		assert.Nil(t, auth.GetSiteAuth(ctx), name)
 	}
 
-	_, err = auth.NewSiteSecurityHandler(cfg.JWTSecret, users.New(testhelper.ClosedClient(t), env.Bus, testhelper.Passwords(), testhelper.ConsentRecords(env.DB, env.Bus), nil, testhelper.UsersModules(env), time.Now), time.Now).HandleAPIKeyAuth(t.Context(), "", siteapi.APIKeyAuth{APIKey: good})
+	_, err = auth.NewSiteSecurityHandler(cfg.JWTSecret, users.New(testhelper.ClosedClient(t), env.Bus, testhelper.Passwords(), testhelper.ConsentRecords(env.DB, env.Bus), nil, testhelper.UsersModules(env), time.Now), time.Now).Authenticate(t.Context(), good)
 	require.Error(t, err)
 	require.NotErrorIs(t, err, auth.ErrUnauthorized)
 }

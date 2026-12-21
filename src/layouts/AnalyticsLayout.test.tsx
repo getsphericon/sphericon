@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { handleSiteAnalyticsEvents } from '../generated/site/msw.gen.ts'
+import { getSiteAnalyticsEventsMockHandler } from '../generated/site-orval/site-analytics/site-analytics.msw.ts'
 import { EventsReportPage } from '../pages/workspace/analytics/eventsReport.tsx'
 import { Route as eventsRoute } from '../routes/workspaces/$workspaceId/analytics/events.tsx'
 import { expectAccessible } from '../test/expectAccessible.ts'
@@ -12,7 +12,7 @@ import { AnalyticsLayout } from './AnalyticsLayout.tsx'
 // The layout is mounted on a report other than the one the section opens on (the email report), where a
 // navigation to the section itself would land through its redirect, in a window not the default.
 async function renderReport() {
-  worker.use(handleSiteAnalyticsEvents({ body: { actions: [] } }))
+  worker.use(getSiteAnalyticsEventsMockHandler({ actions: [] }))
   return renderWithRouter(
     <>
       <AnalyticsLayout />

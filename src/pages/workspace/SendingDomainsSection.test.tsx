@@ -1,34 +1,40 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
-import {
-  handleSiteSendingDomainsCreate,
-  handleSiteSendingDomainsDelete,
-  handleSiteSendingDomainsGet,
-  handleSiteSendingDomainsList,
-  handleSiteSendingDomainsUpdate,
-  handleSiteSendingDomainsVerify,
-  handleSiteWorkspacesList,
-} from '../../generated/site/msw.gen.ts'
 import type {
   Permission,
   SendingDomainEnvelope,
   SendingDomainResource,
-} from '../../generated/site/types.gen.ts'
+  CreateSendingDomainInput,
+  UpdateSiteSendingDomainInput,
+} from '../../generated/site-orval/models.ts'
+import {
+  getSiteSendingDomainsListMockHandler,
+  getSiteSendingDomainsGetMockHandler,
+} from '../../generated/site-orval/site-sending-domains/site-sending-domains.msw.ts'
+import {
+  getSiteSendingDomainsListUrl,
+  getSiteSendingDomainsCreateUrl,
+  getSiteSendingDomainsVerifyUrl,
+  getSiteSendingDomainsDeleteUrl,
+  getSiteSendingDomainsGetUrl,
+  getSiteSendingDomainsUpdateUrl,
+} from '../../generated/site-orval/site-sending-domains/site-sending-domains.ts'
+import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as domainsRoute } from '../../routes/workspaces/$workspaceId/settings/domains.tsx'
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { page, testId, TIMESTAMPS, workspace } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { DomainsPage } from './settings/domains.tsx'
 
 async function renderDomains(permissions: Permission[] = ['sending_domains:manage']) {
-  worker.use(handleSiteWorkspacesList({ body: [workspace({ permissions })] }))
+  worker.use(getSiteWorkspacesListMockHandler([workspace({ permissions })]))
   return renderWithRouter(<DomainsPage />, routeMount(domainsRoute, { workspaceId: '101' }))
 }
 
@@ -53,10 +59,10 @@ function domain(over: Partial<SendingDomainResource> = {}): SendingDomainResourc
   }
 }
 
-const list = (items: SendingDomainResource[]) => handleSiteSendingDomainsList({ body: page(items) })
+const list = (items: SendingDomainResource[]) => getSiteSendingDomainsListMockHandler(page(items))
 
 const detail = (record: SendingDomainResource = domain()) =>
-  handleSiteSendingDomainsGet({ body: { ...record, recommendSeparateMarketingDomain: false } })
+  getSiteSendingDomainsGetMockHandler({ ...record, recommendSeparateMarketingDomain: false })
 
 test('shows pending and verified domains', async () => {
   worker.use(list([domain(), domain({ id: testId(2), domain: 'ok.acme.com', verified: true })]))
@@ -77,11 +83,14 @@ test('searches domains beyond the first page and refreshes the filtered result',
   ])
   const searches: (string | null)[] = []
   worker.use(
-    handleSiteSendingDomainsList(({ request }) => {
-      const term = new URL(request.url).searchParams.get('search')
-      searches.push(term)
-      return HttpResponse.json(answerOf(pages, term))
-    }),
+    http.get<{ workspaceId: string }>(
+      getSiteSendingDomainsListUrl(':workspaceId'),
+      ({ request }) => {
+        const term = new URL(request.url).searchParams.get('search')
+        searches.push(term)
+        return HttpResponse.json(answerOf(pages, term))
+      },
+    ),
   )
   const { screen, router } = await renderDomains()
   await expect.element(screen.getByText(primary.domain)).toBeVisible()
@@ -100,7 +109,7 @@ test('pages the domains through the route, keeping the page in the URL', async (
     ['2', { ...page([archive]), page: 2, pageSize: 1, totalItems: 2, totalPages: 2 }],
   ])
   worker.use(
-    handleSiteSendingDomainsList(({ request }) =>
+    http.get<{ workspaceId: string }>(getSiteSendingDomainsListUrl(':workspaceId'), ({ request }) =>
       HttpResponse.json(answerOf(pages, new URL(request.url).searchParams.get('page'))),
     ),
   )
@@ -144,7 +153,14 @@ test('shows a domain whose verification was lost apart from one never verified',
 
 test('adds a domain', async () => {
   const bodies: unknown[] = []
-  worker.use(list([]), detail(), handleSiteSendingDomainsCreate(recording(bodies, domain(), 201)))
+  worker.use(
+    list([]),
+    detail(),
+    http.post<{ workspaceId: string }, CreateSendingDomainInput>(
+      getSiteSendingDomainsCreateUrl(':workspaceId'),
+      recording(bodies, domain(), 201),
+    ),
+  )
   const { screen } = await renderDomains()
 
   await screen.getByRole('button', { name: 'Add sending domain' }).click()
@@ -161,10 +177,13 @@ test('waits for the check, then says the domain is verified', async () => {
   let verified = false
   worker.use(
     list([domain()]),
-    handleSiteSendingDomainsVerify(() => {
-      verified = true
-      return HttpResponse.json(domain({ verified: true }))
-    }),
+    http.post<{ workspaceId: string; sendingDomainId: string }>(
+      getSiteSendingDomainsVerifyUrl(':workspaceId', ':sendingDomainId'),
+      () => {
+        verified = true
+        return HttpResponse.json(domain({ verified: true }))
+      },
+    ),
   )
   const { screen } = await renderDomains()
 
@@ -178,7 +197,10 @@ test('waits for the check, then says the domain is verified', async () => {
 test('says the domain is not verified yet when the check finds no record', async () => {
   worker.use(
     list([domain()]),
-    handleSiteSendingDomainsVerify(() => HttpResponse.json(domain())),
+    http.post<{ workspaceId: string; sendingDomainId: string }>(
+      getSiteSendingDomainsVerifyUrl(':workspaceId', ':sendingDomainId'),
+      () => HttpResponse.json(domain()),
+    ),
   )
   const { screen } = await renderDomains()
 
@@ -220,10 +242,13 @@ test('deletes a domain once it is typed', async () => {
   let deleted = false
   worker.use(
     list([domain()]),
-    handleSiteSendingDomainsDelete(() => {
-      deleted = true
-      return new HttpResponse(null, { status: 204 })
-    }),
+    http.delete<{ workspaceId: string; sendingDomainId: string }>(
+      getSiteSendingDomainsDeleteUrl(':workspaceId', ':sendingDomainId'),
+      () => {
+        deleted = true
+        return new HttpResponse(null, { status: 204 })
+      },
+    ),
   )
   const { screen } = await renderDomains()
 
@@ -236,8 +261,13 @@ test('deletes a domain once it is typed', async () => {
 test('a domain that live work sends from is not deleted and the work is named', async () => {
   worker.use(
     list([domain()]),
-    handleSiteSendingDomainsDelete(() =>
-      problem(409, { usedBy: [{ kind: 'automation', id: testId(3), name: 'Welcome series' }] }),
+    http.delete<{ workspaceId: string; sendingDomainId: string }>(
+      getSiteSendingDomainsDeleteUrl(':workspaceId', ':sendingDomainId'),
+      () =>
+        siteRefusal(409, {
+          fields: {},
+          usedBy: [{ kind: 'automation', id: testId(3), name: 'Welcome series' }],
+        }),
     ),
   )
   const { screen } = await renderDomains()
@@ -265,10 +295,14 @@ test('the domain detail shows marketing advice while it applies', async () => {
   let recommended = true
   worker.use(
     list([domain()]),
-    handleSiteSendingDomainsGet(() =>
-      HttpResponse.json({ ...domain(), recommendSeparateMarketingDomain: recommended }),
+    http.get<{ workspaceId: string; sendingDomainId: string }>(
+      getSiteSendingDomainsGetUrl(':workspaceId', ':sendingDomainId'),
+      () => HttpResponse.json({ ...domain(), recommendSeparateMarketingDomain: recommended }),
     ),
-    handleSiteSendingDomainsVerify(() => HttpResponse.json(domain())),
+    http.post<{ workspaceId: string; sendingDomainId: string }>(
+      getSiteSendingDomainsVerifyUrl(':workspaceId', ':sendingDomainId'),
+      () => HttpResponse.json(domain()),
+    ),
   )
   const { screen } = await renderDomains()
 
@@ -308,7 +342,7 @@ test('shows the records of a domain right after it is added', async () => {
   let items: SendingDomainResource[] = []
   worker.use(
     detail(),
-    handleSiteSendingDomainsList(() =>
+    http.get<{ workspaceId: string }>(getSiteSendingDomainsListUrl(':workspaceId'), () =>
       HttpResponse.json({
         items,
         page: 1,
@@ -317,10 +351,13 @@ test('shows the records of a domain right after it is added', async () => {
         totalPages: 1,
       }),
     ),
-    handleSiteSendingDomainsCreate(() => {
-      items = [domain()]
-      return HttpResponse.json(domain(), { status: 201 })
-    }),
+    http.post<{ workspaceId: string }, CreateSendingDomainInput>(
+      getSiteSendingDomainsCreateUrl(':workspaceId'),
+      () => {
+        items = [domain()]
+        return HttpResponse.json(domain(), { status: 201 })
+      },
+    ),
   )
   const { screen } = await renderDomains()
 
@@ -339,10 +376,13 @@ test('verifies a domain from its records modal and offers the agent prompt', asy
   worker.use(
     detail(),
     list([domain()]),
-    handleSiteSendingDomainsVerify(() => {
-      verified = true
-      return HttpResponse.json(domain())
-    }),
+    http.post<{ workspaceId: string; sendingDomainId: string }>(
+      getSiteSendingDomainsVerifyUrl(':workspaceId', ':sendingDomainId'),
+      () => {
+        verified = true
+        return HttpResponse.json(domain())
+      },
+    ),
   )
   const { screen } = await renderDomains()
 
@@ -490,7 +530,14 @@ test('a member sees the default reply-to but no way to edit it', async () => {
 
 test('adds a domain with its default reply-to', async () => {
   const bodies: unknown[] = []
-  worker.use(list([]), detail(), handleSiteSendingDomainsCreate(recording(bodies, domain(), 201)))
+  worker.use(
+    list([]),
+    detail(),
+    http.post<{ workspaceId: string }, CreateSendingDomainInput>(
+      getSiteSendingDomainsCreateUrl(':workspaceId'),
+      recording(bodies, domain(), 201),
+    ),
+  )
   const { screen } = await renderDomains()
 
   await screen.getByRole('button', { name: 'Add sending domain' }).click()
@@ -508,7 +555,10 @@ test('a manager sets the default reply-to and clears it again', async () => {
   const bodies: unknown[] = []
   worker.use(
     list([domain({ defaultReplyTo: 'old@acme.com' })]),
-    handleSiteSendingDomainsUpdate(recording(bodies, domain())),
+    http.put<{ workspaceId: string; sendingDomainId: string }, UpdateSiteSendingDomainInput>(
+      getSiteSendingDomainsUpdateUrl(':workspaceId', ':sendingDomainId'),
+      recording(bodies, domain()),
+    ),
   )
   const { screen } = await renderDomains()
 
@@ -530,7 +580,13 @@ test('a manager sets the default reply-to and clears it again', async () => {
 
 test('an address that is not valid shows the field’s error and sends nothing', async () => {
   const bodies: unknown[] = []
-  worker.use(list([domain()]), handleSiteSendingDomainsUpdate(recording(bodies, domain())))
+  worker.use(
+    list([domain()]),
+    http.put<{ workspaceId: string; sendingDomainId: string }, UpdateSiteSendingDomainInput>(
+      getSiteSendingDomainsUpdateUrl(':workspaceId', ':sendingDomainId'),
+      recording(bodies, domain()),
+    ),
+  )
   const { screen } = await renderDomains()
 
   await screen.getByRole('button', { name: 'More actions' }).click()

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import { PageHeader } from '../components/PageHeader.tsx'
 import { ButtonLink } from '../components/RouterLink.tsx'
-import type { SiteWorkspaceResource } from '../generated/site/types.gen.ts'
+import type { SiteWorkspaceResource } from '../generated/site-orval/models.ts'
 import { useConfirmation } from '../hooks/useConfirmation.tsx'
 import { useFormat } from '../hooks/useFormat.ts'
 import { useLiftSecondFactorRequirement } from '../hooks/useSecondFactorRequirement.ts'
@@ -78,7 +78,7 @@ function TurnRequirementOff({ workspaceId }: { workspaceId: string }) {
               title: t(($) => $.secondFactorRequirement.turnOffTitle),
               description: t(($) => $.secondFactorRequirement.turnOffDescription),
               confirmLabel: t(($) => $.secondFactorRequirement.turnOff),
-              onConfirm: () => mutation.mutate({ path: { workspaceId } }),
+              onConfirm: () => mutation.mutate({ workspaceId }),
             })
           }
         >

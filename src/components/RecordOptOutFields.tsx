@@ -5,25 +5,19 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { withFieldGroup } from '../forms/useAppForm.ts'
-import {
-  siteAutomationsListOptions,
-  siteTopicsListOptions,
-} from '../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteRuleAction, SiteTopicResource } from '../generated/site/types.gen.ts'
-import { ChannelStateChannel, SendingSourceKind } from '../generated/site/types.gen.ts'
-import { zSiteAutomationsListQuery, zSiteTopicsListQuery } from '../generated/site/zod.gen.ts'
+import { siteAutomationsListQueryPageSizeMax } from '../generated/site-orval/forms.ts'
+import { ChannelStateChannel, SendingSourceKind } from '../generated/site-orval/models.ts'
+import type { SiteRuleAction } from '../generated/site-orval/models.ts'
+import { getSiteAutomationsListQueryOptions } from '../generated/site-orval/site-automations/site-automations.ts'
 import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route.tsx'
-import { maxPageSize } from '../utils/bounds.ts'
 import { takesNarrowSource } from '../utils/optOutChannels.ts'
-
-type Named = Pick<SiteTopicResource, 'id' | 'name'>
 
 const everythingOnEmail: Pick<
   SiteRuleAction,
   'optOutChannel' | 'optOutSourceKind' | 'optOutAutomationId' | 'optOutTopicId'
 > = {
-  optOutChannel: ChannelStateChannel.EMAIL,
-  optOutSourceKind: SendingSourceKind.EVERYTHING,
+  optOutChannel: ChannelStateChannel.email,
+  optOutSourceKind: SendingSourceKind.everything,
   optOutAutomationId: null,
   optOutTopicId: null,
 }
@@ -40,9 +34,7 @@ const noProps: {
 // The fields of a Record opt-out (ADR 0277), a Rule's Action and an Automation's Step: the Channel
 // whose Destination opts out and what the Contact leaves. SMS and Telegram take `everything` alone,
 // as the API's unsubscribe does, so only that is offered there; on email an Automation or a Topic
-// of the Workspace may be named, archived or not. The list of each source hides the archived rows,
-// so the archived ones are read too, marked, while its kind is selected: a saved Action or Step may
-// name one.
+// of the Workspace may be named, including archived ones.
 export const RecordOptOutFields = withFieldGroup({
   defaultValues: everythingOnEmail,
   props: noProps,
@@ -52,25 +44,19 @@ export const RecordOptOutFields = withFieldGroup({
     const channel = useSelector(group.store, (state) => state.values.optOutChannel)
     const kind = useSelector(group.store, (state) => state.values.optOutSourceKind)
     const automationQuery = (archived: boolean) => ({
-      ...siteAutomationsListOptions({
-        path: { workspaceId },
-        query: { pageSize: maxPageSize(zSiteAutomationsListQuery), archived },
+      ...getSiteAutomationsListQueryOptions(workspaceId, {
+        pageSize: siteAutomationsListQueryPageSizeMax,
+        archived,
       }),
-      enabled: kind === SendingSourceKind.AUTOMATION,
-    })
-    const topicQuery = (archived: boolean) => ({
-      ...siteTopicsListOptions({
-        path: { workspaceId },
-        query: { pageSize: maxPageSize(zSiteTopicsListQuery), archived },
-      }),
-      enabled: kind === SendingSourceKind.TOPIC,
+      enabled: kind === SendingSourceKind.automation,
     })
     const automations = useQuery(automationQuery(false))
     const oldAutomations = useQuery(automationQuery(true))
-    const topics = useQuery(topicQuery(false))
-    const oldTopics = useQuery(topicQuery(true))
     // The kept rows, then the archived ones marked.
-    const named = (kept: Named[] = [], old: Named[] = []) => [
+    const named = (
+      kept: { id: string; name: string }[] = [],
+      old: { id: string; name: string }[] = [],
+    ) => [
       ...kept.map(({ id, name }) => ({ value: id, label: name })),
       ...old.map(({ id, name }) => ({
         value: id,
@@ -99,7 +85,7 @@ export const RecordOptOutFields = withFieldGroup({
               // Only email takes a source narrower than everything.
               onChange: ({ value }) => {
                 if (!takesNarrowSource[value]) {
-                  group.setFieldValue('optOutSourceKind', SendingSourceKind.EVERYTHING)
+                  group.setFieldValue('optOutSourceKind', SendingSourceKind.everything)
                   group.setFieldValue('optOutAutomationId', blankId)
                   group.setFieldValue('optOutTopicId', blankId)
                 }
@@ -125,14 +111,14 @@ export const RecordOptOutFields = withFieldGroup({
                 allowDeselect={false}
                 data={Object.values(SendingSourceKind)
                   .filter(
-                    (value) => takesNarrowSource[channel] || value === SendingSourceKind.EVERYTHING,
+                    (value) => takesNarrowSource[channel] || value === SendingSourceKind.everything,
                   )
                   .map((value) => ({ value, label: sourceNames[value] }))}
               />
             )}
           </group.AppField>
         </SimpleGrid>
-        {kind === SendingSourceKind.AUTOMATION ? (
+        {kind === SendingSourceKind.automation ? (
           <group.AppField name="optOutAutomationId">
             {(field) => (
               <field.SelectField
@@ -144,14 +130,14 @@ export const RecordOptOutFields = withFieldGroup({
             )}
           </group.AppField>
         ) : null}
-        {kind === SendingSourceKind.TOPIC ? (
+        {kind === SendingSourceKind.topic ? (
           <group.AppField name="optOutTopicId">
             {(field) => (
-              <field.SelectField
+              <field.TopicSelectField
                 label={t(($) => $.rules.recordOptOut.topicLabel)}
-                searchable
-                allowDeselect={false}
-                data={named(topics.data?.items, oldTopics.data?.items)}
+                workspaceId={workspaceId}
+                includeArchived
+                blankId={blankId}
               />
             )}
           </group.AppField>

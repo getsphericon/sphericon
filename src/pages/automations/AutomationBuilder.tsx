@@ -14,22 +14,21 @@ import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { submitForm } from '../../forms/submitForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
-import {
-  siteAutomationReportsGetOptions,
-  siteAutomationsPublishMutation,
-  siteAutomationsRevertMutation,
-  siteAutomationsUpdateMutation,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+import { EntityId as zEntityId, Name as zName } from '../../generated/site-orval/forms.ts'
 import type {
   AutomationStructuralWarning,
   EmailBlock,
   MessageStyle,
   SiteAutomationResource,
-} from '../../generated/site/types.gen.ts'
-import { zEntityId, zName } from '../../generated/site/zod.gen.ts'
+} from '../../generated/site-orval/models.ts'
+import {
+  getSiteAutomationReportsGetQueryOptions,
+  useSiteAutomationsUpdate,
+  useSiteAutomationsPublish,
+  useSiteAutomationsRevert,
+} from '../../generated/site-orval/site-automations/site-automations.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
-import { useTopicOptions } from '../../hooks/useTopicOptions.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { useUploadRunning } from '../../hooks/useUploadRunning.ts'
 import { Route as automationsReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
@@ -107,6 +106,8 @@ export function AutomationBuilder({
   brandStyle,
   brandFooter,
 }: AutomationBuilderProps) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const path = { workspaceId, automationId: automation.id }
   // The flow the canvas draws and the panel edits: the canvas's own state (a widget's shape, not
@@ -138,11 +139,8 @@ export function AutomationBuilder({
   const stepInfo = useStepInfo()
   // The figures each node and path shows, over the Automation's whole history. They are no part of
   // what is edited: until they are read, or when they cannot be, the canvas shows none.
-  const reportQuery = useQuery(
-    siteAutomationReportsGetOptions({ path: { workspaceId, automationId: automation.id } }),
-  )
+  const reportQuery = useQuery(getSiteAutomationReportsGetQueryOptions(workspaceId, automation.id))
   const report = reportQuery.data
-  const topicOptions = useTopicOptions(workspaceId)
   const figures = useMemo(() => (report === undefined ? null : canvasFigures(report)), [report])
 
   // The body the last Save sent with the flow it was read off, and the nodes a refusal of it is
@@ -168,36 +166,53 @@ export function AutomationBuilder({
     setTouched(new Set())
     setSaveTried(false)
   }
-  const update = useResourceMutation({
-    mutation: siteAutomationsUpdateMutation(),
-    successMessage: t(($) => $.notifications.automationUpdated),
-    errorTitle: t(($) => $.alerts.automationSaveErrorTitle),
-    // A refused Save whose errors are each about a node shows them there (docs/standards/ui.md,
-    // Errors: under what failed), the first refused node opened; the name's shows under it, and
-    // any other failure is a toast.
-    handleError: (error) => {
-      const nodes = refusedNodes(error, sent.current?.body)
-      if (nodes === null || sent.current === null) {
-        return false
-      }
-      refuse(atDraftRows(nodes, sent.current.flow))
-      setSelected(nodes.keys().next().value ?? null)
-      return true
+  const update = useSiteAutomationsUpdate({
+    mutation: {
+      onSuccess: (data) => {
+        actionFeedback.success(t(($) => $.notifications.automationUpdated))
+        return reset(data)
+      },
+      onError: (error) => {
+        const nodes = refusedNodes(error, sent.current?.body)
+        if (nodes === null || sent.current === null) {
+          return actionFeedback.error(
+            error,
+            t(($) => $.alerts.automationSaveErrorTitle),
+            form,
+          )
+        }
+        refuse(atDraftRows(nodes, sent.current.flow))
+        setSelected(nodes.keys().next().value ?? null)
+        return
+      },
     },
-    form,
-    onDone: reset,
   })
-  const publish = useResourceMutation({
-    mutation: siteAutomationsPublishMutation(),
-    successMessage: t(($) => $.notifications.automationPublished),
-    errorTitle: t(($) => $.alerts.automationStatusErrorTitle),
-    handleError: usePublishRefusal(workspaceId),
+  const handlePublishRefusal = usePublishRefusal(workspaceId)
+  const publish = useSiteAutomationsPublish({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.notifications.automationPublished)),
+      onError: (error) => {
+        if (!handlePublishRefusal(error)) {
+          actionFeedback.error(
+            error,
+            t(($) => $.alerts.automationStatusErrorTitle),
+          )
+        }
+      },
+    },
   })
-  const revert = useResourceMutation({
-    mutation: siteAutomationsRevertMutation(),
-    successMessage: t(($) => $.notifications.automationReverted),
-    errorTitle: t(($) => $.alerts.automationStatusErrorTitle),
-    onDone: reset,
+  const revert = useSiteAutomationsRevert({
+    mutation: {
+      onSuccess: (data) => {
+        actionFeedback.success(t(($) => $.notifications.automationReverted))
+        return reset(data)
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.alerts.automationStatusErrorTitle),
+        ),
+    },
   })
 
   const errors = useNodeErrors(flow)
@@ -226,7 +241,11 @@ export function AutomationBuilder({
       return
     }
     sent.current = { body, flow }
-    await update.mutateAsync({ path, body })
+    await update.mutateAsync({
+      workspaceId: path.workspaceId,
+      automationId: path.automationId,
+      data: body,
+    })
   }
 
   const onSave = () => {
@@ -444,13 +463,12 @@ export function AutomationBuilder({
                     refuses with its own code. */}
                 <form.AppField name="topicId">
                   {(field) => (
-                    <field.SelectField
+                    <field.TopicSelectField
                       aria-label={t(($) => $.automations.topicLabel)}
                       placeholder={t(($) => $.automations.topicPlaceholder)}
                       title={t(($) => $.automations.topicDescription)}
-                      searchable
+                      workspaceId={workspaceId}
                       clearable
-                      data={topicOptions}
                       maw={220}
                       disabled={!editable}
                     />
@@ -474,10 +492,20 @@ export function AutomationBuilder({
                   onPublish={() => {
                     publishReview.review({
                       automationId: automation.id,
-                      publish: (revision) => publish.mutate({ path, body: { revision } }),
+                      publish: (revision) =>
+                        publish.mutate({
+                          workspaceId: path.workspaceId,
+                          automationId: path.automationId,
+                          data: { revision },
+                        }),
                     })
                   }}
-                  onRevert={() => revert.mutate({ path })}
+                  onRevert={() =>
+                    revert.mutate({
+                      workspaceId: path.workspaceId,
+                      automationId: path.automationId,
+                    })
+                  }
                 />
               </Group>
             </Group>

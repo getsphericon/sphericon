@@ -87,7 +87,7 @@ func TestArchivingAndRestoringAnEventSourceInputRequiresAFreshKey(t *testing.T) 
 	reissue := siteapi.SiteEventSourcesIssueKeyParams{WorkspaceID: workspaceID, InputID: inputID}
 	_, err := admin.SiteEventSourcesIssueKey(ctx, reissue)
 	refusal := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Equal(t, siteapi.ProblemCodeArchived, refusal.Code)
+	assert.NotEmpty(t, testhelper.SiteMessage(refusal))
 	unarchive := siteapi.SiteEventSourcesUnarchiveParams{WorkspaceID: workspaceID, InputID: inputID}
 	testhelper.SiteRefusal(t, member.SiteEventSourcesUnarchive(ctx, unarchive), http.StatusForbidden)
 	testhelper.SiteRefusal(t, admin.SiteEventSourcesUnarchive(ctx, siteapi.SiteEventSourcesUnarchiveParams{

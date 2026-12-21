@@ -181,8 +181,8 @@ func refusalOf[T any](_ T, err error) error {
 // else fails the test.
 func problemDetail(t *testing.T, err error) string {
 	t.Helper()
-	if site, ok := errors.AsType[*siteapi.ProblemDetailsStatusCodeWithHeaders](err); ok {
-		return site.Response.Detail.Value
+	if site, ok := errors.AsType[*siteapi.SiteErrorStatusCodeWithHeaders](err); ok {
+		return testhelper.SiteMessage(site.Response)
 	}
 	ext, ok := errors.AsType[*externalapi.ProblemDetailsStatusCodeWithHeaders](err)
 	require.Truef(t, ok, "not a refusal: %v", err)
@@ -193,8 +193,12 @@ func problemDetail(t *testing.T, err error) string {
 // answer them.
 func problemErrors(t *testing.T, err error) map[string][]string {
 	t.Helper()
-	if site, ok := errors.AsType[*siteapi.ProblemDetailsStatusCodeWithHeaders](err); ok {
-		return testhelper.FieldDetails(site.Response.Errors)
+	if site, ok := errors.AsType[*siteapi.SiteErrorStatusCodeWithHeaders](err); ok {
+		fields := make(map[string][]string, len(site.Response.Fields))
+		for field, message := range site.Response.Fields {
+			fields[testhelper.FieldPointer(field)] = []string{message}
+		}
+		return fields
 	}
 	ext, ok := errors.AsType[*externalapi.ProblemDetailsStatusCodeWithHeaders](err)
 	require.Truef(t, ok, "not a refusal: %v", err)

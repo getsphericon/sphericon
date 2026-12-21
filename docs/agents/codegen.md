@@ -5,15 +5,16 @@ never edited by hand, is [`.gitattributes`](../../.gitattributes) (`linguist-gen
 
 ```
 typespec/{site,external,collect,forms,staff,staffee,service,telemetry}   ──tsp compile──▶  openapi/*.openapi.json
-  openapi/site      ──ogen──▶ gen/site       (Go server)   ──openapi-ts──▶ src/generated/site (TS client + react-query + zod)
-  openapi/site      ──openapi-ts──▶ libs/email-editor/editor/src/generated (EmailBlock and MessageStyle with their value types)
-  openapi/external  ──ogen──▶ gen/external    (Go server, `ogen.external.yml`; its document embedded as `externalapi.SpecJSON`, which MCP projects)  ──openapi-ts──▶ packages/node/src/generated/external (TS client + SDK, `@sphericon/node`, private)
+  openapi/site      ──ogen──▶ gen/site       (Go server)
+  openapi/site      ──Orval──▶ src/generated/site-orval (Fetch, React Query, Zod and MSW)
+  openapi/site      ──Orval──▶ libs/email-editor/editor/src/generated (EmailBlock and MessageStyle with their value types)
+  openapi/external  ──ogen──▶ gen/external    (Go server, `ogen.external.yml`; its document embedded as `externalapi.SpecJSON`, which MCP projects)  ──Orval──▶ packages/node/src/generated/external (TS client + SDK, `@sphericon/node`, private)
   openapi/external  ──ogen (client only)──▶ sdks/go/generated
   openapi/external  ──Kiota──▶ SDKs in sdks/{php,java,csharp,python,ruby}
-  openapi/collect   ──ogen──▶ gen/collect     (Go server)  ──openapi-ts──▶ packages/analytics/src/generated/collect (types only)
-  openapi/forms     ──ogen──▶ gen/forms      (Go server)   ──openapi-ts──▶ packages/analytics/src/generated/forms (types and generated operation paths)
-  openapi/staff  ──ogen──▶ gen/staff    (Go server, core)  ──openapi-ts──▶ src/generated/staff (TS client + react-query + zod)
-  openapi/staffee ──ogen──▶ gen/staffee (Go server, the console's Enterprise sections)  ──openapi-ts──▶ src/generated/staffee (TS client + react-query + zod)
+  openapi/collect   ──ogen──▶ gen/collect     (Go server)  ──Orval──▶ packages/analytics/src/generated/collect (Fetch client and models)
+  openapi/forms     ──ogen──▶ gen/forms      (Go server)   ──Orval──▶ packages/analytics/src/generated/forms (Fetch client and models)
+  openapi/staff  ──ogen──▶ gen/staff    (Go server, core)  ──Orval──▶ src/generated/staff-orval (TS client + react-query + zod)
+  openapi/staffee ──ogen──▶ gen/staffee (Go server, the console's Enterprise sections)  ──Orval──▶ src/generated/staffee-orval (TS client + react-query + zod)
   openapi/service   ──ogen──▶ gen/service     (Go server, internal listener only, with the `staff` license)
   openapi/telemetry ──ogen──▶ gen/telemetry   (Go client only, `ogen.telemetry.yml`; its document embedded as `telemetryapi.SpecJSON`, checked by `internal/telemetryschema`)
 src/routes/**       ──tsr generate──▶ src/routeTree.gen.ts   (TanStack Router file-based route tree)
@@ -21,13 +22,13 @@ src/routeTree.gen.ts (`FileRoutesByTo`)  ──tools/pagegen──▶ internal/k
 internal/kernel/paths (server-rendered pages linked from the SPA) ──tools/pagegen──▶ src/generated/serverPages.ts
 ent/schema/*.go     ──entc──▶ ent/*           (Go ORM)
 ent/schema/*.go + ent/template/*.tmpl  ──entc + internal/entgen──▶ ent/scoped*.go (scoped client: `client.Scoped(ws)`), ent/kinds.go (the manifest of kinds), ent/roles.go (the manifest of roles), ent/stateform.go, ent/revision.go, ent/unchanged.go (ent.IfChanged, the condition the Revision hook puts on an update)
-ent + gen/{site,external,staff,staffee,service}  ──goverter (tools/goverter)──▶ internal/api/{site,external,staff}/resources/converter_gen.go, ee/api/staff/resources/{staff,service}_converter_gen.go
-ent + liveuse + gen/* (what a refusal names, the site's problem to every surface's)  ──goverter──▶ internal/api/problem/mapping/converter_gen.go  (rendered by internal/api/problem)
+ent + gen/{site,external,staff,staffee,service}  ──goverter (tools/goverter)──▶ internal/api/{site,external,staff}/resources/converter_gen.go, ee/api/{staff,service}/resources/{staff,service}_converter_gen.go
+refusal members + each surface’s gen/* ──goverter──▶ the surface’s error mapping package (Problem Details)
 gen/{site,external,staff,collect} request bodies  ──goverter──▶ internal/api/{site,external,staff,collect}/resources/inputs_gen.go  (`Inputs`: bodies to module inputs, updates as internal/kernel/patch fields)
-gen/service request bodies  ──goverter──▶ ee/api/staff/resources/service_inputs_gen.go  (`ServiceInputs`; no gen/staffee body is a module input)
-openapi/service (`x-required-scopes` per operation, from `@requiresServiceScopes`) ──tools/scopegen──▶ ee/api/staff/service_scopes_gen.go (`ServiceOperationScopes`)
-openapi/external (`x-required-scopes` per operation, from `@requiresScopes`) ──tools/scopegen──▶ internal/api/auth/external_scopes_gen.go (`ExternalOperationScopes`)
-openapi/external (`x-required-permissions` from `@requiresPermissions`, optional per operation: what an Agent connection's User must hold) ──tools/scopegen──▶ internal/api/auth/external_permissions_gen.go (`ExternalOperationPermissions`)
+gen/service request bodies  ──goverter──▶ ee/api/service/resources/service_inputs_gen.go  (`ServiceInputs`; no gen/staffee body is a module input)
+openapi/service (`x-required-scopes` per operation, from `@requiresServiceScopes`) ──tools/scopegen──▶ ee/api/service/service_scopes_gen.go (`ServiceOperationScopes`)
+openapi/external (`x-required-scopes` per operation, from `@requiresScopes`) ──tools/scopegen──▶ internal/api/external/external_scopes_gen.go (`ExternalOperationScopes`)
+openapi/external (`x-required-permissions` from `@requiresPermissions`, optional per operation: what an Agent connection's User must hold) ──tools/scopegen──▶ internal/api/external/external_permissions_gen.go (`ExternalOperationPermissions`)
 openapi/site (`x-required-permissions`, `x-allowed-while-withheld` per operation, from `@requiresPermissions`, `@allowedWhileWithheld`) ──tools/scopegen──▶ internal/api/site/access_gen.go (`operationAccess`)
 openapi/{staff,staffee} (`x-required-permissions` per operation that takes the Staff cookie, from `@requiresStaffPermissions`, `#[]` for any signed-in Staff member; ADR 0230) ──tools/scopegen──▶ internal/api/staff/permissions_gen.go, ee/api/staff/permissions_gen.go (`permissions`, read by each surface's security handler through `staffmembers.RequireOperation`)
 openapi/site (`x-grant-permissions` on each grantable scope enum, from `@grantable` and `@grantedWith`) ──tools/scopegen──▶ internal/domain/identity/memberships/grant_permissions_gen.go (`GrantPermissions`)
@@ -44,9 +45,9 @@ openapi/site (`SiteOnsiteFormDevice`, `FormVisitKind`, `SiteOnsiteFormPriority`,
 openapi/external (`ErasureIdentifierKind`, `ErasureRequesterKind` enums) ──tools/scopegen──▶ internal/infra/events/contactevents/erasure_kinds_gen.go (each type and its constants, which the contact.erased event and its webhook payload carry)
 openapi/site (`SystemEventAction` enum) ──tools/scopegen──▶ internal/vocabulary/systemevent/actions_gen.go (an untyped constant per System event action and the `Actions` list, which the bus registry and the ent schema's retention predicate name); the files are `scopegen.Tables`
 openapi/site (`SystemHistoryEvent` variants and `x-system-event` policies) ──scopegen + generate-system-events.ts──▶ internal/vocabulary/systemevent/catalogue_gen.go and src/generated/systemEvents.ts (the action, Channel, filter and Erasure decisions read by Go and the console)
-openapi/site (`ReservedActionPrefix` enum, the namespaces a customer's Event action may not start with) ──tools/scopegen / openapi-ts──▶ internal/vocabulary/systemevent/reserved_gen.go and `ReservedActionPrefix` in src/generated/site/types.gen.ts (read by `ReservedAction` and `isCustomerEventAction`)
-openapi/site (`ProblemCode` enum) ──tools/scopegen──▶ internal/kernel/validation/codes_gen.go (`Code`, a constant per problem code and the `Codes` list: the code a module marks its refusal with, `RefusalError.Coded`, which internal/api/problem copies to the answer)
-openapi/site (`x-statuses` on the `ProblemCode` enum, from `@problemStatuses`, `@status` and `@generic`) ──tools/scopegen──▶ internal/api/problem/status_gen.go (`statusCodes`: the generic code of each HTTP status; the one place a code's status is stated is the contract)
+openapi/site (`ReservedActionPrefix` enum, the namespaces a customer's Event action may not start with) ──tools/scopegen / Orval──▶ internal/vocabulary/systemevent/reserved_gen.go and `ReservedActionPrefix` in src/generated/site-orval/models.ts (read by `ReservedAction` and `isCustomerEventAction`)
+openapi/external (`ProblemCode` enum) ──tools/scopegen──▶ internal/kernel/validation/codes_gen.go (`Code`, a constant per problem code and the `Codes` list: the code a module marks its refusal with, `RefusalError.Coded`, which internal/api/problem copies to the answer)
+openapi/external (`x-statuses` on the `ProblemCode` enum, from `@problemStatuses`, `@status` and `@generic`) ──tools/scopegen──▶ internal/api/problem/response/status_gen.go (`statusCodes`: the generic code of each HTTP status; the one place a code's status is stated is the contract)
 openapi/site (the Condition's vocabulary: `ConditionCombinator`, `ContactAttribute` and the operator enums; the discriminators of each place's entry union, each leaf's test union and the property source union) ──tools/scopegen──▶ internal/vocabulary/conditiontree/{combinator,attribute,operators,kinds}_gen.go (a type, its constants and its list per enum, and what each place and leaf admits, which `internal/domain/contacts/condition` decodes a stored Condition by)
 openapi/*.openapi.json (every bound of what a client sends: the ones `boundgen.Bounds` lists, with their lengths, ranges, item counts, patterns and defaults, and the ones `boundgen.TransportOnly` names as never reaching a write; generation fails on any other) ──tools/boundgen──▶ internal/kernel/bounds/<owner>bounds/bounds_gen.go (a constant per bound and the owner that checks it, in the package of the group's first owner, ADR 0107, ADR 0264) and packages/analytics/src/bounds.gen.ts (the bounds the tracker owns, which cannot import zod)
 fixtures/*.yml (`# fixture: Name` rows)  ──tools/fixturegen──▶ internal/fixtures/catalog_gen.go (named test constants)
@@ -158,15 +159,20 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
   clients do not, since they are the tests', which send what the server must refuse.
   `server/spec` (`spec_source: raw`) embeds /api's and the Telemetry document as written.
 
-- **An error is the `default` response, never a status of its own.** Every operation of a
-  surface returns its success type `| Problem` (`common/errors.tsp`): one `@error` model with no
-  status code, which the OpenAPI emitter writes as the operation's `default` response, its body the
-  one `ProblemDetails` (with `usedBy` for a refused removal and `workspaces` for a refused User
-  deletion). ogen runs with `convenient_errors: on` (`ogen.yml`), so it reduces that response to one
-  error type per surface (`*ProblemDetailsStatusCodeWithHeaders`, for the `Retry-After` header the Problem
-  declares): a handler returns `(*T, error)`, the Handler's `NewError` turns the error into the problem through
-  `internal/api/problem` (`problem.Site`, `problem.External`, …), and a client returns the success type
-  or that error (`testhelper.SiteRefusal` and its kin read it in a test). Every success response of
+- **Each surface owns its TypeSpec transport declarations.** Models, enums and validation scalars
+  live under the owning surface alongside its operations. The shared TypeSpec library implements
+  decorators. `check:surface-boundaries` resolves references and rejects cross-surface dependencies
+  even when the declarations have identical shapes (ADR 0331).
+
+- **Every operation declares one default error response for its surface.** The Site uses
+  `SiteErrorResponse` (`typespec/site/errors.tsp`, ADR 0332). HTTP supplies the status. Its JSON
+  body supplies form field names and messages directly, with an optional form-wide message and
+  codes or structured details that Site workflows use. The external API and the other Problem
+  Details surfaces each declare `Problem` under their own `transport/errors.tsp`. Their field
+  errors use JSON Pointers. ogen uses `convenient_errors: on` (`ogen.yml`) to generate one error
+  type for each surface. The handler returns its success type and an error. The surface maps
+  classified errors to its contract through its `NewError` and middleware writers. In tests,
+  use `testhelper.SiteRefusal` or the helper for the surface under test. Every success response of
   /api declares the optional `RateLimit` and `RateLimit-Policy` headers and the `Sphericon-Version`
   one (`ApiResponseHeaders`, which spreads `RateLimitHeaders` and `ApiVersionHeader`;
   `@everyOperationDeclares("rateLimitHeaders")`, ADR 0222). The published contract, the SDKs and that check
@@ -185,13 +191,12 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
   Go type per surface (`JSONObject`, `OptNilJSONObject`, …), so one converter extend per type
   serves every field; an inline record would get a type, and an extend, of its own per field.
 
-- **A model /site and /api show or take the same way is declared once** (ADR 0111), in
-  `typespec/common/<topic>.tsp`, named without a surface prefix and imported by the `main.tsp` of
-  each surface that uses it, before its resources (an enum first checked through a template of
-  another file loses its doc). Every declared model is emitted, so a surface never imports a topic
-  it does not use. A resource /site routes under the Workspace takes its parent in /site's own
-  file (`@@parentResource(SendingDomainResource, SiteWorkspaceResource)`). A model whose fields
-  differ between the surfaces (an `@untrusted` mark, a field only one shows) stays each one's own.
+- **Each API surface owns its transport models** (ADR 0331). Declare the resource, input and
+  error DTOs in the surface that uses them, even when another surface has the same fields. A
+  connector maps the shared Go operation's result to its own surface. Use
+  `mise run check:surface-boundaries` to check TypeSpec model dependencies and Go driver imports.
+  Retire an exception by removing the dependency and then deleting its matching entry. See the
+  [Topics reference](topics-reference.md) for the browser generator split and its verification.
 
 - **Contract decorators** (ADR 0069): every `x-*` extension a Go reader depends on is written by
   a typed decorator, never by a raw `@extension`, which `tsp compile` refuses for these keys.
@@ -226,7 +231,7 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
   namespace (/site, /api, /staff and its Enterprise sections) makes `$onValidate` close every model
   reachable from its request bodies, through properties, arrays, unions and a spread body:
   `additionalProperties: false`, from which ogen generates a decoder that refuses an unexpected
-  field and openapi-ts a `z.strictObject`. The closing is appended to each model's decorators, so
+  field. The closing is appended to each model's decorators, so
   the copy versioning makes of /api's types is closed too. A map whose keys are data (`JsonObject`, a
   WebAuthn response) is declared `@openMap` and left open; any other map, an
   anonymous model and a model in an `extends` chain in a request body fail the compile, as none can

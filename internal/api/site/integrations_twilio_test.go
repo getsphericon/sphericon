@@ -103,7 +103,7 @@ func TestSiteTwilioRefusesASenderTheConnectionDoesNotOwn(t *testing.T) {
 	account := env.Twilio.AddAccount()
 	_, err := siteTwilioAccount(t, c, workspace, account, twiliotest.APIKey{}, "number", "+14155552671")
 	refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, []string{"/sender/config/values/from"}, webhookRefusalFields(refusal.Errors))
+	assert.Equal(t, []string{"sender.config.values.from"}, webhookRefusalFields(refusal.Fields))
 }
 
 func TestSiteTwilioANewKeyRepointsTheNumber(t *testing.T) {
@@ -131,7 +131,7 @@ func TestSiteTwilioKeepsTheKeyWhenItsCredentialsAreRefused(t *testing.T) {
 	_, err := c.SiteIntegrationsRegenerateKey(t.Context(), siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceID: workspace, IntegrationID: sms.Integration.ID})
 
 	refused := problemOf(t, err)
-	assert.Contains(t, refused, "/config/connectionId")
+	assert.Contains(t, refused, "config.connectionId")
 	after := getIntegration(t, c, workspace, sms.Integration.ID)
 	assert.Equal(t, sms.Integration.HookURL, after.HookURL)
 	hooks := env.Twilio.Webhooks(sms.NumberSID)

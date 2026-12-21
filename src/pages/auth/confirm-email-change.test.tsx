@@ -1,14 +1,17 @@
+import { http } from 'msw'
+import type { PathParams } from 'msw'
 import { StrictMode } from 'react'
 import { expect, test, vi } from 'vitest'
 
-import { handleSiteAuthEmailChangeConfirmationsCreate } from '../../generated/site/msw.gen.ts'
+import type { SiteConfirmEmailChangeInput } from '../../generated/site-orval/models.ts'
+import { getSiteAuthEmailChangeConfirmationsCreateUrl } from '../../generated/site-orval/site-auth/site-auth.ts'
 import { Route as confirmEmailChangeRoute } from '../../routes/confirm-email-change.tsx'
 import { Route as loginRoute } from '../../routes/sign-in.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { ConfirmEmailChangePage } from './confirm-email-change.tsx'
 
@@ -17,7 +20,12 @@ const MOUNT = withSearch(mount, { token: 'tok-c' })
 
 test('confirms the new email once, under StrictMode too, and links to sign in', async () => {
   const bodies: unknown[] = []
-  worker.use(handleSiteAuthEmailChangeConfirmationsCreate(recording(bodies, {})))
+  worker.use(
+    http.post<PathParams, SiteConfirmEmailChangeInput>(
+      getSiteAuthEmailChangeConfirmationsCreateUrl(),
+      recording(bodies, {}),
+    ),
+  )
   const { screen } = await renderWithRouter(
     <StrictMode>
       <ConfirmEmailChangePage />
@@ -35,7 +43,8 @@ test('confirms the new email once, under StrictMode too, and links to sign in', 
 
 test('shows a loading state while the request is in flight', async () => {
   worker.use(
-    handleSiteAuthEmailChangeConfirmationsCreate(
+    http.post<PathParams, SiteConfirmEmailChangeInput>(
+      getSiteAuthEmailChangeConfirmationsCreateUrl(),
       async () => new Promise<never>(vi.fn<() => void>()),
     ),
   )
@@ -46,7 +55,10 @@ test('shows a loading state while the request is in flight', async () => {
 
 test('shows the failure state when the token is rejected', async () => {
   worker.use(
-    handleSiteAuthEmailChangeConfirmationsCreate(() => problem(400, { code: 'invalid_reference' })),
+    http.post<PathParams, SiteConfirmEmailChangeInput>(
+      getSiteAuthEmailChangeConfirmationsCreateUrl(),
+      () => siteRefusal(400, { fields: {}, code: 'invalid_reference' }),
+    ),
   )
   const { screen } = await renderWithRouter(<ConfirmEmailChangePage />, MOUNT)
 

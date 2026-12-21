@@ -100,7 +100,7 @@ func TestAMembersGrantAppliesWhereNothingStandsAndIsAConflictOverARefusal(t *tes
 	assert.Equal(t, siteapi.EngagementTrackingProvenanceManual, granted.Consent.Provenance.Value)
 	assert.Equal(t, siteapi.EngagementTrackingDecisionTrack, granted.Consent.Effective)
 	refused := testhelper.SiteRefusal(t, regrant, http.StatusConflict)
-	assert.Contains(t, refused.Detail.Value, "only the person can lift a refusal")
+	assert.Contains(t, testhelper.SiteMessage(refused), "only the person can lift a refusal")
 	readDestinations := consentDestinations(read.Destinations)
 	require.Equal(t, []string{fixtures.ContactAliceEmail}, readDestinations)
 	assert.Equal(t, siteapi.EngagementTrackingReadingDenied, read.Destinations[0].State)

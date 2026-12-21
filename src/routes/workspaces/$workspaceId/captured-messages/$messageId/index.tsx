@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import { siteCapturedMessagesGetOptions } from '../../../../../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteCapturedMessagesGetQueryOptions } from '../../../../../generated/site-orval/site-captured-messages/site-captured-messages.ts'
 import { i18n } from '../../../../../i18n.ts'
 import { workspacePageHead } from '../../../../../utils/pageHead.ts'
 import { preload } from '../../../../../utils/preload.ts'
@@ -10,9 +10,7 @@ export const Route = createFileRoute('/workspaces/$workspaceId/captured-messages
   loader: async ({ context, params }) => {
     await preload(
       context.queryClient,
-      siteCapturedMessagesGetOptions({
-        path: { workspaceId: params.workspaceId, capturedMessageId: params.messageId },
-      }),
+      getSiteCapturedMessagesGetQueryOptions(params.workspaceId, params.messageId),
     )
   },
   head: (context) =>

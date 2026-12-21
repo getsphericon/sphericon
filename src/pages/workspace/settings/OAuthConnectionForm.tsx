@@ -8,13 +8,13 @@ import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { parseSchema, schemaDefaults, useSchemaParts } from '../../../forms/schemaForm.ts'
 import { useAppForm } from '../../../forms/useAppForm.ts'
-import { siteConnectionsCreateOAuthAttemptMutation } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import {
-  zConnectionSettings,
-  zSiteStartConnectionOAuthInput,
-} from '../../../generated/site/zod.gen.ts'
-import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
-import { getProblemFieldErrors } from '../../../utils/apiErrors.ts'
+  ConnectionSettings as zConnectionSettings,
+  SiteStartConnectionOAuthInput as zSiteStartConnectionOAuthInput,
+} from '../../../generated/site-orval/forms.ts'
+import { useSiteConnectionsCreateOAuthAttempt } from '../../../generated/site-orval/site-connections/site-connections.ts'
+import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
+import { getSiteError } from '../../../utils/apiErrors.ts'
 
 export function OAuthConnectionForm({
   onCancel,
@@ -31,6 +31,8 @@ export function OAuthConnectionForm({
   providerId: string
   accountSchema: string
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const schema = parseSchema(accountSchema)
   const [accountName = ''] = schema.required ?? []
@@ -50,28 +52,34 @@ export function OAuthConnectionForm({
           await submit(value.name, value.account[accountName] ?? '')
           return undefined
         } catch (error) {
+          const site = getSiteError(error)
           const fields = Object.fromEntries(
-            Object.entries(getProblemFieldErrors(error) ?? {}).map(([field, messages]) => [
+            Object.entries(site?.fields ?? {}).map(([field, message]) => [
               field === 'account' ? `account.${accountName}` : field,
-              messages,
+              message,
             ]),
           )
-          return { form: 'refused', fields: placeFieldErrors(formApi, fields).fields }
+          return { form: site?.form ?? 'refused', fields: placeFieldErrors(formApi, fields).fields }
         }
       },
     },
   })
-  const start = useResourceMutation({
-    mutation: siteConnectionsCreateOAuthAttemptMutation(),
-    errorTitle: t(($) => $.settings.connectionOAuth.error),
-    form,
-    onDone: ({ authorizationUrl }, { body }) => {
-      onRedirect?.(authorizationUrl, { name: body.name, account: body.account })
-      window.location.assign(authorizationUrl)
+  const start = useSiteConnectionsCreateOAuthAttempt({
+    mutation: {
+      onSuccess: ({ authorizationUrl }, { data }) => {
+        onRedirect?.(authorizationUrl, { name: data.name, account: data.account })
+        window.location.assign(authorizationUrl)
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.connectionOAuth.error),
+          form,
+        ),
     },
   })
   async function submit(name: string, account: string) {
-    await start.mutateAsync({ path: { workspaceId }, body: { name, account, providerId } })
+    await start.mutateAsync({ workspaceId, data: { name, account, providerId } })
   }
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
   return (

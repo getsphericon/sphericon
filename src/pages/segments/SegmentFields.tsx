@@ -25,7 +25,7 @@ export const SegmentFields = withForm({
           {(field) => <field.TextField label={t(($) => $.segments.nameLabel)} withAsterisk />}
         </form.AppField>
         <form.AppField name="condition">
-          {(field) => (
+          {() => (
             <Input.Wrapper
               withBlockChildren
               label={t(($) => $.segments.conditionLabel)}
@@ -40,7 +40,7 @@ export const SegmentFields = withForm({
                   label={t(($) => $.segments.conditionLabel)}
                   place="segment"
                 />
-                <SegmentPreview workspaceId={workspaceId} draft={field.state.value} />
+                <SegmentPreview workspaceId={workspaceId} />
               </Stack>
             </Input.Wrapper>
           )}

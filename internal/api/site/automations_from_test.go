@@ -33,7 +33,7 @@ func TestSitePublishingAnAutomationFromAnUnverifiedFromIsRefused(t *testing.T) {
 		siteapi.SiteAutomationsPublishParams{WorkspaceID: workspace, AutomationID: id})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Equal(t, siteapi.ProblemCodeUnverifiedFrom, refused.Code)
-	assert.Contains(t, refused.Detail.Value, fixtures.IntegrationLapsedDefaultName)
-	assert.Contains(t, refused.Detail.Value, "hello@"+fixtures.SendingDomainLapsedDomain)
+	assert.Equal(t, siteapi.SiteErrorCodeUnverifiedFrom, refused.Code.Value)
+	assert.Contains(t, testhelper.SiteMessage(refused), fixtures.IntegrationLapsedDefaultName)
+	assert.Contains(t, testhelper.SiteMessage(refused), "hello@"+fixtures.SendingDomainLapsedDomain)
 }

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { handleSiteAnalyticsDeliverability } from '../../../../generated/site/msw.gen.ts'
+import { getSiteAnalyticsDeliverabilityMockHandler } from '../../../../generated/site-orval/site-analytics/site-analytics.msw.ts'
 import { Route as deliverabilityRoute } from '../../../../routes/workspaces/$workspaceId/analytics/email/deliverability.tsx'
 import { expectAccessible } from '../../../../test/expectAccessible.ts'
 import { MAILBOX_PROVIDER_ROWS, testId } from '../../../../test/payloads.ts'
@@ -15,29 +15,27 @@ const mount = withSearch(base, { range: '7d' })
 
 test('lists each domain with its counts, its rates and the share the Complaint rate covers', async () => {
   worker.use(
-    handleSiteAnalyticsDeliverability({
-      body: {
-        windowHours: 168,
-        domains: [
-          {
-            sendingDomainId: testId(1),
-            domain: 'mail.acme.com',
-            complaintRate: { numerator: 3, denominator: 1000, rate: 0.003 },
-            complaintCoverage: { numerator: 1000, denominator: 1400, rate: 1000 / 1400 },
-            bounceRate: { numerator: 20, denominator: 1500, rate: 20 / 1500 },
-            senderRejectionRate: { numerator: 45, denominator: 1500, rate: 0.03 },
-          },
-          {
-            sendingDomainId: testId(2),
-            domain: 'news.acme.com',
-            complaintRate: { numerator: 0, denominator: 0, rate: null },
-            complaintCoverage: { numerator: 0, denominator: 0, rate: null },
-            bounceRate: { numerator: 1, denominator: 1, rate: 1 },
-            senderRejectionRate: { numerator: 0, denominator: 1, rate: 0 },
-          },
-        ],
-        mailboxProviders: [],
-      },
+    getSiteAnalyticsDeliverabilityMockHandler({
+      windowHours: 168,
+      domains: [
+        {
+          sendingDomainId: testId(1),
+          domain: 'mail.acme.com',
+          complaintRate: { numerator: 3, denominator: 1000, rate: 0.003 },
+          complaintCoverage: { numerator: 1000, denominator: 1400, rate: 1000 / 1400 },
+          bounceRate: { numerator: 20, denominator: 1500, rate: 20 / 1500 },
+          senderRejectionRate: { numerator: 45, denominator: 1500, rate: 0.03 },
+        },
+        {
+          sendingDomainId: testId(2),
+          domain: 'news.acme.com',
+          complaintRate: { numerator: 0, denominator: 0, rate: null },
+          complaintCoverage: { numerator: 0, denominator: 0, rate: null },
+          bounceRate: { numerator: 1, denominator: 1, rate: 1 },
+          senderRejectionRate: { numerator: 0, denominator: 1, rate: 0 },
+        },
+      ],
+      mailboxProviders: [],
     }),
   )
 
@@ -54,29 +52,27 @@ test('lists each domain with its counts, its rates and the share the Complaint r
 
 test('a Complaint rate under its floor says there is too little data, its share still shown', async () => {
   worker.use(
-    handleSiteAnalyticsDeliverability({
-      body: {
-        windowHours: 168,
-        domains: [
-          {
-            sendingDomainId: testId(3),
-            domain: 'promo.acme.com',
-            complaintRate: { numerator: 1, denominator: 40, rate: null },
-            complaintCoverage: { numerator: 40, denominator: 400, rate: 0.1 },
-            bounceRate: { numerator: 2, denominator: 410, rate: 2 / 410 },
-            senderRejectionRate: { numerator: 0, denominator: 0, rate: null },
-          },
-          {
-            sendingDomainId: testId(4),
-            domain: 'gmail-only.acme.com',
-            complaintRate: { numerator: 0, denominator: 0, rate: null },
-            complaintCoverage: { numerator: 0, denominator: 300, rate: 0 },
-            bounceRate: { numerator: 0, denominator: 300, rate: 0 },
-            senderRejectionRate: { numerator: 0, denominator: 300, rate: 0 },
-          },
-        ],
-        mailboxProviders: [],
-      },
+    getSiteAnalyticsDeliverabilityMockHandler({
+      windowHours: 168,
+      domains: [
+        {
+          sendingDomainId: testId(3),
+          domain: 'promo.acme.com',
+          complaintRate: { numerator: 1, denominator: 40, rate: null },
+          complaintCoverage: { numerator: 40, denominator: 400, rate: 0.1 },
+          bounceRate: { numerator: 2, denominator: 410, rate: 2 / 410 },
+          senderRejectionRate: { numerator: 0, denominator: 0, rate: null },
+        },
+        {
+          sendingDomainId: testId(4),
+          domain: 'gmail-only.acme.com',
+          complaintRate: { numerator: 0, denominator: 0, rate: null },
+          complaintCoverage: { numerator: 0, denominator: 300, rate: 0 },
+          bounceRate: { numerator: 0, denominator: 300, rate: 0 },
+          senderRejectionRate: { numerator: 0, denominator: 300, rate: 0 },
+        },
+      ],
+      mailboxProviders: [],
     }),
   )
 
@@ -93,8 +89,10 @@ test('a Complaint rate under its floor says there is too little data, its share 
 
 test('says so when no domain had traffic in the window', async () => {
   worker.use(
-    handleSiteAnalyticsDeliverability({
-      body: { windowHours: 168, domains: [], mailboxProviders: [] },
+    getSiteAnalyticsDeliverabilityMockHandler({
+      windowHours: 168,
+      domains: [],
+      mailboxProviders: [],
     }),
   )
 
@@ -107,8 +105,10 @@ test('says so when no domain had traffic in the window', async () => {
 
 test('splits the mail of the window by mailbox provider, a dash where the provider reports no complaints', async () => {
   worker.use(
-    handleSiteAnalyticsDeliverability({
-      body: { windowHours: 168, domains: [], mailboxProviders: MAILBOX_PROVIDER_ROWS },
+    getSiteAnalyticsDeliverabilityMockHandler({
+      windowHours: 168,
+      domains: [],
+      mailboxProviders: MAILBOX_PROVIDER_ROWS,
     }),
   )
 

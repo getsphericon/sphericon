@@ -4,8 +4,7 @@ import type { Icon } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { client } from '../generated/site/client.gen.ts'
-import type { SiteAuthSignInProviderAuthorizationGetData } from '../generated/site/types.gen.ts'
+import { getSiteAuthSignInProviderAuthorizationGetUrl } from '../generated/site-orval/site-auth/site-auth.ts'
 import { signinProvidersOptions } from '../hooks/signinProvidersOptions.ts'
 
 const providerIcons: Record<string, Icon> = {
@@ -21,14 +20,10 @@ function signinStartUrl(
   link: { invitation?: string | undefined; join?: string | undefined },
 ) {
   const { invitation, join } = link
-  return client.buildUrl<SiteAuthSignInProviderAuthorizationGetData>({
-    url: '/sign-in-providers/{provider}/authorization',
-    path: { provider },
-    query: {
-      ...(returnTo ? { return_to: returnTo } : {}),
-      ...(invitation ? { invitation } : {}),
-      ...(join ? { join } : {}),
-    },
+  return getSiteAuthSignInProviderAuthorizationGetUrl(provider, {
+    ...(returnTo ? { return_to: returnTo } : {}),
+    ...(invitation ? { invitation } : {}),
+    ...(join ? { join } : {}),
   })
 }
 

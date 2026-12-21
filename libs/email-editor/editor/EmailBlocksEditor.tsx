@@ -45,7 +45,7 @@ import { IconClick, IconMinimize } from '@tabler/icons-react'
 import { createContext, use, useMemo } from 'react'
 
 import { PICTURE_SCHEMES, LINK_SCHEMES, sendable } from './sendableAddress.ts'
-import type { EmailBlock, MessageStyle } from './src/generated/types.gen.ts'
+import type { EmailBlock, MessageStyle } from './src/generated/models.ts'
 
 import { editor as editorClass } from './EmailBlocksEditor.module.css'
 

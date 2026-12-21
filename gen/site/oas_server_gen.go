@@ -523,7 +523,7 @@ type Handler interface {
 	// cannot be sent is still answered with 200; only an unknown broadcast is a 404.
 	//
 	// GET /workspaces/{workspaceId}/broadcasts/{broadcastId}/review
-	SiteBroadcastsReview(ctx context.Context, params SiteBroadcastsReviewParams) (*BroadcastReview, error)
+	SiteBroadcastsReview(ctx context.Context, params SiteBroadcastsReviewParams) (*SiteBroadcastReview, error)
 	// SiteBroadcastsSchedule implements SiteBroadcasts_schedule operation.
 	//
 	// Schedule a broadcast to send at a future time, a local date and time read in the Workspace time zone
@@ -2217,43 +2217,48 @@ type Handler interface {
 	//
 	// PUT /workspaces/{workspaceId}/tokens/{tokenId}
 	SiteTokensUpdate(ctx context.Context, req *SiteUpdateTokenInput, params SiteTokensUpdateParams) (*SiteAPITokenResource, error)
+	// SiteTopicChoicesList implements SiteTopicChoices_list operation.
+	//
+	// Search kept Topics, including archived Topics when recording or filtering historical opt-outs.
+	//
+	// GET /workspaces/{workspaceId}/topic-options
+	SiteTopicChoicesList(ctx context.Context, params SiteTopicChoicesListParams) (*SiteTopicChoicesListOK, error)
 	// SiteTopicsArchive implements SiteTopics_archive operation.
 	//
-	// Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused
-	// with 409 while live work uses it.
+	// Archive a Topic. Refused while live work uses it.
 	//
 	// POST /workspaces/{workspaceId}/topics/{topicId}/archive
-	SiteTopicsArchive(ctx context.Context, params SiteTopicsArchiveParams) (*SiteTopicResource, error)
+	SiteTopicsArchive(ctx context.Context, params SiteTopicsArchiveParams) error
 	// SiteTopicsCreate implements SiteTopics_create operation.
 	//
-	// Create a resource from the site UI.
+	// Create a Topic from its name.
 	//
 	// POST /workspaces/{workspaceId}/topics
-	SiteTopicsCreate(ctx context.Context, req *CreateTopicInput, params SiteTopicsCreateParams) (*SiteTopicResource, error)
+	SiteTopicsCreate(ctx context.Context, req *SiteCreateTopicInput, params SiteTopicsCreateParams) (*SiteCreatedTopic, error)
 	// SiteTopicsGet implements SiteTopics_get operation.
 	//
-	// Get a resource by ID for the site UI.
+	// Resolve the label and availability of a saved Topic.
 	//
 	// GET /workspaces/{workspaceId}/topics/{topicId}
-	SiteTopicsGet(ctx context.Context, params SiteTopicsGetParams) (*SiteTopicResource, error)
+	SiteTopicsGet(ctx context.Context, params SiteTopicsGetParams) (*SiteTopicChoice, error)
 	// SiteTopicsList implements SiteTopics_list operation.
 	//
-	// List resources for the site UI.
+	// List Topics in the Workspace.
 	//
 	// GET /workspaces/{workspaceId}/topics
 	SiteTopicsList(ctx context.Context, params SiteTopicsListParams) (*SiteTopicsListOK, error)
 	// SiteTopicsUnarchive implements SiteTopics_unarchive operation.
 	//
-	// Restore an archived resource.
+	// Restore an archived Topic. Refused while a kept Topic has its name.
 	//
 	// POST /workspaces/{workspaceId}/topics/{topicId}/unarchive
-	SiteTopicsUnarchive(ctx context.Context, params SiteTopicsUnarchiveParams) (*SiteTopicResource, error)
+	SiteTopicsUnarchive(ctx context.Context, params SiteTopicsUnarchiveParams) error
 	// SiteTopicsUpdate implements SiteTopics_update operation.
 	//
-	// Update a resource from the site UI.
+	// Replace a kept Topic's editable values.
 	//
 	// PUT /workspaces/{workspaceId}/topics/{topicId}
-	SiteTopicsUpdate(ctx context.Context, req *SiteUpdateTopicInput, params SiteTopicsUpdateParams) (*SiteTopicResource, error)
+	SiteTopicsUpdate(ctx context.Context, req *SiteUpdateTopicInput, params SiteTopicsUpdateParams) error
 	// SiteTrackingDomainsList implements SiteTrackingDomains_list operation.
 	//
 	// List the Workspace's Tracking domains: the current one, the replacement, then the retired ones.
@@ -2640,10 +2645,10 @@ type Handler interface {
 	//
 	// PUT /workspaces/{workspaceId}/revenue-settings
 	SiteWorkspacesUpdateRevenueSettings(ctx context.Context, req *SiteUpdateRevenueSettingsInput, params SiteWorkspacesUpdateRevenueSettingsParams) (*SiteRevenueSettingsResource, error)
-	// NewError creates *ProblemDetailsStatusCodeWithHeaders from error returned by handler.
+	// NewError creates *SiteErrorStatusCodeWithHeaders from error returned by handler.
 	//
 	// Used for common default response.
-	NewError(ctx context.Context, err error) *ProblemDetailsStatusCodeWithHeaders
+	NewError(ctx context.Context, err error) *SiteErrorStatusCodeWithHeaders
 }
 
 // Server implements http server based on OpenAPI v3 specification and

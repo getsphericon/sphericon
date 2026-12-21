@@ -14,9 +14,9 @@ import { useTranslation } from 'react-i18next'
 
 import { ResourceActionsMenu } from '../../../components/ResourceActionsMenu.tsx'
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
-import { siteConnectionsCheckMutation } from '../../../generated/site/@tanstack/react-query.gen.ts'
-import { ProviderSetup } from '../../../generated/site/types.gen.ts'
-import type { ConnectionResource } from '../../../generated/site/types.gen.ts'
+import { ProviderSetup } from '../../../generated/site-orval/models.ts'
+import type { ConnectionResource } from '../../../generated/site-orval/models.ts'
+import { siteConnectionsCheck } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { useProviderEntry } from '../../../hooks/useProviderEntry.ts'
 import { ConnectionCheckModal, EditConnectionForm } from './ConnectionForms.tsx'
 import { ConnectionUsesDialog } from './ConnectionUsesDialog.tsx'
@@ -45,8 +45,11 @@ export function ConnectionActions({
   const [editing, edit] = useDisclosure()
   const [checking, checkDialog] = useDisclosure()
   const entry = useProviderEntry(workspaceId, connection.providerId)
-  const check = useMutation(siteConnectionsCheckMutation())
-  const runCheck = () => check.mutate({ path: { workspaceId, connectionId: connection.id } })
+  const check = useMutation({
+    mutationFn: async () => await siteConnectionsCheck(workspaceId, connection.id),
+    meta: { invalidates: false },
+  })
+  const runCheck = () => check.mutate()
   function closeCheck() {
     checkDialog.close()
     check.reset()
@@ -85,7 +88,7 @@ export function ConnectionActions({
             : t(($) => $.settings.connections.pause)}
         </Menu.Item>
       )}
-      {canManage && entry?.setup === ProviderSetup.OAUTH && connection.canChangeAuthorization && (
+      {canManage && entry?.setup === ProviderSetup.oauth && connection.canChangeAuthorization && (
         <Menu.Item leftSection={<IconPlugOff size={16} />} onClick={() => setAction('revoke')}>
           {t(($) => $.settings.connectionOAuth.revoke)}
         </Menu.Item>

@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import type { Locator } from 'vitest/browser'
 
-import type { AutomationStep, EventFilter } from '../../generated/site/types.gen.ts'
+import type { AutomationStep, EventFilter } from '../../generated/site-orval/models.ts'
 import {
   draftAutomation,
   nodeButton,

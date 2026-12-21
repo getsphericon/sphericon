@@ -1,0 +1,113 @@
+namespace Sphericon;
+
+/** What a Needs attention item is about */
+enum AttentionKind {
+  /** A re-check found a verified Sending domain's DKIM record gone: its mail is held */
+  sendingDomainVerificationLost,
+
+  /** SES reports a custom MAIL FROM failure or its DNS records are missing. The MX failure policy determines severity. */
+  sendingDomainEnvelopeBroken,
+
+  /** The provider has stopped the Connection's account: every send through it, by every Integration of the Connection, is held (ADR 0067, ADR 0327). The item is about the Connection. */
+  connectionProviderStopped,
+
+  /** The provider refused the Connection's credentials at send time (a revoked bot token): every send through it, by every Integration of the Connection, is held until the Connection gets working ones (ADR 0327). The item is about the Connection. */
+  connectionProviderRefused,
+
+  /** A Broadcast is held by a check of its own: no Integration can send it, its Sending domain is
+   * not verified, or its provider stopped the account. `holdReason` says which. */
+  broadcastHeld,
+
+  /** An active Automation whose live version has an email step that cannot send now, for the same
+   * reasons a Broadcast is held: no Integration can send it, the Sending domain of its From is not
+   * verified, or its provider stopped the account. `holdReason` says which. */
+  automationCannotSend,
+
+  /** A Sending domain is over a limit of the deliverability warning (ADR 0273), in every install */
+  deliverabilityWarning,
+
+  /** The Workspace sent its Send cap over the last 24 hours: sending is deferred until it refills */
+  sendCapSpent,
+
+  /** A Connection sent its Provider limit over the last 24 hours: one item per Connection however many Integrations go through it. The item is about the Connection. */
+  providerLimitSpent,
+
+  /** A Broadcast scheduled within the next 24 hours that the Workspace's Send cap will not let out
+   * in full when it starts, together with the Broadcasts scheduled before it: it is deferred (ADR 0067)
+   * and finishes at `estimatedCompletionAt`. `count` is its estimated audience. */
+  scheduledBroadcastOverSendCap,
+
+  /** The provider has the Connection's account under review; it still sends. The item is about the Connection. */
+  connectionProviderProbation,
+
+  /** The provider keeps the Connection's account in its sandbox: it sends only to verified addresses. The item is about the Connection. */
+  connectionProviderSandbox,
+
+  /** Runs of an Automation failed in the last 7 days; `count` says how many */
+  enrollmentsFailed,
+
+  /** A Broadcast failed in the last 7 days */
+  broadcastFailed,
+
+  /** A Webhook endpoint is disabled, whether its deliveries turned it off or a member did */
+  webhookDisabled,
+
+  /** A verified Sending domain whose last DMARC lookup found no published record: it is not
+   * bulk-ready (ADR 0012), and Gmail and Yahoo reject or spam-folder bulk mail from it */
+  sendingDomainNotBulkReady,
+
+  /** An enabled email Integration has no Inbound adapter: its mail goes out, but no bounce or complaint of it
+   * comes back, so none is suppressed or counted in the Complaint rate (ADR 0232) */
+  integrationNoInboundAdapter,
+
+  /** An enabled email Integration that reports deliveries sent at least 20 emails from seven days ago
+   * through 24 hours ago, but received no Delivery notice in the last seven days. Callbacks may not
+   * be arriving, or the provider may have delivery events disabled (ADR 0284). */
+  integrationSilentIngestHook,
+
+  /** The Workspace has an email Integration and no postal address: marketing email cannot be
+   * scheduled, sent or published until one is set in the Workspace settings (ADR 0156) */
+  postalAddressMissing,
+
+  /** The Workspace has an email Integration and must still state that its list consented: on a
+   * `saas` Instance, while it does not require confirmed opt-in, marketing email cannot be
+   * scheduled, sent or published until a person with the right to update the Workspace states it in
+   * the Workspace settings (ADR 0268). Neither `/api` nor MCP can state it. */
+  consentStatementMissing,
+
+  /** A Notify of the Workspace was skipped in the last hour because the Workspace reached its
+   * hourly cap of Notifies (ADR 0125): its Members were not mailed. The item is about the
+   * Workspace and ends an hour after the last skip. */
+  notifyCapReached,
+
+  /** A Mailbox provider rejects a Sending domain's mail: over the last 7 days the domain has at
+   * least 20 Sender rejections from recipient domains at that provider, and they are at least 10%
+   * of what it sent there (ADR 0267). The addresses are not suppressed. The item is about the
+   * Sending domain; `mailboxProvider`, `count` (the rejections) and `statusCode` (the most
+   * frequent) say the rest, and it has no `since`. It is never sent to a Webhook endpoint. */
+  mailboxProviderRejectsSendingDomain,
+
+  /** An enabled, unarchived Event source input with a valid Key last delivered from 24 hours
+   * through seven days ago, inclusive. `since` is the time of its last delivery. */
+  eventSourceQuiet,
+
+  /** A live Automation's Event Trigger matched nothing in the last seven days after matching at
+   * least ten Events in the preceding 28 days, including entries it skipped (ADR 0164). */
+  automationTriggerQuiet,
+}
+
+/**
+ * What happens to sending now; the list orders items by it, most urgent first. A closed set:
+ * `blocked` (some mail does not go out at all), `degraded` (mail goes out later, in part or at
+ * risk) and `notice` (sending is not hurt now: something failed or switched itself off).
+ */
+enum AttentionSeverity {
+  /** Some mail does not go out at all */
+  blocked,
+
+  /** Mail goes out later, in part or at risk */
+  degraded,
+
+  /** Sending is not hurt now: something failed or switched itself off */
+  notice,
+}

@@ -5,18 +5,18 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { RelativeTime } from '../../../components/RelativeTime.tsx'
-import {
-  siteEventSourcesRetireKeyMutation,
-  siteEventSourcesRotateKeyMutation,
-} from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   SiteEventSourceKeyResponse,
   SiteEventSourcePreviousKey,
   SiteEventSourceResource,
-} from '../../../generated/site/types.gen.ts'
+} from '../../../generated/site-orval/models.ts'
+import {
+  useSiteEventSourcesRotateKey,
+  useSiteEventSourcesRetireKey,
+} from '../../../generated/site-orval/site-event-sources/site-event-sources.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useFormat } from '../../../hooks/useFormat.ts'
-import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { minutesUntil } from '../../../utils/datetime.ts'
 import type { EventSourceInputPath } from './EventSourceLifecycleActions.tsx'
 
@@ -29,16 +29,28 @@ export function EventSourceRotationActions({
   path: EventSourceInputPath
   onKeyChange: (issued: SiteEventSourceKeyResponse) => void
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const confirm = useConfirmation()
-  const rotate = useResourceMutation({
-    mutation: siteEventSourcesRotateKeyMutation(),
-    errorTitle: t(($) => $.settings.eventSources.rotateError),
-    onDone: onKeyChange,
+  const rotate = useSiteEventSourcesRotateKey({
+    mutation: {
+      onSuccess: onKeyChange,
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.eventSources.rotateError),
+        ),
+    },
   })
-  const retire = useResourceMutation({
-    mutation: siteEventSourcesRetireKeyMutation(),
-    errorTitle: t(($) => $.settings.eventSources.retireError),
+  const retire = useSiteEventSourcesRetireKey({
+    mutation: {
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.eventSources.retireError),
+        ),
+    },
   })
 
   const previousKey = source.previousKey
@@ -53,7 +65,12 @@ export function EventSourceRotationActions({
             description: t(($) => $.settings.eventSources.retireConfirmDescription),
             confirmLabel: t(($) => $.settings.eventSources.retireKey),
             typedName: source.inputName,
-            onConfirm: () => retire.mutate({ path: { ...path, keyId: previousKey.id } }),
+            onConfirm: () =>
+              retire.mutate({
+                workspaceId: { ...path, keyId: previousKey.id }.workspaceId,
+                inputId: { ...path, keyId: previousKey.id }.inputId,
+                keyId: previousKey.id,
+              }),
           })
         }
       >
@@ -66,7 +83,7 @@ export function EventSourceRotationActions({
     <Menu.Item
       leftSection={<IconKey size={16} />}
       disabled={rotate.isPending}
-      onClick={() => rotate.mutate({ path })}
+      onClick={() => rotate.mutate({ workspaceId: path.workspaceId, inputId: path.inputId })}
     >
       {t(($) => $.settings.eventSources.rotateKey)}
     </Menu.Item>

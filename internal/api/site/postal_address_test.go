@@ -35,8 +35,8 @@ func setPostalAddress(t *testing.T, c *siteapi.Client, workspaceID siteapi.Entit
 }
 
 // usedByIDs is the id of every row a 409 names as what holds the subject.
-func usedByIDs(p siteapi.ProblemDetails) []siteapi.EntityID {
-	return lo.Map(p.UsedBy, func(u siteapi.UsedBy, _ int) siteapi.EntityID { return u.ID })
+func usedByIDs(p siteapi.SiteError) []siteapi.EntityID {
+	return lo.Map(p.UsedBy, func(u siteapi.SiteErrorUsedBy, _ int) siteapi.EntityID { return u.ID })
 }
 
 func TestSiteSchedulingAnEmailBroadcastNeedsAPostalAddress(t *testing.T) {
@@ -53,7 +53,7 @@ func TestSiteSchedulingAnEmailBroadcastNeedsAPostalAddress(t *testing.T) {
 	scheduled, err := c.SiteBroadcastsSchedule(t.Context(), &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, int64(fixtures.BroadcastPostlessDraftID))), Schedule: at}, params)
 
 	refused := testhelper.SiteRefusal(t, refusedErr, http.StatusConflict)
-	assert.Equal(t, siteapi.ProblemCodePostalAddressRequired, refused.Code)
+	assert.Equal(t, siteapi.SiteErrorCodePostalAddressRequired, refused.Code.Value)
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.BroadcastSendStateScheduled, scheduled.SendState)
 	stored, err := c.SiteWorkspacesGet(t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.PostlessID)})
@@ -75,7 +75,7 @@ func TestSitePublishingAnEmailAutomationNeedsAPostalAddress(t *testing.T) {
 		siteapi.SiteAutomationsPublishParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.PostlessID), AutomationID: idStr(fixtures.AutomationPostlessWinBackID)})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Equal(t, siteapi.ProblemCodePostalAddressRequired, refused.Code)
+	assert.Equal(t, siteapi.SiteErrorCodePostalAddressRequired, refused.Code.Value)
 }
 
 // Acme's BroadcastScheduled is an email Broadcast still to send: clearing the address would send it
@@ -151,16 +151,16 @@ func TestSitePostalAddressRefusalsNameTheField(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	for _, tt := range []struct{ name, address, refused string }{
-		{"DE requires first line", `{"country":"DE","locality":"Berlin","postalCode":"10115"}`, "/postalAddress/line1"},
-		{"US requires a listed region", `{"country":"US","line1":"PO Box 123","locality":"Austin","region":"XX","postalCode":"78701"}`, "/postalAddress/region"},
-		{"IS requires first line", `{"country":"IS","locality":"Reykjavik"}`, "/postalAddress/line1"},
-		{"HK has no postal code", `{"country":"HK","line1":"1 Main","postalCode":"12345"}`, "/postalAddress/postalCode"},
-		{"unknown country", `{"country":"ZZ","line1":"1 Main"}`, "/postalAddress/country"},
+		{"DE requires first line", `{"country":"DE","locality":"Berlin","postalCode":"10115"}`, "postalAddress.line1"},
+		{"US requires a listed region", `{"country":"US","line1":"PO Box 123","locality":"Austin","region":"XX","postalCode":"78701"}`, "postalAddress.region"},
+		{"IS requires first line", `{"country":"IS","locality":"Reykjavik"}`, "postalAddress.line1"},
+		{"HK has no postal code", `{"country":"HK","line1":"1 Main","postalCode":"12345"}`, "postalAddress.postalCode"},
+		{"unknown country", `{"country":"ZZ","line1":"1 Main"}`, "postalAddress.country"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			_, err := savePostalAddressJSON(t, c, tt.address)
 			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-			assert.Contains(t, testhelper.FieldDetails(refused.Errors), tt.refused)
+			assert.Contains(t, map[string]string(refused.Fields), tt.refused)
 		})
 	}
 }

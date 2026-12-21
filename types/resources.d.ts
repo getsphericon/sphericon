@@ -345,7 +345,7 @@ export default interface Resources {
         },
         "providerLimitSpent": {
           "detail": "The rest goes out as the limit refills" | "The rest goes out as the limits refill",
-          "title": "{{name}} has sent its daily limit" | "{{count, number}} integrations have sent their daily limits"
+          "title": "{{name}} has sent its daily limit" | "{{count, number}} connections have sent their daily limits"
         },
         "scheduledBroadcastOverSendCap": {
           "detail": "It goes to about {{count, number}} contact and, with what is scheduled before it, is expected to finish by {{finish}}" | "It goes to about {{count, number}} contacts and, with what is scheduled before it, is expected to finish by {{finish}}",
@@ -2380,8 +2380,8 @@ export default interface Resources {
       "optOutConfirmTitle": "Record an opt-out?",
       "optOutConfirmTopic": "This address gets no more email about {{name}}. Only the person can undo an opt-out.",
       "optOutError": "Could not record the opt-out",
+      "optOutPickTopic": "Choose a topic",
       "optOutRecorded": "Opt-out recorded",
-      "optOutTopics": "Topics",
       "recordOptOut": "Record opt-out",
       "searchNameOrEmail": "Search by name or email",
       "searchPlaceholder": "Search by email",
@@ -2934,10 +2934,6 @@ export default interface Resources {
       "templateUpdated": "Template updated",
       "testSent": "Test email sent",
       "testTextSent": "Test text sent",
-      "topicArchived": "Topic archived",
-      "topicCreated": "Topic created",
-      "topicRestored": "Topic restored",
-      "topicUpdated": "Topic updated",
       "usedByEnrollments": "{{count, number}} enrollment of \"{{name}}\"" | "{{count, number}} enrollments of \"{{name}}\""
     },
     "oauthConsent": {
@@ -5162,6 +5158,21 @@ export default interface Resources {
       "addTopic": "Add topic",
       "automations": "Automations",
       "broadcasts": "Broadcasts",
+      "choices": {
+        "archived": "This topic is archived. Choose a kept topic.",
+        "clear": "Clear topic",
+        "empty": "No matching topics",
+        "fieldLabel": "Topic",
+        "label": "Topic choices",
+        "loading": "Loading topics",
+        "lookupFailed": "Could not check the selected topic",
+        "missing": "The selected topic is unavailable. Choose another topic.",
+        "next": "Next topics",
+        "previous": "Previous topics",
+        "removeFilter": "Remove {{name}} from the filter",
+        "retry": "Retry loading topics",
+        "unavailableFilter": "Unavailable topic"
+      },
       "createTitle": "New topic",
       "emptyState": "A topic is a subject a person can leave as a whole, such as \"Promotions\". Give it a name your readers will recognise, then add automations and broadcasts to it so that one opt-out stops them all. You do not need a topic to send.",
       "nameDescription": "What a person reads when they leave the topic. It must differ from the name of every other topic that is not archived.",

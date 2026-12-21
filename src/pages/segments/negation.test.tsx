@@ -1,20 +1,21 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
-import {
-  handleSiteCustomFieldsList,
-  handleSiteEventsActions,
-  handleSiteSegmentsGet,
-  handleSiteSegmentsUpdate,
-  handleSiteSegmentUsesList,
-} from '../../generated/site/msw.gen.ts'
+import { SegmentCondition as zSegmentCondition } from '../../generated/site-orval/forms.ts'
 import type {
   LineFilterNode,
   SegmentCondition,
   SegmentConditionNode,
   SiteSegmentResource,
-} from '../../generated/site/types.gen.ts'
-import { zSegmentConditionInput } from '../../generated/site/zod.gen.ts'
+  SiteUpdateSegmentInput,
+} from '../../generated/site-orval/models.ts'
+import { getSiteCustomFieldsListMockHandler } from '../../generated/site-orval/site-custom-fields/site-custom-fields.msw.ts'
+import { getSiteEventsActionsMockHandler } from '../../generated/site-orval/site-events/site-events.msw.ts'
+import { getSiteSegmentUsesListMockHandler } from '../../generated/site-orval/site-segments/site-segments.msw.ts'
+import {
+  getSiteSegmentsGetUrl,
+  getSiteSegmentsUpdateUrl,
+} from '../../generated/site-orval/site-segments/site-segments.ts'
 import { Route as editRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/edit.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { and, eventActions, page, propertyIs, testId, TIMESTAMPS } from '../../test/payloads.ts'
@@ -107,15 +108,21 @@ test.each(editors)(
     })
     worker.use(
       ...appShell(),
-      handleSiteCustomFieldsList({ body: page([]) }),
-      handleSiteEventsActions({ body: eventActions() }),
-      handleSiteSegmentUsesList({ body: { items: [] } }),
-      handleSiteSegmentsGet(() => HttpResponse.json(saved.current)),
-      handleSiteSegmentsUpdate(async ({ request }) => {
-        const body: { condition?: unknown } = await request.json()
-        const condition = zSegmentConditionInput.parse(body.condition)
-        return saved.write(() => ({ condition }))
-      }),
+      getSiteCustomFieldsListMockHandler(page([])),
+      getSiteEventsActionsMockHandler(eventActions()),
+      getSiteSegmentUsesListMockHandler({ items: [] }),
+      http.get<{ workspaceId: string; segmentId: string }>(
+        getSiteSegmentsGetUrl(':workspaceId', ':segmentId'),
+        () => HttpResponse.json(saved.current),
+      ),
+      http.put<{ workspaceId: string; segmentId: string }, SiteUpdateSegmentInput>(
+        getSiteSegmentsUpdateUrl(':workspaceId', ':segmentId'),
+        async ({ request }) => {
+          const body: { condition?: unknown } = await request.json()
+          const condition = zSegmentCondition.parse(body.condition)
+          return saved.write(() => ({ condition }))
+        },
+      ),
     )
 
     const open = async () => {

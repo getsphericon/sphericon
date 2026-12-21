@@ -150,7 +150,7 @@ func TestSiteLoginRefusesABlankEmailUnderItsField(t *testing.T) {
 	rec := postLogin(t, env, "", fixtures.OwnerJohnPassword)
 
 	assert.Equal(t, http.StatusBadRequest, rec.Code, rec.Body.String())
-	assert.Contains(t, rec.Body.String(), `"pointer":"/email"`)
+	assert.Contains(t, rec.Body.String(), `"fields":{"email":`)
 }
 
 // TestSiteWorkspacesRequireAuth brackets the guard: no cookie => 401.

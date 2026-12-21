@@ -29,7 +29,7 @@ func TestSigningUpWithANameThatBreaksALineIsRefused(t *testing.T) {
 		SignupItems: testhelper.RequiredSignupAnswers(),
 	})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, map[string][]string{"/name": {badNameMessage}}, testhelper.FieldDetails(problem.Errors))
+	assert.Equal(t, map[string]string{"name": badNameMessage}, map[string]string(problem.Fields))
 	assert.Empty(t, env.SystemMail.Messages())
 }
 
@@ -41,7 +41,7 @@ func TestSigningUpATakenAddressWithABadNameIsAnsweredAsANewOne(t *testing.T) {
 		SignupItems: testhelper.RequiredSignupAnswers(),
 	})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, map[string][]string{"/name": {badNameMessage}}, testhelper.FieldDetails(problem.Errors))
+	assert.Equal(t, map[string]string{"name": badNameMessage}, map[string]string(problem.Fields))
 	assert.Empty(t, env.SystemMail.Messages(), "nothing says the address is taken")
 }
 
@@ -66,7 +66,7 @@ func TestAcceptingAnInvitationWithAnInvisibleNameIsRefused(t *testing.T) {
 		&siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName("\u200b\u200d"), Password: siteapi.NewOptString(formPassword), SignupItems: testhelper.RequiredSignupAnswers()},
 		siteapi.SitePublicInvitationsAcceptParams{Token: token})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, map[string][]string{"/name": {badNameMessage}}, testhelper.FieldDetails(problem.Errors))
+	assert.Equal(t, map[string]string{"name": badNameMessage}, map[string]string(problem.Fields))
 	status := loginStatus(t, env, fixtures.InvitationAcmeNewcomerEmail, formPassword)
 	assert.Equal(t, http.StatusUnauthorized, status, "no account was made")
 }
@@ -79,7 +79,7 @@ func TestRenamingToANameWithABidiOverrideIsRefusedAndKeepsTheOldOne(t *testing.T
 
 	_, err = c.SiteUserUpdateMe(t.Context(), &siteapi.SiteUpdateMeInput{Name: siteapi.NewOptUserName("John \u202eetisoppo")})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, map[string][]string{"/name": {badNameMessage}}, testhelper.FieldDetails(problem.Errors))
+	assert.Equal(t, map[string]string{"name": badNameMessage}, map[string]string(problem.Fields))
 	after, err := c.SiteUserGetMe(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, before.Name, after.Name)
@@ -93,7 +93,7 @@ func TestSigningUpWithAPasswordOfSpacesIsRefused(t *testing.T) {
 		SignupItems: testhelper.RequiredSignupAnswers(),
 	})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, map[string][]string{"/password": {"the password must not be only spaces"}}, testhelper.FieldDetails(problem.Errors))
+	assert.Equal(t, map[string]string{"password": "the password must not be only spaces"}, map[string]string(problem.Fields))
 }
 
 func TestResettingToAShortPasswordIsRefusedAndKeepsTheLink(t *testing.T) {
@@ -106,8 +106,8 @@ func TestResettingToAShortPasswordIsRefusedAndKeepsTheLink(t *testing.T) {
 
 	err = c.SiteAuthPasswordUpdate(t.Context(), &siteapi.SiteResetPasswordInput{Token: token, Password: "1"})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, map[string][]string{"/password": {shortPasswordMessage}}, testhelper.FieldDetails(problem.Errors))
-	assert.Equal(t, shortPasswordMessage, problem.Detail.Value, "a single failure is the detail the SPA shows")
+	assert.Equal(t, map[string]string{"password": shortPasswordMessage}, map[string]string(problem.Fields))
+	assert.Equal(t, shortPasswordMessage, testhelper.SiteMessage(problem), "a single failure is the detail the SPA shows")
 	status := loginStatus(t, env, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword)
 	assert.Equal(t, http.StatusOK, status)
 
@@ -122,7 +122,7 @@ func TestTheLinkInAnotherBrowserRefusesAShortPasswordAndStaysValid(t *testing.T)
 	_, err := env.SiteBrowser(t).SiteAuthEmailVerificationsCreate(t.Context(),
 		&siteapi.SiteVerifyEmailInput{Token: token, Password: siteapi.NewOptString("1")}, siteapi.SiteAuthEmailVerificationsCreateParams{})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, map[string][]string{"/password": {shortPasswordMessage}}, testhelper.FieldDetails(problem.Errors))
+	assert.Equal(t, map[string]string{"password": shortPasswordMessage}, map[string]string(problem.Fields))
 	grace := userByEmail(t, env, "grace@example.com")
 	assert.Nil(t, grace.EmailVerifiedAt)
 
@@ -139,7 +139,7 @@ func TestAcceptingAnInvitationWithAShortPasswordIsRefused(t *testing.T) {
 		&siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName("Newcomer"), Password: siteapi.NewOptString("1"), SignupItems: testhelper.RequiredSignupAnswers()},
 		siteapi.SitePublicInvitationsAcceptParams{Token: token})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, map[string][]string{"/password": {shortPasswordMessage}}, testhelper.FieldDetails(problem.Errors))
+	assert.Equal(t, map[string]string{"password": shortPasswordMessage}, map[string]string(problem.Fields))
 	status := loginStatus(t, env, "newcomer@example.com", "1")
 	assert.Equal(t, http.StatusUnauthorized, status, "no account was made")
 }
@@ -151,7 +151,7 @@ func TestChangingToAShortPasswordIsRefusedAndKeepsTheOldOne(t *testing.T) {
 		CurrentPassword: siteapi.NewOptString(fixtures.OwnerJohnPassword), NewPassword: siteapi.NewOptString("1"),
 	})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, map[string][]string{"/newPassword": {shortPasswordMessage}}, testhelper.FieldDetails(problem.Errors))
+	assert.Equal(t, map[string]string{"newPassword": shortPasswordMessage}, map[string]string(problem.Fields))
 	status := loginStatus(t, env, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword)
 	assert.Equal(t, http.StatusOK, status)
 }
@@ -165,8 +165,8 @@ func TestChangingToABlankPasswordIsRefusedUnderItsField(t *testing.T) {
 		CurrentPassword: siteapi.NewOptString(fixtures.OwnerJohnPassword), NewPassword: siteapi.NewOptString(""),
 	})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	details := testhelper.FieldDetails(problem.Errors)
-	assert.Contains(t, details, "/newPassword")
+	details := map[string]string(problem.Fields)
+	assert.Contains(t, details, "newPassword")
 }
 
 // Only the field left blank is refused: the name given is not called missing.
@@ -177,8 +177,8 @@ func TestAcceptingAnInvitationWithoutAPasswordRefusesThePasswordAlone(t *testing
 		&siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName("Newcomer"), Password: siteapi.NewOptString(""), SignupItems: testhelper.RequiredSignupAnswers()},
 		siteapi.SitePublicInvitationsAcceptParams{Token: fixtures.InvitationAcmeNewcomerToken})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	details := testhelper.FieldDetails(problem.Errors)
-	assert.Equal(t, map[string][]string{"/password": {"password is required"}}, details)
+	details := map[string]string(problem.Fields)
+	assert.Equal(t, map[string]string{"password": "password is required"}, details)
 }
 
 func TestInvitingAnUnreachableAddressIsRefused(t *testing.T) {
@@ -188,7 +188,7 @@ func TestInvitingAnUnreachableAddressIsRefused(t *testing.T) {
 		&siteapi.SiteCreateInvitationInput{Emails: []siteapi.SiteInvitationAddress{"newcomer@example"}, Role: siteapi.SiteInvitableRoleAdmin},
 		siteapi.SiteInvitationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/emails/0")
+	assert.Contains(t, map[string]string(problem.Fields), "emails[0]")
 	assert.Empty(t, env.SystemMail.Messages())
 }
 
@@ -199,6 +199,6 @@ func TestChangingTheEmailToAnUnreachableAddressIsRefused(t *testing.T) {
 		NewEmail: "john@example", CurrentPassword: fixtures.OwnerJohnPassword,
 	})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/newEmail")
+	assert.Contains(t, map[string]string(problem.Fields), "newEmail")
 	assert.Empty(t, env.SystemMail.Messages())
 }

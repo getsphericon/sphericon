@@ -188,8 +188,8 @@ func TestSiteSMSCallbackSetupFollowsTheManifestForAnyProvider(t *testing.T) {
 	capable.answer("SENDER1", &integrationv1.ConfigureSMSCallbackResponse{Issue: integrationv1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS})
 	_, err = f.owner.SiteIntegrationsRegenerateKey(t.Context(), siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceID: f.workspace, IntegrationID: registered.ID})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/config/connectionId")
-	assert.Contains(t, testhelper.FieldDetails(problem.Errors)["/config/connectionId"][0], "Fixture SMS vonage")
+	assert.Contains(t, map[string]string(problem.Fields), "config.connectionId")
+	assert.Contains(t, map[string]string(problem.Fields)["config.connectionId"], "Fixture SMS vonage")
 	kept, err := f.owner.SiteIntegrationsGet(t.Context(), siteapi.SiteIntegrationsGetParams{WorkspaceID: f.workspace, IntegrationID: registered.ID})
 	require.NoError(t, err)
 	assert.Equal(t, moved.HookURL, kept.HookURL)
@@ -209,18 +209,18 @@ func TestSiteSMSCallbackSetupRefusalsNameTheProviderAndTheField(t *testing.T) {
 		field string
 		text  string
 	}{
-		{"BADKEY", integrationv1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS, "/config/connectionId", "Fixture SMS vonage does not accept"},
-		{"NOSENDER", integrationv1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED, "/config/values/from", "Fixture SMS vonage account has no NOSENDER"},
-		{"BUSY", integrationv1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE, "/config", "Fixture SMS vonage could not be reached"},
-		{"OTHER", integrationv1.CheckIssue(99), "/config", "Fixture SMS vonage refused"},
+		{"BADKEY", integrationv1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS, "config.connectionId", "Fixture SMS vonage does not accept"},
+		{"NOSENDER", integrationv1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED, "config.values.from", "Fixture SMS vonage account has no NOSENDER"},
+		{"BUSY", integrationv1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE, "config", "Fixture SMS vonage could not be reached"},
+		{"OTHER", integrationv1.CheckIssue(99), "config", "Fixture SMS vonage refused"},
 	} {
 		from := want.from
 		capable.answer(from, &integrationv1.ConfigureSMSCallbackResponse{Issue: want.issue})
 		_, err := f.sender(account, from)
 		problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-		details := testhelper.FieldDetails(problem.Errors)
+		details := map[string]string(problem.Fields)
 		require.Contains(t, details, want.field, from)
-		assert.Contains(t, details[want.field][0], want.text, from)
+		assert.Contains(t, details[want.field], want.text, from)
 	}
 }
 
@@ -235,14 +235,14 @@ func TestSiteSMSCallbackSetupRefusalCarriesTheProviderErrorCode(t *testing.T) {
 	capable.answer("CODED", &integrationv1.ConfigureSMSCallbackResponse{Issue: integrationv1.CheckIssue(99), ErrorCode: 20003})
 	_, err := f.sender(capableAccount, "CODED")
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	details := testhelper.FieldDetails(problem.Errors)
-	require.Contains(t, details, "/config")
-	assert.Equal(t, "Fixture SMS vonage refused the callback setup (error 20003)", details["/config"][0])
+	details := map[string]string(problem.Fields)
+	require.Contains(t, details, "config")
+	assert.Equal(t, "Fixture SMS vonage refused the callback setup (error 20003)", details["config"])
 
 	capable.answer("PLAIN", &integrationv1.ConfigureSMSCallbackResponse{Issue: integrationv1.CheckIssue(99)})
 	_, err = f.sender(capableAccount, "PLAIN")
 	problem = testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	details = testhelper.FieldDetails(problem.Errors)
-	require.Contains(t, details, "/config")
-	assert.Equal(t, "Fixture SMS vonage refused the callback setup", details["/config"][0])
+	details = map[string]string(problem.Fields)
+	require.Contains(t, details, "config")
+	assert.Equal(t, "Fixture SMS vonage refused the callback setup", details["config"])
 }

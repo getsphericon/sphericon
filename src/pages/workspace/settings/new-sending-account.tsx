@@ -15,9 +15,9 @@ import { genericSenderChannels } from '../../../components/sending-setup/provide
 import { useUnsupportedMessage } from '../../../components/sending-setup/UnsupportedMessage.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import {
-  siteConnectionsCatalogOptions,
-  siteConnectionsListOptions,
-} from '../../../generated/site/@tanstack/react-query.gen.ts'
+  getSiteConnectionsCatalogSuspenseQueryOptions,
+  getSiteConnectionsListSuspenseQueryOptions,
+} from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { Route as accountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/new.tsx'
 import { catalogEntry } from '../../../utils/catalogEntry.ts'
@@ -44,9 +44,12 @@ function NewSendingAccount() {
   const navigate = useNavigate()
   const unsupportedMessage = useUnsupportedMessage()
   const kind = useResourceKind('sendingProvider')
-  const path = { workspaceId }
+
   const [{ data: catalog }, { data: connections }] = useSuspenseQueries({
-    queries: [siteConnectionsCatalogOptions({ path }), siteConnectionsListOptions({ path })],
+    queries: [
+      getSiteConnectionsCatalogSuspenseQueryOptions(workspaceId),
+      getSiteConnectionsListSuspenseQueryOptions(workspaceId),
+    ],
   })
   const provider = catalogEntry(catalog, providerId)
   if (!provider || provider.builtIn) {

@@ -1,7 +1,7 @@
 import { Alert, Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
-import type { SiteIntegrationResource } from '../../../generated/site/types.gen.ts'
+import type { SiteIntegrationResource } from '../../../generated/site-orval/models.ts'
 import { SenderSettingsForm } from '../SenderSettingsForm.tsx'
 
 // The form that edits a sender's own settings (its address, its From name, a generic sender's

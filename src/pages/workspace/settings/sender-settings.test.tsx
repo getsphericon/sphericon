@@ -1,20 +1,8 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { InboundForm } from '../../../components/sending-setup/InboundForm.tsx'
-import {
-  handleSiteAuditList,
-  handleSiteConnectionsCatalog,
-  handleSiteConnectionsList,
-  handleSiteWorkspacesList,
-  handleSiteIntegrationsGet,
-  handleSiteIntegrationsRegenerateKey,
-  handleSiteIntegrationsList,
-  handleSiteIntegrationsUpdate,
-  handleSiteSendingDomainsList,
-  handleSiteSetupChecklistGet,
-} from '../../../generated/site/msw.gen.ts'
 import type {
   ConnectionResource,
   Permission,
@@ -22,7 +10,22 @@ import type {
   SiteProviderCatalogEntry,
   SiteGenericConfig,
   SiteWorkspaceResource,
-} from '../../../generated/site/types.gen.ts'
+  SiteUpdateIntegrationInput,
+} from '../../../generated/site-orval/models.ts'
+import { getSiteAuditListUrl } from '../../../generated/site-orval/site-audit/site-audit.ts'
+import {
+  getSiteConnectionsCatalogMockHandler,
+  getSiteConnectionsListMockHandler,
+} from '../../../generated/site-orval/site-connections/site-connections.msw.ts'
+import { getSiteIntegrationsListMockHandler } from '../../../generated/site-orval/site-integrations/site-integrations.msw.ts'
+import {
+  getSiteIntegrationsGetUrl,
+  getSiteIntegrationsUpdateUrl,
+  getSiteIntegrationsRegenerateKeyUrl,
+} from '../../../generated/site-orval/site-integrations/site-integrations.ts'
+import { getSiteSendingDomainsListMockHandler } from '../../../generated/site-orval/site-sending-domains/site-sending-domains.msw.ts'
+import { getSiteSetupChecklistGetMockHandler } from '../../../generated/site-orval/site-setup-checklist/site-setup-checklist.msw.ts'
+import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as senderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/$senderId.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
@@ -34,11 +37,11 @@ import {
   testId,
   workspace as workspacePayload,
 } from '../../../test/payloads.ts'
-import { problem } from '../../../test/problem.ts'
 import { recording } from '../../../test/recording.ts'
 import type { Screen } from '../../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
+import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
 import { SenderModal } from './sending-sender.tsx'
 
@@ -60,7 +63,7 @@ const manager = workspaceWith(['integrations:manage'])
 let listed: SiteIntegrationResource | undefined
 
 async function render(workspace = manager, kind: 'notices' | 'edit' = 'notices') {
-  worker.use(handleSiteWorkspacesList({ body: [workspace] }))
+  worker.use(getSiteWorkspacesListMockHandler([workspace]))
   const sender = listed ?? smtp
   const { screen } =
     kind === 'notices'
@@ -133,19 +136,22 @@ function senderConnection(id: string, providerId: string, name: string): Connect
 
 // The list, and each Integration on its own: what an Integration's edit window opens with.
 const list = (items: SiteIntegrationResource[]) => [
-  ((listed = items[0]), handleSiteIntegrationsList({ body: items })),
-  handleSiteIntegrationsGet(({ params }) => {
-    const found = items.find((item) => item.id === params.integrationId)
-    return found ? HttpResponse.json(found) : problem(404)
-  }),
+  ((listed = items[0]), getSiteIntegrationsListMockHandler(items)),
+  http.get<{ workspaceId: string; integrationId: string }>(
+    getSiteIntegrationsGetUrl(':workspaceId', ':integrationId'),
+    ({ params }) => {
+      const found = items.find((item) => item.id === params.integrationId)
+      return found ? HttpResponse.json(found) : siteRefusal(404)
+    },
+  ),
 ]
 
 // Without a license the history row action probes the Audit log and is not offered.
 beforeEach(() => {
   worker.use(
-    handleSiteAuditList(() => problem(402)),
-    handleSiteConnectionsCatalog({
-      body: PROVIDER_SETUPS.map((setup) =>
+    http.get<{ workspaceId: string }>(getSiteAuditListUrl(':workspaceId'), () => siteRefusal(402)),
+    getSiteConnectionsCatalogMockHandler(
+      PROVIDER_SETUPS.map((setup) =>
         siteProvider({
           ...setup,
           displayName: setup.providerId.toUpperCase(),
@@ -157,13 +163,16 @@ beforeEach(() => {
           logoHash: '',
         }),
       ),
-    }),
-    handleSiteConnectionsList({
-      body: [relayConnection, sesConnection, botConnection, twilioConnection],
-    }),
+    ),
+    getSiteConnectionsListMockHandler([
+      relayConnection,
+      sesConnection,
+      botConnection,
+      twilioConnection,
+    ]),
     // A sender of email goes on to its domain once it is saved.
-    handleSiteSendingDomainsList({ body: page([]) }),
-    handleSiteSetupChecklistGet({ body: { dismissed: false, completedAt: null, senders: [] } }),
+    getSiteSendingDomainsListMockHandler(page([])),
+    getSiteSetupChecklistGetMockHandler({ dismissed: false, completedAt: null, senders: [] }),
   )
 })
 
@@ -193,7 +202,10 @@ test.each([
 )
 
 const updates = (bodies: unknown[], answer = withPostmark) =>
-  handleSiteIntegrationsUpdate(recording(bodies, answer))
+  http.put<{ workspaceId: string; integrationId: string }, SiteUpdateIntegrationInput>(
+    getSiteIntegrationsUpdateUrl(':workspaceId', ':integrationId'),
+    recording(bodies, answer),
+  )
 
 // Opens the dialog of the Inbound adapter from the inbound settings.
 async function openAdapterDialog(screen: Screen) {
@@ -206,11 +218,14 @@ async function chooseAdapter(screen: Screen, name: string) {
 }
 
 // The inbound settings of the only provider listed, its adapter dialog open, on a server that
-// refuses every save with the problem given.
-async function openAdapterRefusing(refusal: Record<string, unknown>) {
+// refuses every save at the given fields.
+async function openAdapterRefusing(fields: Record<string, string>) {
   worker.use(
     ...list([smtp]),
-    handleSiteIntegrationsUpdate(() => problem(400, refusal)),
+    http.put<{ workspaceId: string; integrationId: string }, SiteUpdateIntegrationInput>(
+      getSiteIntegrationsUpdateUrl(':workspaceId', ':integrationId'),
+      () => siteRefusal(400, { fields }),
+    ),
   )
   const screen = await render()
   await openAdapterDialog(screen)
@@ -257,7 +272,7 @@ test('chooses the Postmark adapter and sends its user name and password', async 
 
 test("the server's refusal of a field lands on that field", async () => {
   const screen = await openAdapterRefusing({
-    errors: { 'inbound.values.topic': ['is not an SNS topic ARN'] },
+    'inbound.values.topic': 'is not an SNS topic ARN',
   })
 
   await chooseAdapter(screen, 'sns')
@@ -271,7 +286,7 @@ test("the server's refusal of a field lands on that field", async () => {
 
 test('a refusal of the adapter as a whole shows on the adapter choice', async () => {
   const screen = await openAdapterRefusing({
-    errors: { 'inbound.adapter': ['this provider does not take that adapter'] },
+    'inbound.adapter': 'this provider does not take that adapter',
   })
 
   await chooseAdapter(screen, 'sns')
@@ -372,7 +387,8 @@ test('retires the old secrets of a rotating adapter', async () => {
   const bodies: unknown[] = []
   worker.use(
     ...list([withPostmark]),
-    handleSiteIntegrationsUpdate(
+    http.put<{ workspaceId: string; integrationId: string }, SiteUpdateIntegrationInput>(
+      getSiteIntegrationsUpdateUrl(':workspaceId', ':integrationId'),
       recording(bodies, {
         ...withPostmark,
         inbound: {
@@ -396,10 +412,13 @@ test('regenerates the hook URL after a confirmation', async () => {
   const calls: string[] = []
   worker.use(
     ...list([smtp]),
-    handleSiteIntegrationsRegenerateKey(({ params }) => {
-      calls.push(params.integrationId)
-      return HttpResponse.json({ ...smtp, hookUrl: 'https://app.test/hooks/omik_two' })
-    }),
+    http.post<{ workspaceId: string; integrationId: string }>(
+      getSiteIntegrationsRegenerateKeyUrl(':workspaceId', ':integrationId'),
+      ({ params }) => {
+        calls.push(params.integrationId)
+        return HttpResponse.json({ ...smtp, hookUrl: 'https://app.test/hooks/omik_two' })
+      },
+    ),
   )
   const screen = await render()
 

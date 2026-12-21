@@ -1,4 +1,4 @@
-import { problem } from './problem.ts'
+import { siteRefusal } from './siteRefusal.ts'
 
 // The answers a fake keeps, given out without a branch in the test (review rule 14). A request the
 // test planned no answer for is recorded and fails the test that made it (src/test/setup.tsx),
@@ -40,5 +40,5 @@ export function takeUnplanned(): string[] {
 
 // revisionChanged is the refusal of a write that names a revision the record has moved past (ADR 0119).
 export function revisionChanged() {
-  return problem(409, { title: 'Changed', code: 'revision_changed' })
+  return siteRefusal(409, { fields: {}, form: 'Changed' })
 }

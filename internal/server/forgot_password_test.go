@@ -102,7 +102,7 @@ func TestForgotPasswordAnswers429OverTheLimitPerIP(t *testing.T) {
 	rec := forgot(t, env, unknownEmail)
 	require.Equal(t, http.StatusTooManyRequests, rec.Code)
 	assert.Equal(t, "3600", rec.Header().Get("Retry-After"))
-	assert.Equal(t, "application/problem+json", rec.Header().Get("Content-Type"))
+	assert.Equal(t, "application/json", rec.Header().Get("Content-Type"))
 	assert.Contains(t, rec.Body.String(), `"retryAfter":3600`)
 }
 

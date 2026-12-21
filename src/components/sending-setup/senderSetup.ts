@@ -1,30 +1,23 @@
-import {
-  siteIntegrationsListOptions,
-  siteSetupChecklistGetOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { IntegrationChannel, SiteIntegrationResource } from '../../generated/site/types.gen.ts'
+import type {
+  IntegrationChannel,
+  SiteIntegrationResource,
+} from '../../generated/site-orval/models.ts'
+import { getSiteIntegrationsListSuspenseQueryOptions } from '../../generated/site-orval/site-integrations/site-integrations.ts'
+import { getSiteSetupChecklistGetSuspenseQueryOptions } from '../../generated/site-orval/site-setup-checklist/site-setup-checklist.ts'
 
-export function senderSetupOptions(
-  workspaceId: string,
-): ReturnType<typeof siteSetupChecklistGetOptions> {
-  return {
-    ...siteSetupChecklistGetOptions({ path: { workspaceId } }),
-    // DNS and route health can change independently of console writes.
-    staleTime: 0,
-  }
+export function senderSetupOptions(workspaceId: string) {
+  // DNS and route health can change independently of console writes.
+  return getSiteSetupChecklistGetSuspenseQueryOptions(workspaceId, { query: { staleTime: 0 } })
 }
 
 // The senders a Broadcast or an Automation step offers. A sender is made in another tab (the
 // editor opens sender setup there, ADR 0299), and the person comes back to the editor within the
 // 30 seconds a read stays fresh, so the list is read again whenever the window regains focus,
 // whatever its age: `'always'` turns the library's default, which skips a fresh read, for this list.
-export function editorSendersOptions(
-  workspaceId: string,
-): ReturnType<typeof siteIntegrationsListOptions> & { refetchOnWindowFocus: 'always' } {
-  return {
-    ...siteIntegrationsListOptions({ path: { workspaceId } }),
-    refetchOnWindowFocus: 'always',
-  }
+export function editorSendersOptions(workspaceId: string) {
+  return getSiteIntegrationsListSuspenseQueryOptions(workspaceId, {
+    query: { refetchOnWindowFocus: 'always' },
+  })
 }
 
 export function deliveryFeedback(

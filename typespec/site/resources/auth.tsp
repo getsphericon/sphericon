@@ -264,7 +264,7 @@ namespace SiteAuth {
 
         @body body: SiteVerificationRequestAccepted;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Check the password. A User without a Second factor gets a session (outcome
    * `session`, the JWT cookie set here); a User with one gets outcome `challenge`,
@@ -287,7 +287,7 @@ namespace SiteAuth {
 
         @body body: SiteLoginResult;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** The second login step of a User with a Second factor: verify the challenge
    * and a TOTP or Recovery code, then start the session. An expired, reused or
@@ -308,7 +308,7 @@ namespace SiteAuth {
 
         @body body: SiteLoginResult;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** The Sign-in providers this Instance offers, for the buttons of the login and sign-up
    * pages. Public; empty when none is configured. */
@@ -320,7 +320,7 @@ namespace SiteAuth {
         @statusCode statusCode: 200;
         @body body: SiteSigninProviders;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Start a sign-in with a Sign-in provider: draws the flow's `state`, PKCE verifier and
    * `nonce`, keeps them (with the validated `return_to`) in a short-lived signed cookie
@@ -355,7 +355,7 @@ namespace SiteAuth {
         /** The flow cookie */
         @header("Set-Cookie") setCookie: string;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Where the provider sends the browser back (the redirect URI derived from the app URL).
    * Always answers 302: to `return_to` (or `/`) with the session cookie when the sign-in
@@ -399,7 +399,7 @@ namespace SiteAuth {
         /** The session cookie on success; the expired flow cookie on a refusal */
         @header("Set-Cookie") setCookie?: string;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** A pending sign-up of a Sign-in provider (ADR 0062), for the screen that asks the Sign-up
    * items. The token is the signed reference of the callback's redirect, valid for ten minutes;
@@ -407,7 +407,9 @@ namespace SiteAuth {
   @useAuth(NoAuth)
   @get
   @route("/pending-sign-up")
-  op pendingSignUpGet(@query reference: string): SitePendingSignup | Problem;
+  op pendingSignUpGet(@query reference: string):
+    | SitePendingSignup
+    | SiteErrorResponse;
 
   /** Complete a pending sign-up with the answers to the Sign-up items: creates the User with its
    * Verified email, its Linked identity, its first Workspace (and the Membership of the
@@ -426,7 +428,7 @@ namespace SiteAuth {
         /** The session cookie of the new User */
         @header("Set-Cookie") setCookie: string;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Decline a pending sign-up: it is deleted and nothing is created. Answers 204 also for a
    * token that names nothing any more. */
@@ -435,7 +437,7 @@ namespace SiteAuth {
   @route("/pending-sign-up/decline")
   op pendingSignUpDecline(@body body: SiteSigninPendingDeclineInput):
     | NoContentResponse
-    | Problem;
+    | SiteErrorResponse;
 
   /** End the session on this browser: clears the session cookie. */
   @useAuth(NoAuth)
@@ -448,7 +450,7 @@ namespace SiteAuth {
         /** The expired session cookie */
         @header("Set-Cookie") setCookie: string;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Request a password-reset link. An address no account can be mailed at answers 400 with
    * the field error. Any other answers 202 regardless of whether the email matches an account
@@ -460,7 +462,7 @@ namespace SiteAuth {
   @rateLimited("forgot_password")
   op passwordResetsCreate(@body body: SiteForgotPasswordInput):
     | AcceptedResponse
-    | Problem;
+    | SiteErrorResponse;
 
   /** Set a new password from a reset token. A password outside the length rule answers 400
    * with the field error; an invalid or expired token answers 400. */
@@ -468,7 +470,9 @@ namespace SiteAuth {
   @put
   @route("/password")
   @rateLimited("human")
-  op passwordUpdate(@body body: SiteResetPasswordInput): OkResponse | Problem;
+  op passwordUpdate(@body body: SiteResetPasswordInput):
+    | OkResponse
+    | SiteErrorResponse;
 
   /** Complete a Sign-up from the verification link (the token is the
    * credential): stamps the Verified email, ends every earlier session, creates the
@@ -500,7 +504,7 @@ namespace SiteAuth {
 
         @body body: SiteVerifyEmailResult;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Send the verification link again to an Unverified User. Answers 202 the same
    * way whether the address is unknown, already verified or unverified, so it adds no
@@ -523,7 +527,7 @@ namespace SiteAuth {
         @statusCode statusCode: 202;
         @body body: SiteVerificationRequestAccepted;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Confirm an email change from the token sent to the new address. Public:
    * the link may be opened from a browser without a session. The change ends
@@ -545,7 +549,7 @@ namespace SiteAuth {
         /** The confirming session reissued, set when the request carried one */
         @header("Set-Cookie") setCookie?: string;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Restore the former login address, end every session and remove the password. */
   @useAuth(NoAuth)
@@ -553,7 +557,7 @@ namespace SiteAuth {
   @route("/email-change-reversals")
   op emailChangeReversalsCreate(@body body: SiteUndoEmailChangeInput):
     | OkResponse
-    | Problem;
+    | SiteErrorResponse;
 
   /** Undo a link from the notice mailed to the owner (ADR 0048, ADR 0176): the token names
    * one Linked identity of the User, which is unlinked, and every session of the User ends.
@@ -564,5 +568,5 @@ namespace SiteAuth {
   @route("/linked-identity-revocations")
   op linkedIdentityRevocationsCreate(@body body: SiteSigninNotMeInput):
     | OkResponse
-    | Problem;
+    | SiteErrorResponse;
 }

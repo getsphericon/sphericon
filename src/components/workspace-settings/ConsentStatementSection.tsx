@@ -1,11 +1,11 @@
 import { Button, Group, Stack, Text, Title } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
-import { siteWorkspacesStateConsentMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteWorkspaceResource } from '../../generated/site/types.gen.ts'
+import type { SiteWorkspaceResource } from '../../generated/site-orval/models.ts'
+import { useSiteWorkspacesStateConsent } from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { can } from '../../utils/permissions.ts'
 
 // ConsentStatementSection holds the Workspace's Consent statement (ADR 0268): that the people on its
@@ -19,13 +19,20 @@ export function ConsentStatementSection({
   workspace: SiteWorkspaceResource
   headingOrder?: 4 | 5
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const confirm = useConfirmation()
   const { formatDateTime } = useFormat()
-  const mutation = useResourceMutation({
-    mutation: siteWorkspacesStateConsentMutation(),
-    successMessage: t(($) => $.settings.consentStatement.saved),
-    errorTitle: t(($) => $.settings.consentStatement.errorTitle),
+  const mutation = useSiteWorkspacesStateConsent({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.settings.consentStatement.saved)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.consentStatement.errorTitle),
+        ),
+    },
   })
   const statement = workspace.consentStatement
   const mayState = can(workspace, 'workspace:update')
@@ -34,7 +41,7 @@ export function ConsentStatementSection({
       title: t(($) => $.settings.consentStatement.confirmTitle),
       description: t(($) => $.settings.consentStatement.confirmDescription),
       confirmLabel: t(($) => $.settings.consentStatement.confirm),
-      onConfirm: () => mutation.mutate({ path: { workspaceId: workspace.id } }),
+      onConfirm: () => mutation.mutate({ workspaceId: workspace.id }),
     })
 
   return (

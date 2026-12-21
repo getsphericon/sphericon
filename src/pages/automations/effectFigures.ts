@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next'
 
-import type { AutomationReport } from '../../generated/site/types.gen.ts'
+import type { AutomationReport } from '../../generated/site-orval/models.ts'
 
 // The four kinds of Step that send nothing and that the report counts: what each did, and what it
 // skipped by reason.

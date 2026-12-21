@@ -1,25 +1,31 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 
-import {
-  handleSiteSegmentContactsList,
-  handleSiteSegmentErasurePreviewsGet,
-  handleSiteSegmentErasuresStart,
-  handleSiteSegmentErasureJobsStop,
-  handleSiteSegmentsArchive,
-  handleSiteSegmentsGet,
-  handleSiteSegmentsUnarchive,
-  handleSiteSegmentUsesList,
-  handleSiteSegmentVersionsList,
-  handleSiteWorkspacesList,
-} from '../../generated/site/msw.gen.ts'
 import type {
   ElementFilterNode,
   SiteContactResource,
   SiteSegmentErasureJob,
   SegmentVersionResource,
   SiteSegmentResource,
-} from '../../generated/site/types.gen.ts'
+  SiteStartSegmentErasureInput,
+} from '../../generated/site-orval/models.ts'
+import {
+  getSiteSegmentVersionsListMockHandler,
+  getSiteSegmentUsesListMockHandler,
+  getSiteSegmentsGetMockHandler,
+  getSiteSegmentContactsListMockHandler,
+  getSiteSegmentErasurePreviewsGetMockHandler,
+} from '../../generated/site-orval/site-segments/site-segments.msw.ts'
+import {
+  getSiteSegmentContactsListUrl,
+  getSiteSegmentsGetUrl,
+  getSiteSegmentsArchiveUrl,
+  getSiteSegmentsUnarchiveUrl,
+  getSiteSegmentErasuresStartUrl,
+  getSiteSegmentErasurePreviewsGetUrl,
+  getSiteSegmentErasureJobsStopUrl,
+} from '../../generated/site-orval/site-segments/site-segments.ts'
+import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -52,16 +58,20 @@ function version(number: number, overrides: Partial<SegmentVersionResource> = {}
 }
 
 // The versions a Segment has: its first, the one it was made with.
-const FIRST_VERSION = handleSiteSegmentVersionsList({
-  body: { items: [version(1)], page: 1, pageSize: 10, totalItems: 1, totalPages: 1 },
+const FIRST_VERSION = getSiteSegmentVersionsListMockHandler({
+  items: [version(1)],
+  page: 1,
+  pageSize: 10,
+  totalItems: 1,
+  totalPages: 1,
 })
 
 // The Workspace as its Owner sees it, who may export the Segment's contacts.
 beforeEach(() => {
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace({ permissions: ['contacts:export'] })] }),
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['contacts:export'] })]),
     FIRST_VERSION,
-    handleSiteSegmentUsesList({ body: { items: [] } }),
+    getSiteSegmentUsesListMockHandler({ items: [] }),
   )
 })
 
@@ -83,13 +93,14 @@ const SEGMENT_BODY: SiteSegmentResource = {
 // A Segment that matches no contact.
 const NO_CONTACTS = { nextCursor: null, items: [] }
 
-const SEGMENT = handleSiteSegmentsGet({ body: SEGMENT_BODY })
+const SEGMENT = getSiteSegmentsGetMockHandler(SEGMENT_BODY)
 
 test('shows the segment name and the contacts it matches', async () => {
   worker.use(
     SEGMENT,
-    handleSiteSegmentContactsList({
-      body: { nextCursor: null, items: [contact(7, 'vip@example.com')] },
+    getSiteSegmentContactsListMockHandler({
+      nextCursor: null,
+      items: [contact(7, 'vip@example.com')],
     }),
   )
 
@@ -106,11 +117,9 @@ test('shows the segment name and the contacts it matches', async () => {
 test('names a matching contact as the contacts list does: the name, with the email under it', async () => {
   worker.use(
     SEGMENT,
-    handleSiteSegmentContactsList({
-      body: {
-        nextCursor: null,
-        items: [{ ...contact(7, 'ada@example.com'), firstName: 'Ada', lastName: 'Lovelace' }],
-      },
+    getSiteSegmentContactsListMockHandler({
+      nextCursor: null,
+      items: [{ ...contact(7, 'ada@example.com'), firstName: 'Ada', lastName: 'Lovelace' }],
     }),
   )
 
@@ -126,8 +135,9 @@ test("asks for a member's photo only after its click, which leaves the row close
   const requests = serveRemoteImage(PHOTO)
   worker.use(
     SEGMENT,
-    handleSiteSegmentContactsList({
-      body: { nextCursor: null, items: [{ ...contact(7, 'vip@example.com'), avatar: PHOTO }] },
+    getSiteSegmentContactsListMockHandler({
+      nextCursor: null,
+      items: [{ ...contact(7, 'vip@example.com'), avatar: PHOTO }],
     }),
   )
 
@@ -156,11 +166,14 @@ test('loading more reads the next page by its cursor, below the first', async ()
   ])
   worker.use(
     SEGMENT,
-    handleSiteSegmentContactsList(({ request }) => {
-      const cursor = new URL(request.url).searchParams.get('cursor')
-      cursors.push(cursor)
-      return answerOf(pages, cursor)()
-    }),
+    http.get<{ workspaceId: string; segmentId: string }>(
+      getSiteSegmentContactsListUrl(':workspaceId', ':segmentId'),
+      ({ request }) => {
+        const cursor = new URL(request.url).searchParams.get('cursor')
+        cursors.push(cursor)
+        return answerOf(pages, cursor)()
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
 
@@ -180,11 +193,14 @@ test('typing a search reads the first page again with it', async () => {
   ])
   worker.use(
     SEGMENT,
-    handleSiteSegmentContactsList(({ request }) => {
-      const search = new URL(request.url).searchParams.get('search')
-      searches.push(search)
-      return answerOf(answers, search)()
-    }),
+    http.get<{ workspaceId: string; segmentId: string }>(
+      getSiteSegmentContactsListUrl(':workspaceId', ':segmentId'),
+      ({ request }) => {
+        const search = new URL(request.url).searchParams.get('search')
+        searches.push(search)
+        return answerOf(answers, search)()
+      },
+    ),
   )
   const { screen, router } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
   await expect.element(screen.getByText('vip@example.com')).toBeVisible()
@@ -197,7 +213,7 @@ test('typing a search reads the first page again with it', async () => {
 })
 
 test('says so when no contact matches', async () => {
-  worker.use(SEGMENT, handleSiteSegmentContactsList({ body: NO_CONTACTS }))
+  worker.use(SEGMENT, getSiteSegmentContactsListMockHandler(NO_CONTACTS))
 
   const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
 
@@ -208,8 +224,10 @@ test('the table refreshes the matching contacts and opens the segment export', a
   let reads = 0
   worker.use(
     SEGMENT,
-    handleSiteSegmentContactsList(() =>
-      HttpResponse.json({ nextCursor: null, items: [contact(7, `vip-${++reads}@example.com`)] }),
+    http.get<{ workspaceId: string; segmentId: string }>(
+      getSiteSegmentContactsListUrl(':workspaceId', ':segmentId'),
+      () =>
+        HttpResponse.json({ nextCursor: null, items: [contact(7, `vip-${++reads}@example.com`)] }),
     ),
   )
   const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
@@ -229,18 +247,27 @@ test('the segment actions menu archives the segment, and its archived page resto
   let current = SEGMENT_BODY
   const calls: string[] = []
   worker.use(
-    handleSiteSegmentsGet(() => HttpResponse.json(current)),
-    handleSiteSegmentContactsList({ body: NO_CONTACTS }),
-    handleSiteSegmentsArchive(({ params }) => {
-      calls.push(`archive ${params.segmentId}`)
-      current = { ...SEGMENT_BODY, archivedAt: TIMESTAMPS.updatedAt }
-      return HttpResponse.json(current)
-    }),
-    handleSiteSegmentsUnarchive(({ params }) => {
-      calls.push(`restore ${params.segmentId}`)
-      current = SEGMENT_BODY
-      return HttpResponse.json(current)
-    }),
+    http.get<{ workspaceId: string; segmentId: string }>(
+      getSiteSegmentsGetUrl(':workspaceId', ':segmentId'),
+      () => HttpResponse.json(current),
+    ),
+    getSiteSegmentContactsListMockHandler(NO_CONTACTS),
+    http.post<{ workspaceId: string; segmentId: string }>(
+      getSiteSegmentsArchiveUrl(':workspaceId', ':segmentId'),
+      ({ params }) => {
+        calls.push(`archive ${params.segmentId}`)
+        current = { ...SEGMENT_BODY, archivedAt: TIMESTAMPS.updatedAt }
+        return HttpResponse.json(current)
+      },
+    ),
+    http.post<{ workspaceId: string; segmentId: string }>(
+      getSiteSegmentsUnarchiveUrl(':workspaceId', ':segmentId'),
+      ({ params }) => {
+        calls.push(`restore ${params.segmentId}`)
+        current = SEGMENT_BODY
+        return HttpResponse.json(current)
+      },
+    ),
   )
 
   const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
@@ -298,16 +325,14 @@ test('shows which tests share a list element in the Segment Condition', async ()
     ),
   })
   worker.use(
-    handleSiteSegmentsGet({ body: { ...SEGMENT_BODY, condition } }),
-    handleSiteSegmentContactsList({ body: NO_CONTACTS }),
-    handleSiteSegmentVersionsList({
-      body: {
-        items: [version(1, { condition })],
-        page: 1,
-        pageSize: 10,
-        totalItems: 1,
-        totalPages: 1,
-      },
+    getSiteSegmentsGetMockHandler({ ...SEGMENT_BODY, condition }),
+    getSiteSegmentContactsListMockHandler(NO_CONTACTS),
+    getSiteSegmentVersionsListMockHandler({
+      items: [version(1, { condition })],
+      page: 1,
+      pageSize: 10,
+      totalItems: 1,
+      totalPages: 1,
     }),
   )
 
@@ -327,17 +352,21 @@ test('shows which tests share a list element in the Segment Condition', async ()
 test('confirms the full count while searched and asks again if the count changed', async () => {
   const counts: number[] = []
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace({ permissions: ['contacts:erase'] })] }),
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['contacts:erase'] })]),
     SEGMENT,
-    handleSiteSegmentContactsList({
-      body: { nextCursor: null, items: [contact(7, 'vip@example.com')] },
+    getSiteSegmentContactsListMockHandler({
+      nextCursor: null,
+      items: [contact(7, 'vip@example.com')],
     }),
-    handleSiteSegmentErasurePreviewsGet({ body: { active: false, count: 29 } }),
-    handleSiteSegmentErasuresStart(async ({ request }) => {
-      const { confirmedCount } = await request.json()
-      counts.push(confirmedCount)
-      return HttpResponse.json({ active: false, count: 30 })
-    }),
+    getSiteSegmentErasurePreviewsGetMockHandler({ active: false, count: 29 }),
+    http.post<{ workspaceId: string; segmentId: string }, SiteStartSegmentErasureInput>(
+      getSiteSegmentErasuresStartUrl(':workspaceId', ':segmentId'),
+      async ({ request }) => {
+        const { confirmedCount } = await request.json()
+        counts.push(confirmedCount)
+        return HttpResponse.json({ active: false, count: 30 })
+      },
+    ),
   )
 
   const { screen, router } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
@@ -371,17 +400,22 @@ test('stops the active erasure and displays its final counts', async () => {
     kept: 0,
   }
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace({ permissions: ['contacts:erase'] })] }),
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['contacts:erase'] })]),
     SEGMENT,
-    handleSiteSegmentContactsList({ body: NO_CONTACTS }),
-    handleSiteSegmentErasurePreviewsGet(() =>
-      HttpResponse.json({ active: job.progressState !== 'stopped', count: 30 - job.erased, job }),
+    getSiteSegmentContactsListMockHandler(NO_CONTACTS),
+    http.get<{ workspaceId: string; segmentId: string }>(
+      getSiteSegmentErasurePreviewsGetUrl(':workspaceId', ':segmentId'),
+      () =>
+        HttpResponse.json({ active: job.progressState !== 'stopped', count: 30 - job.erased, job }),
     ),
-    handleSiteSegmentErasureJobsStop(({ params }) => {
-      requests.push(params.erasureId)
-      job = { ...job, progressState: 'stopping' }
-      return HttpResponse.json(job)
-    }),
+    http.post<{ workspaceId: string; erasureId: string }>(
+      getSiteSegmentErasureJobsStopUrl(':workspaceId', ':erasureId'),
+      ({ params }) => {
+        requests.push(params.erasureId)
+        job = { ...job, progressState: 'stopping' }
+        return HttpResponse.json(job)
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
 
@@ -421,27 +455,25 @@ test('lists the versions of the segment newest first, with their conditions, and
     operator: 'has',
   })
   worker.use(
-    handleSiteSegmentsGet({ body: { ...SEGMENT_BODY, condition: second, version: 2 } }),
-    handleSiteSegmentContactsList({ body: NO_CONTACTS }),
-    handleSiteSegmentVersionsList({
-      body: {
-        items: [
-          version(2, {
-            condition: second,
-            author: {
-              kind: 'user',
-              user: { id: testId(3), name: 'Ann Lee' },
-              firstWriteAt: '2026-02-01T00:00:00Z',
-              lastWriteAt: '2026-02-01T00:00:00Z',
-            },
-          }),
-          version(1, { condition: first }),
-        ],
-        page: 1,
-        pageSize: 10,
-        totalItems: 2,
-        totalPages: 1,
-      },
+    getSiteSegmentsGetMockHandler({ ...SEGMENT_BODY, condition: second, version: 2 }),
+    getSiteSegmentContactsListMockHandler(NO_CONTACTS),
+    getSiteSegmentVersionsListMockHandler({
+      items: [
+        version(2, {
+          condition: second,
+          author: {
+            kind: 'user',
+            user: { id: testId(3), name: 'Ann Lee' },
+            firstWriteAt: '2026-02-01T00:00:00Z',
+            lastWriteAt: '2026-02-01T00:00:00Z',
+          },
+        }),
+        version(1, { condition: first }),
+      ],
+      page: 1,
+      pageSize: 10,
+      totalItems: 2,
+      totalPages: 1,
     }),
   )
 
@@ -458,27 +490,25 @@ test('lists the versions of the segment newest first, with their conditions, and
 test('lists where the segment is used, each linked and with the version it pinned', async () => {
   worker.use(
     SEGMENT,
-    handleSiteSegmentContactsList({ body: NO_CONTACTS }),
-    handleSiteSegmentUsesList({
-      body: {
-        items: [
-          {
-            id: testId(5),
-            kind: 'broadcast',
-            name: 'Spring sale',
-            channel: 'sms',
-            segmentVersion: 1,
-          },
-          { id: testId(6), kind: 'automation', name: 'Welcome', channel: null, segmentVersion: 1 },
-          {
-            id: testId(8),
-            kind: 'onsiteForm',
-            name: 'Footer form',
-            channel: null,
-            segmentVersion: 1,
-          },
-        ],
-      },
+    getSiteSegmentContactsListMockHandler(NO_CONTACTS),
+    getSiteSegmentUsesListMockHandler({
+      items: [
+        {
+          id: testId(5),
+          kind: 'broadcast',
+          name: 'Spring sale',
+          channel: 'sms',
+          segmentVersion: 1,
+        },
+        { id: testId(6), kind: 'automation', name: 'Welcome', channel: null, segmentVersion: 1 },
+        {
+          id: testId(8),
+          kind: 'onsiteForm',
+          name: 'Footer form',
+          channel: null,
+          segmentVersion: 1,
+        },
+      ],
     }),
   )
 

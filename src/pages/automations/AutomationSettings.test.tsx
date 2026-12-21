@@ -1,9 +1,10 @@
+import { http } from 'msw'
 import { expect, test } from 'vitest'
 
-import { handleSiteAutomationsReview } from '../../generated/site/msw.gen.ts'
+import { getSiteAutomationsReviewUrl } from '../../generated/site-orval/site-automations/site-automations.ts'
 import { draftAutomation, renderEditor } from '../../test/automationEditor.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { problem } from '../../test/problem.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 
 test('the Automation settings save the Public name by itself', async () => {
   const { screen, bodies } = await renderEditor({
@@ -27,8 +28,9 @@ test('Publish shows the refusal when the Automation needs a Public name', async 
   const message = 'Add a Public name before publishing a version with a Send step.'
   const { screen } = await renderEditor(
     { ...draftAutomation([]), publicName: null },
-    handleSiteAutomationsReview(() =>
-      problem(400, { detail: message, errors: { publicName: message } }),
+    http.get<{ workspaceId: string; automationId: string }>(
+      getSiteAutomationsReviewUrl(':workspaceId', ':automationId'),
+      () => siteRefusal(400, { fields: { publicName: message } }),
     ),
   )
 

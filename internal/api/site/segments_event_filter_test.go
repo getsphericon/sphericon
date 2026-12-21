@@ -117,7 +117,7 @@ func TestSiteSegmentUpdateRefusesASenderItCannotName(t *testing.T) {
 	members := dunderMembers(t, c, seg)
 
 	refused := testhelper.SiteRefusal(t, updateErr, http.StatusBadRequest)
-	assert.Contains(t, refused.Detail.Or(""), "entry 0: filter: entry 0:", "the refusal names the path of the test")
+	assert.Contains(t, testhelper.SiteMessage(refused), "entry 0: filter: entry 0:", "the refusal names the path of the test")
 	assert.Equal(t, []string{fixtures.DunderPricingClickerEmail}, members, "the stored Condition is kept")
 }
 
@@ -136,7 +136,7 @@ func TestSiteSegmentRefusesASenderItCannotName(t *testing.T) {
 	refused := testhelper.SiteRefusal(t, otherWorkspaces, http.StatusBadRequest)
 	testhelper.SiteRefusal(t, noAutomation, http.StatusBadRequest)
 	testhelper.SiteRefusal(t, notAMessage, http.StatusBadRequest)
-	assert.Contains(t, refused.Detail.Or(""), "entry 0: filter: entry 0:", "the refusal names the path of the test")
+	assert.Contains(t, testhelper.SiteMessage(refused), "entry 0: filter: entry 0:", "the refusal names the path of the test")
 }
 
 // A Tag named in an event test's filter is in Definition use: deleting it is refused and names the
@@ -151,7 +151,7 @@ func TestSiteTagDeleteRefusedWhileAnEventFilterNamesIt(t *testing.T) {
 	deleteErr := c.SiteTagsDelete(t.Context(), siteapi.SiteTagsDeleteParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.DunderID), TagID: idStr(fixtures.TagDunderTrialID)})
 
 	refused := testhelper.SiteRefusal(t, deleteErr, http.StatusConflict)
-	assert.Equal(t, map[siteapi.UsedByKind][]string{siteapi.UsedByKindSegment: {"Became a trial"}}, usedBy(refused))
+	assert.Equal(t, map[siteapi.SiteErrorUsedByKind][]string{siteapi.SiteErrorUsedByKindSegment: {"Became a trial"}}, usedBy(refused))
 }
 
 // A Custom field named in an event test's filter is in Definition use too: any retype is refused,
@@ -167,7 +167,7 @@ func TestSiteCustomFieldRetypeRefusedWhileAnEventFilterNamesIt(t *testing.T) {
 	_, retypeErr := updateField(c, testhelper.EID[siteapi.EntityID](fixtures.DunderID), plan.ID, &siteapi.SiteUpdateCustomFieldInput{Type: siteapi.NewOptCustomFieldType(siteapi.CustomFieldTypeNumber)})
 
 	refused := testhelper.SiteRefusal(t, retypeErr, http.StatusConflict)
-	assert.Equal(t, map[siteapi.UsedByKind][]string{siteapi.UsedByKindSegment: {"Changed plan"}}, usedBy(refused))
+	assert.Equal(t, map[siteapi.SiteErrorUsedByKind][]string{siteapi.SiteErrorUsedByKindSegment: {"Changed plan"}}, usedBy(refused))
 }
 
 // A Segment condition on an Event reads every Event the Contact ever recorded (ADR 0215): with the

@@ -1,22 +1,26 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
-import {
-  handleSiteWorkspacesGetSendingRules,
-  handleSiteWorkspacesList,
-  handleSiteWorkspacesReplaceSendingRules,
-} from '../../../generated/site/msw.gen.ts'
 import type {
   Permission,
   SiteSendingRulesResource,
   SiteWorkspaceResource,
-} from '../../../generated/site/types.gen.ts'
+  SiteReplaceSendingRulesInput,
+} from '../../../generated/site-orval/models.ts'
+import {
+  getSiteWorkspacesListMockHandler,
+  getSiteWorkspacesGetSendingRulesMockHandler,
+} from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
+import {
+  getSiteWorkspacesGetSendingRulesUrl,
+  getSiteWorkspacesReplaceSendingRulesUrl,
+} from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../../test/payloads.ts'
-import { problem } from '../../../test/problem.ts'
 import { recording } from '../../../test/recording.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { revisioned } from '../../../test/revisioned.ts'
+import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
 import { SendingRulesSection } from './SendingRulesSection.tsx'
 
@@ -53,13 +57,18 @@ test('workspace:update changes a cap and saves the rules as read', async () => {
   const stored = revisioned(defaults)
   const bodies: unknown[] = []
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace(['workspace:update'])] }),
-    handleSiteWorkspacesGetSendingRules(() => HttpResponse.json(stored.current)),
-    handleSiteWorkspacesReplaceSendingRules(async ({ request }) => {
-      const body = await request.json()
-      bodies.push(body)
-      return stored.write(() => ({ frequencyCaps: body.frequencyCaps }))
-    }),
+    getSiteWorkspacesListMockHandler([workspace(['workspace:update'])]),
+    http.get<{ workspaceId: string }>(getSiteWorkspacesGetSendingRulesUrl(':workspaceId'), () =>
+      HttpResponse.json(stored.current),
+    ),
+    http.put<{ workspaceId: string }, SiteReplaceSendingRulesInput>(
+      getSiteWorkspacesReplaceSendingRulesUrl(':workspaceId'),
+      async ({ request }) => {
+        const body = await request.json()
+        bodies.push(body)
+        return stored.write(() => ({ frequencyCaps: body.frequencyCaps }))
+      },
+    ),
   )
   const { screen } = await renderWithRouter(
     <SendingRulesSection workspace={workspace(['workspace:update'])} />,
@@ -93,8 +102,8 @@ test('workspace:update changes a cap and saves the rules as read', async () => {
 
 test('without workspace:update the rules show and offer no change', async () => {
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace([])] }),
-    handleSiteWorkspacesGetSendingRules({ body: defaults }),
+    getSiteWorkspacesListMockHandler([workspace([])]),
+    getSiteWorkspacesGetSendingRulesMockHandler(defaults),
   )
   const { screen } = await renderWithRouter(<SendingRulesSection workspace={workspace([])} />)
 
@@ -115,39 +124,37 @@ test('a window reads its days as runs of the same hours', async () => {
   const weekend = { open: true, opens: '10:00', closes: '18:00' }
   const allDay = { open: true, opens: '00:00', closes: '00:00' }
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace([])] }),
-    handleSiteWorkspacesGetSendingRules({
-      body: {
-        ...defaults,
-        sendingWindows: [
-          {
-            channel: 'sms',
-            country: null,
-            days: {
-              monday: allDay,
-              tuesday: allDay,
-              wednesday: allDay,
-              thursday: allDay,
-              friday: allDay,
-              saturday: allDay,
-              sunday: allDay,
-            },
+    getSiteWorkspacesListMockHandler([workspace([])]),
+    getSiteWorkspacesGetSendingRulesMockHandler({
+      ...defaults,
+      sendingWindows: [
+        {
+          channel: 'sms',
+          country: null,
+          days: {
+            monday: allDay,
+            tuesday: allDay,
+            wednesday: allDay,
+            thursday: allDay,
+            friday: allDay,
+            saturday: allDay,
+            sunday: allDay,
           },
-          {
-            channel: 'sms',
-            country: 'DE',
-            days: {
-              monday: weekdays,
-              tuesday: weekdays,
-              wednesday: weekdays,
-              thursday: weekdays,
-              friday: weekdays,
-              saturday: weekend,
-              sunday: closed,
-            },
+        },
+        {
+          channel: 'sms',
+          country: 'DE',
+          days: {
+            monday: weekdays,
+            tuesday: weekdays,
+            wednesday: weekdays,
+            thursday: weekdays,
+            friday: weekdays,
+            saturday: weekend,
+            sunday: closed,
           },
-        ],
-      },
+        },
+      ],
     }),
   )
   const { screen } = await renderWithRouter(<SendingRulesSection workspace={workspace([])} />)
@@ -165,9 +172,12 @@ test('a window reads its days as runs of the same hours', async () => {
 test('opening a day of a window sends the week with its hours', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace(['workspace:update'])] }),
-    handleSiteWorkspacesGetSendingRules({ body: defaults }),
-    handleSiteWorkspacesReplaceSendingRules(recording(bodies, defaults)),
+    getSiteWorkspacesListMockHandler([workspace(['workspace:update'])]),
+    getSiteWorkspacesGetSendingRulesMockHandler(defaults),
+    http.put<{ workspaceId: string }, SiteReplaceSendingRulesInput>(
+      getSiteWorkspacesReplaceSendingRulesUrl(':workspaceId'),
+      recording(bodies, defaults),
+    ),
   )
   const { screen } = await renderWithRouter(
     <SendingRulesSection workspace={workspace(['workspace:update'])} />,
@@ -192,13 +202,14 @@ test('opening a day of a window sends the week with its hours', async () => {
 // toast repeats it.
 test('a refusal of a window day shows under that day', async () => {
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace(['workspace:update'])] }),
-    handleSiteWorkspacesGetSendingRules({ body: defaults }),
-    handleSiteWorkspacesReplaceSendingRules(() =>
-      problem(400, {
-        title: 'Unprocessable',
-        errors: { 'sendingWindows[0].days.monday.closes': ['Close after it opens.'] },
-      }),
+    getSiteWorkspacesListMockHandler([workspace(['workspace:update'])]),
+    getSiteWorkspacesGetSendingRulesMockHandler(defaults),
+    http.put<{ workspaceId: string }, SiteReplaceSendingRulesInput>(
+      getSiteWorkspacesReplaceSendingRulesUrl(':workspaceId'),
+      () =>
+        siteRefusal(400, {
+          fields: { 'sendingWindows[0].days.monday.closes': 'Close after it opens.' },
+        }),
     ),
   )
   const { screen } = await renderWithRouter(
@@ -220,14 +231,14 @@ test('a refusal of a window day shows under that day', async () => {
 // it.
 test('a window that never opens is refused under the windows', async () => {
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace(['workspace:update'])] }),
-    handleSiteWorkspacesGetSendingRules({ body: defaults }),
-    handleSiteWorkspacesReplaceSendingRules(() =>
-      problem(400, {
-        title: 'Unprocessable',
-        detail: 'The sending window never opens.',
-        errors: { 'sendingWindows[0].days': ['The sending window never opens.'] },
-      }),
+    getSiteWorkspacesListMockHandler([workspace(['workspace:update'])]),
+    getSiteWorkspacesGetSendingRulesMockHandler(defaults),
+    http.put<{ workspaceId: string }, SiteReplaceSendingRulesInput>(
+      getSiteWorkspacesReplaceSendingRulesUrl(':workspaceId'),
+      () =>
+        siteRefusal(400, {
+          fields: { 'sendingWindows[0].days': 'The sending window never opens.' },
+        }),
     ),
   )
   const { screen } = await renderWithRouter(

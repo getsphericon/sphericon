@@ -84,11 +84,11 @@ func TestRuleSelectionRefusesEmailDelivery(t *testing.T) {
 
 func TestRuleSelectionRefusesACustomerImpersonatingEmailDelivery(t *testing.T) {
 	refused := ruleSelectionRefusal(t, "customer", " EMAIL.Delivered ")
-	fields := testhelper.FieldDetails(refused.Errors)
-	assert.Contains(t, fields, "/triggerEvents/0/selection/action")
+	fields := map[string]string(refused.Fields)
+	assert.Contains(t, fields, "triggerEvents[0].selection.action")
 }
 
-func ruleSelectionRefusal(t *testing.T, kind, action string) siteapi.ProblemDetails {
+func ruleSelectionRefusal(t *testing.T, kind, action string) siteapi.SiteError {
 	t.Helper()
 	env := testhelper.Setup(t)
 	client := env.SiteActorVia(t, fixtures.ReachOwnerEmail, siteapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {

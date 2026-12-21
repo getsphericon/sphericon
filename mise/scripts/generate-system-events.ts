@@ -73,7 +73,7 @@ writeFileSync(
   new URL('src/generated/systemEvents.ts', root),
   [
     '// Code generated from the System event TypeSpec contract. DO NOT EDIT.',
-    "import type { SystemEventAction } from './site/types.gen.ts'",
+    "import type { SystemEventAction } from './site-orval/models.ts'",
     '',
     `export const systemEventCatalogue = ${JSON.stringify(catalogue, null, 2)} as const satisfies Record<SystemEventAction, object>`,
     '',

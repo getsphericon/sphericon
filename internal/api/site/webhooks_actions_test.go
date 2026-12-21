@@ -154,8 +154,8 @@ func TestSiteWebhookRefusesReservedCustomerActionsAndInapplicableChannels(t *tes
 			URL: "https://example.com/invalid", EventTypes: []siteapi.WebhookEventSelectionInput{testhelper.SiteCustomerWebhook(action)},
 		}, path)
 		refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-		fields := webhookRefusalFields(refusal.Errors)
-		assert.Equal(t, []string{"/eventTypes"}, fields)
+		fields := webhookRefusalFields(refusal.Fields)
+		assert.Equal(t, []string{"eventTypes"}, fields)
 	}
 	invalid := testhelper.SiteSystemWebhook(systemevent.EmailComplained)
 	selection, ok := invalid.OneOf.GetSystemWebhookSelectionInput()
@@ -166,8 +166,8 @@ func TestSiteWebhookRefusesReservedCustomerActionsAndInapplicableChannels(t *tes
 		URL: "https://example.com/invalid", EventTypes: []siteapi.WebhookEventSelectionInput{invalid},
 	}, path)
 	refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	fields := webhookRefusalFields(refusal.Errors)
-	assert.Equal(t, []string{"/eventTypes"}, fields)
+	fields := webhookRefusalFields(refusal.Fields)
+	assert.Equal(t, []string{"eventTypes"}, fields)
 }
 
 func TestInstanceActivityReachesAWebhookThatSelectsIt(t *testing.T) {
@@ -198,6 +198,6 @@ func TestInstanceActivityReachesAWebhookThatSelectsIt(t *testing.T) {
 	assert.Equal(t, []string{string(systemevent.InstanceActivitySignupStarted)}, received)
 }
 
-func webhookRefusalFields(errors []siteapi.FieldProblem) []string {
-	return lo.Map(errors, func(problem siteapi.FieldProblem, _ int) string { return problem.Pointer })
+func webhookRefusalFields(fields siteapi.SiteErrorFields) []string {
+	return lo.Keys(fields)
 }

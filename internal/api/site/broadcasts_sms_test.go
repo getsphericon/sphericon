@@ -171,7 +171,7 @@ func TestSiteSMSBroadcastIsRefusedWithoutAnSMSIntegration(t *testing.T) {
 		siteapi.SiteSMSBroadcastsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID)})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, refused.Detail.Value, "no integration of this channel")
+	assert.Contains(t, testhelper.SiteMessage(refused), "no integration of this channel")
 }
 
 // Lacuna's draft "Hi {{ first_name }}, stop: {{ unsubscribe_url }}".
@@ -199,7 +199,7 @@ func TestSiteSMSBroadcastTestSendGoesToTheTypedNumberAndLeavesNoMessage(t *testi
 	)).IDsX(ctx)
 	assert.Empty(t, messages, "a Test send leaves no Outbound message")
 	refused := testhelper.SiteRefusal(t, invalid, http.StatusBadRequest, "a number without its country code is refused")
-	assert.Equal(t, []string{"/phone"}, slices.Collect(maps.Keys(testhelper.FieldDetails(refused.Errors))), "at the phone field")
+	assert.Equal(t, []string{"phone"}, slices.Collect(maps.Keys(map[string]string(refused.Fields))), "at the phone field")
 }
 
 // Twilio's refusal of a Test send is the author's to read: a typed number that reaches no handset
@@ -224,7 +224,7 @@ func TestSiteSMSBroadcastTestSendRefusedByTwilioSuppressesAndHoldsNothing(t *tes
 		siteapi.SiteBroadcastsScheduleParams{WorkspaceID: acme(), BroadcastID: draft})
 
 	refused := testhelper.SiteRefusal(t, deadNumber, http.StatusBadRequest)
-	assert.Contains(t, refused.Detail.Value, "not a valid mobile number (error 21614)")
+	assert.Contains(t, testhelper.SiteMessage(refused), "not a valid mobile number (error 21614)")
 	suppressed := env.Unscoped.Suppression.Query().Where(entsuppression.Destination("+14155550199")).ExistX(ctx)
 	assert.False(t, suppressed, "a typed number is not suppressed")
 	testhelper.SiteRefusal(t, refusedAccount, http.StatusBadRequest)
@@ -248,7 +248,7 @@ func TestSiteSMSBroadcastSaveRefusesATextOverTheLengthLimit(t *testing.T) {
 	_, edited := c.SiteSMSBroadcastsUpdate(ctx, text(strings.Repeat("я", 701)), draft)
 
 	refused := testhelper.SiteRefusal(t, created, http.StatusBadRequest)
-	assert.Contains(t, refused.Detail.Value, "1601 characters in GSM-7")
+	assert.Contains(t, testhelper.SiteMessage(refused), "1601 characters in GSM-7")
 	require.NoError(t, fits, "700 UCS-2 characters, eleven segments, go")
 	testhelper.SiteRefusal(t, edited, http.StatusBadRequest, "701 UCS-2 characters are too long")
 }
@@ -282,7 +282,7 @@ func TestSiteSMSBroadcastSaveCountsTrackedLinksAsShortLinks(t *testing.T) {
 	assert.Greater(t, linkLength, 22, "longer than https://x/c/ and a token of ten")
 	assert.True(t, b.Content.LinkTracking, "tracking is on by default")
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, refused.Detail.Value, "1622 characters in GSM-7", "as written")
+	assert.Contains(t, testhelper.SiteMessage(refused), "1622 characters in GSM-7", "as written")
 }
 
 func TestSiteSMSBroadcastScheduleRefusesABlankText(t *testing.T) {

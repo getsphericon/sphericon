@@ -11,12 +11,12 @@ import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
 import { useResourceKind } from '../../components/resourceKind.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import {
-  siteCapturedMessagesDeleteMutation,
-  siteCapturedMessagesGetOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+  getSiteCapturedMessagesGetSuspenseQueryOptions,
+  useSiteCapturedMessagesDelete,
+} from '../../generated/site-orval/site-captured-messages/site-captured-messages.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as capturedMessageRoute } from '../../routes/workspaces/$workspaceId/captured-messages/$messageId/index.tsx'
 import { Route as capturedMessagesRoute } from '../../routes/workspaces/$workspaceId/captured-messages/index.tsx'
 
@@ -33,21 +33,30 @@ export function CapturedMessagePage() {
 }
 
 function CapturedMessage() {
+  const actionFeedback = useMutationFeedback()
+
   const { formatDateTime } = useFormat()
   const { t } = useTranslation()
   const { workspaceId, messageId } = capturedMessageRoute.useParams()
   const navigate = capturedMessageRoute.useNavigate()
 
   const message = useSuspenseQuery(
-    siteCapturedMessagesGetOptions({ path: { workspaceId, capturedMessageId: messageId } }),
+    getSiteCapturedMessagesGetSuspenseQueryOptions(workspaceId, messageId),
   ).data
   const kind = useResourceKind('capturedMessage')
   const confirm = useConfirmation()
-  const deleteMessage = useResourceMutation({
-    mutation: siteCapturedMessagesDeleteMutation(),
-    successMessage: t(($) => $.capturedMessages.deleted),
-    errorTitle: t(($) => $.capturedMessages.deleteError),
-    onDone: async () => navigate({ to: capturedMessagesRoute.to, params: { workspaceId } }),
+  const deleteMessage = useSiteCapturedMessagesDelete({
+    mutation: {
+      onSuccess: async () => {
+        actionFeedback.success(t(($) => $.capturedMessages.deleted))
+        return navigate({ to: capturedMessagesRoute.to, params: { workspaceId } })
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.capturedMessages.deleteError),
+        ),
+    },
   })
 
   return (
@@ -63,7 +72,7 @@ function CapturedMessage() {
                 title: t(($) => $.capturedMessages.deleteTitle),
                 description: t(($) => $.capturedMessages.deleteDescription),
                 onConfirm: () =>
-                  deleteMessage.mutate({ path: { workspaceId, capturedMessageId: message.id } }),
+                  deleteMessage.mutate({ workspaceId, capturedMessageId: message.id }),
               })
             }
           >

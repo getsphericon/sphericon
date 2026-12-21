@@ -1,16 +1,14 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
-import {
-  handleSiteConnectionsCatalog,
-  handleSiteEventSourcesList,
-  handleSiteLiveEventsList,
-  handleSiteWorkspacesList,
-} from '../../../generated/site/msw.gen.ts'
+import { getSiteLiveEventsListUrl } from '../../../generated/site-orval/live-events/live-events.ts'
 import type {
   SiteEventSourceResource,
   SiteTrackingAttempt,
-} from '../../../generated/site/types.gen.ts'
+} from '../../../generated/site-orval/models.ts'
+import { getSiteConnectionsCatalogMockHandler } from '../../../generated/site-orval/site-connections/site-connections.msw.ts'
+import { getSiteEventSourcesListMockHandler } from '../../../generated/site-orval/site-event-sources/site-event-sources.msw.ts'
+import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as liveRoute } from '../../../routes/workspaces/$workspaceId/live-events.tsx'
 import { Route as overviewRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform.tsx'
 import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform_.inputs.$inputId.tsx'
@@ -80,10 +78,10 @@ test('follows the selected input to Live Events and keeps it on refresh', async 
     [backend.inputId, []],
   ])
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace()] }),
-    handleSiteConnectionsCatalog({ body: [] }),
-    handleSiteEventSourcesList({ body: [website, backend] }),
-    handleSiteLiveEventsList(({ request }) =>
+    getSiteWorkspacesListMockHandler([workspace()]),
+    getSiteConnectionsCatalogMockHandler([]),
+    getSiteEventSourcesListMockHandler([website, backend]),
+    http.get<{ workspaceId: string }>(getSiteLiveEventsListUrl(':workspaceId'), ({ request }) =>
       HttpResponse.json(page(answerOf(attempts, new URL(request.url).searchParams.get('inputId')))),
     ),
   )

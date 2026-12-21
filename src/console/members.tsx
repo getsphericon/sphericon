@@ -20,46 +20,62 @@ import { PageHeader } from '../components/PageHeader.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../components/Skeletons.tsx'
+import { StaffPermission } from '../generated/staff-orval/models.ts'
+import type { StaffMemberResource } from '../generated/staff-orval/models.ts'
 import {
-  staffMembersDisableMutation,
-  staffMembersGrantMutation,
-  staffMembersListOptions,
-  staffMembersRevokeMutation,
-} from '../generated/staff/@tanstack/react-query.gen.ts'
-import { StaffPermission } from '../generated/staff/types.gen.ts'
-import type { StaffMemberResource } from '../generated/staff/types.gen.ts'
+  getStaffMembersListSuspenseQueryOptions,
+  useStaffMembersGrant,
+  useStaffMembersRevoke,
+  useStaffMembersDisable,
+} from '../generated/staff-orval/staff-members/staff-members.ts'
 import { useConfirmation } from '../hooks/useConfirmation.tsx'
-import { useResourceMutation } from '../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { useStaffAccess } from './useStaffAccess.ts'
 import { useStaffPermissionLabel } from './useStaffPermissionLabel.ts'
 import { useStaffTOTPRetry } from './useStaffTOTPRetry.tsx'
 
 function MemberPermissions({ member }: { member: StaffMemberResource }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const can = useStaffAccess()
   const label = useStaffPermissionLabel()
   const [selected, setSelected] = useState<StaffPermission | null>(null)
   const ask = useConfirmation()
   const totp = useStaffTOTPRetry()
-  const grant = useResourceMutation({
-    mutation: staffMembersGrantMutation(),
-    errorTitle: t(($) => $.console.members.grantError),
-    successMessage: t(($) => $.console.members.granted),
-    handleError: (error, variables) => totp.handleError(error, () => grant.mutate(variables)),
-    onDone: () => setSelected(null),
+  const grant = useStaffMembersGrant({
+    mutation: {
+      onSuccess: () => {
+        actionFeedback.success(t(($) => $.console.members.granted))
+        setSelected(null)
+      },
+      onError: (error, variables) => {
+        if (!totp.handleError(error, () => grant.mutate(variables))) {
+          actionFeedback.error(
+            error,
+            t(($) => $.console.members.grantError),
+          )
+        }
+      },
+    },
   })
-  const revoke = useResourceMutation({
-    mutation: staffMembersRevokeMutation(),
-    errorTitle: t(($) => $.console.members.revokeError),
-    successMessage: t(($) => $.console.members.revoked),
+  const revoke = useStaffMembersRevoke({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.console.members.revoked)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.console.members.revokeError),
+        ),
+    },
   })
   const grantable =
-    !member.disabledAt && can(StaffPermission.STAFF_GRANTS_GRANT)
+    !member.disabledAt && can(StaffPermission.staff_grantsgrant)
       ? Object.values(StaffPermission).filter(
           (permission) => can(permission) && !member.permissions.includes(permission),
         )
       : []
-  const canRevoke = !member.disabledAt && can(StaffPermission.STAFF_GRANTS_REVOKE)
+  const canRevoke = !member.disabledAt && can(StaffPermission.staff_grantsrevoke)
 
   function revokePermission(permission: StaffPermission) {
     ask({
@@ -69,7 +85,7 @@ function MemberPermissions({ member }: { member: StaffMemberResource }) {
         permission: label(permission),
       }),
       confirmLabel: t(($) => $.console.members.revokeAction),
-      onConfirm: () => revoke.mutate({ path: { memberId: member.id, permission } }),
+      onConfirm: () => revoke.mutate({ memberId: member.id, permission }),
     })
   }
 
@@ -118,7 +134,7 @@ function MemberPermissions({ member }: { member: StaffMemberResource }) {
                 loading={grant.isPending}
                 onClick={() => {
                   if (selected !== null) {
-                    grant.mutate({ path: { memberId: member.id, permission: selected } })
+                    grant.mutate({ memberId: member.id, permission: selected })
                   }
                 }}
               >
@@ -134,21 +150,32 @@ function MemberPermissions({ member }: { member: StaffMemberResource }) {
 }
 
 function MemberTable() {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const can = useStaffAccess()
   const ask = useConfirmation()
   const totp = useStaffTOTPRetry()
   const router = useRouter()
-  const listOptions = staffMembersListOptions()
+  const listOptions = getStaffMembersListSuspenseQueryOptions()
   const { data, isFetching } = useSuspenseQuery(listOptions)
   const [selected, setSelected] = useState<string>()
   const member = data.items.find(({ id }) => id === selected)
-  const disable = useResourceMutation({
-    mutation: staffMembersDisableMutation(),
-    errorTitle: t(($) => $.console.members.disableError),
-    successMessage: t(($) => $.console.members.disabledSuccess),
-    handleError: (error, variables) => totp.handleError(error, () => disable.mutate(variables)),
-    onDone: async () => router.invalidate(),
+  const disable = useStaffMembersDisable({
+    mutation: {
+      onSuccess: async () => {
+        actionFeedback.success(t(($) => $.console.members.disabledSuccess))
+        await router.invalidate()
+      },
+      onError: (error, variables) => {
+        if (!totp.handleError(error, () => disable.mutate(variables))) {
+          actionFeedback.error(
+            error,
+            t(($) => $.console.members.disableError),
+          )
+        }
+      },
+    },
   })
 
   function disableAccount(target: StaffMemberResource) {
@@ -157,7 +184,7 @@ function MemberTable() {
       description: t(($) => $.console.members.disableDescription, { email: target.email }),
       typedName: target.email,
       confirmLabel: t(($) => $.console.members.disable),
-      onConfirm: () => disable.mutate({ path: { memberId: target.id } }),
+      onConfirm: () => disable.mutate({ memberId: target.id }),
     })
   }
 
@@ -202,7 +229,7 @@ function MemberTable() {
             id: 'actions',
             header: t(($) => $.table.actions),
             cell: ({ row: { original: item } }) =>
-              !item.disabledAt && can(StaffPermission.STAFF_MEMBERS_DISABLE) ? (
+              !item.disabledAt && can(StaffPermission.staff_membersdisable) ? (
                 <RowActionsMenu>
                   <Menu.Item disabled={disable.isPending} onClick={() => disableAccount(item)}>
                     {t(($) => $.console.members.disable)}
@@ -232,7 +259,7 @@ export function ConsoleMembersPage() {
   return (
     <Stack>
       <PageHeader title={t(($) => $.console.members.title)} />
-      {can(StaffPermission.STAFF_MEMBERS_READ) && (
+      {can(StaffPermission.staff_membersread) && (
         <QueryBoundary
           fallback={<TableSkeleton />}
           errorTitle={t(($) => $.console.members.loadError)}

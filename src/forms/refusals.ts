@@ -1,8 +1,7 @@
 import type { AnyFormApi } from '@tanstack/react-form'
-import { omit } from 'es-toolkit'
 import { core } from 'zod'
 
-import { getProblemFieldErrors } from '../utils/apiErrors.ts'
+import { getStaffFieldErrors, getSiteError } from '../utils/apiErrors.ts'
 import { shownError } from './fieldState.ts'
 import { isUnionIssue, leafIssues } from './validationIssues.ts'
 
@@ -15,40 +14,54 @@ export interface Refusal {
   message: string
 }
 
-// placeRefusals places a refused write's messages on the fields they name
-// (docs/standards/ui.md, "Forms and validation"): a problem's `errors` keys are the form's field
-// names as they are (ADR 0206), so each message goes to the field the form renders at that path,
-// or else at the nearest path above it (`params.user` → `params`, `a[0].b` → `a[0]` → `a`).
-//
-// It hands back the refusals by field name, and what it could not place, for the caller's toast:
-// the messages of paths with no field on screen at or above them (a message put on such a name
-// would leave the form invalid without a word), or an empty object when the problem names no
-// field. Undefined `unplaced` means every message shows under a field, and no toast is wanted.
+// Site field names already match the form (ADR 0206). Only a child of a compound control needs
+// adapting, and an error without a mounted field needs a visible fallback.
 export function placeRefusals(form: AnyFormApi, error: unknown) {
-  return placeFieldErrors(form, getProblemFieldErrors(error) ?? {})
+  const site = getSiteError(error)
+  const { fields, unplaced } = placeFieldErrors(
+    form,
+    site?.fields ?? getStaffFieldErrors(error) ?? {},
+  )
+  const unmatched = Object.values(unplaced ?? {}).flat()
+  const summary = site?.form
+  return {
+    fields,
+    form: summary,
+    unplaced: summary === undefined ? unplaced : (unplaced ?? {}),
+    unplacedMessage:
+      unmatched.length === 0 ? undefined : [summary, ...unmatched].filter(Boolean).join('\n'),
+  }
 }
 
-// placeFieldErrors is placeRefusals for messages already read off a problem, or from a form's own
-// names (the Automation editor's panels, which take the messages of a refusal of the whole canvas).
-export function placeFieldErrors(form: AnyFormApi, fieldErrors: Record<string, string[]>) {
-  const placed: string[] = []
+// The Automation panels can also pass messages already keyed by their own field names.
+export function placeFieldErrors(form: AnyFormApi, fieldErrors: Record<string, string | string[]>) {
+  const unplaced: Record<string, string[]> = {}
   const refusals = new Map<string, Refusal[]>()
-  for (const [name, [message]] of Object.entries(fieldErrors)) {
+  for (const [name, error] of Object.entries(fieldErrors)) {
+    const messages = typeof error === 'string' ? [error] : error
+    const [message] = messages
     const field = renderedAt(form, name)
     if (field === undefined || message === undefined) {
+      unplaced[name] = messages
       continue
     }
-    placed.push(name)
     const path = pathUnder(name, field) ?? ''
     refusals.set(field, [...(refusals.get(field) ?? []), { path, message }])
   }
   const fields = Object.fromEntries(
-    [...refusals].map(([name, list]) => [name, list.toSorted((a, b) => ownFirst(a, b))]),
+    [...refusals].map(([name, list]) => {
+      const first = list[0]
+      return [
+        name,
+        list.length === 1 && first?.path === ''
+          ? first.message
+          : list.toSorted((a, b) => ownFirst(a, b)),
+      ]
+    }),
   )
-  const unplaced: Record<string, string[]> = omit(fieldErrors, placed)
   return {
     fields,
-    unplaced: placed.length > 0 && Object.keys(unplaced).length === 0 ? undefined : unplaced,
+    unplaced: refusals.size > 0 && Object.keys(unplaced).length === 0 ? undefined : unplaced,
   }
 }
 
@@ -73,7 +86,7 @@ export const submitRefusals = async (_props: any): Promise<Refused> =>
 // the fields placeRefusals names, shown at once and dropped by the next submit that is not
 // refused. A write that fails otherwise (the network, a permission) also fails the submit, with no
 // field to show it, so the form is not left as submitted; the mutation's toast tells it
-// (useResourceMutation). The validator cannot read the submit's meta: a form with several writes
+// (through the mutation’s error callback). The validator cannot read the submit's meta: a form with several writes
 // holds the action it runs in useSubmitActions.
 export async function refusedBy(
   form: AnyFormApi,
@@ -83,7 +96,15 @@ export async function refusedBy(
     await write
     return undefined
   } catch (error) {
-    return { form: 'refused', fields: placeRefusals(form, error).fields }
+    return submitRefusal(placeRefusals(form, error))
+  }
+}
+
+// Give TanStack Form the placed errors and keep an unplaced write failure from marking it submitted.
+export function submitRefusal(refusal: ReturnType<typeof placeRefusals>): Refused {
+  return {
+    form: refusal.unplaced === undefined ? undefined : (refusal.form ?? 'refused'),
+    fields: refusal.fields,
   }
 }
 

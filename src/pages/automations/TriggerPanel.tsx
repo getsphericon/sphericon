@@ -2,15 +2,15 @@ import { Input, SegmentedControl, Stack } from '@mantine/core'
 import { useContext } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import {
+  DateTriggerInput as zDateTriggerInput,
+  EventTriggerInput as zEventTriggerInput,
+  SegmentTriggerInput as zSegmentTriggerInput,
+} from '../../generated/site-orval/forms.ts'
 import type {
   AutomationStructuralWarning,
   AutomationTriggerInput,
-} from '../../generated/site/types.gen.ts'
-import {
-  zDateTriggerInput,
-  zEventTriggerInput,
-  zSegmentTriggerInput,
-} from '../../generated/site/zod.gen.ts'
+} from '../../generated/site-orval/models.ts'
 import type { TriggerDraft } from './definition.ts'
 import { ExitEventsControl, GoalEventControl } from './EndEventControls.tsx'
 import { CooldownControl, EnrollmentKeyControl, EntryPolicyControl } from './EntryControls.tsx'

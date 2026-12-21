@@ -126,6 +126,6 @@ func TestSiteSuppressionsRefuseABlankDestinationOnItsField(t *testing.T) {
 		siteapi.SiteSuppressionsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, "invalid destination", refused.Detail.Value)
-	assert.Equal(t, map[string][]string{"/destination": {"invalid destination"}}, testhelper.FieldDetails(refused.Errors))
+	assert.Equal(t, "invalid destination", testhelper.SiteMessage(refused))
+	assert.Equal(t, map[string]string{"destination": "invalid destination"}, map[string]string(refused.Fields))
 }

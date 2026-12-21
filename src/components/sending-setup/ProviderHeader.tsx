@@ -4,8 +4,8 @@ import { useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { siteConnectionsCatalogOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteProviderCatalogEntry } from '../../generated/site/types.gen.ts'
+import type { SiteProviderCatalogEntry } from '../../generated/site-orval/models.ts'
+import { getSiteConnectionsCatalogQueryOptions } from '../../generated/site-orval/site-connections/site-connections.ts'
 import { catalogEntry } from '../../utils/catalogEntry.ts'
 import { ProviderLogo } from '../ProviderLogo.tsx'
 import { SetupGuideLink } from './SetupGuideLink.tsx'
@@ -19,7 +19,7 @@ export function ProviderHeader({
   providerId: string | undefined
 }) {
   const { t } = useTranslation()
-  const catalog = useQuery(siteConnectionsCatalogOptions({ path: { workspaceId } }))
+  const catalog = useQuery(getSiteConnectionsCatalogQueryOptions(workspaceId))
   const provider = catalogEntry(catalog.data, providerId)
   return provider ? (
     <SetupHeader

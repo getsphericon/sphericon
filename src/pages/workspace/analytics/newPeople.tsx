@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { CenteredEmptyState } from '../../../components/CenteredEmptyState.tsx'
 import { PageHeader } from '../../../components/PageHeader.tsx'
 import { StatCard } from '../../../components/StatCard.tsx'
-import { siteAnalyticsNewPeopleOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteAnalyticsNewPeopleSuspenseQueryOptions } from '../../../generated/site-orval/site-analytics/site-analytics.ts'
 import { useAnalyticsRange } from '../../../hooks/useAnalyticsRange.ts'
 import { useFormat } from '../../../hooks/useFormat.ts'
 import { Route as newPeopleRoute } from '../../../routes/workspaces/$workspaceId/analytics/new-people.tsx'
@@ -35,7 +35,7 @@ function NewPeopleReport() {
   const series = useNewPeopleSeries()
 
   const report = useSuspenseQuery(
-    siteAnalyticsNewPeopleOptions({ path: { workspaceId }, query: { range } }),
+    getSiteAnalyticsNewPeopleSuspenseQueryOptions(workspaceId, { range }),
   ).data
 
   return (

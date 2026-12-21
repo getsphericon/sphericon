@@ -14,17 +14,17 @@ import { refusedBy } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
-import {
-  siteWorkspacesGetConfirmedOptInOptions,
-  siteWorkspacesSetConfirmedOptInMutation,
-} from '../../../generated/site/@tanstack/react-query.gen.ts'
+import { SiteUpdateConfirmationEmailInput as zSiteUpdateConfirmationEmailInput } from '../../../generated/site-orval/forms.ts'
 import type {
   SiteConfirmationEmail,
   SiteWorkspaceResource,
-} from '../../../generated/site/types.gen.ts'
-import { zSiteUpdateConfirmationEmailInput } from '../../../generated/site/zod.gen.ts'
+} from '../../../generated/site-orval/models.ts'
+import {
+  getSiteWorkspacesGetConfirmedOptInSuspenseQueryOptions,
+  useSiteWorkspacesSetConfirmedOptIn,
+} from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
-import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { can } from '../../../utils/permissions.ts'
 import { Setting } from './Setting.tsx'
 
@@ -41,9 +41,13 @@ function ConfirmationEmailForm({
   workspaceId: string
   onClose: () => void
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
-  const path = { workspaceId }
-  const { data } = useSuspenseQuery(siteWorkspacesGetConfirmedOptInOptions({ path }))
+
+  const { data } = useSuspenseQuery(
+    getSiteWorkspacesGetConfirmedOptInSuspenseQueryOptions(workspaceId),
+  )
   const email = data.confirmationEmail
   const values: ConfirmationEmailValues = email
   const form = useAppForm({
@@ -54,16 +58,26 @@ function ConfirmationEmailForm({
         refusedBy(formApi, save(value)),
     },
   })
-  const mutation = useResourceMutation({
-    mutation: siteWorkspacesSetConfirmedOptInMutation(),
-    successMessage: t(($) => $.settings.saved),
-    errorTitle: t(($) => $.settings.confirmedOptIn.saveErrorTitle),
-    form,
-    onDone: onClose,
+  const mutation = useSiteWorkspacesSetConfirmedOptIn({
+    mutation: {
+      onSuccess: () => {
+        actionFeedback.success(t(($) => $.settings.saved))
+        return onClose()
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.confirmedOptIn.saveErrorTitle),
+          form,
+        ),
+    },
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(value: ConfirmationEmailValues) {
-    await mutation.mutateAsync({ path, body: { enabled: data.enabled, confirmationEmail: value } })
+    await mutation.mutateAsync({
+      workspaceId,
+      data: { enabled: data.enabled, confirmationEmail: value },
+    })
   }
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
@@ -137,15 +151,22 @@ function ConfirmationEmailLines({ email }: { email: SiteConfirmationEmail }) {
 // reads in the order it is set up. Turning the switch on asks them to affirm that the list they can
 // email now consented, which is what grandfathers it (ADR 0013).
 function ConfirmedOptInSettings({ workspace }: { workspace: SiteWorkspaceResource }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const confirm = useConfirmation()
-  const mutation = useResourceMutation({
-    mutation: siteWorkspacesSetConfirmedOptInMutation(),
-    successMessage: t(($) => $.settings.confirmedOptIn.saved),
-    errorTitle: t(($) => $.settings.confirmedOptIn.errorTitle),
+  const mutation = useSiteWorkspacesSetConfirmedOptIn({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.settings.confirmedOptIn.saved)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.confirmedOptIn.errorTitle),
+        ),
+    },
   })
   const { data } = useSuspenseQuery(
-    siteWorkspacesGetConfirmedOptInOptions({ path: { workspaceId: workspace.id } }),
+    getSiteWorkspacesGetConfirmedOptInSuspenseQueryOptions(workspace.id),
   )
   const email = data.confirmationEmail
   const setUp = email.fromEmail !== ''
@@ -154,8 +175,8 @@ function ConfirmedOptInSettings({ workspace }: { workspace: SiteWorkspaceResourc
   const reasonId = useId()
   const set = (on: boolean, statesConsent?: boolean) =>
     mutation.mutate({
-      path: { workspaceId: workspace.id },
-      body: statesConsent === undefined ? { enabled: on } : { enabled: on, statesConsent },
+      workspaceId: workspace.id,
+      data: statesConsent === undefined ? { enabled: on } : { enabled: on, statesConsent },
     })
 
   return (

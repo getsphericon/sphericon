@@ -1,17 +1,9 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { useState } from 'react'
 import type { ComponentProps } from 'react'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
-import {
-  handleSiteAutomationsList,
-  handleSiteBroadcastsList,
-  handleSiteCustomFieldsList,
-  handleSiteEventsActions,
-  handleSiteEventsPropertyKeys,
-  handleSiteWorkspacesGetRevenueSettings,
-} from '../../generated/site/msw.gen.ts'
 import {
   EventCountOperator,
   LineKey,
@@ -19,8 +11,16 @@ import {
   NumberOperator,
   PresenceOperator,
   TextOperator,
-} from '../../generated/site/types.gen.ts'
-import type { RuleCondition, SegmentCondition } from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
+import type { RuleCondition, SegmentCondition } from '../../generated/site-orval/models.ts'
+import { getSiteAutomationsListUrl } from '../../generated/site-orval/site-automations/site-automations.ts'
+import { getSiteBroadcastsListUrl } from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
+import { getSiteCustomFieldsListMockHandler } from '../../generated/site-orval/site-custom-fields/site-custom-fields.msw.ts'
+import {
+  getSiteEventsActionsMockHandler,
+  getSiteEventsPropertyKeysMockHandler,
+} from '../../generated/site-orval/site-events/site-events.msw.ts'
+import { getSiteWorkspacesGetRevenueSettingsMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { and, eventActions, page, propertyIs, testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -69,22 +69,20 @@ async function renderBuilder(
 
 function serve() {
   worker.use(
-    handleSiteEventsActions({
-      body: eventActions(['purchase']),
-    }),
-    handleSiteCustomFieldsList({
-      body: page([
+    getSiteEventsActionsMockHandler(eventActions(['purchase'])),
+    getSiteCustomFieldsListMockHandler(
+      page([
         {
           id: testId(1),
           key: 'plan',
           name: 'Plan',
           type: 'string',
           conditionTests: {
-            text: [TextOperator.EQ, TextOperator.NEQ, TextOperator.CONTAINS],
+            text: [TextOperator.eq, TextOperator.neq, TextOperator.contains],
             number: [],
             moment: [],
             withinLast: false,
-            presence: [PresenceOperator.SET],
+            presence: [PresenceOperator.set],
           },
           revision: 1,
           ...TIMESTAMPS,
@@ -95,11 +93,11 @@ function serve() {
           name: 'Age',
           type: 'number',
           conditionTests: {
-            text: [TextOperator.EQ, TextOperator.NEQ],
-            number: [NumberOperator.GT, NumberOperator.GTE, NumberOperator.LT, NumberOperator.LTE],
+            text: [TextOperator.eq, TextOperator.neq],
+            number: [NumberOperator.gt, NumberOperator.gte, NumberOperator.lt, NumberOperator.lte],
             moment: [],
             withinLast: false,
-            presence: [PresenceOperator.SET],
+            presence: [PresenceOperator.set],
           },
           revision: 1,
           ...TIMESTAMPS,
@@ -112,15 +110,15 @@ function serve() {
           conditionTests: {
             text: [],
             number: [],
-            moment: [MomentOperator.BEFORE, MomentOperator.AFTER],
+            moment: [MomentOperator.before, MomentOperator.after],
             withinLast: true,
-            presence: [PresenceOperator.SET],
+            presence: [PresenceOperator.set],
           },
           revision: 1,
           ...TIMESTAMPS,
         },
       ]),
-    }),
+    ),
   )
 }
 
@@ -146,9 +144,9 @@ test("a Segment's builder offers no test of the triggering Event", async () => {
 // An event field reads as its action: a System event by its words, a tracked action by its name.
 test('an event field names a System event by its words and a tracked action as it was tracked', async () => {
   worker.use(
-    handleSiteEventsActions({
-      body: eventActions(['purchase', 'email.opened', 'contact.consent_superseded']),
-    }),
+    getSiteEventsActionsMockHandler(
+      eventActions(['purchase', 'email.opened', 'contact.consent_superseded']),
+    ),
   )
   const { screen } = await renderBuilder(emailContains)
 
@@ -414,19 +412,21 @@ const clickedLastMonth: SegmentCondition = and({
 // for, the archived ones.
 function serveClicks() {
   worker.use(
-    handleSiteEventsActions({
-      body: eventActions(['message.clicked'], { messageActions: ['message.clicked'] }),
-    }),
-    handleSiteCustomFieldsList({ body: page([]) }),
-    handleSiteEventsPropertyKeys({ body: { keys: ['url'] } }),
-    handleSiteBroadcastsList(({ request }) => {
+    getSiteEventsActionsMockHandler(
+      eventActions(['message.clicked'], { messageActions: ['message.clicked'] }),
+    ),
+    getSiteCustomFieldsListMockHandler(page([])),
+    getSiteEventsPropertyKeysMockHandler({ keys: ['url'] }),
+    http.get<{ workspaceId: string }>(getSiteBroadcastsListUrl(':workspaceId'), ({ request }) => {
       const archived = new URL(request.url).searchParams.get('archived') === 'true'
       const items = archived
         ? [{ id: testId(9), name: 'Last month', archivedAt: TIMESTAMPS.createdAt }]
         : [{ id: testId(8), name: 'Newsletter', archivedAt: null }]
       return HttpResponse.json({ items, page: 1, pageSize: 100, totalItems: 1, totalPages: 1 })
     }),
-    handleSiteAutomationsList(() => HttpResponse.json(page([]))),
+    http.get<{ workspaceId: string }>(getSiteAutomationsListUrl(':workspaceId'), () =>
+      HttpResponse.json(page([])),
+    ),
   )
 }
 
@@ -461,7 +461,7 @@ test("a Branch path's event test opens its filter's builder as a Segment's does"
 // The filter's builder is a field of its event test: what is typed in it stays with the test, a
 // rule still being typed included, and shows when the filter is opened again.
 test("an event test's filter keeps what was typed in it when it is opened again", async () => {
-  worker.use(handleSiteEventsPropertyKeys({ body: { keys: [] } }))
+  worker.use(getSiteEventsPropertyKeysMockHandler({ keys: [] }))
   const { screen, onChange } = await renderBuilder(counted)
 
   await screen.getByRole('button', { name: 'Filter' }).click()
@@ -554,13 +554,11 @@ test('the last Order is tested by a day before or after, or by a window in days'
 // The Workspace's Reporting currency, which the revenue test's currency picker offers first.
 function serveReportingCurrency(reportingCurrency: 'EUR' | null) {
   worker.use(
-    handleSiteWorkspacesGetRevenueSettings({
-      body: {
-        reportingCurrency,
-        attributionWindowDays: 5,
-        revision: 1,
-        authoritativeOrderFeeds: [],
-      },
+    getSiteWorkspacesGetRevenueSettingsMockHandler({
+      reportingCurrency,
+      attributionWindowDays: 5,
+      revision: 1,
+      authoritativeOrderFeeds: [],
     }),
   )
 }
@@ -572,7 +570,7 @@ const earned = (revenue: {
 }): ConditionDraft =>
   and({
     kind: 'order',
-    test: { measure: 'revenue', operator: EventCountOperator.AT_LEAST, ...revenue },
+    test: { measure: 'revenue', operator: EventCountOperator.atLeast, ...revenue },
   })
 
 test('a revenue test edits its amount in major units, its currency and its window', async () => {
@@ -724,7 +722,7 @@ const withLine = (line?: ConditionDraft): ConditionDraft =>
     kind: 'order',
     test: {
       measure: 'revenue',
-      operator: EventCountOperator.AT_LEAST,
+      operator: EventCountOperator.atLeast,
       amount: 20000,
       currency: 'EUR',
       ...(line === undefined ? {} : { line }),

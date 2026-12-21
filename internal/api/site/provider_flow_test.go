@@ -74,10 +74,10 @@ func TestSiteSendingProviderFlowOfAMadeUpProvider(t *testing.T) {
 		params := siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace}
 		_, err := owner.SiteConnectionsCreate(ctx, input(siteapi.ConnectionSettings{}, "hello@example.com"), params)
 		refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-		assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/authorization/apiKey")
+		assert.Contains(t, map[string]string(refused.Fields), "authorization.apiKey")
 		_, err = owner.SiteConnectionsCreate(ctx, input(siteapi.ConnectionSettings{"apiKey": "flow-key"}, ""), params)
 		refused = testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-		assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/sender/config/values/from")
+		assert.Contains(t, map[string]string(refused.Fields), "sender.config.values.from")
 		assert.Equal(t, []string{testhelper.FixtureBuiltInProviderID}, lo.Map(senders(), func(row siteapi.SiteIntegrationResource, _ int) string { return row.Provider }),
 			"a refusal saves nothing: only the Built-in provider's sender is there")
 
@@ -103,7 +103,7 @@ func TestSiteSendingProviderFlowOfAMadeUpProvider(t *testing.T) {
 			)},
 		}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: workspace})
 		refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-		assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/config/connectionId", "the Provider takes one sender per account")
+		assert.Contains(t, map[string]string(refused.Fields), "config.connectionId", "the Provider takes one sender per account")
 
 		first, ok := lo.Find(senders(), func(row siteapi.SiteIntegrationResource) bool {
 			return row.Provider == testhelper.FixtureSendingProviderID

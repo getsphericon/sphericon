@@ -6,7 +6,7 @@ import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { withFieldGroup } from '../../forms/useAppForm.ts'
-import type { SiteSmsBroadcastContent } from '../../generated/site/types.gen.ts'
+import type { SiteSmsBroadcastContent } from '../../generated/site-orval/models.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { channelTags, insertTag, NOTHING_BOUND } from '../../utils/mergeTags.ts'
 import type { BoundTags } from '../../utils/mergeTags.ts'

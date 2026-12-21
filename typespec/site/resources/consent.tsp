@@ -17,7 +17,7 @@ namespace SitePublicConfirmations {
   @post
   @route("/{token}")
   @rateLimited("human")
-  op perform(@path token: string): NoContentResponse | Problem;
+  op perform(@path token: string): NoContentResponse | SiteErrorResponse;
 
   /** Read what the confirmation page shows for a link (ADR 0013): whether it has expired, the
    * Workspace's name and its Brand kit as it stands. A link past its 7 days still names its
@@ -27,7 +27,7 @@ namespace SitePublicConfirmations {
   @get
   @route("/{token}")
   @rateLimited("human")
-  op read(@path token: string): SiteConfirmationPage | Problem;
+  op read(@path token: string): SiteConfirmationPage | SiteErrorResponse;
 
   /** Send a new confirmation link, from the page of an expired one (ADR 0013): a request the person
    * makes, which only a Suppression of the address stops. The answer is the same whether or not a
@@ -43,7 +43,7 @@ namespace SitePublicConfirmations {
         @statusCode statusCode: 202;
         @body body: ConfirmationRequestResult;
       }
-    | Problem;
+    | SiteErrorResponse;
 }
 
 /** The Brand kit of a public page, as it stands */
@@ -199,7 +199,7 @@ namespace SitePublicPreferences {
   @get
   @route("/{token}")
   @rateLimited("human")
-  op read(@path token: string): SitePreferencePage | Problem;
+  op read(@path token: string): SitePreferencePage | SiteErrorResponse;
 
   /** Opt out of one listed source. An SMS opt-out stops the entire Channel. */
   @useAuth(NoAuth)
@@ -208,7 +208,7 @@ namespace SitePublicPreferences {
   @rateLimited("human")
   op optOut(@path token: string, @body input: SitePreferenceOptOutInput):
     | SitePreferenceResult
-    | Problem;
+    | SiteErrorResponse;
 
   /** Return to a source on email or Telegram, or from everything on email, using fresh proof. */
   @useAuth(NoAuth)
@@ -218,7 +218,7 @@ namespace SitePublicPreferences {
   op returnToSource(
     @path token: string,
     @body input: SitePreferenceReturnInput,
-  ): SitePreferenceResult | Problem;
+  ): SitePreferenceResult | SiteErrorResponse;
   /** Request a confirmation email to return from everything using an older link. */
   @useAuth(NoAuth)
   @post
@@ -229,7 +229,7 @@ namespace SitePublicPreferences {
         @statusCode statusCode: 202;
         @body body: SitePreferenceResult;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Request a fresh Preference page link. The response is the same whether a message is sent. */
   @useAuth(NoAuth)
@@ -241,19 +241,23 @@ namespace SitePublicPreferences {
         @statusCode statusCode: 202;
         @body body: SitePreferenceResult;
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Refuse Engagement tracking for the Destination from a link of any age. */
   @useAuth(NoAuth)
   @post
   @route("/{token}/engagement-tracking-refusals")
   @rateLimited("human")
-  op refuseTracking(@path token: string): SitePreferenceResult | Problem;
+  op refuseTracking(@path token: string):
+    | SitePreferenceResult
+    | SiteErrorResponse;
 
   /** Grant Engagement tracking for the Destination with fresh proof. */
   @useAuth(NoAuth)
   @post
   @route("/{token}/engagement-tracking-grants")
   @rateLimited("human")
-  op grantTracking(@path token: string): SitePreferenceResult | Problem;
+  op grantTracking(@path token: string):
+    | SitePreferenceResult
+    | SiteErrorResponse;
 }

@@ -2,8 +2,8 @@ import { Badge } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { siteAttentionGetOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteEventSourceResource } from '../../../generated/site/types.gen.ts'
+import type { SiteEventSourceResource } from '../../../generated/site-orval/models.ts'
+import { getSiteAttentionGetQueryOptions } from '../../../generated/site-orval/site-attention/site-attention.ts'
 
 // The status of an Event source input. Adapter availability takes precedence over silence.
 export function EventSourceStatus({
@@ -20,7 +20,7 @@ export function EventSourceStatus({
   const disabled = source?.enabled === false
   const connected = source !== undefined && source.keyPrefix !== null
   const { data: quiet } = useQuery({
-    ...siteAttentionGetOptions({ path: { workspaceId } }),
+    ...getSiteAttentionGetQueryOptions(workspaceId),
     enabled: connected && !archived && !disabled,
     select: (report) =>
       report.items.some(

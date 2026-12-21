@@ -17,7 +17,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-	"github.com/getsphericon/sphericon/internal/api/problem"
+	externalproblem "github.com/getsphericon/sphericon/internal/api/problem/external"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
@@ -2502,7 +2502,7 @@ func authorClient(c Converter, a ent.AuthorRecord) externalapi.OptAuthorClient {
 // reviewRefusals are the refusals a review lists, as the problem of each would word them (ADR 0272).
 func reviewRefusals(rs []broadcasts.Refusal) []externalapi.ReviewRefusal {
 	return lo.Map(rs, func(r broadcasts.Refusal, _ int) externalapi.ReviewRefusal {
-		return problem.ExternalReviewRefusal(r.Err)
+		return externalproblem.ReviewRefusal(r.Err)
 	})
 }
 
@@ -2795,7 +2795,7 @@ func eventResults(items []batch.Item[struct{}], ctx context.Context) []externala
 		results[i] = externalapi.EventResult{Index: narrow.Int32(i), Status: externalapi.EventResultStatusAccepted, Error: externalapi.NilProblemDetails{Null: true}}
 		if o.Err != nil {
 			results[i].Status = externalapi.EventResultStatusFailed
-			results[i].Error = externalapi.NewNilProblemDetails(problem.ExternalItem(ctx, o.Err, "/events/"+strconv.Itoa(i)))
+			results[i].Error = externalapi.NewNilProblemDetails(externalproblem.Item(ctx, o.Err, "/events/"+strconv.Itoa(i)))
 		}
 	}
 	return results
@@ -2813,7 +2813,7 @@ func contactBatchResults(c Converter, items []batch.Item[contacts.Result], ctx c
 		switch {
 		case o.Err != nil:
 			results[i].Status = externalapi.ContactBatchStatusFailed
-			results[i].Error = externalapi.NewNilProblemDetails(problem.ExternalItem(ctx, o.Err, "/contacts/"+strconv.Itoa(i)))
+			results[i].Error = externalapi.NewNilProblemDetails(externalproblem.Item(ctx, o.Err, "/contacts/"+strconv.Itoa(i)))
 		case o.Value.Created:
 			results[i].Status = externalapi.ContactBatchStatusCreated
 		default:

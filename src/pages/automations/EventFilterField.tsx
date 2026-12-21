@@ -1,7 +1,7 @@
 import { EventFilterBuilder } from '../../components/conditions/ConditionBuilder.tsx'
 import { WeakOpenWarning } from '../../components/conditions/WeakOpenWarning.tsx'
 import type { Refusal } from '../../forms/refusals.ts'
-import type { ChannelStateChannel } from '../../generated/site/types.gen.ts'
+import type { ChannelStateChannel } from '../../generated/site-orval/models.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import type { EventFilterDraft } from './definition.ts'
 

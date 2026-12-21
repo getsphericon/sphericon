@@ -1,5 +1,4 @@
 import { Button, Group, Stack } from '@mantine/core'
-import { useMutation } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
@@ -9,11 +8,11 @@ import { placeRefusals, refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
-import { siteAuthPasswordUpdateMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { useSiteAuthPasswordUpdate } from '../../generated/site-orval/site-auth/site-auth.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
 import { Route as resetPasswordRoute } from '../../routes/reset-password.tsx'
 import { Route as loginRoute } from '../../routes/sign-in.tsx'
-import { getApiErrorMessage } from '../../utils/apiErrors.ts'
+import { getApiErrorMessage, isGoneError, isInvalidReferenceError } from '../../utils/apiErrors.ts'
 import { passwordSchema } from './passwordSchema.ts'
 
 export function ResetPasswordPage() {
@@ -31,35 +30,41 @@ export function ResetPasswordPage() {
     },
   })
 
-  const mutation = useMutation({
-    ...siteAuthPasswordUpdateMutation(),
-    onSuccess: () => {
-      notify({
-        outcome: 'success',
-        title: t(($) => $.notifications.successTitle),
-        message: t(($) => $.resetPassword.successMessage),
-      })
-      void navigate({ to: loginRoute.to })
-    },
-    onError: (error) => {
-      if (!placeRefusals(form, error).unplaced) {
-        return
-      }
-      form.reset()
-      notify({
-        outcome: 'error',
-        title: t(($) => $.resetPassword.errorTitle),
-        message: getApiErrorMessage(
-          error,
-          t(($) => $.resetPassword.errorMessage),
-        ),
-      })
+  const mutation = useSiteAuthPasswordUpdate({
+    mutation: {
+      onSuccess: () => {
+        notify({
+          outcome: 'success',
+          title: t(($) => $.notifications.successTitle),
+          message: t(($) => $.resetPassword.successMessage),
+        })
+        void navigate({ to: loginRoute.to })
+      },
+      onError: (error) => {
+        const refusal = placeRefusals(form, error)
+        if (!refusal.unplaced) {
+          return
+        }
+        if (isInvalidReferenceError(error) || isGoneError(error)) {
+          form.reset()
+        }
+        notify({
+          outcome: 'error',
+          title: t(($) => $.resetPassword.errorTitle),
+          message:
+            refusal.unplacedMessage ??
+            getApiErrorMessage(
+              error,
+              t(($) => $.resetPassword.errorMessage),
+            ),
+        })
+      },
     },
   })
 
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(password: string) {
-    await mutation.mutateAsync({ body: { token, password } })
+    await mutation.mutateAsync({ data: { token, password } })
   }
 
   return (

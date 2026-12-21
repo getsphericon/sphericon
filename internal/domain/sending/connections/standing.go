@@ -31,7 +31,7 @@ func createState(ctx context.Context, s *ent.Scoped, id int64) error {
 
 // WithStanding loads the provider state onto the Connection rows, which a read or a write that returned
 // them did not, as the contract shows it.
-func WithStanding(ctx context.Context, s *ent.Scoped, rows ...*ent.Connection) error {
+func (m *Module) WithStanding(ctx context.Context, s *ent.Scoped, rows ...*ent.Connection) error {
 	if len(rows) == 0 {
 		return nil
 	}
@@ -58,11 +58,11 @@ func WithStanding(ctx context.Context, s *ent.Scoped, rows ...*ent.Connection) e
 }
 
 // withStandingOrError is the row of a read or a write with its provider state, or the error of either.
-func withStandingOrError(ctx context.Context, s *ent.Scoped, row *ent.Connection, err error) (*ent.Connection, error) {
+func (m *Module) withStandingOrError(ctx context.Context, s *ent.Scoped, row *ent.Connection, err error) (*ent.Connection, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err := WithStanding(ctx, s, row); err != nil {
+	if err := m.WithStanding(ctx, s, row); err != nil {
 		return nil, err
 	}
 	return row, nil
@@ -126,7 +126,7 @@ func (m *Module) SetReportedRate(ctx context.Context, s *ent.Scoped, id int64, p
 // read the save schedules says what the new account allows. The write moves the state's updated_at
 // even where nothing was set, so a late refusal of the credentials it replaced misses
 // (RecordRefused).
-func RenewCredentials(ctx context.Context, s *ent.Scoped, id int64) error {
+func (m *Module) RenewCredentials(ctx context.Context, s *ent.Scoped, id int64) error {
 	if err := wroteState(stateOf(s, id).
 		ClearProviderMaxPerSecond().ClearProviderMaxPerDay().ClearProviderEnforcement().SetProviderSandbox(false).
 		ClearProviderQuotaCheckedAt().ClearProviderQuotaFailedAt().

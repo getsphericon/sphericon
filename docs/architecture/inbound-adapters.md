@@ -54,8 +54,8 @@ are the words to use.
   `internal/domain/sending/outboundmessages/testsend.go`, `BuildMIME`), and the adapter reads it
   back as the notice's `TestSend`. The names `BuildMIME` switches on are kept in
   `internal/vocabulary/inboundadapter` until a Provider's own echo moves into its adapter.
-- **The contract** carries one `inbound` object on both the Site API and the external API
-  (`typespec/common/integrations.tsp`): `{adapter, values}` to write, with the adapter's secrets
+- **The Site and external API contracts** each declare an `inbound` object in their own
+  `transport/integrations.tsp`: `{adapter, values}` to write, with the adapter's secrets
   among its values, and `{adapter, values, secretsSet, secretsRetiring}` to read, the secrets left
   out. An update's blank secret keeps the stored one and a new value rotates it (ADR 0234); the Site
   API's write takes the read (ADR 0203, 0206). The console draws the adapter's fields from its

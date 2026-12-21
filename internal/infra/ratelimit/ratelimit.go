@@ -440,11 +440,12 @@ func (l *Limiter) RecordsTracking(r *http.Request) bool {
 // Middleware applies the policy of the request's route. It sits after the client
 // address middleware (the key is clientip, never a raw header) and before timeout.
 // No policy matches the operational endpoints (probes, metrics, provider hooks).
-func (l *Limiter) Middleware(answer Answer) func(http.Handler) http.Handler {
+func (l *Limiter) Middleware(answerRequest http.HandlerFunc) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			ctx := context.WithValue(r.Context(), exchangeKey{}, &Exchange{w: w, r: r, limiter: l})
 			r = r.WithContext(ctx)
+			answer := func(_ context.Context, w http.ResponseWriter) { answerRequest(w, r) }
 			ip := ipOf(ctx)
 			limit, route := limitedRoute(r)
 			switch limit {

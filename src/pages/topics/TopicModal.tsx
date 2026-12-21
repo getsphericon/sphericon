@@ -1,107 +1,121 @@
 import { Button, Modal, Stack } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type * as z from 'zod'
 
-import { LeaveDialog } from '../../components/LeaveDialog.tsx'
-import { refusedBy } from '../../forms/refusals.ts'
+import { LeaveDialog, UnsavedChangesDialog } from '../../components/LeaveDialog.tsx'
+import { placeRefusals, submitRefusal } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
-  siteTopicsCreateMutation,
-  siteTopicsUpdateMutation,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteTopicResource } from '../../generated/site/types.gen.ts'
-import { zCreateTopicInput } from '../../generated/site/zod.gen.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+  SiteTopicsCreateBody,
+  SiteTopicsCreateResponse,
+  SiteTopicsUpdateBody,
+} from '../../generated/site-orval/forms.ts'
+import type { SiteTopicResource } from '../../generated/site-orval/models.ts'
+import {
+  useSiteTopicsCreate,
+  useSiteTopicsUpdate,
+} from '../../generated/site-orval/site-topics/site-topics.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 
-// A Topic has one value, its name, so a create and a rename take the same body.
-type TopicValues = z.input<typeof zCreateTopicInput>
+type TopicToRename = Pick<SiteTopicResource, 'id' | 'name'>
 
-// A new Topic or the rename of one, in a modal over the list: `topic` is the Topic to rename, null
-// to make a new one, and `opened` is whether the modal shows. A Save the server accepts closes it.
 export function TopicModal({
-  opened,
   topic,
   onClose,
 }: {
-  opened: boolean
-  topic: SiteTopicResource | null
+  topic: TopicToRename | null
   onClose: () => void
 }) {
   const { t } = useTranslation()
-  return (
-    <Modal
-      opened={opened}
-      onClose={onClose}
-      title={topic ? t(($) => $.topics.renameTitle) : t(($) => $.topics.createTitle)}
-    >
-      {/* Another Topic's rename is a form of its own, not this one with other values. */}
-      {opened && <TopicForm key={topic?.id ?? 'new'} topic={topic} onClose={onClose} />}
-    </Modal>
-  )
-}
-
-function TopicForm({ topic, onClose }: { topic: SiteTopicResource | null; onClose: () => void }) {
-  const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
+  const feedback = useMutationFeedback()
+  const [confirmClose, setConfirmClose] = useState(false)
+  const create = useSiteTopicsCreate()
+  const rename = useSiteTopicsUpdate()
   const form = useAppForm({
-    defaultValues: { name: topic?.name ?? '' } satisfies TopicValues,
+    defaultValues: { name: topic?.name ?? '' },
     validators: {
-      onDynamic: zCreateTopicInput,
-      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
-        refusedBy(formApi, save(value)),
+      onDynamic: topic ? SiteTopicsUpdateBody : SiteTopicsCreateBody,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> => {
+        try {
+          if (topic) {
+            await rename.mutateAsync({ workspaceId, topicId: topic.id, data: value })
+          } else {
+            SiteTopicsCreateResponse.parse(await create.mutateAsync({ workspaceId, data: value }))
+          }
+          onClose()
+          return undefined
+        } catch (error) {
+          feedback.error(
+            error,
+            t(($) => $.alerts.topicSaveErrorTitle),
+            formApi,
+          )
+          return submitRefusal(placeRefusals(formApi, error))
+        }
+      },
     },
   })
-  const create = useResourceMutation({
-    mutation: siteTopicsCreateMutation(),
-    successMessage: t(($) => $.notifications.topicCreated),
-    errorTitle: t(($) => $.alerts.topicSaveErrorTitle),
-    form,
-    onDone: onClose,
-  })
-  const rename = useResourceMutation({
-    mutation: siteTopicsUpdateMutation(),
-    successMessage: t(($) => $.notifications.topicUpdated),
-    errorTitle: t(($) => $.alerts.topicSaveErrorTitle),
-    form,
-    onDone: onClose,
-  })
-  // The form's submit and the mutations each name the other: a function declaration is hoisted.
-  async function save(value: TopicValues) {
-    if (topic) {
-      await rename.mutateAsync({ path: { workspaceId, topicId: topic.id }, body: value })
-    } else {
-      await create.mutateAsync({ path: { workspaceId }, body: value })
-    }
-  }
-  const pending = create.isPending || rename.isPending
+  const pending = useSelector(form.store, (state) => state.isSubmitting)
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
 
+  // The Topic task explicitly protects dirty edits on dialog dismissal as well as navigation.
+  const requestClose = () => {
+    if (pending || confirmClose) {
+      return
+    }
+    if (changed) {
+      setConfirmClose(true)
+    } else {
+      onClose()
+    }
+  }
+
   return (
     <>
-      <SaveForm form={form} pending={pending}>
-        <Stack>
-          <form.AppField name="name">
-            {(field) => (
-              <field.TextField
-                label={t(($) => $.topics.nameLabel)}
-                description={t(($) => $.topics.nameDescription)}
-                withAsterisk
-                data-autofocus
-              />
-            )}
-          </form.AppField>
-          <Button type="submit" loading={pending}>
-            {t(($) => $.actions.save)}
-          </Button>
-        </Stack>
-      </SaveForm>
-      {/* A pending Save carries the changes: leaving then loses nothing. */}
-      <LeaveDialog dirty={changed && !pending} message={t(($) => $.leave.message)} />
+      <Modal
+        opened
+        onClose={requestClose}
+        title={topic ? t(($) => $.topics.renameTitle) : t(($) => $.topics.createTitle)}
+        closeOnEscape={!confirmClose && !pending}
+        closeOnClickOutside={!confirmClose && !pending}
+        closeButtonProps={{
+          disabled: pending,
+          size: 'md',
+          'aria-label': t(($) => $.actions.close),
+        }}
+        trapFocus={!confirmClose}
+      >
+        <SaveForm form={form} pending={pending}>
+          <Stack>
+            <form.AppField name="name">
+              {(field) => (
+                <field.TextField
+                  label={t(($) => $.topics.nameLabel)}
+                  description={t(($) => $.topics.nameDescription)}
+                  withAsterisk
+                  data-autofocus
+                />
+              )}
+            </form.AppField>
+            <Button type="submit" loading={pending}>
+              {t(($) => $.actions.save)}
+            </Button>
+          </Stack>
+        </SaveForm>
+        <LeaveDialog dirty={changed && !pending} message={t(($) => $.leave.message)} />
+      </Modal>
+      <UnsavedChangesDialog
+        opened={confirmClose}
+        message={t(($) => $.leave.message)}
+        onStay={() => setConfirmClose(false)}
+        onDiscard={onClose}
+      />
     </>
   )
 }

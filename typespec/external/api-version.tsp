@@ -1,5 +1,5 @@
 import "@typespec/http";
-import "../common/errors.tsp";
+import "./transport/errors.tsp";
 
 using TypeSpec.Http;
 
@@ -7,7 +7,7 @@ namespace Sphericon;
 
 // What only /api declares: the headers and the error answer that carry its version, and the date a
 // credential pins. The other surfaces keep their design (ADR 0222), so none of this is imported by
-// them. The `ApiVersion` enum itself is in common/errors.tsp: the shared `ProblemDetails` lists the
+// them. The `ApiVersion` enum itself is in transport/errors.tsp: the External `ProblemDetails` lists the
 // served versions in it.
 
 /**

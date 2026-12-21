@@ -173,3 +173,30 @@ func TestThePreferencePageOffersTheMessagesTopicFirst(t *testing.T) {
 	w.RecordEvent(address, "e2e.topic_second")
 	w.RequireSkippedSendsUnderTopic(address, topic, externalapi.SkippedReasonUnsubscribedSource, 1)
 }
+
+func TestAnOptOutOfATopicStillStopsDeliveryAfterRestoration(t *testing.T) {
+	t.Parallel()
+	w := env.NewWorkspace(t).Ready()
+	leaver, stayer := w.NewRecipient(), w.NewRecipient()
+	contacts := w.ImportContacts(leaver, stayer)
+	topic := w.CreateTopic()
+	first := "Before opting out " + uniq()
+	sent := w.SendBroadcast(Broadcast{Subject: first, Doc: Paragraph("An update"), Topic: topic})
+	w.Inbox.Wait(Match{To: leaver, Subject: first})
+	w.Inbox.Wait(Match{To: stayer, Subject: first})
+	w.RequireBroadcastSent(sent)
+
+	w.RecordEmailOptOutOfTopic(contacts[0], topic)
+
+	w.ArchiveTopic(topic)
+	w.RestoreTopic(topic)
+
+	subject := "From the restored Topic " + uniq()
+	w.SendBroadcast(Broadcast{Subject: subject, Doc: Paragraph("An update"), Topic: topic})
+
+	w.Inbox.Wait(Match{To: stayer, Subject: subject})
+	plain := "Without a Topic " + uniq()
+	w.SendBroadcast(Broadcast{Subject: plain, Doc: Paragraph("General news")})
+	w.Inbox.Wait(Match{To: leaver, Subject: plain})
+	w.Inbox.RequireNone(Match{To: leaver, Subject: subject})
+}

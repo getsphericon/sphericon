@@ -1,26 +1,34 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
+import type { PathParams } from 'msw'
 import { afterEach, expect, test, vi } from 'vitest'
 
+import { SignupItemKind } from '../../generated/site-orval/models.ts'
+import type {
+  SiteSignUpInput,
+  SiteResendVerificationInput,
+} from '../../generated/site-orval/models.ts'
 import {
-  handleSiteUserGetMe,
-  handleSiteAuthSignUpsCreate,
-  handleSiteAuthVerificationEmailsCreate,
-  handleSiteAuthSignInProvidersList,
-  handleSiteLegalDocumentsSignUpItemsList,
-} from '../../generated/site/msw.gen.ts'
-import { SignupItemKind } from '../../generated/site/types.gen.ts'
+  getSiteAuthSignInProvidersListMockHandler,
+  getSiteAuthSignUpsCreateMockHandler,
+} from '../../generated/site-orval/site-auth/site-auth.msw.ts'
+import {
+  getSiteAuthSignUpsCreateUrl,
+  getSiteAuthVerificationEmailsCreateUrl,
+} from '../../generated/site-orval/site-auth/site-auth.ts'
+import { getSiteLegalDocumentsSignUpItemsListMockHandler } from '../../generated/site-orval/site-legal-documents/site-legal-documents.msw.ts'
+import { getSiteUserGetMeUrl } from '../../generated/site-orval/site-user/site-user.ts'
 import { inTurn } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { problem } from '../../test/problem.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderApp } from '../../test/renderWithRouter.tsx'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { widget } from '../../test/turnstileState.ts'
 import { worker } from '../../test/worker.ts'
 
 vi.mock('@marsidev/react-turnstile', async () => import('../../test/turnstile.tsx'))
 
 async function openSignUp() {
-  worker.use(handleSiteUserGetMe(() => problem(401)))
+  worker.use(http.get(getSiteUserGetMeUrl(), () => siteRefusal(401)))
   return renderApp('/sign-up')
 }
 
@@ -41,9 +49,10 @@ async function fillAndSubmit(screen: Screen, email = ' ada@example.com ') {
 
 test('a closed sign-up says it is by invitation instead of showing the form', async () => {
   worker.use(
-    handleSiteUserGetMe(() => problem(401)),
-    handleSiteAuthSignInProvidersList({
-      body: { items: [{ name: 'google', displayName: 'Google' }], signUpOpen: false },
+    http.get(getSiteUserGetMeUrl(), () => siteRefusal(401)),
+    getSiteAuthSignInProvidersListMockHandler({
+      items: [{ name: 'google', displayName: 'Google' }],
+      signUpOpen: false,
     }),
   )
   const { screen } = await renderApp('/sign-up')
@@ -64,17 +73,20 @@ test('an open sign-up shows the form', async () => {
 test('keeps the check-email page and address when the browser opens its URL again', async () => {
   const resends: unknown[] = []
   worker.use(
-    handleSiteUserGetMe(() => problem(401)),
-    handleSiteAuthSignUpsCreate(() =>
+    http.get(getSiteUserGetMeUrl(), () => siteRefusal(401)),
+    http.post<PathParams, SiteSignUpInput>(getSiteAuthSignUpsCreateUrl(), () =>
       HttpResponse.json(
         { nextRequestAt: new Date(Date.now() + 60_000).toISOString() },
         { status: 202 },
       ),
     ),
-    handleSiteAuthVerificationEmailsCreate(async ({ request }) => {
-      resends.push(await request.json())
-      return new HttpResponse(null, { status: 202 })
-    }),
+    http.post<PathParams, SiteResendVerificationInput>(
+      getSiteAuthVerificationEmailsCreateUrl(),
+      async ({ request }) => {
+        resends.push(await request.json())
+        return new HttpResponse(null, { status: 202 })
+      },
+    ),
   )
   const { screen, router } = await renderApp('/sign-up')
   await fillAndSubmit(screen)
@@ -91,7 +103,7 @@ test('keeps the check-email page and address when the browser opens its URL agai
 })
 
 test('opening the check-email URL without having signed up returns to the form', async () => {
-  worker.use(handleSiteUserGetMe(() => problem(401)))
+  worker.use(http.get(getSiteUserGetMeUrl(), () => siteRefusal(401)))
   const { screen, router } = await renderApp('/sign-up/check-email')
   await expect.element(screen.getByLabelText(/^Email/)).toBeVisible()
   expect(router.state.location.pathname).toBe('/sign-up')
@@ -102,7 +114,7 @@ test('opening the check-email URL without having signed up returns to the form',
 test('signs up with the name, email and password typed, then asks to check the email', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteAuthSignUpsCreate(async ({ request }) => {
+    http.post<PathParams, SiteSignUpInput>(getSiteAuthSignUpsCreateUrl(), async ({ request }) => {
       bodies.push(await request.json())
       return new HttpResponse(null, { status: 202 })
     }),
@@ -128,7 +140,7 @@ test('signs up with the name, email and password typed, then asks to check the e
 test('signs up an address on an internationalized domain', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteAuthSignUpsCreate(async ({ request }) => {
+    http.post<PathParams, SiteSignUpInput>(getSiteAuthSignUpsCreateUrl(), async ({ request }) => {
       bodies.push(await request.json())
       return new HttpResponse(null, { status: 202 })
     }),
@@ -154,9 +166,9 @@ test("sends an address the server will refuse, and shows the server's refusal un
   const refusal = 'enter an email address you can receive mail at, like name@example.com'
   const bodies: unknown[] = []
   worker.use(
-    handleSiteAuthSignUpsCreate(async ({ request }) => {
+    http.post<PathParams, SiteSignUpInput>(getSiteAuthSignUpsCreateUrl(), async ({ request }) => {
       bodies.push(await request.json())
-      return problem(400, { detail: refusal, errors: { email: [refusal] } })
+      return siteRefusal(400, { fields: { email: refusal } })
     }),
   )
   const { screen } = await openSignUp()
@@ -177,7 +189,11 @@ test("sends an address the server will refuse, and shows the server's refusal un
 })
 
 test('shows the API error and stays on the form when the Sign-up fails', async () => {
-  worker.use(handleSiteAuthSignUpsCreate(() => problem(400, { detail: 'Name is required' })))
+  worker.use(
+    http.post<PathParams, SiteSignUpInput>(getSiteAuthSignUpsCreateUrl(), () =>
+      siteRefusal(400, { fields: {}, form: 'Name is required' }),
+    ),
+  )
   const { screen } = await openSignUp()
 
   await fillAndSubmit(screen)
@@ -191,13 +207,10 @@ test('shows a refused field under that field, and signs up once it is corrected'
   // The answers to the attempts in turn: the first is refused, the corrected one accepted.
   const answers = inTurn<Response>(
     () =>
-      problem(400, {
-        detail: 'the password must be 8 to 256 characters long',
-        errors: { password: ['the password must be 8 to 256 characters long'] },
-      }),
+      siteRefusal(400, { fields: { password: 'the password must be 8 to 256 characters long' } }),
     () => new HttpResponse(null, { status: 202 }),
   )
-  worker.use(handleSiteAuthSignUpsCreate(answers))
+  worker.use(http.post<PathParams, SiteSignUpInput>(getSiteAuthSignUpsCreateUrl(), answers))
   const { screen } = await openSignUp()
 
   await fillAndSubmit(screen)
@@ -222,12 +235,11 @@ test('shows a refused field under that field, and signs up once it is corrected'
 
 test('still tells a refusal it cannot show at a field, next to the refused field', async () => {
   worker.use(
-    handleSiteAuthSignUpsCreate(() =>
-      problem(400, {
-        detail: 'the Sign-up items changed, reload the page',
-        errors: {
-          password: ['the password must be 8 to 256 characters long'],
-          signupItems: ['the Sign-up items changed, reload the page'],
+    http.post<PathParams, SiteSignUpInput>(getSiteAuthSignUpsCreateUrl(), () =>
+      siteRefusal(400, {
+        fields: {
+          password: 'the password must be 8 to 256 characters long',
+          signupItems: 'the Sign-up items changed, reload the page',
         },
       }),
     ),
@@ -252,7 +264,7 @@ afterEach(() => {
 
 test('with the gate off it asks for a password, sends it and points to sign in', async () => {
   worker.use(
-    handleSiteAuthSignUpsCreate(() =>
+    http.post<PathParams, SiteSignUpInput>(getSiteAuthSignUpsCreateUrl(), () =>
       HttpResponse.json(
         { nextRequestAt: new Date(Date.now() + 3_600_000).toISOString() },
         { status: 202 },
@@ -267,7 +279,7 @@ test('with the gate off it asks for a password, sends it and points to sign in',
   Reflect.set(window, '__REQUIRE_EMAIL_VERIFICATION__', false)
   const bodies: unknown[] = []
   worker.use(
-    handleSiteAuthSignUpsCreate(async ({ request }) => {
+    http.post<PathParams, SiteSignUpInput>(getSiteAuthSignUpsCreateUrl(), async ({ request }) => {
       bodies.push(await request.json())
       return new HttpResponse(null, { status: 202 })
     }),
@@ -294,7 +306,7 @@ test('with the gate off it asks for a password, sends it and points to sign in',
 test('sends nothing when the confirmation differs, and marks the confirmation', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteAuthSignUpsCreate(async ({ request }) => {
+    http.post<PathParams, SiteSignUpInput>(getSiteAuthSignUpsCreateUrl(), async ({ request }) => {
       bodies.push(await request.json())
       return new HttpResponse(null, { status: 202 })
     }),
@@ -316,11 +328,14 @@ test('sends nothing when the confirmation differs, and marks the confirmation', 
 test('keeps the server countdown and confirmation on refresh, then allows another request', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteAuthSignUpsCreate({ body: { nextRequestAt: '2026-03-01T14:01:00Z' } }),
-    handleSiteAuthVerificationEmailsCreate(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json({ nextRequestAt: '2026-03-01T14:02:00Z' }, { status: 202 })
-    }),
+    getSiteAuthSignUpsCreateMockHandler({ nextRequestAt: '2026-03-01T14:01:00Z' }),
+    http.post<PathParams, SiteResendVerificationInput>(
+      getSiteAuthVerificationEmailsCreateUrl(),
+      async ({ request }) => {
+        bodies.push(await request.json())
+        return HttpResponse.json({ nextRequestAt: '2026-03-01T14:02:00Z' }, { status: 202 })
+      },
+    ),
   )
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
   vi.setSystemTime(new Date('2026-03-01T14:00:20Z'))
@@ -343,7 +358,7 @@ test('blocks an in-flight Sign-up and shows the address deadline of a refusal on
   const answer = Promise.withResolvers<Response>()
   const bodies: unknown[] = []
   worker.use(
-    handleSiteAuthSignUpsCreate(async ({ request }) => {
+    http.post<PathParams, SiteSignUpInput>(getSiteAuthSignUpsCreateUrl(), async ({ request }) => {
       bodies.push(await request.json())
       return answer.promise
     }),
@@ -360,12 +375,11 @@ test('blocks an in-flight Sign-up and shows the address deadline of a refusal on
   answer.resolve(
     HttpResponse.json(
       {
-        status: 429,
-        code: 'rate_limited',
+        fields: {},
         retryAfter: 40,
         nextRequestAt: '2026-03-01T14:01:00Z',
       },
-      { status: 429, headers: { 'Content-Type': 'application/problem+json' } },
+      { status: 429 },
     ),
   )
 
@@ -385,7 +399,7 @@ test('blocks an in-flight Sign-up and shows the address deadline of a refusal on
 
 test('shows the local time when Sign-up spends the last request and keeps it on refresh', async () => {
   const deadline = '2026-03-01T15:02:01Z'
-  worker.use(handleSiteAuthSignUpsCreate({ body: { nextRequestAt: deadline } }))
+  worker.use(getSiteAuthSignUpsCreateMockHandler({ nextRequestAt: deadline }))
   const localTime = new Date(deadline).toLocaleTimeString('en', { timeStyle: 'medium' })
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
   vi.setSystemTime(new Date('2026-03-01T14:02:00Z'))
@@ -418,7 +432,7 @@ test.each([
     '2026-03-01T13:57:00Z',
   ],
 ])('counts down the minute wait %s', async (_name, deadline, now) => {
-  worker.use(handleSiteAuthSignUpsCreate({ body: { nextRequestAt: deadline } }))
+  worker.use(getSiteAuthSignUpsCreateMockHandler({ nextRequestAt: deadline }))
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
   vi.setSystemTime(new Date(now))
   const { screen } = await openSignUp()
@@ -431,23 +445,23 @@ const SIGNUP_ITEMS = [
   {
     key: 'terms',
     title: 'Terms of service',
-    kind: SignupItemKind.REQUIRED_ACCEPTANCE,
+    kind: SignupItemKind.required_acceptance,
     version: '2026-02',
   },
-  { key: 'news', title: 'News from us', kind: SignupItemKind.OPTIONAL_CONSENT, version: '2026-01' },
+  { key: 'news', title: 'News from us', kind: SignupItemKind.optional_consent, version: '2026-01' },
   {
     key: 'data-notice',
     title: 'How we use your data',
-    kind: SignupItemKind.NOTICE,
+    kind: SignupItemKind.notice,
     version: '2026-01',
   },
 ]
 
 test('asks each Sign-up item unticked, links each to its page, and sends the answers', async () => {
-  worker.use(handleSiteLegalDocumentsSignUpItemsList({ body: { items: SIGNUP_ITEMS } }))
+  worker.use(getSiteLegalDocumentsSignUpItemsListMockHandler({ items: SIGNUP_ITEMS }))
   const bodies: unknown[] = []
   worker.use(
-    handleSiteAuthSignUpsCreate(async ({ request }) => {
+    http.post<PathParams, SiteSignUpInput>(getSiteAuthSignUpsCreateUrl(), async ({ request }) => {
       bodies.push(await request.json())
       return new HttpResponse(null, { status: 202 })
     }),
@@ -482,12 +496,11 @@ test('asks each Sign-up item unticked, links each to its page, and sends the ans
 })
 
 test('shows the refusal of a required acceptance under its box', async () => {
-  worker.use(handleSiteLegalDocumentsSignUpItemsList({ body: { items: SIGNUP_ITEMS } }))
+  worker.use(getSiteLegalDocumentsSignUpItemsListMockHandler({ items: SIGNUP_ITEMS }))
   worker.use(
-    handleSiteAuthSignUpsCreate(() =>
-      problem(400, {
-        detail: 'accept the Terms of service to sign up',
-        errors: { 'signupItems[0].accepted': ['accept the Terms of service to sign up'] },
+    http.post<PathParams, SiteSignUpInput>(getSiteAuthSignUpsCreateUrl(), () =>
+      siteRefusal(400, {
+        fields: { 'signupItems[0].accepted': 'accept the Terms of service to sign up' },
       }),
     ),
   )
@@ -504,7 +517,7 @@ test('without a site key no widget is rendered and the Sign-up carries no token'
   widget.renders.length = 0
   const bodies: unknown[] = []
   worker.use(
-    handleSiteAuthSignUpsCreate(async ({ request }) => {
+    http.post<PathParams, SiteSignUpInput>(getSiteAuthSignUpsCreateUrl(), async ({ request }) => {
       bodies.push(await request.json())
       return new HttpResponse(null, { status: 202 })
     }),
@@ -523,14 +536,16 @@ test('with a site key the form waits for a token, sends it, and checks again aft
   widget.resets = 0
   const bodies: { turnstileToken?: string }[] = []
   const answers = inTurn<Response>(
-    () => problem(400, { code: 'bot_check_failed', detail: 'the bot check failed' }),
+    () => siteRefusal(400, { fields: {}, form: 'the bot check failed' }),
     () => new HttpResponse(null, { status: 202 }),
   )
   worker.use(
-    handleSiteAuthSignInProvidersList({
-      body: { items: [], signUpOpen: true, turnstileSiteKey: 'site-key' },
+    getSiteAuthSignInProvidersListMockHandler({
+      items: [],
+      signUpOpen: true,
+      turnstileSiteKey: 'site-key',
     }),
-    handleSiteAuthSignUpsCreate(async ({ request }) => {
+    http.post<PathParams, SiteSignUpInput>(getSiteAuthSignUpsCreateUrl(), async ({ request }) => {
       bodies.push(await request.json())
       return answers()
     }),

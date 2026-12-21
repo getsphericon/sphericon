@@ -3,11 +3,11 @@ import { useDisclosure } from '@mantine/hooks'
 import { IconEye } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
-import { siteEmailPreviewRenderMutation } from '../generated/site/@tanstack/react-query.gen.ts'
-import type { SitePreviewEmailInput } from '../generated/site/types.gen.ts'
-import { useResourceMutation } from '../hooks/useResourceMutation.ts'
+import type { SitePreviewEmailInput } from '../generated/site-orval/models.ts'
+import { useSiteEmailPreviewRender } from '../generated/site-orval/site-email-preview/site-email-preview.ts'
+import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route.tsx'
-import { getProblemFieldErrors } from '../utils/apiErrors.ts'
+import { getSiteFieldErrors } from '../utils/apiErrors.ts'
 import { PHONE_WIDTH } from '../utils/messageWidth.ts'
 import { ApiErrorAlert } from './ApiErrorAlert.tsx'
 import { MessageFrame } from './MessageFrame.tsx'
@@ -18,18 +18,27 @@ import { BlockSkeleton } from './Skeletons.tsx'
 // width (PHONE_WIDTH; the desktop frame takes the modal's width, wider than the email's 600 px).
 // `content` reads what the editor holds when the Preview opens.
 export function EmailPreview({ content }: { content: () => SitePreviewEmailInput }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
   const [opened, { open, close }] = useDisclosure(false)
   // A refused render shows its reasons in the modal, each as the server words it for a person; the
   // paths it lists them under are for a client, not for the person. Any other failure is the toast.
-  const render = useResourceMutation({
-    mutation: siteEmailPreviewRenderMutation(),
-    invalidate: false,
-    errorTitle: t(($) => $.emailEditor.previewFailedTitle),
-    handleError: (error) => getProblemFieldErrors(error) !== undefined,
+  const render = useSiteEmailPreviewRender({
+    mutation: {
+      meta: { invalidates: false },
+      onError: (error) => {
+        if (!(getSiteFieldErrors(error) !== undefined)) {
+          actionFeedback.error(
+            error,
+            t(($) => $.emailEditor.previewFailedTitle),
+          )
+        }
+      },
+    },
   })
-  const reasons = Object.values(getProblemFieldErrors(render.error) ?? {}).flat()
+  const reasons = Object.values(getSiteFieldErrors(render.error) ?? {})
 
   return (
     <>
@@ -39,7 +48,7 @@ export function EmailPreview({ content }: { content: () => SitePreviewEmailInput
         leftSection={<IconEye size={14} />}
         onClick={() => {
           render.reset()
-          render.mutate({ path: { workspaceId }, body: content() })
+          render.mutate({ workspaceId, data: content() })
           open()
         }}
       >

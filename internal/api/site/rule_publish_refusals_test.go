@@ -32,7 +32,7 @@ func ruleReviewAndPublishRefusals(t *testing.T, env *testhelper.TestEnv, id int6
 
 	fields := func(err error) []string {
 		problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-		return lo.Keys(testhelper.FieldDetails(problem.Errors))
+		return lo.Keys(map[string]string(problem.Fields))
 	}
 	return fields(reviewed), fields(published)
 }
@@ -43,8 +43,8 @@ func TestTheReviewAndPublishOfARuleWithNoActionsAreRefusedAtItsActions(t *testin
 
 	review, publish := ruleReviewAndPublishRefusals(t, env, fixtures.RuleNoActionsID)
 
-	assert.Equal(t, []string{"/actions"}, review)
-	assert.Equal(t, []string{"/actions"}, publish)
+	assert.Equal(t, []string{"actions"}, review)
+	assert.Equal(t, []string{"actions"}, publish)
 }
 
 // Fixture: RuleEnrollArchivedDraft, a never-published draft whose one Action enrolls in an archived
@@ -54,6 +54,6 @@ func TestTheReviewAndPublishOfARuleEnrollingInAGoneAutomationAreRefusedAtItsAuto
 
 	review, publish := ruleReviewAndPublishRefusals(t, env, fixtures.RuleEnrollArchivedDraftID)
 
-	assert.Equal(t, []string{"/actions/0/automationId"}, review)
-	assert.Equal(t, []string{"/actions/0/automationId"}, publish)
+	assert.Equal(t, []string{"actions[0].automationId"}, review)
+	assert.Equal(t, []string{"actions[0].automationId"}, publish)
 }

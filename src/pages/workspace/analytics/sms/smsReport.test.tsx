@@ -1,10 +1,10 @@
 import { beforeEach, expect, test } from 'vitest'
 
-import { handleSiteAnalyticsSmsReport } from '../../../../generated/site/msw.gen.ts'
 import type {
   SiteAnalyticsSmsPeriod,
   SiteAnalyticsSmsReport,
-} from '../../../../generated/site/types.gen.ts'
+} from '../../../../generated/site-orval/models.ts'
+import { getSiteAnalyticsSmsReportMockHandler } from '../../../../generated/site-orval/site-analytics/site-analytics.msw.ts'
 import { Route as smsRoute } from '../../../../routes/workspaces/$workspaceId/analytics/sms.tsx'
 import { expectAccessible } from '../../../../test/expectAccessible.ts'
 import { renderWithRouter } from '../../../../test/renderWithRouter.tsx'
@@ -48,7 +48,7 @@ const report: SiteAnalyticsSmsReport = {
 
 // Every test reads the report, unless it serves another.
 beforeEach(() => {
-  worker.use(handleSiteAnalyticsSmsReport({ body: report }))
+  worker.use(getSiteAnalyticsSmsReportMockHandler(report))
 })
 
 test("shows SMS's figures, each with the previous period, and no opens or bounces", async () => {
@@ -93,7 +93,7 @@ test('a window that sent no text says so in place of the series', async () => {
     received: 0,
   }
   worker.use(
-    handleSiteAnalyticsSmsReport({ body: { current: none, previous: none, timeseries: [] } }),
+    getSiteAnalyticsSmsReportMockHandler({ current: none, previous: none, timeseries: [] }),
   )
   const { screen } = await renderWithRouter(<SmsReportPage />, mount)
 

@@ -1,7 +1,7 @@
 import { Box, Stack, Switch, Text, Title } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
-import type { SiteWorkspaceResource } from '../../generated/site/types.gen.ts'
+import type { SiteWorkspaceResource } from '../../generated/site-orval/models.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
 import {
@@ -48,15 +48,14 @@ export function SecondFactorRequirementSection({
             Boolean(armedAt) || !canChange || requireMutation.isPending || liftMutation.isPending
           }
           onChange={(event) => {
-            const path = { workspaceId: workspace.id }
             if (event.currentTarget.checked) {
-              requireMutation.mutate({ path, body: {} })
+              requireMutation.mutate({ workspaceId: workspace.id, data: {} })
             } else {
               confirm({
                 title: t(($) => $.secondFactorRequirement.turnOffTitle),
                 description: t(($) => $.secondFactorRequirement.turnOffDescription),
                 confirmLabel: t(($) => $.secondFactorRequirement.turnOff),
-                onConfirm: () => liftMutation.mutate({ path }),
+                onConfirm: () => liftMutation.mutate({ workspaceId: workspace.id }),
               })
             }
           }}

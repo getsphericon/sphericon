@@ -17,14 +17,20 @@ import type { Refused } from '../forms/refusals.ts'
 import { SaveForm } from '../forms/SaveForm.tsx'
 import { useAppForm } from '../forms/useAppForm.ts'
 import {
-  staffSignupItemsCreateMutation,
-  staffSignupItemsListOptions,
-  staffSignupItemOrderingReplaceMutation,
-} from '../generated/staff/@tanstack/react-query.gen.ts'
-import { SignupItemKind, StaffPermission } from '../generated/staff/types.gen.ts'
-import type { StaffSignupItemInput, StaffSignupItemResource } from '../generated/staff/types.gen.ts'
-import { zSignupItemKind, zStaffSignupItemInput } from '../generated/staff/zod.gen.ts'
-import { useResourceMutation } from '../hooks/useResourceMutation.ts'
+  SignupItemKind as zSignupItemKind,
+  StaffSignupItemInput as zStaffSignupItemInput,
+} from '../generated/staff-orval/forms.ts'
+import { SignupItemKind, StaffPermission } from '../generated/staff-orval/models.ts'
+import type {
+  StaffSignupItemInput,
+  StaffSignupItemResource,
+} from '../generated/staff-orval/models.ts'
+import {
+  getStaffSignupItemsListSuspenseQueryOptions,
+  useStaffSignupItemsCreate,
+  useStaffSignupItemOrderingReplace,
+} from '../generated/staff-orval/staffmember-signup-items/staffmember-signup-items.ts'
+import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { Route as consoleSignupItemRoute } from '../routes/console/_authed/sign-up-items.$itemId.tsx'
 import { useStaffAccess } from './useStaffAccess.ts'
 
@@ -47,8 +53,10 @@ const blankItem: z.input<typeof addItemSchema> = {
 }
 
 function AddItemForm({ onClose }: { onClose: () => void }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
-  const canRead = useStaffAccess()(StaffPermission.SIGNUP_ITEMS_READ)
+  const canRead = useStaffAccess()(StaffPermission.signup_itemsread)
   const navigate = useNavigate()
   const form = useAppForm({
     defaultValues: blankItem,
@@ -61,25 +69,30 @@ function AddItemForm({ onClose }: { onClose: () => void }) {
       },
     },
   })
-  const mutation = useResourceMutation({
-    mutation: staffSignupItemsCreateMutation(),
-    errorTitle: t(($) => $.console.signupItems.add.error),
-    form,
-    onDone: async (created) => {
-      if (canRead) {
-        await navigate({ to: consoleSignupItemRoute.to, params: { itemId: created.id } })
-      } else {
-        onClose()
-      }
+  const mutation = useStaffSignupItemsCreate({
+    mutation: {
+      onSuccess: async (created) => {
+        if (canRead) {
+          await navigate({ to: consoleSignupItemRoute.to, params: { itemId: created.id } })
+        } else {
+          onClose()
+        }
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.console.signupItems.add.error),
+          form,
+        ),
     },
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(body: StaffSignupItemInput) {
-    await mutation.mutateAsync({ body })
+    await mutation.mutateAsync({ data: body })
   }
   const optional = useSelector(
     form.store,
-    (state) => state.values.kind === SignupItemKind.OPTIONAL_CONSENT,
+    (state) => state.values.kind === SignupItemKind.optional_consent,
   )
 
   return (
@@ -191,12 +204,19 @@ const signupItem = (record: StaffSignupItemResource) =>
 // failure. A reorder refetches the list under the rows already shown, so the table only says it
 // is fetching.
 function SignupItemsTable({ canWrite }: { canWrite: boolean }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
-  const listOptions = staffSignupItemsListOptions()
+  const listOptions = getStaffSignupItemsListSuspenseQueryOptions()
   const itemsQuery = useSuspenseQuery(listOptions)
-  const reorder = useResourceMutation({
-    mutation: staffSignupItemOrderingReplaceMutation(),
-    errorTitle: t(($) => $.console.signupItems.reorderError),
+  const reorder = useStaffSignupItemOrderingReplace({
+    mutation: {
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.console.signupItems.reorderError),
+        ),
+    },
   })
   const items = itemsQuery.data.items
 
@@ -218,7 +238,7 @@ function SignupItemsTable({ canWrite }: { canWrite: boolean }) {
                 items={items}
                 index={row.index}
                 pending={reorder.isPending}
-                onMove={(ids) => reorder.mutate({ body: { ids } })}
+                onMove={(ids) => reorder.mutate({ data: { ids } })}
               />
             ) : (
               row.original.position
@@ -272,7 +292,7 @@ function SignupItemsTable({ canWrite }: { canWrite: boolean }) {
 export function ConsoleSignupItemsPage() {
   const { t } = useTranslation()
   const can = useStaffAccess()
-  const canWrite = can(StaffPermission.SIGNUP_ITEMS_WRITE)
+  const canWrite = can(StaffPermission.signup_itemswrite)
 
   const [opened, { open, close }] = useDisclosure(false)
   return (
@@ -283,7 +303,7 @@ export function ConsoleSignupItemsPage() {
         )}
       </PageHeader>
 
-      {can(StaffPermission.SIGNUP_ITEMS_READ) && (
+      {can(StaffPermission.signup_itemsread) && (
         <QueryBoundary
           fallback={<TableSkeleton />}
           errorTitle={t(($) => $.console.signupItems.loadError)}

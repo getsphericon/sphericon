@@ -52,7 +52,7 @@ namespace SiteAgentConnections {
         @statusCode statusCode: 200;
         @body body: SiteAgentConnectionResource[];
       }
-    | Problem;
+    | SiteErrorResponse;
 
   /** Revoke an Agent connection: the caller's own, or anyone's with members:manage */
   @deletesResource(SiteAgentConnectionResource)
@@ -61,5 +61,5 @@ namespace SiteAgentConnections {
   @requiresPermissions(#[])
   op delete(...ResourceParameters<SiteAgentConnectionResource>):
     | NoContentResponse
-    | Problem;
+    | SiteErrorResponse;
 }

@@ -15,22 +15,23 @@ import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
-import {
-  siteSuppressionsCreateMutation,
-  siteSuppressionsDeleteMutation,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+import { SiteCreateSuppressionInput as zSiteCreateSuppressionInput } from '../../generated/site-orval/forms.ts'
 import type {
   SiteCreateSuppressionInput,
   SuppressionChannel,
   SuppressionReason,
-} from '../../generated/site/types.gen.ts'
-import { zSiteCreateSuppressionInput } from '../../generated/site/zod.gen.ts'
+} from '../../generated/site-orval/models.ts'
+import {
+  useSiteSuppressionsDelete,
+  useSiteSuppressionsCreate,
+  getSiteSuppressionsListQueryOptions,
+} from '../../generated/site-orval/site-suppressions/site-suppressions.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as suppressionsRoute } from '../../routes/workspaces/$workspaceId/suppressions/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { contactProfile } from '../../utils/contactProfile.ts'
-import { suppressionsListQuery } from '../../utils/listQueries.ts'
+import { suppressionsListParams } from '../../utils/listParams.ts'
 import { can } from '../../utils/permissions.ts'
 import { isErasedNumber } from '../../utils/phone.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
@@ -91,6 +92,8 @@ const destinationField: Record<
 // separate, per-source opt-out, not a suppression.) Every member reads the list; adding and
 // lifting are offered only with suppressions:manage, as the API refuses everyone else.
 export function SuppressionsListPage() {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const { workspaceId } = suppressionsRoute.useParams()
   const search = suppressionsRoute.useSearch()
@@ -100,21 +103,27 @@ export function SuppressionsListPage() {
   const { data: workspace } = useQuery(workspaceOptions(workspaceId))
   const canManage = can(workspace, 'suppressions:manage')
 
+  const onLiftMutation = useSiteSuppressionsDelete({
+    mutation: {
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.suppressions.liftError),
+        ),
+    },
+  })
   const onLift = useDeleteResource({
-    mutation: siteSuppressionsDeleteMutation(),
-    pathOf: (id) => ({ workspaceId, suppressionId: id }),
-    errorTitle: t(($) => $.suppressions.liftError),
     title: t(($) => $.suppressions.liftConfirmTitle),
     consequence: t(($) => $.suppressions.liftConfirmDescription),
     confirmLabel: t(($) => $.suppressions.lift),
-    // Suppressing the destination again undoes a lift: it loses nothing.
+    remove: (id) => onLiftMutation.mutate({ workspaceId, suppressionId: id }),
   })
 
   return (
     <Stack flex={1}>
       <PagedTable
         onPageChange={setPage}
-        options={suppressionsListQuery(workspaceId, search)}
+        options={getSiteSuppressionsListQueryOptions(workspaceId, suppressionsListParams(search))}
         search={search}
         loadErrorTitle={t(($) => $.suppressions.loadError)}
         collection={t(($) => $.suppressions.title)}
@@ -223,6 +232,8 @@ const blankSuppression: SuppressionValues = { channel: 'email', destination: '' 
 // SuppressionCreate suppresses a destination on a Channel, sent as typed: the server trims it,
 // and validates an address or normalizes a phone number (ADR 0206).
 function SuppressionCreate({ workspaceId, onDone }: { workspaceId: string; onDone: () => void }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: blankSuppression,
@@ -232,15 +243,20 @@ function SuppressionCreate({ workspaceId, onDone }: { workspaceId: string; onDon
         refusedBy(formApi, save(value)),
     },
   })
-  const mutation = useResourceMutation({
-    mutation: siteSuppressionsCreateMutation(),
-    errorTitle: t(($) => $.suppressions.createError),
-    form,
-    onDone,
+  const mutation = useSiteSuppressionsCreate({
+    mutation: {
+      onSuccess: onDone,
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.suppressions.createError),
+          form,
+        ),
+    },
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(body: SuppressionValues) {
-    await mutation.mutateAsync({ path: { workspaceId }, body })
+    await mutation.mutateAsync({ workspaceId, data: body })
   }
   const channel = useSelector(form.store, (state) => state.values.channel)
   const destination = destinationField[channel]

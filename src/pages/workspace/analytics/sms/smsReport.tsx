@@ -3,8 +3,8 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { PageHeader } from '../../../../components/PageHeader.tsx'
-import { siteAnalyticsSmsReportOptions } from '../../../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteAnalyticsSmsPeriod } from '../../../../generated/site/types.gen.ts'
+import type { SiteAnalyticsSmsPeriod } from '../../../../generated/site-orval/models.ts'
+import { getSiteAnalyticsSmsReportSuspenseQueryOptions } from '../../../../generated/site-orval/site-analytics/site-analytics.ts'
 import { useAnalyticsRange } from '../../../../hooks/useAnalyticsRange.ts'
 import { useFormat } from '../../../../hooks/useFormat.ts'
 import { Route as smsRoute } from '../../../../routes/workspaces/$workspaceId/analytics/sms.tsx'
@@ -35,7 +35,7 @@ function SmsReport() {
   const { workspaceId } = smsRoute.useParams()
   const range = useAnalyticsRange()
   const report = useSuspenseQuery(
-    siteAnalyticsSmsReportOptions({ path: { workspaceId }, query: { range } }),
+    getSiteAnalyticsSmsReportSuspenseQueryOptions(workspaceId, { range }),
   ).data
   const { current, previous } = report
 

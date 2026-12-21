@@ -11,13 +11,13 @@ import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
+import { SiteCreateWorkspaceInput as zSiteCreateWorkspaceInput } from '../../generated/site-orval/forms.ts'
+import type { SiteCreateWorkspaceInput } from '../../generated/site-orval/models.ts'
 import {
-  siteWorkspacesCreateMutation,
-  siteWorkspacesListOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteCreateWorkspaceInput } from '../../generated/site/types.gen.ts'
-import { zSiteCreateWorkspaceInput } from '../../generated/site/zod.gen.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+  getSiteWorkspacesListQueryOptions,
+  useSiteWorkspacesCreate,
+} from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as indexRoute } from '../../routes/index.tsx'
 import { Route as overviewRoute } from '../../routes/workspaces/$workspaceId/index.tsx'
 
@@ -25,9 +25,11 @@ import { Route as overviewRoute } from '../../routes/workspaces/$workspaceId/ind
 // page a User with no Workspace lands on. A name is all it asks (ADR 0043), sent as typed: the
 // server trims it (ADR 0206).
 export function CreateWorkspacePage() {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const workspaces = useQuery(siteWorkspacesListOptions())
+  const workspaces = useQuery(getSiteWorkspacesListQueryOptions())
   const hasWorkspaces = (workspaces.data?.length ?? 0) > 0
   const form = useAppForm({
     defaultValues: { name: '' },
@@ -37,16 +39,21 @@ export function CreateWorkspacePage() {
         refusedBy(formApi, save(value)),
     },
   })
-  const createMutation = useResourceMutation({
-    mutation: siteWorkspacesCreateMutation(),
-    errorTitle: t(($) => $.createWorkspace.errorTitle),
-    form,
-    onDone: async (created) =>
-      navigate({ to: overviewRoute.to, params: { workspaceId: created.id } }),
+  const createMutation = useSiteWorkspacesCreate({
+    mutation: {
+      onSuccess: async (created) =>
+        navigate({ to: overviewRoute.to, params: { workspaceId: created.id } }),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.createWorkspace.errorTitle),
+          form,
+        ),
+    },
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(body: SiteCreateWorkspaceInput) {
-    await createMutation.mutateAsync({ body })
+    await createMutation.mutateAsync({ data: body })
   }
 
   return (

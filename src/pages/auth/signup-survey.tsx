@@ -8,17 +8,19 @@ import { useTranslation } from 'react-i18next'
 
 import { CenteredLayout } from '../../components/CenteredLayout.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
+import { placeRefusals, submitRefusal } from '../../forms/refusals.ts'
+import type { Refused } from '../../forms/refusals.ts'
 import { submitForm } from '../../forms/submitForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
-import { siteSignupSurveyCreateMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { SiteSignupSurveyInput as zSiteSignupSurveyInput } from '../../generated/site-orval/forms.ts'
 import {
   SignupCompanySize,
   SignupGoal,
   SignupRole,
   SignupSource,
-} from '../../generated/site/types.gen.ts'
-import { zSiteSignupSurveyInput } from '../../generated/site/zod.gen.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+} from '../../generated/site-orval/models.ts'
+import { useSiteSignupSurveyCreate } from '../../generated/site-orval/site-user/site-user.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as indexRoute } from '../../routes/index.tsx'
 import { hasErrorStatus } from '../../utils/apiErrors.ts'
 import { blankSurvey, OTHER, signupSurveySchema } from './signupSurveySchema.ts'
@@ -45,6 +47,8 @@ function choices<T extends string>(values: Record<string, T>, labels: Record<T, 
 // The Sign-up survey: four screens, one question each, answers sent once after the last.
 // Nothing is kept before that, so a closed tab starts the survey again at the next sign-in.
 export function SignupSurveyPage() {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const navigate = useNavigate()
   const steps: Step[] = [
@@ -101,31 +105,35 @@ export function SignupSurveyPage() {
     },
   ]
 
-  const submit = useResourceMutation({
-    mutation: siteSignupSurveyCreateMutation(),
-    // The route guards read the current user from the cache, which the QueryClient reads again
-    // after the answer, accepted or refused, before the page leaves.
-    errorTitle: t(($) => $.signupSurvey.errorTitle),
-    // A 409 says the survey is not due (answered elsewhere, or the Instance stopped asking): go
-    // where the guard sends them, with no error toast.
-    handleError: async (error) => {
-      if (!hasErrorStatus(error, [409])) {
-        return false
-      }
-      await navigate({ to: indexRoute.to })
-      return true
-    },
-    onDone: async () => {
-      await navigate({ to: indexRoute.to })
-    },
-  })
+  const submit = useSiteSignupSurveyCreate()
 
   const form = useAppForm({
     defaultValues: blankSurvey,
-    validators: { onDynamic: signupSurveySchema },
-    // The values go as they are; the parse, which changes none, gives them the request's type
-    // (a question is no longer null once the schema let the submit through).
-    onSubmit: ({ value }) => submit.mutate({ body: signupSurveySchema.parse(value) }),
+    validators: {
+      onDynamic: signupSurveySchema,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> => {
+        // Next validates the visible fields with the submit trigger. Only Finish
+        // submits the form, even if every required question already has an answer.
+        if (!formApi.state.isSubmitting) {
+          return undefined
+        }
+        // Parsing narrows the answers to the request's types once validation has passed.
+        try {
+          await submit.mutateAsync({ data: signupSurveySchema.parse(value) })
+        } catch (error) {
+          if (!hasErrorStatus(error, [409])) {
+            actionFeedback.error(
+              error,
+              t(($) => $.signupSurvey.errorTitle),
+              formApi,
+            )
+            return submitRefusal(placeRefusals(formApi, error))
+          }
+        }
+        await navigate({ to: indexRoute.to })
+        return undefined
+      },
+    },
     // Next is the submit of its screen only (below), so the form's own revalidation on change
     // (useAppForm) has not started: a screen that showed an error clears it as it is corrected.
     listeners: {
@@ -137,6 +145,7 @@ export function SignupSurveyPage() {
     },
   })
 
+  const pending = useSelector(form.store, (state) => state.isSubmitting)
   const [index, { increment, decrement }] = useCounter(0, { min: 0, max: steps.length - 1 })
   const heading = useRef<HTMLHeadingElement>(null)
   useDidUpdate(() => heading.current?.focus(), [index])
@@ -170,7 +179,7 @@ export function SignupSurveyPage() {
       <Card withBorder padding="xl">
         <form onSubmit={isLast ? finish : (event) => void next(event)}>
           {/* The answers being sent block the form, as SaveForm's do. */}
-          <Fieldset variant="unstyled" disabled={submit.isPending}>
+          <Fieldset variant="unstyled" disabled={pending}>
             <Stack gap="lg">
               <Stack gap="xs">
                 <Group justify="space-between" gap="xs">
@@ -194,7 +203,7 @@ export function SignupSurveyPage() {
                         headingProps={{ ref: heading, tabIndex: -1 }}
                       />
                     }
-                    disabled={submit.isPending}
+                    disabled={pending}
                   >
                     <Stack gap="xs">
                       {step.options.map((option) => (
@@ -225,7 +234,7 @@ export function SignupSurveyPage() {
                     {t(($) => $.signupSurvey.back)}
                   </Button>
                 )}
-                <Button ml="auto" type="submit" loading={submit.isPending}>
+                <Button ml="auto" type="submit" loading={pending}>
                   {isLast ? t(($) => $.signupSurvey.finish) : t(($) => $.signupSurvey.next)}
                 </Button>
               </Group>

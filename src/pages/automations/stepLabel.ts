@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
-import type { AutomationChannelFigures, AutomationStep } from '../../generated/site/types.gen.ts'
+import type { AutomationChannelFigures, AutomationStep } from '../../generated/site-orval/models.ts'
 import { useStepKindLabel } from './stepKinds.ts'
 
 // useStepLabel names a step by its kind, with the subject of an email or the Tag of a tag step.

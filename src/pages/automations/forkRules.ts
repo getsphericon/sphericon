@@ -2,10 +2,17 @@ import { sumBy } from 'es-toolkit'
 import * as z from 'zod'
 
 import { refuseDraft } from '../../components/conditions/condition.ts'
-import { zBranchStepInput, zSplitPathInput, zSplitStepInput } from '../../generated/site/zod.gen.ts'
-import { boundsOf, maxItemsOf, minItemsOf } from '../../utils/bounds.ts'
+import {
+  branchStepInputPathsMax,
+  branchStepInputPathsMin,
+  splitPathInputWeightMin,
+  splitStepInputConversionWindowDaysMax,
+  splitStepInputConversionWindowDaysMin,
+  splitStepInputPathsMax,
+  splitStepInputPathsMin,
+} from '../../generated/site-orval/forms.ts'
 import { branchConditionOf } from './definition.ts'
-import type { BranchConditionDraft, ListedFork, SplitPathDraft } from './definition.ts'
+import type { ConditionPanelDraft, ListedFork, SplitPathDraft } from './definition.ts'
 
 // What the server asks of a fork (ADR 0124), checked in the editor before a Save sends it: the
 // contract's bounds on a fork's paths and a Split path's weight, a Condition that tests something
@@ -14,19 +21,22 @@ import type { BranchConditionDraft, ListedFork, SplitPathDraft } from './definit
 const SPLIT_WHOLE = 100
 
 // The range of a Split's Conversion window in days, as the contract bounds it (ADR 0192).
-const windowSchema = zSplitStepInput.shape.conversionWindowDays.unwrap().unwrap()
-export const CONVERSION_WINDOW = boundsOf(windowSchema)
+export const CONVERSION_WINDOW = {
+  min: splitStepInputConversionWindowDaysMin,
+  max: splitStepInputConversionWindowDaysMax,
+}
+const windowSchema = z.int().min(CONVERSION_WINDOW.min).max(CONVERSION_WINDOW.max)
 
 // How many paths a fork lists, as the contract bounds them: a Branch's `otherwise` and unknown path
 // aside.
 const listedPaths = {
   branch: {
-    min: minItemsOf(zBranchStepInput.shape.paths),
-    max: maxItemsOf(zBranchStepInput.shape.paths),
+    min: branchStepInputPathsMin,
+    max: branchStepInputPathsMax,
   },
   split: {
-    min: minItemsOf(zSplitStepInput.shape.paths),
-    max: maxItemsOf(zSplitStepInput.shape.paths),
+    min: splitStepInputPathsMin,
+    max: splitStepInputPathsMax,
   },
 }
 
@@ -38,7 +48,7 @@ export const forkSchemas = {
     paths: z.array(
       z.object({
         id: z.string(),
-        condition: z.custom<BranchConditionDraft>().superRefine((draft, context) => {
+        condition: z.custom<ConditionPanelDraft>().superRefine((draft, context) => {
           // What a Condition still being typed lacks is refused at its leaf. One that tests nothing
           // is missing: the error map words it.
           const refused = refuseDraft(context, draft, { place: 'branch' })
@@ -54,7 +64,7 @@ export const forkSchemas = {
     paths: z.array(
       z.object({
         id: z.string(),
-        weight: z.union([z.null(), z.number()]).pipe(zSplitPathInput.shape.weight),
+        weight: z.union([z.null(), z.number()]).pipe(z.int().min(splitPathInputWeightMin)),
       }),
     ),
   }),

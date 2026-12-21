@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
-import type { DestinationConfirmation } from '../../generated/site/types.gen.ts'
+import type { DestinationConfirmation } from '../../generated/site-orval/models.ts'
 import { useConfirmationProvenances } from '../../hooks/useConsentLabels.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { AttributeTable } from './AttributeTable.tsx'

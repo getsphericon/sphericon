@@ -1,6 +1,5 @@
-// The contract decorators (docs/agents/codegen.md, "Contract decorators"). `main.tsp`,
-// `common/permissions.tsp`, `common/scopes.tsp` and the Service's `identity.tsp` declare them;
-// this file implements them. Each one checks its arguments at `tsp compile` (and in the editor),
+// The contract decorators (docs/agents/codegen.md, "Contract decorators"). Declarations live
+// in `main.tsp` and the types of each owning surface. Each one checks its arguments at `tsp compile` (and in the editor),
 // then writes the `x-*` extension the Go readers of the OpenAPI documents read (tools/scopegen,
 // internal/mcpserver), exactly as a raw `@extension` wrote it. `$onValidate` checks what spans
 // the contract: what each operation of a surface must declare, that no raw `@extension` writes
@@ -201,6 +200,13 @@ export const $lib = createTypeSpecLibrary({
       messages: {
         default:
           'The operation takes no sign-in (@useAuth(NoAuth)) and declares Staff permissions: there is no Staff member to hold them',
+      },
+    },
+    'site-error-missing': {
+      severity: 'error',
+      messages: {
+        default:
+          'The operation must declare SiteErrorResponse as its only error response (ADR 0332)',
       },
     },
     'problem-missing': {
@@ -638,6 +644,7 @@ type Rule =
   | 'workspacePermissions'
   | 'staffPermissions'
   | 'problem'
+  | 'siteError'
   | 'described'
   | 'exemplified'
   | 'rateLimitHeaders'
@@ -914,6 +921,7 @@ type Finding =
         | 'staff-permissions-missing'
         | 'staff-permissions-on-public'
         | 'problem-missing'
+        | 'site-error-missing'
         | 'rate-limit-headers-missing'
         | 'operation-undescribed'
     }
@@ -935,6 +943,7 @@ function isSuccess(status: number | { start: number; end: number } | '*') {
 
 /** The check of each rule. */
 function checksOf(program: Program): Record<Rule, Check> {
+  const [siteError] = program.resolveTypeReference('Sphericon.SiteErrorResponse')
   const [problem] = program.resolveTypeReference('Sphericon.Problem')
   const [sendScope] = program.resolveTypeReference('Sphericon.SendScope')
   const sendScopes = new Set(
@@ -1057,7 +1066,19 @@ function checksOf(program: Program): Record<Rule, Check> {
       )
         ? [{ code: 'rate-limit-headers-missing' }]
         : [],
-    // Every operation answers its errors with the Problem (`common/errors.tsp`), an `@error` model
+    siteError: ({ responses }) => {
+      const failures = responses.filter(
+        ({ statusCodes }) =>
+          statusCodes === '*' ||
+          (typeof statusCodes === 'number' ? statusCodes : statusCodes.end) >= 400,
+      )
+      return failures.length === 1 &&
+        failures[0]?.statusCodes === '*' &&
+        failures[0].type === siteError
+        ? []
+        : [{ code: 'site-error-missing' }]
+    },
+    // Every operation answers its errors with its surface's Problem, an `@error` model
     // with no status code, which the emitter writes as the `default` response (ADR 0103). A model
     // that is the Problem and declares more headers (`ApiProblem`) is the Problem.
     problem: ({ responses }) =>

@@ -587,7 +587,6 @@ var infraPackage = do.Package(
 			Callbacks:             do.MustInvoke[*callbackinterpretation.Module](i),
 			OrderHooks:            do.MustInvoke[*callbackinterpretation.OrderHooks](i),
 			Connections:           do.MustInvoke[*connections.Module](i),
-			ProviderCatalog:       do.MustInvoke[*providercatalog.Module](i),
 			Rules:                 do.MustInvoke[*rules.Module](i),
 			Unsubscribes:          do.MustInvoke[*unsubscriberecording.UseCase](i),
 			Users:                 do.MustInvoke[*users.Module](i),
@@ -1419,7 +1418,7 @@ var usecasePackage = do.Package(
 			do.MustInvoke[*orders.Module](i), do.MustInvoke[*automations.Module](i), do.MustInvoke[*segments.Module](i), do.MustInvoke[*topics.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*senderattention.UseCase, error) {
-		return senderattention.New(do.MustInvoke[*integrations.Module](i), do.MustInvoke[*connections.Module](i), do.MustInvoke[*outboundmessages.Module](i)), nil
+		return senderattention.New(do.MustInvoke[*integrations.Module](i), do.MustInvoke[*connections.Module](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*providerlimit.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*integrationdeletion.UseCase, error) {
 		return integrationdeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[Clock](i), do.MustInvoke[*integrations.Module](i)), nil
@@ -1586,7 +1585,11 @@ var surfacesPackage = do.Package(
 	// The handler of the internal listener (ADR 0026): the service endpoints of the
 	// Staff surface (with the `staff` license) and the edge's TLS ask (always).
 	do.Lazy(func(i do.Injector) (InternalHandler, error) {
-		surface := do.MustInvoke[*ee.Edition](i).Service()
+		// Keep the interface nil when the Edition has no Service listener.
+		var surface server.ServiceSurface
+		if s := do.MustInvoke[*ee.Edition](i).Service(); s != nil {
+			surface = s
+		}
 		// The edge's on-demand TLS question (ADR 0038, internal/api/tlsask).
 		ask := tlsask.New(do.MustInvoke[*trackingdomains.Module](i))
 		h, err := server.NewInternal(do.MustInvoke[*config.Config](i), ask, do.MustInvoke[*ratelimit.Limiter](i), surface)
@@ -1685,7 +1688,6 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 		CustomerImport:       do.MustInvoke[*customerimport.UseCase](i),
 		OrderHooks:           do.MustInvoke[*callbackinterpretation.OrderHooks](i),
 		Connections:          do.MustInvoke[*connections.Module](i),
-		Limits:               do.MustInvoke[*providerlimit.Module](i),
 		ProviderCatalog:      do.MustInvoke[*providercatalog.Module](i),
 		AppURL:               do.MustInvoke[*config.Config](i).AppURL,
 		Attention:            do.MustInvoke[*needsattentionreport.UseCase](i),
@@ -1705,7 +1707,6 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 		SegmentUses:          do.MustInvoke[*segmentuses.UseCase](i),
 		Topics:               do.MustInvoke[*topics.Module](i),
 		TopicArchiving:       do.MustInvoke[*topicarchiving.UseCase](i),
-		TopicReading:         do.MustInvoke[*topicreading.UseCase](i),
 		Tags:                 do.MustInvoke[*tags.Module](i),
 		TagDeletion:          do.MustInvoke[*tagdeletion.UseCase](i),
 		TeamMembers:          do.MustInvoke[*teammembers.UseCase](i),
@@ -1802,6 +1803,7 @@ func siteDeps(i do.Injector) (*apisite.Deps, error) {
 		Passkeys:        do.MustInvoke[*passkeys.Module](i),
 		Analytics:       do.MustInvoke[*analyticsreport.UseCase](i),
 		EventLog:        do.MustInvoke[*eventlog.UseCase](i),
+		TopicReading:    do.MustInvoke[*topicreading.UseCase](i),
 		Signin:          do.MustInvoke[*signinprovider.Providers](i),
 		BotCheck:        do.MustInvoke[*botcheck.Guard](i),
 		Migrations:      do.MustInvoke[apisite.Migrations](i),

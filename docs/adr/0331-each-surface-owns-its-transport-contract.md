@@ -38,8 +38,10 @@ invariants and authorization remain server responsibilities.
 
 ## Consequences
 
-An architecture check rejects new dependencies across these boundaries and retires existing
-exceptions as each area moves. The final check allows none. Test each surface's wire contract
+The architecture check rejects every dependency across these boundaries. Test each surface's wire contract
 independently. A test can establish that two callers encounter the same business rule without
 requiring byte-for-byte equivalent answers. This trades some duplicate declarations for the
 ability to change one client without regenerating an unrelated contract.
+
+`mise run check:surface-boundaries` runs as part of `check:arch`. It checks resolved TypeSpec
+references and the Go imports and symbols used by driver and mapping packages.

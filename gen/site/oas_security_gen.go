@@ -307,6 +307,7 @@ var operationRolesAPIKeyAuth = map[string][]string{
 	SiteTokensDeleteOperation:                            []string{},
 	SiteTokensListOperation:                              []string{},
 	SiteTokensUpdateOperation:                            []string{},
+	SiteTopicChoicesListOperation:                        []string{},
 	SiteTopicsArchiveOperation:                           []string{},
 	SiteTopicsCreateOperation:                            []string{},
 	SiteTopicsGetOperation:                               []string{},

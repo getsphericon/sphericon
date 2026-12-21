@@ -20,12 +20,12 @@ import { EditLink } from '../../components/ResourceLinks.tsx'
 import { PageSkeleton, TableSkeleton } from '../../components/Skeletons.tsx'
 import { TableToolbarAction } from '../../components/TableRefresh.tsx'
 import {
-  siteSegmentContactsListInfiniteOptions,
-  siteSegmentsArchiveMutation,
-  siteSegmentsGetOptions,
-  siteSegmentsUnarchiveMutation,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+  getSiteSegmentsGetSuspenseQueryOptions,
+  getSiteSegmentContactsListInfiniteQueryOptions,
+  useSiteSegmentsArchive,
+  useSiteSegmentsUnarchive,
+} from '../../generated/site-orval/site-segments/site-segments.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as segmentsEditRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/edit.tsx'
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
 import { contactProfile } from '../../utils/contactProfile.ts'
@@ -51,11 +51,13 @@ export function SegmentDetailPage() {
 }
 
 function SegmentDetail() {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const { workspaceId, segmentId } = segmentsDetailRoute.useParams()
   const { search } = segmentsDetailRoute.useSearch()
   const segmentQuery = useSuspenseQuery(
-    siteSegmentsGetOptions({ path: { workspaceId, segmentId } }),
+    getSiteSegmentsGetSuspenseQueryOptions(workspaceId, segmentId),
   )
   const { data: workspace } = useQuery(workspaceOptions(workspaceId))
   const [exportOpened, { open: openExport, close: closeExport }] = useDisclosure(false)
@@ -66,16 +68,26 @@ function SegmentDetail() {
   // Archive is undone by Restore, so it acts at once and is not red (ADR 0100); an archived
   // Segment is read-only, and Restore is the one action of its page (docs/standards/ui.md,
   // "Page header").
-  const path = { workspaceId, segmentId }
-  const archive = useResourceMutation({
-    mutation: siteSegmentsArchiveMutation(),
-    successMessage: t(($) => $.notifications.segmentArchived),
-    errorTitle: t(($) => $.alerts.segmentArchiveErrorTitle),
+
+  const archive = useSiteSegmentsArchive({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.notifications.segmentArchived)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.alerts.segmentArchiveErrorTitle),
+        ),
+    },
   })
-  const restore = useResourceMutation({
-    mutation: siteSegmentsUnarchiveMutation(),
-    successMessage: t(($) => $.notifications.segmentRestored),
-    errorTitle: t(($) => $.alerts.segmentRestoreErrorTitle),
+  const restore = useSiteSegmentsUnarchive({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.notifications.segmentRestored)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.alerts.segmentRestoreErrorTitle),
+        ),
+    },
   })
 
   return (
@@ -94,7 +106,7 @@ function SegmentDetail() {
             <Menu.Item
               leftSection={<IconArchiveOff size={16} />}
               disabled={restore.isPending}
-              onClick={() => restore.mutate({ path })}
+              onClick={() => restore.mutate({ workspaceId, segmentId })}
             >
               {t(($) => $.actions.unarchive)}
             </Menu.Item>
@@ -106,7 +118,7 @@ function SegmentDetail() {
               <Menu.Item
                 leftSection={<IconArchive size={16} />}
                 disabled={archive.isPending}
-                onClick={() => archive.mutate({ path })}
+                onClick={() => archive.mutate({ workspaceId, segmentId })}
               >
                 {t(($) => $.actions.archive)}
               </Menu.Item>
@@ -191,14 +203,11 @@ function SegmentContacts({
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { search } = segmentsDetailRoute.useSearch()
-  const options = {
-    path: { workspaceId, segmentId },
-    query: { limit: PAGE_SIZE, ...(search && { search }) },
-  }
+  const params = { limit: PAGE_SIZE, ...(search && { search }) }
 
   return (
     <CursorTable
-      options={siteSegmentContactsListInfiniteOptions(options)}
+      options={getSiteSegmentContactsListInfiniteQueryOptions(workspaceId, segmentId, params)}
       loadMoreLabel={t(($) => $.segments.loadMoreContacts)}
       loadErrorTitle={t(($) => $.alerts.loadErrorTitle)}
       withTableBorder

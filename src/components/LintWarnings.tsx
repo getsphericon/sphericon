@@ -2,7 +2,7 @@ import { Alert, Button, Code, Group, HoverCard, List, ScrollArea, Text } from '@
 import { IconAlertTriangle } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
-import type { LintFinding } from '../generated/site/types.gen.ts'
+import type { LintFinding } from '../generated/site-orval/models.ts'
 
 // LintWarnings shows the email lint's warnings of a saved message (ADR 0040, ADR 0188): advice that
 // never blocks a save, a Schedule or a Publish. Each is shown by what the server says of it, its

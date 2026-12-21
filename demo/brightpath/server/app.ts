@@ -16,27 +16,29 @@ export function createApp() {
       return c.json({ error: 'Unknown course' }, 400)
     }
 
-    await contactsBatchUpsert({
-      body: { contacts: [{ email, subjectId }] },
-      throwOnError: true,
-    })
-    await eventsCreate({
-      body: {
-        events: [
-          {
-            action: 'purchase',
-            email,
-            subjectId,
-            properties: {
-              amount: totalPrice(bought),
-              currency: 'USD',
-              courses,
-            },
+    const contacts = await contactsBatchUpsert({ contacts: [{ email, subjectId }] })
+    if (contacts.status >= 400) {
+      throw new Error(`Contact upsert failed with status ${contacts.status}`)
+    }
+
+    const events = await eventsCreate({
+      events: [
+        {
+          action: 'purchase',
+          email,
+          subjectId,
+          properties: {
+            amount: totalPrice(bought),
+            currency: 'USD',
+            courses,
           },
-        ],
-      },
-      throwOnError: true,
+        },
+      ],
     })
+
+    if (events.status >= 400) {
+      throw new Error(`Event creation failed with status ${events.status}`)
+    }
 
     return c.json({ enrolled: courses })
   })

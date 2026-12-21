@@ -6,8 +6,8 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { siteSegmentsListInfiniteOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteSegmentsListResponse } from '../../generated/site/types.gen.ts'
+import type { SiteSegmentsList200 as SiteSegmentsListResponse } from '../../generated/site-orval/models.ts'
+import { getSiteSegmentsListInfiniteQueryOptions } from '../../generated/site-orval/site-segments/site-segments.ts'
 
 interface SelectedSegment {
   id: string
@@ -51,10 +51,7 @@ export function AudienceChoices({
   const [term] = useDebouncedValue(search.trim(), 250)
   const searching = search.trim() !== term
   const suggestions = useInfiniteQuery({
-    ...siteSegmentsListInfiniteOptions({
-      path: { workspaceId },
-      query: { ...(term && { search: term }) },
-    }),
+    ...getSiteSegmentsListInfiniteQueryOptions(workspaceId, { ...(term && { search: term }) }),
     enabled: opened && !searching,
     initialPageParam: 1,
     getNextPageParam: (page) => (page.page < page.totalPages ? page.page + 1 : undefined),

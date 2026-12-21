@@ -9,25 +9,25 @@ import { PageHeader } from '../components/PageHeader.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import { RowButton } from '../components/RowLink.tsx'
 import { BlockSkeleton } from '../components/Skeletons.tsx'
+import { StaffJobState, StaffPermission } from '../generated/staff-orval/models.ts'
+import type { StaffJob, StaffJobQueue } from '../generated/staff-orval/models.ts'
 import {
-  staffJobsCancelMutation,
-  staffJobsDeleteMutation,
-  staffJobsGetOptions,
-  staffJobsListInfiniteOptions,
-  staffJobsListQueuesOptions,
-  staffJobsPauseQueueMutation,
-  staffJobsResumeQueueMutation,
-  staffJobsRetryMutation,
-} from '../generated/staff/@tanstack/react-query.gen.ts'
-import type { StaffJob, StaffJobQueue } from '../generated/staff/types.gen.ts'
-import { StaffJobState, StaffPermission } from '../generated/staff/types.gen.ts'
+  getStaffJobsGetSuspenseQueryOptions,
+  getStaffJobsListInfiniteQueryOptions,
+  getStaffJobsListQueuesSuspenseQueryOptions,
+  useStaffJobsRetry,
+  useStaffJobsCancel,
+  useStaffJobsDelete,
+  useStaffJobsPauseQueue,
+  useStaffJobsResumeQueue,
+} from '../generated/staff-orval/staffmember-jobs/staffmember-jobs.ts'
 import { useConfirmation } from '../hooks/useConfirmation.tsx'
-import { useResourceMutation } from '../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { useStaffAccess } from './useStaffAccess.ts'
 
 function JobDetails({ id, onClose }: { id: string; onClose: () => void }) {
   const { t } = useTranslation()
-  const job = useSuspenseQuery(staffJobsGetOptions({ path: { jobId: id } })).data
+  const job = useSuspenseQuery(getStaffJobsGetSuspenseQueryOptions(id)).data
 
   return (
     <Stack>
@@ -44,29 +44,33 @@ function JobDetails({ id, onClose }: { id: string; onClose: () => void }) {
 }
 
 const jobActions = {
-  [StaffJobState.AVAILABLE]: { retry: true, cancel: true, delete: true },
-  [StaffJobState.CANCELLED]: { retry: true, cancel: false, delete: true },
-  [StaffJobState.COMPLETED]: { retry: true, cancel: false, delete: true },
-  [StaffJobState.DISCARDED]: { retry: true, cancel: false, delete: true },
-  [StaffJobState.PENDING]: { retry: true, cancel: true, delete: true },
-  [StaffJobState.RETRYABLE]: { retry: true, cancel: true, delete: true },
-  [StaffJobState.RUNNING]: { retry: false, cancel: true, delete: false },
-  [StaffJobState.SCHEDULED]: { retry: true, cancel: true, delete: true },
+  [StaffJobState.available]: { retry: true, cancel: true, delete: true },
+  [StaffJobState.cancelled]: { retry: true, cancel: false, delete: true },
+  [StaffJobState.completed]: { retry: true, cancel: false, delete: true },
+  [StaffJobState.discarded]: { retry: true, cancel: false, delete: true },
+  [StaffJobState.pending]: { retry: true, cancel: true, delete: true },
+  [StaffJobState.retryable]: { retry: true, cancel: true, delete: true },
+  [StaffJobState.running]: { retry: false, cancel: true, delete: false },
+  [StaffJobState.scheduled]: { retry: true, cancel: true, delete: true },
 } satisfies Record<StaffJobState, { retry: boolean; cancel: boolean; delete: boolean }>
 
 function JobActions({ job, onClose }: { job: StaffJob; onClose: () => void }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const can = useStaffAccess()
   const confirm = useConfirmation()
   const errorTitle = t(($) => $.console.jobs.changeError)
-  const retry = useResourceMutation({ mutation: staffJobsRetryMutation(), errorTitle })
-  const cancel = useResourceMutation({ mutation: staffJobsCancelMutation(), errorTitle })
-  const remove = useResourceMutation({
-    mutation: staffJobsDeleteMutation(),
-    errorTitle,
-    onDone: onClose,
+  const retry = useStaffJobsRetry({
+    mutation: { onError: (error) => actionFeedback.error(error, errorTitle) },
   })
-  const path = { jobId: job.id }
+  const cancel = useStaffJobsCancel({
+    mutation: { onError: (error) => actionFeedback.error(error, errorTitle) },
+  })
+  const remove = useStaffJobsDelete({
+    mutation: { onSuccess: onClose, onError: (error) => actionFeedback.error(error, errorTitle) },
+  })
+  const variables = { jobId: job.id }
   const allowed = jobActions[job.state]
 
   function cancelJob() {
@@ -74,7 +78,7 @@ function JobActions({ job, onClose }: { job: StaffJob; onClose: () => void }) {
       title: t(($) => $.console.jobs.cancelTitle, { id: job.id }),
       description: t(($) => $.console.jobs.cancelMessage),
       confirmLabel: t(($) => $.console.jobs.cancel),
-      onConfirm: () => cancel.mutate({ path }),
+      onConfirm: () => cancel.mutate(variables),
     })
   }
 
@@ -83,23 +87,23 @@ function JobActions({ job, onClose }: { job: StaffJob; onClose: () => void }) {
       title: t(($) => $.console.jobs.deleteTitle, { id: job.id }),
       description: t(($) => $.console.jobs.deleteMessage),
       confirmLabel: t(($) => $.console.jobs.delete),
-      onConfirm: () => remove.mutate({ path }),
+      onConfirm: () => remove.mutate(variables),
     })
   }
 
   return (
     <Group gap="xs">
-      {allowed.retry && can(StaffPermission.JOBS_RETRY) && (
-        <Button variant="default" loading={retry.isPending} onClick={() => retry.mutate({ path })}>
+      {allowed.retry && can(StaffPermission.jobsretry) && (
+        <Button variant="default" loading={retry.isPending} onClick={() => retry.mutate(variables)}>
           {t(($) => $.console.jobs.retry)}
         </Button>
       )}
-      {allowed.cancel && can(StaffPermission.JOBS_CANCEL) && (
+      {allowed.cancel && can(StaffPermission.jobscancel) && (
         <Button variant="default" loading={cancel.isPending} onClick={cancelJob}>
           {t(($) => $.console.jobs.cancel)}
         </Button>
       )}
-      {allowed.delete && can(StaffPermission.JOBS_DELETE) && (
+      {allowed.delete && can(StaffPermission.jobsdelete) && (
         <Button variant="subtle" loading={remove.isPending} onClick={removeJob}>
           {t(($) => $.console.jobs.delete)}
         </Button>
@@ -116,7 +120,7 @@ function JobList() {
   return (
     <Stack>
       <CursorTable
-        options={staffJobsListInfiniteOptions()}
+        options={getStaffJobsListInfiniteQueryOptions()}
         loadMoreLabel={t(($) => $.console.jobs.loadMore)}
         loadErrorTitle={t(($) => $.console.jobs.loadError)}
         getRowId={(job) => job.id}
@@ -154,16 +158,22 @@ function JobList() {
 }
 
 function QueueAction({ queue }: { queue: StaffJobQueue }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const errorTitle = t(($) => $.console.jobs.changeError)
-  const pause = useResourceMutation({ mutation: staffJobsPauseQueueMutation(), errorTitle })
-  const resume = useResourceMutation({ mutation: staffJobsResumeQueueMutation(), errorTitle })
+  const pause = useStaffJobsPauseQueue({
+    mutation: { onError: (error) => actionFeedback.error(error, errorTitle) },
+  })
+  const resume = useStaffJobsResumeQueue({
+    mutation: { onError: (error) => actionFeedback.error(error, errorTitle) },
+  })
   const action = queue.pausedAt ? resume : pause
   return (
     <Button
       variant="default"
       loading={action.isPending}
-      onClick={() => action.mutate({ path: { queueName: queue.name } })}
+      onClick={() => action.mutate({ queueName: queue.name })}
     >
       {queue.pausedAt ? t(($) => $.console.jobs.resume) : t(($) => $.console.jobs.pause)}
     </Button>
@@ -173,7 +183,7 @@ function QueueAction({ queue }: { queue: StaffJobQueue }) {
 function QueueList() {
   const { t } = useTranslation()
   const can = useStaffAccess()
-  const query = staffJobsListQueuesOptions()
+  const query = getStaffJobsListQueuesSuspenseQueryOptions()
   const { data, isFetching } = useSuspenseQuery(query)
 
   return (
@@ -194,7 +204,7 @@ function QueueList() {
               ? t(($) => $.console.jobs.paused)
               : t(($) => $.console.jobs.active),
         },
-        ...(can(StaffPermission.QUEUES_WRITE)
+        ...(can(StaffPermission.queueswrite)
           ? [
               {
                 id: 'actions',
@@ -213,7 +223,7 @@ function QueueList() {
 export function ConsoleJobsPage() {
   const { t } = useTranslation()
   const can = useStaffAccess()
-  if (!can(StaffPermission.JOBS_READ)) {
+  if (!can(StaffPermission.jobsread)) {
     return null
   }
 

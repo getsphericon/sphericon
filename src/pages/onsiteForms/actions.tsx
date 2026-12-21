@@ -2,14 +2,14 @@ import { Menu } from '@mantine/core'
 import { IconArchive, IconArchiveOff, IconPlayerPause } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
+import type { SiteOnsiteFormStatus } from '../../generated/site-orval/models.ts'
 import {
-  siteOnsiteFormsArchiveMutation,
-  siteOnsiteFormsDeactivateMutation,
-  siteOnsiteFormsUnarchiveMutation,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteOnsiteFormStatus } from '../../generated/site/types.gen.ts'
+  useSiteOnsiteFormsDeactivate,
+  useSiteOnsiteFormsArchive,
+  useSiteOnsiteFormsUnarchive,
+} from '../../generated/site-orval/site-on-site-forms/site-on-site-forms.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 
 export function FormLifecycleActions({
   form,
@@ -18,24 +18,29 @@ export function FormLifecycleActions({
   form: SiteOnsiteFormStatus
   workspaceId: string
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const confirm = useConfirmation()
   const path = { workspaceId, onsiteFormId: form.id }
   const errorTitle = t(($) => $.onsiteForms.actionError)
-  const deactivate = useResourceMutation({
-    mutation: siteOnsiteFormsDeactivateMutation(),
-    successMessage: t(($) => $.onsiteForms.deactivated),
-    errorTitle,
+  const deactivate = useSiteOnsiteFormsDeactivate({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.onsiteForms.deactivated)),
+      onError: (error) => actionFeedback.error(error, errorTitle),
+    },
   })
-  const archive = useResourceMutation({
-    mutation: siteOnsiteFormsArchiveMutation(),
-    successMessage: t(($) => $.onsiteForms.archived),
-    errorTitle,
+  const archive = useSiteOnsiteFormsArchive({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.onsiteForms.archived)),
+      onError: (error) => actionFeedback.error(error, errorTitle),
+    },
   })
-  const restore = useResourceMutation({
-    mutation: siteOnsiteFormsUnarchiveMutation(),
-    successMessage: t(($) => $.onsiteForms.restored),
-    errorTitle,
+  const restore = useSiteOnsiteFormsUnarchive({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.onsiteForms.restored)),
+      onError: (error) => actionFeedback.error(error, errorTitle),
+    },
   })
   const pending = deactivate.isPending || archive.isPending || restore.isPending
   if (form.archivedAt) {
@@ -43,7 +48,9 @@ export function FormLifecycleActions({
       <Menu.Item
         leftSection={<IconArchiveOff size={16} />}
         disabled={pending}
-        onClick={() => restore.mutate({ path })}
+        onClick={() =>
+          restore.mutate({ workspaceId: path.workspaceId, onsiteFormId: path.onsiteFormId })
+        }
       >
         {t(($) => $.actions.unarchive)}
       </Menu.Item>
@@ -60,7 +67,11 @@ export function FormLifecycleActions({
               title: t(($) => $.onsiteForms.deactivateTitle),
               description: t(($) => $.onsiteForms.deactivateDescription),
               confirmLabel: t(($) => $.onsiteForms.deactivate),
-              onConfirm: () => deactivate.mutate({ path }),
+              onConfirm: () =>
+                deactivate.mutate({
+                  workspaceId: path.workspaceId,
+                  onsiteFormId: path.onsiteFormId,
+                }),
             })
           }
         >
@@ -75,7 +86,8 @@ export function FormLifecycleActions({
             title: t(($) => $.onsiteForms.archiveTitle),
             description: t(($) => $.onsiteForms.archiveDescription),
             confirmLabel: t(($) => $.actions.archive),
-            onConfirm: () => archive.mutate({ path }),
+            onConfirm: () =>
+              archive.mutate({ workspaceId: path.workspaceId, onsiteFormId: path.onsiteFormId }),
           })
         }
       >
