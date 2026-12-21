@@ -46,9 +46,7 @@ func (w *Workspace) RequireBroadcastSent(id externalapi.EntityID) {
 	require.EventuallyWithT(w.t, func(check *assert.CollectT) {
 		result, err := w.api.BroadcastsGet(w.t.Context(), externalapi.BroadcastsGetParams{BroadcastID: id})
 		if assert.NoError(check, err) {
-			if read, ok := result.(*externalapi.BroadcastSummaryHeaders); assert.True(check, ok) {
-				assert.Equal(check, externalapi.BroadcastSendStateSent, read.Response.SendState)
-			}
+			assert.Equal(check, externalapi.BroadcastSendStateSent, result.Response.SendState)
 		}
 	}, 30*time.Second, 250*time.Millisecond)
 }
