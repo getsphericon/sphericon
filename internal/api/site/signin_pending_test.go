@@ -143,12 +143,7 @@ func TestASubmitWithoutTheRequiredAcceptanceIsRefusedAndCanBeCorrected(t *testin
 	refused := submitPending(t, b, token, newsUnticked, termsUnticked)
 
 	require.Equal(t, http.StatusBadRequest, refused.StatusCode, refused.Body)
-	var problem struct {
-		Errors []struct {
-			Pointer string `json:"pointer"`
-			Detail  string `json:"detail"`
-		} `json:"errors"`
-	}
+	var problem siteapi.SiteError
 	require.NoError(t, json.Unmarshal([]byte(refused.Body), &problem))
 	assert.Equal(t, "accept the Terms of service to sign up", problem.Fields["signupItems[1].accepted"])
 	exists := userExists(t, env, newcomer.Email)

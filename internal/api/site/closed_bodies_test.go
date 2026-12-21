@@ -47,6 +47,7 @@ func TestSiteBroadcastRefusesAPropertyTheContractDoesNotDeclare(t *testing.T) {
 			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 			reasons := map[string]string(refused.Fields)[tc.path]
 			assert.Equal(t, unknownProperty, reasons)
+			assert.False(t, refused.Form.Set, "the field message is the user-facing refusal")
 			assert.False(t, stored, "a refused create stores nothing")
 		})
 	}

@@ -3,8 +3,11 @@ package siteerror
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"strings"
+
+	"github.com/ogen-go/ogen/ogenerrors"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/problem/response"
@@ -14,13 +17,23 @@ import (
 
 // New handles a refusal returned by a Site handler.
 func New(ctx context.Context, err error) *siteapi.SiteErrorStatusCodeWithHeaders {
-	failure := response.Of(ctx, err)
+	failure := classify(ctx, err)
 	return &siteapi.SiteErrorStatusCodeWithHeaders{StatusCode: failure.Status, Response: *body(failure)}
 }
 
 // ErrorHandler handles errors detected by the generated Site server.
 func ErrorHandler(ctx context.Context, w http.ResponseWriter, _ *http.Request, err error) {
-	Write(ctx, w, response.Of(ctx, err))
+	Write(ctx, w, classify(ctx, err))
+}
+
+func classify(ctx context.Context, err error) response.Failure {
+	failure := response.Of(ctx, err)
+	if _, ok := errors.AsType[*ogenerrors.DecodeRequestError](err); ok && failure.Status == http.StatusBadRequest {
+		// Ogen's wrapped error includes internal operation and Go type names. The classified fields
+		// carry the reason the user can act on, and response.Of already logged the full error.
+		failure.Detail = nil
+	}
+	return failure
 }
 
 // Write sends a classified failure from middleware or the Site server.
