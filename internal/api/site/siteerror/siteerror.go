@@ -27,16 +27,26 @@ func ErrorHandler(ctx context.Context, w http.ResponseWriter, _ *http.Request, e
 	Write(ctx, w, classify(ctx, err))
 }
 
+// Replace decoder diagnostics that expose Go types. Other refusals already carry
+// a message the form can display.
+func decodeDetail(code validation.Code, detail string) string {
+	switch code {
+	case validation.CodeInvalidType:
+		return "invalid value type"
+	case validation.CodeInvalidValue:
+		return "value does not match the allowed format"
+	default:
+		return detail
+	}
+}
+
 func classify(ctx context.Context, err error) response.Failure {
 	failure := response.Of(ctx, err)
 	_, decoding := errors.AsType[*ogenerrors.DecodeRequestError](err)
 	if decoding {
 		for i := range failure.Fields {
-			if failure.Fields[i].Code == validation.CodeInvalidType {
-				failure.Fields[i].Detail = "invalid value type"
-			} else if failure.Fields[i].Code == validation.CodeInvalidValue {
-				failure.Fields[i].Detail = "value does not match the allowed format"
-			}
+			field := &failure.Fields[i]
+			field.Detail = decodeDetail(field.Code, field.Detail)
 		}
 	}
 	_, security := errors.AsType[*ogenerrors.SecurityError](err)
