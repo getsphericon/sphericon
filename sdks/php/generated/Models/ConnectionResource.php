@@ -2,7 +2,6 @@
 
 namespace Sphericon\Generated\Models;
 
-use DateTime;
 use Microsoft\Kiota\Abstractions\Serialization\AdditionalDataHolder;
 use Microsoft\Kiota\Abstractions\Serialization\Parsable;
 use Microsoft\Kiota\Abstractions\Serialization\ParseNode;
@@ -106,13 +105,16 @@ class ConnectionResource implements AdditionalDataHolder, BackedModel, Parsable
             'canDelete' => fn(ParseNode $n) => $o->setCanDelete($n->getBooleanValue()),
             'canSetPause' => fn(ParseNode $n) => $o->setCanSetPause($n->getBooleanValue()),
             'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
-            'lastOrderConflictAt' => fn(ParseNode $n) => $o->setLastOrderConflictAt($n->getDateTimeValue()),
             'managed' => fn(ParseNode $n) => $o->setManaged($n->getBooleanValue()),
+            'maxPerDay' => fn(ParseNode $n) => $o->setMaxPerDay($n->getObjectValue([ConnectionResource_maxPerDay::class, 'createFromDiscriminatorValue'])),
+            'maxPerSecond' => fn(ParseNode $n) => $o->setMaxPerSecond($n->getObjectValue([ConnectionResource_maxPerSecond::class, 'createFromDiscriminatorValue'])),
             'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
             'orderSubscriptionState' => fn(ParseNode $n) => $o->setOrderSubscriptionState($n->getEnumValue(OrderSubscriptionState::class)),
             'paused' => fn(ParseNode $n) => $o->setPaused($n->getBooleanValue()),
             'providerId' => fn(ParseNode $n) => $o->setProviderId($n->getStringValue()),
+            'providerLimit' => fn(ParseNode $n) => $o->setProviderLimit($n->getObjectValue([ProviderLimitStatus::class, 'createFromDiscriminatorValue'])),
             'settingsVersion' => fn(ParseNode $n) => $o->setSettingsVersion($n->getIntegerValue()),
+            'standing' => fn(ParseNode $n) => $o->setStanding($n->getObjectValue([ConnectionStanding::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
@@ -129,18 +131,6 @@ class ConnectionResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the lastOrderConflictAt property value. When a verified order most recently conflicted with an accepted financial fact.
-     * @return DateTime|null
-    */
-    public function getLastOrderConflictAt(): ?DateTime {
-        $val = $this->getBackingStore()->get('lastOrderConflictAt');
-        if (is_null($val) || $val instanceof DateTime) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'lastOrderConflictAt'");
-    }
-
-    /**
      * Gets the managed property value. Whether the Instance operator provisioned this Connection.
      * @return bool|null
     */
@@ -150,6 +140,30 @@ class ConnectionResource implements AdditionalDataHolder, BackedModel, Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'managed'");
+    }
+
+    /**
+     * Gets the maxPerDay property value. Provider limit set on the Connection: most messages per rolling 24 hours, shared by every Integration through it; null means none set
+     * @return ConnectionResource_maxPerDay|null
+    */
+    public function getMaxPerDay(): ?ConnectionResource_maxPerDay {
+        $val = $this->getBackingStore()->get('maxPerDay');
+        if (is_null($val) || $val instanceof ConnectionResource_maxPerDay) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'maxPerDay'");
+    }
+
+    /**
+     * Gets the maxPerSecond property value. Provider limit set on the Connection: most messages per second, shared by every Integration through it (ADR 0327); null means none set
+     * @return ConnectionResource_maxPerSecond|null
+    */
+    public function getMaxPerSecond(): ?ConnectionResource_maxPerSecond {
+        $val = $this->getBackingStore()->get('maxPerSecond');
+        if (is_null($val) || $val instanceof ConnectionResource_maxPerSecond) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'maxPerSecond'");
     }
 
     /**
@@ -201,6 +215,18 @@ class ConnectionResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the providerLimit property value. The Provider limit as enforced: the lower of the one set and the quota the provider reports, the one set on a tie
+     * @return ProviderLimitStatus|null
+    */
+    public function getProviderLimit(): ?ProviderLimitStatus {
+        $val = $this->getBackingStore()->get('providerLimit');
+        if (is_null($val) || $val instanceof ProviderLimitStatus) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'providerLimit'");
+    }
+
+    /**
      * Gets the settingsVersion property value. The version of the stored account settings.
      * @return int|null
     */
@@ -213,6 +239,18 @@ class ConnectionResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the standing property value. What the provider says about this Connection's account (ADR 0327): read once for every Integration through it, never per Integration.
+     * @return ConnectionStanding|null
+    */
+    public function getStanding(): ?ConnectionStanding {
+        $val = $this->getBackingStore()->get('standing');
+        if (is_null($val) || $val instanceof ConnectionStanding) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'standing'");
+    }
+
+    /**
      * Serializes information the current object
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
@@ -221,13 +259,16 @@ class ConnectionResource implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeBooleanValue('canDelete', $this->getCanDelete());
         $writer->writeBooleanValue('canSetPause', $this->getCanSetPause());
         $writer->writeStringValue('id', $this->getId());
-        $writer->writeDateTimeValue('lastOrderConflictAt', $this->getLastOrderConflictAt());
         $writer->writeBooleanValue('managed', $this->getManaged());
+        $writer->writeObjectValue('maxPerDay', $this->getMaxPerDay());
+        $writer->writeObjectValue('maxPerSecond', $this->getMaxPerSecond());
         $writer->writeStringValue('name', $this->getName());
         $writer->writeEnumValue('orderSubscriptionState', $this->getOrderSubscriptionState());
         $writer->writeBooleanValue('paused', $this->getPaused());
         $writer->writeStringValue('providerId', $this->getProviderId());
+        $writer->writeObjectValue('providerLimit', $this->getProviderLimit());
         $writer->writeIntegerValue('settingsVersion', $this->getSettingsVersion());
+        $writer->writeObjectValue('standing', $this->getStanding());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -280,19 +321,27 @@ class ConnectionResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the lastOrderConflictAt property value. When a verified order most recently conflicted with an accepted financial fact.
-     * @param DateTime|null $value Value to set for the lastOrderConflictAt property.
-    */
-    public function setLastOrderConflictAt(?DateTime $value): void {
-        $this->getBackingStore()->set('lastOrderConflictAt', $value);
-    }
-
-    /**
      * Sets the managed property value. Whether the Instance operator provisioned this Connection.
      * @param bool|null $value Value to set for the managed property.
     */
     public function setManaged(?bool $value): void {
         $this->getBackingStore()->set('managed', $value);
+    }
+
+    /**
+     * Sets the maxPerDay property value. Provider limit set on the Connection: most messages per rolling 24 hours, shared by every Integration through it; null means none set
+     * @param ConnectionResource_maxPerDay|null $value Value to set for the maxPerDay property.
+    */
+    public function setMaxPerDay(?ConnectionResource_maxPerDay $value): void {
+        $this->getBackingStore()->set('maxPerDay', $value);
+    }
+
+    /**
+     * Sets the maxPerSecond property value. Provider limit set on the Connection: most messages per second, shared by every Integration through it (ADR 0327); null means none set
+     * @param ConnectionResource_maxPerSecond|null $value Value to set for the maxPerSecond property.
+    */
+    public function setMaxPerSecond(?ConnectionResource_maxPerSecond $value): void {
+        $this->getBackingStore()->set('maxPerSecond', $value);
     }
 
     /**
@@ -328,11 +377,27 @@ class ConnectionResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Sets the providerLimit property value. The Provider limit as enforced: the lower of the one set and the quota the provider reports, the one set on a tie
+     * @param ProviderLimitStatus|null $value Value to set for the providerLimit property.
+    */
+    public function setProviderLimit(?ProviderLimitStatus $value): void {
+        $this->getBackingStore()->set('providerLimit', $value);
+    }
+
+    /**
      * Sets the settingsVersion property value. The version of the stored account settings.
      * @param int|null $value Value to set for the settingsVersion property.
     */
     public function setSettingsVersion(?int $value): void {
         $this->getBackingStore()->set('settingsVersion', $value);
+    }
+
+    /**
+     * Sets the standing property value. What the provider says about this Connection's account (ADR 0327): read once for every Integration through it, never per Integration.
+     * @param ConnectionStanding|null $value Value to set for the standing property.
+    */
+    public function setStanding(?ConnectionStanding $value): void {
+        $this->getBackingStore()->set('standing', $value);
     }
 
 }

@@ -47,6 +47,8 @@ const (
 	EdgeWorkspace = "workspace"
 	// EdgeOnsiteForm holds the string denoting the onsite_form edge name in mutations.
 	EdgeOnsiteForm = "onsite_form"
+	// EdgeSegment holds the string denoting the segment edge name in mutations.
+	EdgeSegment = "segment"
 	// Table holds the table name of the onsiteformversion in the database.
 	Table = "onsite_form_versions"
 	// WorkspaceTable is the table that holds the workspace relation/edge.
@@ -63,6 +65,13 @@ const (
 	OnsiteFormInverseTable = "onsite_forms"
 	// OnsiteFormColumn is the table column denoting the onsite_form relation/edge.
 	OnsiteFormColumn = "onsite_form_id"
+	// SegmentTable is the table that holds the segment relation/edge.
+	SegmentTable = "onsite_form_versions"
+	// SegmentInverseTable is the table name for the Segment entity.
+	// It exists in this package in order to avoid circular dependency with the "segment" package.
+	SegmentInverseTable = "segments"
+	// SegmentColumn is the table column denoting the segment relation/edge.
+	SegmentColumn = "segment_id"
 )
 
 // Columns holds all SQL columns for onsiteformversion fields.
@@ -202,6 +211,13 @@ func ByOnsiteFormField(field string, opts ...sql.OrderTermOption) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newOnsiteFormStep(), sql.OrderByField(field, opts...))
 	}
 }
+
+// BySegmentField orders the results by segment field.
+func BySegmentField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newSegmentStep(), sql.OrderByField(field, opts...))
+	}
+}
 func newWorkspaceStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -216,6 +232,13 @@ func newOnsiteFormStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, true, OnsiteFormTable, OnsiteFormColumn),
 	)
 }
+func newSegmentStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(SegmentInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, false, SegmentTable, SegmentColumn),
+	)
+}
 
 // ReadsOf_<function> names the entities the edge helper reads besides its source.
 // Has on a source-owned foreign key checks its nullability in the source table alone.
@@ -226,4 +249,7 @@ const (
 	ReadsOf_HasOnsiteForm     = ""
 	ReadsOf_HasOnsiteFormWith = "OnsiteForm"
 	ReadsOf_ByOnsiteFormField = "OnsiteForm"
+	ReadsOf_HasSegment        = ""
+	ReadsOf_HasSegmentWith    = "Segment"
+	ReadsOf_BySegmentField    = "Segment"
 )

@@ -23,6 +23,10 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         No_integration,
         #pragma warning restore CS1591
+        [EnumMember(Value = "no_connection")]
+        #pragma warning disable CS1591
+        No_connection,
+        #pragma warning restore CS1591
         [EnumMember(Value = "unverified_domain")]
         #pragma warning disable CS1591
         Unverified_domain,

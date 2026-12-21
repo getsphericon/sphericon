@@ -1134,6 +1134,15 @@
   workspace_id: 974030
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
+# The Condition of its version 1 names a Tag the Workspace does not have (one deleted since): it no longer compiles.
+- id: 974031
+  revision: 1
+  version: 1
+  name: Names a deleted Tag
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"deleted-since","operator":"has"}]}'
+  workspace_id: 974030
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
 
 - id: 940000
   revision: 1

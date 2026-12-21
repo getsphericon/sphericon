@@ -11,6 +11,8 @@ import {
   handleSiteConnectionsList,
   handleSiteConnectionsPause,
   handleSiteConnectionsGetOrderImport,
+  handleSiteConnectionsAcknowledgeStoreOrderEvent,
+  handleSiteConnectionsDiscardStoreOrderEvent,
   handleSiteConnectionsListStoreOrderEvents,
   handleSiteConnectionsRunOrderImport,
   handleSiteConnectionsPutOrderSubscription,
@@ -24,7 +26,13 @@ import type {
 } from '../../../generated/site/types.gen.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/data-sources/stores/new.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
-import { SHOPIFY_SETUP_PROVIDER, testId, workspace } from '../../../test/payloads.ts'
+import {
+  SHOPIFY_SETUP_PROVIDER,
+  noProviderLimit,
+  standing,
+  testId,
+  workspace,
+} from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
@@ -41,6 +49,9 @@ const store: ConnectionDetails = {
   canSetPause: true,
   canDelete: true,
   orderSubscriptionState: 'inactive',
+  ...noProviderLimit(),
+  standing: standing(),
+  waitingOrderEvents: 0,
   needsAttention: false,
   oauthMetadata: {
     account: 'example-store.myshopify.com',
@@ -48,6 +59,20 @@ const store: ConnectionDetails = {
     grantedScopes: ['read_orders'],
   },
 }
+
+test('a paused store says how many deliveries wait for its resume', async () => {
+  worker.use(
+    handleSiteConnectionsCatalog({ body: [SHOPIFY_SETUP_PROVIDER] }),
+    handleSiteWorkspacesList({ body: [workspace({ role: 'member' })] }),
+    handleSiteConnectionsList({ body: [store] }),
+    handleSiteConnectionsGet({ body: { ...store, paused: true, waitingOrderEvents: 3 } }),
+  )
+
+  const { screen } = await openStore()
+  await expect
+    .element(screen.getByText('3 order deliveries are waiting for the connection to resume.'))
+    .toBeVisible()
+})
 
 async function openStore(providerId = store.providerId) {
   worker.use(handleSiteDataSourcesList({ body: [] }))
@@ -358,4 +383,99 @@ test('a store whose setup is not OAuth offers no revoke and no callback verifica
   await expect
     .element(screen.getByRole('menuitem', { name: 'Revoke authorization' }))
     .not.toBeInTheDocument()
+})
+
+test('a Member who manages Connections discards a failed delivery and acknowledges a Conflict', async () => {
+  const settled: string[] = []
+  worker.use(
+    handleSiteConnectionsCatalog({ body: [SHOPIFY_SETUP_PROVIDER] }),
+    handleSiteWorkspacesList({ body: [workspace({ permissions: ['integrations:manage'] })] }),
+    handleSiteConnectionsList({ body: [store] }),
+    handleSiteConnectionsGet({ body: { ...store, orderSubscriptionState: 'active' } }),
+    handleSiteConnectionsGetOrderImport({
+      body: { started: true, complete: true, processed: 12 },
+    }),
+    handleSiteConnectionsListStoreOrderEvents({
+      body: {
+        items: [
+          {
+            id: testId(57),
+            kind: 'order.paid',
+            outcome: 'failed',
+            receivedAt: '2026-12-17T11:00:00Z',
+          },
+          {
+            id: testId(56),
+            kind: 'order.paid',
+            outcome: 'conflict',
+            receivedAt: '2026-12-17T10:00:00Z',
+          },
+          {
+            id: testId(55),
+            kind: 'order.paid',
+            outcome: 'conflict',
+            receivedAt: '2026-12-17T09:00:00Z',
+            acknowledgedAt: '2026-12-17T09:30:00Z',
+          },
+        ],
+      },
+    }),
+    handleSiteConnectionsDiscardStoreOrderEvent(({ params }) => {
+      settled.push(`discard ${params.eventId}`)
+      return new HttpResponse(null, { status: 204 })
+    }),
+    handleSiteConnectionsAcknowledgeStoreOrderEvent(({ params }) => {
+      settled.push(`acknowledge ${params.eventId}`)
+      return new HttpResponse(null, { status: 204 })
+    }),
+  )
+
+  const { screen } = await openStore()
+  await expect.element(screen.getByRole('button', { name: 'Acknowledge' })).toBeVisible()
+  // A discard asks first: cancelling keeps the delivery, confirming drops it.
+  const failed = screen.getByRole('row', { name: /Processing retries exhausted/ })
+  await failed.getByRole('button', { name: 'More actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Discard' }).click()
+  await screen.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click()
+  await screen.getByRole('button', { name: 'Acknowledge' }).click()
+  await expect.poll(() => settled).toEqual([`acknowledge ${testId(56)}`])
+  await failed.getByRole('button', { name: 'More actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Discard' }).click()
+  await screen.getByRole('dialog').getByRole('button', { name: 'Discard' }).click()
+  await expect.poll(() => settled).toEqual([`acknowledge ${testId(56)}`, `discard ${testId(57)}`])
+})
+
+test('a Member without the right to manage Connections sees no delivery to settle', async () => {
+  worker.use(
+    handleSiteConnectionsCatalog({ body: [SHOPIFY_SETUP_PROVIDER] }),
+    handleSiteWorkspacesList({ body: [workspace({ role: 'member' })] }),
+    handleSiteConnectionsList({ body: [store] }),
+    handleSiteConnectionsGet({ body: store }),
+    handleSiteConnectionsGetOrderImport({
+      body: { started: false, complete: false, processed: 0 },
+    }),
+    handleSiteConnectionsListStoreOrderEvents({
+      body: {
+        items: [
+          {
+            id: testId(57),
+            kind: 'order.paid',
+            outcome: 'failed',
+            receivedAt: '2026-12-17T11:00:00Z',
+          },
+          {
+            id: testId(56),
+            kind: 'order.paid',
+            outcome: 'conflict',
+            receivedAt: '2026-12-17T10:00:00Z',
+          },
+        ],
+      },
+    }),
+  )
+
+  const { screen } = await openStore()
+  await expect.element(screen.getByRole('heading', { name: 'Authentication' })).toBeVisible()
+  await expect.element(screen.getByText('Processing retries exhausted')).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Acknowledge' })).not.toBeInTheDocument()
 })

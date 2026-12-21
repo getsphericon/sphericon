@@ -40,6 +40,7 @@ import (
 var _ = db.Declare(
 	db.Fault("invitations_pending_workspace_email",
 		"Invite writes with ON CONFLICT on it: a second invite of the address renews its pending Invitation"),
+	db.Fault("invitation_token_hash", "a token is 32 random bytes"),
 )
 
 // InviteTokenTTL is how long an invitation link stays valid.

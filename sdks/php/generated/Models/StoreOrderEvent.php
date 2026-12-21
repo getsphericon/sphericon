@@ -39,6 +39,30 @@ class StoreOrderEvent implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the acknowledgedAt property value. When a Member acknowledged this Conflict; only a conflicting delivery has it.
+     * @return DateTime|null
+    */
+    public function getAcknowledgedAt(): ?DateTime {
+        $val = $this->getBackingStore()->get('acknowledgedAt');
+        if (is_null($val) || $val instanceof DateTime) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'acknowledgedAt'");
+    }
+
+    /**
+     * Gets the acknowledgedBy property value. The User id of the Member who acknowledged this Conflict; absent once that User is erased.
+     * @return string|null
+    */
+    public function getAcknowledgedBy(): ?string {
+        $val = $this->getBackingStore()->get('acknowledgedBy');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'acknowledgedBy'");
+    }
+
+    /**
      * Gets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
      * @return array<string, mixed>|null
     */
@@ -66,6 +90,8 @@ class StoreOrderEvent implements AdditionalDataHolder, BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
+            'acknowledgedAt' => fn(ParseNode $n) => $o->setAcknowledgedAt($n->getDateTimeValue()),
+            'acknowledgedBy' => fn(ParseNode $n) => $o->setAcknowledgedBy($n->getStringValue()),
             'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
             'kind' => fn(ParseNode $n) => $o->setKind($n->getStringValue()),
             'outcome' => fn(ParseNode $n) => $o->setOutcome($n->getEnumValue(StoreOrderEventOutcome::class)),
@@ -126,11 +152,29 @@ class StoreOrderEvent implements AdditionalDataHolder, BackedModel, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
+        $writer->writeDateTimeValue('acknowledgedAt', $this->getAcknowledgedAt());
+        $writer->writeStringValue('acknowledgedBy', $this->getAcknowledgedBy());
         $writer->writeStringValue('id', $this->getId());
         $writer->writeStringValue('kind', $this->getKind());
         $writer->writeEnumValue('outcome', $this->getOutcome());
         $writer->writeDateTimeValue('receivedAt', $this->getReceivedAt());
         $writer->writeAdditionalData($this->getAdditionalData());
+    }
+
+    /**
+     * Sets the acknowledgedAt property value. When a Member acknowledged this Conflict; only a conflicting delivery has it.
+     * @param DateTime|null $value Value to set for the acknowledgedAt property.
+    */
+    public function setAcknowledgedAt(?DateTime $value): void {
+        $this->getBackingStore()->set('acknowledgedAt', $value);
+    }
+
+    /**
+     * Sets the acknowledgedBy property value. The User id of the Member who acknowledged this Conflict; absent once that User is erased.
+     * @param string|null $value Value to set for the acknowledgedBy property.
+    */
+    public function setAcknowledgedBy(?string $value): void {
+        $this->getBackingStore()->set('acknowledgedBy', $value);
     }
 
     /**

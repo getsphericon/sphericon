@@ -28,6 +28,7 @@ import {
   madeUpBotProvider,
   madeUpBuiltInProvider,
   madeUpProvider,
+  refusedStanding,
 } from '../../../test/sendingProviders.ts'
 import { worker } from '../../../test/worker.ts'
 import { SendingProviderPage } from './sending-provider.tsx'
@@ -60,8 +61,27 @@ async function renderProvider(
   return { screen, workspaceId: workspace.id }
 }
 
+test('an account the provider stopped says why it holds its senders', async () => {
+  const stopped = connection(10, 'fixture-sender', {
+    name: 'Main workspace',
+    standing: {
+      ...refusedStanding,
+      refusedAt: null,
+      enforcement: 'shutdown',
+      hold: 'provider_stopped',
+    },
+  })
+  const { screen } = await renderProvider('fixture-sender', { connections: [stopped] })
+
+  const row = screen.getByRole('row', { name: /Main workspace/ })
+  await expect.element(row.getByText('Stopped by the provider')).toBeVisible()
+})
+
 test('shows the accounts of a made-up Provider by its noun, each with its senders', async () => {
-  const main = connection(10, 'fixture-sender', { name: 'Main workspace' })
+  const main = connection(10, 'fixture-sender', {
+    name: 'Main workspace',
+    standing: refusedStanding,
+  })
   const paused = connection(11, 'fixture-sender', { name: 'Old workspace', paused: true })
   const { screen, workspaceId } = await renderProvider('fixture-sender', {
     connections: [main, paused, connection(12, 'fixture-bot', { name: 'News bot' })],
@@ -79,7 +99,7 @@ test('shows the accounts of a made-up Provider by its noun, each with its sender
           address: '+15550100',
           channel: 'sms',
         },
-        { authorizationRefused: true },
+        { connectionHold: 'provider_refused' },
       ),
     ],
   })
@@ -166,7 +186,6 @@ test("a Built-in provider's page lists its senders and adds one", async () => {
   // A Built-in provider's sender has no account to open: its actions are in its row's menu.
   await row.getByRole('button', { name: /actions/i }).click()
   await expect.element(screen.getByRole('menuitem', { name: 'Disable sender' })).toBeVisible()
-  await expect.element(screen.getByRole('menuitem', { name: 'Provider limit' })).toBeVisible()
   await expect
     .element(screen.getByRole('menuitem', { name: 'Make default' }))
     .not.toBeInTheDocument()

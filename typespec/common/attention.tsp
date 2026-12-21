@@ -8,11 +8,11 @@ enum AttentionKind {
   /** SES reports a custom MAIL FROM failure or its DNS records are missing. The MX failure policy determines severity. */
   sendingDomainEnvelopeBroken,
 
-  /** The provider has stopped the Integration's account: every send through it is held (ADR 0067) */
-  integrationProviderStopped,
+  /** The provider has stopped the Connection's account: every send through it, by every Integration of the Connection, is held (ADR 0067, ADR 0327). The item is about the Connection. */
+  connectionProviderStopped,
 
-  /** The provider refused the Integration's credentials at send time (a revoked bot token): every send through it is held until its Connection gets working ones or it is saved again */
-  integrationProviderRefused,
+  /** The provider refused the Connection's credentials at send time (a revoked bot token): every send through it, by every Integration of the Connection, is held until the Connection gets working ones (ADR 0327). The item is about the Connection. */
+  connectionProviderRefused,
 
   /** A Broadcast is held by a check of its own: no Integration can send it, its Sending domain is
    * not verified, or its provider stopped the account. `holdReason` says which. */
@@ -29,7 +29,7 @@ enum AttentionKind {
   /** The Workspace sent its Send cap over the last 24 hours: sending is deferred until it refills */
   sendCapSpent,
 
-  /** An Integration sent its Provider limit over the last 24 hours */
+  /** A Connection sent its Provider limit over the last 24 hours: one item per Connection however many Integrations go through it. The item is about the Connection. */
   providerLimitSpent,
 
   /** A Broadcast scheduled within the next 24 hours that the Workspace's Send cap will not let out
@@ -37,11 +37,11 @@ enum AttentionKind {
    * and finishes at `estimatedCompletionAt`. `count` is its estimated audience. */
   scheduledBroadcastOverSendCap,
 
-  /** The provider has the Integration's account under review; it still sends */
-  integrationProviderProbation,
+  /** The provider has the Connection's account under review; it still sends. The item is about the Connection. */
+  connectionProviderProbation,
 
-  /** The provider keeps the Integration's account in its sandbox: it sends only to verified addresses */
-  integrationProviderSandbox,
+  /** The provider keeps the Connection's account in its sandbox: it sends only to verified addresses. The item is about the Connection. */
+  connectionProviderSandbox,
 
   /** Runs of an Automation failed in the last 7 days; `count` says how many */
   enrollmentsFailed,

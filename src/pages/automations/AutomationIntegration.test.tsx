@@ -30,6 +30,8 @@ import {
   emailIntegration,
   genericEmailConfig,
   page,
+  noProviderLimit,
+  standing,
   stepId,
   testId,
   workspace,
@@ -133,6 +135,8 @@ test('sets a sender up in another tab, keeps the unsaved step, and lists the new
     canSetPause: true,
     canDelete: true,
     orderSubscriptionState: 'inactive',
+    ...noProviderLimit(),
+    standing: standing(),
   }
   const sender = emailIntegration(testId(30), 'Newsletter', {
     isDefault: true,

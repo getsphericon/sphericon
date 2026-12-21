@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
+	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
@@ -60,9 +61,11 @@ type OnsiteFormVersionEdges struct {
 	Workspace *Workspace `json:"workspace,omitempty"`
 	// OnsiteForm holds the value of the onsite_form edge.
 	OnsiteForm *OnsiteForm `json:"onsite_form,omitempty"`
+	// Segment holds the value of the segment edge.
+	Segment *Segment `json:"segment,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [2]bool
+	loadedTypes [3]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -85,6 +88,17 @@ func (e OnsiteFormVersionEdges) OnsiteFormOrErr() (*OnsiteForm, error) {
 		return nil, &NotFoundError{label: onsiteform.Label}
 	}
 	return nil, &NotLoadedError{edge: "onsite_form"}
+}
+
+// SegmentOrErr returns the Segment value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e OnsiteFormVersionEdges) SegmentOrErr() (*Segment, error) {
+	if e.Segment != nil {
+		return e.Segment, nil
+	} else if e.loadedTypes[2] {
+		return nil, &NotFoundError{label: segment.Label}
+	}
+	return nil, &NotLoadedError{edge: "segment"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -228,6 +242,11 @@ func (_m *OnsiteFormVersion) QueryWorkspace() *WorkspaceQuery {
 // QueryOnsiteForm queries the "onsite_form" edge of the OnsiteFormVersion entity.
 func (_m *OnsiteFormVersion) QueryOnsiteForm() *OnsiteFormQuery {
 	return NewOnsiteFormVersionClient(_m.config).QueryOnsiteForm(_m)
+}
+
+// QuerySegment queries the "segment" edge of the OnsiteFormVersion entity.
+func (_m *OnsiteFormVersion) QuerySegment() *SegmentQuery {
+	return NewOnsiteFormVersionClient(_m.config).QuerySegment(_m)
 }
 
 // Update returns a builder for updating this OnsiteFormVersion.

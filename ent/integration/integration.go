@@ -44,18 +44,12 @@ const (
 	FieldEnabled = "enabled"
 	// FieldIsDefault holds the string denoting the is_default field in the database.
 	FieldIsDefault = "is_default"
-	// FieldMaxPerSecond holds the string denoting the max_per_second field in the database.
-	FieldMaxPerSecond = "max_per_second"
-	// FieldMaxPerDay holds the string denoting the max_per_day field in the database.
-	FieldMaxPerDay = "max_per_day"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
 	// EdgeConnection holds the string denoting the connection edge name in mutations.
 	EdgeConnection = "connection"
 	// EdgeTestSendReceipts holds the string denoting the test_send_receipts edge name in mutations.
 	EdgeTestSendReceipts = "test_send_receipts"
-	// EdgeProviderLimiter holds the string denoting the provider_limiter edge name in mutations.
-	EdgeProviderLimiter = "provider_limiter"
 	// EdgeProviderState holds the string denoting the provider_state edge name in mutations.
 	EdgeProviderState = "provider_state"
 	// EdgeCapturedMessages holds the string denoting the captured_messages edge name in mutations.
@@ -89,13 +83,6 @@ const (
 	TestSendReceiptsInverseTable = "test_send_receipts"
 	// TestSendReceiptsColumn is the table column denoting the test_send_receipts relation/edge.
 	TestSendReceiptsColumn = "integration_id"
-	// ProviderLimiterTable is the table that holds the provider_limiter relation/edge.
-	ProviderLimiterTable = "provider_limiters"
-	// ProviderLimiterInverseTable is the table name for the ProviderLimiter entity.
-	// It exists in this package in order to avoid circular dependency with the "providerlimiter" package.
-	ProviderLimiterInverseTable = "provider_limiters"
-	// ProviderLimiterColumn is the table column denoting the provider_limiter relation/edge.
-	ProviderLimiterColumn = "integration_id"
 	// ProviderStateTable is the table that holds the provider_state relation/edge.
 	ProviderStateTable = "integration_provider_state"
 	// ProviderStateInverseTable is the table name for the IntegrationProviderState entity.
@@ -150,8 +137,6 @@ var Columns = []string{
 	FieldIngestKey,
 	FieldEnabled,
 	FieldIsDefault,
-	FieldMaxPerSecond,
-	FieldMaxPerDay,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -181,10 +166,6 @@ var (
 	IngestKeyValidator func(string) error
 	// DefaultIsDefault holds the default value on creation for the "is_default" field.
 	DefaultIsDefault bool
-	// MaxPerSecondValidator is a validator for the "max_per_second" field. It is called by the builders before save.
-	MaxPerSecondValidator func(int) error
-	// MaxPerDayValidator is a validator for the "max_per_day" field. It is called by the builders before save.
-	MaxPerDayValidator func(int) error
 )
 
 // ChannelValidator is a validator for the "channel" field enum values. It is called by the builders before save.
@@ -275,16 +256,6 @@ func ByIsDefault(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldIsDefault, opts...).ToFunc()
 }
 
-// ByMaxPerSecond orders the results by the max_per_second field.
-func ByMaxPerSecond(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldMaxPerSecond, opts...).ToFunc()
-}
-
-// ByMaxPerDay orders the results by the max_per_day field.
-func ByMaxPerDay(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldMaxPerDay, opts...).ToFunc()
-}
-
 // ByWorkspaceField orders the results by workspace field.
 func ByWorkspaceField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -310,13 +281,6 @@ func ByTestSendReceiptsCount(opts ...sql.OrderTermOption) OrderOption {
 func ByTestSendReceipts(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newTestSendReceiptsStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
-
-// ByProviderLimiterField orders the results by provider_limiter field.
-func ByProviderLimiterField(field string, opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newProviderLimiterStep(), sql.OrderByField(field, opts...))
 	}
 }
 
@@ -403,13 +367,6 @@ func newTestSendReceiptsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, TestSendReceiptsTable, TestSendReceiptsColumn),
 	)
 }
-func newProviderLimiterStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(ProviderLimiterInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2O, false, ProviderLimiterTable, ProviderLimiterColumn),
-	)
-}
 func newProviderStateStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -459,9 +416,6 @@ const (
 	ReadsOf_HasTestSendReceiptsWith = "TestSendReceipt"
 	ReadsOf_ByTestSendReceiptsCount = "TestSendReceipt"
 	ReadsOf_ByTestSendReceipts      = "TestSendReceipt"
-	ReadsOf_HasProviderLimiter      = "ProviderLimiter"
-	ReadsOf_HasProviderLimiterWith  = "ProviderLimiter"
-	ReadsOf_ByProviderLimiterField  = "ProviderLimiter"
 	ReadsOf_HasProviderState        = "IntegrationProviderState"
 	ReadsOf_HasProviderStateWith    = "IntegrationProviderState"
 	ReadsOf_ByProviderStateField    = "IntegrationProviderState"

@@ -29,6 +29,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
+	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/contactdate"
@@ -74,7 +75,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/providerlimiter"
 	"github.com/getsphericon/sphericon/ent/provideroauthattempt"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/ruleauthor"
@@ -617,19 +617,6 @@ func (s *Scoped) refusedParentsWorkspace(ctx context.Context, err error, ms ...*
 		if len(ids) > 0 {
 			if n, countErr := s.c.KnownHost.Query().Where(knownhost.IDIn(ids...), knownhost.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
 				return fmt.Errorf("known_hosts: KnownHost: %w", ErrNotInWorkspace)
-			}
-		}
-	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.ProviderLimitersIDs()...)
-		}
-		slices.Sort(ids)
-		ids = slices.Compact(ids)
-		if len(ids) > 0 {
-			if n, countErr := s.c.ProviderLimiter.Query().Where(providerlimiter.IDIn(ids...), providerlimiter.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
-				return fmt.Errorf("provider_limiters: ProviderLimiter: %w", ErrNotInWorkspace)
 			}
 		}
 	}
@@ -1345,6 +1332,19 @@ func (s *Scoped) refusedParentsWorkspace(ctx context.Context, err error, ms ...*
 		if len(ids) > 0 {
 			if n, countErr := s.c.IntegrationProviderState.Query().Where(integrationproviderstate.IDIn(ids...), integrationproviderstate.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
 				return fmt.Errorf("integration_provider_states: IntegrationProviderState: %w", ErrNotInWorkspace)
+			}
+		}
+	}
+	{
+		var ids []int64
+		for _, m := range ms {
+			ids = append(ids, m.ConnectionProviderStatesIDs()...)
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.ConnectionProviderState.Query().Where(connectionproviderstate.IDIn(ids...), connectionproviderstate.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("connection_provider_states: ConnectionProviderState: %w", ErrNotInWorkspace)
 			}
 		}
 	}

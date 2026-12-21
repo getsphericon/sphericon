@@ -58,6 +58,8 @@ type Tx struct {
 	Connection *ConnectionClient
 	// ConnectionLimiter is the client for interacting with the ConnectionLimiter builders.
 	ConnectionLimiter *ConnectionLimiterClient
+	// ConnectionProviderState is the client for interacting with the ConnectionProviderState builders.
+	ConnectionProviderState *ConnectionProviderStateClient
 	// ConsentRecord is the client for interacting with the ConsentRecord builders.
 	ConsentRecord *ConsentRecordClient
 	// ConsentStamp is the client for interacting with the ConsentStamp builders.
@@ -178,8 +180,6 @@ type Tx struct {
 	PendingSignup *PendingSignupClient
 	// PrivateRelayRange is the client for interacting with the PrivateRelayRange builders.
 	PrivateRelayRange *PrivateRelayRangeClient
-	// ProviderLimiter is the client for interacting with the ProviderLimiter builders.
-	ProviderLimiter *ProviderLimiterClient
 	// ProviderOAuthAttempt is the client for interacting with the ProviderOAuthAttempt builders.
 	ProviderOAuthAttempt *ProviderOAuthAttemptClient
 	// RecipientDomain is the client for interacting with the RecipientDomain builders.
@@ -437,6 +437,7 @@ func (tx *Tx) init() {
 	tx.Confirmation = NewConfirmationClient(tx.config)
 	tx.Connection = NewConnectionClient(tx.config)
 	tx.ConnectionLimiter = NewConnectionLimiterClient(tx.config)
+	tx.ConnectionProviderState = NewConnectionProviderStateClient(tx.config)
 	tx.ConsentRecord = NewConsentRecordClient(tx.config)
 	tx.ConsentStamp = NewConsentStampClient(tx.config)
 	tx.Contact = NewContactClient(tx.config)
@@ -497,7 +498,6 @@ func (tx *Tx) init() {
 	tx.PasskeyChallenge = NewPasskeyChallengeClient(tx.config)
 	tx.PendingSignup = NewPendingSignupClient(tx.config)
 	tx.PrivateRelayRange = NewPrivateRelayRangeClient(tx.config)
-	tx.ProviderLimiter = NewProviderLimiterClient(tx.config)
 	tx.ProviderOAuthAttempt = NewProviderOAuthAttemptClient(tx.config)
 	tx.RecipientDomain = NewRecipientDomainClient(tx.config)
 	tx.RecoveryCode = NewRecoveryCodeClient(tx.config)

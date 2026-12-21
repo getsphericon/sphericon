@@ -1426,6 +1426,9 @@ const (
 	RoleOf_ConnectionClient_QueryLimiter          = RoleRead
 	RoleOf_Connection_QueryLimiter                = RoleRead
 	RoleOf_ConnectionQuery_QueryLimiter           = RoleRead
+	RoleOf_ConnectionClient_QueryProviderState    = RoleRead
+	RoleOf_Connection_QueryProviderState          = RoleRead
+	RoleOf_ConnectionQuery_QueryProviderState     = RoleRead
 	RoleOf_Connection_Update                      = RoleStart
 )
 
@@ -1492,6 +1495,61 @@ const (
 	RoleOf_ConnectionLimiterCreate_OnConflictColumns     = RoleStart
 	RoleOf_ConnectionLimiterCreateBulk_OnConflict        = RoleStart
 	RoleOf_ConnectionLimiterCreateBulk_OnConflictColumns = RoleStart
+)
+
+// The types ent generates for ConnectionProviderState.
+const (
+	TypeOf_ConnectionProviderState             = TypeEntity
+	TypeOf_ConnectionProviderStates            = TypeOther
+	TypeOf_ConnectionProviderStateEdges        = TypeOther
+	EntityOf_ConnectionProviderStateEdges      = "ConnectionProviderState"
+	TypeOf_ConnectionProviderStateMutation     = TypeOther
+	TypeOf_ConnectionProviderStateClient       = TypeClient
+	TypeOf_ConnectionProviderStateQuery        = TypeQuery
+	TypeOf_ConnectionProviderStateSelect       = TypeQuery
+	TypeOf_ConnectionProviderStateGroupBy      = TypeQuery
+	TypeOf_ConnectionProviderStateCreate       = TypeCreate
+	TypeOf_ConnectionProviderStateCreateBulk   = TypeCreate
+	TypeOf_ConnectionProviderStateUpdate       = TypeUpdate
+	TypeOf_ConnectionProviderStateUpdateOne    = TypeUpdate
+	TypeOf_ConnectionProviderStateDelete       = TypeDelete
+	TypeOf_ConnectionProviderStateDeleteOne    = TypeDelete
+	EntityOf_ConnectionProviderStates          = "ConnectionProviderState"
+	EntityOf_ConnectionProviderState           = "ConnectionProviderState"
+	EntityOf_ConnectionProviderStateMutation   = "ConnectionProviderState"
+	EntityOf_ConnectionProviderStateClient     = "ConnectionProviderState"
+	EntityOf_ConnectionProviderStateQuery      = "ConnectionProviderState"
+	EntityOf_ConnectionProviderStateSelect     = "ConnectionProviderState"
+	EntityOf_ConnectionProviderStateGroupBy    = "ConnectionProviderState"
+	EntityOf_ConnectionProviderStateCreate     = "ConnectionProviderState"
+	EntityOf_ConnectionProviderStateCreateBulk = "ConnectionProviderState"
+	EntityOf_ConnectionProviderStateUpdate     = "ConnectionProviderState"
+	EntityOf_ConnectionProviderStateUpdateOne  = "ConnectionProviderState"
+	EntityOf_ConnectionProviderStateDelete     = "ConnectionProviderState"
+	EntityOf_ConnectionProviderStateDeleteOne  = "ConnectionProviderState"
+)
+
+// The reads and the writes ent's methods for ConnectionProviderState start.
+const (
+	RoleOf_ConnectionProviderStateClient_Create          = RoleStart
+	RoleOf_ConnectionProviderStateClient_CreateBulk      = RoleStart
+	RoleOf_ConnectionProviderStateClient_MapCreateBulk   = RoleStart
+	RoleOf_ConnectionProviderStateClient_Update          = RoleStart
+	RoleOf_ConnectionProviderStateClient_UpdateOne       = RoleStart
+	RoleOf_ConnectionProviderStateClient_Delete          = RoleStart
+	RoleOf_ConnectionProviderStateClient_Query           = RoleRead
+	RoleOf_ConnectionProviderStateClient_UpdateOneID     = RoleStart
+	RoleOf_ConnectionProviderStateClient_DeleteOne       = RoleStart
+	RoleOf_ConnectionProviderStateClient_DeleteOneID     = RoleStart
+	RoleOf_ConnectionProviderStateClient_Get             = RoleRead
+	RoleOf_ConnectionProviderStateClient_GetX            = RoleRead
+	RoleOf_ConnectionProviderStateClient_QueryWorkspace  = RoleRead
+	RoleOf_ConnectionProviderState_QueryWorkspace        = RoleRead
+	RoleOf_ConnectionProviderStateQuery_QueryWorkspace   = RoleRead
+	RoleOf_ConnectionProviderStateClient_QueryConnection = RoleRead
+	RoleOf_ConnectionProviderState_QueryConnection       = RoleRead
+	RoleOf_ConnectionProviderStateQuery_QueryConnection  = RoleRead
+	RoleOf_ConnectionProviderState_Update                = RoleStart
 )
 
 // The types ent generates for ConsentRecord.
@@ -3533,9 +3591,6 @@ const (
 	RoleOf_IntegrationClient_QueryTestSendReceipts = RoleRead
 	RoleOf_Integration_QueryTestSendReceipts       = RoleRead
 	RoleOf_IntegrationQuery_QueryTestSendReceipts  = RoleRead
-	RoleOf_IntegrationClient_QueryProviderLimiter  = RoleRead
-	RoleOf_Integration_QueryProviderLimiter        = RoleRead
-	RoleOf_IntegrationQuery_QueryProviderLimiter   = RoleRead
 	RoleOf_IntegrationClient_QueryProviderState    = RoleRead
 	RoleOf_Integration_QueryProviderState          = RoleRead
 	RoleOf_IntegrationQuery_QueryProviderState     = RoleRead
@@ -4593,6 +4648,9 @@ const (
 	RoleOf_OnsiteFormVersionClient_QueryOnsiteForm = RoleRead
 	RoleOf_OnsiteFormVersion_QueryOnsiteForm       = RoleRead
 	RoleOf_OnsiteFormVersionQuery_QueryOnsiteForm  = RoleRead
+	RoleOf_OnsiteFormVersionClient_QuerySegment    = RoleRead
+	RoleOf_OnsiteFormVersion_QuerySegment          = RoleRead
+	RoleOf_OnsiteFormVersionQuery_QuerySegment     = RoleRead
 	RoleOf_OnsiteFormVersion_Update                = RoleStart
 )
 
@@ -5146,71 +5204,6 @@ const (
 	RoleOf_PrivateRelayRangeClient_Get           = RoleRead
 	RoleOf_PrivateRelayRangeClient_GetX          = RoleRead
 	RoleOf_PrivateRelayRange_Update              = RoleStart
-)
-
-// The types ent generates for ProviderLimiter.
-const (
-	TypeOf_ProviderLimiter             = TypeEntity
-	TypeOf_ProviderLimiters            = TypeOther
-	TypeOf_ProviderLimiterEdges        = TypeOther
-	EntityOf_ProviderLimiterEdges      = "ProviderLimiter"
-	TypeOf_ProviderLimiterMutation     = TypeOther
-	TypeOf_ProviderLimiterClient       = TypeClient
-	TypeOf_ProviderLimiterQuery        = TypeQuery
-	TypeOf_ProviderLimiterSelect       = TypeQuery
-	TypeOf_ProviderLimiterGroupBy      = TypeQuery
-	TypeOf_ProviderLimiterCreate       = TypeCreate
-	TypeOf_ProviderLimiterCreateBulk   = TypeCreate
-	TypeOf_ProviderLimiterUpdate       = TypeUpdate
-	TypeOf_ProviderLimiterUpdateOne    = TypeUpdate
-	TypeOf_ProviderLimiterDelete       = TypeDelete
-	TypeOf_ProviderLimiterDeleteOne    = TypeDelete
-	TypeOf_ProviderLimiterUpsert       = TypeUpsert
-	TypeOf_ProviderLimiterUpsertOne    = TypeUpsert
-	TypeOf_ProviderLimiterUpsertBulk   = TypeUpsert
-	EntityOf_ProviderLimiters          = "ProviderLimiter"
-	EntityOf_ProviderLimiter           = "ProviderLimiter"
-	EntityOf_ProviderLimiterMutation   = "ProviderLimiter"
-	EntityOf_ProviderLimiterClient     = "ProviderLimiter"
-	EntityOf_ProviderLimiterQuery      = "ProviderLimiter"
-	EntityOf_ProviderLimiterSelect     = "ProviderLimiter"
-	EntityOf_ProviderLimiterGroupBy    = "ProviderLimiter"
-	EntityOf_ProviderLimiterCreate     = "ProviderLimiter"
-	EntityOf_ProviderLimiterCreateBulk = "ProviderLimiter"
-	EntityOf_ProviderLimiterUpdate     = "ProviderLimiter"
-	EntityOf_ProviderLimiterUpdateOne  = "ProviderLimiter"
-	EntityOf_ProviderLimiterDelete     = "ProviderLimiter"
-	EntityOf_ProviderLimiterDeleteOne  = "ProviderLimiter"
-	EntityOf_ProviderLimiterUpsert     = "ProviderLimiter"
-	EntityOf_ProviderLimiterUpsertOne  = "ProviderLimiter"
-	EntityOf_ProviderLimiterUpsertBulk = "ProviderLimiter"
-)
-
-// The reads and the writes ent's methods for ProviderLimiter start.
-const (
-	RoleOf_ProviderLimiterClient_Create                = RoleStart
-	RoleOf_ProviderLimiterClient_CreateBulk            = RoleStart
-	RoleOf_ProviderLimiterClient_MapCreateBulk         = RoleStart
-	RoleOf_ProviderLimiterClient_Update                = RoleStart
-	RoleOf_ProviderLimiterClient_UpdateOne             = RoleStart
-	RoleOf_ProviderLimiterClient_Delete                = RoleStart
-	RoleOf_ProviderLimiterClient_Query                 = RoleRead
-	RoleOf_ProviderLimiterClient_UpdateOneID           = RoleStart
-	RoleOf_ProviderLimiterClient_DeleteOne             = RoleStart
-	RoleOf_ProviderLimiterClient_DeleteOneID           = RoleStart
-	RoleOf_ProviderLimiterClient_Get                   = RoleRead
-	RoleOf_ProviderLimiterClient_GetX                  = RoleRead
-	RoleOf_ProviderLimiterClient_QueryWorkspace        = RoleRead
-	RoleOf_ProviderLimiter_QueryWorkspace              = RoleRead
-	RoleOf_ProviderLimiterQuery_QueryWorkspace         = RoleRead
-	RoleOf_ProviderLimiterClient_QueryIntegration      = RoleRead
-	RoleOf_ProviderLimiter_QueryIntegration            = RoleRead
-	RoleOf_ProviderLimiterQuery_QueryIntegration       = RoleRead
-	RoleOf_ProviderLimiter_Update                      = RoleStart
-	RoleOf_ProviderLimiterCreate_OnConflict            = RoleStart
-	RoleOf_ProviderLimiterCreate_OnConflictColumns     = RoleStart
-	RoleOf_ProviderLimiterCreateBulk_OnConflict        = RoleStart
-	RoleOf_ProviderLimiterCreateBulk_OnConflictColumns = RoleStart
 )
 
 // The types ent generates for ProviderOAuthAttempt.
@@ -5980,6 +5973,9 @@ const (
 	RoleOf_SegmentErasureClient_QueryCandidates = RoleRead
 	RoleOf_SegmentErasure_QueryCandidates       = RoleRead
 	RoleOf_SegmentErasureQuery_QueryCandidates  = RoleRead
+	RoleOf_SegmentErasureClient_QuerySegment    = RoleRead
+	RoleOf_SegmentErasure_QuerySegment          = RoleRead
+	RoleOf_SegmentErasureQuery_QuerySegment     = RoleRead
 	RoleOf_SegmentErasure_Update                = RoleStart
 )
 
@@ -6742,29 +6738,32 @@ const (
 
 // The reads and the writes ent's methods for StoreOrderEvent start.
 const (
-	RoleOf_StoreOrderEventClient_Create                = RoleStart
-	RoleOf_StoreOrderEventClient_CreateBulk            = RoleStart
-	RoleOf_StoreOrderEventClient_MapCreateBulk         = RoleStart
-	RoleOf_StoreOrderEventClient_Update                = RoleStart
-	RoleOf_StoreOrderEventClient_UpdateOne             = RoleStart
-	RoleOf_StoreOrderEventClient_Delete                = RoleStart
-	RoleOf_StoreOrderEventClient_Query                 = RoleRead
-	RoleOf_StoreOrderEventClient_UpdateOneID           = RoleStart
-	RoleOf_StoreOrderEventClient_DeleteOne             = RoleStart
-	RoleOf_StoreOrderEventClient_DeleteOneID           = RoleStart
-	RoleOf_StoreOrderEventClient_Get                   = RoleRead
-	RoleOf_StoreOrderEventClient_GetX                  = RoleRead
-	RoleOf_StoreOrderEventClient_QueryWorkspace        = RoleRead
-	RoleOf_StoreOrderEvent_QueryWorkspace              = RoleRead
-	RoleOf_StoreOrderEventQuery_QueryWorkspace         = RoleRead
-	RoleOf_StoreOrderEventClient_QueryConnection       = RoleRead
-	RoleOf_StoreOrderEvent_QueryConnection             = RoleRead
-	RoleOf_StoreOrderEventQuery_QueryConnection        = RoleRead
-	RoleOf_StoreOrderEvent_Update                      = RoleStart
-	RoleOf_StoreOrderEventCreate_OnConflict            = RoleStart
-	RoleOf_StoreOrderEventCreate_OnConflictColumns     = RoleStart
-	RoleOf_StoreOrderEventCreateBulk_OnConflict        = RoleStart
-	RoleOf_StoreOrderEventCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_StoreOrderEventClient_Create                    = RoleStart
+	RoleOf_StoreOrderEventClient_CreateBulk                = RoleStart
+	RoleOf_StoreOrderEventClient_MapCreateBulk             = RoleStart
+	RoleOf_StoreOrderEventClient_Update                    = RoleStart
+	RoleOf_StoreOrderEventClient_UpdateOne                 = RoleStart
+	RoleOf_StoreOrderEventClient_Delete                    = RoleStart
+	RoleOf_StoreOrderEventClient_Query                     = RoleRead
+	RoleOf_StoreOrderEventClient_UpdateOneID               = RoleStart
+	RoleOf_StoreOrderEventClient_DeleteOne                 = RoleStart
+	RoleOf_StoreOrderEventClient_DeleteOneID               = RoleStart
+	RoleOf_StoreOrderEventClient_Get                       = RoleRead
+	RoleOf_StoreOrderEventClient_GetX                      = RoleRead
+	RoleOf_StoreOrderEventClient_QueryWorkspace            = RoleRead
+	RoleOf_StoreOrderEvent_QueryWorkspace                  = RoleRead
+	RoleOf_StoreOrderEventQuery_QueryWorkspace             = RoleRead
+	RoleOf_StoreOrderEventClient_QueryConnection           = RoleRead
+	RoleOf_StoreOrderEvent_QueryConnection                 = RoleRead
+	RoleOf_StoreOrderEventQuery_QueryConnection            = RoleRead
+	RoleOf_StoreOrderEventClient_QueryConflictAcknowledger = RoleRead
+	RoleOf_StoreOrderEvent_QueryConflictAcknowledger       = RoleRead
+	RoleOf_StoreOrderEventQuery_QueryConflictAcknowledger  = RoleRead
+	RoleOf_StoreOrderEvent_Update                          = RoleStart
+	RoleOf_StoreOrderEventCreate_OnConflict                = RoleStart
+	RoleOf_StoreOrderEventCreate_OnConflictColumns         = RoleStart
+	RoleOf_StoreOrderEventCreateBulk_OnConflict            = RoleStart
+	RoleOf_StoreOrderEventCreateBulk_OnConflictColumns     = RoleStart
 )
 
 // The types ent generates for Suppression.
@@ -7964,9 +7963,6 @@ const (
 	RoleOf_WorkspaceClient_QueryKnownHosts                     = RoleRead
 	RoleOf_Workspace_QueryKnownHosts                           = RoleRead
 	RoleOf_WorkspaceQuery_QueryKnownHosts                      = RoleRead
-	RoleOf_WorkspaceClient_QueryProviderLimiters               = RoleRead
-	RoleOf_Workspace_QueryProviderLimiters                     = RoleRead
-	RoleOf_WorkspaceQuery_QueryProviderLimiters                = RoleRead
 	RoleOf_WorkspaceClient_QueryConnectionLimiters             = RoleRead
 	RoleOf_Workspace_QueryConnectionLimiters                   = RoleRead
 	RoleOf_WorkspaceQuery_QueryConnectionLimiters              = RoleRead
@@ -8132,6 +8128,9 @@ const (
 	RoleOf_WorkspaceClient_QueryIntegrationProviderStates      = RoleRead
 	RoleOf_Workspace_QueryIntegrationProviderStates            = RoleRead
 	RoleOf_WorkspaceQuery_QueryIntegrationProviderStates       = RoleRead
+	RoleOf_WorkspaceClient_QueryConnectionProviderStates       = RoleRead
+	RoleOf_Workspace_QueryConnectionProviderStates             = RoleRead
+	RoleOf_WorkspaceQuery_QueryConnectionProviderStates        = RoleRead
 	RoleOf_WorkspaceClient_QuerySendingDomainEnvelopes         = RoleRead
 	RoleOf_Workspace_QuerySendingDomainEnvelopes               = RoleRead
 	RoleOf_WorkspaceQuery_QuerySendingDomainEnvelopes          = RoleRead

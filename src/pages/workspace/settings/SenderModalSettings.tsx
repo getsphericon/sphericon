@@ -1,14 +1,47 @@
-import { Badge, Button, DataList, Group } from '@mantine/core'
+import { Badge, Button, DataList, Group, Text } from '@mantine/core'
+import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
+import { AnchorLink } from '../../../components/RouterLink.tsx'
+import { connectionPageLink } from '../../../components/sending-setup/senderLink.ts'
+import { BlockSkeleton } from '../../../components/Skeletons.tsx'
+import { siteConnectionsGetOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteIntegrationResource } from '../../../generated/site/types.gen.ts'
-import { ProviderLimitForm } from '../ProviderLimitModal.tsx'
-import { ProviderLimitStatus } from '../ProviderLimitStatus.tsx'
 import { useSenderActions } from '../useSenderActions.ts'
-import { Setting } from './Setting.tsx'
+import { ProviderLimitValue } from './ConnectionLimit.tsx'
+import { SettingItem } from './Setting.tsx'
 
-// What a sender's modal sets besides its form: whether it is the default of its Channel, and its
-// Provider limit, which a pencil opens (docs/standards/ui.md, "Settings").
+// The Provider limit a sender is held to is its Connection's (ADR 0327): shown here read-only, with
+// the link to where it is changed.
+function ConnectionLimitSetting({
+  workspaceId,
+  connectionId,
+}: {
+  workspaceId: string
+  connectionId: string
+}) {
+  const { t } = useTranslation()
+  const { data: connection } = useSuspenseQuery(
+    siteConnectionsGetOptions({ path: { workspaceId, connectionId } }),
+  )
+  return (
+    <SettingItem label={t(($) => $.settings.connections.limit.title)}>
+      <ProviderLimitValue connection={connection} />
+      <Text size="xs" c="dimmed">
+        {t(($) => $.settings.connections.limit.sharedBy)}{' '}
+        <AnchorLink {...connectionPageLink(workspaceId, connection)} size="xs">
+          {t(($) => $.settings.connections.limit.changeOnConnection, {
+            name: connection.name,
+          })}
+        </AnchorLink>
+      </Text>
+    </SettingItem>
+  )
+}
+
+// What a sender's modal sets besides its form: whether it is the default of its Channel, and, read
+// only, the Provider limit of its Connection (docs/standards/ui.md, "Settings").
 export function SenderModalSettings({
   workspaceId,
   sender,
@@ -20,6 +53,7 @@ export function SenderModalSettings({
 }) {
   const { t } = useTranslation()
   const { makeDefault, isPending } = useSenderActions(workspaceId)
+  const connectionId = sender.config.connectionId
   return (
     <>
       <Group>
@@ -30,17 +64,16 @@ export function SenderModalSettings({
           </Button>
         )}
       </Group>
-      <DataList>
-        <Setting
-          label={t(($) => $.settings.integrations.providerLimit.title)}
-          value={<ProviderLimitStatus status={sender.providerLimit} />}
-          editLabel={canManage ? t(($) => $.settings.integrations.providerLimit.edit) : undefined}
-          errorTitle={t(($) => $.settings.integrations.loadError)}
-          renderForm={(close) => (
-            <ProviderLimitForm workspaceId={workspaceId} id={sender.id} onClose={close} />
-          )}
-        />
-      </DataList>
+      {connectionId === undefined ? null : (
+        <DataList>
+          <QueryBoundary
+            fallback={<BlockSkeleton />}
+            errorTitle={t(($) => $.settings.integrations.loadError)}
+          >
+            <ConnectionLimitSetting workspaceId={workspaceId} connectionId={connectionId} />
+          </QueryBoundary>
+        </DataList>
+      )}
     </>
   )
 }

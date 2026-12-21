@@ -12,7 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/workspace"
-	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // IntegrationProviderState is the model entity for the IntegrationProviderState schema.
@@ -30,20 +29,6 @@ type IntegrationProviderState struct {
 	IntegrationID int64 `json:"integration_id,omitempty"`
 	// LastDeliveryNoticeAt holds the value of the "last_delivery_notice_at" field.
 	LastDeliveryNoticeAt *time.Time `json:"last_delivery_notice_at,omitempty"`
-	// ProviderMaxPerSecond holds the value of the "provider_max_per_second" field.
-	ProviderMaxPerSecond *int `json:"provider_max_per_second,omitempty"`
-	// ProviderMaxPerDay holds the value of the "provider_max_per_day" field.
-	ProviderMaxPerDay *int `json:"provider_max_per_day,omitempty"`
-	// ProviderEnforcement holds the value of the "provider_enforcement" field.
-	ProviderEnforcement *providers.Enforcement `json:"provider_enforcement,omitempty"`
-	// ProviderSandbox holds the value of the "provider_sandbox" field.
-	ProviderSandbox bool `json:"provider_sandbox,omitempty"`
-	// ProviderRefusedAt holds the value of the "provider_refused_at" field.
-	ProviderRefusedAt *time.Time `json:"provider_refused_at,omitempty"`
-	// ProviderQuotaCheckedAt holds the value of the "provider_quota_checked_at" field.
-	ProviderQuotaCheckedAt *time.Time `json:"provider_quota_checked_at,omitempty"`
-	// ProviderQuotaFailedAt holds the value of the "provider_quota_failed_at" field.
-	ProviderQuotaFailedAt *time.Time `json:"provider_quota_failed_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the IntegrationProviderStateQuery when eager-loading is set.
 	Edges        IntegrationProviderStateEdges `json:"edges"`
@@ -88,13 +73,9 @@ func (*IntegrationProviderState) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case integrationproviderstate.FieldProviderSandbox:
-			values[i] = new(sql.NullBool)
-		case integrationproviderstate.FieldID, integrationproviderstate.FieldWorkspaceID, integrationproviderstate.FieldIntegrationID, integrationproviderstate.FieldProviderMaxPerSecond, integrationproviderstate.FieldProviderMaxPerDay:
+		case integrationproviderstate.FieldID, integrationproviderstate.FieldWorkspaceID, integrationproviderstate.FieldIntegrationID:
 			values[i] = new(sql.NullInt64)
-		case integrationproviderstate.FieldProviderEnforcement:
-			values[i] = new(sql.NullString)
-		case integrationproviderstate.FieldCreatedAt, integrationproviderstate.FieldUpdatedAt, integrationproviderstate.FieldLastDeliveryNoticeAt, integrationproviderstate.FieldProviderRefusedAt, integrationproviderstate.FieldProviderQuotaCheckedAt, integrationproviderstate.FieldProviderQuotaFailedAt:
+		case integrationproviderstate.FieldCreatedAt, integrationproviderstate.FieldUpdatedAt, integrationproviderstate.FieldLastDeliveryNoticeAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -147,54 +128,6 @@ func (_m *IntegrationProviderState) assignValues(columns []string, values []any)
 			} else if value.Valid {
 				_m.LastDeliveryNoticeAt = new(time.Time)
 				*_m.LastDeliveryNoticeAt = value.Time
-			}
-		case integrationproviderstate.FieldProviderMaxPerSecond:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field provider_max_per_second", values[i])
-			} else if value.Valid {
-				_m.ProviderMaxPerSecond = new(int)
-				*_m.ProviderMaxPerSecond = int(value.Int64)
-			}
-		case integrationproviderstate.FieldProviderMaxPerDay:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field provider_max_per_day", values[i])
-			} else if value.Valid {
-				_m.ProviderMaxPerDay = new(int)
-				*_m.ProviderMaxPerDay = int(value.Int64)
-			}
-		case integrationproviderstate.FieldProviderEnforcement:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field provider_enforcement", values[i])
-			} else if value.Valid {
-				_m.ProviderEnforcement = new(providers.Enforcement)
-				*_m.ProviderEnforcement = providers.Enforcement(value.String)
-			}
-		case integrationproviderstate.FieldProviderSandbox:
-			if value, ok := values[i].(*sql.NullBool); !ok {
-				return fmt.Errorf("unexpected type %T for field provider_sandbox", values[i])
-			} else if value.Valid {
-				_m.ProviderSandbox = value.Bool
-			}
-		case integrationproviderstate.FieldProviderRefusedAt:
-			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field provider_refused_at", values[i])
-			} else if value.Valid {
-				_m.ProviderRefusedAt = new(time.Time)
-				*_m.ProviderRefusedAt = value.Time
-			}
-		case integrationproviderstate.FieldProviderQuotaCheckedAt:
-			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field provider_quota_checked_at", values[i])
-			} else if value.Valid {
-				_m.ProviderQuotaCheckedAt = new(time.Time)
-				*_m.ProviderQuotaCheckedAt = value.Time
-			}
-		case integrationproviderstate.FieldProviderQuotaFailedAt:
-			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field provider_quota_failed_at", values[i])
-			} else if value.Valid {
-				_m.ProviderQuotaFailedAt = new(time.Time)
-				*_m.ProviderQuotaFailedAt = value.Time
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -256,39 +189,6 @@ func (_m *IntegrationProviderState) String() string {
 	builder.WriteString(", ")
 	if v := _m.LastDeliveryNoticeAt; v != nil {
 		builder.WriteString("last_delivery_notice_at=")
-		builder.WriteString(v.Format(time.ANSIC))
-	}
-	builder.WriteString(", ")
-	if v := _m.ProviderMaxPerSecond; v != nil {
-		builder.WriteString("provider_max_per_second=")
-		builder.WriteString(fmt.Sprintf("%v", *v))
-	}
-	builder.WriteString(", ")
-	if v := _m.ProviderMaxPerDay; v != nil {
-		builder.WriteString("provider_max_per_day=")
-		builder.WriteString(fmt.Sprintf("%v", *v))
-	}
-	builder.WriteString(", ")
-	if v := _m.ProviderEnforcement; v != nil {
-		builder.WriteString("provider_enforcement=")
-		builder.WriteString(fmt.Sprintf("%v", *v))
-	}
-	builder.WriteString(", ")
-	builder.WriteString("provider_sandbox=")
-	builder.WriteString(fmt.Sprintf("%v", _m.ProviderSandbox))
-	builder.WriteString(", ")
-	if v := _m.ProviderRefusedAt; v != nil {
-		builder.WriteString("provider_refused_at=")
-		builder.WriteString(v.Format(time.ANSIC))
-	}
-	builder.WriteString(", ")
-	if v := _m.ProviderQuotaCheckedAt; v != nil {
-		builder.WriteString("provider_quota_checked_at=")
-		builder.WriteString(v.Format(time.ANSIC))
-	}
-	builder.WriteString(", ")
-	if v := _m.ProviderQuotaFailedAt; v != nil {
-		builder.WriteString("provider_quota_failed_at=")
 		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteByte(')')

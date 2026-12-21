@@ -142,7 +142,7 @@ namespace Sphericon.Generated.Connections.Item
         /// Update a Connection. New credentials are checked with the Provider like a new account&apos;s: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.ConnectionResource"/></returns>
-        /// <param name="body">Update the Connection&apos;s name. Supplied settings are verified for the same Provider account before saving.</param>
+        /// <param name="body">Update the Connection&apos;s name and Provider limit. Supplied settings are verified for the same Provider account before saving.</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
         /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
@@ -205,7 +205,7 @@ namespace Sphericon.Generated.Connections.Item
         /// Update a Connection. New credentials are checked with the Provider like a new account&apos;s: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
-        /// <param name="body">Update the Connection&apos;s name. Supplied settings are verified for the same Provider account before saving.</param>
+        /// <param name="body">Update the Connection&apos;s name and Provider limit. Supplied settings are verified for the same Provider account before saving.</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable

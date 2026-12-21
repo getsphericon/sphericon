@@ -20,11 +20,14 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/connectionbounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/workspacebounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
+	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
@@ -71,24 +74,23 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, input CreateInput) (
 	if err != nil {
 		return nil, err
 	}
-	if prepared.identity == "" {
-		return saveAccount(ctx, s, prepared)
-	}
 	// An account that is its Provider's only sender holds its identity across the Instance: the check
 	// and the write take the one lock of that identity, so two Workspaces cannot both pass it.
 	var row *ent.Connection
 	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
-		if err := m.bus.LockIn(ctx, ts, identityKey(prepared.provider, prepared.identity)); err != nil {
-			return err
-		}
-		if err := m.refuseClaimed(ctx, ts, prepared.setup, input.Authorization, 0); err != nil {
-			return err
+		if prepared.identity != "" {
+			if err := m.bus.LockIn(ctx, ts, identityKey(prepared.provider, prepared.identity)); err != nil {
+				return err
+			}
+			if err := m.refuseClaimed(ctx, ts, prepared.setup, input.Authorization, 0); err != nil {
+				return err
+			}
 		}
 		var err error
 		row, err = saveAccount(ctx, ts, prepared)
 		return err
 	})
-	return row, err
+	return withStandingOrError(ctx, s, row, err)
 }
 
 type preparedCreate struct {
@@ -137,11 +139,16 @@ func (m *Module) prepareCreate(ctx context.Context, input CreateInput) (prepared
 	return prepared, nil
 }
 
+// saveAccount makes the Connection and its provider state, on the transaction s.
 func saveAccount(ctx context.Context, s *ent.Scoped, p preparedCreate) (*ent.Connection, error) {
-	return s.Connection().Create().
+	row, err := s.Connection().Create().
 		SetOrderSubscriptionState(ordersubscription.Inactive).SetCustomerImportMode(customerimportmode.Disabled).SetName(p.name).SetProviderID(p.provider).
 		SetManaged(false).SetCanChangeAuthorization(true).SetCanSetPause(true).SetCanDelete(true).
 		SetSettingsVersion(p.settingsVersion).SetAuthorizationEncrypted(p.sealed).Save(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return row, createState(ctx, s, row.ID)
 }
 
 // refuseRejected asks the Provider about candidate settings that are not stored yet and refuses only
@@ -165,8 +172,12 @@ func (m *Module) sealSettings(setup providercatalog.Setup, authorization map[str
 
 // All reads the Connections of the Workspace in name order.
 func (m *Module) All(ctx context.Context, s *ent.Scoped) ([]*ent.Connection, error) {
-	return s.Connection().Query().Order(ent.Asc(connection.FieldName), ent.Asc(connection.FieldID)).
+	rows, err := s.Connection().Query().Order(ent.Asc(connection.FieldName), ent.Asc(connection.FieldID)).
 		Select(metadataFields...).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return rows, WithStanding(ctx, s, rows...)
 }
 
 // Page reads a page of Connection metadata, newest first.
@@ -184,13 +195,15 @@ func (m *Module) Page(ctx context.Context, s *ent.Scoped, params pagination.Newe
 	if err != nil {
 		return pagination.NewestPage[*ent.Connection]{}, err
 	}
-	return pagination.NewestPageOf(rows, limit, func(row *ent.Connection) pagination.Newest {
+	page := pagination.NewestPageOf(rows, limit, func(row *ent.Connection) pagination.Newest {
 		return pagination.NewestOf(row.CreatedAt, row.ID)
-	}), nil
+	})
+	return page, WithStanding(ctx, s, page.Items...)
 }
 
 func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Connection, error) {
-	return readConnection(ctx, s, id, metadataFields)
+	row, err := readConnection(ctx, s, id, metadataFields)
+	return withStandingOrError(ctx, s, row, err)
 }
 
 var oauthMetadataFields = append(slices.Clone(metadataFields),
@@ -200,6 +213,8 @@ var oauthMetadataFields = append(slices.Clone(metadataFields),
 type Details struct {
 	Connection    *ent.Connection
 	OAuthMetadata *OAuthMetadata
+	// WaitingOrderEvents is how many store deliveries a paused Connection keeps for its resume.
+	WaitingOrderEvents int64
 	// NeedsAttention is set by the use case that reads the account's senders (senderattention): the
 	// account holds none of what says so.
 	NeedsAttention bool
@@ -211,10 +226,22 @@ func (m *Module) GetWithOAuthMetadata(ctx context.Context, s *ent.Scoped, id int
 	if err != nil {
 		return Details{}, err
 	}
+	if err := WithStanding(ctx, s, row); err != nil {
+		return Details{}, err
+	}
 	metadata, err := m.oauthMetadata(row)
 	// Keep the sealed authorization inside the Connections module.
 	row.AuthorizationEncrypted = ""
-	return Details{Connection: row, OAuthMetadata: metadata}, err
+	if err != nil {
+		return Details{}, err
+	}
+	var waiting int
+	if row.Paused {
+		if waiting, err = waitingOrderEvents(ctx, s, id); err != nil {
+			return Details{}, err
+		}
+	}
+	return Details{Connection: row, OAuthMetadata: metadata, WaitingOrderEvents: int64(waiting)}, nil
 }
 
 func readConnection(ctx context.Context, s *ent.Scoped, id int64, fields []string) (*ent.Connection, error) {
@@ -265,15 +292,21 @@ type Authorized struct {
 	Settings map[string]string
 }
 
+// UpdateInput is an edit of a Connection: its name, a new authorization and its Provider limit
+// (ADR 0327). A Provider limit that keeps leaves the stored one and clears to no limit.
 type UpdateInput struct {
 	Name          string
 	Authorization map[string]string
+	MaxPerSecond  patch.Field[int]
+	MaxPerDay     patch.Field[int]
 }
 
 // PreparedUpdate is an edit of a Connection the Provider has answered for, ready to save.
 type PreparedUpdate struct {
-	id   int64
-	name string
+	id           int64
+	name         string
+	maxPerSecond patch.Field[int]
+	maxPerDay    patch.Field[int]
 	// previous is the sealed authorization the edit was checked against and sealed its replacement,
 	// both blank when the edit keeps the authorization.
 	previous, sealed string
@@ -290,10 +323,13 @@ func (m *Module) PrepareUpdate(ctx context.Context, s *ent.Scoped, id int64, inp
 	if err != nil {
 		return nil, err
 	}
+	if err := checkProviderLimit(input.MaxPerSecond.Ptr(), input.MaxPerDay.Ptr()); err != nil {
+		return nil, err
+	}
 	changes := maps.Clone(input.Authorization)
 	maps.DeleteFunc(changes, func(_ string, value string) bool { return value == "" })
 	if len(changes) == 0 {
-		return &PreparedUpdate{id: id, name: name}, nil
+		return &PreparedUpdate{id: id, name: name, maxPerSecond: input.MaxPerSecond, maxPerDay: input.MaxPerDay}, nil
 	}
 	current, err := readAccount(ctx, s, id, false)
 	if err != nil {
@@ -332,13 +368,15 @@ func (m *Module) PrepareUpdate(ctx context.Context, s *ent.Scoped, id int64, inp
 		return nil, err
 	}
 
-	return &PreparedUpdate{id: id, name: name, previous: current.AuthorizationEncrypted, sealed: sealed}, nil
+	return &PreparedUpdate{id: id, name: name, maxPerSecond: input.MaxPerSecond, maxPerDay: input.MaxPerDay, previous: current.AuthorizationEncrypted, sealed: sealed}, nil
 }
 
 // ApplyUpdate saves a prepared edit on the transaction s. A new authorization replaces only the one
 // it was checked against.
 func (m *Module) ApplyUpdate(ctx context.Context, s *ent.Scoped, p *PreparedUpdate) (*ent.Connection, error) {
 	update := s.Connection().UpdateOneID(p.id).Where(connection.DiscardedAtIsNil()).SetName(p.name)
+	p.maxPerSecond.Apply(update.SetMaxPerSecond, update.ClearMaxPerSecond)
+	p.maxPerDay.Apply(update.SetMaxPerDay, update.ClearMaxPerDay)
 	if !p.ReplacesAuthorization() {
 		row, err := update.Save(ctx)
 		if ent.IsNotFound(err) {
@@ -353,6 +391,10 @@ func (m *Module) ApplyUpdate(ctx context.Context, s *ent.Scoped, p *PreparedUpda
 	if err != nil {
 		return nil, err
 	}
+	// The account may be another one's: what the provider said of the old credentials goes with them.
+	if err := RenewCredentials(ctx, s, row.ID); err != nil {
+		return nil, err
+	}
 	return row, m.bus.RecordAuditIn(ctx, s, &events.AuditEntry{
 		WorkspaceID: s.WorkspaceID(), Actor: s.Actor(),
 		Action:     events.ActionConnectionAuthorizationUpdate,
@@ -361,16 +403,42 @@ func (m *Module) ApplyUpdate(ctx context.Context, s *ent.Scoped, p *PreparedUpda
 	})
 }
 
+// limitLabels words the Provider limit fields for a person: a refusal of both names them so.
+var limitLabels = validation.Labels{
+	fieldname.MaxPerSecond: i18n.FieldsMaxPerSecond,
+	fieldname.MaxPerDay:    i18n.FieldsMaxPerDay,
+}
+
+// checkProviderLimit refuses a Provider limit outside the contract's bounds; nil leaves it unset.
+func checkProviderLimit(perSecond, perDay *int) error {
+	var refusals []error
+	if perSecond != nil {
+		refusals = append(refusals, validation.Range(fieldname.MaxPerSecond, *perSecond,
+			connectionbounds.MaxPerSecondMin, connectionbounds.MaxPerSecondMax))
+	}
+	if perDay != nil {
+		refusals = append(refusals, validation.Range(fieldname.MaxPerDay, *perDay,
+			workspacebounds.MaxPerDayMin, workspacebounds.MaxPerDayMax))
+	}
+	return limitLabels.Fields(refusals...)
+}
+
 var metadataFields = []string{
 	connection.FieldID, connection.FieldName, connection.FieldProviderID, connection.FieldSettingsVersion,
 	connection.FieldPaused, connection.FieldManaged, connection.FieldCanChangeAuthorization,
 	connection.FieldCanSetPause, connection.FieldCanDelete, connection.FieldOrderSubscriptionState,
-	connection.FieldLastOrderConflictAt, connection.FieldCreatedAt,
+	connection.FieldMaxPerSecond, connection.FieldMaxPerDay,
+	connection.FieldCreatedAt,
 }
 
 func (m *Module) SetPaused(ctx context.Context, s *ent.Scoped, id int64, paused bool) (*ent.Connection, error) {
+	row, err := m.setPaused(ctx, s, id, paused)
+	return withStandingOrError(ctx, s, row, err)
+}
+
+func (m *Module) setPaused(ctx context.Context, s *ent.Scoped, id int64, paused bool) (*ent.Connection, error) {
 	var row *ent.Connection
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher) error {
+	err := m.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher, q events.Enqueuer) error {
 		current, err := m.Get(ctx, l.Scope(), id)
 		if err != nil {
 			return err
@@ -385,6 +453,11 @@ func (m *Module) SetPaused(ctx context.Context, s *ent.Scoped, id int64, paused 
 		row, err = l.Scope().Connection().UpdateOneID(id).Where(connection.DiscardedAtIsNil()).SetPaused(paused).Save(ctx)
 		if err != nil {
 			return err
+		}
+		if !paused {
+			if err := queueWaitingOrderEvents(ctx, l.Scope(), q, id); err != nil {
+				return err
+			}
 		}
 		return recordConnectionActivity(ctx, l.Scope(), pub, id, events.ActionConnectionConfigure,
 			map[string]any{connection.FieldPaused: events.Change(current.Paused, paused)})

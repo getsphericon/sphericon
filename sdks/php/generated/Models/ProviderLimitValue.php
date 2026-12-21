@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * One effective ceiling: the lowest of the manual and provider values, manual on a tie
+ * One effective ceiling: the lowest of the set and the reported value, the set one on a tie
 */
 class ProviderLimitValue implements AdditionalDataHolder, BackedModel, Parsable 
 {

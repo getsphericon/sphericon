@@ -11,7 +11,7 @@ import (
 	"pgregory.net/rapid"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/providerlimiter"
+	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -144,9 +144,9 @@ func (r *limiterRun) buckets() *providerlimit.Buckets {
 // reservation is what a send spends from, with the ceilings the model holds now.
 func (r *limiterRun) reservation() providerlimit.Reservation {
 	return providerlimit.Reservation{
-		IntegrationID: fixtures.IntegrationAcmeDefaultID,
-		Limits:        providerlimit.Limits{PerSecond: r.model.buckets[0].ceiling, PerDay: r.model.buckets[1].ceiling},
-		SendCap:       r.model.buckets[2].ceiling,
+		ConnectionID: fixtures.ConnectionAcmeVonageID,
+		Limits:       providerlimit.Limits{PerSecond: r.model.buckets[0].ceiling, PerDay: r.model.buckets[1].ceiling},
+		SendCap:      r.model.buckets[2].ceiling,
 	}
 }
 
@@ -215,7 +215,7 @@ func (r *limiterRun) ChangeCeiling(t *rapid.T) {
 func (*limiterRun) Check(*rapid.T) {}
 
 // Whatever mix of marketing sends, Transactional sends, waiting and changed ceilings, a reservation
-// is granted exactly when x/time/rate grants it in every bucket, the Integration's two and the Send
+// is granted exactly when x/time/rate grants it in every bucket, the Connection's two and the Send
 // cap's, and a denied one reports the wait x/time/rate does, after which it is granted.
 func TestTheBucketsFollowXTimeRate(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -225,7 +225,7 @@ func TestTheBucketsFollowXTimeRate(t *testing.T) {
 	rapid.Check(t, func(t *rapid.T) {
 		// Each run starts from no limiter rows, so the first reservation creates them full.
 		// test writes: the property's runs share this one test database, so each run clears the limiter rows the run before it left
-		env.Unscoped.ProviderLimiter.Delete().Where(providerlimiter.IntegrationID(fixtures.IntegrationAcmeDefaultID)).ExecX(t.Context())
+		env.Unscoped.ConnectionLimiter.Delete().Where(connectionlimiter.ConnectionID(fixtures.ConnectionAcmeVonageID)).ExecX(t.Context())
 		// test writes: the same reset between runs, for the Send cap's limiter row
 		_, err := s.SendCapLimiter().Delete().Exec(t.Context())
 		require.NoError(t, err)

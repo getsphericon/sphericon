@@ -322,7 +322,32 @@ export function connectionResourceExample() {
     canChangeAuthorization: true,
     canSetPause: true,
     canDelete: true,
-    orderSubscriptionState: 'inactive'
+    orderSubscriptionState: 'inactive',
+    maxPerSecond: 10,
+    maxPerDay: null,
+    providerLimit: {
+      perSecond: {
+        limit: 10,
+        source: 'manual'
+      },
+      perDay: {
+        limit: null,
+        source: null
+      },
+      sentLast24h: 0,
+      warnings: []
+    },
+    standing: {
+      reportedMaxPerSecond: null,
+      reportedMaxPerDay: null,
+      enforcement: null,
+      sandbox: false,
+      quotaCheckedAt: null,
+      quotaUnavailableSince: null,
+      refusedAt: null,
+      hold: null,
+      warnings: []
+    }
   };
 }
 
@@ -461,7 +486,6 @@ export function createIntegrationInputExample() {
     name: 'Primary SMTP',
     enabled: true,
     isDefault: true,
-    maxPerSecond: 10,
     config: {
       kind: 'generic',
       providerId: 'example-mail',
@@ -847,6 +871,13 @@ export function setTrackingDomainInputExample() {
   };
 }
 
+export function siteUpdateConnectionInputExample() {
+  return {
+    name: 'Production SMS',
+    maxPerSecond: 10
+  };
+}
+
 export function storeOrderEventHistoryExample() {
   return {
     items: [
@@ -916,7 +947,8 @@ export function updateAutomationInputExample() {
 
 export function updateConnectionInputExample() {
   return {
-    name: 'Production SMS'
+    name: 'Production SMS',
+    maxPerSecond: 10
   };
 }
 

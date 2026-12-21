@@ -45,8 +45,6 @@ function blankSenderOn(
   return {
     name: '',
     isDefault: false,
-    maxPerSecond: null,
-    maxPerDay: null,
     config: {
       kind: 'generic',
       providerId: provider.providerId,

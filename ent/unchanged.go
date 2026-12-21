@@ -299,12 +299,6 @@ func (m *IntegrationMutation) ifChanged() (func(context.Context) (Value, error),
 			return nil, false
 		}
 	}
-	if v, ok := m.AddedMaxPerSecond(); ok && v != 0 {
-		return nil, false
-	}
-	if v, ok := m.AddedMaxPerDay(); ok && v != 0 {
-		return nil, false
-	}
 	noise := []string{integration.FieldUpdatedAt, integration.FieldRevision}
 	differ, ok := differs(m, noise)
 	if !ok {

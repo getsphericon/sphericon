@@ -192,6 +192,26 @@
   workspace_id: 974030
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 1}}'
+- id: 974035
+  onsite_form_id: 974035
+  version: 1
+  publication_state: live
+  audience: inSegment
+  segment_id: 974031
+  segment_version: 1
+  content: >-
+    {"root": {"props": {
+      "theme": {"background": "#ffffff", "text": "#172b4d", "accent": "#1459c7", "accentText": "#ffffff"},
+      "capture": [
+        {"type": "Heading", "props": {"id": "heading", "text": "For a Segment whose pinned Condition no longer compiles"}}
+      ],
+      "success": []
+    }}, "content": []}
+  display_rules: '{}'
+  published_at: '{{daysAgo 1}}'
+  workspace_id: 974030
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'
 
 # Brightpath: the live definition of each demo form.
 - id: 20001

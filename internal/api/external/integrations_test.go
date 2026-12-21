@@ -17,7 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func TestExternalIntegrationsListReportsProviderLimitAndUsage(t *testing.T) {
+func TestExternalIntegrationsListIsScopedAndNewestFirst(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
@@ -41,35 +41,58 @@ func TestExternalIntegrationsListReportsProviderLimitAndUsage(t *testing.T) {
 	assert.Equal(t, entityIDString(fixtures.IntegrationMeteredDefaultID), def.ID)
 	assert.Equal(t, fixtures.IntegrationMeteredDefaultName, def.Name)
 	assert.True(t, def.IsDefault)
-	assert.Equal(t, int32(14), def.ProviderLimit.PerSecond.Limit.Or(0))
-	assert.Equal(t, externalapi.ProviderLimitSourceManual, def.ProviderLimit.PerSecond.Source.Or(""))
-	assert.Equal(t, int32(50000), def.ProviderLimit.PerDay.Limit.Or(0))
-	assert.Empty(t, def.ProviderLimit.Warnings)
-
-	ses, found := lo.Find(list.Items, func(it externalapi.IntegrationResource) bool {
-		return testhelper.Key(it.ID) == fixtures.IntegrationMeteredSesID
-	})
-	require.True(t, found, "the SES Integration is listed")
-	assert.True(t, ses.ProviderLimit.PerSecond.Limit.Null)
-	assert.True(t, ses.ProviderLimit.PerSecond.Source.Null)
-	assert.Equal(t, []externalapi.ProviderLimitWarning{externalapi.ProviderLimitWarningUnlimited}, ses.ProviderLimit.Warnings)
 }
 
-// Each Integration reports its own sends of the last 24 hours: Quota sent two through its default
-// one inside the window, a third before it, and one through its SES one.
-func TestExternalIntegrationsListReportsTheSendsOfEachIntegrationOfTheLast24Hours(t *testing.T) {
+// The Provider limit is the Connection's (ADR 0327): the Connection carries what is set on it and
+// what is enforced, the Integration through it carries none, and a save of the limit moves it.
+func TestExternalConnectionCarriesTheProviderLimitAndAnIntegrationNone(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.QuotaID, apitokens.ScopeIntegrationsRead))
-
-	list, err := c.IntegrationsList(t.Context(), externalapi.IntegrationsListParams{})
-	require.NoError(t, err)
-
-	sent := map[int64]int32{}
-	for _, it := range list.Items {
-		sent[testhelper.Key(it.ID)] = it.ProviderLimit.SentLast24h
+	ctx := t.Context()
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.MeteredID, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite))
+	s := env.DB.Scoped(fixtures.MeteredID)
+	connectionOf := func(integrationID int64) externalapi.ConnectionsGetParams {
+		row, err := s.Integration().Get(ctx, integrationID)
+		require.NoError(t, err)
+		require.NotNil(t, row.ConnectionID)
+		return externalapi.ConnectionsGetParams{ConnectionID: entityIDString(*row.ConnectionID)}
 	}
-	assert.Equal(t, int32(2), sent[fixtures.IntegrationQuotaDefaultID], "two sends in the last 24 hours; the third is older")
-	assert.Equal(t, int32(1), sent[fixtures.IntegrationQuotaSesID])
+
+	limited, err := c.ConnectionsGet(ctx, connectionOf(fixtures.IntegrationMeteredDefaultID))
+	require.NoError(t, err)
+	assert.Equal(t, externalapi.NewNilInt32(14), limited.MaxPerSecond)
+	assert.Equal(t, externalapi.NewNilInt32(50000), limited.MaxPerDay)
+	assert.Equal(t, int32(14), limited.ProviderLimit.PerSecond.Limit.Or(0))
+	assert.Equal(t, externalapi.ProviderLimitSourceManual, limited.ProviderLimit.PerSecond.Source.Or(""))
+	assert.Empty(t, limited.ProviderLimit.Warnings)
+
+	unlimited, err := c.ConnectionsGet(ctx, connectionOf(fixtures.IntegrationMeteredSesID))
+	require.NoError(t, err)
+	assert.True(t, unlimited.MaxPerSecond.Null)
+	assert.True(t, unlimited.ProviderLimit.PerSecond.Limit.Null)
+	assert.Equal(t, []externalapi.ProviderLimitWarning{externalapi.ProviderLimitWarningUnlimited}, unlimited.ProviderLimit.Warnings)
+
+	updated, err := c.ConnectionsUpdate(ctx, &externalapi.UpdateConnectionInput{
+		Name:         unlimited.Name,
+		MaxPerSecond: externalapi.NewOptNilMaxPerSecond(10),
+	}, externalapi.ConnectionsUpdateParams{ConnectionID: unlimited.ID})
+	require.NoError(t, err)
+	assert.Equal(t, externalapi.NewNilInt32(10), updated.MaxPerSecond)
+	assert.Equal(t, int32(10), updated.ProviderLimit.PerSecond.Limit.Or(0))
+	assert.Empty(t, updated.ProviderLimit.Warnings)
+	assert.True(t, updated.MaxPerDay.Null, "a limit omitted is kept as it was")
+
+	cleared, err := c.ConnectionsUpdate(ctx, &externalapi.UpdateConnectionInput{
+		Name:         unlimited.Name,
+		MaxPerSecond: externalapi.OptNilMaxPerSecond{Set: true, Null: true},
+	}, externalapi.ConnectionsUpdateParams{ConnectionID: unlimited.ID})
+	require.NoError(t, err)
+	assert.True(t, cleared.MaxPerSecond.Null, "null clears it")
+
+	_, err = c.ConnectionsUpdate(ctx, &externalapi.UpdateConnectionInput{
+		Name:         unlimited.Name,
+		MaxPerSecond: externalapi.NewOptNilMaxPerSecond(0),
+	}, externalapi.ConnectionsUpdateParams{ConnectionID: unlimited.ID})
+	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 }
 
 func TestExternalIntegrationsListIsPaginatedAndWorkspaceScoped(t *testing.T) {

@@ -66,6 +66,8 @@ func AttentionSubjectOf(s siteapi.SiteAttentionSubject) AttentionSubjectRef {
 		return AttentionSubjectRef{ID: sum.SiteAttentionSendingDomainEnvelopeSubject.ID, Name: sum.SiteAttentionSendingDomainEnvelopeSubject.Name}
 	case siteapi.SiteAttentionIntegrationSubjectSiteAttentionSubjectSum:
 		return AttentionSubjectRef{ID: sum.SiteAttentionIntegrationSubject.ID, Name: sum.SiteAttentionIntegrationSubject.Name}
+	case siteapi.SiteAttentionConnectionSubjectSiteAttentionSubjectSum:
+		return AttentionSubjectRef{ID: sum.SiteAttentionConnectionSubject.ID, Name: sum.SiteAttentionConnectionSubject.Name}
 	case siteapi.SiteAttentionAutomationSubjectSiteAttentionSubjectSum:
 		return AttentionSubjectRef{ID: sum.SiteAttentionAutomationSubject.ID, Name: sum.SiteAttentionAutomationSubject.Name}
 	case siteapi.SiteAttentionWebhookEndpointSubjectSiteAttentionSubjectSum:

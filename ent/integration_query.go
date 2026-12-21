@@ -19,7 +19,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/providerlimiter"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
@@ -36,7 +35,6 @@ type IntegrationQuery struct {
 	withWorkspace        *WorkspaceQuery
 	withConnection       *ConnectionQuery
 	withTestSendReceipts *TestSendReceiptQuery
-	withProviderLimiter  *ProviderLimiterQuery
 	withProviderState    *IntegrationProviderStateQuery
 	withCapturedMessages *CapturedMessageQuery
 	withBindings         *BindingQuery
@@ -138,28 +136,6 @@ func (_q *IntegrationQuery) QueryTestSendReceipts() *TestSendReceiptQuery {
 			sqlgraph.From(integration.Table, integration.FieldID, selector),
 			sqlgraph.To(testsendreceipt.Table, testsendreceipt.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, integration.TestSendReceiptsTable, integration.TestSendReceiptsColumn),
-		)
-		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
-		return fromU, nil
-	}
-	return query
-}
-
-// QueryProviderLimiter chains the current query on the "provider_limiter" edge.
-func (_q *IntegrationQuery) QueryProviderLimiter() *ProviderLimiterQuery {
-	query := (&ProviderLimiterClient{config: _q.config}).Query()
-	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
-		if err := _q.prepareQuery(ctx); err != nil {
-			return nil, err
-		}
-		selector := _q.sqlQuery(ctx)
-		if err := selector.Err(); err != nil {
-			return nil, err
-		}
-		step := sqlgraph.NewStep(
-			sqlgraph.From(integration.Table, integration.FieldID, selector),
-			sqlgraph.To(providerlimiter.Table, providerlimiter.FieldID),
-			sqlgraph.Edge(sqlgraph.O2O, false, integration.ProviderLimiterTable, integration.ProviderLimiterColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -472,7 +448,6 @@ func (_q *IntegrationQuery) Clone() *IntegrationQuery {
 		withWorkspace:        _q.withWorkspace.Clone(),
 		withConnection:       _q.withConnection.Clone(),
 		withTestSendReceipts: _q.withTestSendReceipts.Clone(),
-		withProviderLimiter:  _q.withProviderLimiter.Clone(),
 		withProviderState:    _q.withProviderState.Clone(),
 		withCapturedMessages: _q.withCapturedMessages.Clone(),
 		withBindings:         _q.withBindings.Clone(),
@@ -515,17 +490,6 @@ func (_q *IntegrationQuery) WithTestSendReceipts(opts ...func(*TestSendReceiptQu
 		opt(query)
 	}
 	_q.withTestSendReceipts = query
-	return _q
-}
-
-// WithProviderLimiter tells the query-builder to eager-load the nodes that are connected to
-// the "provider_limiter" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *IntegrationQuery) WithProviderLimiter(opts ...func(*ProviderLimiterQuery)) *IntegrationQuery {
-	query := (&ProviderLimiterClient{config: _q.config}).Query()
-	for _, opt := range opts {
-		opt(query)
-	}
-	_q.withProviderLimiter = query
 	return _q
 }
 
@@ -662,11 +626,10 @@ func (_q *IntegrationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*
 	var (
 		nodes       = []*Integration{}
 		_spec       = _q.querySpec()
-		loadedTypes = [9]bool{
+		loadedTypes = [8]bool{
 			_q.withWorkspace != nil,
 			_q.withConnection != nil,
 			_q.withTestSendReceipts != nil,
-			_q.withProviderLimiter != nil,
 			_q.withProviderState != nil,
 			_q.withCapturedMessages != nil,
 			_q.withBindings != nil,
@@ -713,12 +676,6 @@ func (_q *IntegrationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*
 			func(n *Integration, e *TestSendReceipt) {
 				n.Edges.TestSendReceipts = append(n.Edges.TestSendReceipts, e)
 			}); err != nil {
-			return nil, err
-		}
-	}
-	if query := _q.withProviderLimiter; query != nil {
-		if err := _q.loadProviderLimiter(ctx, query, nodes, nil,
-			func(n *Integration, e *ProviderLimiter) { n.Edges.ProviderLimiter = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -837,33 +794,6 @@ func (_q *IntegrationQuery) loadTestSendReceipts(ctx context.Context, query *Tes
 	}
 	query.Where(predicate.TestSendReceipt(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(integration.TestSendReceiptsColumn), fks...))
-	}))
-	neighbors, err := query.All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, n := range neighbors {
-		fk := n.IntegrationID
-		node, ok := nodeids[fk]
-		if !ok {
-			return fmt.Errorf(`unexpected referenced foreign-key "integration_id" returned %v for node %v`, fk, n.ID)
-		}
-		assign(node, n)
-	}
-	return nil
-}
-func (_q *IntegrationQuery) loadProviderLimiter(ctx context.Context, query *ProviderLimiterQuery, nodes []*Integration, init func(*Integration), assign func(*Integration, *ProviderLimiter)) error {
-	fks := make([]driver.Value, 0, len(nodes))
-	nodeids := make(map[int64]*Integration)
-	for i := range nodes {
-		fks = append(fks, nodes[i].ID)
-		nodeids[nodes[i].ID] = nodes[i]
-	}
-	if len(query.ctx.Fields) > 0 {
-		query.ctx.AppendFieldOnce(providerlimiter.FieldIntegrationID)
-	}
-	query.Where(predicate.ProviderLimiter(func(s *sql.Selector) {
-		s.Where(sql.InValues(s.C(integration.ProviderLimiterColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

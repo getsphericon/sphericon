@@ -119,7 +119,14 @@ func (m *Module) StartOAuth(ctx context.Context, s *ent.Scoped, input OAuthStart
 	return redirect.String(), err
 }
 
+// CompleteOAuth saves the account a Member authorized: a new Connection, or new credentials of one
+// it names, which clear what the provider said of the old ones (RenewCredentials).
 func (m *Module) CompleteOAuth(ctx context.Context, s *ent.Scoped, callbackQuery string) (*ent.Connection, error) {
+	row, err := m.completeOAuth(ctx, s, callbackQuery)
+	return withStandingOrError(ctx, s, row, err)
+}
+
+func (m *Module) completeOAuth(ctx context.Context, s *ent.Scoped, callbackQuery string) (*ent.Connection, error) {
 	attempt, state, err := m.claimOAuthAttempt(ctx, s, callbackQuery)
 	if err != nil {
 		return nil, err
@@ -153,6 +160,9 @@ func (m *Module) CompleteOAuth(ctx context.Context, s *ent.Scoped, callbackQuery
 		}
 		row, err = ts.Connection().UpdateOneID(row.ID).SetAuthorizationEncrypted(sealed).Save(ctx)
 		if err != nil || attempt.ConnectionID == 0 {
+			return err
+		}
+		if err := RenewCredentials(ctx, ts, row.ID); err != nil {
 			return err
 		}
 		return recordOAuthChange(ctx, ts, pub, row)
@@ -220,7 +230,10 @@ func (m *Module) reserveOAuthAccount(ctx context.Context, s *ent.Scoped, attempt
 			SetOrderSubscriptionState(ordersubscription.Inactive).SetCustomerImportMode(customerimportmode.Disabled).SetProviderID(attempt.ProviderID).SetName(attempt.Name).
 			SetSettingsVersion(narrow.Int32(int64(attempt.Version))).SetExternalAccount(attempt.Account).SetAuthorizationEncrypted("").
 			SetManaged(false).SetCanChangeAuthorization(true).SetCanSetPause(true).SetCanDelete(true).Save(ctx)
-		return err
+		if err != nil {
+			return err
+		}
+		return createState(ctx, s, row.ID)
 	})
 	return row, err
 }

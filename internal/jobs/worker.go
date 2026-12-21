@@ -46,6 +46,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/preferencerequests"
 	"github.com/getsphericon/sphericon/internal/domain/sending/privaterelayranges"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -130,6 +131,8 @@ type Deps struct {
 	OrderHooks *callbackinterpretation.OrderHooks
 	// Connections lists the store Connections whose orders the periodic sweep reconciles.
 	Connections *connections.Module
+	// ProviderCatalog names the Providers whose quota the hourly tick reads.
+	ProviderCatalog *providercatalog.Module
 	// MessageObservations records what a provider reported of a message and holds a Broadcast that bounces too much (ADR 0269).
 	MessageObservations *messageobservation.UseCase
 	// Bus queues, in the orders job's transaction, the jobs that wait for the Order (ADR 0235).
@@ -225,7 +228,7 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewVerifyJoinDomainWorker(unscoped, deps.JoinDomains))
 	river.AddWorker(workers, NewVerifyTrackingDomainWorker(unscoped, deps.TrackingDomains))
 	// An Integration's send quota, refreshed on its save by the API handlers (ADR 0023).
-	river.AddWorker(workers, NewRefreshIntegrationQuotaWorker(unscoped, deps.Integrations))
+	river.AddWorker(workers, NewRefreshConnectionQuotaWorker(unscoped, deps.Integrations))
 	river.AddWorker(workers, NewReleaseWebhookWorker(unscoped, deps.Integrations))
 	river.AddWorker(workers, NewDecideOccurrencesWorker(unscoped, stepper))
 	river.AddWorker(workers, NewObserveAttentionWorker(entClient, deps.Attention))
@@ -430,7 +433,7 @@ func corePeriodic(deps Deps) []periodic {
 		scheduled[DeliverabilityWarningArgs](every(deliverabilitywarning.Interval), NewDeliverabilityWarningWorker(deps.DeliverabilityWarning)),
 		// Refresh provider quotas hourly (ADR 0023). A restart must neither contact
 		// providers nor postpone the next refresh by another hour.
-		scheduled[RefreshSendQuotasArgs](cronUTC("0 * * * *"), NewRefreshSendQuotasWorker(unscoped, deps.Integrations)),
+		scheduled[RefreshSendQuotasArgs](cronUTC("0 * * * *"), NewRefreshSendQuotasWorker(unscoped, deps.Connections, deps.ProviderCatalog)),
 		// Drop failed-attempt rows past their window (ADR 0025).
 		scheduled(every(time.Hour), NewPruneWorker[PurgeAuthAttemptsArgs](deps)),
 		// Remind Users a day before their Two-factor grace ends (ADR 0020).
@@ -442,6 +445,8 @@ func corePeriodic(deps Deps) []periodic {
 		scheduled[LookUpRecipientDomainsArgs](every(recipientDomainsLookupInterval), NewLookUpRecipientDomainsWorker(deps.MailboxProviders)),
 		// Delete the receipts of external facts past their 30 days (ADR 0215).
 		scheduled(dailyUTC(3), NewPruneWorker[PruneReceiptsArgs](deps)),
+		// Delete the store order deliveries settled more than 30 days ago (ADR 0324).
+		scheduled(dailyUTC(3), NewPruneWorker[PruneStoreOrderEventsArgs](deps)),
 		scheduled(every(time.Minute), NewPruneWorker[PruneTrackingAttemptsArgs](deps)),
 		// Delete the Frequency cap's count rows past the longest period (ADR 0178).
 		scheduled(dailyUTC(3), NewPruneWorker[PruneFrequencyCountsArgs](deps)),

@@ -141,7 +141,7 @@ class WithConnectionItemRequestBuilder extends BaseRequestBuilder
 
     /**
      * Update a Connection. New credentials are checked with the Provider like a new account's: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
-     * @param UpdateConnectionInput $body Update the Connection's name. Supplied settings are verified for the same Provider account before saving.
+     * @param UpdateConnectionInput $body Update the Connection's name and Provider limit. Supplied settings are verified for the same Provider account before saving.
      * @param WithConnectionItemRequestBuilderPatchRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<ConnectionResource|null>
      * @throws Exception
@@ -192,7 +192,7 @@ class WithConnectionItemRequestBuilder extends BaseRequestBuilder
 
     /**
      * Update a Connection. New credentials are checked with the Provider like a new account's: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
-     * @param UpdateConnectionInput $body Update the Connection's name. Supplied settings are verified for the same Provider account before saving.
+     * @param UpdateConnectionInput $body Update the Connection's name and Provider limit. Supplied settings are verified for the same Provider account before saving.
      * @param WithConnectionItemRequestBuilderPatchRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */

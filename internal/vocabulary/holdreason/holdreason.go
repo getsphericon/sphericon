@@ -31,6 +31,9 @@ const (
 	// NoIntegration: no Integration can send it; the one named is disabled or archived, or the
 	// Workspace has no default.
 	NoIntegration Reason = "no_integration"
+	// NoConnection: a sender of a Provider that is not a Built-in provider has no Connection, so no
+	// account to send through (ADR 0327); it lifts when a Member attaches a Connection to it.
+	NoConnection Reason = "no_connection"
 	// UnverifiedDomain: an email's From is on no verified Sending domain of the Workspace.
 	UnverifiedDomain Reason = "unverified_domain"
 	// ProviderStopped: the provider has stopped the account behind the Integration (ADR 0067); it
@@ -52,14 +55,14 @@ const (
 // order is every reason, Workspace-level first.
 var order = closedset.Order[Reason]{
 	WorkspaceSuspended: 0, WorkspacePendingDeletion: 1, StaffHold: 2,
-	NoIntegration: 3, UnverifiedDomain: 4, ProviderStopped: 5, ProviderRefused: 6, HighBounces: 7, ContentRefused: 8,
+	NoIntegration: 3, NoConnection: 4, UnverifiedDomain: 5, ProviderStopped: 6, ProviderRefused: 7, HighBounces: 8, ContentRefused: 9,
 }
 
 // source says of every reason whether it is source-level (a member fixes it on what sends) rather
 // than Workspace-level.
 var source = map[Reason]bool{
 	WorkspaceSuspended: false, WorkspacePendingDeletion: false, StaffHold: false,
-	NoIntegration: true, UnverifiedDomain: true, ProviderStopped: true, ProviderRefused: true, HighBounces: true, ContentRefused: true,
+	NoIntegration: true, NoConnection: true, UnverifiedDomain: true, ProviderStopped: true, ProviderRefused: true, HighBounces: true, ContentRefused: true,
 }
 
 // Values is every reason, as an ent enum column takes them.
@@ -68,4 +71,11 @@ func (Reason) Values() []string { return order.Values() }
 // Source is the source-level reasons, in order.
 func Source() []Reason {
 	return lo.Filter(order.Members(), func(r Reason, _ int) bool { return source[r] })
+}
+
+// HeldForNoConnection is whether a sender is held with NoConnection (ADR 0327): only a Built-in
+// provider's sender, whose manifest says it is the app's own, goes without a Connection. It is the one
+// place the rule is written; the manifest is where builtIn comes from.
+func HeldForNoConnection(hasConnection, builtIn bool) bool {
+	return !hasConnection && !builtIn
 }

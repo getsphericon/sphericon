@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/storeorderevent"
+	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
 )
@@ -34,6 +35,10 @@ type StoreOrderEvent struct {
 	NormalizedOrder []byte `json:"-"`
 	// ProcessingState holds the value of the "processing_state" field.
 	ProcessingState storeorderprocessing.State `json:"processing_state,omitempty"`
+	// ConflictAcknowledgedAt holds the value of the "conflict_acknowledged_at" field.
+	ConflictAcknowledgedAt *time.Time `json:"conflict_acknowledged_at,omitempty"`
+	// ConflictAcknowledgedBy holds the value of the "conflict_acknowledged_by" field.
+	ConflictAcknowledgedBy *int64 `json:"conflict_acknowledged_by,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the StoreOrderEventQuery when eager-loading is set.
 	Edges        StoreOrderEventEdges `json:"edges"`
@@ -46,9 +51,11 @@ type StoreOrderEventEdges struct {
 	Workspace *Workspace `json:"workspace,omitempty"`
 	// Connection holds the value of the connection edge.
 	Connection *Connection `json:"connection,omitempty"`
+	// ConflictAcknowledger holds the value of the conflict_acknowledger edge.
+	ConflictAcknowledger *User `json:"conflict_acknowledger,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [2]bool
+	loadedTypes [3]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -73,6 +80,17 @@ func (e StoreOrderEventEdges) ConnectionOrErr() (*Connection, error) {
 	return nil, &NotLoadedError{edge: "connection"}
 }
 
+// ConflictAcknowledgerOrErr returns the ConflictAcknowledger value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e StoreOrderEventEdges) ConflictAcknowledgerOrErr() (*User, error) {
+	if e.ConflictAcknowledger != nil {
+		return e.ConflictAcknowledger, nil
+	} else if e.loadedTypes[2] {
+		return nil, &NotFoundError{label: user.Label}
+	}
+	return nil, &NotLoadedError{edge: "conflict_acknowledger"}
+}
+
 // scanValues returns the types for scanning values from sql.Rows.
 func (*StoreOrderEvent) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
@@ -80,11 +98,11 @@ func (*StoreOrderEvent) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case storeorderevent.FieldNormalizedOrder:
 			values[i] = new([]byte)
-		case storeorderevent.FieldID, storeorderevent.FieldWorkspaceID, storeorderevent.FieldConnectionID:
+		case storeorderevent.FieldID, storeorderevent.FieldWorkspaceID, storeorderevent.FieldConnectionID, storeorderevent.FieldConflictAcknowledgedBy:
 			values[i] = new(sql.NullInt64)
 		case storeorderevent.FieldDeliveryKey, storeorderevent.FieldProcessingState:
 			values[i] = new(sql.NullString)
-		case storeorderevent.FieldCreatedAt, storeorderevent.FieldUpdatedAt:
+		case storeorderevent.FieldCreatedAt, storeorderevent.FieldUpdatedAt, storeorderevent.FieldConflictAcknowledgedAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -149,6 +167,20 @@ func (_m *StoreOrderEvent) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.ProcessingState = storeorderprocessing.State(value.String)
 			}
+		case storeorderevent.FieldConflictAcknowledgedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field conflict_acknowledged_at", values[i])
+			} else if value.Valid {
+				_m.ConflictAcknowledgedAt = new(time.Time)
+				*_m.ConflictAcknowledgedAt = value.Time
+			}
+		case storeorderevent.FieldConflictAcknowledgedBy:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field conflict_acknowledged_by", values[i])
+			} else if value.Valid {
+				_m.ConflictAcknowledgedBy = new(int64)
+				*_m.ConflictAcknowledgedBy = value.Int64
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -170,6 +202,11 @@ func (_m *StoreOrderEvent) QueryWorkspace() *WorkspaceQuery {
 // QueryConnection queries the "connection" edge of the StoreOrderEvent entity.
 func (_m *StoreOrderEvent) QueryConnection() *ConnectionQuery {
 	return NewStoreOrderEventClient(_m.config).QueryConnection(_m)
+}
+
+// QueryConflictAcknowledger queries the "conflict_acknowledger" edge of the StoreOrderEvent entity.
+func (_m *StoreOrderEvent) QueryConflictAcknowledger() *UserQuery {
+	return NewStoreOrderEventClient(_m.config).QueryConflictAcknowledger(_m)
 }
 
 // Update returns a builder for updating this StoreOrderEvent.
@@ -213,6 +250,16 @@ func (_m *StoreOrderEvent) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("processing_state=")
 	builder.WriteString(fmt.Sprintf("%v", _m.ProcessingState))
+	builder.WriteString(", ")
+	if v := _m.ConflictAcknowledgedAt; v != nil {
+		builder.WriteString("conflict_acknowledged_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.ConflictAcknowledgedBy; v != nil {
+		builder.WriteString("conflict_acknowledged_by=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteByte(')')
 	return builder.String()
 }

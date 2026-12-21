@@ -388,7 +388,7 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	_, err = owner.SiteConnectionsPause(ctx, siteapi.SiteConnectionsPauseParams{WorkspaceID: connectionWorkspace, ConnectionID: connectionID})
 	require.NoError(t, err) // connection.configure
 
-	_, err = owner.SiteConnectionsUpdate(ctx, &siteapi.UpdateConnectionInput{
+	_, err = owner.SiteConnectionsUpdate(ctx, &siteapi.SiteUpdateConnectionInput{
 		Name:          "Acme Vonage account",
 		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiSecret": "rotated-fixture-secret"}),
 	}, siteapi.SiteConnectionsUpdateParams{

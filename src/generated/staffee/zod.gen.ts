@@ -57,6 +57,8 @@ export const zAuditAction = z.enum([
   'connection.configure',
   'connection.setup_failed',
   'connection.order_event_retry',
+  'connection.order_event_discard',
+  'connection.order_event_acknowledge',
   'connection.authorization_update',
   'membership.update',
   'membership.deactivate',

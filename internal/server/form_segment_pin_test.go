@@ -113,3 +113,24 @@ func TestOnsiteFormHoldsTheSegmentVersionItPinnedAtPublish(t *testing.T) {
 	assert.False(t, sees(), "publishing again adopts the latest version, which admits nobody")
 	require.NoError(t, deleteTag(), "the adopted version names no Tag")
 }
+
+// A form draft that names a Segment of another Workspace or one that does not exist is refused at
+// the Segment field when it is saved (ADR 0316), not with a not-found at Publish.
+func TestOnsiteFormDraftRefusesASegmentTheWorkspaceDoesNotHave(t *testing.T) {
+	env := testhelper.Setup(t)
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+
+	for name, segmentID := range map[string]int64{"another Workspace's": fixtures.SegmentGlobexID, "a missing": 999999} {
+		definition := siteapi.SiteOnsiteFormDefinition{
+			Content:   signupFormDocument(false, ""),
+			Audience:  siteapi.SiteOnsiteFormAudienceInSegment,
+			SegmentID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](segmentID)),
+		}
+		// test writes: saving the draft is the operation under test.
+		_, err := owner.SiteOnsiteFormsCreate(t.Context(), &siteapi.SiteOnsiteFormCreateInput{Name: "Members", Definition: definition},
+			siteapi.SiteOnsiteFormsCreateParams{WorkspaceID: workspace})
+		refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest, name)
+		assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/definition/segmentId", name)
+	}
+}

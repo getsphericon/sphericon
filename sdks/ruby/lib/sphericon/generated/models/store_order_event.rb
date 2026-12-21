@@ -12,6 +12,24 @@ module Sphericon
         include MicrosoftKiotaAbstractions::BackedModel
         include MicrosoftKiotaAbstractions::AdditionalDataHolder
 
+        # When a Member acknowledged this Conflict; only a conflicting delivery has it.
+        def acknowledged_at
+          @backing_store.get("acknowledgedAt")
+        end
+
+        def acknowledged_at=(value)
+          @backing_store.set("acknowledgedAt", value)
+        end
+
+        # The User id of the Member who acknowledged this Conflict; absent once that User is erased.
+        def acknowledged_by
+          @backing_store.get("acknowledgedBy")
+        end
+
+        def acknowledged_by=(value)
+          @backing_store.set("acknowledgedBy", value)
+        end
+
         # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
         def additional_data
           @backing_store.get("AdditionalData")
@@ -80,6 +98,8 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
+            "acknowledgedAt" => ->(n) { @backing_store.set("acknowledgedAt", n.get_date_time_value) },
+            "acknowledgedBy" => ->(n) { @backing_store.set("acknowledgedBy", n.get_string_value) },
             "id" => ->(n) { @backing_store.set("id", n.get_string_value) },
             "kind" => ->(n) { @backing_store.set("kind", n.get_string_value) },
             "outcome" => ->(n) { @backing_store.set("outcome", n.get_enum_value(Sphericon::Generated::Models::StoreOrderEventOutcome)) },
@@ -93,6 +113,8 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
+          writer.write_date_time_value("acknowledgedAt", @backing_store.get("acknowledgedAt"))
+          writer.write_string_value("acknowledgedBy", @backing_store.get("acknowledgedBy"))
           writer.write_string_value("id", @backing_store.get("id"))
           writer.write_string_value("kind", @backing_store.get("kind"))
           writer.write_enum_value("outcome", @backing_store.get("outcome"))

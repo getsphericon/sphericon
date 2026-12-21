@@ -22,7 +22,7 @@ func (m *Module) emailSender(ctx context.Context, s *ent.Scoped, integ *ent.Inte
 	if integ.ConnectionID == nil {
 		return nil, messaging.ErrNoProvider
 	}
-	account, err := m.accounts.Authorize(ctx, s, *integ.ConnectionID, true)
+	account, err := m.connections.Authorize(ctx, s, *integ.ConnectionID, true)
 	if errors.Is(err, connections.ErrNotFound) {
 		return nil, messaging.ErrNoProvider
 	}

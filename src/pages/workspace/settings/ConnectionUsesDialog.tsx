@@ -3,7 +3,6 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
-import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import {
   siteConnectionsDeleteMutation,
   siteConnectionsDependenciesOptions,
@@ -166,11 +165,6 @@ function AffectedUses({
   return (
     <>
       <Text fw={500}>{connection.name}</Text>
-      {connection.lastOrderConflictAt && (
-        <Alert title={t(($) => $.settings.connections.lastOrderConflict)}>
-          <RelativeTime value={connection.lastOrderConflictAt} />
-        </Alert>
-      )}
       {action === 'pause' && <Text>{t(($) => $.settings.connections.pauseDescription)}</Text>}
       {action === 'revoke' && (
         <Text>

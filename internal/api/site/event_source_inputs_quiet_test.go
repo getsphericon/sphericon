@@ -29,9 +29,10 @@ func TestNeedsAttentionTracksEveryEventSourceInputIndependently(t *testing.T) {
 	backend := key.Resource.InputID
 	assertQuietInputNames(t, env, map[siteapi.EntityID]string{website: "Default"})
 
-	// test writes: deliveries align the two inputs' clocks, then advance only Website's.
+	// test writes: deliveries a minute apart align the two inputs' clocks (a delivery within a
+	// minute of the last leaves the moment as it was, ADR 0326), then advance only Website's.
 	postEventSourceInput(t, env, key.Key, fmt.Sprintf(backfillCall, "backend-first"), http.StatusOK)
-	clock.Advance(time.Second)
+	clock.Advance(time.Minute)
 	delivered := clock.Now()
 	postEventSourceInput(t, env, key.Key, fmt.Sprintf(backfillCall, "backend-backfill"), http.StatusOK)
 	postToSegment(t, env, trackCall, "website-initial", http.StatusOK)

@@ -8,6 +8,8 @@ class AuditAction extends Enum {
     public const CONNECTION_CONFIGURE = "connection.configure";
     public const CONNECTION_SETUP_FAILED = "connection.setup_failed";
     public const CONNECTION_ORDER_EVENT_RETRY = "connection.order_event_retry";
+    public const CONNECTION_ORDER_EVENT_DISCARD = "connection.order_event_discard";
+    public const CONNECTION_ORDER_EVENT_ACKNOWLEDGE = "connection.order_event_acknowledge";
     public const CONNECTION_AUTHORIZATION_UPDATE = "connection.authorization_update";
     public const MEMBERSHIP_UPDATE = "membership.update";
     public const MEMBERSHIP_DEACTIVATE = "membership.deactivate";

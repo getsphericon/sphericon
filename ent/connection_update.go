@@ -14,6 +14,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
+	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/storeorderevent"
@@ -110,6 +111,60 @@ func (_u *ConnectionUpdate) SetNillablePaused(v *bool) *ConnectionUpdate {
 	return _u
 }
 
+// SetMaxPerSecond sets the "max_per_second" field.
+func (_u *ConnectionUpdate) SetMaxPerSecond(v int) *ConnectionUpdate {
+	_u.mutation.ResetMaxPerSecond()
+	_u.mutation.SetMaxPerSecond(v)
+	return _u
+}
+
+// SetNillableMaxPerSecond sets the "max_per_second" field if the given value is not nil.
+func (_u *ConnectionUpdate) SetNillableMaxPerSecond(v *int) *ConnectionUpdate {
+	if v != nil {
+		_u.SetMaxPerSecond(*v)
+	}
+	return _u
+}
+
+// AddMaxPerSecond adds value to the "max_per_second" field.
+func (_u *ConnectionUpdate) AddMaxPerSecond(v int) *ConnectionUpdate {
+	_u.mutation.AddMaxPerSecond(v)
+	return _u
+}
+
+// ClearMaxPerSecond clears the value of the "max_per_second" field.
+func (_u *ConnectionUpdate) ClearMaxPerSecond() *ConnectionUpdate {
+	_u.mutation.ClearMaxPerSecond()
+	return _u
+}
+
+// SetMaxPerDay sets the "max_per_day" field.
+func (_u *ConnectionUpdate) SetMaxPerDay(v int) *ConnectionUpdate {
+	_u.mutation.ResetMaxPerDay()
+	_u.mutation.SetMaxPerDay(v)
+	return _u
+}
+
+// SetNillableMaxPerDay sets the "max_per_day" field if the given value is not nil.
+func (_u *ConnectionUpdate) SetNillableMaxPerDay(v *int) *ConnectionUpdate {
+	if v != nil {
+		_u.SetMaxPerDay(*v)
+	}
+	return _u
+}
+
+// AddMaxPerDay adds value to the "max_per_day" field.
+func (_u *ConnectionUpdate) AddMaxPerDay(v int) *ConnectionUpdate {
+	_u.mutation.AddMaxPerDay(v)
+	return _u
+}
+
+// ClearMaxPerDay clears the value of the "max_per_day" field.
+func (_u *ConnectionUpdate) ClearMaxPerDay() *ConnectionUpdate {
+	_u.mutation.ClearMaxPerDay()
+	return _u
+}
+
 // SetOrderSubscriptionURL sets the "order_subscription_url" field.
 func (_u *ConnectionUpdate) SetOrderSubscriptionURL(v string) *ConnectionUpdate {
 	_u.mutation.SetOrderSubscriptionURL(v)
@@ -181,26 +236,6 @@ func (_u *ConnectionUpdate) SetNillableLastStoreSyncAt(v *time.Time) *Connection
 // ClearLastStoreSyncAt clears the value of the "last_store_sync_at" field.
 func (_u *ConnectionUpdate) ClearLastStoreSyncAt() *ConnectionUpdate {
 	_u.mutation.ClearLastStoreSyncAt()
-	return _u
-}
-
-// SetLastOrderConflictAt sets the "last_order_conflict_at" field.
-func (_u *ConnectionUpdate) SetLastOrderConflictAt(v time.Time) *ConnectionUpdate {
-	_u.mutation.SetLastOrderConflictAt(v)
-	return _u
-}
-
-// SetNillableLastOrderConflictAt sets the "last_order_conflict_at" field if the given value is not nil.
-func (_u *ConnectionUpdate) SetNillableLastOrderConflictAt(v *time.Time) *ConnectionUpdate {
-	if v != nil {
-		_u.SetLastOrderConflictAt(*v)
-	}
-	return _u
-}
-
-// ClearLastOrderConflictAt clears the value of the "last_order_conflict_at" field.
-func (_u *ConnectionUpdate) ClearLastOrderConflictAt() *ConnectionUpdate {
-	_u.mutation.ClearLastOrderConflictAt()
 	return _u
 }
 
@@ -420,6 +455,25 @@ func (_u *ConnectionUpdate) SetLimiter(v *ConnectionLimiter) *ConnectionUpdate {
 	return _u.SetLimiterID(v.ID)
 }
 
+// SetProviderStateID sets the "provider_state" edge to the ConnectionProviderState entity by ID.
+func (_u *ConnectionUpdate) SetProviderStateID(id int64) *ConnectionUpdate {
+	_u.mutation.SetProviderStateID(id)
+	return _u
+}
+
+// SetNillableProviderStateID sets the "provider_state" edge to the ConnectionProviderState entity by ID if the given value is not nil.
+func (_u *ConnectionUpdate) SetNillableProviderStateID(id *int64) *ConnectionUpdate {
+	if id != nil {
+		_u = _u.SetProviderStateID(*id)
+	}
+	return _u
+}
+
+// SetProviderState sets the "provider_state" edge to the ConnectionProviderState entity.
+func (_u *ConnectionUpdate) SetProviderState(v *ConnectionProviderState) *ConnectionUpdate {
+	return _u.SetProviderStateID(v.ID)
+}
+
 // Mutation returns the ConnectionMutation object of the builder.
 func (_u *ConnectionUpdate) Mutation() *ConnectionMutation {
 	return _u.mutation
@@ -473,6 +527,12 @@ func (_u *ConnectionUpdate) ClearLimiter() *ConnectionUpdate {
 	return _u
 }
 
+// ClearProviderState clears the "provider_state" edge to the ConnectionProviderState entity.
+func (_u *ConnectionUpdate) ClearProviderState() *ConnectionUpdate {
+	_u.mutation.ClearProviderState()
+	return _u
+}
+
 // Save executes the query and returns the number of nodes affected by the update operation.
 func (_u *ConnectionUpdate) Save(ctx context.Context) (int, error) {
 	_u.defaults()
@@ -519,6 +579,16 @@ func (_u *ConnectionUpdate) check() error {
 	if v, ok := _u.mutation.SettingsVersion(); ok {
 		if err := connection.SettingsVersionValidator(v); err != nil {
 			return &ValidationError{Name: "settings_version", err: fmt.Errorf(`ent: validator failed for field "Connection.settings_version": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.MaxPerSecond(); ok {
+		if err := connection.MaxPerSecondValidator(v); err != nil {
+			return &ValidationError{Name: "max_per_second", err: fmt.Errorf(`ent: validator failed for field "Connection.max_per_second": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.MaxPerDay(); ok {
+		if err := connection.MaxPerDayValidator(v); err != nil {
+			return &ValidationError{Name: "max_per_day", err: fmt.Errorf(`ent: validator failed for field "Connection.max_per_day": %w`, err)}
 		}
 	}
 	if v, ok := _u.mutation.OrderSubscriptionState(); ok {
@@ -581,6 +651,24 @@ func (_u *ConnectionUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	if value, ok := _u.mutation.Paused(); ok {
 		_spec.SetField(connection.FieldPaused, field.TypeBool, value)
 	}
+	if value, ok := _u.mutation.MaxPerSecond(); ok {
+		_spec.SetField(connection.FieldMaxPerSecond, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedMaxPerSecond(); ok {
+		_spec.AddField(connection.FieldMaxPerSecond, field.TypeInt, value)
+	}
+	if _u.mutation.MaxPerSecondCleared() {
+		_spec.ClearField(connection.FieldMaxPerSecond, field.TypeInt)
+	}
+	if value, ok := _u.mutation.MaxPerDay(); ok {
+		_spec.SetField(connection.FieldMaxPerDay, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedMaxPerDay(); ok {
+		_spec.AddField(connection.FieldMaxPerDay, field.TypeInt, value)
+	}
+	if _u.mutation.MaxPerDayCleared() {
+		_spec.ClearField(connection.FieldMaxPerDay, field.TypeInt)
+	}
 	if _u.mutation.ExternalAccountCleared() {
 		_spec.ClearField(connection.FieldExternalAccount, field.TypeString)
 	}
@@ -604,12 +692,6 @@ func (_u *ConnectionUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	}
 	if _u.mutation.LastStoreSyncAtCleared() {
 		_spec.ClearField(connection.FieldLastStoreSyncAt, field.TypeTime)
-	}
-	if value, ok := _u.mutation.LastOrderConflictAt(); ok {
-		_spec.SetField(connection.FieldLastOrderConflictAt, field.TypeTime, value)
-	}
-	if _u.mutation.LastOrderConflictAtCleared() {
-		_spec.ClearField(connection.FieldLastOrderConflictAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.AuthorizationEncrypted(); ok {
 		_spec.SetField(connection.FieldAuthorizationEncrypted, field.TypeString, value)
@@ -783,6 +865,35 @@ func (_u *ConnectionUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.ProviderStateCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   connection.ProviderStateTable,
+			Columns: []string{connection.ProviderStateColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionproviderstate.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ProviderStateIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   connection.ProviderStateTable,
+			Columns: []string{connection.ProviderStateColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionproviderstate.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -880,6 +991,60 @@ func (_u *ConnectionUpdateOne) SetNillablePaused(v *bool) *ConnectionUpdateOne {
 	return _u
 }
 
+// SetMaxPerSecond sets the "max_per_second" field.
+func (_u *ConnectionUpdateOne) SetMaxPerSecond(v int) *ConnectionUpdateOne {
+	_u.mutation.ResetMaxPerSecond()
+	_u.mutation.SetMaxPerSecond(v)
+	return _u
+}
+
+// SetNillableMaxPerSecond sets the "max_per_second" field if the given value is not nil.
+func (_u *ConnectionUpdateOne) SetNillableMaxPerSecond(v *int) *ConnectionUpdateOne {
+	if v != nil {
+		_u.SetMaxPerSecond(*v)
+	}
+	return _u
+}
+
+// AddMaxPerSecond adds value to the "max_per_second" field.
+func (_u *ConnectionUpdateOne) AddMaxPerSecond(v int) *ConnectionUpdateOne {
+	_u.mutation.AddMaxPerSecond(v)
+	return _u
+}
+
+// ClearMaxPerSecond clears the value of the "max_per_second" field.
+func (_u *ConnectionUpdateOne) ClearMaxPerSecond() *ConnectionUpdateOne {
+	_u.mutation.ClearMaxPerSecond()
+	return _u
+}
+
+// SetMaxPerDay sets the "max_per_day" field.
+func (_u *ConnectionUpdateOne) SetMaxPerDay(v int) *ConnectionUpdateOne {
+	_u.mutation.ResetMaxPerDay()
+	_u.mutation.SetMaxPerDay(v)
+	return _u
+}
+
+// SetNillableMaxPerDay sets the "max_per_day" field if the given value is not nil.
+func (_u *ConnectionUpdateOne) SetNillableMaxPerDay(v *int) *ConnectionUpdateOne {
+	if v != nil {
+		_u.SetMaxPerDay(*v)
+	}
+	return _u
+}
+
+// AddMaxPerDay adds value to the "max_per_day" field.
+func (_u *ConnectionUpdateOne) AddMaxPerDay(v int) *ConnectionUpdateOne {
+	_u.mutation.AddMaxPerDay(v)
+	return _u
+}
+
+// ClearMaxPerDay clears the value of the "max_per_day" field.
+func (_u *ConnectionUpdateOne) ClearMaxPerDay() *ConnectionUpdateOne {
+	_u.mutation.ClearMaxPerDay()
+	return _u
+}
+
 // SetOrderSubscriptionURL sets the "order_subscription_url" field.
 func (_u *ConnectionUpdateOne) SetOrderSubscriptionURL(v string) *ConnectionUpdateOne {
 	_u.mutation.SetOrderSubscriptionURL(v)
@@ -951,26 +1116,6 @@ func (_u *ConnectionUpdateOne) SetNillableLastStoreSyncAt(v *time.Time) *Connect
 // ClearLastStoreSyncAt clears the value of the "last_store_sync_at" field.
 func (_u *ConnectionUpdateOne) ClearLastStoreSyncAt() *ConnectionUpdateOne {
 	_u.mutation.ClearLastStoreSyncAt()
-	return _u
-}
-
-// SetLastOrderConflictAt sets the "last_order_conflict_at" field.
-func (_u *ConnectionUpdateOne) SetLastOrderConflictAt(v time.Time) *ConnectionUpdateOne {
-	_u.mutation.SetLastOrderConflictAt(v)
-	return _u
-}
-
-// SetNillableLastOrderConflictAt sets the "last_order_conflict_at" field if the given value is not nil.
-func (_u *ConnectionUpdateOne) SetNillableLastOrderConflictAt(v *time.Time) *ConnectionUpdateOne {
-	if v != nil {
-		_u.SetLastOrderConflictAt(*v)
-	}
-	return _u
-}
-
-// ClearLastOrderConflictAt clears the value of the "last_order_conflict_at" field.
-func (_u *ConnectionUpdateOne) ClearLastOrderConflictAt() *ConnectionUpdateOne {
-	_u.mutation.ClearLastOrderConflictAt()
 	return _u
 }
 
@@ -1190,6 +1335,25 @@ func (_u *ConnectionUpdateOne) SetLimiter(v *ConnectionLimiter) *ConnectionUpdat
 	return _u.SetLimiterID(v.ID)
 }
 
+// SetProviderStateID sets the "provider_state" edge to the ConnectionProviderState entity by ID.
+func (_u *ConnectionUpdateOne) SetProviderStateID(id int64) *ConnectionUpdateOne {
+	_u.mutation.SetProviderStateID(id)
+	return _u
+}
+
+// SetNillableProviderStateID sets the "provider_state" edge to the ConnectionProviderState entity by ID if the given value is not nil.
+func (_u *ConnectionUpdateOne) SetNillableProviderStateID(id *int64) *ConnectionUpdateOne {
+	if id != nil {
+		_u = _u.SetProviderStateID(*id)
+	}
+	return _u
+}
+
+// SetProviderState sets the "provider_state" edge to the ConnectionProviderState entity.
+func (_u *ConnectionUpdateOne) SetProviderState(v *ConnectionProviderState) *ConnectionUpdateOne {
+	return _u.SetProviderStateID(v.ID)
+}
+
 // Mutation returns the ConnectionMutation object of the builder.
 func (_u *ConnectionUpdateOne) Mutation() *ConnectionMutation {
 	return _u.mutation
@@ -1240,6 +1404,12 @@ func (_u *ConnectionUpdateOne) RemoveIntegrations(v ...*Integration) *Connection
 // ClearLimiter clears the "limiter" edge to the ConnectionLimiter entity.
 func (_u *ConnectionUpdateOne) ClearLimiter() *ConnectionUpdateOne {
 	_u.mutation.ClearLimiter()
+	return _u
+}
+
+// ClearProviderState clears the "provider_state" edge to the ConnectionProviderState entity.
+func (_u *ConnectionUpdateOne) ClearProviderState() *ConnectionUpdateOne {
+	_u.mutation.ClearProviderState()
 	return _u
 }
 
@@ -1302,6 +1472,16 @@ func (_u *ConnectionUpdateOne) check() error {
 	if v, ok := _u.mutation.SettingsVersion(); ok {
 		if err := connection.SettingsVersionValidator(v); err != nil {
 			return &ValidationError{Name: "settings_version", err: fmt.Errorf(`ent: validator failed for field "Connection.settings_version": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.MaxPerSecond(); ok {
+		if err := connection.MaxPerSecondValidator(v); err != nil {
+			return &ValidationError{Name: "max_per_second", err: fmt.Errorf(`ent: validator failed for field "Connection.max_per_second": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.MaxPerDay(); ok {
+		if err := connection.MaxPerDayValidator(v); err != nil {
+			return &ValidationError{Name: "max_per_day", err: fmt.Errorf(`ent: validator failed for field "Connection.max_per_day": %w`, err)}
 		}
 	}
 	if v, ok := _u.mutation.OrderSubscriptionState(); ok {
@@ -1381,6 +1561,24 @@ func (_u *ConnectionUpdateOne) sqlSave(ctx context.Context) (_node *Connection, 
 	if value, ok := _u.mutation.Paused(); ok {
 		_spec.SetField(connection.FieldPaused, field.TypeBool, value)
 	}
+	if value, ok := _u.mutation.MaxPerSecond(); ok {
+		_spec.SetField(connection.FieldMaxPerSecond, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedMaxPerSecond(); ok {
+		_spec.AddField(connection.FieldMaxPerSecond, field.TypeInt, value)
+	}
+	if _u.mutation.MaxPerSecondCleared() {
+		_spec.ClearField(connection.FieldMaxPerSecond, field.TypeInt)
+	}
+	if value, ok := _u.mutation.MaxPerDay(); ok {
+		_spec.SetField(connection.FieldMaxPerDay, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedMaxPerDay(); ok {
+		_spec.AddField(connection.FieldMaxPerDay, field.TypeInt, value)
+	}
+	if _u.mutation.MaxPerDayCleared() {
+		_spec.ClearField(connection.FieldMaxPerDay, field.TypeInt)
+	}
 	if _u.mutation.ExternalAccountCleared() {
 		_spec.ClearField(connection.FieldExternalAccount, field.TypeString)
 	}
@@ -1404,12 +1602,6 @@ func (_u *ConnectionUpdateOne) sqlSave(ctx context.Context) (_node *Connection, 
 	}
 	if _u.mutation.LastStoreSyncAtCleared() {
 		_spec.ClearField(connection.FieldLastStoreSyncAt, field.TypeTime)
-	}
-	if value, ok := _u.mutation.LastOrderConflictAt(); ok {
-		_spec.SetField(connection.FieldLastOrderConflictAt, field.TypeTime, value)
-	}
-	if _u.mutation.LastOrderConflictAtCleared() {
-		_spec.ClearField(connection.FieldLastOrderConflictAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.AuthorizationEncrypted(); ok {
 		_spec.SetField(connection.FieldAuthorizationEncrypted, field.TypeString, value)
@@ -1576,6 +1768,35 @@ func (_u *ConnectionUpdateOne) sqlSave(ctx context.Context) (_node *Connection, 
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(connectionlimiter.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ProviderStateCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   connection.ProviderStateTable,
+			Columns: []string{connection.ProviderStateColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionproviderstate.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ProviderStateIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   connection.ProviderStateTable,
+			Columns: []string{connection.ProviderStateColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionproviderstate.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

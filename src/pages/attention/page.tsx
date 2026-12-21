@@ -10,10 +10,11 @@ import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import type { WorkspacePage } from '../../components/RouterLink.tsx'
-import { senderPageLink } from '../../components/sending-setup/senderLink.ts'
+import { connectionPageLink, senderPageLink } from '../../components/sending-setup/senderLink.ts'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import {
   siteConnectionsCatalogOptions,
+  siteConnectionsListOptions,
   siteIntegrationsListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { HoldReason } from '../../generated/site/types.gen.ts'
@@ -35,11 +36,18 @@ import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 // page needs its Provider and account, which AttentionRows reads once for every item.
 const SenderPages = createContext<(senderId: string) => LinkOptions | undefined>(() => undefined)
 
+// The page a Connection is looked after on, from its id: an item names its Connection by the id alone.
+const ConnectionPages = createContext<(connectionId: string) => LinkOptions | undefined>(
+  () => undefined,
+)
+
 interface Subject {
   workspaceId: string
   subject: SiteAttentionSubject | null
   // The page a sender is looked after on, which an item names by its id alone.
   senderPage: (senderId: string) => LinkOptions | undefined
+  // The page a Connection is looked after on, which an item names by its id alone.
+  connectionPage: (connectionId: string) => LinkOptions | undefined
 }
 
 // workspacePage is an action that opens a page of the Workspace, the same for every item.
@@ -54,6 +62,14 @@ const sender = {
   object: true,
   link: ({ subject, senderPage }: Subject) =>
     subject?.type === 'integration' ? senderPage(subject.id) : undefined,
+}
+
+// The Connection an item is about: what its provider says of the account, and its credentials, are
+// looked after on its page (ADR 0327).
+const connection = {
+  object: true,
+  link: ({ subject, connectionPage }: Subject) =>
+    subject?.type === 'connection' ? connectionPage(subject.id) : undefined,
 }
 
 // ACTIONS are where each action of KINDS opens (src/utils/attention.ts). An `object` action opens the object an item is about rather than
@@ -71,8 +87,8 @@ const ACTIONS = {
   },
   // Open the affected sender's account in Sending providers.
   channel: sender,
-  // credentials opens the account whose credentials are saved again.
-  credentials: sender,
+  // connection opens the account whose standing or credentials are looked after.
+  connection,
   inbound: sender,
   checkInbound: sender,
   // broadcast opens the Broadcast's report, its Channel's; an item of a Broadcast kind is always
@@ -117,10 +133,11 @@ function ActionLink({
   action,
   label,
   ...subject
-}: Omit<Subject, 'senderPage'> & { action: Action; label?: string }) {
+}: Omit<Subject, 'senderPage' | 'connectionPage'> & { action: Action; label?: string }) {
   const { t } = useTranslation()
   const senderPage = use(SenderPages)
-  const link = ACTIONS[action].link({ ...subject, senderPage })
+  const connectionPage = use(ConnectionPages)
+  const link = ACTIONS[action].link({ ...subject, senderPage, connectionPage })
   if (link === undefined) {
     return label ?? null
   }
@@ -267,6 +284,17 @@ function AttentionRows({ workspaceId }: { workspaceId: string }) {
     const record = senders.find(({ id }) => id === senderId)
     return record && senderPageLink(workspaceId, record)
   }
+  const aboutConnections = rows.some((row) =>
+    row.items.some((item) => item.subject?.type === 'connection'),
+  )
+  const { data: connections = [] } = useQuery({
+    ...siteConnectionsListOptions({ path: { workspaceId } }),
+    enabled: aboutConnections,
+  })
+  const connectionPage = (connectionId: string) => {
+    const record = connections.find(({ id }) => id === connectionId)
+    return record && connectionPageLink(workspaceId, record)
+  }
   const [first] = rows
   if (!first) {
     return <CenteredEmptyState title={t(($) => $.attention.empty)} />
@@ -274,18 +302,26 @@ function AttentionRows({ workspaceId }: { workspaceId: string }) {
 
   return (
     <SenderPages value={senderPage}>
-      <Accordion key={workspaceId} variant="separated" defaultValue={first.key} order={2} maw={820}>
-        <Box component="ul" p={0} m={0} aria-label={t(($) => $.attention.title)}>
-          {rows.map((row) => (
-            <AttentionRowItem
-              key={row.key}
-              row={row}
-              workspaceId={workspaceId}
-              eventSourceNames={eventSourceNames}
-            />
-          ))}
-        </Box>
-      </Accordion>
+      <ConnectionPages value={connectionPage}>
+        <Accordion
+          key={workspaceId}
+          variant="separated"
+          defaultValue={first.key}
+          order={2}
+          maw={820}
+        >
+          <Box component="ul" p={0} m={0} aria-label={t(($) => $.attention.title)}>
+            {rows.map((row) => (
+              <AttentionRowItem
+                key={row.key}
+                row={row}
+                workspaceId={workspaceId}
+                eventSourceNames={eventSourceNames}
+              />
+            ))}
+          </Box>
+        </Accordion>
+      </ConnectionPages>
     </SenderPages>
   )
 }

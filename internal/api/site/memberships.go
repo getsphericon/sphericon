@@ -10,14 +10,11 @@ import (
 
 // SiteMembershipsList returns the workspace's members. Any member may view them.
 func (h *Handlers) SiteMembershipsList(ctx context.Context, _ siteapi.SiteMembershipsListParams) ([]siteapi.SiteMembershipResource, error) {
-	s := workspaceScope(ctx)
-
-	members, err := h.Memberships.Members(ctx, s)
+	members, err := h.TeamMembers.List(ctx, workspaceScope(ctx))
 	if err != nil {
 		return nil, err
 	}
-
-	return mapper.MembershipsToResources(members), nil
+	return mapper.MembersToResources(members), nil
 }
 
 // SiteMembershipsUpdate changes a member's role (members:manage); granting the owner role or
@@ -29,38 +26,38 @@ func (h *Handlers) SiteMembershipsUpdate(ctx context.Context, req *siteapi.SiteU
 	in := inputs.MembershipRoleChange(req)
 	in.ID = resources.EntityKey(params.MembershipID)
 
-	updated, err := h.Memberships.ChangeRole(ctx, s, callerOf(ctx), in)
+	updated, err := h.TeamMembers.ChangeRole(ctx, s, callerOf(ctx), in)
 	if err != nil {
 		return nil, err
 	}
-	return new(mapper.MembershipToResource(updated)), nil
+	return new(mapper.MemberToResource(updated)), nil
 }
 
 // SiteMembershipsDeactivate deactivates a member (members:manage, ADR 0318): they lose access at
 // once and their Personal tokens and Agent connections are revoked. Deactivating an owner needs
 // owners:manage, and the last owner cannot be deactivated.
 func (h *Handlers) SiteMembershipsDeactivate(ctx context.Context, params siteapi.SiteMembershipsDeactivateParams) (*siteapi.SiteMembershipResource, error) {
-	m, err := h.MemberDeactivation.Deactivate(ctx, workspaceScope(ctx), callerOf(ctx), resources.EntityKey(params.MembershipID))
+	m, err := h.TeamMembers.Deactivate(ctx, workspaceScope(ctx), callerOf(ctx), resources.EntityKey(params.MembershipID))
 	if err != nil {
 		return nil, err
 	}
-	return new(mapper.MembershipToResource(m)), nil
+	return new(mapper.MemberToResource(m)), nil
 }
 
 // SiteMembershipsReactivate gives a Deactivated member their access back with the Role they had
 // (members:manage; owners:manage for an owner, ADR 0318).
 func (h *Handlers) SiteMembershipsReactivate(ctx context.Context, params siteapi.SiteMembershipsReactivateParams) (*siteapi.SiteMembershipResource, error) {
-	m, err := h.Memberships.Reactivate(ctx, workspaceScope(ctx), callerOf(ctx), resources.EntityKey(params.MembershipID))
+	m, err := h.TeamMembers.Reactivate(ctx, workspaceScope(ctx), callerOf(ctx), resources.EntityKey(params.MembershipID))
 	if err != nil {
 		return nil, err
 	}
-	return new(mapper.MembershipToResource(m)), nil
+	return new(mapper.MemberToResource(m)), nil
 }
 
 // SiteMembershipsDelete deletes a Deactivated member for good (members:manage; owners:manage for an
 // owner, ADR 0318).
 func (h *Handlers) SiteMembershipsDelete(ctx context.Context, params siteapi.SiteMembershipsDeleteParams) error {
-	return h.Memberships.DeleteForGood(ctx, workspaceScope(ctx), callerOf(ctx), resources.EntityKey(params.MembershipID))
+	return h.TeamMembers.DeleteForGood(ctx, workspaceScope(ctx), callerOf(ctx), resources.EntityKey(params.MembershipID))
 }
 
 // SiteMembershipsResetSecondFactor resets a member's Second factor (ADR 0020, ADR 0177):

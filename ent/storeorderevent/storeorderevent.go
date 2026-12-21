@@ -30,10 +30,16 @@ const (
 	FieldNormalizedOrder = "normalized_order"
 	// FieldProcessingState holds the string denoting the processing_state field in the database.
 	FieldProcessingState = "processing_state"
+	// FieldConflictAcknowledgedAt holds the string denoting the conflict_acknowledged_at field in the database.
+	FieldConflictAcknowledgedAt = "conflict_acknowledged_at"
+	// FieldConflictAcknowledgedBy holds the string denoting the conflict_acknowledged_by field in the database.
+	FieldConflictAcknowledgedBy = "conflict_acknowledged_by"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
 	// EdgeConnection holds the string denoting the connection edge name in mutations.
 	EdgeConnection = "connection"
+	// EdgeConflictAcknowledger holds the string denoting the conflict_acknowledger edge name in mutations.
+	EdgeConflictAcknowledger = "conflict_acknowledger"
 	// Table holds the table name of the storeorderevent in the database.
 	Table = "store_order_events"
 	// WorkspaceTable is the table that holds the workspace relation/edge.
@@ -50,6 +56,13 @@ const (
 	ConnectionInverseTable = "connections"
 	// ConnectionColumn is the table column denoting the connection relation/edge.
 	ConnectionColumn = "connection_id"
+	// ConflictAcknowledgerTable is the table that holds the conflict_acknowledger relation/edge.
+	ConflictAcknowledgerTable = "store_order_events"
+	// ConflictAcknowledgerInverseTable is the table name for the User entity.
+	// It exists in this package in order to avoid circular dependency with the "user" package.
+	ConflictAcknowledgerInverseTable = "users"
+	// ConflictAcknowledgerColumn is the table column denoting the conflict_acknowledger relation/edge.
+	ConflictAcknowledgerColumn = "conflict_acknowledged_by"
 )
 
 // Columns holds all SQL columns for storeorderevent fields.
@@ -62,6 +75,8 @@ var Columns = []string{
 	FieldDeliveryKey,
 	FieldNormalizedOrder,
 	FieldProcessingState,
+	FieldConflictAcknowledgedAt,
+	FieldConflictAcknowledgedBy,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -86,7 +101,7 @@ var (
 // ProcessingStateValidator is a validator for the "processing_state" field enum values. It is called by the builders before save.
 func ProcessingStateValidator(ps storeorderprocessing.State) error {
 	switch ps {
-	case "pending", "applied", "conflict", "invalid", "failed":
+	case "pending", "applied", "conflict", "invalid", "failed", "discarded":
 		return nil
 	default:
 		return fmt.Errorf("storeorderevent: invalid enum value for processing_state field: %q", ps)
@@ -131,6 +146,16 @@ func ByProcessingState(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldProcessingState, opts...).ToFunc()
 }
 
+// ByConflictAcknowledgedAt orders the results by the conflict_acknowledged_at field.
+func ByConflictAcknowledgedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldConflictAcknowledgedAt, opts...).ToFunc()
+}
+
+// ByConflictAcknowledgedBy orders the results by the conflict_acknowledged_by field.
+func ByConflictAcknowledgedBy(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldConflictAcknowledgedBy, opts...).ToFunc()
+}
+
 // ByWorkspaceField orders the results by workspace field.
 func ByWorkspaceField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -142,6 +167,13 @@ func ByWorkspaceField(field string, opts ...sql.OrderTermOption) OrderOption {
 func ByConnectionField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newConnectionStep(), sql.OrderByField(field, opts...))
+	}
+}
+
+// ByConflictAcknowledgerField orders the results by conflict_acknowledger field.
+func ByConflictAcknowledgerField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newConflictAcknowledgerStep(), sql.OrderByField(field, opts...))
 	}
 }
 func newWorkspaceStep() *sqlgraph.Step {
@@ -158,14 +190,24 @@ func newConnectionStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, true, ConnectionTable, ConnectionColumn),
 	)
 }
+func newConflictAcknowledgerStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ConflictAcknowledgerInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, false, ConflictAcknowledgerTable, ConflictAcknowledgerColumn),
+	)
+}
 
 // ReadsOf_<function> names the entities the edge helper reads besides its source.
 // Has on a source-owned foreign key checks its nullability in the source table alone.
 const (
-	ReadsOf_HasWorkspace      = ""
-	ReadsOf_HasWorkspaceWith  = "Workspace"
-	ReadsOf_ByWorkspaceField  = "Workspace"
-	ReadsOf_HasConnection     = ""
-	ReadsOf_HasConnectionWith = "Connection"
-	ReadsOf_ByConnectionField = "Connection"
+	ReadsOf_HasWorkspace                = ""
+	ReadsOf_HasWorkspaceWith            = "Workspace"
+	ReadsOf_ByWorkspaceField            = "Workspace"
+	ReadsOf_HasConnection               = ""
+	ReadsOf_HasConnectionWith           = "Connection"
+	ReadsOf_ByConnectionField           = "Connection"
+	ReadsOf_HasConflictAcknowledger     = ""
+	ReadsOf_HasConflictAcknowledgerWith = "User"
+	ReadsOf_ByConflictAcknowledgerField = "User"
 )

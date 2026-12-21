@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
+	entconnection "github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
@@ -15,18 +16,21 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging/smsroute"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // View is an Integration as its Workspace's members and agents read it, built once for every
 // surface (ADR 0111): the row, the provider config, the Inbound adapter's settings without a secret, the hook URL
-// its provider posts callbacks to and its Provider limit with the last 24 hours of sends. Each
+// its provider posts callbacks to. Each
 // surface maps it to its own resource.
 type View struct {
 	Row        *ent.Integration
 	ProviderID providers.ID
-	// AuthorizationRefused says a previous send was refused for its credentials.
-	AuthorizationRefused bool
+	// ConnectionHold is why the Connection the Integration sends through holds it (ADR 0327): its
+	// provider stopped the account or refused its credentials; or, for a sender of a Provider that is
+	// not a Built-in provider with no Connection, holdreason.NoConnection. "" when nothing holds it.
+	ConnectionHold holdreason.Reason
 	// Config is the provider config with its secrets left out.
 	Config RedactedConfig
 	// Warnings are what is wrong with the Integration's settings, by code and property.
@@ -40,9 +44,6 @@ type View struct {
 	HookURL string
 	// LastDeliveryNoticeAt is the receipt time of the latest accepted Delivery notice, if any.
 	LastDeliveryNoticeAt *time.Time
-	// ProviderLimit is the Provider limit as enforced, with the messages sent over the last 24
-	// hours.
-	ProviderLimit providerlimit.Status
 	// BuiltIn is the Provider's own flag: a sender of a Built-in provider has no Connection.
 	BuiltIn bool
 	// NeedsAttention says a Member should look at the sender (ADR 0305): its Provider refused the
@@ -129,13 +130,9 @@ func (m *Module) viewOf(ctx context.Context, s *ent.Scoped, row *ent.Integration
 	return views[0], nil
 }
 
-// views builds the View of each row, reading the Workspace's 24-hour usage once for all of them.
+// views builds the View of each row, .
 func (m *Module) views(ctx context.Context, s *ent.Scoped, rows []*ent.Integration) ([]View, error) {
 	if err := loadStates(ctx, s, rows); err != nil {
-		return nil, err
-	}
-	limits, err := m.limits.Statuses(ctx, s, rows)
-	if err != nil {
 		return nil, err
 	}
 	takes, err := m.providerCatalog.InboundAdapters(ctx)
@@ -169,17 +166,20 @@ func (m *Module) views(ctx context.Context, s *ent.Scoped, rows []*ent.Integrati
 			}
 		}
 		adapters := rule.choices(takes[providerID])
+		hold := providerlimit.StandingOfSender(row).Hold()
+		if holdreason.HeldForNoConnection(row.ConnectionID != nil, builtIn[providerID]) {
+			hold = holdreason.NoConnection
+		}
 		out[i] = View{
-			Warnings:             warningsOf(cfg),
-			ProviderID:           providerID,
-			AuthorizationRefused: providerlimit.Refused(row) != nil,
-			Row:                  row,
-			Inbound:              inb,
-			InboundAdapters:      adapters,
-			Config:               cfg,
-			HookURL:              m.HookURL(row),
-			ProviderLimit:        limits[row.ID],
-			BuiltIn:              builtIn[providerID],
+			Warnings:        warningsOf(cfg),
+			ProviderID:      providerID,
+			ConnectionHold:  hold,
+			Row:             row,
+			Inbound:         inb,
+			InboundAdapters: adapters,
+			Config:          cfg,
+			HookURL:         m.HookURL(row),
+			BuiltIn:         builtIn[providerID],
 		}
 		out[i].NeedsAttention = needsAttention(out[i])
 		if state := row.Edges.ProviderState; state != nil {
@@ -189,26 +189,46 @@ func (m *Module) views(ctx context.Context, s *ent.Scoped, rows []*ent.Integrati
 	return out, nil
 }
 
-// loadStates reads, in one query, the provider state (ADR 0168) of each row read without it: the
-// row a write returns carries none.
+// loadStates reads, in one query each, the provider state (ADR 0168) of each row read without it
+// and the Connection of each with the state of its own (ADR 0327): the row a write returns carries
+// none. A Connection deleted since is read too, as a deleted Integration still names it.
 func loadStates(ctx context.Context, s *ent.Scoped, rows []*ent.Integration) error {
-	byID := make(map[int64]*ent.Integration, len(rows))
+	unstated := make(map[int64]*ent.Integration, len(rows))
+	unconnected := make(map[int64][]*ent.Integration, len(rows))
 	for _, row := range rows {
 		if row.Edges.ProviderState == nil {
-			byID[row.ID] = row
+			unstated[row.ID] = row
+		}
+		if row.ConnectionID != nil && row.Edges.Connection == nil {
+			unconnected[*row.ConnectionID] = append(unconnected[*row.ConnectionID], row)
 		}
 	}
-	if len(byID) == 0 {
+	if len(unstated) > 0 {
+		states, err := s.IntegrationProviderState().Query().
+			Where(integrationproviderstate.IntegrationIDIn(slices.Collect(maps.Keys(unstated))...)).
+			All(ctx)
+		if err != nil {
+			return err
+		}
+		for _, state := range states {
+			unstated[state.IntegrationID].Edges.ProviderState = state
+		}
+	}
+	if len(unconnected) == 0 {
 		return nil
 	}
-	states, err := s.IntegrationProviderState().Query().
-		Where(integrationproviderstate.IntegrationIDIn(slices.Collect(maps.Keys(byID))...)).
+	accounts, err := s.Connection().QueryWithDiscarded().
+		Where(entconnection.IDIn(slices.Collect(maps.Keys(unconnected))...)).
+		WithProviderState().
+		Select(entconnection.FieldID).
 		All(ctx)
 	if err != nil {
 		return err
 	}
-	for _, state := range states {
-		byID[state.IntegrationID].Edges.ProviderState = state
+	for _, account := range accounts {
+		for _, row := range unconnected[account.ID] {
+			row.Edges.Connection = account
+		}
 	}
 	return nil
 }
@@ -222,15 +242,12 @@ func warningsOf(cfg RedactedConfig) []connections.CheckWarning {
 	return cfg.Generic.Warnings
 }
 
-// needsAttention is what of a sender's own state needs a Member: the Provider refused its
-// authorization, its settings or its Provider limit carry a warning, or an enabled sender lacks the
+// needsAttention is what of a sender's own state needs a Member: its Connection holds it, its settings
+// carry a warning, or an enabled sender lacks the
 // delivery notifications its Provider takes (an email sender with no Inbound adapter, an SMS sender
 // whose callbacks the app could not set).
 func needsAttention(v View) bool {
-	if v.AuthorizationRefused || len(v.Warnings) > 0 {
-		return true
-	}
-	if slices.ContainsFunc(v.ProviderLimit.Warnings, func(w providerlimit.Warning) bool { return w != providerlimit.WarningUnlimited }) {
+	if v.ConnectionHold != "" || len(v.Warnings) > 0 {
 		return true
 	}
 	if !v.Row.Enabled || v.BuiltIn {

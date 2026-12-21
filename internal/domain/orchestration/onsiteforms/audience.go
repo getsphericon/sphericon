@@ -2,6 +2,7 @@ package onsiteforms
 
 import (
 	"context"
+	"errors"
 
 	"github.com/samber/lo"
 
@@ -11,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 )
@@ -70,6 +72,11 @@ func (m *Module) admits(ctx context.Context, s *ent.Scoped, version *ent.OnsiteF
 			return version.Audience == onsiteformdef.NotInSegment, nil
 		}
 		predicate, err := m.segments.MatchingCondition(ctx, s, cond)
+		if _, fields := errors.AsType[*validation.FieldsError](err); fields || errors.Is(err, segments.ErrInvalidCondition) {
+			// The pinned Condition no longer compiles (it names a Tag deleted since): the form shows to
+			// nobody, and the site's other forms still answer (ADR 0316).
+			return false, nil
+		}
 		if err != nil {
 			return false, err
 		}

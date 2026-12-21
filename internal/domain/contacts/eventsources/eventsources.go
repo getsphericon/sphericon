@@ -242,11 +242,13 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, change UpdateInput) 
 	return out, err
 }
 
+// RecordDelivery writes the input's last delivery only when the stored moment is older than
+// activityGranularity, as RecordKeyUse does for a Key (ADR 0326): a busy feed does not rewrite the row per item.
 func (m *Module) RecordDelivery(ctx context.Context, s *ent.Scoped, inputID int64) error {
 	now := m.now()
 	return s.EventSourceInput().Update().
 		Where(eventsourceinput.ID(inputID), eventsourceinput.Or(
-			eventsourceinput.LastDeliveredAtIsNil(), eventsourceinput.LastDeliveredAtLT(now),
+			eventsourceinput.LastDeliveredAtIsNil(), eventsourceinput.LastDeliveredAtLTE(now.Add(-activityGranularity)),
 		)).SetLastDeliveredAt(now).Exec(ctx)
 }
 

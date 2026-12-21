@@ -15,22 +15,22 @@ function LimitLine({ label, value }: { label: string; value: ProviderLimitValue 
       <Text size="sm">
         {label}:{' '}
         {value.limit === null
-          ? t(($) => $.settings.integrations.providerLimit.unlimited)
+          ? t(($) => $.settings.connections.limit.unlimited)
           : formatNumber(value.limit)}
       </Text>
       {value.source ? (
         <Badge size="xs" variant="light" color={value.source === 'manual' ? 'blue' : 'grape'}>
           {value.source === 'manual'
-            ? t(($) => $.settings.integrations.providerLimit.sourceManual)
-            : t(($) => $.settings.integrations.providerLimit.sourceProvider)}
+            ? t(($) => $.settings.connections.limit.sourceManual)
+            : t(($) => $.settings.connections.limit.sourceProvider)}
         </Badge>
       ) : null}
     </Group>
   )
 }
 
-// The effective Provider limit of an Integration, where each ceiling comes from and
-// the last 24 hours of usage (a bar against the daily ceiling when there is one).
+// The effective Provider limit of a Connection (ADR 0327), where each ceiling comes from and the
+// last 24 hours of usage (a bar against the daily ceiling when there is one).
 export function ProviderLimitStatus({ status }: { status: ProviderLimitStatusValue }) {
   const { t } = useTranslation()
   const { formatNumber } = useFormat()
@@ -38,16 +38,12 @@ export function ProviderLimitStatus({ status }: { status: ProviderLimitStatusVal
   return (
     <Stack gap={4}>
       <LimitLine
-        label={t(($) => $.settings.integrations.providerLimit.perSecondShort)}
+        label={t(($) => $.settings.connections.limit.perSecondShort)}
         value={status.perSecond}
       />
-      <LimitLine
-        label={t(($) => $.settings.integrations.providerLimit.perDayShort)}
-        value={status.perDay}
-      />
+      <LimitLine label={t(($) => $.settings.connections.limit.perDayShort)} value={status.perDay} />
       <Text size="xs" c="dimmed">
-        {t(($) => $.settings.integrations.providerLimit.sentLast24h)}:{' '}
-        {formatNumber(status.sentLast24h)}
+        {t(($) => $.settings.connections.limit.sentLast24h)}: {formatNumber(status.sentLast24h)}
         {daily === null ? null : (
           <>
             {' / '}
@@ -59,7 +55,7 @@ export function ProviderLimitStatus({ status }: { status: ProviderLimitStatusVal
         <Progress
           size="xs"
           value={Math.min(100, (status.sentLast24h / daily) * 100)}
-          aria-label={t(($) => $.settings.integrations.providerLimit.sentLast24h)}
+          aria-label={t(($) => $.settings.connections.limit.sentLast24h)}
         />
       )}
     </Stack>

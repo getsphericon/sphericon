@@ -72,6 +72,9 @@ type Connection func(*sql.Selector)
 // ConnectionLimiter is the predicate function for connectionlimiter builders.
 type ConnectionLimiter func(*sql.Selector)
 
+// ConnectionProviderState is the predicate function for connectionproviderstate builders.
+type ConnectionProviderState func(*sql.Selector)
+
 // ConsentRecord is the predicate function for consentrecord builders.
 type ConsentRecord func(*sql.Selector)
 
@@ -251,9 +254,6 @@ type PendingSignup func(*sql.Selector)
 
 // PrivateRelayRange is the predicate function for privaterelayrange builders.
 type PrivateRelayRange func(*sql.Selector)
-
-// ProviderLimiter is the predicate function for providerlimiter builders.
-type ProviderLimiter func(*sql.Selector)
 
 // ProviderOAuthAttempt is the predicate function for provideroauthattempt builders.
 type ProviderOAuthAttempt func(*sql.Selector)

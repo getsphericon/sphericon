@@ -184,9 +184,6 @@ type Mutation struct {
 	known_hosts                              map[int64]struct{}
 	removedknown_hosts                       map[int64]struct{}
 	clearedknown_hosts                       bool
-	provider_limiters                        map[int64]struct{}
-	removedprovider_limiters                 map[int64]struct{}
-	clearedprovider_limiters                 bool
 	connection_limiters                      map[int64]struct{}
 	removedconnection_limiters               map[int64]struct{}
 	clearedconnection_limiters               bool
@@ -352,6 +349,9 @@ type Mutation struct {
 	integration_provider_states              map[int64]struct{}
 	removedintegration_provider_states       map[int64]struct{}
 	clearedintegration_provider_states       bool
+	connection_provider_states               map[int64]struct{}
+	removedconnection_provider_states        map[int64]struct{}
+	clearedconnection_provider_states        bool
 	sending_domain_envelopes                 map[int64]struct{}
 	removedsending_domain_envelopes          map[int64]struct{}
 	clearedsending_domain_envelopes          bool
@@ -3768,60 +3768,6 @@ func (m *Mutation) ResetKnownHosts() {
 	m.removedknown_hosts = nil
 }
 
-// AddProviderLimiterIDs adds the "provider_limiters" edge to the ProviderLimiter entity by ids.
-func (m *Mutation) AddProviderLimiterIDs(ids ...int64) {
-	if m.provider_limiters == nil {
-		m.provider_limiters = make(map[int64]struct{})
-	}
-	for i := range ids {
-		m.provider_limiters[ids[i]] = struct{}{}
-	}
-}
-
-// ClearProviderLimiters clears the "provider_limiters" edge to the ProviderLimiter entity.
-func (m *Mutation) ClearProviderLimiters() {
-	m.clearedprovider_limiters = true
-}
-
-// ProviderLimitersCleared reports if the "provider_limiters" edge to the ProviderLimiter entity was cleared.
-func (m *Mutation) ProviderLimitersCleared() bool {
-	return m.clearedprovider_limiters
-}
-
-// RemoveProviderLimiterIDs removes the "provider_limiters" edge to the ProviderLimiter entity by IDs.
-func (m *Mutation) RemoveProviderLimiterIDs(ids ...int64) {
-	if m.removedprovider_limiters == nil {
-		m.removedprovider_limiters = make(map[int64]struct{})
-	}
-	for i := range ids {
-		delete(m.provider_limiters, ids[i])
-		m.removedprovider_limiters[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedProviderLimiters returns the removed IDs of the "provider_limiters" edge to the ProviderLimiter entity.
-func (m *Mutation) RemovedProviderLimitersIDs() (ids []int64) {
-	for id := range m.removedprovider_limiters {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ProviderLimitersIDs returns the "provider_limiters" edge IDs in the mutation.
-func (m *Mutation) ProviderLimitersIDs() (ids []int64) {
-	for id := range m.provider_limiters {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetProviderLimiters resets all changes to the "provider_limiters" edge.
-func (m *Mutation) ResetProviderLimiters() {
-	m.provider_limiters = nil
-	m.clearedprovider_limiters = false
-	m.removedprovider_limiters = nil
-}
-
 // AddConnectionLimiterIDs adds the "connection_limiters" edge to the ConnectionLimiter entity by ids.
 func (m *Mutation) AddConnectionLimiterIDs(ids ...int64) {
 	if m.connection_limiters == nil {
@@ -6792,6 +6738,60 @@ func (m *Mutation) ResetIntegrationProviderStates() {
 	m.removedintegration_provider_states = nil
 }
 
+// AddConnectionProviderStateIDs adds the "connection_provider_states" edge to the ConnectionProviderState entity by ids.
+func (m *Mutation) AddConnectionProviderStateIDs(ids ...int64) {
+	if m.connection_provider_states == nil {
+		m.connection_provider_states = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.connection_provider_states[ids[i]] = struct{}{}
+	}
+}
+
+// ClearConnectionProviderStates clears the "connection_provider_states" edge to the ConnectionProviderState entity.
+func (m *Mutation) ClearConnectionProviderStates() {
+	m.clearedconnection_provider_states = true
+}
+
+// ConnectionProviderStatesCleared reports if the "connection_provider_states" edge to the ConnectionProviderState entity was cleared.
+func (m *Mutation) ConnectionProviderStatesCleared() bool {
+	return m.clearedconnection_provider_states
+}
+
+// RemoveConnectionProviderStateIDs removes the "connection_provider_states" edge to the ConnectionProviderState entity by IDs.
+func (m *Mutation) RemoveConnectionProviderStateIDs(ids ...int64) {
+	if m.removedconnection_provider_states == nil {
+		m.removedconnection_provider_states = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.connection_provider_states, ids[i])
+		m.removedconnection_provider_states[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedConnectionProviderStates returns the removed IDs of the "connection_provider_states" edge to the ConnectionProviderState entity.
+func (m *Mutation) RemovedConnectionProviderStatesIDs() (ids []int64) {
+	for id := range m.removedconnection_provider_states {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ConnectionProviderStatesIDs returns the "connection_provider_states" edge IDs in the mutation.
+func (m *Mutation) ConnectionProviderStatesIDs() (ids []int64) {
+	for id := range m.connection_provider_states {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetConnectionProviderStates resets all changes to the "connection_provider_states" edge.
+func (m *Mutation) ResetConnectionProviderStates() {
+	m.connection_provider_states = nil
+	m.clearedconnection_provider_states = false
+	m.removedconnection_provider_states = nil
+}
+
 // AddSendingDomainEnvelopeIDs adds the "sending_domain_envelopes" edge to the SendingDomainEnvelope entity by ids.
 func (m *Mutation) AddSendingDomainEnvelopeIDs(ids ...int64) {
 	if m.sending_domain_envelopes == nil {
@@ -8138,9 +8138,6 @@ func (m *Mutation) AddedEdges() []string {
 	if m.known_hosts != nil {
 		edges = append(edges, EdgeKnownHosts)
 	}
-	if m.provider_limiters != nil {
-		edges = append(edges, EdgeProviderLimiters)
-	}
 	if m.connection_limiters != nil {
 		edges = append(edges, EdgeConnectionLimiters)
 	}
@@ -8305,6 +8302,9 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.integration_provider_states != nil {
 		edges = append(edges, EdgeIntegrationProviderStates)
+	}
+	if m.connection_provider_states != nil {
+		edges = append(edges, EdgeConnectionProviderStates)
 	}
 	if m.sending_domain_envelopes != nil {
 		edges = append(edges, EdgeSendingDomainEnvelopes)
@@ -8557,12 +8557,6 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 	case EdgeKnownHosts:
 		ids := make([]ent.Value, 0, len(m.known_hosts))
 		for id := range m.known_hosts {
-			ids = append(ids, id)
-		}
-		return ids
-	case EdgeProviderLimiters:
-		ids := make([]ent.Value, 0, len(m.provider_limiters))
-		for id := range m.provider_limiters {
 			ids = append(ids, id)
 		}
 		return ids
@@ -8896,6 +8890,12 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeConnectionProviderStates:
+		ids := make([]ent.Value, 0, len(m.connection_provider_states))
+		for id := range m.connection_provider_states {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeSendingDomainEnvelopes:
 		ids := make([]ent.Value, 0, len(m.sending_domain_envelopes))
 		for id := range m.sending_domain_envelopes {
@@ -9042,9 +9042,6 @@ func (m *Mutation) RemovedEdges() []string {
 	}
 	if m.removedknown_hosts != nil {
 		edges = append(edges, EdgeKnownHosts)
-	}
-	if m.removedprovider_limiters != nil {
-		edges = append(edges, EdgeProviderLimiters)
 	}
 	if m.removedconnection_limiters != nil {
 		edges = append(edges, EdgeConnectionLimiters)
@@ -9210,6 +9207,9 @@ func (m *Mutation) RemovedEdges() []string {
 	}
 	if m.removedintegration_provider_states != nil {
 		edges = append(edges, EdgeIntegrationProviderStates)
+	}
+	if m.removedconnection_provider_states != nil {
+		edges = append(edges, EdgeConnectionProviderStates)
 	}
 	if m.removedsending_domain_envelopes != nil {
 		edges = append(edges, EdgeSendingDomainEnvelopes)
@@ -9452,12 +9452,6 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 	case EdgeKnownHosts:
 		ids := make([]ent.Value, 0, len(m.removedknown_hosts))
 		for id := range m.removedknown_hosts {
-			ids = append(ids, id)
-		}
-		return ids
-	case EdgeProviderLimiters:
-		ids := make([]ent.Value, 0, len(m.removedprovider_limiters))
-		for id := range m.removedprovider_limiters {
 			ids = append(ids, id)
 		}
 		return ids
@@ -9791,6 +9785,12 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeConnectionProviderStates:
+		ids := make([]ent.Value, 0, len(m.removedconnection_provider_states))
+		for id := range m.removedconnection_provider_states {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeSendingDomainEnvelopes:
 		ids := make([]ent.Value, 0, len(m.removedsending_domain_envelopes))
 		for id := range m.removedsending_domain_envelopes {
@@ -9932,9 +9932,6 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.clearedknown_hosts {
 		edges = append(edges, EdgeKnownHosts)
-	}
-	if m.clearedprovider_limiters {
-		edges = append(edges, EdgeProviderLimiters)
 	}
 	if m.clearedconnection_limiters {
 		edges = append(edges, EdgeConnectionLimiters)
@@ -10101,6 +10098,9 @@ func (m *Mutation) ClearedEdges() []string {
 	if m.clearedintegration_provider_states {
 		edges = append(edges, EdgeIntegrationProviderStates)
 	}
+	if m.clearedconnection_provider_states {
+		edges = append(edges, EdgeConnectionProviderStates)
+	}
 	if m.clearedsending_domain_envelopes {
 		edges = append(edges, EdgeSendingDomainEnvelopes)
 	}
@@ -10201,8 +10201,6 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedevent_source_identifies
 	case EdgeKnownHosts:
 		return m.clearedknown_hosts
-	case EdgeProviderLimiters:
-		return m.clearedprovider_limiters
 	case EdgeConnectionLimiters:
 		return m.clearedconnection_limiters
 	case EdgeSendCapLimiters:
@@ -10313,6 +10311,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedusages
 	case EdgeIntegrationProviderStates:
 		return m.clearedintegration_provider_states
+	case EdgeConnectionProviderStates:
+		return m.clearedconnection_provider_states
 	case EdgeSendingDomainEnvelopes:
 		return m.clearedsending_domain_envelopes
 	case EdgeWebhookAttempts:
@@ -10464,9 +10464,6 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeKnownHosts:
 		m.ResetKnownHosts()
-		return nil
-	case EdgeProviderLimiters:
-		m.ResetProviderLimiters()
 		return nil
 	case EdgeConnectionLimiters:
 		m.ResetConnectionLimiters()
@@ -10632,6 +10629,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeIntegrationProviderStates:
 		m.ResetIntegrationProviderStates()
+		return nil
+	case EdgeConnectionProviderStates:
+		m.ResetConnectionProviderStates()
 		return nil
 	case EdgeSendingDomainEnvelopes:
 		m.ResetSendingDomainEnvelopes()

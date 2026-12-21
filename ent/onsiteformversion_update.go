@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 )
@@ -150,7 +151,6 @@ func (_u *OnsiteFormVersionUpdate) SetNillableAudience(v *onsiteformdef.Audience
 
 // SetSegmentID sets the "segment_id" field.
 func (_u *OnsiteFormVersionUpdate) SetSegmentID(v int64) *OnsiteFormVersionUpdate {
-	_u.mutation.ResetSegmentID()
 	_u.mutation.SetSegmentID(v)
 	return _u
 }
@@ -160,12 +160,6 @@ func (_u *OnsiteFormVersionUpdate) SetNillableSegmentID(v *int64) *OnsiteFormVer
 	if v != nil {
 		_u.SetSegmentID(*v)
 	}
-	return _u
-}
-
-// AddSegmentID adds value to the "segment_id" field.
-func (_u *OnsiteFormVersionUpdate) AddSegmentID(v int64) *OnsiteFormVersionUpdate {
-	_u.mutation.AddSegmentID(v)
 	return _u
 }
 
@@ -207,6 +201,11 @@ func (_u *OnsiteFormVersionUpdate) SetOnsiteForm(v *OnsiteForm) *OnsiteFormVersi
 	return _u.SetOnsiteFormID(v.ID)
 }
 
+// SetSegment sets the "segment" edge to the Segment entity.
+func (_u *OnsiteFormVersionUpdate) SetSegment(v *Segment) *OnsiteFormVersionUpdate {
+	return _u.SetSegmentID(v.ID)
+}
+
 // Mutation returns the OnsiteFormVersionMutation object of the builder.
 func (_u *OnsiteFormVersionUpdate) Mutation() *OnsiteFormVersionMutation {
 	return _u.mutation
@@ -215,6 +214,12 @@ func (_u *OnsiteFormVersionUpdate) Mutation() *OnsiteFormVersionMutation {
 // ClearOnsiteForm clears the "onsite_form" edge to the OnsiteForm entity.
 func (_u *OnsiteFormVersionUpdate) ClearOnsiteForm() *OnsiteFormVersionUpdate {
 	_u.mutation.ClearOnsiteForm()
+	return _u
+}
+
+// ClearSegment clears the "segment" edge to the Segment entity.
+func (_u *OnsiteFormVersionUpdate) ClearSegment() *OnsiteFormVersionUpdate {
+	_u.mutation.ClearSegment()
 	return _u
 }
 
@@ -325,15 +330,6 @@ func (_u *OnsiteFormVersionUpdate) sqlSave(ctx context.Context) (_node int, err 
 	if value, ok := _u.mutation.Audience(); ok {
 		_spec.SetField(onsiteformversion.FieldAudience, field.TypeEnum, value)
 	}
-	if value, ok := _u.mutation.SegmentID(); ok {
-		_spec.SetField(onsiteformversion.FieldSegmentID, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedSegmentID(); ok {
-		_spec.AddField(onsiteformversion.FieldSegmentID, field.TypeInt64, value)
-	}
-	if _u.mutation.SegmentIDCleared() {
-		_spec.ClearField(onsiteformversion.FieldSegmentID, field.TypeInt64)
-	}
 	if value, ok := _u.mutation.SegmentVersion(); ok {
 		_spec.SetField(onsiteformversion.FieldSegmentVersion, field.TypeInt64, value)
 	}
@@ -365,6 +361,35 @@ func (_u *OnsiteFormVersionUpdate) sqlSave(ctx context.Context) (_node int, err 
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(onsiteform.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.SegmentCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   onsiteformversion.SegmentTable,
+			Columns: []string{onsiteformversion.SegmentColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(segment.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.SegmentIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   onsiteformversion.SegmentTable,
+			Columns: []string{onsiteformversion.SegmentColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(segment.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -512,7 +537,6 @@ func (_u *OnsiteFormVersionUpdateOne) SetNillableAudience(v *onsiteformdef.Audie
 
 // SetSegmentID sets the "segment_id" field.
 func (_u *OnsiteFormVersionUpdateOne) SetSegmentID(v int64) *OnsiteFormVersionUpdateOne {
-	_u.mutation.ResetSegmentID()
 	_u.mutation.SetSegmentID(v)
 	return _u
 }
@@ -522,12 +546,6 @@ func (_u *OnsiteFormVersionUpdateOne) SetNillableSegmentID(v *int64) *OnsiteForm
 	if v != nil {
 		_u.SetSegmentID(*v)
 	}
-	return _u
-}
-
-// AddSegmentID adds value to the "segment_id" field.
-func (_u *OnsiteFormVersionUpdateOne) AddSegmentID(v int64) *OnsiteFormVersionUpdateOne {
-	_u.mutation.AddSegmentID(v)
 	return _u
 }
 
@@ -569,6 +587,11 @@ func (_u *OnsiteFormVersionUpdateOne) SetOnsiteForm(v *OnsiteForm) *OnsiteFormVe
 	return _u.SetOnsiteFormID(v.ID)
 }
 
+// SetSegment sets the "segment" edge to the Segment entity.
+func (_u *OnsiteFormVersionUpdateOne) SetSegment(v *Segment) *OnsiteFormVersionUpdateOne {
+	return _u.SetSegmentID(v.ID)
+}
+
 // Mutation returns the OnsiteFormVersionMutation object of the builder.
 func (_u *OnsiteFormVersionUpdateOne) Mutation() *OnsiteFormVersionMutation {
 	return _u.mutation
@@ -577,6 +600,12 @@ func (_u *OnsiteFormVersionUpdateOne) Mutation() *OnsiteFormVersionMutation {
 // ClearOnsiteForm clears the "onsite_form" edge to the OnsiteForm entity.
 func (_u *OnsiteFormVersionUpdateOne) ClearOnsiteForm() *OnsiteFormVersionUpdateOne {
 	_u.mutation.ClearOnsiteForm()
+	return _u
+}
+
+// ClearSegment clears the "segment" edge to the Segment entity.
+func (_u *OnsiteFormVersionUpdateOne) ClearSegment() *OnsiteFormVersionUpdateOne {
+	_u.mutation.ClearSegment()
 	return _u
 }
 
@@ -717,15 +746,6 @@ func (_u *OnsiteFormVersionUpdateOne) sqlSave(ctx context.Context) (_node *Onsit
 	if value, ok := _u.mutation.Audience(); ok {
 		_spec.SetField(onsiteformversion.FieldAudience, field.TypeEnum, value)
 	}
-	if value, ok := _u.mutation.SegmentID(); ok {
-		_spec.SetField(onsiteformversion.FieldSegmentID, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedSegmentID(); ok {
-		_spec.AddField(onsiteformversion.FieldSegmentID, field.TypeInt64, value)
-	}
-	if _u.mutation.SegmentIDCleared() {
-		_spec.ClearField(onsiteformversion.FieldSegmentID, field.TypeInt64)
-	}
 	if value, ok := _u.mutation.SegmentVersion(); ok {
 		_spec.SetField(onsiteformversion.FieldSegmentVersion, field.TypeInt64, value)
 	}
@@ -757,6 +777,35 @@ func (_u *OnsiteFormVersionUpdateOne) sqlSave(ctx context.Context) (_node *Onsit
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(onsiteform.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.SegmentCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   onsiteformversion.SegmentTable,
+			Columns: []string{onsiteformversion.SegmentColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(segment.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.SegmentIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   onsiteformversion.SegmentTable,
+			Columns: []string{onsiteformversion.SegmentColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(segment.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

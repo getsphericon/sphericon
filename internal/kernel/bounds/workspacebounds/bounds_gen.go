@@ -52,8 +52,8 @@ const (
 // Owners names what checks each bound: an ent entity, whose owner writes the field, or the
 // package that owns it when no column holds the value. A test refuses a bound its owner does not use.
 var Owners = map[string][]string{
-	"MaxPerDayMin":                    {"Workspace", "DefaultSendCap", "Integration"},
-	"MaxPerDayMax":                    {"Workspace", "DefaultSendCap", "Integration"},
+	"MaxPerDayMin":                    {"Workspace", "DefaultSendCap", "Connection"},
+	"MaxPerDayMax":                    {"Workspace", "DefaultSendCap", "Connection"},
 	"AttributionWindowDaysMin":        {"Workspace"},
 	"AttributionWindowDaysMax":        {"Workspace"},
 	"NewAttributionWindowDaysDefault": {"Workspace"},

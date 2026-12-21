@@ -7,10 +7,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
 )
 
-// StoreNeedsAttention reports whether this store has an authorization, subscription or processing problem.
-func StoreNeedsAttention(authorizationAvailable bool, subscription ordersubscription.State, hasOrderConflict, hasFailedDelivery bool) bool {
+// StoreNeedsAttention reports whether this store has an authorization or subscription problem, or a delivery
+// left to settle: a failed one or a Conflict no Member acknowledged (ADR 0324).
+func StoreNeedsAttention(authorizationAvailable bool, subscription ordersubscription.State, hasUnsettledDelivery bool) bool {
 	return !authorizationAvailable || subscription == ordersubscription.Registering ||
-		subscription == ordersubscription.Releasing || hasOrderConflict || hasFailedDelivery
+		subscription == ordersubscription.Releasing || hasUnsettledDelivery
 }
 
 // LastActivity is the latest known sync or callback delivery.

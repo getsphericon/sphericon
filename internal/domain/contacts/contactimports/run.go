@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
+	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/batch"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/contactbounds"
@@ -293,7 +294,7 @@ func (m *Module) work(ctx context.Context, s *ent.Scoped, in WorkInput) (tryEnd,
 
 // gate reads the running import id again before a batch: the batch's run, as its Member, from the
 // import's checkpoint. When the import is to stop instead (it is not running, a Member asked it to
-// stop, its Member left the Workspace or lost contacts:import) it is ended `cancelled` and stop
+// stop, its Member left the Workspace, was Deactivated or lost contacts:import) it is ended `cancelled` and stop
 // is true.
 func (m *Module) gate(ctx context.Context, s *ent.Scoped, id int64) (batchRun, bool, error) {
 	imp, err := load(ctx, s, id)
@@ -325,12 +326,13 @@ func (m *Module) fail(ctx context.Context, s *ent.Scoped, id int64) error {
 }
 
 // membership is the Membership of the Member who runs imp, with its User, and the Member's scope;
-// both nil once the Member left the Workspace.
+// both nil once the Member left the Workspace or was Deactivated (ADR 0318): a Deactivated member
+// acts on nothing.
 func (m *Module) membership(ctx context.Context, s *ent.Scoped, imp *ent.ContactImport) (*ent.Membership, *ent.Scoped, error) {
 	if imp.MembershipID == nil {
 		return nil, nil, nil
 	}
-	ms, err := s.Membership().Query().Where(membership.ID(*imp.MembershipID)).WithUser().Only(ctx)
+	ms, err := s.Membership().Query().Where(membership.ID(*imp.MembershipID), access.Active()).WithUser().Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, nil, nil
 	}

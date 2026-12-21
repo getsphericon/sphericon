@@ -7,6 +7,13 @@ namespace Sphericon;
 
 @@parentResource(ConnectionResource, SiteWorkspaceResource);
 
+/**
+ * Request body for updating a Connection from the console. It takes what an update takes, and the
+ * read's other members are taken and ignored (ADR 0206).
+ */
+@takesTheRead(ConnectionDetails)
+model SiteUpdateConnectionInput is UpdateConnectionInput;
+
 /** Read-only account authorization metadata recorded by the provider. */
 model ConnectionOAuthMetadata {
   @untrusted
@@ -24,6 +31,9 @@ model ConnectionDetails {
 
   /** Present for a Connection tied to an OAuth account. */
   oauthMetadata?: ConnectionOAuthMetadata;
+
+  /** How many store order deliveries a paused Connection keeps to process when it is resumed; zero while it is not paused. */
+  waitingOrderEvents: int64;
 
   /** Whether a Member should look at this account (ADR 0305), as the server decides it: any sender through it needs attention (SiteIntegrationResource.needsAttention). */
   needsAttention: boolean;
@@ -88,7 +98,7 @@ namespace SiteConnections {
   @requiresPermissions(#[Permission.integrationsManage])
   op update(
     ...ResourceParameters<ConnectionResource>,
-    @body body: UpdateConnectionInput,
+    @body body: SiteUpdateConnectionInput,
   ): ConnectionResource | Problem;
 
   /** Suspend every attached use of the Connection. Pausing a paused Connection changes nothing. */
@@ -457,6 +467,24 @@ namespace SiteConnections {
   @post
   @requiresPermissions(#[Permission.integrationsManage])
   op retryStoreOrderEvent(
+    @path workspaceId: EntityId,
+    @path orderEventId: EntityId,
+  ): NoContentResponse | Problem;
+
+  /** Drop a failed store order delivery without applying it; its order data is deleted. Addressed on its own like a retry. */
+  @route("/workspaces/{workspaceId}/order-events/{orderEventId}/discard")
+  @post
+  @requiresPermissions(#[Permission.integrationsManage])
+  op discardStoreOrderEvent(
+    @path workspaceId: EntityId,
+    @path orderEventId: EntityId,
+  ): NoContentResponse | Problem;
+
+  /** Acknowledge a Conflict, keeping the fact already accepted. */
+  @route("/workspaces/{workspaceId}/order-events/{orderEventId}/acknowledge")
+  @post
+  @requiresPermissions(#[Permission.integrationsManage])
+  op acknowledgeStoreOrderEvent(
     @path workspaceId: EntityId,
     @path orderEventId: EntityId,
   ): NoContentResponse | Problem;

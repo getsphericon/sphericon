@@ -13,7 +13,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // IntegrationProviderStateUpdate is the builder for updating IntegrationProviderState entities.
@@ -53,154 +52,6 @@ func (_u *IntegrationProviderStateUpdate) SetNillableLastDeliveryNoticeAt(v *tim
 // ClearLastDeliveryNoticeAt clears the value of the "last_delivery_notice_at" field.
 func (_u *IntegrationProviderStateUpdate) ClearLastDeliveryNoticeAt() *IntegrationProviderStateUpdate {
 	_u.mutation.ClearLastDeliveryNoticeAt()
-	return _u
-}
-
-// SetProviderMaxPerSecond sets the "provider_max_per_second" field.
-func (_u *IntegrationProviderStateUpdate) SetProviderMaxPerSecond(v int) *IntegrationProviderStateUpdate {
-	_u.mutation.ResetProviderMaxPerSecond()
-	_u.mutation.SetProviderMaxPerSecond(v)
-	return _u
-}
-
-// SetNillableProviderMaxPerSecond sets the "provider_max_per_second" field if the given value is not nil.
-func (_u *IntegrationProviderStateUpdate) SetNillableProviderMaxPerSecond(v *int) *IntegrationProviderStateUpdate {
-	if v != nil {
-		_u.SetProviderMaxPerSecond(*v)
-	}
-	return _u
-}
-
-// AddProviderMaxPerSecond adds value to the "provider_max_per_second" field.
-func (_u *IntegrationProviderStateUpdate) AddProviderMaxPerSecond(v int) *IntegrationProviderStateUpdate {
-	_u.mutation.AddProviderMaxPerSecond(v)
-	return _u
-}
-
-// ClearProviderMaxPerSecond clears the value of the "provider_max_per_second" field.
-func (_u *IntegrationProviderStateUpdate) ClearProviderMaxPerSecond() *IntegrationProviderStateUpdate {
-	_u.mutation.ClearProviderMaxPerSecond()
-	return _u
-}
-
-// SetProviderMaxPerDay sets the "provider_max_per_day" field.
-func (_u *IntegrationProviderStateUpdate) SetProviderMaxPerDay(v int) *IntegrationProviderStateUpdate {
-	_u.mutation.ResetProviderMaxPerDay()
-	_u.mutation.SetProviderMaxPerDay(v)
-	return _u
-}
-
-// SetNillableProviderMaxPerDay sets the "provider_max_per_day" field if the given value is not nil.
-func (_u *IntegrationProviderStateUpdate) SetNillableProviderMaxPerDay(v *int) *IntegrationProviderStateUpdate {
-	if v != nil {
-		_u.SetProviderMaxPerDay(*v)
-	}
-	return _u
-}
-
-// AddProviderMaxPerDay adds value to the "provider_max_per_day" field.
-func (_u *IntegrationProviderStateUpdate) AddProviderMaxPerDay(v int) *IntegrationProviderStateUpdate {
-	_u.mutation.AddProviderMaxPerDay(v)
-	return _u
-}
-
-// ClearProviderMaxPerDay clears the value of the "provider_max_per_day" field.
-func (_u *IntegrationProviderStateUpdate) ClearProviderMaxPerDay() *IntegrationProviderStateUpdate {
-	_u.mutation.ClearProviderMaxPerDay()
-	return _u
-}
-
-// SetProviderEnforcement sets the "provider_enforcement" field.
-func (_u *IntegrationProviderStateUpdate) SetProviderEnforcement(v providers.Enforcement) *IntegrationProviderStateUpdate {
-	_u.mutation.SetProviderEnforcement(v)
-	return _u
-}
-
-// SetNillableProviderEnforcement sets the "provider_enforcement" field if the given value is not nil.
-func (_u *IntegrationProviderStateUpdate) SetNillableProviderEnforcement(v *providers.Enforcement) *IntegrationProviderStateUpdate {
-	if v != nil {
-		_u.SetProviderEnforcement(*v)
-	}
-	return _u
-}
-
-// ClearProviderEnforcement clears the value of the "provider_enforcement" field.
-func (_u *IntegrationProviderStateUpdate) ClearProviderEnforcement() *IntegrationProviderStateUpdate {
-	_u.mutation.ClearProviderEnforcement()
-	return _u
-}
-
-// SetProviderSandbox sets the "provider_sandbox" field.
-func (_u *IntegrationProviderStateUpdate) SetProviderSandbox(v bool) *IntegrationProviderStateUpdate {
-	_u.mutation.SetProviderSandbox(v)
-	return _u
-}
-
-// SetNillableProviderSandbox sets the "provider_sandbox" field if the given value is not nil.
-func (_u *IntegrationProviderStateUpdate) SetNillableProviderSandbox(v *bool) *IntegrationProviderStateUpdate {
-	if v != nil {
-		_u.SetProviderSandbox(*v)
-	}
-	return _u
-}
-
-// SetProviderRefusedAt sets the "provider_refused_at" field.
-func (_u *IntegrationProviderStateUpdate) SetProviderRefusedAt(v time.Time) *IntegrationProviderStateUpdate {
-	_u.mutation.SetProviderRefusedAt(v)
-	return _u
-}
-
-// SetNillableProviderRefusedAt sets the "provider_refused_at" field if the given value is not nil.
-func (_u *IntegrationProviderStateUpdate) SetNillableProviderRefusedAt(v *time.Time) *IntegrationProviderStateUpdate {
-	if v != nil {
-		_u.SetProviderRefusedAt(*v)
-	}
-	return _u
-}
-
-// ClearProviderRefusedAt clears the value of the "provider_refused_at" field.
-func (_u *IntegrationProviderStateUpdate) ClearProviderRefusedAt() *IntegrationProviderStateUpdate {
-	_u.mutation.ClearProviderRefusedAt()
-	return _u
-}
-
-// SetProviderQuotaCheckedAt sets the "provider_quota_checked_at" field.
-func (_u *IntegrationProviderStateUpdate) SetProviderQuotaCheckedAt(v time.Time) *IntegrationProviderStateUpdate {
-	_u.mutation.SetProviderQuotaCheckedAt(v)
-	return _u
-}
-
-// SetNillableProviderQuotaCheckedAt sets the "provider_quota_checked_at" field if the given value is not nil.
-func (_u *IntegrationProviderStateUpdate) SetNillableProviderQuotaCheckedAt(v *time.Time) *IntegrationProviderStateUpdate {
-	if v != nil {
-		_u.SetProviderQuotaCheckedAt(*v)
-	}
-	return _u
-}
-
-// ClearProviderQuotaCheckedAt clears the value of the "provider_quota_checked_at" field.
-func (_u *IntegrationProviderStateUpdate) ClearProviderQuotaCheckedAt() *IntegrationProviderStateUpdate {
-	_u.mutation.ClearProviderQuotaCheckedAt()
-	return _u
-}
-
-// SetProviderQuotaFailedAt sets the "provider_quota_failed_at" field.
-func (_u *IntegrationProviderStateUpdate) SetProviderQuotaFailedAt(v time.Time) *IntegrationProviderStateUpdate {
-	_u.mutation.SetProviderQuotaFailedAt(v)
-	return _u
-}
-
-// SetNillableProviderQuotaFailedAt sets the "provider_quota_failed_at" field if the given value is not nil.
-func (_u *IntegrationProviderStateUpdate) SetNillableProviderQuotaFailedAt(v *time.Time) *IntegrationProviderStateUpdate {
-	if v != nil {
-		_u.SetProviderQuotaFailedAt(*v)
-	}
-	return _u
-}
-
-// ClearProviderQuotaFailedAt clears the value of the "provider_quota_failed_at" field.
-func (_u *IntegrationProviderStateUpdate) ClearProviderQuotaFailedAt() *IntegrationProviderStateUpdate {
-	_u.mutation.ClearProviderQuotaFailedAt()
 	return _u
 }
 
@@ -247,11 +98,6 @@ func (_u *IntegrationProviderStateUpdate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *IntegrationProviderStateUpdate) check() error {
-	if v, ok := _u.mutation.ProviderEnforcement(); ok {
-		if err := integrationproviderstate.ProviderEnforcementValidator(v); err != nil {
-			return &ValidationError{Name: "provider_enforcement", err: fmt.Errorf(`ent: validator failed for field "IntegrationProviderState.provider_enforcement": %w`, err)}
-		}
-	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "IntegrationProviderState.workspace"`)
 	}
@@ -287,51 +133,6 @@ func (_u *IntegrationProviderStateUpdate) sqlSave(ctx context.Context) (_node in
 	}
 	if _u.mutation.LastDeliveryNoticeAtCleared() {
 		_spec.ClearField(integrationproviderstate.FieldLastDeliveryNoticeAt, field.TypeTime)
-	}
-	if value, ok := _u.mutation.ProviderMaxPerSecond(); ok {
-		_spec.SetField(integrationproviderstate.FieldProviderMaxPerSecond, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.AddedProviderMaxPerSecond(); ok {
-		_spec.AddField(integrationproviderstate.FieldProviderMaxPerSecond, field.TypeInt, value)
-	}
-	if _u.mutation.ProviderMaxPerSecondCleared() {
-		_spec.ClearField(integrationproviderstate.FieldProviderMaxPerSecond, field.TypeInt)
-	}
-	if value, ok := _u.mutation.ProviderMaxPerDay(); ok {
-		_spec.SetField(integrationproviderstate.FieldProviderMaxPerDay, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.AddedProviderMaxPerDay(); ok {
-		_spec.AddField(integrationproviderstate.FieldProviderMaxPerDay, field.TypeInt, value)
-	}
-	if _u.mutation.ProviderMaxPerDayCleared() {
-		_spec.ClearField(integrationproviderstate.FieldProviderMaxPerDay, field.TypeInt)
-	}
-	if value, ok := _u.mutation.ProviderEnforcement(); ok {
-		_spec.SetField(integrationproviderstate.FieldProviderEnforcement, field.TypeEnum, value)
-	}
-	if _u.mutation.ProviderEnforcementCleared() {
-		_spec.ClearField(integrationproviderstate.FieldProviderEnforcement, field.TypeEnum)
-	}
-	if value, ok := _u.mutation.ProviderSandbox(); ok {
-		_spec.SetField(integrationproviderstate.FieldProviderSandbox, field.TypeBool, value)
-	}
-	if value, ok := _u.mutation.ProviderRefusedAt(); ok {
-		_spec.SetField(integrationproviderstate.FieldProviderRefusedAt, field.TypeTime, value)
-	}
-	if _u.mutation.ProviderRefusedAtCleared() {
-		_spec.ClearField(integrationproviderstate.FieldProviderRefusedAt, field.TypeTime)
-	}
-	if value, ok := _u.mutation.ProviderQuotaCheckedAt(); ok {
-		_spec.SetField(integrationproviderstate.FieldProviderQuotaCheckedAt, field.TypeTime, value)
-	}
-	if _u.mutation.ProviderQuotaCheckedAtCleared() {
-		_spec.ClearField(integrationproviderstate.FieldProviderQuotaCheckedAt, field.TypeTime)
-	}
-	if value, ok := _u.mutation.ProviderQuotaFailedAt(); ok {
-		_spec.SetField(integrationproviderstate.FieldProviderQuotaFailedAt, field.TypeTime, value)
-	}
-	if _u.mutation.ProviderQuotaFailedAtCleared() {
-		_spec.ClearField(integrationproviderstate.FieldProviderQuotaFailedAt, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
@@ -378,154 +179,6 @@ func (_u *IntegrationProviderStateUpdateOne) SetNillableLastDeliveryNoticeAt(v *
 // ClearLastDeliveryNoticeAt clears the value of the "last_delivery_notice_at" field.
 func (_u *IntegrationProviderStateUpdateOne) ClearLastDeliveryNoticeAt() *IntegrationProviderStateUpdateOne {
 	_u.mutation.ClearLastDeliveryNoticeAt()
-	return _u
-}
-
-// SetProviderMaxPerSecond sets the "provider_max_per_second" field.
-func (_u *IntegrationProviderStateUpdateOne) SetProviderMaxPerSecond(v int) *IntegrationProviderStateUpdateOne {
-	_u.mutation.ResetProviderMaxPerSecond()
-	_u.mutation.SetProviderMaxPerSecond(v)
-	return _u
-}
-
-// SetNillableProviderMaxPerSecond sets the "provider_max_per_second" field if the given value is not nil.
-func (_u *IntegrationProviderStateUpdateOne) SetNillableProviderMaxPerSecond(v *int) *IntegrationProviderStateUpdateOne {
-	if v != nil {
-		_u.SetProviderMaxPerSecond(*v)
-	}
-	return _u
-}
-
-// AddProviderMaxPerSecond adds value to the "provider_max_per_second" field.
-func (_u *IntegrationProviderStateUpdateOne) AddProviderMaxPerSecond(v int) *IntegrationProviderStateUpdateOne {
-	_u.mutation.AddProviderMaxPerSecond(v)
-	return _u
-}
-
-// ClearProviderMaxPerSecond clears the value of the "provider_max_per_second" field.
-func (_u *IntegrationProviderStateUpdateOne) ClearProviderMaxPerSecond() *IntegrationProviderStateUpdateOne {
-	_u.mutation.ClearProviderMaxPerSecond()
-	return _u
-}
-
-// SetProviderMaxPerDay sets the "provider_max_per_day" field.
-func (_u *IntegrationProviderStateUpdateOne) SetProviderMaxPerDay(v int) *IntegrationProviderStateUpdateOne {
-	_u.mutation.ResetProviderMaxPerDay()
-	_u.mutation.SetProviderMaxPerDay(v)
-	return _u
-}
-
-// SetNillableProviderMaxPerDay sets the "provider_max_per_day" field if the given value is not nil.
-func (_u *IntegrationProviderStateUpdateOne) SetNillableProviderMaxPerDay(v *int) *IntegrationProviderStateUpdateOne {
-	if v != nil {
-		_u.SetProviderMaxPerDay(*v)
-	}
-	return _u
-}
-
-// AddProviderMaxPerDay adds value to the "provider_max_per_day" field.
-func (_u *IntegrationProviderStateUpdateOne) AddProviderMaxPerDay(v int) *IntegrationProviderStateUpdateOne {
-	_u.mutation.AddProviderMaxPerDay(v)
-	return _u
-}
-
-// ClearProviderMaxPerDay clears the value of the "provider_max_per_day" field.
-func (_u *IntegrationProviderStateUpdateOne) ClearProviderMaxPerDay() *IntegrationProviderStateUpdateOne {
-	_u.mutation.ClearProviderMaxPerDay()
-	return _u
-}
-
-// SetProviderEnforcement sets the "provider_enforcement" field.
-func (_u *IntegrationProviderStateUpdateOne) SetProviderEnforcement(v providers.Enforcement) *IntegrationProviderStateUpdateOne {
-	_u.mutation.SetProviderEnforcement(v)
-	return _u
-}
-
-// SetNillableProviderEnforcement sets the "provider_enforcement" field if the given value is not nil.
-func (_u *IntegrationProviderStateUpdateOne) SetNillableProviderEnforcement(v *providers.Enforcement) *IntegrationProviderStateUpdateOne {
-	if v != nil {
-		_u.SetProviderEnforcement(*v)
-	}
-	return _u
-}
-
-// ClearProviderEnforcement clears the value of the "provider_enforcement" field.
-func (_u *IntegrationProviderStateUpdateOne) ClearProviderEnforcement() *IntegrationProviderStateUpdateOne {
-	_u.mutation.ClearProviderEnforcement()
-	return _u
-}
-
-// SetProviderSandbox sets the "provider_sandbox" field.
-func (_u *IntegrationProviderStateUpdateOne) SetProviderSandbox(v bool) *IntegrationProviderStateUpdateOne {
-	_u.mutation.SetProviderSandbox(v)
-	return _u
-}
-
-// SetNillableProviderSandbox sets the "provider_sandbox" field if the given value is not nil.
-func (_u *IntegrationProviderStateUpdateOne) SetNillableProviderSandbox(v *bool) *IntegrationProviderStateUpdateOne {
-	if v != nil {
-		_u.SetProviderSandbox(*v)
-	}
-	return _u
-}
-
-// SetProviderRefusedAt sets the "provider_refused_at" field.
-func (_u *IntegrationProviderStateUpdateOne) SetProviderRefusedAt(v time.Time) *IntegrationProviderStateUpdateOne {
-	_u.mutation.SetProviderRefusedAt(v)
-	return _u
-}
-
-// SetNillableProviderRefusedAt sets the "provider_refused_at" field if the given value is not nil.
-func (_u *IntegrationProviderStateUpdateOne) SetNillableProviderRefusedAt(v *time.Time) *IntegrationProviderStateUpdateOne {
-	if v != nil {
-		_u.SetProviderRefusedAt(*v)
-	}
-	return _u
-}
-
-// ClearProviderRefusedAt clears the value of the "provider_refused_at" field.
-func (_u *IntegrationProviderStateUpdateOne) ClearProviderRefusedAt() *IntegrationProviderStateUpdateOne {
-	_u.mutation.ClearProviderRefusedAt()
-	return _u
-}
-
-// SetProviderQuotaCheckedAt sets the "provider_quota_checked_at" field.
-func (_u *IntegrationProviderStateUpdateOne) SetProviderQuotaCheckedAt(v time.Time) *IntegrationProviderStateUpdateOne {
-	_u.mutation.SetProviderQuotaCheckedAt(v)
-	return _u
-}
-
-// SetNillableProviderQuotaCheckedAt sets the "provider_quota_checked_at" field if the given value is not nil.
-func (_u *IntegrationProviderStateUpdateOne) SetNillableProviderQuotaCheckedAt(v *time.Time) *IntegrationProviderStateUpdateOne {
-	if v != nil {
-		_u.SetProviderQuotaCheckedAt(*v)
-	}
-	return _u
-}
-
-// ClearProviderQuotaCheckedAt clears the value of the "provider_quota_checked_at" field.
-func (_u *IntegrationProviderStateUpdateOne) ClearProviderQuotaCheckedAt() *IntegrationProviderStateUpdateOne {
-	_u.mutation.ClearProviderQuotaCheckedAt()
-	return _u
-}
-
-// SetProviderQuotaFailedAt sets the "provider_quota_failed_at" field.
-func (_u *IntegrationProviderStateUpdateOne) SetProviderQuotaFailedAt(v time.Time) *IntegrationProviderStateUpdateOne {
-	_u.mutation.SetProviderQuotaFailedAt(v)
-	return _u
-}
-
-// SetNillableProviderQuotaFailedAt sets the "provider_quota_failed_at" field if the given value is not nil.
-func (_u *IntegrationProviderStateUpdateOne) SetNillableProviderQuotaFailedAt(v *time.Time) *IntegrationProviderStateUpdateOne {
-	if v != nil {
-		_u.SetProviderQuotaFailedAt(*v)
-	}
-	return _u
-}
-
-// ClearProviderQuotaFailedAt clears the value of the "provider_quota_failed_at" field.
-func (_u *IntegrationProviderStateUpdateOne) ClearProviderQuotaFailedAt() *IntegrationProviderStateUpdateOne {
-	_u.mutation.ClearProviderQuotaFailedAt()
 	return _u
 }
 
@@ -585,11 +238,6 @@ func (_u *IntegrationProviderStateUpdateOne) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *IntegrationProviderStateUpdateOne) check() error {
-	if v, ok := _u.mutation.ProviderEnforcement(); ok {
-		if err := integrationproviderstate.ProviderEnforcementValidator(v); err != nil {
-			return &ValidationError{Name: "provider_enforcement", err: fmt.Errorf(`ent: validator failed for field "IntegrationProviderState.provider_enforcement": %w`, err)}
-		}
-	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "IntegrationProviderState.workspace"`)
 	}
@@ -642,51 +290,6 @@ func (_u *IntegrationProviderStateUpdateOne) sqlSave(ctx context.Context) (_node
 	}
 	if _u.mutation.LastDeliveryNoticeAtCleared() {
 		_spec.ClearField(integrationproviderstate.FieldLastDeliveryNoticeAt, field.TypeTime)
-	}
-	if value, ok := _u.mutation.ProviderMaxPerSecond(); ok {
-		_spec.SetField(integrationproviderstate.FieldProviderMaxPerSecond, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.AddedProviderMaxPerSecond(); ok {
-		_spec.AddField(integrationproviderstate.FieldProviderMaxPerSecond, field.TypeInt, value)
-	}
-	if _u.mutation.ProviderMaxPerSecondCleared() {
-		_spec.ClearField(integrationproviderstate.FieldProviderMaxPerSecond, field.TypeInt)
-	}
-	if value, ok := _u.mutation.ProviderMaxPerDay(); ok {
-		_spec.SetField(integrationproviderstate.FieldProviderMaxPerDay, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.AddedProviderMaxPerDay(); ok {
-		_spec.AddField(integrationproviderstate.FieldProviderMaxPerDay, field.TypeInt, value)
-	}
-	if _u.mutation.ProviderMaxPerDayCleared() {
-		_spec.ClearField(integrationproviderstate.FieldProviderMaxPerDay, field.TypeInt)
-	}
-	if value, ok := _u.mutation.ProviderEnforcement(); ok {
-		_spec.SetField(integrationproviderstate.FieldProviderEnforcement, field.TypeEnum, value)
-	}
-	if _u.mutation.ProviderEnforcementCleared() {
-		_spec.ClearField(integrationproviderstate.FieldProviderEnforcement, field.TypeEnum)
-	}
-	if value, ok := _u.mutation.ProviderSandbox(); ok {
-		_spec.SetField(integrationproviderstate.FieldProviderSandbox, field.TypeBool, value)
-	}
-	if value, ok := _u.mutation.ProviderRefusedAt(); ok {
-		_spec.SetField(integrationproviderstate.FieldProviderRefusedAt, field.TypeTime, value)
-	}
-	if _u.mutation.ProviderRefusedAtCleared() {
-		_spec.ClearField(integrationproviderstate.FieldProviderRefusedAt, field.TypeTime)
-	}
-	if value, ok := _u.mutation.ProviderQuotaCheckedAt(); ok {
-		_spec.SetField(integrationproviderstate.FieldProviderQuotaCheckedAt, field.TypeTime, value)
-	}
-	if _u.mutation.ProviderQuotaCheckedAtCleared() {
-		_spec.ClearField(integrationproviderstate.FieldProviderQuotaCheckedAt, field.TypeTime)
-	}
-	if value, ok := _u.mutation.ProviderQuotaFailedAt(); ok {
-		_spec.SetField(integrationproviderstate.FieldProviderQuotaFailedAt, field.TypeTime, value)
-	}
-	if _u.mutation.ProviderQuotaFailedAtCleared() {
-		_spec.ClearField(integrationproviderstate.FieldProviderQuotaFailedAt, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &IntegrationProviderState{config: _u.config}

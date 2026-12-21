@@ -1,8 +1,8 @@
-// Package providerlimit enforces the send limits a message spends from (no Redis): an
-// Integration's Provider limit (ADR 0023), two token buckets, per-second and rolling 24 hours, in
-// one provider_limiters row per Integration; shared quota in two buckets per Connection; and
-// its Workspace's Send cap (ADR 0067), one rolling 24-hour bucket. A reservation takes one token
-// from every applicable bucket, in Workspace, Integration and Connection order. The scoped
+// Package providerlimit enforces the send limits a message spends from (no Redis): a Connection's
+// Provider limit (ADR 0023, ADR 0327), two token buckets, per-second and rolling 24 hours, in one
+// connection_limiters row per Connection and shared by every Integration through it; and its
+// Workspace's Send cap (ADR 0067), one rolling 24-hour bucket. A reservation takes one token from
+// every applicable bucket, in Workspace, then Connection order. The scoped
 // updates share a transaction whenever multiple limits apply. A denial reports how long until
 // capacity returns and which limit is short.
 //
@@ -24,7 +24,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/providerlimiter"
 	"github.com/getsphericon/sphericon/ent/sendcaplimiter"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
@@ -36,9 +35,7 @@ const daySeconds = 86400.0
 // epsilon absorbs floating point drift in the "enough for one token" comparison.
 const epsilon = 1e-9
 
-// Limits are an Integration's configured ceilings; a nil field is not limited.
-// The effective ceiling is the minimum of the available values (manual only for
-// now), so this is where a provider-reported or warmup value would be folded in.
+// Limits are a Connection's ceilings as enforced; a nil field is not limited.
 type Limits struct {
 	PerSecond *int
 	PerDay    *int
@@ -61,25 +58,21 @@ func (l Limits) Interval() time.Duration {
 	return step
 }
 
-// Reservation is what one message spends from: the limits of its Integration and Connection
-// and the Send cap of its Workspace (the scope's).
+// Reservation is what one message spends from: the Provider limit of its Connection and the Send
+// cap of its Workspace (the scope's).
 type Reservation struct {
-	// IntegrationID is the Integration's row.
-	IntegrationID int64
-	// Limits is the Integration's effective Provider limit.
+	// ConnectionID is the Connection's row; zero for a route with none (a Built-in provider's
+	// sender, a test double), which has no Provider limit.
+	ConnectionID int64
+	// Limits is the Connection's effective Provider limit.
 	Limits Limits
-	// ConnectionID and AccountLimits describe the quota shared by every use of the account.
-	ConnectionID  int64
-	AccountLimits Limits
 	// SendCap is the Workspace's Send cap in messages per rolling 24 hours; nil when none
 	// applies, which costs no write.
 	SendCap *int
 }
 
-// integration reports whether the Integration's buckets apply.
-func (r Reservation) integration() bool { return r.IntegrationID != 0 && r.Limits.Any() }
-
-func (r Reservation) account() bool { return r.ConnectionID != 0 && r.AccountLimits.Any() }
+// connection reports whether the Connection's buckets apply.
+func (r Reservation) connection() bool { return r.ConnectionID != 0 && r.Limits.Any() }
 
 // Shortfall is a denied reservation: the wait until every short bucket holds a token again, and
 // the limit whose wait is the longest. The zero Shortfall is a granted one.
@@ -125,18 +118,13 @@ func (b *Buckets) Spend(ctx context.Context, s *ent.Scoped, r Reservation) error
 // spend takes from applicable buckets in a fixed order to avoid deadlocks. A guarded take that
 // finds a bucket short rolls back any earlier spends and reads the shortfall after the rollback.
 func spend(ctx context.Context, s *ent.Scoped, tx Tx, r Reservation, now time.Time, guarded bool) (Shortfall, error) {
-	steps := make([]func(*ent.Scoped) (bool, error), 0, 3)
+	steps := make([]func(*ent.Scoped) (bool, error), 0, 2)
 	if r.SendCap != nil {
 		steps = append(steps, func(ts *ent.Scoped) (bool, error) { return takeWorkspace(ctx, ts, *r.SendCap, now, guarded) })
 	}
-	if r.integration() {
+	if r.connection() {
 		steps = append(steps, func(ts *ent.Scoped) (bool, error) {
-			return takeIntegration(ctx, ts, r.IntegrationID, r.Limits, now, guarded)
-		})
-	}
-	if r.account() {
-		steps = append(steps, func(ts *ent.Scoped) (bool, error) {
-			return takeConnection(ctx, ts, r.ConnectionID, r.AccountLimits, now, guarded)
+			return takeConnection(ctx, ts, r.ConnectionID, r.Limits, now, guarded)
 		})
 	}
 	run := func(ts *ent.Scoped) error {
@@ -177,10 +165,6 @@ type bucket struct {
 	refilledAt    string
 	capacity      *int
 	periodSeconds float64
-}
-
-func integrationBuckets(l Limits) []bucket {
-	return bucketsFor(l, providerlimiter.FieldSecondTokens, providerlimiter.FieldDayTokens, providerlimiter.FieldRefilledAt)
 }
 
 func connectionBuckets(l Limits) []bucket {
@@ -261,32 +245,9 @@ func assignSpent(u *ent.ScopedAssign, bs []bucket, refilledAt string, now time.T
 	}))
 }
 
-// takeIntegration is the Integration's one atomic statement: refill both buckets, (when guarded)
+// takeConnection is the Connection's one atomic statement: refill both buckets, (when guarded)
 // check each holds a token, and spend one, all in a single UPDATE, creating the row full first
 // when there is none. It reports whether the token was taken.
-func takeIntegration(ctx context.Context, s *ent.Scoped, integrationID int64, l Limits, now time.Time, guarded bool) (bool, error) {
-	bs := integrationBuckets(l)
-	update := func() (int, error) {
-		return s.ProviderLimiter().Update().
-			Where(providerlimiter.IntegrationID(integrationID), predicate.ProviderLimiter(func(sel *entsql.Selector) {
-				if guarded {
-					enough(sel, bs, now)
-				}
-			})).
-			Modify(func(u *ent.ScopedAssign) { assignSpent(u, bs, providerlimiter.FieldRefilledAt, now) }).
-			Save(ctx)
-	}
-	ensure := func() (bool, error) {
-		return db.Inserted(s.ProviderLimiter().Create().
-			SetIntegrationID(integrationID).
-			SetRefilledAt(now).
-			OnConflictColumns(providerlimiter.FieldIntegrationID).
-			DoNothing().
-			Exec(ctx))
-	}
-	return takeOrCreate(update, ensure, guarded)
-}
-
 func takeConnection(ctx context.Context, s *ent.Scoped, connectionID int64, l Limits, now time.Time, guarded bool) (bool, error) {
 	bs := connectionBuckets(l)
 	update := func() (int, error) {
@@ -310,7 +271,7 @@ func takeConnection(ctx context.Context, s *ent.Scoped, connectionID int64, l Li
 	return takeOrCreate(update, ensure, guarded)
 }
 
-// takeWorkspace is takeIntegration for the Workspace's Send cap bucket.
+// takeWorkspace is takeConnection for the Workspace's Send cap bucket.
 func takeWorkspace(ctx context.Context, s *ent.Scoped, sendCap int, now time.Time, guarded bool) (bool, error) {
 	bs := []bucket{workspaceBucket(sendCap)}
 	update := func() (int, error) {
@@ -354,7 +315,6 @@ func takeOrCreate(update func() (int, error), ensure func() (bool, error), guard
 
 // The unique constraints of the limiters (ADR 0106): no client can break them.
 var _ = db.Declare(
-	db.Fault("provider_limiters_integration_id_key", "a limiter is written with ON CONFLICT DO NOTHING, then taken from"),
 	db.Fault("connection_limiters_connection_id_key", "a limiter is written with ON CONFLICT DO NOTHING, then taken from"),
 	db.Fault("sendcaplimiter_workspace_id", "a limiter is written with ON CONFLICT DO NOTHING, then taken from"),
 )
@@ -365,7 +325,7 @@ var _ = db.Declare(
 // only make the answer slightly stale; a row that does not exist (it was created in the rolled
 // back transaction) is a full bucket.
 func shortfall(ctx context.Context, s *ent.Scoped, r Reservation, now time.Time) (Shortfall, error) {
-	var workspaceWait, integrationWait float64
+	var workspaceWait, connectionWait float64
 	if r.SendCap != nil {
 		row, err := s.SendCapLimiter().Query().Only(ctx)
 		if err != nil && !ent.IsNotFound(err) {
@@ -375,29 +335,20 @@ func shortfall(ctx context.Context, s *ent.Scoped, r Reservation, now time.Time)
 			workspaceWait = workspaceBucket(*r.SendCap).secondsUntil(1, row.DayTokens, row.RefilledAt, now)
 		}
 	}
-	if r.integration() {
-		row, err := s.ProviderLimiter().Query().Where(providerlimiter.IntegrationID(r.IntegrationID)).Only(ctx)
-		if err != nil && !ent.IsNotFound(err) {
-			return Shortfall{}, err
-		}
-		if row != nil {
-			integrationWait = bucketWait(integrationBuckets(r.Limits), row.SecondTokens, row.DayTokens, row.RefilledAt, now)
-		}
-	}
-	if r.account() {
+	if r.connection() {
 		row, err := s.ConnectionLimiter().Query().Where(connectionlimiter.ConnectionID(r.ConnectionID)).Only(ctx)
 		if err != nil && !ent.IsNotFound(err) {
 			return Shortfall{}, err
 		}
 		if row != nil {
-			integrationWait = max(integrationWait, bucketWait(connectionBuckets(r.AccountLimits), row.SecondTokens, row.DayTokens, row.RefilledAt, now))
+			connectionWait = bucketWait(connectionBuckets(r.Limits), row.SecondTokens, row.DayTokens, row.RefilledAt, now)
 		}
 	}
 	cause := deferralcause.ProviderLimit
-	if workspaceWait > 0 && workspaceWait >= integrationWait {
+	if workspaceWait > 0 && workspaceWait >= connectionWait {
 		cause = deferralcause.SendCap
 	}
-	wait := math.Max(workspaceWait, integrationWait)
+	wait := math.Max(workspaceWait, connectionWait)
 	// Round up to a millisecond so a retry at exactly the reported wait succeeds.
 	return Shortfall{
 		Wait:  max(time.Millisecond, time.Duration(math.Ceil(wait*1000))*time.Millisecond),

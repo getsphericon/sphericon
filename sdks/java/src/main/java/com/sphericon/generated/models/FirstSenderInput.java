@@ -65,12 +65,10 @@ public class FirstSenderInput implements BackedModel, Parsable {
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(6);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(4);
         deserializerMap.put("config", (n) -> { this.setConfig(n.getObjectValue(FirstSenderConfigInput::createFromDiscriminatorValue)); });
         deserializerMap.put("enabled", (n) -> { this.setEnabled(n.getBooleanValue()); });
         deserializerMap.put("isDefault", (n) -> { this.setIsDefault(n.getBooleanValue()); });
-        deserializerMap.put("maxPerDay", (n) -> { this.setMaxPerDay(n.getObjectValue(MaxPerDay::createFromDiscriminatorValue)); });
-        deserializerMap.put("maxPerSecond", (n) -> { this.setMaxPerSecond(n.getObjectValue(MaxPerSecond::createFromDiscriminatorValue)); });
         deserializerMap.put("name", (n) -> { this.setName(n.getStringValue()); });
         return deserializerMap;
     }
@@ -81,22 +79,6 @@ public class FirstSenderInput implements BackedModel, Parsable {
     @jakarta.annotation.Nullable
     public Boolean getIsDefault() {
         return this.backingStore.get("isDefault");
-    }
-    /**
-     * Gets the maxPerDay property value. Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit
-     * @return a {@link MaxPerDay}
-     */
-    @jakarta.annotation.Nullable
-    public MaxPerDay getMaxPerDay() {
-        return this.backingStore.get("maxPerDay");
-    }
-    /**
-     * Gets the maxPerSecond property value. Provider limit: most messages per second (1 to 10 000); omit or null for no limit
-     * @return a {@link MaxPerSecond}
-     */
-    @jakarta.annotation.Nullable
-    public MaxPerSecond getMaxPerSecond() {
-        return this.backingStore.get("maxPerSecond");
     }
     /**
      * Gets the name property value. Blank names it after where it sends from: its host, its region or endpoint, its bot or its sender
@@ -115,8 +97,6 @@ public class FirstSenderInput implements BackedModel, Parsable {
         writer.writeObjectValue("config", this.getConfig());
         writer.writeBooleanValue("enabled", this.getEnabled());
         writer.writeBooleanValue("isDefault", this.getIsDefault());
-        writer.writeObjectValue("maxPerDay", this.getMaxPerDay());
-        writer.writeObjectValue("maxPerSecond", this.getMaxPerSecond());
         writer.writeStringValue("name", this.getName());
     }
     /**
@@ -147,20 +127,6 @@ public class FirstSenderInput implements BackedModel, Parsable {
      */
     public void setIsDefault(@jakarta.annotation.Nullable final Boolean value) {
         this.backingStore.set("isDefault", value);
-    }
-    /**
-     * Sets the maxPerDay property value. Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit
-     * @param value Value to set for the maxPerDay property.
-     */
-    public void setMaxPerDay(@jakarta.annotation.Nullable final MaxPerDay value) {
-        this.backingStore.set("maxPerDay", value);
-    }
-    /**
-     * Sets the maxPerSecond property value. Provider limit: most messages per second (1 to 10 000); omit or null for no limit
-     * @param value Value to set for the maxPerSecond property.
-     */
-    public void setMaxPerSecond(@jakarta.annotation.Nullable final MaxPerSecond value) {
-        this.backingStore.set("maxPerSecond", value);
     }
     /**
      * Sets the name property value. Blank names it after where it sends from: its host, its region or endpoint, its bot or its sender

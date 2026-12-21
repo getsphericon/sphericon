@@ -442,26 +442,6 @@ func SegmentIDNotIn(vs ...int64) predicate.OnsiteFormVersion {
 	return predicate.OnsiteFormVersion(sql.FieldNotIn(FieldSegmentID, vs...))
 }
 
-// SegmentIDGT applies the GT predicate on the "segment_id" field.
-func SegmentIDGT(v int64) predicate.OnsiteFormVersion {
-	return predicate.OnsiteFormVersion(sql.FieldGT(FieldSegmentID, v))
-}
-
-// SegmentIDGTE applies the GTE predicate on the "segment_id" field.
-func SegmentIDGTE(v int64) predicate.OnsiteFormVersion {
-	return predicate.OnsiteFormVersion(sql.FieldGTE(FieldSegmentID, v))
-}
-
-// SegmentIDLT applies the LT predicate on the "segment_id" field.
-func SegmentIDLT(v int64) predicate.OnsiteFormVersion {
-	return predicate.OnsiteFormVersion(sql.FieldLT(FieldSegmentID, v))
-}
-
-// SegmentIDLTE applies the LTE predicate on the "segment_id" field.
-func SegmentIDLTE(v int64) predicate.OnsiteFormVersion {
-	return predicate.OnsiteFormVersion(sql.FieldLTE(FieldSegmentID, v))
-}
-
 // SegmentIDIsNil applies the IsNil predicate on the "segment_id" field.
 func SegmentIDIsNil() predicate.OnsiteFormVersion {
 	return predicate.OnsiteFormVersion(sql.FieldIsNull(FieldSegmentID))
@@ -560,6 +540,29 @@ func HasOnsiteForm() predicate.OnsiteFormVersion {
 func HasOnsiteFormWith(preds ...predicate.OnsiteForm) predicate.OnsiteFormVersion {
 	return predicate.OnsiteFormVersion(func(s *sql.Selector) {
 		step := newOnsiteFormStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasSegment applies the HasEdge predicate on the "segment" edge.
+func HasSegment() predicate.OnsiteFormVersion {
+	return predicate.OnsiteFormVersion(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, SegmentTable, SegmentColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasSegmentWith applies the HasEdge predicate on the "segment" edge with a given conditions (other predicates).
+func HasSegmentWith(preds ...predicate.Segment) predicate.OnsiteFormVersion {
+	return predicate.OnsiteFormVersion(func(s *sql.Selector) {
+		step := newSegmentStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

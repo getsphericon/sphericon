@@ -14,7 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 )
 
-type ProcessStoreOrderArgs = callbackinterpretation.ProcessStoreOrderArgs
+type ProcessStoreOrderArgs = connections.ProcessStoreOrderArgs
 
 type ProcessStoreOrderWorker struct {
 	river.WorkerDefaults[ProcessStoreOrderArgs]

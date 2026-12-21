@@ -77,16 +77,6 @@ func (Integration) Fields() []ent.Field {
 		field.Bool("is_default").
 			Annotations(Attribute(reasonSetting), GivenUpOnDiscard{}).
 			Default(false),
-		// Provider limit (ADR 0023): the most messages that may leave this Integration
-		// per second and per rolling 24 hours. Nil means no limit of that kind.
-		field.Int("max_per_second").
-			Optional().
-			Nillable().
-			Positive(),
-		field.Int("max_per_day").
-			Optional().
-			Nillable().
-			Positive(),
 	}
 }
 
@@ -94,10 +84,6 @@ func (Integration) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.From("connection", Connection.Type).Ref("integrations").Unique().Field("connection_id"),
 		edge.To("test_send_receipts", TestSendReceipt.Type).Annotations(entsql.OnDelete(entsql.Cascade)),
-		// Purging an Integration (Workspace erasure) deletes its Provider limit state with it.
-		edge.To("provider_limiter", ProviderLimiter.Type).
-			Unique().
-			Annotations(entsql.OnDelete(entsql.Cascade)),
 		// What the provider last said about it (ADR 0168) dies with it.
 		edge.To("provider_state", IntegrationProviderState.Type).
 			Unique().

@@ -9,6 +9,7 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
+	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/ent/segmenterasure"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/erasureprogress"
@@ -61,9 +62,11 @@ type SegmentErasureEdges struct {
 	Workspace *Workspace `json:"workspace,omitempty"`
 	// Candidates holds the value of the candidates edge.
 	Candidates []*SegmentErasureCandidate `json:"candidates,omitempty"`
+	// Segment holds the value of the segment edge.
+	Segment *Segment `json:"segment,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [2]bool
+	loadedTypes [3]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -84,6 +87,17 @@ func (e SegmentErasureEdges) CandidatesOrErr() ([]*SegmentErasureCandidate, erro
 		return e.Candidates, nil
 	}
 	return nil, &NotLoadedError{edge: "candidates"}
+}
+
+// SegmentOrErr returns the Segment value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e SegmentErasureEdges) SegmentOrErr() (*Segment, error) {
+	if e.Segment != nil {
+		return e.Segment, nil
+	} else if e.loadedTypes[2] {
+		return nil, &NotFoundError{label: segment.Label}
+	}
+	return nil, &NotLoadedError{edge: "segment"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -230,6 +244,11 @@ func (_m *SegmentErasure) QueryWorkspace() *WorkspaceQuery {
 // QueryCandidates queries the "candidates" edge of the SegmentErasure entity.
 func (_m *SegmentErasure) QueryCandidates() *SegmentErasureCandidateQuery {
 	return NewSegmentErasureClient(_m.config).QueryCandidates(_m)
+}
+
+// QuerySegment queries the "segment" edge of the SegmentErasure entity.
+func (_m *SegmentErasure) QuerySegment() *SegmentQuery {
+	return NewSegmentErasureClient(_m.config).QuerySegment(_m)
 }
 
 // Update returns a builder for updating this SegmentErasure.

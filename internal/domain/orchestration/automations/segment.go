@@ -99,3 +99,23 @@ func segmentConditionError(err error) error {
 	}
 	return err
 }
+
+// refuseArchivedSegment refuses a Publish of a Segment entry Trigger whose Segment is archived when the
+// Publish would pin a new version of it: an archived Segment takes no new use (ADR 0326, amending
+// ADR 0316). A Publish that keeps the version the live version already pins passes, so a live
+// Automation keeps its Segment through an archive.
+func refuseArchivedSegment(ctx context.Context, s *ent.Scoped, live, version *ent.AutomationVersion) error {
+	latest, err := s.Segment().QueryWithArchived().Where(segment.ID(*version.TriggerSegmentID)).
+		Select(segment.FieldVersion, segment.FieldArchivedAt).Only(ctx)
+	if err != nil {
+		return err
+	}
+	if latest.ArchivedAt == nil {
+		return nil
+	}
+	if live != nil && live.TriggerSegmentID != nil && *live.TriggerSegmentID == *version.TriggerSegmentID &&
+		live.TriggerSegmentVersion != nil && *live.TriggerSegmentVersion == latest.Version {
+		return nil
+	}
+	return ErrInvalidTrigger.Reason(validation.Nested(fieldname.Trigger, fieldname.SegmentID), "the Segment is archived", "")
+}

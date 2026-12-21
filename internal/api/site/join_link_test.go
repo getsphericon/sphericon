@@ -23,6 +23,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
+	"github.com/getsphericon/sphericon/internal/vocabulary/membershipsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/signinreason"
 )
 
@@ -521,8 +523,10 @@ func TestAMemberWhoLeftRejoinsByTheLinkThatIsStillValid(t *testing.T) {
 	assert.Equal(t, []memberFacts{linkJoiner(fixtures.MemberMaryEmail)}, members)
 }
 
-// Delete for good ends a Deactivation too: the person may join again like anyone (ADR 0318).
-func TestADeactivatedMemberDeletedForGoodRejoinsByTheLink(t *testing.T) {
+// Delete for good ends a Deactivation too: the person may join again like anyone (ADR 0318), by a
+// link someone else made. The Join link the removed member had made ends with the removal, by the
+// system, and a person following it is told it has ended (ADR 0325).
+func TestADeactivatedMemberDeletedForGoodRejoinsByAnotherLinkAndTheirOwnEnded(t *testing.T) {
 	env := testhelper.Setup(t)
 	lou := env.SiteActor(t, fixtures.InitechLapsedLouEmail)
 	olga := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
@@ -530,10 +534,141 @@ func TestADeactivatedMemberDeletedForGoodRejoinsByTheLink(t *testing.T) {
 	// test writes: Delete for good and following the link are the operations under test
 	require.NoError(t, olga.SiteMembershipsDelete(t.Context(), siteapi.SiteMembershipsDeleteParams(deactivateParams(fixtures.InitechID, fixtures.InitechLapsedLouMembershipID))))
 
-	joined, err := lou.SitePublicJoinLinksAccept(t.Context(), siteapi.SitePublicJoinLinksAcceptParams{Token: fixtures.JoinLinkInitechToken})
+	_, err := lou.SitePublicJoinLinksAccept(t.Context(), siteapi.SitePublicJoinLinksAcceptParams{Token: fixtures.JoinLinkInitechToken})
+	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+	revokes := entriesNamed(t, env, fixtures.InitechOwnerOlgaEmail, initech, events.ActionJoinLinkRevoke)
+	assert.Equal(t, []string{events.ActorSystem}, actorKindsOf(revokes), "the system ends the link")
 
+	_, token := makeJoinLink(t, olga, initech, false)
+	joined, err := lou.SitePublicJoinLinksAccept(t.Context(), siteapi.SitePublicJoinLinksAcceptParams{Token: token})
 	require.NoError(t, err)
 	assert.Equal(t, initech, joined.WorkspaceID)
-	ids := workspaceIDs(t, lou)
-	assert.Contains(t, ids, initech)
+	louWorkspaces := workspaceIDs(t, lou)
+	assert.Contains(t, louWorkspaces, initech)
+}
+
+func membershipOf(t *testing.T, c *siteapi.Client, userEmail string) siteapi.SiteMembershipResource {
+	t.Helper()
+	members, err := c.SiteMembershipsList(t.Context(), siteapi.SiteMembershipsListParams{WorkspaceID: acmeID})
+	require.NoError(t, err)
+	found, ok := lo.Find(members, func(m siteapi.SiteMembershipResource) bool { return string(m.Email) == userEmail })
+	require.True(t, ok, "the member %s is listed", userEmail)
+	return found
+}
+
+func deactivate(t *testing.T, c *siteapi.Client, m siteapi.SiteMembershipResource) {
+	t.Helper()
+	// test writes: the Deactivation is the operation under test of every caller
+	_, err := c.SiteMembershipsDeactivate(t.Context(), siteapi.SiteMembershipsDeactivateParams{WorkspaceID: acmeID, MembershipID: m.ID})
+	require.NoError(t, err)
+}
+
+func TestDeactivatingTheCreatorEndsTheirJoinLinkByTheSystemAndOnlyTheirs(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := ownerClient(t, env)
+	alice := env.SiteActor(t, fixtures.AdminAliceEmail)
+	_, token := makeJoinLink(t, alice, acmeID, false)
+
+	before := membershipOf(t, owner, fixtures.AdminAliceEmail)
+	assert.True(t, before.HasJoinLink, "the list says Alice has a live link")
+	john := membershipOf(t, owner, fixtures.OwnerJohnEmail)
+	assert.False(t, john.HasJoinLink)
+
+	deactivate(t, owner, before)
+
+	_, err := env.SiteAnonymous(t).SitePublicJoinLinksLookup(t.Context(), siteapi.SitePublicJoinLinksLookupParams{Token: token})
+	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+	revokes := entriesNamed(t, env, fixtures.OwnerJohnEmail, acmeID, events.ActionJoinLinkRevoke)
+	assert.Equal(t, []string{events.ActorSystem}, actorKindsOf(revokes), "the system ends the link")
+	after := membershipOf(t, owner, fixtures.AdminAliceEmail)
+	assert.False(t, after.HasJoinLink)
+}
+
+func TestDeactivatingAMemberWhoDidNotMakeTheLinkLeavesIt(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := ownerClient(t, env)
+	_, token := makeJoinLink(t, owner, acmeID, false)
+
+	deactivate(t, owner, membershipOf(t, owner, fixtures.AdminAliceEmail))
+
+	_, err := env.SiteAnonymous(t).SitePublicJoinLinksLookup(t.Context(), siteapi.SitePublicJoinLinksLookupParams{Token: token})
+	require.NoError(t, err)
+	revokes := entriesNamed(t, env, fixtures.OwnerJohnEmail, acmeID, events.ActionJoinLinkRevoke)
+	assert.Empty(t, revokes)
+	john := membershipOf(t, owner, fixtures.OwnerJohnEmail)
+	assert.True(t, john.HasJoinLink)
+}
+
+func actorKindsOf(entries []siteapi.AuditEntryResource) []string {
+	return lo.Map(entries, func(e siteapi.AuditEntryResource, _ int) string { return string(e.Actor.Kind) })
+}
+
+func TestTwoManagersMakingTheJoinLinkAtOnceBothSucceedAndTheLastLinkStands(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.Committed())
+	owner := ownerClient(t, env)
+	admin := env.SiteActor(t, fixtures.AdminAliceEmail)
+	var (
+		ownersLink, adminsLink *siteapi.SiteJoinLinkResource
+		ownersToken            string
+		adminsToken            string
+	)
+	outcomes := env.QueueBehindWorkspaceLock(t, env.DB.Scoped(fixtures.AcmeID),
+		testhelper.Writer{Name: "owner", Run: func() error {
+			var err error
+			// test writes: the concurrent create is the operation under test
+			ownersLink, err = owner.SiteJoinLinkCreate(t.Context(), &siteapi.SiteCreateJoinLinkInput{NotifyMe: true}, siteapi.SiteJoinLinkCreateParams{WorkspaceID: acmeID})
+			return err
+		}},
+		testhelper.Writer{Name: "admin", Run: func() error {
+			var err error
+			// test writes: as above
+			adminsLink, err = admin.SiteJoinLinkCreate(t.Context(), &siteapi.SiteCreateJoinLinkInput{NotifyMe: true}, siteapi.SiteJoinLinkCreateParams{WorkspaceID: acmeID})
+			return err
+		}},
+	)
+	require.NoError(t, outcomes["owner"])
+	require.NoError(t, outcomes["admin"])
+	ownersURL, _ := ownersLink.URL.Get()
+	ownersToken = ownersURL[strings.LastIndex(ownersURL, "/")+1:]
+	adminsURL, _ := adminsLink.URL.Get()
+	adminsToken = adminsURL[strings.LastIndex(adminsURL, "/")+1:]
+
+	standing, err := owner.SiteJoinLinkGet(t.Context(), siteapi.SiteJoinLinkGetParams{WorkspaceID: acmeID})
+	require.NoError(t, err)
+	assert.Equal(t, adminsLink.URL, standing.URL, "the link made last stands")
+	_, err = env.SiteAnonymous(t).SitePublicJoinLinksLookup(t.Context(), siteapi.SitePublicJoinLinksLookupParams{Token: ownersToken})
+	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+	found, err := env.SiteAnonymous(t).SitePublicJoinLinksLookup(t.Context(), siteapi.SitePublicJoinLinksLookupParams{Token: adminsToken})
+	require.NoError(t, err)
+	assert.Equal(t, "Acme", found.WorkspaceName)
+}
+
+func TestTwoJoinsByOnePersonThroughTheLinkAtOnceBothAnswerAndOneMembershipExists(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.Committed())
+	token := fixtures.JoinLinkAcmeToken
+	newbie := signUp(t, env, "newbie@example.com")
+	person, err := env.DB.User.Query().Where(entuser.Email("newbie@example.com")).Only(t.Context())
+	require.NoError(t, err)
+	join := func() error {
+		// test writes: the concurrent join is the operation under test
+		joined, err := newbie.client.SitePublicJoinLinksAccept(t.Context(), siteapi.SitePublicJoinLinksAcceptParams{Token: token})
+		if err == nil {
+			assert.Equal(t, acmeID, joined.WorkspaceID)
+		}
+		return err
+	}
+	// The first join's Membership is in flight (written, not committed) as the two requests have read
+	// that the person has none: both then meet it at the insert.
+	release := env.HoldOpen(t, env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped, _ events.Publisher) error {
+		// test writes: the first join's Membership in flight is the hold the two requests meet at
+		return ts.Membership().Create().SetUserID(person.ID).SetRole(memberrole.Member).SetSource(membershipsource.Link).Exec(t.Context())
+	})
+	outcomes := env.QueueBehind(t, release,
+		testhelper.Writer{Name: "first", Run: join},
+		testhelper.Writer{Name: "second", Run: join})
+	require.NoError(t, outcomes["first"])
+	require.NoError(t, outcomes["second"])
+
+	members := membershipFacts(acmeMembersNamed(acmeMembers(t, ownerClient(t, env)), "newbie@example.com"))
+	assert.Equal(t, []memberFacts{linkJoiner("newbie@example.com")}, members)
 }

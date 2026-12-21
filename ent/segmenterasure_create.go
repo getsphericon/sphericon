@@ -10,6 +10,7 @@ import (
 
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/ent/segmenterasure"
 	"github.com/getsphericon/sphericon/ent/segmenterasurecandidate"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -179,6 +180,11 @@ func (_c *SegmentErasureCreate) AddCandidates(v ...*SegmentErasureCandidate) *Se
 	return _c.AddCandidateIDs(ids...)
 }
 
+// SetSegment sets the "segment" edge to the Segment entity.
+func (_c *SegmentErasureCreate) SetSegment(v *Segment) *SegmentErasureCreate {
+	return _c.SetSegmentID(v.ID)
+}
+
 // Mutation returns the SegmentErasureMutation object of the builder.
 func (_c *SegmentErasureCreate) Mutation() *SegmentErasureMutation {
 	return _c.mutation
@@ -307,6 +313,9 @@ func (_c *SegmentErasureCreate) check() error {
 	if len(_c.mutation.WorkspaceIDs()) == 0 {
 		return &ValidationError{Name: "workspace", err: errors.New(`ent: missing required edge "SegmentErasure.workspace"`)}
 	}
+	if len(_c.mutation.SegmentIDs()) == 0 {
+		return &ValidationError{Name: "segment", err: errors.New(`ent: missing required edge "SegmentErasure.segment"`)}
+	}
 	return nil
 }
 
@@ -346,10 +355,6 @@ func (_c *SegmentErasureCreate) createSpec() (*SegmentErasure, *sqlgraph.CreateS
 	if value, ok := _c.mutation.UpdatedAt(); ok {
 		_spec.SetField(segmenterasure.FieldUpdatedAt, field.TypeTime, value)
 		_node.UpdatedAt = value
-	}
-	if value, ok := _c.mutation.SegmentID(); ok {
-		_spec.SetField(segmenterasure.FieldSegmentID, field.TypeInt64, value)
-		_node.SegmentID = value
 	}
 	if value, ok := _c.mutation.MemberID(); ok {
 		_spec.SetField(segmenterasure.FieldMemberID, field.TypeInt64, value)
@@ -426,6 +431,23 @@ func (_c *SegmentErasureCreate) createSpec() (*SegmentErasure, *sqlgraph.CreateS
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.SegmentIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   segmenterasure.SegmentTable,
+			Columns: []string{segmenterasure.SegmentColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(segment.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.SegmentID = nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec

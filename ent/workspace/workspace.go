@@ -183,8 +183,6 @@ const (
 	EdgeEventSourceIdentifies = "event_source_identifies"
 	// EdgeKnownHosts holds the string denoting the known_hosts edge name in mutations.
 	EdgeKnownHosts = "known_hosts"
-	// EdgeProviderLimiters holds the string denoting the provider_limiters edge name in mutations.
-	EdgeProviderLimiters = "provider_limiters"
 	// EdgeConnectionLimiters holds the string denoting the connection_limiters edge name in mutations.
 	EdgeConnectionLimiters = "connection_limiters"
 	// EdgeSendCapLimiters holds the string denoting the send_cap_limiters edge name in mutations.
@@ -295,6 +293,8 @@ const (
 	EdgeUsages = "usages"
 	// EdgeIntegrationProviderStates holds the string denoting the integration_provider_states edge name in mutations.
 	EdgeIntegrationProviderStates = "integration_provider_states"
+	// EdgeConnectionProviderStates holds the string denoting the connection_provider_states edge name in mutations.
+	EdgeConnectionProviderStates = "connection_provider_states"
 	// EdgeSendingDomainEnvelopes holds the string denoting the sending_domain_envelopes edge name in mutations.
 	EdgeSendingDomainEnvelopes = "sending_domain_envelopes"
 	// EdgeWebhookAttempts holds the string denoting the webhook_attempts edge name in mutations.
@@ -587,13 +587,6 @@ const (
 	KnownHostsInverseTable = "known_hosts"
 	// KnownHostsColumn is the table column denoting the known_hosts relation/edge.
 	KnownHostsColumn = "workspace_id"
-	// ProviderLimitersTable is the table that holds the provider_limiters relation/edge.
-	ProviderLimitersTable = "provider_limiters"
-	// ProviderLimitersInverseTable is the table name for the ProviderLimiter entity.
-	// It exists in this package in order to avoid circular dependency with the "providerlimiter" package.
-	ProviderLimitersInverseTable = "provider_limiters"
-	// ProviderLimitersColumn is the table column denoting the provider_limiters relation/edge.
-	ProviderLimitersColumn = "workspace_id"
 	// ConnectionLimitersTable is the table that holds the connection_limiters relation/edge.
 	ConnectionLimitersTable = "connection_limiters"
 	// ConnectionLimitersInverseTable is the table name for the ConnectionLimiter entity.
@@ -979,6 +972,13 @@ const (
 	IntegrationProviderStatesInverseTable = "integration_provider_state"
 	// IntegrationProviderStatesColumn is the table column denoting the integration_provider_states relation/edge.
 	IntegrationProviderStatesColumn = "workspace_id"
+	// ConnectionProviderStatesTable is the table that holds the connection_provider_states relation/edge.
+	ConnectionProviderStatesTable = "connection_provider_state"
+	// ConnectionProviderStatesInverseTable is the table name for the ConnectionProviderState entity.
+	// It exists in this package in order to avoid circular dependency with the "connectionproviderstate" package.
+	ConnectionProviderStatesInverseTable = "connection_provider_state"
+	// ConnectionProviderStatesColumn is the table column denoting the connection_provider_states relation/edge.
+	ConnectionProviderStatesColumn = "workspace_id"
 	// SendingDomainEnvelopesTable is the table that holds the sending_domain_envelopes relation/edge.
 	SendingDomainEnvelopesTable = "sending_domain_envelopes"
 	// SendingDomainEnvelopesInverseTable is the table name for the SendingDomainEnvelope entity.
@@ -1923,20 +1923,6 @@ func ByKnownHosts(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
-// ByProviderLimitersCount orders the results by provider_limiters count.
-func ByProviderLimitersCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newProviderLimitersStep(), opts...)
-	}
-}
-
-// ByProviderLimiters orders the results by provider_limiters terms.
-func ByProviderLimiters(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newProviderLimitersStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
-
 // ByConnectionLimitersCount orders the results by connection_limiters count.
 func ByConnectionLimitersCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -2707,6 +2693,20 @@ func ByIntegrationProviderStates(term sql.OrderTerm, terms ...sql.OrderTerm) Ord
 	}
 }
 
+// ByConnectionProviderStatesCount orders the results by connection_provider_states count.
+func ByConnectionProviderStatesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newConnectionProviderStatesStep(), opts...)
+	}
+}
+
+// ByConnectionProviderStates orders the results by connection_provider_states terms.
+func ByConnectionProviderStates(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newConnectionProviderStatesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // BySendingDomainEnvelopesCount orders the results by sending_domain_envelopes count.
 func BySendingDomainEnvelopesCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -3040,13 +3040,6 @@ func newKnownHostsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(KnownHostsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, KnownHostsTable, KnownHostsColumn),
-	)
-}
-func newProviderLimitersStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(ProviderLimitersInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, ProviderLimitersTable, ProviderLimitersColumn),
 	)
 }
 func newConnectionLimitersStep() *sqlgraph.Step {
@@ -3434,6 +3427,13 @@ func newIntegrationProviderStatesStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, IntegrationProviderStatesTable, IntegrationProviderStatesColumn),
 	)
 }
+func newConnectionProviderStatesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ConnectionProviderStatesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, ConnectionProviderStatesTable, ConnectionProviderStatesColumn),
+	)
+}
 func newSendingDomainEnvelopesStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -3632,10 +3632,6 @@ const (
 	ReadsOf_HasKnownHostsWith                     = "KnownHost"
 	ReadsOf_ByKnownHostsCount                     = "KnownHost"
 	ReadsOf_ByKnownHosts                          = "KnownHost"
-	ReadsOf_HasProviderLimiters                   = "ProviderLimiter"
-	ReadsOf_HasProviderLimitersWith               = "ProviderLimiter"
-	ReadsOf_ByProviderLimitersCount               = "ProviderLimiter"
-	ReadsOf_ByProviderLimiters                    = "ProviderLimiter"
 	ReadsOf_HasConnectionLimiters                 = "ConnectionLimiter"
 	ReadsOf_HasConnectionLimitersWith             = "ConnectionLimiter"
 	ReadsOf_ByConnectionLimitersCount             = "ConnectionLimiter"
@@ -3856,6 +3852,10 @@ const (
 	ReadsOf_HasIntegrationProviderStatesWith      = "IntegrationProviderState"
 	ReadsOf_ByIntegrationProviderStatesCount      = "IntegrationProviderState"
 	ReadsOf_ByIntegrationProviderStates           = "IntegrationProviderState"
+	ReadsOf_HasConnectionProviderStates           = "ConnectionProviderState"
+	ReadsOf_HasConnectionProviderStatesWith       = "ConnectionProviderState"
+	ReadsOf_ByConnectionProviderStatesCount       = "ConnectionProviderState"
+	ReadsOf_ByConnectionProviderStates            = "ConnectionProviderState"
 	ReadsOf_HasSendingDomainEnvelopes             = "SendingDomainEnvelope"
 	ReadsOf_HasSendingDomainEnvelopesWith         = "SendingDomainEnvelope"
 	ReadsOf_BySendingDomainEnvelopesCount         = "SendingDomainEnvelope"

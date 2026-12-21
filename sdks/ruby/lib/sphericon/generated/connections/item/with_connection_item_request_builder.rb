@@ -98,7 +98,7 @@ module Sphericon
           end
 
           # Update a Connection. New credentials are checked with the Provider like a new account's: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
-          # @param body Update the Connection's name. Supplied settings are verified for the same Provider account before saving.
+          # @param body Update the Connection's name and Provider limit. Supplied settings are verified for the same Provider account before saving.
           # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
           # @return a Fiber of connection_resource
           def patch(body, request_configuration = nil)
@@ -143,7 +143,7 @@ module Sphericon
           end
 
           # Update a Connection. New credentials are checked with the Provider like a new account's: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
-          # @param body Update the Connection's name. Supplied settings are verified for the same Provider account before saving.
+          # @param body Update the Connection's name and Provider limit. Supplied settings are verified for the same Provider account before saving.
           # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
           # @return a request_information
           def to_patch_request_information(body, request_configuration = nil)

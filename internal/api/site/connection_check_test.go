@@ -102,7 +102,7 @@ func TestSiteConnectionRejectsAnotherAccountWhenReplacingCredentials(t *testing.
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
 	require.NoError(t, err)
 
-	_, err = actor.SiteConnectionsUpdate(t.Context(), &siteapi.UpdateConnectionInput{
+	_, err = actor.SiteConnectionsUpdate(t.Context(), &siteapi.SiteUpdateConnectionInput{
 		Name:          "Other account",
 		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiKey": "other-account", "apiSecret": "other-secret"}),
 	}, siteapi.SiteConnectionsUpdateParams{WorkspaceID: workspace, ConnectionID: account.ID})
@@ -213,7 +213,7 @@ func TestSiteConnectionRecoversRevokedAuthorization(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
 	const replacement = "rotated-fixture-secret"
-	rotated, err := owner.SiteConnectionsUpdate(ctx, &siteapi.UpdateConnectionInput{
+	rotated, err := owner.SiteConnectionsUpdate(ctx, &siteapi.SiteUpdateConnectionInput{
 		Name:          account.Name,
 		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiSecret": replacement}),
 	}, update)
@@ -227,7 +227,7 @@ func TestSiteConnectionRecoversRevokedAuthorization(t *testing.T) {
 	assert.NotContains(t, string(encoded), replacement)
 
 	const rejected = "rejected-fixture-secret"
-	_, err = owner.SiteConnectionsUpdate(ctx, &siteapi.UpdateConnectionInput{
+	_, err = owner.SiteConnectionsUpdate(ctx, &siteapi.SiteUpdateConnectionInput{
 		Name:          "Rejected update",
 		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiSecret": rejected}),
 	}, update)

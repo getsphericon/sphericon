@@ -12,7 +12,8 @@ public enum StoreOrderEventOutcome implements ValuedEnum {
     Applied("applied"),
     Conflict("conflict"),
     Invalid("invalid"),
-    Failed("failed");
+    Failed("failed"),
+    Discarded("discarded");
     public final String value;
     StoreOrderEventOutcome(final String value) {
         this.value = value;
@@ -28,6 +29,7 @@ public enum StoreOrderEventOutcome implements ValuedEnum {
             case "conflict": return Conflict;
             case "invalid": return Invalid;
             case "failed": return Failed;
+            case "discarded": return Discarded;
             default: return null;
         }
     }

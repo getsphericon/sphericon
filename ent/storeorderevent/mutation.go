@@ -15,19 +15,22 @@ import (
 
 // Mutation represents an operation that mutates the StoreOrderEvent nodes in the graph.
 type Mutation struct {
-	op                ent.Op
-	typ               string
-	created_at        *time.Time
-	updated_at        *time.Time
-	delivery_key      *string
-	normalized_order  *[]byte
-	processing_state  *storeorderprocessing.State
-	clearedFields     map[string]struct{}
-	workspace         *int64
-	clearedworkspace  bool
-	connection        *int64
-	clearedconnection bool
-	predicates        []predicate.StoreOrderEvent
+	op                           ent.Op
+	typ                          string
+	created_at                   *time.Time
+	updated_at                   *time.Time
+	delivery_key                 *string
+	normalized_order             *[]byte
+	processing_state             *storeorderprocessing.State
+	conflict_acknowledged_at     *time.Time
+	clearedFields                map[string]struct{}
+	workspace                    *int64
+	clearedworkspace             bool
+	connection                   *int64
+	clearedconnection            bool
+	conflict_acknowledger        *int64
+	clearedconflict_acknowledger bool
+	predicates                   []predicate.StoreOrderEvent
 }
 
 // NewMutation creates a new Mutation for the StoreOrderEvent entity.
@@ -190,6 +193,70 @@ func (m *Mutation) ResetProcessingState() {
 	m.processing_state = nil
 }
 
+// SetConflictAcknowledgedAt sets the "conflict_acknowledged_at" field.
+func (m *Mutation) SetConflictAcknowledgedAt(t time.Time) {
+	m.conflict_acknowledged_at = &t
+}
+
+// ConflictAcknowledgedAt returns the value of the "conflict_acknowledged_at" field in the mutation.
+func (m *Mutation) ConflictAcknowledgedAt() (r time.Time, exists bool) {
+	v := m.conflict_acknowledged_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearConflictAcknowledgedAt clears the value of the "conflict_acknowledged_at" field.
+func (m *Mutation) ClearConflictAcknowledgedAt() {
+	m.conflict_acknowledged_at = nil
+	m.clearedFields[FieldConflictAcknowledgedAt] = struct{}{}
+}
+
+// ConflictAcknowledgedAtCleared returns if the "conflict_acknowledged_at" field was cleared in this mutation.
+func (m *Mutation) ConflictAcknowledgedAtCleared() bool {
+	_, ok := m.clearedFields[FieldConflictAcknowledgedAt]
+	return ok
+}
+
+// ResetConflictAcknowledgedAt resets all changes to the "conflict_acknowledged_at" field.
+func (m *Mutation) ResetConflictAcknowledgedAt() {
+	m.conflict_acknowledged_at = nil
+	delete(m.clearedFields, FieldConflictAcknowledgedAt)
+}
+
+// SetConflictAcknowledgedBy sets the "conflict_acknowledged_by" field.
+func (m *Mutation) SetConflictAcknowledgedBy(i int64) {
+	m.conflict_acknowledger = &i
+}
+
+// ConflictAcknowledgedBy returns the value of the "conflict_acknowledged_by" field in the mutation.
+func (m *Mutation) ConflictAcknowledgedBy() (r int64, exists bool) {
+	v := m.conflict_acknowledger
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearConflictAcknowledgedBy clears the value of the "conflict_acknowledged_by" field.
+func (m *Mutation) ClearConflictAcknowledgedBy() {
+	m.conflict_acknowledger = nil
+	m.clearedFields[FieldConflictAcknowledgedBy] = struct{}{}
+}
+
+// ConflictAcknowledgedByCleared returns if the "conflict_acknowledged_by" field was cleared in this mutation.
+func (m *Mutation) ConflictAcknowledgedByCleared() bool {
+	_, ok := m.clearedFields[FieldConflictAcknowledgedBy]
+	return ok
+}
+
+// ResetConflictAcknowledgedBy resets all changes to the "conflict_acknowledged_by" field.
+func (m *Mutation) ResetConflictAcknowledgedBy() {
+	m.conflict_acknowledger = nil
+	delete(m.clearedFields, FieldConflictAcknowledgedBy)
+}
+
 // ClearWorkspace clears the "workspace" edge to the Workspace entity.
 func (m *Mutation) ClearWorkspace() {
 	m.clearedworkspace = true
@@ -244,6 +311,46 @@ func (m *Mutation) ResetConnection() {
 	m.clearedconnection = false
 }
 
+// SetConflictAcknowledgerID sets the "conflict_acknowledger" edge to the User entity by id.
+func (m *Mutation) SetConflictAcknowledgerID(id int64) {
+	m.conflict_acknowledger = &id
+}
+
+// ClearConflictAcknowledger clears the "conflict_acknowledger" edge to the User entity.
+func (m *Mutation) ClearConflictAcknowledger() {
+	m.clearedconflict_acknowledger = true
+	m.clearedFields[FieldConflictAcknowledgedBy] = struct{}{}
+}
+
+// ConflictAcknowledgerCleared reports if the "conflict_acknowledger" edge to the User entity was cleared.
+func (m *Mutation) ConflictAcknowledgerCleared() bool {
+	return m.ConflictAcknowledgedByCleared() || m.clearedconflict_acknowledger
+}
+
+// ConflictAcknowledgerID returns the "conflict_acknowledger" edge ID in the mutation.
+func (m *Mutation) ConflictAcknowledgerID() (id int64, exists bool) {
+	if m.conflict_acknowledger != nil {
+		return *m.conflict_acknowledger, true
+	}
+	return
+}
+
+// ConflictAcknowledgerIDs returns the "conflict_acknowledger" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// ConflictAcknowledgerID instead. It exists only for internal usage by the builders.
+func (m *Mutation) ConflictAcknowledgerIDs() (ids []int64) {
+	if id := m.conflict_acknowledger; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetConflictAcknowledger resets all changes to the "conflict_acknowledger" edge.
+func (m *Mutation) ResetConflictAcknowledger() {
+	m.conflict_acknowledger = nil
+	m.clearedconflict_acknowledger = false
+}
+
 // Where appends a list predicates to the Mutation builder.
 func (m *Mutation) Where(ps ...predicate.StoreOrderEvent) {
 	m.predicates = append(m.predicates, ps...)
@@ -278,7 +385,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 7)
+	fields := make([]string, 0, 9)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -299,6 +406,12 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.processing_state != nil {
 		fields = append(fields, FieldProcessingState)
+	}
+	if m.conflict_acknowledged_at != nil {
+		fields = append(fields, FieldConflictAcknowledgedAt)
+	}
+	if m.conflict_acknowledger != nil {
+		fields = append(fields, FieldConflictAcknowledgedBy)
 	}
 	return fields
 }
@@ -322,6 +435,10 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.NormalizedOrder()
 	case FieldProcessingState:
 		return m.ProcessingState()
+	case FieldConflictAcknowledgedAt:
+		return m.ConflictAcknowledgedAt()
+	case FieldConflictAcknowledgedBy:
+		return m.ConflictAcknowledgedBy()
 	}
 	return nil, false
 }
@@ -387,6 +504,20 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetProcessingState(v)
 		return nil
+	case FieldConflictAcknowledgedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConflictAcknowledgedAt(v)
+		return nil
+	case FieldConflictAcknowledgedBy:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConflictAcknowledgedBy(v)
+		return nil
 	}
 	return fmt.Errorf("unknown StoreOrderEvent field %s", name)
 }
@@ -423,6 +554,12 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldNormalizedOrder) {
 		fields = append(fields, FieldNormalizedOrder)
 	}
+	if m.FieldCleared(FieldConflictAcknowledgedAt) {
+		fields = append(fields, FieldConflictAcknowledgedAt)
+	}
+	if m.FieldCleared(FieldConflictAcknowledgedBy) {
+		fields = append(fields, FieldConflictAcknowledgedBy)
+	}
 	return fields
 }
 
@@ -439,6 +576,12 @@ func (m *Mutation) ClearField(name string) error {
 	switch name {
 	case FieldNormalizedOrder:
 		m.ClearNormalizedOrder()
+		return nil
+	case FieldConflictAcknowledgedAt:
+		m.ClearConflictAcknowledgedAt()
+		return nil
+	case FieldConflictAcknowledgedBy:
+		m.ClearConflictAcknowledgedBy()
 		return nil
 	}
 	return fmt.Errorf("unknown StoreOrderEvent nullable field %s", name)
@@ -469,18 +612,27 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldProcessingState:
 		m.ResetProcessingState()
 		return nil
+	case FieldConflictAcknowledgedAt:
+		m.ResetConflictAcknowledgedAt()
+		return nil
+	case FieldConflictAcknowledgedBy:
+		m.ResetConflictAcknowledgedBy()
+		return nil
 	}
 	return fmt.Errorf("unknown StoreOrderEvent field %s", name)
 }
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 3)
 	if m.workspace != nil {
 		edges = append(edges, EdgeWorkspace)
 	}
 	if m.connection != nil {
 		edges = append(edges, EdgeConnection)
+	}
+	if m.conflict_acknowledger != nil {
+		edges = append(edges, EdgeConflictAcknowledger)
 	}
 	return edges
 }
@@ -497,13 +649,17 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 		if id := m.connection; id != nil {
 			return []ent.Value{*id}
 		}
+	case EdgeConflictAcknowledger:
+		if id := m.conflict_acknowledger; id != nil {
+			return []ent.Value{*id}
+		}
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 3)
 	return edges
 }
 
@@ -515,12 +671,15 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 3)
 	if m.clearedworkspace {
 		edges = append(edges, EdgeWorkspace)
 	}
 	if m.clearedconnection {
 		edges = append(edges, EdgeConnection)
+	}
+	if m.clearedconflict_acknowledger {
+		edges = append(edges, EdgeConflictAcknowledger)
 	}
 	return edges
 }
@@ -533,6 +692,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedworkspace
 	case EdgeConnection:
 		return m.clearedconnection
+	case EdgeConflictAcknowledger:
+		return m.clearedconflict_acknowledger
 	}
 	return false
 }
@@ -547,6 +708,9 @@ func (m *Mutation) ClearEdge(name string) error {
 	case EdgeConnection:
 		m.ClearConnection()
 		return nil
+	case EdgeConflictAcknowledger:
+		m.ClearConflictAcknowledger()
+		return nil
 	}
 	return fmt.Errorf("unknown StoreOrderEvent unique edge %s", name)
 }
@@ -560,6 +724,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeConnection:
 		m.ResetConnection()
+		return nil
+	case EdgeConflictAcknowledger:
+		m.ResetConflictAcknowledger()
 		return nil
 	}
 	return fmt.Errorf("unknown StoreOrderEvent edge %s", name)

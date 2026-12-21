@@ -42,6 +42,18 @@ func (Connection) Fields() []ent.Field {
 			Annotations(Attribute("operator grants pausing and resuming to Workspace managers")),
 		field.Bool("can_delete").Immutable().
 			Annotations(Attribute("operator grants removal to Workspace managers")),
+		// Provider limit (ADR 0327): the most messages that may leave the account per second and per
+		// rolling 24 hours, shared by every Sending integration through the Connection; the lower of
+		// it and the quota the provider reports applies, this one on a tie. Nil means no limit of
+		// that kind set.
+		field.Int("max_per_second").
+			Optional().
+			Nillable().
+			Positive(),
+		field.Int("max_per_day").
+			Optional().
+			Nillable().
+			Positive(),
 		field.String("external_account").Optional().Nillable().Immutable(),
 		field.String("order_subscription_url").Optional().Nillable().Sensitive().Annotations(Sensitive{}),
 		field.Enum("order_subscription_state").GoType(ordersubscription.State("")).Annotations(Machine()),
@@ -49,8 +61,6 @@ func (Connection) Fields() []ent.Field {
 			Annotations(Attribute("start of the paid order subscription's current delivery window")),
 		field.Time("last_store_sync_at").Optional().Nillable().
 			Annotations(Attribute("most recent successful store synchronization for display")),
-		field.Time("last_order_conflict_at").Optional().Nillable().
-			Annotations(Attribute("most recent refusal of a verified order that disagreed with an accepted fact")),
 		field.String("authorization_encrypted").Sensitive().Annotations(Sensitive{}),
 		field.Enum("customer_import_mode").GoType(customerimportmode.Mode("")),
 		field.Strings("customer_import_fields").Optional(),
@@ -70,6 +80,8 @@ func (Connection) Edges() []ent.Edge {
 		edge.To("store_order_events", StoreOrderEvent.Type).Annotations(entsql.OnDelete(entsql.Cascade)),
 		edge.To("integrations", Integration.Type).Annotations(entsql.OnDelete(entsql.Restrict)),
 		edge.To("limiter", ConnectionLimiter.Type).Unique().Annotations(entsql.OnDelete(entsql.Cascade)),
+		// What the provider last said about the account (ADR 0327, ADR 0168) dies with it.
+		edge.To("provider_state", ConnectionProviderState.Type).Unique().Annotations(entsql.OnDelete(entsql.Cascade)),
 	}
 }
 

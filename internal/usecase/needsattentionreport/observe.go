@@ -99,10 +99,10 @@ func attentionKindOf(k Kind) orchestrationevents.AttentionKind {
 		return orchestrationevents.AttentionSendingDomainVerificationLost
 	case KindSendingDomainEnvelopeBroken:
 		return orchestrationevents.AttentionSendingDomainEnvelopeBroken
-	case KindIntegrationProviderStopped:
-		return orchestrationevents.AttentionIntegrationProviderStopped
-	case KindIntegrationProviderRefused:
-		return orchestrationevents.AttentionIntegrationProviderRefused
+	case KindConnectionProviderStopped:
+		return orchestrationevents.AttentionConnectionProviderStopped
+	case KindConnectionProviderRefused:
+		return orchestrationevents.AttentionConnectionProviderRefused
 	case KindBroadcastHeld:
 		return orchestrationevents.AttentionBroadcastHeld
 	case KindAutomationCannotSend:
@@ -115,10 +115,10 @@ func attentionKindOf(k Kind) orchestrationevents.AttentionKind {
 		return orchestrationevents.AttentionProviderLimitSpent
 	case KindScheduledBroadcastOverSendCap:
 		return orchestrationevents.AttentionScheduledBroadcastOverSendCap
-	case KindIntegrationProviderProbation:
-		return orchestrationevents.AttentionIntegrationProviderProbation
-	case KindIntegrationProviderSandbox:
-		return orchestrationevents.AttentionIntegrationProviderSandbox
+	case KindConnectionProviderProbation:
+		return orchestrationevents.AttentionConnectionProviderProbation
+	case KindConnectionProviderSandbox:
+		return orchestrationevents.AttentionConnectionProviderSandbox
 	case KindEnrollmentsFailed:
 		return orchestrationevents.AttentionEnrollmentsFailed
 	case KindBroadcastFailed:
@@ -156,6 +156,8 @@ func attentionObjectTypeOf(t ObjectType) orchestrationevents.AttentionObjectType
 		return orchestrationevents.AttentionObjectSendingDomainEnvelope
 	case ObjectIntegration:
 		return orchestrationevents.AttentionObjectIntegration
+	case ObjectConnection:
+		return orchestrationevents.AttentionObjectConnection
 	case ObjectBroadcast:
 		return orchestrationevents.AttentionObjectBroadcast
 	case ObjectAutomation:

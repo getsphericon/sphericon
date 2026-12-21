@@ -2992,3 +2992,13 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   api_version: "RAW='2026-12-10'"
+# Metered: the token that sets the Provider limit of its Connection (internal/api/external/integrations_test.go).
+- id: 949915 # key: [946500, "", 0, "", ["integrations:read", "integrations:write"]]
+  name: 'scoped integrations:read,integrations:write'
+  prefix: 'sc0000949915'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000949915"}}'
+  scopes: '["integrations:read","integrations:write"]'
+  workspace_id: 946500
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"

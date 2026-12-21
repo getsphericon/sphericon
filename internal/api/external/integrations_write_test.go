@@ -212,13 +212,10 @@ func TestExternalIntegrationsUpdateKeepsCredentialsAndRedacts(t *testing.T) {
 	before, err := scoped.Integration().Get(ctx, fixtures.IntegrationAcmeSmtpLoginID)
 	require.NoError(t, err)
 
-	res, err := c.IntegrationsUpdate(ctx, &externalapi.UpdateIntegrationInput{Name: externalapi.NewOptName("Renamed"), Enabled: externalapi.NewOptBool(false),
-		MaxPerSecond: externalapi.NewOptNilMaxPerSecond(externalapi.MaxPerSecond(5)),
-	}, updateParams(ctx, t, env, id))
+	res, err := c.IntegrationsUpdate(ctx, &externalapi.UpdateIntegrationInput{Name: externalapi.NewOptName("Renamed"), Enabled: externalapi.NewOptBool(false)}, updateParams(ctx, t, env, id))
 	require.NoError(t, err)
 	assert.Equal(t, "Renamed", res.Response.Name)
 	assert.False(t, res.Response.Enabled)
-	assert.Equal(t, int32(5), res.Response.MaxPerSecond.Value)
 	after, err := scoped.Integration().Get(ctx, before.ID)
 	require.NoError(t, err)
 	assert.Equal(t, before.ConfigEncrypted, after.ConfigEncrypted, "omitting config keeps the credentials")
@@ -268,8 +265,6 @@ func TestExternalIntegrationsUseAnSESConnection(t *testing.T) {
 		Config: externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewGenericConfigInputCreateIntegrationConfigInputSum(
 			genericSender("ses", account, "newsletter@example.com", "configurationSet", "newsletter"),
 		)},
-		MaxPerSecond: externalapi.NewOptNilMaxPerSecond(1),
-		MaxPerDay:    externalapi.NewOptNilMaxPerDay(100),
 	}, externalapi.IntegrationsCreateParams{})
 	require.NoError(t, err)
 	sender, ok := route.Response.Config.OneOf.GetGenericConfig()

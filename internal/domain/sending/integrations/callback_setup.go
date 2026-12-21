@@ -114,7 +114,7 @@ func (m *Module) repointSMSCallback(ctx context.Context, s *ent.Scoped, row *ent
 	if err != nil || cfg.CallbackSetup != smsroute.CallbacksRegistered {
 		return nil, err
 	}
-	account, err := m.accounts.AuthorizeSMS(ctx, s, *row.ConnectionID, false)
+	account, err := m.connections.AuthorizeSMS(ctx, s, *row.ConnectionID, false)
 	if err != nil {
 		return nil, err
 	}

@@ -15,13 +15,13 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         SendingDomainEnvelopeBroken,
         #pragma warning restore CS1591
-        [EnumMember(Value = "integrationProviderStopped")]
+        [EnumMember(Value = "connectionProviderStopped")]
         #pragma warning disable CS1591
-        IntegrationProviderStopped,
+        ConnectionProviderStopped,
         #pragma warning restore CS1591
-        [EnumMember(Value = "integrationProviderRefused")]
+        [EnumMember(Value = "connectionProviderRefused")]
         #pragma warning disable CS1591
-        IntegrationProviderRefused,
+        ConnectionProviderRefused,
         #pragma warning restore CS1591
         [EnumMember(Value = "broadcastHeld")]
         #pragma warning disable CS1591
@@ -47,13 +47,13 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         ScheduledBroadcastOverSendCap,
         #pragma warning restore CS1591
-        [EnumMember(Value = "integrationProviderProbation")]
+        [EnumMember(Value = "connectionProviderProbation")]
         #pragma warning disable CS1591
-        IntegrationProviderProbation,
+        ConnectionProviderProbation,
         #pragma warning restore CS1591
-        [EnumMember(Value = "integrationProviderSandbox")]
+        [EnumMember(Value = "connectionProviderSandbox")]
         #pragma warning disable CS1591
-        IntegrationProviderSandbox,
+        ConnectionProviderSandbox,
         #pragma warning restore CS1591
         [EnumMember(Value = "enrollmentsFailed")]
         #pragma warning disable CS1591

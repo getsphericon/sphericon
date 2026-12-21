@@ -116,7 +116,8 @@ A test's API token is a fixture row (`fixtures/api_tokens.yml`, ids 905000-90999
 and the other bearer helpers find the token of a Workspace with exactly the scopes asked, and a scope
 set no row holds gets a row there.
 A scenario Workspace that sends email takes a verified Sending domain on `codebasics.dev`, and a
-fixture Telegram Integration takes its `integration_provider_state` row.
+fixture Telegram Integration takes its `integration_provider_state` row, and a fixture Connection its
+`connection_provider_state` row (what the provider says of the account, ADR 0327).
 A test that sends through Telegram or Twilio uses the fixture Integrations: `env.AcmeTelegram` and
 `env.AcmeTwilio` add their bot and account to the fakes (the Twilio fixtures are SMS senders of a
 Connection) (`env.AcmeTelegram` is Acme's default bot;

@@ -60,7 +60,7 @@ const byObjects =
 export const ACTION_LABELS = {
   domains: (t: TFunction) => t(($) => $.attention.actions.domains),
   channel: (t: TFunction) => t(($) => $.attention.actions.channel),
-  credentials: (t: TFunction) => t(($) => $.attention.actions.credentials),
+  connection: (t: TFunction) => t(($) => $.attention.actions.connection),
   inbound: (t: TFunction) => t(($) => $.attention.actions.inbound),
   checkInbound: (t: TFunction) => t(($) => $.attention.actions.checkInbound),
   broadcast: (t: TFunction) => t(($) => $.attention.actions.broadcast),
@@ -102,15 +102,15 @@ export const KINDS = {
     action: 'domains',
     say: byObjects('sendingDomainVerificationLost'),
   },
-  integrationProviderStopped: {
+  connectionProviderStopped: {
     grouped: true,
-    action: 'channel',
-    say: byObjects('integrationProviderStopped'),
+    action: 'connection',
+    say: byObjects('connectionProviderStopped'),
   },
-  integrationProviderRefused: {
+  connectionProviderRefused: {
     grouped: true,
-    action: 'credentials',
-    say: byObjects('integrationProviderRefused'),
+    action: 'connection',
+    say: byObjects('connectionProviderRefused'),
   },
   // A hold's detail is what lifts it, and without a reason what follows from it.
   broadcastHeld: {
@@ -204,18 +204,18 @@ export const KINDS = {
   },
   providerLimitSpent: {
     grouped: true,
-    action: 'channel',
+    action: 'connection',
     say: byObjects('providerLimitSpent'),
   },
-  integrationProviderProbation: {
+  connectionProviderProbation: {
     grouped: true,
-    action: 'channel',
-    say: byObjects('integrationProviderProbation'),
+    action: 'connection',
+    say: byObjects('connectionProviderProbation'),
   },
-  integrationProviderSandbox: {
+  connectionProviderSandbox: {
     grouped: true,
-    action: 'channel',
-    say: byObjects('integrationProviderSandbox'),
+    action: 'connection',
+    say: byObjects('connectionProviderSandbox'),
   },
   integrationNoInboundAdapter: {
     grouped: true,

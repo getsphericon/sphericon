@@ -21,10 +21,10 @@ func (m *Module) CreateAccount(ctx context.Context, s *ent.Scoped, account conne
 		if err := m.requireFirstSender(ctx, account.ProviderID); err != nil {
 			return nil, err
 		}
-		return m.accounts.Create(ctx, s, account)
+		return m.connections.Create(ctx, s, account)
 	}
 	sender := *first
-	prepared, err := m.accounts.PrepareAccount(ctx, account)
+	prepared, err := m.connections.PrepareAccount(ctx, account)
 	if err != nil {
 		return nil, err
 	}
@@ -32,7 +32,7 @@ func (m *Module) CreateAccount(ctx context.Context, s *ent.Scoped, account conne
 	if err != nil {
 		return nil, underSender(err)
 	}
-	return m.accounts.Get(ctx, s, *view.Config.Generic.ConnectionID)
+	return m.connections.Get(ctx, s, *view.Config.Generic.ConnectionID)
 }
 
 // requireFirstSender refuses to save an account of a Provider that sends without its first sender:

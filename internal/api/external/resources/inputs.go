@@ -113,8 +113,6 @@ import (
 // goverter:extend boolPtrIn
 // goverter:extend int32ToInt
 // goverter:extend entityIDIn
-// goverter:extend maxPerSecondPtrIn
-// goverter:extend maxPerDayPtrIn
 // goverter:extend integrationCreateConfigIn
 // goverter:extend firstSenderConfigIn
 // goverter:extend integrationConfigPatch
@@ -601,12 +599,10 @@ func enrollmentProgressStateIn(c Inputs, o externalapi.OptEnrollmentProgressStat
 	return c.EnrollmentProgressState(v)
 }
 
-func boolIn(o externalapi.OptBool) bool                       { return o.Or(false) }
-func boolPtrIn(o externalapi.OptBool) *bool                   { return o.Ptr() }
-func int32ToInt(v int32) int                                  { return int(v) }
-func entityIDIn(o externalapi.OptEntityID) int64              { return convert.OptKey[externalapi.EntityID](o) }
-func maxPerSecondPtrIn(o externalapi.OptNilMaxPerSecond) *int { return intPtr(o) }
-func maxPerDayPtrIn(o externalapi.OptNilMaxPerDay) *int       { return intPtr(o) }
+func boolIn(o externalapi.OptBool) bool          { return o.Or(false) }
+func boolPtrIn(o externalapi.OptBool) *bool      { return o.Ptr() }
+func int32ToInt(v int32) int                     { return int(v) }
+func entityIDIn(o externalapi.OptEntityID) int64 { return convert.OptKey[externalapi.EntityID](o) }
 
 // timeIn is a required time as the module takes it.
 func timeIn(v externalapi.Timestamp) time.Time { return time.Time(v) }
@@ -1177,10 +1173,6 @@ func nilObjectIn(o externalapi.OptNilJSONObject) map[string]any { return convert
 // explicit null clears.
 func nilObjectPatch(o externalapi.OptNilJSONObject) patch.Field[map[string]any] {
 	return convert.MapPatch(o)
-}
-
-func intPtr[T ~int32](o interface{ Get() (T, bool) }) *int {
-	return convert.PtrVia(o, func(v T) int { return int(v) })
 }
 
 // emailCreateContent is the content of a new email Broadcast (ADR 0210): an omitted one takes

@@ -38,7 +38,7 @@ func (m *Module) DataSourceActivity(ctx context.Context, s *ent.Scoped, catalog 
 	rows, err := s.Connection().Query().Where(connection.ProviderIDIn(ids...)).
 		Order(ent.Asc(connection.FieldID)).
 		Select(connection.FieldID, connection.FieldProviderID, connection.FieldPaused, connection.FieldAuthorizationEncrypted,
-			connection.FieldOrderSubscriptionState, connection.FieldLastStoreSyncAt, connection.FieldLastOrderConflictAt).All(ctx)
+			connection.FieldOrderSubscriptionState, connection.FieldLastStoreSyncAt).All(ctx)
 	if err != nil || len(rows) == 0 {
 		return nil, err
 	}
@@ -51,17 +51,20 @@ func (m *Module) DataSourceActivity(ctx context.Context, s *ent.Scoped, catalog 
 		return nil, err
 	}
 
-	var failed []int64
+	var unsettled []int64
 	err = s.StoreOrderEvent().Query().Where(
 		storeorderevent.ConnectionIDIn(connectionIDs...),
-		storeorderevent.ProcessingStateIn(storeorderprocessing.Failed, storeorderprocessing.Conflict),
-	).GroupBy(storeorderevent.FieldConnectionID).Scan(ctx, &failed)
+		storeorderevent.Or(
+			storeorderevent.ProcessingStateEQ(storeorderprocessing.Failed),
+			storeorderevent.And(storeorderevent.ProcessingStateEQ(storeorderprocessing.Conflict), storeorderevent.ConflictAcknowledgedAtIsNil()),
+		),
+	).GroupBy(storeorderevent.FieldConnectionID).Scan(ctx, &unsettled)
 	if err != nil {
 		return nil, err
 	}
-	failedIDs := make(map[int64]bool, len(failed))
-	for _, id := range failed {
-		failedIDs[id] = true
+	unsettledIDs := make(map[int64]bool, len(unsettled))
+	for _, id := range unsettled {
+		unsettledIDs[id] = true
 	}
 
 	result := make([]StoreActivity, 0, len(rows))
@@ -71,26 +74,29 @@ func (m *Module) DataSourceActivity(ctx context.Context, s *ent.Scoped, catalog 
 			ProviderID:   row.ProviderID,
 			Enabled:      !row.Paused,
 			NeedsAttention: datasourcehealth.StoreNeedsAttention(oauthAvailable[row.ProviderID] && row.AuthorizationEncrypted != "",
-				row.OrderSubscriptionState, row.LastOrderConflictAt != nil, failedIDs[row.ID]),
+				row.OrderSubscriptionState, unsettledIDs[row.ID]),
 			LastActivityAt: datasourcehealth.LastActivity(row.LastStoreSyncAt, deliveries[row.ID]),
 		})
 	}
 	return result, nil
 }
 
+// lastStoreDeliveries reads each store's newest delivery by the index over its keys, never aggregating the
+// store's history (ADR 0324): a store has few Connections, and each costs one row.
 func lastStoreDeliveries(ctx context.Context, s *ent.Scoped, ids []int64) (map[int64]*time.Time, error) {
-	var rows []struct {
-		ConnectionID int64     `json:"connection_id"`
-		Latest       time.Time `json:"latest"`
+	latest := make(map[int64]*time.Time, len(ids))
+	for _, id := range ids {
+		row, err := s.StoreOrderEvent().Query().Where(storeorderevent.ConnectionID(id)).
+			Order(ent.Desc(storeorderevent.FieldID)).Select(storeorderevent.FieldCreatedAt).First(ctx)
+		if ent.IsNotFound(err) {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		latest[id] = &row.CreatedAt
 	}
-	err := s.StoreOrderEvent().Query().Where(storeorderevent.ConnectionIDIn(ids...)).
-		GroupBy(storeorderevent.FieldConnectionID).
-		Aggregate(ent.As(ent.Max(storeorderevent.FieldCreatedAt), "latest")).Scan(ctx, &rows)
-	latest := make(map[int64]*time.Time, len(rows))
-	for _, row := range rows {
-		latest[row.ConnectionID] = &row.Latest
-	}
-	return latest, err
+	return latest, nil
 }
 
 // NoteCustomerSync records that a page of a store's customers was synchronized.

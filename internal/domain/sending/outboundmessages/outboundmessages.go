@@ -171,12 +171,14 @@ func HoldDetail(reason holdreason.Reason) string {
 		return holds.Message(reason)
 	case holdreason.NoIntegration:
 		return "no integration of the channel can send: the one named is disabled, archived or of another channel, or the channel has no default"
+	case holdreason.NoConnection:
+		return "the integration has no connection and its provider is not a built-in provider: attach a connection to it"
 	case holdreason.UnverifiedDomain:
 		return "the sending domain of the From is not verified"
 	case holdreason.ProviderStopped:
 		return "the email provider has stopped sending from this account"
 	case holdreason.ProviderRefused:
-		return "the provider refused the integration's credentials or account: save the integration again with working ones"
+		return "the provider refused the connection's credentials or account: save the connection again with working credentials"
 	case holdreason.ContentRefused:
 		return "the broadcast is held for SMS content refusals until a member continues it or cancels it"
 	case holdreason.HighBounces:
@@ -350,7 +352,7 @@ type Modules struct {
 	Chats *bindings.Chats
 	// Limits reads the Provider limit's 24-hour usage and the Send cap's drain.
 	Limits *providerlimit.Module
-	// Standing records the provider's refusal of an Integration's credentials.
+	// Standing records the provider's refusal of a Connection's credentials.
 	Standing *integrations.Standing
 	// Consents answers whether a Destination consents to being tracked (ADR 0120).
 	Consents *engagementtracking.Module
@@ -980,7 +982,7 @@ func (m *Module) stopOf(ctx context.Context, s *ent.Scoped, g gateResult, req Re
 	if reason := heldBy(err); reason != "" {
 		if reason == holdreason.ProviderRefused {
 			// The provider refused the credentials: remember it, so every send through the
-			// Integration holds until it is saved again, and none asks the provider meanwhile.
+			// Connection holds until new credentials are saved, and none asks the provider meanwhile.
 			if rerr := m.refuse(ctx, s, g.route.Integration); rerr != nil {
 				return nil, rerr
 			}
@@ -1025,8 +1027,9 @@ func (m *Module) freePlace(ctx context.Context, s *ent.Scoped, messageID int64, 
 	})
 }
 
-// refuse records that the provider refused the Integration's credentials (ProviderRefusedAt), which
-// holds the Integration's Send route (holdreason.ProviderRefused).
+// refuse records that the provider refused the credentials of the Integration's Connection
+// (ProviderRefusedAt), which holds every Integration's Send route through it
+// (holdreason.ProviderRefused).
 func (m *Module) refuse(ctx context.Context, s *ent.Scoped, integ *ent.Integration) error {
 	if err := m.standing.RecordRefused(ctx, s, integ); err != nil {
 		return fmt.Errorf("outbound: hold the refused integration: %w", err)

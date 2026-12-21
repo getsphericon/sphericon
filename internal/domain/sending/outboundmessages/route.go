@@ -38,9 +38,10 @@ type Route struct {
 	// email a send through it needs a verified Sending domain. A sender that keeps its messages (a
 	// Test inbox) does not.
 	DeliversOutside bool
-	// Limits are the Integration's effective Provider limit (ADR 0023).
+	// Limits are the effective Provider limit of the Integration's Connection (ADR 0327), shared by
+	// every Integration through it: none without a Connection.
 	Limits providerlimit.Limits
-	// Hold is why nothing can go through the route (holdreason.NoIntegration, holdreason.ProviderStopped); ""
+	// Hold is why nothing can go through the route (holdreason.NoIntegration, holdreason.NoConnection, holdreason.ProviderStopped); ""
 	// when it can send.
 	Hold holdreason.Reason
 }
@@ -55,7 +56,7 @@ func (r Route) Interval() time.Duration { return r.Limits.Interval() }
 // Armable refuses to arm a send through a route with no Integration that can send, with
 // ErrRouteHeld. A provider that has stopped the account (holdreason.ProviderStopped) or refused the
 // credentials (holdreason.ProviderRefused) does not refuse it: that standing lifts once a quota read finds
-// the account sending again or the Integration is saved with working credentials, and the sends
+// the account sending again or the Connection is saved with working credentials, and the sends
 // wait for it.
 func (r Route) Armable() error {
 	if r.Hold == holdreason.NoIntegration {
@@ -71,7 +72,9 @@ func (r Route) Armable() error {
 // (messaging.ErrNoProvider) or one whose stored configuration builds no sender
 // (messaging.ErrUnusableConfig). An Integration whose provider has stopped its account holds it too
 // (holdreason.ProviderStopped), and so does one whose credentials the provider refused at send time
-// (holdreason.ProviderRefused). It says nothing of the Workspace freeze or the Channel's own check (the
+// (holdreason.ProviderRefused): both are the standing of its Connection, shared by every Integration
+// through it (ADR 0327). A sender of a Provider that is not a Built-in provider and has no Connection
+// holds it as well (holdreason.NoConnection, messaging.ErrNoConnection). It says nothing of the Workspace freeze or the Channel's own check (the
 // From's Sending domain on email): those are the send's own checks (gate).
 func (m *Module) Route(ctx context.Context, s *ent.Scoped, ch channels.Channel, integrationID *int64) (Route, error) {
 	return m.route(ctx, s, ch, integrationID, false)
@@ -95,15 +98,18 @@ func (m *Module) route(ctx context.Context, s *ent.Scoped, ch channels.Channel, 
 		return Route{Hold: holdreason.NoIntegration}, nil
 	}
 	r := Route{Integration: integ, Limits: providerlimit.EffectiveOf(integ).Limits()}
-	switch {
-	case providerlimit.Stopped(integ):
-		r.Hold = holdreason.ProviderStopped
-		return r, nil
-	case providerlimit.Refused(integ) != nil:
-		r.Hold = holdreason.ProviderRefused
+	// The account's standing is its Connection's (ADR 0327): a stopped account or refused
+	// credentials hold every Integration through it at once.
+	if hold := providerlimit.StandingOfSender(integ).Hold(); hold != "" {
+		r.Hold = hold
 		return r, nil
 	}
 	adapter, err := part.adapter(ctx, s, integ)
+	if errors.Is(err, messaging.ErrNoConnection) {
+		// A fault, not a Built-in provider's sender: no account to send through (ADR 0327). It is an
+		// ErrUnusableConfig too, so it is told apart first.
+		return Route{Integration: integ, Hold: holdreason.NoConnection}, nil
+	}
 	if errors.Is(err, messaging.ErrNoProvider) || errors.Is(err, messaging.ErrUnusableConfig) {
 		return Route{Hold: holdreason.NoIntegration}, nil
 	}

@@ -65,13 +65,11 @@ public class UpdateIntegrationInput implements BackedModel, Parsable {
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(8);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(6);
         deserializerMap.put("config", (n) -> { this.setConfig(n.getObjectValue(IntegrationConfigInput::createFromDiscriminatorValue)); });
         deserializerMap.put("enabled", (n) -> { this.setEnabled(n.getBooleanValue()); });
         deserializerMap.put("inbound", (n) -> { this.setInbound(n.getObjectValue(InboundInput::createFromDiscriminatorValue)); });
         deserializerMap.put("isDefault", (n) -> { this.setIsDefault(n.getBooleanValue()); });
-        deserializerMap.put("maxPerDay", (n) -> { this.setMaxPerDay(n.getObjectValue(MaxPerDay::createFromDiscriminatorValue)); });
-        deserializerMap.put("maxPerSecond", (n) -> { this.setMaxPerSecond(n.getObjectValue(MaxPerSecond::createFromDiscriminatorValue)); });
         deserializerMap.put("name", (n) -> { this.setName(n.getStringValue()); });
         deserializerMap.put("retireSecrets", (n) -> { this.setRetireSecrets(n.getBooleanValue()); });
         return deserializerMap;
@@ -91,22 +89,6 @@ public class UpdateIntegrationInput implements BackedModel, Parsable {
     @jakarta.annotation.Nullable
     public Boolean getIsDefault() {
         return this.backingStore.get("isDefault");
-    }
-    /**
-     * Gets the maxPerDay property value. Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep
-     * @return a {@link MaxPerDay}
-     */
-    @jakarta.annotation.Nullable
-    public MaxPerDay getMaxPerDay() {
-        return this.backingStore.get("maxPerDay");
-    }
-    /**
-     * Gets the maxPerSecond property value. Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep
-     * @return a {@link MaxPerSecond}
-     */
-    @jakarta.annotation.Nullable
-    public MaxPerSecond getMaxPerSecond() {
-        return this.backingStore.get("maxPerSecond");
     }
     /**
      * Gets the name property value. What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (400).
@@ -134,8 +116,6 @@ public class UpdateIntegrationInput implements BackedModel, Parsable {
         writer.writeBooleanValue("enabled", this.getEnabled());
         writer.writeObjectValue("inbound", this.getInbound());
         writer.writeBooleanValue("isDefault", this.getIsDefault());
-        writer.writeObjectValue("maxPerDay", this.getMaxPerDay());
-        writer.writeObjectValue("maxPerSecond", this.getMaxPerSecond());
         writer.writeStringValue("name", this.getName());
         writer.writeBooleanValue("retireSecrets", this.getRetireSecrets());
     }
@@ -174,20 +154,6 @@ public class UpdateIntegrationInput implements BackedModel, Parsable {
      */
     public void setIsDefault(@jakarta.annotation.Nullable final Boolean value) {
         this.backingStore.set("isDefault", value);
-    }
-    /**
-     * Sets the maxPerDay property value. Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep
-     * @param value Value to set for the maxPerDay property.
-     */
-    public void setMaxPerDay(@jakarta.annotation.Nullable final MaxPerDay value) {
-        this.backingStore.set("maxPerDay", value);
-    }
-    /**
-     * Sets the maxPerSecond property value. Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep
-     * @param value Value to set for the maxPerSecond property.
-     */
-    public void setMaxPerSecond(@jakarta.annotation.Nullable final MaxPerSecond value) {
-        this.backingStore.set("maxPerSecond", value);
     }
     /**
      * Sets the name property value. What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (400).

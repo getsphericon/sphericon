@@ -76,9 +76,9 @@ func (SegmentVersion) Edges() []ent.Edge {
 
 func (SegmentVersion) Indexes() []ent.Index {
 	return []ent.Index{
-		// A number is the Segment's own: the save appends under the Workspace's lock.
-		index.Fields("segment_id", "number").Unique().StorageKey("segment_versions_by_number"),
-		index.Fields(WorkspaceColumn, "segment_id"),
+		// A number is the Segment's own: the save appends under the Workspace's lock. It leads with the
+		// Workspace, so it also backs the key to the Segment.
+		index.Fields(WorkspaceColumn, "segment_id", "number").Unique().StorageKey("segment_versions_by_workspace_number"),
 		index.Fields(AuthorUserColumn),
 		index.Fields(WorkspaceColumn, AuthorTokenColumn),
 	}

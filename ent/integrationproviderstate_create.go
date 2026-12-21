@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/workspace"
-	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // IntegrationProviderStateCreate is the builder for creating a IntegrationProviderState entity.
@@ -77,104 +76,6 @@ func (_c *IntegrationProviderStateCreate) SetNillableLastDeliveryNoticeAt(v *tim
 	return _c
 }
 
-// SetProviderMaxPerSecond sets the "provider_max_per_second" field.
-func (_c *IntegrationProviderStateCreate) SetProviderMaxPerSecond(v int) *IntegrationProviderStateCreate {
-	_c.mutation.SetProviderMaxPerSecond(v)
-	return _c
-}
-
-// SetNillableProviderMaxPerSecond sets the "provider_max_per_second" field if the given value is not nil.
-func (_c *IntegrationProviderStateCreate) SetNillableProviderMaxPerSecond(v *int) *IntegrationProviderStateCreate {
-	if v != nil {
-		_c.SetProviderMaxPerSecond(*v)
-	}
-	return _c
-}
-
-// SetProviderMaxPerDay sets the "provider_max_per_day" field.
-func (_c *IntegrationProviderStateCreate) SetProviderMaxPerDay(v int) *IntegrationProviderStateCreate {
-	_c.mutation.SetProviderMaxPerDay(v)
-	return _c
-}
-
-// SetNillableProviderMaxPerDay sets the "provider_max_per_day" field if the given value is not nil.
-func (_c *IntegrationProviderStateCreate) SetNillableProviderMaxPerDay(v *int) *IntegrationProviderStateCreate {
-	if v != nil {
-		_c.SetProviderMaxPerDay(*v)
-	}
-	return _c
-}
-
-// SetProviderEnforcement sets the "provider_enforcement" field.
-func (_c *IntegrationProviderStateCreate) SetProviderEnforcement(v providers.Enforcement) *IntegrationProviderStateCreate {
-	_c.mutation.SetProviderEnforcement(v)
-	return _c
-}
-
-// SetNillableProviderEnforcement sets the "provider_enforcement" field if the given value is not nil.
-func (_c *IntegrationProviderStateCreate) SetNillableProviderEnforcement(v *providers.Enforcement) *IntegrationProviderStateCreate {
-	if v != nil {
-		_c.SetProviderEnforcement(*v)
-	}
-	return _c
-}
-
-// SetProviderSandbox sets the "provider_sandbox" field.
-func (_c *IntegrationProviderStateCreate) SetProviderSandbox(v bool) *IntegrationProviderStateCreate {
-	_c.mutation.SetProviderSandbox(v)
-	return _c
-}
-
-// SetNillableProviderSandbox sets the "provider_sandbox" field if the given value is not nil.
-func (_c *IntegrationProviderStateCreate) SetNillableProviderSandbox(v *bool) *IntegrationProviderStateCreate {
-	if v != nil {
-		_c.SetProviderSandbox(*v)
-	}
-	return _c
-}
-
-// SetProviderRefusedAt sets the "provider_refused_at" field.
-func (_c *IntegrationProviderStateCreate) SetProviderRefusedAt(v time.Time) *IntegrationProviderStateCreate {
-	_c.mutation.SetProviderRefusedAt(v)
-	return _c
-}
-
-// SetNillableProviderRefusedAt sets the "provider_refused_at" field if the given value is not nil.
-func (_c *IntegrationProviderStateCreate) SetNillableProviderRefusedAt(v *time.Time) *IntegrationProviderStateCreate {
-	if v != nil {
-		_c.SetProviderRefusedAt(*v)
-	}
-	return _c
-}
-
-// SetProviderQuotaCheckedAt sets the "provider_quota_checked_at" field.
-func (_c *IntegrationProviderStateCreate) SetProviderQuotaCheckedAt(v time.Time) *IntegrationProviderStateCreate {
-	_c.mutation.SetProviderQuotaCheckedAt(v)
-	return _c
-}
-
-// SetNillableProviderQuotaCheckedAt sets the "provider_quota_checked_at" field if the given value is not nil.
-func (_c *IntegrationProviderStateCreate) SetNillableProviderQuotaCheckedAt(v *time.Time) *IntegrationProviderStateCreate {
-	if v != nil {
-		_c.SetProviderQuotaCheckedAt(*v)
-	}
-	return _c
-}
-
-// SetProviderQuotaFailedAt sets the "provider_quota_failed_at" field.
-func (_c *IntegrationProviderStateCreate) SetProviderQuotaFailedAt(v time.Time) *IntegrationProviderStateCreate {
-	_c.mutation.SetProviderQuotaFailedAt(v)
-	return _c
-}
-
-// SetNillableProviderQuotaFailedAt sets the "provider_quota_failed_at" field if the given value is not nil.
-func (_c *IntegrationProviderStateCreate) SetNillableProviderQuotaFailedAt(v *time.Time) *IntegrationProviderStateCreate {
-	if v != nil {
-		_c.SetProviderQuotaFailedAt(*v)
-	}
-	return _c
-}
-
 // SetID sets the "id" field.
 func (_c *IntegrationProviderStateCreate) SetID(v int64) *IntegrationProviderStateCreate {
 	_c.mutation.SetID(v)
@@ -234,10 +135,6 @@ func (_c *IntegrationProviderStateCreate) defaults() {
 		v := integrationproviderstate.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
-	if _, ok := _c.mutation.ProviderSandbox(); !ok {
-		v := integrationproviderstate.DefaultProviderSandbox
-		_c.mutation.SetProviderSandbox(v)
-	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -253,14 +150,6 @@ func (_c *IntegrationProviderStateCreate) check() error {
 	}
 	if _, ok := _c.mutation.IntegrationID(); !ok {
 		return &ValidationError{Name: "integration_id", err: errors.New(`ent: missing required field "IntegrationProviderState.integration_id"`)}
-	}
-	if v, ok := _c.mutation.ProviderEnforcement(); ok {
-		if err := integrationproviderstate.ProviderEnforcementValidator(v); err != nil {
-			return &ValidationError{Name: "provider_enforcement", err: fmt.Errorf(`ent: validator failed for field "IntegrationProviderState.provider_enforcement": %w`, err)}
-		}
-	}
-	if _, ok := _c.mutation.ProviderSandbox(); !ok {
-		return &ValidationError{Name: "provider_sandbox", err: errors.New(`ent: missing required field "IntegrationProviderState.provider_sandbox"`)}
 	}
 	if len(_c.mutation.WorkspaceIDs()) == 0 {
 		return &ValidationError{Name: "workspace", err: errors.New(`ent: missing required edge "IntegrationProviderState.workspace"`)}
@@ -311,34 +200,6 @@ func (_c *IntegrationProviderStateCreate) createSpec() (*IntegrationProviderStat
 	if value, ok := _c.mutation.LastDeliveryNoticeAt(); ok {
 		_spec.SetField(integrationproviderstate.FieldLastDeliveryNoticeAt, field.TypeTime, value)
 		_node.LastDeliveryNoticeAt = &value
-	}
-	if value, ok := _c.mutation.ProviderMaxPerSecond(); ok {
-		_spec.SetField(integrationproviderstate.FieldProviderMaxPerSecond, field.TypeInt, value)
-		_node.ProviderMaxPerSecond = &value
-	}
-	if value, ok := _c.mutation.ProviderMaxPerDay(); ok {
-		_spec.SetField(integrationproviderstate.FieldProviderMaxPerDay, field.TypeInt, value)
-		_node.ProviderMaxPerDay = &value
-	}
-	if value, ok := _c.mutation.ProviderEnforcement(); ok {
-		_spec.SetField(integrationproviderstate.FieldProviderEnforcement, field.TypeEnum, value)
-		_node.ProviderEnforcement = &value
-	}
-	if value, ok := _c.mutation.ProviderSandbox(); ok {
-		_spec.SetField(integrationproviderstate.FieldProviderSandbox, field.TypeBool, value)
-		_node.ProviderSandbox = value
-	}
-	if value, ok := _c.mutation.ProviderRefusedAt(); ok {
-		_spec.SetField(integrationproviderstate.FieldProviderRefusedAt, field.TypeTime, value)
-		_node.ProviderRefusedAt = &value
-	}
-	if value, ok := _c.mutation.ProviderQuotaCheckedAt(); ok {
-		_spec.SetField(integrationproviderstate.FieldProviderQuotaCheckedAt, field.TypeTime, value)
-		_node.ProviderQuotaCheckedAt = &value
-	}
-	if value, ok := _c.mutation.ProviderQuotaFailedAt(); ok {
-		_spec.SetField(integrationproviderstate.FieldProviderQuotaFailedAt, field.TypeTime, value)
-		_node.ProviderQuotaFailedAt = &value
 	}
 	if nodes := _c.mutation.WorkspaceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{

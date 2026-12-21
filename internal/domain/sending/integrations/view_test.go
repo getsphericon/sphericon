@@ -9,16 +9,16 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
-	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // An Integration is read with its config and Inbound adapter without a secret, the hook URL its provider
-// posts to and its Provider limit as enforced: what every surface shows of it.
+// posts to: what every surface shows of it. Its Provider limit is its Connection's.
 func TestViewShowsTheIntegrationWithoutASecret(t *testing.T) {
 	env := testhelper.Setup(t)
 
@@ -34,8 +34,6 @@ func TestViewShowsTheIntegrationWithoutASecret(t *testing.T) {
 	require.NotNil(t, v.Inbound, "the SES Integration reads its callbacks with an SES adapter")
 	assert.Equal(t, inbound.Settings{Adapter: inboundadapter.Adapter("sns"), Values: map[string]string{"topic": "arn:aws:sns:eu-west-1:123456789012:acme-ses-events"}}, v.Inbound.Settings)
 	assert.Empty(t, v.Inbound.SecretsRetiring)
-	assert.Equal(t, providerlimit.Status{Sent24h: 1, Warnings: []providerlimit.Warning{providerlimit.WarningUnlimited}}, v.ProviderLimit,
-		"the SES Integration sent one message over the last 24 hours and has no ceiling")
 }
 
 func TestViewOfAnotherWorkspacesIntegrationIsNotFound(t *testing.T) {
@@ -46,7 +44,7 @@ func TestViewOfAnotherWorkspacesIntegrationIsNotFound(t *testing.T) {
 	require.ErrorIs(t, err, integrations.ErrNotFound)
 }
 
-// The list reads each Integration's view, the 24-hour usage once for all of them.
+// The list reads each Integration's view.
 func TestListAndAllShowEveryIntegrationAsItsView(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.AcmeID)
@@ -61,8 +59,6 @@ func TestListAndAllShowEveryIntegrationAsItsView(t *testing.T) {
 	smtp := byID[fixtures.IntegrationAcmeDefaultID]
 	assert.Equal(t, "hello@codebasics.dev", smtp.Config.Generic.Address)
 	assert.Equal(t, env.AppURL+"/hooks/omik_test_integrationacmedefault", smtp.HookURL)
-	assert.Equal(t, 2, smtp.ProviderLimit.Sent24h, "the usage of each Integration, read once for the list")
-	assert.Equal(t, 1, byID[fixtures.IntegrationAcmeSesID].ProviderLimit.Sent24h)
 	assert.Equal(t, ids(all), ids(page.Items), "both lists show the same Integrations")
 	assert.Equal(t, hooks(all), hooks(page.Items))
 }
@@ -73,4 +69,18 @@ func ids(views []integrations.View) []int64 {
 
 func hooks(views []integrations.View) []string {
 	return lo.Map(views, func(v integrations.View, _ int) string { return v.HookURL })
+}
+
+// An Integration says why its Connection holds it, with no reading of its own (ADR 0327).
+func TestViewShowsWhyTheConnectionHoldsTheIntegration(t *testing.T) {
+	env := testhelper.Setup(t)
+	m := testhelper.Module[*integrations.Module](env)
+
+	held, err := m.View(t.Context(), env.DB.Scoped(fixtures.MeridianID), fixtures.IntegrationMeridianStoppedID)
+	require.NoError(t, err)
+	free, err := m.View(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.IntegrationAcmeDefaultID)
+	require.NoError(t, err)
+
+	assert.Equal(t, holdreason.ProviderStopped, held.ConnectionHold)
+	assert.Empty(t, free.ConnectionHold)
 }

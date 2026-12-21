@@ -58,8 +58,7 @@ func TestSiteWebhookSaveSurvivesAFailureRecordAndATurnOff(t *testing.T) {
 // Two renames of an Integration made on one revision: the revision is not compared, so the second
 // is written over the first (ADR 0205). The quota read every credentials save schedules writes the
 // provider's reading beside the Integration (ADR 0168): run between the load and a save, it leaves
-// the Integration's row and its revision as they were, and the Integration still shows the limit it
-// read.
+// the Integration's row and its revision as they were.
 func TestSiteIntegrationRenamesOnOneRevisionAreWrittenOverAQuotaRead(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
@@ -75,7 +74,6 @@ func TestSiteIntegrationRenamesOnOneRevisionAreWrittenOverAQuotaRead(t *testing.
 	env.PerformEnqueuedJobs(t, integrations.RefreshQuotaArgs{})
 	read, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), IntegrationID: created.ID})
 	require.NoError(t, err)
-	assert.Equal(t, siteapi.NewNilInt32(14), read.ProviderLimit.PerSecond.Limit, "the Integration shows the limit the read found")
 	assert.Equal(t, created.Revision, read.Revision)
 	afterRead := env.Unscoped.Integration.GetX(ctx, testhelper.Key(created.ID))
 	assert.Equal(t, before.UpdatedAt, afterRead.UpdatedAt, "the quota read leaves the Integration's row")

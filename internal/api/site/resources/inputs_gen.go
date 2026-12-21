@@ -477,11 +477,13 @@ func (c *InputsImpl) ConnectionOptions(source *site.ConnectionOptionsInput) conn
 	}
 	return connectionsSenderOptionsInput
 }
-func (c *InputsImpl) ConnectionUpdate(source *site.UpdateConnectionInput) connections.UpdateInput {
+func (c *InputsImpl) ConnectionUpdate(source *site.SiteUpdateConnectionInput) connections.UpdateInput {
 	var connectionsUpdateInput connections.UpdateInput
 	if source != nil {
 		connectionsUpdateInput.Name = nameIn((*source).Name)
 		connectionsUpdateInput.Authorization = c.siteapiConnectionSettingsToMapStringString((*source).Authorization.Value)
+		connectionsUpdateInput.MaxPerSecond = maxPerSecondPatch((*source).MaxPerSecond)
+		connectionsUpdateInput.MaxPerDay = maxPerDayPatch((*source).MaxPerDay)
 	}
 	return connectionsUpdateInput
 }
@@ -1087,8 +1089,6 @@ func (c *InputsImpl) FirstSenderCreate(source site.FirstSenderInput) (integratio
 	integrationsCreateInput.Name = optNameIn(source.Name)
 	integrationsCreateInput.Enabled = boolPtrIn(source.Enabled)
 	integrationsCreateInput.IsDefault = boolIn(source.IsDefault)
-	integrationsCreateInput.MaxPerSecond = maxPerSecondPtrIn(source.MaxPerSecond)
-	integrationsCreateInput.MaxPerDay = maxPerDayPtrIn(source.MaxPerDay)
 	integrationsConfigInput, err := firstSenderConfigIn(c, source.Config)
 	if err != nil {
 		return integrationsCreateInput, err
@@ -1159,8 +1159,6 @@ func (c *InputsImpl) IntegrationCreate(source *site.SiteCreateIntegrationInput) 
 		integrationsCreateInput.Name = optNameIn((*source).Name)
 		integrationsCreateInput.Enabled = boolPtrIn((*source).Enabled)
 		integrationsCreateInput.IsDefault = boolIn((*source).IsDefault)
-		integrationsCreateInput.MaxPerSecond = maxPerSecondPtrIn((*source).MaxPerSecond)
-		integrationsCreateInput.MaxPerDay = maxPerDayPtrIn((*source).MaxPerDay)
 		integrationsConfigInput, err := integrationCreateConfigIn(c, (*source).Config)
 		if err != nil {
 			return integrationsCreateInput, err
@@ -1177,8 +1175,6 @@ func (c *InputsImpl) IntegrationCredentials(source *site.SiteSaveIntegrationCred
 		// integrationsUpdateInput.Name: ignore
 		// integrationsUpdateInput.Enabled: ignore
 		// integrationsUpdateInput.IsDefault: ignore
-		// integrationsUpdateInput.MaxPerSecond: ignore
-		// integrationsUpdateInput.MaxPerDay: ignore
 		patchField, err := integrationConfigSet(c, (*source).Config)
 		if err != nil {
 			return integrationsUpdateInput, err
@@ -1196,8 +1192,6 @@ func (c *InputsImpl) IntegrationUpdate(source *site.SiteUpdateIntegrationInput) 
 		integrationsUpdateInput.Name = namePatch((*source).Name)
 		integrationsUpdateInput.Enabled = boolPatch((*source).Enabled)
 		integrationsUpdateInput.IsDefault = boolPatch((*source).IsDefault)
-		integrationsUpdateInput.MaxPerSecond = maxPerSecondPatch((*source).MaxPerSecond)
-		integrationsUpdateInput.MaxPerDay = maxPerDayPatch((*source).MaxPerDay)
 		// integrationsUpdateInput.Config: ignore
 		integrationsUpdateInput.Inbound = inboundPatch(c, (*source).Inbound)
 		integrationsUpdateInput.RetireSecrets = boolIn((*source).RetireSecrets)

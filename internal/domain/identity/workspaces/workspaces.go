@@ -500,13 +500,25 @@ type SetDomainJoinInput struct {
 
 // SetDomainJoin switches the scoped Workspace's domain join on or off (ADR 0051). Switching
 // it on adds nobody: only an address proven afterwards joins. It
-// is an edit made on revision, as every edit of its settings is (ADR 0119). Switching it on records
-// who did (the Membership Opener) and their answer to "Tell me when someone joins" (NotifyMe), which
-// Notice delivery reads when a person joins (ADR 0317); switching it off keeps both.
+// is an edit made on revision, as every edit of its settings is (ADR 0119). Switching it on from off
+// records who did (the Membership Opener) and their answer to "Tell me when someone joins"
+// (NotifyMe), which Notice delivery reads when a person joins (ADR 0317). A save while it is on, and
+// switching it off, keep both: the member told stops the notices by turning it off and on again
+// (ADR 0325). The Workspace lock the transaction takes makes the read of the switch current.
 func (m *Module) SetDomainJoin(ctx context.Context, s *ent.Scoped, revision *int64, in SetDomainJoinInput) (*ent.Workspace, error) {
-	up := edit(s, revision).SetDomainJoinEnabled(in.Enabled)
-	if in.Enabled {
-		up.SetDomainJoinOpenerID(in.Opener).SetDomainJoinNotify(in.NotifyMe)
-	}
-	return up.Save(ctx)
+	var saved *ent.Workspace
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+		ts := l.Scope()
+		current, err := ts.Workspace(ctx)
+		if err != nil {
+			return err
+		}
+		up := edit(ts, revision).SetDomainJoinEnabled(in.Enabled)
+		if in.Enabled && !current.DomainJoinEnabled {
+			up.SetDomainJoinOpenerID(in.Opener).SetDomainJoinNotify(in.NotifyMe)
+		}
+		saved, err = up.Save(ctx)
+		return err
+	})
+	return saved, err
 }

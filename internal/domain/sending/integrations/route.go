@@ -67,7 +67,8 @@ func (r *Routes) forSend(ctx context.Context, s *ent.Scoped, channel channels.Ch
 		if lock {
 			q.ForShare()
 		}
-		connectionRow, err := q.Select(account.FieldID, account.FieldManaged).Only(ctx)
+		// With the account's Provider limit and standing (ADR 0327), which pace the send, hold it or let it through.
+		connectionRow, err := q.Select(account.FieldID, account.FieldManaged, account.FieldMaxPerSecond, account.FieldMaxPerDay).WithProviderState().Only(ctx)
 		if ent.IsNotFound(err) {
 			return nil, messaging.ErrNoProvider
 		} else if err != nil {
@@ -93,7 +94,7 @@ func (r *Routes) through(ctx context.Context, s *ent.Scoped, channel channels.Ch
 	if id != nil {
 		which = integration.ID(*id)
 	}
-	q := s.Integration().Query().Where(integration.ChannelEQ(channel), which).WithProviderState()
+	q := s.Integration().Query().Where(integration.ChannelEQ(channel), which)
 	if lock {
 		q.ForShare()
 	}

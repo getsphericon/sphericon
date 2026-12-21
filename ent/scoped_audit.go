@@ -758,8 +758,6 @@ func (e *Integration) auditFields() map[string]any {
 		"ingest_key":                 e.IngestKey,
 		"enabled":                    e.Enabled,
 		"is_default":                 e.IsDefault,
-		"max_per_second":             derefAudit(e.MaxPerSecond),
-		"max_per_day":                derefAudit(e.MaxPerDay),
 	}
 }
 

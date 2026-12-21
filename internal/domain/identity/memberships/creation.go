@@ -16,7 +16,7 @@ import (
 
 // The unique constraints of the tables this package writes (ADR 0106).
 var _ = db.Declare(
-	db.Fault("membership_user_id_workspace_id", "AddInvitedIn writes with ON CONFLICT DO NOTHING, CreateWorkspaceIn's Workspace is new, and AddByDomainIn and AddByLinkIn run only for a User the Join decision found without a Membership"),
+	db.Fault("membership_user_id_workspace_id", "AddInvitedIn and AddByLinkIn write with ON CONFLICT DO NOTHING, CreateWorkspaceIn's Workspace is new, and AddByDomainIn runs only for a User the Join decision found without a Membership"),
 )
 
 // ErrCreatorUnverified refuses a Workspace whose creator's email is not proven yet (ADR 0030), so
@@ -92,14 +92,23 @@ func (ms *Module) AddByDomainIn(ctx context.Context, ts *ent.Scoped, userID int6
 		Save(ctx)
 }
 
-// AddByLinkIn makes the User userID a `member` of the scoped Workspace, the source its Join link
-// (ADR 0317), inside the transaction ts is bound to.
-func (ms *Module) AddByLinkIn(ctx context.Context, ts *ent.Scoped, userID int64) (*ent.Membership, error) {
-	return ts.Membership().Create().
+// LinkRole is the Role a Membership made by a Join link has.
+const LinkRole = memberrole.Member
+
+// AddByLinkIn makes the User userID a member of the scoped Workspace, with LinkRole and the source
+// its Join link (ADR 0317), inside the transaction ts is bound to, and reports whether it inserted.
+// A Membership a concurrent join of the same person made first is left as it is and nothing is
+// written (DO NOTHING rather than a unique violation, which would abort the transaction): the
+// caller returns the Workspace, as it does for a member it found.
+func (ms *Module) AddByLinkIn(ctx context.Context, ts *ent.Scoped, userID int64) (bool, error) {
+	err := ts.Membership().Create().
 		SetUserID(userID).
-		SetRole(memberrole.Member).
+		SetRole(LinkRole).
 		SetSource(membershipsource.Link).
-		Save(ctx)
+		OnConflictColumns(membership.FieldUserID, membership.FieldWorkspaceID).
+		DoNothing().
+		Exec(ctx)
+	return db.Inserted(err)
 }
 
 // SetRoleIn sets the role of the Membership id in the scoped Workspace, inside the transaction ts

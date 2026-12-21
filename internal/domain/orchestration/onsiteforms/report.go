@@ -139,21 +139,22 @@ func submitRate(submits, views int64) *float64 {
 	return new(float64(submits) / float64(views))
 }
 
-// ConfirmationReportSubscriber credits a newly confirmed address in its original form bucket.
+// ConfirmationReportSubscriber credits a newly confirmed address in the bucket of the filling that asked for it.
 func ConfirmationReportSubscriber(bus *events.Bus) events.Subscriber {
 	return events.Subscriber{
 		Wants: func(_ events.Envelope, ev events.DomainEvent) bool {
 			confirmed, ok := ev.(*contactevents.EmailConfirmed)
 			return ok && confirmed.Form != nil
 		},
-		Handle: func(ctx context.Context, s *ent.Scoped, _ events.Publisher, env events.Envelope, ev events.DomainEvent) error {
+		Handle: func(ctx context.Context, s *ent.Scoped, _ events.Publisher, _ events.Envelope, ev events.DomainEvent) error {
 			confirmed, _ := ev.(*contactevents.EmailConfirmed) // Wants established the type.
 			form := confirmed.Form
 			first, err := bus.ClaimReceiptIn(ctx, s, "onsite_form.email_confirmation_report", form.Filling)
 			if err != nil || !first {
 				return err
 			}
-			return recordFiguresIn(ctx, s, form.ID, form.VersionID, deviceOf(form.Device), env.OccurredAt,
+			// The Confirmation counts on the day, version and device of the filling it confirms (ADR 0326).
+			return recordFiguresIn(ctx, s, form.ID, form.VersionID, deviceOf(form.Device), time.Unix(form.FilledAt, 0),
 				Figures{EmailConfirmations: 1})
 		},
 	}

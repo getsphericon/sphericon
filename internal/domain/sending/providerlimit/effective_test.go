@@ -5,37 +5,45 @@ import (
 	"testing"
 	"time"
 
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	entconnection "github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
+)
+
+// The Connections the fixture Integrations of Acme send through (fixtures/integrations.yml).
+const (
+	acmeDefaultConnection = 31000000
+	acmeSesConnection     = 31000001
 )
 
 // reads are the limits read at the wall clock.
 var reads = providerlimit.New(nil, time.Now)
 
-func TestEffectiveOfReportsManualValuesAndTheirSource(t *testing.T) {
+func TestEffectiveOfReportsTheLimitSetAndItsSource(t *testing.T) {
 	perSecond, perDay := 14, 50000
 
-	none := providerlimit.EffectiveOf(integ(ent.Integration{}, ent.IntegrationProviderState{}))
+	none := providerlimit.EffectiveOf(integ(ent.Connection{}, ent.ConnectionProviderState{}))
 	assert.True(t, none.Unlimited())
 	assert.Nil(t, none.PerSecond.Limit)
 	assert.Empty(t, none.PerSecond.Source, "no ceiling has no source")
 
-	both := providerlimit.EffectiveOf(integ(ent.Integration{MaxPerSecond: &perSecond, MaxPerDay: &perDay}, ent.IntegrationProviderState{}))
+	both := providerlimit.EffectiveOf(integ(ent.Connection{MaxPerSecond: &perSecond, MaxPerDay: &perDay}, ent.ConnectionProviderState{}))
 	assert.False(t, both.Unlimited())
 	assert.Equal(t, providerlimit.Value{Limit: &perSecond, Source: providerlimit.SourceManual}, both.PerSecond)
 	assert.Equal(t, providerlimit.Value{Limit: &perDay, Source: providerlimit.SourceManual}, both.PerDay)
 	assert.Equal(t, providerlimit.Limits{PerSecond: &perSecond, PerDay: &perDay}, both.Limits())
 
-	onlyDay := providerlimit.EffectiveOf(integ(ent.Integration{MaxPerDay: &perDay}, ent.IntegrationProviderState{}))
+	onlyDay := providerlimit.EffectiveOf(integ(ent.Connection{MaxPerDay: &perDay}, ent.ConnectionProviderState{}))
 	assert.False(t, onlyDay.Unlimited(), "one ceiling is enough to be limited")
 }
 
@@ -54,52 +62,76 @@ func TestEffectiveOfTakesTheLowestOfManualAndProviderValues(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			got := providerlimit.EffectiveOf(integ(ent.Integration{MaxPerSecond: c.manual, MaxPerDay: c.manual},
-				ent.IntegrationProviderState{ProviderMaxPerSecond: c.provider, ProviderMaxPerDay: c.provider}))
+			got := providerlimit.EffectiveOf(integ(ent.Connection{MaxPerSecond: c.manual, MaxPerDay: c.manual},
+				ent.ConnectionProviderState{ProviderMaxPerSecond: c.provider, ProviderMaxPerDay: c.provider}))
 			assert.Equal(t, c.want, got.PerSecond)
 			assert.Equal(t, c.want, got.PerDay)
 		})
 	}
 }
 
-func TestEffectiveOfReportsAnUnavailableProviderQuota(t *testing.T) {
-	assert.False(t, providerlimit.EffectiveOf(integ(ent.Integration{}, ent.IntegrationProviderState{})).ProviderQuotaUnavailable)
-	assert.True(t, providerlimit.EffectiveOf(integ(ent.Integration{}, ent.IntegrationProviderState{ProviderQuotaFailedAt: new(time.Now())})).ProviderQuotaUnavailable)
+func TestStandingOfReportsAnUnavailableProviderQuota(t *testing.T) {
+	assert.False(t, providerlimit.StandingOfSender(integ(ent.Connection{}, ent.ConnectionProviderState{})).QuotaUnavailable)
+	assert.True(t, providerlimit.StandingOfSender(integ(ent.Connection{}, ent.ConnectionProviderState{ProviderQuotaFailedAt: new(time.Now())})).QuotaUnavailable)
 }
 
-func TestEffectiveOfReportsTheAccountStanding(t *testing.T) {
-	assert.Equal(t, providers.EnforcementNone, providerlimit.EffectiveOf(integ(ent.Integration{}, ent.IntegrationProviderState{})).Enforcement)
+func TestStandingOfReportsTheAccountStanding(t *testing.T) {
+	assert.Equal(t, providers.EnforcementNone, providerlimit.StandingOfSender(integ(ent.Connection{}, ent.ConnectionProviderState{})).Enforcement)
 	stopped := providers.EnforcementShutdown
-	eff := providerlimit.EffectiveOf(integ(ent.Integration{}, ent.IntegrationProviderState{ProviderEnforcement: &stopped, ProviderSandbox: true}))
-	assert.Equal(t, providers.EnforcementShutdown, eff.Enforcement)
-	assert.True(t, eff.Sandbox)
+	standing := providerlimit.StandingOfSender(integ(ent.Connection{}, ent.ConnectionProviderState{ProviderEnforcement: &stopped, ProviderSandbox: true}))
+	assert.Equal(t, providers.EnforcementShutdown, standing.Enforcement)
+	assert.True(t, standing.Sandbox)
 }
 
-func TestEffectiveOfWarnsOfNoCeilingExceptOnABuiltInProvidersSender(t *testing.T) {
-	builtIn := providerlimit.EffectiveOf(integ(ent.Integration{}, ent.IntegrationProviderState{}))
-	generic := providerlimit.EffectiveOf(integ(ent.Integration{ConnectionID: new(int64(1))}, ent.IntegrationProviderState{}))
+// The account's standing is the Connection's: every Integration through it reads the same one.
+func TestStandingIsTheConnectionsAndEverySenderThroughItReadsIt(t *testing.T) {
+	stopped := providers.EnforcementShutdown
+	connection := &ent.Connection{ID: 1, Edges: ent.ConnectionEdges{ProviderState: &ent.ConnectionProviderState{ProviderEnforcement: &stopped}}}
+	first := &ent.Integration{ID: 1, ConnectionID: new(int64(1)), Edges: ent.IntegrationEdges{Connection: connection}}
+	second := &ent.Integration{ID: 2, ConnectionID: new(int64(1)), Edges: ent.IntegrationEdges{Connection: connection}}
 
-	assert.Empty(t, builtIn.Warnings(), "a sender with no Connection is a Built-in provider's")
+	assert.Equal(t, holdreason.ProviderStopped, providerlimit.StandingOfSender(first).Hold())
+	assert.Equal(t, holdreason.ProviderStopped, providerlimit.StandingOfSender(second).Hold())
+	assert.Equal(t, providerlimit.StandingOf(connection), providerlimit.StandingOfSender(first))
+}
+
+func TestHoldIsTheStopBeforeTheRefusal(t *testing.T) {
+	stopped, probation, refused := providers.EnforcementShutdown, providers.EnforcementProbation, time.Now()
+	hold := func(state ent.ConnectionProviderState) holdreason.Reason {
+		return providerlimit.StandingOfSender(integ(ent.Connection{}, state)).Hold()
+	}
+
+	assert.Equal(t, holdreason.ProviderStopped, hold(ent.ConnectionProviderState{ProviderEnforcement: &stopped, ProviderRefusedAt: &refused}))
+	assert.Equal(t, holdreason.ProviderRefused, hold(ent.ConnectionProviderState{ProviderRefusedAt: &refused}))
+	assert.Empty(t, hold(ent.ConnectionProviderState{ProviderEnforcement: &probation}), "probation still sends")
+	assert.Empty(t, hold(ent.ConnectionProviderState{ProviderSandbox: true}), "so does the sandbox")
+	assert.Empty(t, hold(ent.ConnectionProviderState{}))
+}
+
+func TestEffectiveOfWarnsOfNoCeilingOnAConnection(t *testing.T) {
+	generic := providerlimit.EffectiveOf(integ(ent.Connection{}, ent.ConnectionProviderState{}))
+
 	assert.Equal(t, []providerlimit.Warning{providerlimit.WarningUnlimited}, generic.Warnings())
+	assert.True(t, providerlimit.EffectiveOf(&ent.Integration{}).Unlimited(), "a sender with no Connection has no ceiling of its own")
 }
 
 func TestStoppedIsTheShutdownAlone(t *testing.T) {
 	stopped, probation := providers.EnforcementShutdown, providers.EnforcementProbation
-	assert.True(t, providerlimit.Stopped(integ(ent.Integration{}, ent.IntegrationProviderState{ProviderEnforcement: &stopped})))
-	assert.False(t, providerlimit.Stopped(integ(ent.Integration{}, ent.IntegrationProviderState{ProviderEnforcement: &probation})), "probation still sends")
-	assert.False(t, providerlimit.Stopped(integ(ent.Integration{}, ent.IntegrationProviderState{ProviderSandbox: true})), "so does the sandbox")
-	assert.False(t, providerlimit.Stopped(integ(ent.Integration{}, ent.IntegrationProviderState{})))
+	assert.True(t, providerlimit.Stopped(integ(ent.Connection{}, ent.ConnectionProviderState{ProviderEnforcement: &stopped})))
+	assert.False(t, providerlimit.Stopped(integ(ent.Connection{}, ent.ConnectionProviderState{ProviderEnforcement: &probation})), "probation still sends")
+	assert.False(t, providerlimit.Stopped(integ(ent.Connection{}, ent.ConnectionProviderState{ProviderSandbox: true})), "so does the sandbox")
+	assert.False(t, providerlimit.Stopped(integ(ent.Connection{}, ent.ConnectionProviderState{})))
 }
 
-func TestUsageCountsSentMessagesPerIntegrationOverTheLastDay(t *testing.T) {
+func TestUsageCountsSentMessagesPerConnectionOverTheLastDay(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
 	got, err := reads.Usage(ctx, env.DB.Scoped(fixtures.AcmeID))
 	require.NoError(t, err)
 	assert.Equal(t, map[int64]int{
-		fixtures.IntegrationAcmeDefaultID: 2, // the third send is 30 hours old
-		fixtures.IntegrationAcmeSesID:     1,
+		acmeDefaultConnection: 2, // the third send is 30 hours old
+		acmeSesConnection:     1,
 	}, got, "the pending, unstamped and Globex rows do not count")
 }
 
@@ -112,15 +144,6 @@ func TestWarningsListsWhatIsWorthFlaggedInAStableOrder(t *testing.T) {
 	}{
 		{"nothing to flag", providerlimit.Effective{PerSecond: limited}, []providerlimit.Warning{}},
 		{"no ceiling at all", providerlimit.Effective{}, []providerlimit.Warning{providerlimit.WarningUnlimited}},
-		{"no ceiling on a Built-in provider's sender", providerlimit.Effective{BuiltIn: true}, []providerlimit.Warning{}},
-		{"provider quota unreadable", providerlimit.Effective{PerDay: limited, ProviderQuotaUnavailable: true}, []providerlimit.Warning{providerlimit.WarningProviderQuotaUnavailable}},
-		{"both", providerlimit.Effective{ProviderQuotaUnavailable: true}, []providerlimit.Warning{providerlimit.WarningUnlimited, providerlimit.WarningProviderQuotaUnavailable}},
-		{"account stopped", providerlimit.Effective{PerSecond: limited, Enforcement: providers.EnforcementShutdown}, []providerlimit.Warning{providerlimit.WarningProviderStopped}},
-		{"account on probation", providerlimit.Effective{PerSecond: limited, Enforcement: providers.EnforcementProbation}, []providerlimit.Warning{providerlimit.WarningProviderProbation}},
-		{"account in the sandbox", providerlimit.Effective{PerSecond: limited, Sandbox: true}, []providerlimit.Warning{providerlimit.WarningProviderSandbox}},
-		{"all", providerlimit.Effective{ProviderQuotaUnavailable: true, Enforcement: providers.EnforcementShutdown, Sandbox: true}, []providerlimit.Warning{
-			providerlimit.WarningUnlimited, providerlimit.WarningProviderQuotaUnavailable, providerlimit.WarningProviderStopped, providerlimit.WarningProviderSandbox,
-		}},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -131,49 +154,65 @@ func TestWarningsListsWhatIsWorthFlaggedInAStableOrder(t *testing.T) {
 	}
 }
 
-func TestStatusesPairUsageWithTheEffectiveLimits(t *testing.T) {
+// What is worth flagging about an account is the Connection's, in a stable order.
+func TestStandingWarningsListWhatIsWorthFlaggedInAStableOrder(t *testing.T) {
+	tests := []struct {
+		name     string
+		standing providerlimit.Standing
+		want     []providerlimit.StandingWarning
+	}{
+		{"nothing to flag", providerlimit.Standing{}, []providerlimit.StandingWarning{}},
+		{"provider quota unreadable", providerlimit.Standing{QuotaUnavailable: true}, []providerlimit.StandingWarning{providerlimit.WarningProviderQuotaUnavailable}},
+		{"account stopped", providerlimit.Standing{Enforcement: providers.EnforcementShutdown}, []providerlimit.StandingWarning{providerlimit.WarningProviderStopped}},
+		{"account on probation", providerlimit.Standing{Enforcement: providers.EnforcementProbation}, []providerlimit.StandingWarning{providerlimit.WarningProviderProbation}},
+		{"account in the sandbox", providerlimit.Standing{Sandbox: true}, []providerlimit.StandingWarning{providerlimit.WarningProviderSandbox}},
+		{"all", providerlimit.Standing{QuotaUnavailable: true, Enforcement: providers.EnforcementShutdown, Sandbox: true}, []providerlimit.StandingWarning{
+			providerlimit.WarningProviderQuotaUnavailable, providerlimit.WarningProviderStopped, providerlimit.WarningProviderSandbox,
+		}},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			assert.Equal(t, tc.want, tc.standing.Warnings())
+		})
+	}
+}
+
+func TestStatusOfIsTheEffectiveLimitsOfAConnection(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.DomQuotasID)
 	ctx := t.Context()
 
-	rows, err := s.Integration().Query().WithProviderState().All(ctx)
+	rows, err := s.Connection().Query().WithProviderState().All(ctx)
 	require.NoError(t, err)
-	usage, err := reads.Usage(ctx, s)
-	require.NoError(t, err)
+	require.NotEmpty(t, rows)
 
-	got, err := reads.Statuses(ctx, s, rows)
-	require.NoError(t, err)
-
-	rowIDs := lo.Map(rows, func(row *ent.Integration, _ int) int64 { return row.ID })
-	statusIDs := lo.Keys(got)
-	require.ElementsMatch(t, rowIDs, statusIDs, "a status for each Integration")
 	for _, row := range rows {
-		eff := providerlimit.EffectiveOf(row)
-		assert.Equal(t, providerlimit.Status{PerSecond: eff.PerSecond, PerDay: eff.PerDay, Sent24h: usage[row.ID], Warnings: eff.Warnings()}, got[row.ID])
-		for _, v := range []providerlimit.Value{got[row.ID].PerSecond, got[row.ID].PerDay} {
+		got := providerlimit.StatusOf(row, 0)
+		eff := providerlimit.EffectiveOfConnection(row)
+		assert.Equal(t, providerlimit.Status{PerSecond: eff.PerSecond, PerDay: eff.PerDay, Warnings: eff.Warnings()}, got)
+		for _, v := range []providerlimit.Value{got.PerSecond, got.PerDay} {
 			assert.Equal(t, v.Limit == nil, v.Source == "", "a limit has a source exactly when it is set")
 		}
 	}
-	ses := got[fixtures.IntegrationQuotasBothID]
-	assert.Equal(t, providerlimit.Value{Limit: new(5), Source: providerlimit.SourceManual}, ses.PerSecond)
-	assert.Equal(t, providerlimit.Value{Limit: new(1000), Source: providerlimit.SourceManual}, ses.PerDay)
+	both, err := s.Integration().Query().Where(integration.ID(fixtures.IntegrationQuotasBothID)).Only(ctx)
+	require.NoError(t, err)
+	connection, err := s.Connection().Query().Where(entconnection.ID(*both.ConnectionID)).WithProviderState().Only(ctx)
+	require.NoError(t, err)
+	status := providerlimit.StatusOf(connection, 0)
+	assert.Equal(t, providerlimit.Value{Limit: new(5), Source: providerlimit.SourceManual}, status.PerSecond)
+	assert.Equal(t, providerlimit.Value{Limit: new(1000), Source: providerlimit.SourceManual}, status.PerDay)
 }
 
-func TestUsageAndStatusesReturnTheStoresError(t *testing.T) {
+func TestUsageReturnsTheStoresError(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.AcmeID)
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
-	rows, err := s.Integration().Query().All(t.Context())
-	require.NoError(t, err)
 
 	usage, usageErr := reads.Usage(ctx, s)
-	statuses, statusesErr := reads.Statuses(ctx, s, rows)
 
 	require.ErrorIs(t, usageErr, context.Canceled)
 	assert.Nil(t, usage)
-	require.ErrorIs(t, statusesErr, context.Canceled)
-	assert.Nil(t, statuses)
 }
 
 // The window is the 24 hours before now: the default Integration's oldest send counts until 24 hours
@@ -197,7 +236,7 @@ func TestUsageCountsOverTheLast24HoursExactly(t *testing.T) {
 	outside, err := providerlimit.New(nil, func() time.Time { return oldest.SentAt.Add(24*time.Hour + 30*time.Minute) }).Usage(ctx, s)
 	require.NoError(t, err)
 
-	countedInside, countedOutside := inside[fixtures.IntegrationAcmeDefaultID], outside[fixtures.IntegrationAcmeDefaultID]
+	countedInside, countedOutside := inside[acmeDefaultConnection], outside[acmeDefaultConnection]
 	assert.Equal(t, countedOutside+1, countedInside, "the oldest send drops out once it is more than 24 hours old")
 }
 
@@ -248,8 +287,10 @@ func TestSendCapDrainReturnsTheStoresErrorAndNoWait(t *testing.T) {
 	assert.Zero(t, got)
 }
 
-// integ is row read with state as its provider state (ADR 0168).
-func integ(row ent.Integration, state ent.IntegrationProviderState) *ent.Integration {
-	row.Edges.ProviderState = &state
-	return &row
+// integ is an Integration sending through the Connection set (its Provider limit), read with state
+// as its provider state (ADR 0327).
+func integ(set ent.Connection, state ent.ConnectionProviderState) *ent.Integration {
+	set.ID = 1
+	set.Edges.ProviderState = &state
+	return &ent.Integration{ConnectionID: new(int64(1)), Edges: ent.IntegrationEdges{Connection: &set}}
 }

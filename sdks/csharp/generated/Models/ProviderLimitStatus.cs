@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// The Provider limit as enforced, with the last 24 hours of usage
+    /// The Provider limit as enforced
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class ProviderLimitStatus : IAdditionalDataHolder, IBackedModel, IParsable
@@ -54,7 +54,7 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("perSecond", value); }
         }
 #endif
-        /// <summary>Messages the provider accepted from this Integration in the last 24 hours</summary>
+        /// <summary>Messages sent through the Connection over the last 24 hours, by every Integration through it: what the provider&apos;s own quota counts</summary>
         public int? SentLast24h
         {
             get { return BackingStore?.Get<int?>("sentLast24h"); }

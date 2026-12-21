@@ -762,6 +762,12 @@
   number: 1
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
+- segment_id: 974031
+  workspace_id: 974030
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"deleted-since","operator":"has"}]}'
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
 - segment_id: 940000
   workspace_id: 940000
   number: 1

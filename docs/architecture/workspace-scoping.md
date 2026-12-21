@@ -249,7 +249,7 @@ there), so the grants that were once "only this function of the package" are now
 reports, ADR 0138), `Module.ActiveErasures` (`segments`, the Instance-wide recovery sweep for
 Segment Erasure jobs, ADR 0283), `Module.Prune` of `frequencycap` (ADR 0178), `Module.Purge` of `capturedmessages` (the Test inbox's
 retention, which holds no `*ent.Unscoped` of its own) and `PruneAttempts` of the bus,
-`Module.DueForQuotaRefresh` and `ByIngestKey` of `integrations` (an ingest key
+`Module.DueForQuotaRefresh` of `connections` (through `integrations`) and `ByIngestKey` of `integrations` (an ingest key
 names an Integration and its Workspace before any scope exists), `SecretSweeps` of `automations`,
 `rules`, `webhookendpoints`, `sendingdomains`, `connections`, `integrations` and `erasures` (the Secret
 re-encryption), `Module.DateDue` of `automations`, `Module.AttentionDue` of `webhookendpoints`,

@@ -35,7 +35,6 @@ const (
 	emailAddress         = "EmailAddress"
 	email                = "email"
 	sendingWindowOwner   = "SendingWindow"
-	integrationsOwner    = "Integration"
 	secondFactorCode     = "code"
 )
 
@@ -88,11 +87,11 @@ var Bounds = []Bound{
 	},
 	{
 		Name: "MaxPerDay", Doc: "is a rolling 24-hour limit: a Provider limit's daily value or a Send cap.",
-		Spec: site, Schema: "MaxPerDay", Owners: []string{workspaceOwner, "DefaultSendCap", "Integration"},
+		Spec: site, Schema: "MaxPerDay", Owners: []string{workspaceOwner, "DefaultSendCap", "Connection"},
 	},
 	{
 		Name: "MaxPerSecond", Doc: "is a Provider limit's value per second.",
-		Spec: site, Schema: "MaxPerSecond", Owners: []string{"Integration"},
+		Spec: site, Schema: "MaxPerSecond", Owners: []string{"Connection"},
 	},
 	{
 		Name: "AttributionWindowDays", Doc: "is how many days a Workspace's Attribution window lasts.",

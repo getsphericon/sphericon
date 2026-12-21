@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// One effective ceiling: the lowest of the manual and provider values, manual on a tie
+    /// One effective ceiling: the lowest of the set and the reported value, the set one on a tie
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class ProviderLimitValue : IAdditionalDataHolder, IBackedModel, IParsable

@@ -19,6 +19,8 @@ import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
   emailIntegration,
   siteProvider,
+  noProviderLimit,
+  standing,
   testId,
   workspace as workspacePayload,
 } from '../../../test/payloads.ts'
@@ -63,7 +65,10 @@ const account: ConnectionDetails = {
   canSetPause: true,
   canDelete: true,
   orderSubscriptionState: 'inactive',
+  ...noProviderLimit(),
+  standing: standing(),
   needsAttention: false,
+  waitingOrderEvents: 0,
 }
 
 const workspaceId = '101'
@@ -119,8 +124,6 @@ test('draws the sender form of a made-up Provider from its use schema and sends 
       {
         name: '',
         isDefault: false,
-        maxPerSecond: null,
-        maxPerDay: null,
         config: {
           kind: 'generic',
           providerId: 'fixture-sender',

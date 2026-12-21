@@ -87,6 +87,15 @@
   workspace_id: 974030
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 1}}'
+- id: 974035 # fixture: OnsiteFormSqConfirmerBrokenPin
+  name: For a Segment whose pinned Condition no longer compiles
+  format: popup
+  revision: 2
+  activity_state: active
+  activated_at: '{{daysAgo 1}}'
+  workspace_id: 974030
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'
 
 # Brightpath (workspace 20), the demo workspace: one live form per page of the demo site's
 # /forms section (demo/brightpath), each with its own trigger and audience.

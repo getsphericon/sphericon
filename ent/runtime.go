@@ -27,6 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
+	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/consentrecord"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/contact"
@@ -86,7 +87,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/passkeychallenge"
 	"github.com/getsphericon/sphericon/ent/pendingsignup"
 	"github.com/getsphericon/sphericon/ent/privaterelayrange"
-	"github.com/getsphericon/sphericon/ent/providerlimiter"
 	"github.com/getsphericon/sphericon/ent/provideroauthattempt"
 	"github.com/getsphericon/sphericon/ent/recipientdomain"
 	"github.com/getsphericon/sphericon/ent/recoverycode"
@@ -616,8 +616,16 @@ func init() {
 	connectionDescPaused := connectionFields[4].Descriptor()
 	// connection.DefaultPaused holds the default value on creation for the paused field.
 	connection.DefaultPaused = connectionDescPaused.Default.(bool)
+	// connectionDescMaxPerSecond is the schema descriptor for max_per_second field.
+	connectionDescMaxPerSecond := connectionFields[9].Descriptor()
+	// connection.MaxPerSecondValidator is a validator for the "max_per_second" field. It is called by the builders before save.
+	connection.MaxPerSecondValidator = connectionDescMaxPerSecond.Validators[0].(func(int) error)
+	// connectionDescMaxPerDay is the schema descriptor for max_per_day field.
+	connectionDescMaxPerDay := connectionFields[10].Descriptor()
+	// connection.MaxPerDayValidator is a validator for the "max_per_day" field. It is called by the builders before save.
+	connection.MaxPerDayValidator = connectionDescMaxPerDay.Validators[0].(func(int) error)
 	// connectionDescOrderImportProcessed is the schema descriptor for order_import_processed field.
-	connectionDescOrderImportProcessed := connectionFields[20].Descriptor()
+	connectionDescOrderImportProcessed := connectionFields[21].Descriptor()
 	// connection.DefaultOrderImportProcessed holds the default value on creation for the order_import_processed field.
 	connection.DefaultOrderImportProcessed = connectionDescOrderImportProcessed.Default.(int64)
 	// connection.OrderImportProcessedValidator is a validator for the "order_import_processed" field. It is called by the builders before save.
@@ -637,6 +645,21 @@ func init() {
 	connectionlimiter.DefaultUpdatedAt = connectionlimiterDescUpdatedAt.Default.(func() time.Time)
 	// connectionlimiter.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	connectionlimiter.UpdateDefaultUpdatedAt = connectionlimiterDescUpdatedAt.UpdateDefault.(func() time.Time)
+	connectionproviderstateMixin := schema.ConnectionProviderState{}.Mixin()
+	connectionproviderstateMixinFields0 := connectionproviderstateMixin[0].Fields()
+	_ = connectionproviderstateMixinFields0
+	connectionproviderstateFields := schema.ConnectionProviderState{}.Fields()
+	_ = connectionproviderstateFields
+	// connectionproviderstateDescCreatedAt is the schema descriptor for created_at field.
+	connectionproviderstateDescCreatedAt := connectionproviderstateMixinFields0[0].Descriptor()
+	// connectionproviderstate.DefaultCreatedAt holds the default value on creation for the created_at field.
+	connectionproviderstate.DefaultCreatedAt = connectionproviderstateDescCreatedAt.Default.(func() time.Time)
+	// connectionproviderstateDescUpdatedAt is the schema descriptor for updated_at field.
+	connectionproviderstateDescUpdatedAt := connectionproviderstateMixinFields0[1].Descriptor()
+	// connectionproviderstate.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	connectionproviderstate.DefaultUpdatedAt = connectionproviderstateDescUpdatedAt.Default.(func() time.Time)
+	// connectionproviderstate.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	connectionproviderstate.UpdateDefaultUpdatedAt = connectionproviderstateDescUpdatedAt.UpdateDefault.(func() time.Time)
 	consentrecordMixin := schema.ConsentRecord{}.Mixin()
 	consentrecordMixinFields0 := consentrecordMixin[0].Fields()
 	_ = consentrecordMixinFields0
@@ -1418,14 +1441,6 @@ func init() {
 	integrationDescIsDefault := integrationFields[9].Descriptor()
 	// integration.DefaultIsDefault holds the default value on creation for the is_default field.
 	integration.DefaultIsDefault = integrationDescIsDefault.Default.(bool)
-	// integrationDescMaxPerSecond is the schema descriptor for max_per_second field.
-	integrationDescMaxPerSecond := integrationFields[10].Descriptor()
-	// integration.MaxPerSecondValidator is a validator for the "max_per_second" field. It is called by the builders before save.
-	integration.MaxPerSecondValidator = integrationDescMaxPerSecond.Validators[0].(func(int) error)
-	// integrationDescMaxPerDay is the schema descriptor for max_per_day field.
-	integrationDescMaxPerDay := integrationFields[11].Descriptor()
-	// integration.MaxPerDayValidator is a validator for the "max_per_day" field. It is called by the builders before save.
-	integration.MaxPerDayValidator = integrationDescMaxPerDay.Validators[0].(func(int) error)
 	integrationproviderstateMixin := schema.IntegrationProviderState{}.Mixin()
 	integrationproviderstateMixinFields0 := integrationproviderstateMixin[0].Fields()
 	_ = integrationproviderstateMixinFields0
@@ -1441,10 +1456,6 @@ func init() {
 	integrationproviderstate.DefaultUpdatedAt = integrationproviderstateDescUpdatedAt.Default.(func() time.Time)
 	// integrationproviderstate.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	integrationproviderstate.UpdateDefaultUpdatedAt = integrationproviderstateDescUpdatedAt.UpdateDefault.(func() time.Time)
-	// integrationproviderstateDescProviderSandbox is the schema descriptor for provider_sandbox field.
-	integrationproviderstateDescProviderSandbox := integrationproviderstateFields[6].Descriptor()
-	// integrationproviderstate.DefaultProviderSandbox holds the default value on creation for the provider_sandbox field.
-	integrationproviderstate.DefaultProviderSandbox = integrationproviderstateDescProviderSandbox.Default.(bool)
 	invitationMixin := schema.Invitation{}.Mixin()
 	invitationMixinFields0 := invitationMixin[0].Fields()
 	_ = invitationMixinFields0
@@ -2066,21 +2077,6 @@ func init() {
 	privaterelayrangeDescCidr := privaterelayrangeFields[1].Descriptor()
 	// privaterelayrange.CidrValidator is a validator for the "cidr" field. It is called by the builders before save.
 	privaterelayrange.CidrValidator = privaterelayrangeDescCidr.Validators[0].(func(string) error)
-	providerlimiterMixin := schema.ProviderLimiter{}.Mixin()
-	providerlimiterMixinFields0 := providerlimiterMixin[0].Fields()
-	_ = providerlimiterMixinFields0
-	providerlimiterFields := schema.ProviderLimiter{}.Fields()
-	_ = providerlimiterFields
-	// providerlimiterDescCreatedAt is the schema descriptor for created_at field.
-	providerlimiterDescCreatedAt := providerlimiterMixinFields0[0].Descriptor()
-	// providerlimiter.DefaultCreatedAt holds the default value on creation for the created_at field.
-	providerlimiter.DefaultCreatedAt = providerlimiterDescCreatedAt.Default.(func() time.Time)
-	// providerlimiterDescUpdatedAt is the schema descriptor for updated_at field.
-	providerlimiterDescUpdatedAt := providerlimiterMixinFields0[1].Descriptor()
-	// providerlimiter.DefaultUpdatedAt holds the default value on creation for the updated_at field.
-	providerlimiter.DefaultUpdatedAt = providerlimiterDescUpdatedAt.Default.(func() time.Time)
-	// providerlimiter.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
-	providerlimiter.UpdateDefaultUpdatedAt = providerlimiterDescUpdatedAt.UpdateDefault.(func() time.Time)
 	provideroauthattemptMixin := schema.ProviderOAuthAttempt{}.Mixin()
 	provideroauthattemptMixinFields0 := provideroauthattemptMixin[0].Fields()
 	_ = provideroauthattemptMixinFields0

@@ -75,6 +75,7 @@ import (
 	eventlog "github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	needsattentionreport "github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	segmentuses "github.com/getsphericon/sphericon/internal/usecase/segmentuses"
+	teammembers "github.com/getsphericon/sphericon/internal/usecase/teammembers"
 	topicreading "github.com/getsphericon/sphericon/internal/usecase/topicreading"
 	unsubscriberecording "github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	workspaceview "github.com/getsphericon/sphericon/internal/usecase/workspaceview"
@@ -509,6 +510,13 @@ func (c *ConverterImpl) AttentionBroadcastSubjectToResource(source needsattentio
 	siteapiSiteAttentionBroadcastSubject.Channel = c.BroadcastChannelToResource(source.Channel)
 	return siteapiSiteAttentionBroadcastSubject
 }
+func (c *ConverterImpl) AttentionConnectionSubjectToResource(source needsattentionreport.Subject) site.SiteAttentionConnectionSubject {
+	var siteapiSiteAttentionConnectionSubject site.SiteAttentionConnectionSubject
+	siteapiSiteAttentionConnectionSubject.Type = attentionConnectionType(source.Type)
+	siteapiSiteAttentionConnectionSubject.ID = EntityID(source.ID)
+	siteapiSiteAttentionConnectionSubject.Name = source.Name
+	return siteapiSiteAttentionConnectionSubject
+}
 func (c *ConverterImpl) AttentionContentRefusalsToResource(source needsattentionreport.ContentRefusals) site.AttentionContentRefusals {
 	var siteapiAttentionContentRefusals site.AttentionContentRefusals
 	siteapiAttentionContentRefusals.Refused = count(source.Refused)
@@ -552,6 +560,14 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		siteapiAttentionKind = site.AttentionKindBroadcastFailed
 	case needsattentionreport.KindBroadcastHeld:
 		siteapiAttentionKind = site.AttentionKindBroadcastHeld
+	case needsattentionreport.KindConnectionProviderProbation:
+		siteapiAttentionKind = site.AttentionKindConnectionProviderProbation
+	case needsattentionreport.KindConnectionProviderRefused:
+		siteapiAttentionKind = site.AttentionKindConnectionProviderRefused
+	case needsattentionreport.KindConnectionProviderSandbox:
+		siteapiAttentionKind = site.AttentionKindConnectionProviderSandbox
+	case needsattentionreport.KindConnectionProviderStopped:
+		siteapiAttentionKind = site.AttentionKindConnectionProviderStopped
 	case needsattentionreport.KindConsentStatementMissing:
 		siteapiAttentionKind = site.AttentionKindConsentStatementMissing
 	case needsattentionreport.KindDeliverabilityWarning:
@@ -562,14 +578,6 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		siteapiAttentionKind = site.AttentionKindEventSourceQuiet
 	case needsattentionreport.KindIntegrationNoInboundAdapter:
 		siteapiAttentionKind = site.AttentionKindIntegrationNoInboundAdapter
-	case needsattentionreport.KindIntegrationProviderProbation:
-		siteapiAttentionKind = site.AttentionKindIntegrationProviderProbation
-	case needsattentionreport.KindIntegrationProviderRefused:
-		siteapiAttentionKind = site.AttentionKindIntegrationProviderRefused
-	case needsattentionreport.KindIntegrationProviderSandbox:
-		siteapiAttentionKind = site.AttentionKindIntegrationProviderSandbox
-	case needsattentionreport.KindIntegrationProviderStopped:
-		siteapiAttentionKind = site.AttentionKindIntegrationProviderStopped
 	case needsattentionreport.KindIntegrationSilentIngestHook:
 		siteapiAttentionKind = site.AttentionKindIntegrationSilentIngestHook
 	case needsattentionreport.KindMailboxProviderRejectsSendingDomain:
@@ -2008,7 +2016,7 @@ func (c *ConverterImpl) ConnectionDependenciesToResource(source connections.Depe
 	siteapiSiteConnectionDependencies.DeleteBlockedBy = connectionDeleteBlocker(c, source.DeleteBlockedBy)
 	return &siteapiSiteConnectionDependencies
 }
-func (c *ConverterImpl) ConnectionDetailsToResource(source connections.Details) site.ConnectionDetails {
+func (c *ConverterImpl) ConnectionDetailsToResource(source connections.Details, context map[int64]int) site.ConnectionDetails {
 	var siteapiConnectionDetails site.ConnectionDetails
 	var pInt64 *int64
 	if source.Connection != nil {
@@ -2080,12 +2088,20 @@ func (c *ConverterImpl) ConnectionDetailsToResource(source connections.Details) 
 	if pOrdersubscriptionState != nil {
 		siteapiConnectionDetails.OrderSubscriptionState = c.OrderSubscriptionStateToResource(*pOrdersubscriptionState)
 	}
-	var pTimeTime *time.Time
+	var pInt *int
 	if source.Connection != nil {
-		pTimeTime = source.Connection.LastOrderConflictAt
+		pInt = source.Connection.MaxPerSecond
 	}
-	siteapiConnectionDetails.LastOrderConflictAt = optTimestamp(pTimeTime)
+	siteapiConnectionDetails.MaxPerSecond = nilInt32(pInt)
+	var pInt2 *int
+	if source.Connection != nil {
+		pInt2 = source.Connection.MaxPerDay
+	}
+	siteapiConnectionDetails.MaxPerDay = nilInt32(pInt2)
+	siteapiConnectionDetails.ProviderLimit = connectionProviderLimit(c, source.Connection, context)
+	siteapiConnectionDetails.Standing = connectionStanding(c, source.Connection)
 	siteapiConnectionDetails.OAuthMetadata = optConnectionOAuthMetadata(c, source.OAuthMetadata)
+	siteapiConnectionDetails.WaitingOrderEvents = source.WaitingOrderEvents
 	siteapiConnectionDetails.NeedsAttention = source.NeedsAttention
 	return siteapiConnectionDetails
 }
@@ -2131,7 +2147,23 @@ func (c *ConverterImpl) ConnectionSenderToResource(source *ent.Integration) site
 	}
 	return siteapiConnectionSender
 }
-func (c *ConverterImpl) ConnectionToResource(source *ent.Connection) site.ConnectionResource {
+func (c *ConverterImpl) ConnectionStandingWarningToResource(source providerlimit.StandingWarning) site.ConnectionStandingWarning {
+	var siteapiConnectionStandingWarning site.ConnectionStandingWarning
+	switch source {
+	case providerlimit.WarningProviderProbation:
+		siteapiConnectionStandingWarning = site.ConnectionStandingWarningProviderProbation
+	case providerlimit.WarningProviderQuotaUnavailable:
+		siteapiConnectionStandingWarning = site.ConnectionStandingWarningProviderQuotaUnavailable
+	case providerlimit.WarningProviderSandbox:
+		siteapiConnectionStandingWarning = site.ConnectionStandingWarningProviderSandbox
+	case providerlimit.WarningProviderStopped:
+		siteapiConnectionStandingWarning = site.ConnectionStandingWarningProviderStopped
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiConnectionStandingWarning
+}
+func (c *ConverterImpl) ConnectionToResource(source *ent.Connection, context map[int64]int) site.ConnectionResource {
 	var siteapiConnectionResource site.ConnectionResource
 	if source != nil {
 		siteapiConnectionResource.ID = EntityID((*source).ID)
@@ -2144,15 +2176,18 @@ func (c *ConverterImpl) ConnectionToResource(source *ent.Connection) site.Connec
 		siteapiConnectionResource.CanSetPause = (*source).CanSetPause
 		siteapiConnectionResource.CanDelete = (*source).CanDelete
 		siteapiConnectionResource.OrderSubscriptionState = c.OrderSubscriptionStateToResource((*source).OrderSubscriptionState)
-		siteapiConnectionResource.LastOrderConflictAt = optTimestamp((*source).LastOrderConflictAt)
+		siteapiConnectionResource.MaxPerSecond = nilInt32((*source).MaxPerSecond)
+		siteapiConnectionResource.MaxPerDay = nilInt32((*source).MaxPerDay)
+		siteapiConnectionResource.ProviderLimit = connectionProviderLimit(c, source, context)
+		siteapiConnectionResource.Standing = connectionStanding(c, source)
 	}
 	return siteapiConnectionResource
 }
-func (c *ConverterImpl) ConnectionsToResources(source []*ent.Connection) []site.ConnectionResource {
+func (c *ConverterImpl) ConnectionsToResources(source []*ent.Connection, context map[int64]int) []site.ConnectionResource {
 	var siteapiConnectionResourceList []site.ConnectionResource
 	siteapiConnectionResourceList = make([]site.ConnectionResource, len(source))
 	for i := 0; i < len(source); i++ {
-		siteapiConnectionResourceList[i] = c.ConnectionToResource(source[i])
+		siteapiConnectionResourceList[i] = c.ConnectionToResource(source[i], context)
 	}
 	return siteapiConnectionResourceList
 }
@@ -3914,6 +3949,8 @@ func (c *ConverterImpl) HoldReasonToResource(source holdreason.Reason) site.Hold
 		siteapiHoldReason = site.HoldReasonContentRefused
 	case holdreason.HighBounces:
 		siteapiHoldReason = site.HoldReasonHighBounces
+	case holdreason.NoConnection:
+		siteapiHoldReason = site.HoldReasonNoConnection
 	case holdreason.NoIntegration:
 		siteapiHoldReason = site.HoldReasonNoIntegration
 	case holdreason.ProviderRefused:
@@ -4134,18 +4171,7 @@ func (c *ConverterImpl) IntegrationToResource(source integrations.View, context 
 	if pBool2 != nil {
 		siteapiSiteIntegrationResource.IsDefault = *pBool2
 	}
-	var pInt *int
-	if source.Row != nil {
-		pInt = source.Row.MaxPerSecond
-	}
-	siteapiSiteIntegrationResource.MaxPerSecond = nilInt32(pInt)
-	var pInt2 *int
-	if source.Row != nil {
-		pInt2 = source.Row.MaxPerDay
-	}
-	siteapiSiteIntegrationResource.MaxPerDay = nilInt32(pInt2)
-	siteapiSiteIntegrationResource.ProviderLimit = c.ProviderLimitToStatus(source.ProviderLimit)
-	siteapiSiteIntegrationResource.AuthorizationRefused = optTrue(source.AuthorizationRefused)
+	siteapiSiteIntegrationResource.ConnectionHold = connectionHold(c, source.ConnectionHold)
 	siteapiSiteIntegrationResource.BuiltIn = source.BuiltIn
 	siteapiSiteIntegrationResource.NeedsAttention = source.NeedsAttention
 	siteapiSiteIntegrationConfig, err := integrationConfig(c, source.Config)
@@ -4548,6 +4574,71 @@ func (c *ConverterImpl) MaskedDestinationToResource(source unsubscriberecording.
 	siteapiSiteMaskedDestination.Label = source.Label
 	return siteapiSiteMaskedDestination
 }
+func (c *ConverterImpl) MemberToResource(source teammembers.Member) site.SiteMembershipResource {
+	var siteapiSiteMembershipResource site.SiteMembershipResource
+	var pInt64 *int64
+	if source.Membership != nil {
+		pInt64 = &source.Membership.ID
+	}
+	if pInt64 != nil {
+		siteapiSiteMembershipResource.ID = EntityID(*pInt64)
+	}
+	var pInt642 *int64
+	if source.Membership != nil {
+		pInt642 = &source.Membership.UserID
+	}
+	if pInt642 != nil {
+		siteapiSiteMembershipResource.UserID = EntityID(*pInt642)
+	}
+	var pEmailaddressAddress *emailaddress.Address
+	if source.Membership != nil && source.Membership.Edges.User != nil {
+		pEmailaddressAddress = &source.Membership.Edges.User.Email
+	}
+	if pEmailaddressAddress != nil {
+		siteapiSiteMembershipResource.Email = site.EmailAddress(*pEmailaddressAddress)
+	}
+	var pString *string
+	if source.Membership != nil && source.Membership.Edges.User != nil {
+		pString = &source.Membership.Edges.User.Name
+	}
+	if pString != nil {
+		siteapiSiteMembershipResource.Name = *pString
+	}
+	var pMemberroleRole *memberrole.Role
+	if source.Membership != nil {
+		pMemberroleRole = &source.Membership.Role
+	}
+	if pMemberroleRole != nil {
+		siteapiSiteMembershipResource.Role = c.MembershipRoleToResource(*pMemberroleRole)
+	}
+	var pMembershipsourceSource *membershipsource.Source
+	if source.Membership != nil {
+		pMembershipsourceSource = &source.Membership.Source
+	}
+	if pMembershipsourceSource != nil {
+		siteapiSiteMembershipResource.Source = c.MembershipSourceToResource(*pMembershipsourceSource)
+	}
+	var pTimeTime *time.Time
+	if source.Membership != nil {
+		pTimeTime = &source.Membership.CreatedAt
+	}
+	siteapiSiteMembershipResource.CreatedAt = timestampOf(pTimeTime)
+	var pTimeTime2 *time.Time
+	if source.Membership != nil {
+		pTimeTime2 = source.Membership.DeactivatedAt
+	}
+	siteapiSiteMembershipResource.DeactivatedAt = nilTimestamp(pTimeTime2)
+	siteapiSiteMembershipResource.HasJoinLink = source.HasJoinLink
+	return siteapiSiteMembershipResource
+}
+func (c *ConverterImpl) MembersToResources(source []teammembers.Member) []site.SiteMembershipResource {
+	var siteapiSiteMembershipResourceList []site.SiteMembershipResource
+	siteapiSiteMembershipResourceList = make([]site.SiteMembershipResource, len(source))
+	for i := 0; i < len(source); i++ {
+		siteapiSiteMembershipResourceList[i] = c.MemberToResource(source[i])
+	}
+	return siteapiSiteMembershipResourceList
+}
 func (c *ConverterImpl) MembershipRoleToResource(source memberrole.Role) site.SiteMembershipRole {
 	var siteapiSiteMembershipRole site.SiteMembershipRole
 	switch source {
@@ -4577,40 +4668,6 @@ func (c *ConverterImpl) MembershipSourceToResource(source membershipsource.Sourc
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiSiteMembershipSource
-}
-func (c *ConverterImpl) MembershipToResource(source *ent.Membership) site.SiteMembershipResource {
-	var siteapiSiteMembershipResource site.SiteMembershipResource
-	if source != nil {
-		siteapiSiteMembershipResource.ID = EntityID((*source).ID)
-		siteapiSiteMembershipResource.UserID = EntityID((*source).UserID)
-		var pEmailaddressAddress *emailaddress.Address
-		if (*source).Edges.User != nil {
-			pEmailaddressAddress = &(*source).Edges.User.Email
-		}
-		if pEmailaddressAddress != nil {
-			siteapiSiteMembershipResource.Email = site.EmailAddress(*pEmailaddressAddress)
-		}
-		var pString *string
-		if (*source).Edges.User != nil {
-			pString = &(*source).Edges.User.Name
-		}
-		if pString != nil {
-			siteapiSiteMembershipResource.Name = *pString
-		}
-		siteapiSiteMembershipResource.Role = c.MembershipRoleToResource((*source).Role)
-		siteapiSiteMembershipResource.Source = c.MembershipSourceToResource((*source).Source)
-		siteapiSiteMembershipResource.CreatedAt = timestamp((*source).CreatedAt)
-		siteapiSiteMembershipResource.DeactivatedAt = nilTimestamp((*source).DeactivatedAt)
-	}
-	return siteapiSiteMembershipResource
-}
-func (c *ConverterImpl) MembershipsToResources(source []*ent.Membership) []site.SiteMembershipResource {
-	var siteapiSiteMembershipResourceList []site.SiteMembershipResource
-	siteapiSiteMembershipResourceList = make([]site.SiteMembershipResource, len(source))
-	for i := 0; i < len(source); i++ {
-		siteapiSiteMembershipResourceList[i] = c.MembershipToResource(source[i])
-	}
-	return siteapiSiteMembershipResourceList
 }
 func (c *ConverterImpl) MessageEngagementToResource(source conditiontree.Engagement) site.MessageEngagement {
 	var siteapiMessageEngagement site.MessageEngagement
@@ -5784,14 +5841,6 @@ func (c *ConverterImpl) ProviderLimitToStatus(source providerlimit.Status) site.
 func (c *ConverterImpl) ProviderLimitWarningToResource(source providerlimit.Warning) site.ProviderLimitWarning {
 	var siteapiProviderLimitWarning site.ProviderLimitWarning
 	switch source {
-	case providerlimit.WarningProviderProbation:
-		siteapiProviderLimitWarning = site.ProviderLimitWarningProviderProbation
-	case providerlimit.WarningProviderQuotaUnavailable:
-		siteapiProviderLimitWarning = site.ProviderLimitWarningProviderQuotaUnavailable
-	case providerlimit.WarningProviderSandbox:
-		siteapiProviderLimitWarning = site.ProviderLimitWarningProviderSandbox
-	case providerlimit.WarningProviderStopped:
-		siteapiProviderLimitWarning = site.ProviderLimitWarningProviderStopped
 	case providerlimit.WarningUnlimited:
 		siteapiProviderLimitWarning = site.ProviderLimitWarningUnlimited
 	default:
@@ -7540,6 +7589,8 @@ func (c *ConverterImpl) StoreOrderEventOutcomeToResource(source storeorderproces
 		siteapiStoreOrderEventOutcome = site.StoreOrderEventOutcomeApplied
 	case storeorderprocessing.Conflict:
 		siteapiStoreOrderEventOutcome = site.StoreOrderEventOutcomeConflict
+	case storeorderprocessing.Discarded:
+		siteapiStoreOrderEventOutcome = site.StoreOrderEventOutcomeDiscarded
 	case storeorderprocessing.Failed:
 		siteapiStoreOrderEventOutcome = site.StoreOrderEventOutcomeFailed
 	case storeorderprocessing.Invalid:
@@ -7558,6 +7609,8 @@ func (c *ConverterImpl) StoreOrderEventToResource(source *ent.StoreOrderEvent) s
 		siteapiStoreOrderEvent.Kind = storeOrderEventKind(source)
 		siteapiStoreOrderEvent.Outcome = c.StoreOrderEventOutcomeToResource((*source).ProcessingState)
 		siteapiStoreOrderEvent.ReceivedAt = timestamp((*source).CreatedAt)
+		siteapiStoreOrderEvent.AcknowledgedAt = optTimestamp((*source).ConflictAcknowledgedAt)
+		siteapiStoreOrderEvent.AcknowledgedBy = optEntityID((*source).ConflictAcknowledgedBy)
 	}
 	return siteapiStoreOrderEvent
 }

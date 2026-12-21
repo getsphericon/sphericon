@@ -2,6 +2,7 @@ package outboundmessages_test
 
 import (
 	"fmt"
+	"slices"
 	"testing"
 	"time"
 
@@ -9,6 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -151,6 +153,27 @@ func TestTheRouteNeverGoesThroughAnotherChannelsIntegration(t *testing.T) {
 	assert.Equal(t, holdreason.NoIntegration, res.Hold)
 	assert.Zero(t, res.MessageID)
 	assert.Empty(t, env.CustomerMail.Messages())
+}
+
+// A Connection the provider stopped holds every Integration through it at once, each with the same
+// reason and none with a state of its own (ADR 0327). Fixtures: Meridian's enabled email Integrations
+// of one Connection.
+func TestAStoppedConnectionHoldsEveryIntegrationThroughIt(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.DB.Scoped(fixtures.MeridianID)
+	account := *env.Unscoped.Integration.GetX(t.Context(), fixtures.IntegrationMeridianStoppedID).ConnectionID
+	siblings := env.Unscoped.Integration.Query().
+		Where(integration.ConnectionID(account), integration.Enabled(true), integration.DiscardedAtIsNil(), integration.ChannelEQ(channels.Email)).
+		IDsX(t.Context())
+	holds := lo.Map(siblings, func(id int64, _ int) holdreason.Reason {
+		route, err := newModule(env).Route(t.Context(), s, channels.Email, &id)
+		require.NoError(t, err)
+		return route.Hold
+	})
+
+	assert.Equal(t, slices.Repeat([]holdreason.Reason{holdreason.ProviderStopped}, len(holds)), holds)
+	assert.Contains(t, siblings, int64(fixtures.IntegrationMeridianStoppedID))
+	assert.Contains(t, siblings, int64(fixtures.IntegrationMeridianDraftOnlyID))
 }
 
 // A Workspace with no default email Integration (Globex) has nothing to send through: the send is

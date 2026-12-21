@@ -20081,6 +20081,20 @@
         },
         "description": "A Broadcast that needs attention."
       },
+      "AttentionConnectionObject": {
+        "type": "object",
+        "required": ["type", "id"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["connection"]
+          },
+          "id": {
+            "$ref": "#/components/schemas/EntityId"
+          }
+        },
+        "description": "A Connection whose account's standing needs attention (ADR 0327)."
+      },
       "AttentionContentRefusals": {
         "type": "object",
         "required": ["refused", "sent", "left"],
@@ -20257,16 +20271,16 @@
         "enum": [
           "sendingDomainVerificationLost",
           "sendingDomainEnvelopeBroken",
-          "integrationProviderStopped",
-          "integrationProviderRefused",
+          "connectionProviderStopped",
+          "connectionProviderRefused",
           "broadcastHeld",
           "automationCannotSend",
           "deliverabilityWarning",
           "sendCapSpent",
           "providerLimitSpent",
           "scheduledBroadcastOverSendCap",
-          "integrationProviderProbation",
-          "integrationProviderSandbox",
+          "connectionProviderProbation",
+          "connectionProviderSandbox",
           "enrollmentsFailed",
           "broadcastFailed",
           "webhookDisabled",
@@ -20330,6 +20344,9 @@
             "$ref": "#/components/schemas/AttentionIntegrationObject"
           },
           {
+            "$ref": "#/components/schemas/AttentionConnectionObject"
+          },
+          {
             "$ref": "#/components/schemas/AttentionAutomationObject"
           },
           {
@@ -20346,6 +20363,7 @@
             "sendingDomain": "#/components/schemas/AttentionSendingDomainObject",
             "sendingDomainEnvelope": "#/components/schemas/AttentionSendingDomainEnvelopeObject",
             "integration": "#/components/schemas/AttentionIntegrationObject",
+            "connection": "#/components/schemas/AttentionConnectionObject",
             "automation": "#/components/schemas/AttentionAutomationObject",
             "webhookEndpoint": "#/components/schemas/AttentionWebhookEndpointObject",
             "eventSource": "#/components/schemas/AttentionEventSourceObject"
@@ -20359,6 +20377,7 @@
           "sendingDomain",
           "sendingDomainEnvelope",
           "integration",
+          "connection",
           "broadcast",
           "automation",
           "webhookEndpoint",
@@ -20567,16 +20586,16 @@
         "enum": [
           "sendingDomainVerificationLost",
           "sendingDomainEnvelopeBroken",
-          "integrationProviderStopped",
-          "integrationProviderRefused",
+          "connectionProviderStopped",
+          "connectionProviderRefused",
           "broadcastHeld",
           "automationCannotSend",
           "deliverabilityWarning",
           "sendCapSpent",
           "providerLimitSpent",
           "scheduledBroadcastOverSendCap",
-          "integrationProviderProbation",
-          "integrationProviderSandbox",
+          "connectionProviderProbation",
+          "connectionProviderSandbox",
           "enrollmentsFailed",
           "broadcastFailed",
           "webhookDisabled",
@@ -20600,6 +20619,7 @@
           "sendingDomain",
           "sendingDomainEnvelope",
           "integration",
+          "connection",
           "broadcast",
           "automation",
           "webhookEndpoint",
@@ -20691,6 +20711,8 @@
           "connection.configure",
           "connection.setup_failed",
           "connection.order_event_retry",
+          "connection.order_event_discard",
+          "connection.order_event_acknowledge",
           "connection.authorization_update",
           "membership.update",
           "membership.deactivate",
@@ -27022,7 +27044,32 @@
                 "canChangeAuthorization": true,
                 "canSetPause": true,
                 "canDelete": true,
-                "orderSubscriptionState": "inactive"
+                "orderSubscriptionState": "inactive",
+                "maxPerSecond": 10,
+                "maxPerDay": null,
+                "providerLimit": {
+                  "perSecond": {
+                    "limit": 10,
+                    "source": "manual"
+                  },
+                  "perDay": {
+                    "limit": null,
+                    "source": null
+                  },
+                  "sentLast24h": 0,
+                  "warnings": []
+                },
+                "standing": {
+                  "reportedMaxPerSecond": null,
+                  "reportedMaxPerDay": null,
+                  "enforcement": null,
+                  "sandbox": false,
+                  "quotaCheckedAt": null,
+                  "quotaUnavailableSince": null,
+                  "refusedAt": null,
+                  "hold": null,
+                  "warnings": []
+                }
               }
             ],
             "nextCursor": null
@@ -27116,7 +27163,11 @@
           "canChangeAuthorization",
           "canSetPause",
           "canDelete",
-          "orderSubscriptionState"
+          "orderSubscriptionState",
+          "maxPerSecond",
+          "maxPerDay",
+          "providerLimit",
+          "standing"
         ],
         "properties": {
           "id": {
@@ -27159,9 +27210,37 @@
             "$ref": "#/components/schemas/OrderSubscriptionState",
             "description": "Registration or release may require a retry if the provider call was interrupted."
           },
-          "lastOrderConflictAt": {
-            "$ref": "#/components/schemas/Timestamp",
-            "description": "When a verified order most recently conflicted with an accepted financial fact."
+          "maxPerSecond": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int32"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Provider limit set on the Connection: most messages per second, shared by every Integration through it (ADR 0327); null means none set"
+          },
+          "maxPerDay": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int32"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Provider limit set on the Connection: most messages per rolling 24 hours, shared by every Integration through it; null means none set"
+          },
+          "providerLimit": {
+            "$ref": "#/components/schemas/ProviderLimitStatus",
+            "description": "The Provider limit as enforced: the lower of the one set and the quota the provider reports, the one set on a tie"
+          },
+          "standing": {
+            "$ref": "#/components/schemas/ConnectionStanding",
+            "description": "What the provider says about this Connection's account (ADR 0327): read once for every Integration through it, never per Integration."
           }
         },
         "description": "A named authorization to use a Provider account in this Workspace.",
@@ -27176,7 +27255,32 @@
             "canChangeAuthorization": true,
             "canSetPause": true,
             "canDelete": true,
-            "orderSubscriptionState": "inactive"
+            "orderSubscriptionState": "inactive",
+            "maxPerSecond": 10,
+            "maxPerDay": null,
+            "providerLimit": {
+              "perSecond": {
+                "limit": 10,
+                "source": "manual"
+              },
+              "perDay": {
+                "limit": null,
+                "source": null
+              },
+              "sentLast24h": 0,
+              "warnings": []
+            },
+            "standing": {
+              "reportedMaxPerSecond": null,
+              "reportedMaxPerDay": null,
+              "enforcement": null,
+              "sandbox": false,
+              "quotaCheckedAt": null,
+              "quotaUnavailableSince": null,
+              "refusedAt": null,
+              "hold": null,
+              "warnings": []
+            }
           }
         ]
       },
@@ -27200,6 +27304,123 @@
           "type": "string"
         },
         "description": "Write-only account settings. Field names come from the installed Provider manifest."
+      },
+      "ConnectionStanding": {
+        "type": "object",
+        "required": [
+          "reportedMaxPerSecond",
+          "reportedMaxPerDay",
+          "enforcement",
+          "sandbox",
+          "quotaCheckedAt",
+          "quotaUnavailableSince",
+          "refusedAt",
+          "hold",
+          "warnings"
+        ],
+        "properties": {
+          "reportedMaxPerSecond": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int32"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The most messages per second the provider reports the account allows; null when it reports none."
+          },
+          "reportedMaxPerDay": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int32"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The most messages per rolling 24 hours the provider reports the account allows; null when it reports none."
+          },
+          "enforcement": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProviderEnforcement"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the provider last said it is doing about the account's sending; null is nothing."
+          },
+          "sandbox": {
+            "type": "boolean",
+            "description": "Whether the provider last said the account is in its sandbox."
+          },
+          "quotaCheckedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the quota was last read, successfully or not; null before the first read."
+          },
+          "quotaUnavailableSince": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the read first failed, in the failing run it is still in; null while reads succeed. A failed read warns and never lifts an earlier stop."
+          },
+          "refusedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When a send found the provider refusing the Connection's credentials; null while none has."
+          },
+          "hold": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HoldReason"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the Connection holds every Integration through it, `provider_stopped` or `provider_refused`; null when it holds none."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConnectionStandingWarning"
+            },
+            "description": "What is worth flagging about the account; empty when nothing is."
+          }
+        },
+        "description": "What the provider says about a Connection's account (ADR 0327). A stopped account or refused credentials hold every Integration through the Connection; the rest are warnings. A save of new credentials clears all of it."
+      },
+      "ConnectionStandingWarning": {
+        "type": "string",
+        "enum": [
+          "providerQuotaUnavailable",
+          "providerStopped",
+          "providerProbation",
+          "providerSandbox"
+        ],
+        "description": "A reason to look at a Connection's account."
       },
       "ConsentAutomation": {
         "type": "object",
@@ -30678,28 +30899,6 @@
             "type": "boolean",
             "description": "Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Built-in provider's sender such as the Test inbox"
           },
-          "maxPerSecond": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/MaxPerSecond"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Provider limit: most messages per second (1 to 10 000); omit or null for no limit"
-          },
-          "maxPerDay": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/MaxPerDay"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit"
-          },
           "config": {
             "$ref": "#/components/schemas/CreateIntegrationConfigInput"
           },
@@ -30721,7 +30920,6 @@
             "name": "Primary SMTP",
             "enabled": true,
             "isDefault": true,
-            "maxPerSecond": 10,
             "config": {
               "kind": "generic",
               "providerId": "example-mail",
@@ -36557,28 +36755,6 @@
             "type": "boolean",
             "description": "Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Built-in provider's sender such as the Test inbox"
           },
-          "maxPerSecond": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/MaxPerSecond"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Provider limit: most messages per second (1 to 10 000); omit or null for no limit"
-          },
-          "maxPerDay": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/MaxPerDay"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit"
-          },
           "config": {
             "$ref": "#/components/schemas/FirstSenderConfigInput"
           }
@@ -36857,6 +37033,7 @@
           "workspace_pending_deletion",
           "staff_hold",
           "no_integration",
+          "no_connection",
           "unverified_domain",
           "provider_stopped",
           "provider_refused",
@@ -37311,20 +37488,7 @@
                 "provider": "generic",
                 "enabled": true,
                 "isDefault": true,
-                "maxPerSecond": 10,
-                "maxPerDay": null,
-                "providerLimit": {
-                  "perSecond": {
-                    "limit": 10,
-                    "source": "manual"
-                  },
-                  "perDay": {
-                    "limit": null,
-                    "source": null
-                  },
-                  "sentLast24h": 320,
-                  "warnings": []
-                },
+                "connectionHold": null,
                 "config": {
                   "kind": "generic",
                   "providerId": "example-mail",
@@ -37366,9 +37530,7 @@
           "provider",
           "enabled",
           "isDefault",
-          "maxPerSecond",
-          "maxPerDay",
-          "providerLimit",
+          "connectionHold",
           "config",
           "warnings",
           "inbound",
@@ -37405,33 +37567,16 @@
             "type": "boolean",
             "description": "Whether this is the default provider for its channel"
           },
-          "maxPerSecond": {
+          "connectionHold": {
             "anyOf": [
               {
-                "type": "integer",
-                "format": "int32"
+                "$ref": "#/components/schemas/HoldReason"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "Provider limit set on the Integration: most messages per second; null means none"
-          },
-          "maxPerDay": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "format": "int32"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Provider limit set on the Integration: most messages per rolling 24 hours; null means none"
-          },
-          "providerLimit": {
-            "$ref": "#/components/schemas/ProviderLimitStatus",
-            "description": "The Provider limit as enforced and 24-hour usage"
+            "description": "Why the Connection this sender sends through holds it (ADR 0327): `provider_stopped` or `provider_refused`, the Connection's standing, which holds every sender through it; or `no_connection` for a sender of a Provider that is not a Built-in provider and has no Connection (ADR 0327); null when nothing holds it."
           },
           "config": {
             "$ref": "#/components/schemas/IntegrationConfig",
@@ -37499,20 +37644,7 @@
             "provider": "generic",
             "enabled": true,
             "isDefault": true,
-            "maxPerSecond": 10,
-            "maxPerDay": null,
-            "providerLimit": {
-              "perSecond": {
-                "limit": 10,
-                "source": "manual"
-              },
-              "perDay": {
-                "limit": null,
-                "source": null
-              },
-              "sentLast24h": 320,
-              "warnings": []
-            },
+            "connectionHold": null,
             "config": {
               "kind": "generic",
               "providerId": "example-mail",
@@ -42273,6 +42405,11 @@
         "enum": ["messaging", "sms", "email", "chat", "commerce", "eventSources"],
         "description": "What a Provider serves, as the catalog groups it."
       },
+      "ProviderEnforcement": {
+        "type": "string",
+        "enum": ["probation", "shutdown"],
+        "description": "What the provider is doing about an account's sending."
+      },
       "ProviderLimitSource": {
         "type": "string",
         "enum": ["manual", "provider"],
@@ -42293,7 +42430,7 @@
           "sentLast24h": {
             "type": "integer",
             "format": "int32",
-            "description": "Messages the provider accepted from this Integration in the last 24 hours"
+            "description": "Messages sent through the Connection over the last 24 hours, by every Integration through it: what the provider's own quota counts"
           },
           "warnings": {
             "type": "array",
@@ -42303,7 +42440,7 @@
             "description": "Reasons to review the limit; empty when there is nothing to flag"
           }
         },
-        "description": "The Provider limit as enforced, with the last 24 hours of usage"
+        "description": "The Provider limit as enforced"
       },
       "ProviderLimitValue": {
         "type": "object",
@@ -42333,18 +42470,12 @@
             "description": "Where the ceiling comes from; null when there is none"
           }
         },
-        "description": "One effective ceiling: the lowest of the manual and provider values, manual on a tie"
+        "description": "One effective ceiling: the lowest of the set and the reported value, the set one on a tie"
       },
       "ProviderLimitWarning": {
         "type": "string",
-        "enum": [
-          "unlimited",
-          "providerQuotaUnavailable",
-          "providerStopped",
-          "providerProbation",
-          "providerSandbox"
-        ],
-        "description": "A reason to look at an Integration's Provider limit"
+        "enum": ["unlimited"],
+        "description": "A reason to look at a Connection's Provider limit. What the provider says about the account (its quota, its standing) is `ConnectionStanding`."
       },
       "ProviderMaturity": {
         "type": "string",
@@ -44289,7 +44420,7 @@
             "default": 1
           }
         },
-        "description": "Select a saved Segment. The draft follows the segment's latest version, and Publish pins it.",
+        "description": "Select a saved Segment. The draft follows the segment's latest version, and Publish pins it and refuses an archived segment unless the live version already pins its version (ADR 0326).",
         "additionalProperties": false
       },
       "SegmentUse": {
@@ -47093,6 +47224,14 @@
           },
           "receivedAt": {
             "$ref": "#/components/schemas/Timestamp"
+          },
+          "acknowledgedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When a Member acknowledged this Conflict; only a conflicting delivery has it."
+          },
+          "acknowledgedBy": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The User id of the Member who acknowledged this Conflict; absent once that User is erased."
           }
         },
         "description": "Safe processing details for a verified store order delivery."
@@ -47126,7 +47265,7 @@
       },
       "StoreOrderEventOutcome": {
         "type": "string",
-        "enum": ["pending", "applied", "conflict", "invalid", "failed"],
+        "enum": ["pending", "applied", "conflict", "invalid", "failed", "discarded"],
         "description": "Outcome of one verified store order delivery."
       },
       "SupersededConsentEventProperties": {
@@ -50021,12 +50160,35 @@
           },
           "authorization": {
             "$ref": "#/components/schemas/ConnectionSettings"
+          },
+          "maxPerSecond": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MaxPerSecond"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Provider limit: most messages per second (1 to 10 000) for every Integration through the Connection together; null clears the limit, omit to keep"
+          },
+          "maxPerDay": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MaxPerDay"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Provider limit: most messages per rolling 24 hours (1 to 100 000 000) for every Integration through the Connection together; null clears the limit, omit to keep"
           }
         },
-        "description": "Update the Connection's name. Supplied settings are verified for the same Provider account before saving.",
+        "description": "Update the Connection's name and Provider limit. Supplied settings are verified for the same Provider account before saving.",
         "examples": [
           {
-            "name": "Production SMS"
+            "name": "Production SMS",
+            "maxPerSecond": 10
           }
         ],
         "additionalProperties": false
@@ -50258,28 +50420,6 @@
           },
           "isDefault": {
             "type": "boolean"
-          },
-          "maxPerSecond": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/MaxPerSecond"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep"
-          },
-          "maxPerDay": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/MaxPerDay"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep"
           },
           "config": {
             "$ref": "#/components/schemas/IntegrationConfigInput"

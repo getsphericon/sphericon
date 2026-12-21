@@ -1719,3 +1719,11 @@
   deactivated_by: 1
   created_at: '{{daysAgo 20}}'
   updated_at: '{{daysAgo 7}}'
+# Stranded: its owner.
+- id: 3373000 # fixture: StrandedUnaMembership
+  source: creator
+  user_id: 3373000
+  workspace_id: 3373000
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

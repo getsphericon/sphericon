@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
+	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
@@ -164,6 +165,11 @@ func (_c *OnsiteFormVersionCreate) SetWorkspace(v *Workspace) *OnsiteFormVersion
 // SetOnsiteForm sets the "onsite_form" edge to the OnsiteForm entity.
 func (_c *OnsiteFormVersionCreate) SetOnsiteForm(v *OnsiteForm) *OnsiteFormVersionCreate {
 	return _c.SetOnsiteFormID(v.ID)
+}
+
+// SetSegment sets the "segment" edge to the Segment entity.
+func (_c *OnsiteFormVersionCreate) SetSegment(v *Segment) *OnsiteFormVersionCreate {
+	return _c.SetSegmentID(v.ID)
 }
 
 // Mutation returns the OnsiteFormVersionMutation object of the builder.
@@ -334,10 +340,6 @@ func (_c *OnsiteFormVersionCreate) createSpec() (*OnsiteFormVersion, *sqlgraph.C
 		_spec.SetField(onsiteformversion.FieldAudience, field.TypeEnum, value)
 		_node.Audience = value
 	}
-	if value, ok := _c.mutation.SegmentID(); ok {
-		_spec.SetField(onsiteformversion.FieldSegmentID, field.TypeInt64, value)
-		_node.SegmentID = &value
-	}
 	if value, ok := _c.mutation.SegmentVersion(); ok {
 		_spec.SetField(onsiteformversion.FieldSegmentVersion, field.TypeInt64, value)
 		_node.SegmentVersion = &value
@@ -374,6 +376,23 @@ func (_c *OnsiteFormVersionCreate) createSpec() (*OnsiteFormVersion, *sqlgraph.C
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.OnsiteFormID = nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.SegmentIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   onsiteformversion.SegmentTable,
+			Columns: []string{onsiteformversion.SegmentColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(segment.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.SegmentID = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec

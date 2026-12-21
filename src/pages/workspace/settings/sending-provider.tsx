@@ -287,13 +287,6 @@ function AccountsTable({
           cell: ({ row: { original: account } }) => <AccountStatus account={account} />,
         },
         {
-          id: 'sent',
-          header: t(($) => $.settings.sendingProviders.sentLast24h),
-          meta: { align: 'end' },
-          accessorFn: ({ senders }) =>
-            senders.reduce((sum, sender) => sum + sender.providerLimit.sentLast24h, 0),
-        },
-        {
           id: 'actions',
           header: t(($) => $.table.actions),
           meta: { type: 'actions' },
@@ -311,13 +304,18 @@ function AccountsTable({
 }
 
 // The account's one status: what needs the Member first wins (docs/standards/ui.md, "Status and
-// its details"): refused access, then paused, then what the server flags on its senders.
+// its details"): the hold of its provider, then paused, then what the server flags on its senders.
 function AccountStatus({ account }: { account: ProviderAccount }) {
   const { t } = useTranslation()
-  if (account.senders.some((sender) => sender.authorizationRefused)) {
+  const { hold } = account.connection.standing
+  // A Connection holds its senders for two causes only (ADR 0327): the provider stopped the account
+  // or refused its credentials; the badge names which.
+  if (hold !== null) {
     return (
       <Badge variant="light" color="red">
-        {t(($) => $.settings.sendingProviders.account.accessRefused)}
+        {hold === 'provider_stopped'
+          ? t(($) => $.settings.sendingProviders.account.accessStopped)
+          : t(($) => $.settings.sendingProviders.account.accessRefused)}
       </Badge>
     )
   }

@@ -8,6 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/user"
+	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
 	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/signinjoin"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
@@ -86,16 +87,21 @@ func (a *Module) JoinByLinkIn(ctx context.Context, tx *ent.Client, u *ent.User, 
 		return ws, nil
 	}
 
-	joined, err := a.mods.Memberships.AddByLinkIn(ctx, ts, u.ID)
+	inserted, err := a.mods.Memberships.AddByLinkIn(ctx, ts, u.ID)
 	if err != nil {
 		return nil, err
+	}
+	if !inserted {
+		// A concurrent join of the same person made the Membership first: it is the one that
+		// recorded the join, so this one joins nothing, as for a member found above.
+		return ws, nil
 	}
 	// Someone admitted by a link is not a public sign-up: the Sign-up survey is never asked of them.
 	if err := clearSurveyDue(ctx, tx, u.ID); err != nil {
 		return nil, err
 	}
 	diff := map[string]any{
-		membership.FieldRole:    events.Became(string(joined.Role)),
+		membership.FieldRole:    events.Became(string(memberships.LinkRole)),
 		joinlink.FieldCreatedBy: events.Became(link.CreatedBy),
 		// The creator's choice as of this link: the Notice reads it from the entry, not from the
 		// Workspace's current link, which may have replaced this one by then.

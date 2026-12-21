@@ -1,6 +1,7 @@
 package sources_test
 
 import (
+	"fmt"
 	"net/http"
 	"strings"
 	"sync"
@@ -10,6 +11,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/eventsourceinput"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -42,7 +44,7 @@ func TestIdentifyReplayPreservesLaterAttributesAndVisitorBinding(t *testing.T) {
 	assert.Equal(t, &other.ID, bound.ContactID)
 }
 
-func TestIdentifyReplayExpiresSevenDaysAfterSuccess(t *testing.T) {
+func TestIdentifyReplayExpiresThirtyDaysAfterSuccess(t *testing.T) {
 	clock := testhelper.NewClock(intakeNow)
 	env := setup(t, testhelper.WithClock(clock.Now))
 	first := delivery{path: rudderPath, key: rudderKey, body: `{
@@ -53,9 +55,14 @@ func TestIdentifyReplayExpiresSevenDaysAfterSuccess(t *testing.T) {
 		"type":"identify","messageId":"expiry-correction","userId":"user-1","traits":{"firstName":"Corrected"}
 	}`})
 
-	clock.Advance(7*24*time.Hour - time.Second)
+	clock.Advance(20 * 24 * time.Hour)
 	deliverOK(t, env, first)
 	corrected := starkContact(t, env, "user-1")
+	assert.Equal(t, new("Corrected"), corrected.FirstName)
+
+	clock.Advance(10*24*time.Hour - time.Second)
+	deliverOK(t, env, first)
+	corrected = starkContact(t, env, "user-1")
 	assert.Equal(t, new("Corrected"), corrected.FirstName)
 
 	clock.Advance(time.Second)
@@ -130,7 +137,7 @@ func TestIdentifyReplayCleanupRemovesExpiredReceipts(t *testing.T) {
 		"type":"identify","messageId":"still-current","userId":"user-1"
 	}`})
 
-	clock.Advance(7*24*time.Hour - time.Hour)
+	clock.Advance(30*24*time.Hour - time.Hour)
 	args := jobs.PruneEventSourceIdentifiesArgs{}
 	env.EnqueueJob(t, args)
 	env.PerformEnqueuedJobs(t, args)
@@ -138,4 +145,40 @@ func TestIdentifyReplayCleanupRemovesExpiredReceipts(t *testing.T) {
 	receipts, err := env.DB.Scoped(fixtures.StarkID).EventSourceIdentify().Query().Only(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, intakeNow.Add(time.Hour), receipts.CreatedAt.UTC())
+}
+
+func TestAnInputsLastDeliveryIsWrittenAtMostOnceAMinute(t *testing.T) {
+	clock := testhelper.NewClock(intakeNow)
+	env := setup(t, testhelper.WithClock(clock.Now))
+	lastDelivered := func() time.Time {
+		t.Helper()
+		inputs, err := env.DB.Scoped(fixtures.StarkID).EventSourceInput().Query().
+			Where(eventsourceinput.LastDeliveredAtNotNil()).All(t.Context())
+		require.NoError(t, err)
+		require.NotEmpty(t, inputs)
+		latest := time.Time{}
+		for _, in := range inputs {
+			if in.LastDeliveredAt.After(latest) {
+				latest = *in.LastDeliveredAt
+			}
+		}
+		return latest.UTC()
+	}
+	send := func(id string) {
+		deliverOK(t, env, delivery{path: rudderPath, key: rudderKey, body: `{
+			"type":"identify","messageId":"` + id + `","userId":"user-1"
+		}`})
+	}
+	send("first")
+	assert.Equal(t, intakeNow, lastDelivered())
+
+	for i := range 5 {
+		clock.Advance(10 * time.Second)
+		send(fmt.Sprintf("within-%d", i))
+	}
+	assert.Equal(t, intakeNow, lastDelivered(), "deliveries within a minute leave the moment as it was")
+
+	clock.Advance(11 * time.Second)
+	send("after")
+	assert.Equal(t, intakeNow.Add(61*time.Second), lastDelivered())
 }

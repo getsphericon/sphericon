@@ -1717,3 +1717,12 @@
   updated_at: '{{daysAgo 20}}'
   email_verified_at: '{{daysAgo 20}}'
   email_proven_at: '{{daysAgo 20}}'
+# Stranded's owner.
+- id: 3373000 # fixture: StrandedOwnerUna
+  name: Una
+  email: una@stranded.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'

@@ -986,7 +986,7 @@ var (
 		{Name: "sent_at", Type: field.TypeTime, Nullable: true},
 		{Name: "failed_at", Type: field.TypeTime, Nullable: true},
 		{Name: "cancelled_at", Type: field.TypeTime, Nullable: true},
-		{Name: "hold_reason", Type: field.TypeEnum, Nullable: true, Enums: []string{"workspace_suspended", "workspace_pending_deletion", "staff_hold", "no_integration", "unverified_domain", "provider_stopped", "provider_refused", "high_bounces", "content_refused"}},
+		{Name: "hold_reason", Type: field.TypeEnum, Nullable: true, Enums: []string{"workspace_suspended", "workspace_pending_deletion", "staff_hold", "no_integration", "no_connection", "unverified_domain", "provider_stopped", "provider_refused", "high_bounces", "content_refused"}},
 		{Name: "bounce_held_at", Type: field.TypeTime, Nullable: true},
 		{Name: "bounces_accepted_at", Type: field.TypeTime, Nullable: true},
 		{Name: "content_held_at", Type: field.TypeTime, Nullable: true},
@@ -1353,12 +1353,13 @@ var (
 		{Name: "can_change_authorization", Type: field.TypeBool},
 		{Name: "can_set_pause", Type: field.TypeBool},
 		{Name: "can_delete", Type: field.TypeBool},
+		{Name: "max_per_second", Type: field.TypeInt, Nullable: true},
+		{Name: "max_per_day", Type: field.TypeInt, Nullable: true},
 		{Name: "external_account", Type: field.TypeString, Nullable: true},
 		{Name: "order_subscription_url", Type: field.TypeString, Nullable: true},
 		{Name: "order_subscription_state", Type: field.TypeEnum, Enums: []string{"inactive", "registering", "active", "releasing"}},
 		{Name: "order_subscription_since", Type: field.TypeTime, Nullable: true},
 		{Name: "last_store_sync_at", Type: field.TypeTime, Nullable: true},
-		{Name: "last_order_conflict_at", Type: field.TypeTime, Nullable: true},
 		{Name: "authorization_encrypted", Type: field.TypeString},
 		{Name: "customer_import_mode", Type: field.TypeEnum, Enums: []string{"disabled", "all", "manual"}},
 		{Name: "customer_import_fields", Type: field.TypeJSON, Nullable: true},
@@ -1378,7 +1379,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "connections_workspaces_connections",
-				Columns:    []*schema.Column{ConnectionsColumns[27]},
+				Columns:    []*schema.Column{ConnectionsColumns[28]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -1387,12 +1388,12 @@ var (
 			{
 				Name:    "connection_workspace_id_name_id",
 				Unique:  false,
-				Columns: []*schema.Column{ConnectionsColumns[27], ConnectionsColumns[4], ConnectionsColumns[0]},
+				Columns: []*schema.Column{ConnectionsColumns[28], ConnectionsColumns[4], ConnectionsColumns[0]},
 			},
 			{
 				Name:    "connections_active_external_account",
 				Unique:  true,
-				Columns: []*schema.Column{ConnectionsColumns[5], ConnectionsColumns[12]},
+				Columns: []*schema.Column{ConnectionsColumns[5], ConnectionsColumns[14]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "discarded_at IS NULL AND external_account IS NOT NULL",
 				},
@@ -1434,6 +1435,48 @@ var (
 				Name:    "connectionlimiter_workspace_id_connection_id",
 				Unique:  false,
 				Columns: []*schema.Column{ConnectionLimitersColumns[7], ConnectionLimitersColumns[6]},
+			},
+		},
+	}
+	// ConnectionProviderStateColumns holds the columns for the "connection_provider_state" table.
+	ConnectionProviderStateColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "provider_max_per_second", Type: field.TypeInt, Nullable: true},
+		{Name: "provider_max_per_day", Type: field.TypeInt, Nullable: true},
+		{Name: "provider_enforcement", Type: field.TypeEnum, Nullable: true, Enums: []string{"probation", "shutdown"}},
+		{Name: "provider_sandbox", Type: field.TypeBool},
+		{Name: "provider_refused_at", Type: field.TypeTime, Nullable: true},
+		{Name: "provider_quota_checked_at", Type: field.TypeTime, Nullable: true},
+		{Name: "provider_quota_failed_at", Type: field.TypeTime, Nullable: true},
+		{Name: "connection_id", Type: field.TypeInt64, Unique: true},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// ConnectionProviderStateTable holds the schema information for the "connection_provider_state" table.
+	ConnectionProviderStateTable = &schema.Table{
+		Name:       "connection_provider_state",
+		Columns:    ConnectionProviderStateColumns,
+		PrimaryKey: []*schema.Column{ConnectionProviderStateColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "connection_provider_state_connections_provider_state",
+				Columns:    []*schema.Column{ConnectionProviderStateColumns[10]},
+				RefColumns: []*schema.Column{ConnectionsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "connection_provider_state_workspaces_connection_provider_states",
+				Columns:    []*schema.Column{ConnectionProviderStateColumns[11]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "connectionproviderstate_workspace_id_connection_id",
+				Unique:  false,
+				Columns: []*schema.Column{ConnectionProviderStateColumns[11], ConnectionProviderStateColumns[10]},
 			},
 		},
 	}
@@ -2956,8 +2999,6 @@ var (
 		{Name: "ingest_key", Type: field.TypeString, Unique: true},
 		{Name: "enabled", Type: field.TypeBool},
 		{Name: "is_default", Type: field.TypeBool, Default: false},
-		{Name: "max_per_second", Type: field.TypeInt, Nullable: true},
-		{Name: "max_per_day", Type: field.TypeInt, Nullable: true},
 		{Name: "connection_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
@@ -2969,13 +3010,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "integrations_connections_integrations",
-				Columns:    []*schema.Column{IntegrationsColumns[15]},
+				Columns:    []*schema.Column{IntegrationsColumns[13]},
 				RefColumns: []*schema.Column{ConnectionsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "integrations_workspaces_integrations",
-				Columns:    []*schema.Column{IntegrationsColumns[16]},
+				Columns:    []*schema.Column{IntegrationsColumns[14]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -2984,17 +3025,17 @@ var (
 			{
 				Name:    "integration_workspace_id_connection_id",
 				Unique:  false,
-				Columns: []*schema.Column{IntegrationsColumns[16], IntegrationsColumns[15]},
+				Columns: []*schema.Column{IntegrationsColumns[14], IntegrationsColumns[13]},
 			},
 			{
 				Name:    "integration_workspace_id_created_at_id",
 				Unique:  false,
-				Columns: []*schema.Column{IntegrationsColumns[16], IntegrationsColumns[1], IntegrationsColumns[0]},
+				Columns: []*schema.Column{IntegrationsColumns[14], IntegrationsColumns[1], IntegrationsColumns[0]},
 			},
 			{
 				Name:    "integration_workspace_id_channel",
 				Unique:  true,
-				Columns: []*schema.Column{IntegrationsColumns[16], IntegrationsColumns[6]},
+				Columns: []*schema.Column{IntegrationsColumns[14], IntegrationsColumns[6]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "is_default AND discarded_at IS NULL",
 				},
@@ -3007,13 +3048,6 @@ var (
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "last_delivery_notice_at", Type: field.TypeTime, Nullable: true},
-		{Name: "provider_max_per_second", Type: field.TypeInt, Nullable: true},
-		{Name: "provider_max_per_day", Type: field.TypeInt, Nullable: true},
-		{Name: "provider_enforcement", Type: field.TypeEnum, Nullable: true, Enums: []string{"probation", "shutdown"}},
-		{Name: "provider_sandbox", Type: field.TypeBool, Default: false},
-		{Name: "provider_refused_at", Type: field.TypeTime, Nullable: true},
-		{Name: "provider_quota_checked_at", Type: field.TypeTime, Nullable: true},
-		{Name: "provider_quota_failed_at", Type: field.TypeTime, Nullable: true},
 		{Name: "integration_id", Type: field.TypeInt64, Unique: true},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
@@ -3025,13 +3059,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "integration_provider_state_integrations_provider_state",
-				Columns:    []*schema.Column{IntegrationProviderStateColumns[11]},
+				Columns:    []*schema.Column{IntegrationProviderStateColumns[4]},
 				RefColumns: []*schema.Column{IntegrationsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "integration_provider_state_workspaces_integration_provider_states",
-				Columns:    []*schema.Column{IntegrationProviderStateColumns[12]},
+				Columns:    []*schema.Column{IntegrationProviderStateColumns[5]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -3040,7 +3074,7 @@ var (
 			{
 				Name:    "integrationproviderstate_workspace_id_integration_id",
 				Unique:  false,
-				Columns: []*schema.Column{IntegrationProviderStateColumns[12], IntegrationProviderStateColumns[11]},
+				Columns: []*schema.Column{IntegrationProviderStateColumns[5], IntegrationProviderStateColumns[4]},
 			},
 		},
 	}
@@ -3094,6 +3128,11 @@ var (
 				Name:    "invitation_invited_by",
 				Unique:  false,
 				Columns: []*schema.Column{InvitationsColumns[8]},
+			},
+			{
+				Name:    "invitation_token_hash",
+				Unique:  true,
+				Columns: []*schema.Column{InvitationsColumns[5]},
 			},
 		},
 	}
@@ -3717,9 +3756,9 @@ var (
 		{Name: "published_at", Type: field.TypeTime, Nullable: true},
 		{Name: "completion_deadline", Type: field.TypeTime, Nullable: true},
 		{Name: "audience", Type: field.TypeEnum, Enums: []string{"everyone", "anonymous", "known", "inSegment", "notInSegment"}},
-		{Name: "segment_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "segment_version", Type: field.TypeInt64, Nullable: true},
 		{Name: "onsite_form_id", Type: field.TypeInt64},
+		{Name: "segment_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
 	// OnsiteFormVersionsTable holds the schema information for the "onsite_form_versions" table.
@@ -3730,9 +3769,15 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "onsite_form_versions_onsite_forms_versions",
-				Columns:    []*schema.Column{OnsiteFormVersionsColumns[12]},
+				Columns:    []*schema.Column{OnsiteFormVersionsColumns[11]},
 				RefColumns: []*schema.Column{OnsiteFormsColumns[0]},
 				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "onsite_form_versions_segments_segment",
+				Columns:    []*schema.Column{OnsiteFormVersionsColumns[12]},
+				RefColumns: []*schema.Column{SegmentsColumns[0]},
+				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "onsite_form_versions_workspaces_onsite_form_versions",
@@ -3745,12 +3790,12 @@ var (
 			{
 				Name:    "onsite_form_versions_workspace_id_onsite_form_id_version",
 				Unique:  true,
-				Columns: []*schema.Column{OnsiteFormVersionsColumns[13], OnsiteFormVersionsColumns[12], OnsiteFormVersionsColumns[3]},
+				Columns: []*schema.Column{OnsiteFormVersionsColumns[13], OnsiteFormVersionsColumns[11], OnsiteFormVersionsColumns[3]},
 			},
 			{
 				Name:    "onsite_form_versions_one_live",
 				Unique:  true,
-				Columns: []*schema.Column{OnsiteFormVersionsColumns[13], OnsiteFormVersionsColumns[12]},
+				Columns: []*schema.Column{OnsiteFormVersionsColumns[13], OnsiteFormVersionsColumns[11]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "publication_state = 'live'",
 				},
@@ -3758,10 +3803,15 @@ var (
 			{
 				Name:    "onsite_form_versions_one_draft",
 				Unique:  true,
-				Columns: []*schema.Column{OnsiteFormVersionsColumns[13], OnsiteFormVersionsColumns[12]},
+				Columns: []*schema.Column{OnsiteFormVersionsColumns[13], OnsiteFormVersionsColumns[11]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "publication_state = 'draft'",
 				},
+			},
+			{
+				Name:    "onsiteformversion_workspace_id_segment_id",
+				Unique:  false,
+				Columns: []*schema.Column{OnsiteFormVersionsColumns[13], OnsiteFormVersionsColumns[12]},
 			},
 		},
 	}
@@ -4343,44 +4393,6 @@ var (
 		Columns:    PrivateRelayRangesColumns,
 		PrimaryKey: []*schema.Column{PrivateRelayRangesColumns[0]},
 	}
-	// ProviderLimitersColumns holds the columns for the "provider_limiters" table.
-	ProviderLimitersColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt64, Increment: true},
-		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
-		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
-		{Name: "second_tokens", Type: field.TypeFloat64, Nullable: true},
-		{Name: "day_tokens", Type: field.TypeFloat64, Nullable: true},
-		{Name: "refilled_at", Type: field.TypeTime},
-		{Name: "integration_id", Type: field.TypeInt64, Unique: true},
-		{Name: "workspace_id", Type: field.TypeInt64},
-	}
-	// ProviderLimitersTable holds the schema information for the "provider_limiters" table.
-	ProviderLimitersTable = &schema.Table{
-		Name:       "provider_limiters",
-		Columns:    ProviderLimitersColumns,
-		PrimaryKey: []*schema.Column{ProviderLimitersColumns[0]},
-		ForeignKeys: []*schema.ForeignKey{
-			{
-				Symbol:     "provider_limiters_integrations_provider_limiter",
-				Columns:    []*schema.Column{ProviderLimitersColumns[6]},
-				RefColumns: []*schema.Column{IntegrationsColumns[0]},
-				OnDelete:   schema.Cascade,
-			},
-			{
-				Symbol:     "provider_limiters_workspaces_provider_limiters",
-				Columns:    []*schema.Column{ProviderLimitersColumns[7]},
-				RefColumns: []*schema.Column{WorkspacesColumns[0]},
-				OnDelete:   schema.NoAction,
-			},
-		},
-		Indexes: []*schema.Index{
-			{
-				Name:    "providerlimiter_workspace_id_integration_id",
-				Unique:  false,
-				Columns: []*schema.Column{ProviderLimitersColumns[7], ProviderLimitersColumns[6]},
-			},
-		},
-	}
 	// ProviderOauthAttemptsColumns holds the columns for the "provider_oauth_attempts" table.
 	ProviderOauthAttemptsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -4894,7 +4906,6 @@ var (
 		{Name: "id", Type: field.TypeInt64, Increment: true},
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
-		{Name: "segment_id", Type: field.TypeInt64},
 		{Name: "member_id", Type: field.TypeInt64},
 		{Name: "user_id", Type: field.TypeInt64},
 		{Name: "actor_name", Type: field.TypeString, Nullable: true},
@@ -4906,6 +4917,7 @@ var (
 		{Name: "total", Type: field.TypeInt},
 		{Name: "erased", Type: field.TypeInt},
 		{Name: "kept", Type: field.TypeInt},
+		{Name: "segment_id", Type: field.TypeInt64},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
 	// SegmentErasuresTable holds the schema information for the "segment_erasures" table.
@@ -4914,6 +4926,12 @@ var (
 		Columns:    SegmentErasuresColumns,
 		PrimaryKey: []*schema.Column{SegmentErasuresColumns[0]},
 		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "segment_erasures_segments_segment",
+				Columns:    []*schema.Column{SegmentErasuresColumns[14]},
+				RefColumns: []*schema.Column{SegmentsColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
 			{
 				Symbol:     "segment_erasures_workspaces_segment_erasures",
 				Columns:    []*schema.Column{SegmentErasuresColumns[15]},
@@ -4933,7 +4951,7 @@ var (
 			{
 				Name:    "segmenterasure_workspace_id_segment_id_id",
 				Unique:  false,
-				Columns: []*schema.Column{SegmentErasuresColumns[15], SegmentErasuresColumns[3], SegmentErasuresColumns[0]},
+				Columns: []*schema.Column{SegmentErasuresColumns[15], SegmentErasuresColumns[14], SegmentErasuresColumns[0]},
 			},
 		},
 	}
@@ -5023,14 +5041,9 @@ var (
 		},
 		Indexes: []*schema.Index{
 			{
-				Name:    "segment_versions_by_number",
+				Name:    "segment_versions_by_workspace_number",
 				Unique:  true,
-				Columns: []*schema.Column{SegmentVersionsColumns[10], SegmentVersionsColumns[3]},
-			},
-			{
-				Name:    "segmentversion_workspace_id_segment_id",
-				Unique:  false,
-				Columns: []*schema.Column{SegmentVersionsColumns[13], SegmentVersionsColumns[10]},
+				Columns: []*schema.Column{SegmentVersionsColumns[13], SegmentVersionsColumns[10], SegmentVersionsColumns[3]},
 			},
 			{
 				Name:    "segmentversion_user_id",
@@ -5439,8 +5452,10 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "delivery_key", Type: field.TypeString},
 		{Name: "normalized_order", Type: field.TypeBytes, Nullable: true},
-		{Name: "processing_state", Type: field.TypeEnum, Enums: []string{"pending", "applied", "conflict", "invalid", "failed"}},
+		{Name: "processing_state", Type: field.TypeEnum, Enums: []string{"pending", "applied", "conflict", "invalid", "failed", "discarded"}},
+		{Name: "conflict_acknowledged_at", Type: field.TypeTime, Nullable: true},
 		{Name: "connection_id", Type: field.TypeInt64},
+		{Name: "conflict_acknowledged_by", Type: field.TypeInt64, Nullable: true},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
 	// StoreOrderEventsTable holds the schema information for the "store_order_events" table.
@@ -5451,13 +5466,19 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "store_order_events_connections_store_order_events",
-				Columns:    []*schema.Column{StoreOrderEventsColumns[6]},
+				Columns:    []*schema.Column{StoreOrderEventsColumns[7]},
 				RefColumns: []*schema.Column{ConnectionsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
+				Symbol:     "store_order_events_users_conflict_acknowledger",
+				Columns:    []*schema.Column{StoreOrderEventsColumns[8]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
 				Symbol:     "store_order_events_workspaces_store_order_events",
-				Columns:    []*schema.Column{StoreOrderEventsColumns[7]},
+				Columns:    []*schema.Column{StoreOrderEventsColumns[9]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -5466,12 +5487,33 @@ var (
 			{
 				Name:    "storeorderevent_workspace_id_connection_id_delivery_key",
 				Unique:  true,
-				Columns: []*schema.Column{StoreOrderEventsColumns[7], StoreOrderEventsColumns[6], StoreOrderEventsColumns[3]},
+				Columns: []*schema.Column{StoreOrderEventsColumns[9], StoreOrderEventsColumns[7], StoreOrderEventsColumns[3]},
 			},
 			{
 				Name:    "storeorderevent_workspace_id_connection_id_id",
 				Unique:  false,
-				Columns: []*schema.Column{StoreOrderEventsColumns[7], StoreOrderEventsColumns[6], StoreOrderEventsColumns[0]},
+				Columns: []*schema.Column{StoreOrderEventsColumns[9], StoreOrderEventsColumns[7], StoreOrderEventsColumns[0]},
+			},
+			{
+				Name:    "storeorderevent_conflict_acknowledged_by",
+				Unique:  false,
+				Columns: []*schema.Column{StoreOrderEventsColumns[8]},
+			},
+			{
+				Name:    "storeorderevent_workspace_id_connection_id",
+				Unique:  false,
+				Columns: []*schema.Column{StoreOrderEventsColumns[9], StoreOrderEventsColumns[7]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "processing_state = 'failed' OR (processing_state = 'conflict' AND conflict_acknowledged_at IS NULL)",
+				},
+			},
+			{
+				Name:    "storeorderevent_updated_at",
+				Unique:  false,
+				Columns: []*schema.Column{StoreOrderEventsColumns[2]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "processing_state IN ('applied', 'invalid', 'discarded') OR (processing_state = 'conflict' AND conflict_acknowledged_at IS NOT NULL)",
+				},
 			},
 		},
 	}
@@ -6348,6 +6390,7 @@ var (
 		ConfirmationsTable,
 		ConnectionsTable,
 		ConnectionLimitersTable,
+		ConnectionProviderStateTable,
 		ConsentRecordsTable,
 		ConsentStampsTable,
 		ContactsTable,
@@ -6408,7 +6451,6 @@ var (
 		PasskeyChallengesTable,
 		PendingSignupsTable,
 		PrivateRelayRangesTable,
-		ProviderLimitersTable,
 		ProviderOauthAttemptsTable,
 		RecipientDomainsTable,
 		RecoveryCodesTable,
@@ -6574,6 +6616,11 @@ func init() {
 	ConnectionLimitersTable.ForeignKeys[1].RefTable = WorkspacesTable
 	ConnectionLimitersTable.Annotation = &entsql.Annotation{
 		Table: "connection_limiters",
+	}
+	ConnectionProviderStateTable.ForeignKeys[0].RefTable = ConnectionsTable
+	ConnectionProviderStateTable.ForeignKeys[1].RefTable = WorkspacesTable
+	ConnectionProviderStateTable.Annotation = &entsql.Annotation{
+		Table: "connection_provider_state",
 	}
 	ConsentRecordsTable.ForeignKeys[0].RefTable = LegalDocumentVersionsTable
 	ConsentRecordsTable.ForeignKeys[1].RefTable = UsersTable
@@ -6810,7 +6857,8 @@ func init() {
 		Table: "onsite_form_daily_figures",
 	}
 	OnsiteFormVersionsTable.ForeignKeys[0].RefTable = OnsiteFormsTable
-	OnsiteFormVersionsTable.ForeignKeys[1].RefTable = WorkspacesTable
+	OnsiteFormVersionsTable.ForeignKeys[1].RefTable = SegmentsTable
+	OnsiteFormVersionsTable.ForeignKeys[2].RefTable = WorkspacesTable
 	OnsiteFormVersionsTable.Annotation = &entsql.Annotation{
 		Table: "onsite_form_versions",
 	}
@@ -6862,11 +6910,6 @@ func init() {
 	}
 	PrivateRelayRangesTable.Annotation = &entsql.Annotation{
 		Table: "private_relay_ranges",
-	}
-	ProviderLimitersTable.ForeignKeys[0].RefTable = IntegrationsTable
-	ProviderLimitersTable.ForeignKeys[1].RefTable = WorkspacesTable
-	ProviderLimitersTable.Annotation = &entsql.Annotation{
-		Table: "provider_limiters",
 	}
 	ProviderOauthAttemptsTable.ForeignKeys[0].RefTable = WorkspacesTable
 	ProviderOauthAttemptsTable.Annotation = &entsql.Annotation{
@@ -6925,7 +6968,8 @@ func init() {
 	SegmentAuthorsTable.Annotation = &entsql.Annotation{
 		Table: "segment_authors",
 	}
-	SegmentErasuresTable.ForeignKeys[0].RefTable = WorkspacesTable
+	SegmentErasuresTable.ForeignKeys[0].RefTable = SegmentsTable
+	SegmentErasuresTable.ForeignKeys[1].RefTable = WorkspacesTable
 	SegmentErasuresTable.Annotation = &entsql.Annotation{
 		Table: "segment_erasures",
 	}
@@ -6986,7 +7030,8 @@ func init() {
 		Table: "start_tokens",
 	}
 	StoreOrderEventsTable.ForeignKeys[0].RefTable = ConnectionsTable
-	StoreOrderEventsTable.ForeignKeys[1].RefTable = WorkspacesTable
+	StoreOrderEventsTable.ForeignKeys[1].RefTable = UsersTable
+	StoreOrderEventsTable.ForeignKeys[2].RefTable = WorkspacesTable
 	StoreOrderEventsTable.Annotation = &entsql.Annotation{
 		Table: "store_order_events",
 	}

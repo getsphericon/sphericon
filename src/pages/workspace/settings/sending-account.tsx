@@ -26,7 +26,9 @@ import { hasErrorStatus } from '../../../utils/apiErrors.ts'
 import { catalogEntry } from '../../../utils/catalogEntry.ts'
 import { can } from '../../../utils/permissions.ts'
 import { accountSenders } from './accountSenders.ts'
+import { AccountStanding } from './AccountStanding.tsx'
 import { ConnectionActions } from './ConnectionActions.tsx'
+import { ConnectionLimit } from './ConnectionLimit.tsx'
 import { SendingAccountAccess } from './SendingAccountAccess.tsx'
 import type { SendingAccountSectionProps } from './SendingAccountSection.tsx'
 import { SendingAccountSenders } from './SendingAccountSenders.tsx'
@@ -181,7 +183,7 @@ function AccountSections({
     canCheck: canManage,
     bot: senders.find((sender) => sender.channel === 'telegram' && sender.enabled),
   })
-  const refused = senders.some((record) => record.authorizationRefused)
+  const refused = connection.standing.refusedAt !== null
   return (
     <Stack gap="lg">
       <StatusLine
@@ -199,6 +201,8 @@ function AccountSections({
         </Text>
         {connection.managed && <Text size="sm">{t(($) => $.settings.connections.managed)}</Text>}
       </StatusLine>
+      <AccountStanding standing={connection.standing} />
+      <ConnectionLimit workspaceId={workspace.id} connection={connection} canManage={canManage} />
       {provider && <ProviderAbout workspaceId={workspace.id} provider={provider} />}
       <SendingAccountAccess {...section} access={access} />
       <QueryBoundary

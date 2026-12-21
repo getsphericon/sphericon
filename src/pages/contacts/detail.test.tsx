@@ -523,14 +523,7 @@ const BOT: SiteIntegrationResource = {
   provider: 'telegram',
   enabled: true,
   isDefault: false,
-  maxPerSecond: null,
-  maxPerDay: null,
-  providerLimit: {
-    perSecond: { limit: 30, source: 'provider' },
-    perDay: { limit: null, source: null },
-    sentLast24h: 0,
-    warnings: [],
-  },
+  connectionHold: null,
   config: {
     kind: 'generic',
     providerId: 'telegram',

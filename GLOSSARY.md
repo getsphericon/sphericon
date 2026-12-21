@@ -1099,7 +1099,7 @@ archiving (a Rule is deleted instead) stay on the object. Today the Automation, 
 the On-site form and the **Broadcast series**. They share one lifecycle: an edit writes the draft, Publish makes it live,
 **Revert** drops it, Deactivate stops the object, and Archive makes it inactive too, so restoring it
 never re-arms a send or brings a form back onto a site.
-A Broadcast is not one: a scheduled Broadcast holds a copy of its Condition instead.
+A Broadcast is not one: past draft it holds a pinned **Segment version** of its audience instead.
 _Avoid_: Versioned entity, revisioned object, publishable
 
 **Operation effect**:

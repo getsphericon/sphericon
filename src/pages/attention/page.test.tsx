@@ -199,15 +199,15 @@ test('each item says what is wrong and links to where it is fixed', async () => 
   await expect.element(screen.getByText(/sent its daily sending limit/)).toBeInTheDocument()
 })
 
-test('a refused integration links to the form that saves its credentials', async () => {
+test('a refused connection links to the page that saves its credentials', async () => {
   serveSenders(testId(8))
   worker.use(
     handleSiteAttentionGet({
       body: {
         items: [
           attentionItem(
-            { kind: 'integrationProviderRefused', severity: 'blocked' },
-            testId(8),
+            { kind: 'connectionProviderRefused', severity: 'blocked' },
+            sendingAccount.id,
             'Twilio (+15017250604)',
           ),
         ],
@@ -218,9 +218,11 @@ test('a refused integration links to the form that saves its credentials', async
   const { screen } = await renderWithRouter(<AttentionPage />, mount)
 
   await expect
-    .element(screen.getByText(/Twilio \(\+15017250604\)'s credentials or account were refused/))
+    .element(
+      screen.getByText(/The credentials or account of Twilio \(\+15017250604\) were refused/),
+    )
     .toBeInTheDocument()
-  const link = screen.getByRole('link', { name: 'Save its credentials' })
+  const link = screen.getByRole('link', { name: 'Open the connection' })
   await expect.element(link).toBeVisible()
   expect(linkTarget(link.element())).toEqual({
     path: accountPage,
@@ -228,20 +230,22 @@ test('a refused integration links to the form that saves its credentials', async
   })
 })
 
-test('refused integrations in one row each link to their own credentials', async () => {
-  serveSenders(testId(8), testId(9))
+test('refused connections in one row each link to their own page', async () => {
+  const twilio = connection(50, 'smtp', { name: 'Twilio' })
+  const news = connection(51, 'smtp', { name: 'News bot' })
   worker.use(
+    handleSiteConnectionsList({ body: [twilio, news] }),
     handleSiteAttentionGet({
       body: {
         items: [
           attentionItem(
-            { kind: 'integrationProviderRefused', severity: 'blocked' },
-            testId(8),
+            { kind: 'connectionProviderRefused', severity: 'blocked' },
+            twilio.id,
             'Twilio',
           ),
           attentionItem(
-            { kind: 'integrationProviderRefused', severity: 'blocked' },
-            testId(9),
+            { kind: 'connectionProviderRefused', severity: 'blocked' },
+            news.id,
             'News bot',
           ),
         ],
@@ -252,18 +256,18 @@ test('refused integrations in one row each link to their own credentials', async
   const { screen } = await renderWithRouter(<AttentionPage />, mount)
 
   await expect
-    .element(screen.getByText(/The credentials of 2 integrations were refused/))
+    .element(screen.getByText(/The credentials of 2 connections were refused/))
     .toBeInTheDocument()
-  const news = screen.getByRole('link', { name: 'News bot' })
-  const twilio = screen.getByRole('link', { name: 'Twilio' })
-  await expect.element(news).toBeVisible()
-  await expect.element(twilio).toBeVisible()
-  expect(linkTarget(news.element())).toEqual({
-    path: accountPage,
+  const newsLink = screen.getByRole('link', { name: 'News bot' })
+  const twilioLink = screen.getByRole('link', { name: 'Twilio' })
+  await expect.element(newsLink).toBeVisible()
+  await expect.element(twilioLink).toBeVisible()
+  expect(linkTarget(newsLink.element())).toEqual({
+    path: `/workspaces/101/settings/sending-providers/smtp/accounts/${news.id}`,
     search: {},
   })
-  expect(linkTarget(twilio.element())).toEqual({
-    path: accountPage,
+  expect(linkTarget(twilioLink.element())).toEqual({
+    path: `/workspaces/101/settings/sending-providers/smtp/accounts/${twilio.id}`,
     search: {},
   })
 })
@@ -617,21 +621,18 @@ test('grouped items held for an unverified domain name each object and link once
     .toHaveAttribute('href', '/workspaces/101/settings/domains')
 })
 
-// An Integration's item opens the settings of the Channel it sends on, where its provider is.
-test('a stopped Integration opens its sender in Sending providers', async () => {
+// A Connection's item opens its page, where its limits and its provider's standing are.
+test('a Connection that sent its Provider limit opens its page', async () => {
   serveSenders(testId(1))
   worker.use(
     handleSiteAttentionGet({
       body: {
         items: [
-          {
-            ...attentionItem(
-              { kind: 'providerLimitSpent', severity: 'degraded' },
-              testId(1),
-              'Twilio',
-            ),
-            subject: { type: 'integration', id: testId(1), name: 'Twilio', channel: 'sms' },
-          },
+          attentionItem(
+            { kind: 'providerLimitSpent', severity: 'degraded' },
+            sendingAccount.id,
+            'Twilio',
+          ),
         ],
       },
     }),
@@ -639,7 +640,7 @@ test('a stopped Integration opens its sender in Sending providers', async () => 
 
   const { screen } = await renderWithRouter(<AttentionPage />, mount)
 
-  const link = screen.getByRole('link', { name: 'Open sending provider' })
+  const link = screen.getByRole('link', { name: 'Open the connection' })
   await expect.element(link).toBeVisible()
   expect(linkTarget(link.element())).toEqual({
     path: accountPage,

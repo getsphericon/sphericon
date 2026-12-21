@@ -259,8 +259,8 @@ export default interface Resources {
         "broadcast": "Open the broadcast",
         "channel": "Open sending provider",
         "checkInbound": "Check its inbound settings",
+        "connection": "Open the connection",
         "consentStatement": "State that the list agreed",
-        "credentials": "Save its credentials",
         "domains": "Open domains",
         "eventSources": "Open event sources",
         "inbound": "Set its inbound adapter",
@@ -290,6 +290,22 @@ export default interface Resources {
           "detailContentRefusals": "{{refused, number}} texts were refused for their content, {{sent, number}} were sent, and {{left, number}} recipients are left. Open the broadcast to continue or cancel it.",
           "title": "{{name}} is on hold" | "{{count, number}} broadcasts are on hold"
         },
+        "connectionProviderProbation": {
+          "detail": "Its integrations still send, but if the bounce or complaint rate stays high, the provider may stop the account. Keep bounces and complaints low." | "Their integrations still send, but if the bounce or complaint rate of one stays high, the provider may stop it. Keep bounces and complaints low.",
+          "title": "Your provider has put the account of {{name}} under review" | "Your providers have put the accounts of {{count, number}} connections under review"
+        },
+        "connectionProviderRefused": {
+          "detail": "Nothing sends through its integrations until it is saved again with working credentials" | "Nothing sends through their integrations until each is saved again with working credentials",
+          "title": "The credentials or account of {{name}} were refused by its provider" | "The credentials of {{count, number}} connections were refused by their providers"
+        },
+        "connectionProviderSandbox": {
+          "detail": "Its integrations send only to addresses verified with the provider. Request production access from the provider to send to your contacts." | "Their integrations send only to addresses verified with the provider. Request production access from the provider to send to your contacts.",
+          "title": "{{name}} is in its provider's sandbox" | "{{count, number}} connections are in their provider's sandbox"
+        },
+        "connectionProviderStopped": {
+          "detail": "Nothing sends through its integrations until the provider reinstates the account. Resolve it with the provider." | "Nothing sends through their integrations until the providers reinstate the accounts. Resolve it with each provider.",
+          "title": "Your provider has stopped the account of {{name}}" | "Your providers have stopped the accounts of {{count, number}} connections"
+        },
         "consentStatementMissing": {
           "detail": "Its marketing email cannot be scheduled, sent or published until an owner or admin states that the people on its list agreed to receive it",
           "title": "This workspace has not stated that its list agreed to its marketing"
@@ -309,22 +325,6 @@ export default interface Resources {
         "integrationNoInboundAdapter": {
           "detail": "No bounces or complaints come back from this integration, so they are not suppressed. Set its inbound adapter to receive them." | "No bounces or complaints come back from these integrations, so they are not suppressed. Set their inbound adapters to receive them.",
           "title": "{{name}} has no inbound adapter" | "{{count, number}} integrations have no inbound adapter"
-        },
-        "integrationProviderProbation": {
-          "detail": "It still sends, but if its bounce or complaint rate stays high, the provider may stop it. Keep bounces and complaints low." | "They still send, but if the bounce or complaint rate of one stays high, the provider may stop it. Keep bounces and complaints low.",
-          "title": "Your provider has put the account behind {{name}} under review" | "Your providers have put the accounts behind {{count, number}} integrations under review"
-        },
-        "integrationProviderRefused": {
-          "detail": "Nothing sends through it until its connection gets working credentials or it is saved again" | "Nothing sends through them until their connections get working credentials or each is saved again",
-          "title": "{{name}}'s credentials or account were refused by its provider" | "The credentials of {{count, number}} integrations were refused by their providers"
-        },
-        "integrationProviderSandbox": {
-          "detail": "It sends only to addresses verified with the provider. Request production access from the provider to send to your contacts." | "They send only to addresses verified with the provider. Request production access from the provider to send to your contacts.",
-          "title": "{{name}} is in its provider's sandbox" | "{{count, number}} integrations are in their provider's sandbox"
-        },
-        "integrationProviderStopped": {
-          "detail": "Nothing sends through it until the provider reinstates the account. Resolve it with the provider." | "Nothing sends through them until the providers reinstate the accounts. Resolve it with each provider.",
-          "title": "Your provider has stopped the account behind {{name}}" | "Your providers have stopped the accounts behind {{count, number}} integrations"
         },
         "integrationSilentIngestHook": {
           "detail": "Callbacks may be missing, or delivery events may be disabled at the provider" | "Callbacks may be missing, or delivery events may be disabled at the providers",
@@ -404,6 +404,8 @@ export default interface Resources {
       "broadcastUpdate": "Changed a broadcast",
       "connectionAuthorizationUpdate": "Updated connection credentials",
       "connectionConfigure": "Changed connection settings",
+      "connectionOrderEventAcknowledge": "Acknowledged a store order conflict",
+      "connectionOrderEventDiscard": "Discarded a failed store order event",
       "connectionOrderEventRetry": "Retried a store order event",
       "connectionSetupFailed": "Connection setup failed",
       "contactCreate": "Created a contact",
@@ -712,9 +714,10 @@ export default interface Resources {
       "holdDetails": {
         "content_refused": "The provider refused its content.",
         "high_bounces": "Too many of its messages bounced.",
+        "no_connection": "The integration it uses has no connection, so there is no account to send through.",
         "no_integration": "No integration can send it: the one it uses is disabled or archived, or there is no default.",
-        "provider_refused": "The provider refused the integration's credentials or account.",
-        "provider_stopped": "Your email provider has stopped sending from your account.",
+        "provider_refused": "The provider refused the connection's credentials or account.",
+        "provider_stopped": "Your email provider has stopped sending from the connection's account.",
         "staff_hold": "Outbound email is on hold for this workspace.",
         "unverified_domain": "The sending domain is not verified.",
         "workspace_pending_deletion": "This workspace waits to be erased, so nothing is sent.",
@@ -1264,7 +1267,7 @@ export default interface Resources {
         "almostDone": "almost done",
         "label": "Sending progress",
         "limitedByLocalTime": "Sent at the local time in each recipient's time zone",
-        "limitedByProviderLimit": "Paced by the Provider limit of its Integration",
+        "limitedByProviderLimit": "Paced by the Provider limit of its Connection",
         "limitedBySendCap": "Slowed by the Send cap set by the platform: the rest goes out as the 24-hour window frees up",
         "notYetDue": "{{count, number}} not yet due: their local time has not come" | "{{count, number}} not yet due: their local time has not come",
         "remainingDays": "about {{count, number}} day remaining" | "about {{count, number}} days remaining",
@@ -2663,9 +2666,10 @@ export default interface Resources {
     "holdReasons": {
       "content_refused": "The provider refused enough texts for their content to pause this broadcast. Review the figures, then continue or cancel the broadcast.",
       "high_bounces": "At least 10 of its messages bounced hard, and they are at least 5% of what it has sent. Check the list, then continue the broadcast or cancel it.",
+      "no_connection": "The integration it uses has no connection, and its provider is not a built-in one, so there is no account to send through. Attach a connection to the integration to resume.",
       "no_integration": "No email integration can send it: the one it uses is disabled or archived, or the workspace has no default. Choose an integration that sends, or set a default, to resume.",
-      "provider_refused": "The provider refused the integration's credentials or account, for example a revoked bot token or API key, a suspended account or a sender the account cannot use. Replace the credentials in its connection, or save the integration again once the account works, to resume.",
-      "provider_stopped": "Your email provider has stopped sending from your account. Resolve it with the provider: sending resumes on its own once the provider reinstates the account.",
+      "provider_refused": "The provider refused the connection's credentials or account, for example a revoked bot token or API key, a suspended account or a sender the account cannot use. Every integration through the connection waits: save the connection again with working credentials to resume.",
+      "provider_stopped": "Your email provider has stopped sending from the connection's account. Resolve it with the provider: sending resumes on its own once the provider reinstates the account.",
       "staff_hold": "Outbound email is on hold for this workspace. The notice at the top of the page says how to resolve it.",
       "unverified_domain": "The sending domain is not verified. Publish its DKIM record and verify the domain to resume.",
       "workspace_pending_deletion": "This workspace is deleted and waits to be erased, so nothing is sent. Restore the workspace to resume.",
@@ -3823,7 +3827,28 @@ export default interface Resources {
         "deleteDescription": "The connection and its saved credentials will be removed.",
         "deleteError": "Failed to delete the connection",
         "edit": "Edit connection",
-        "lastOrderConflict": "An incoming order conflicted with a saved purchase",
+        "limit": {
+          "cancel": "Cancel",
+          "changeOnConnection": "Change it on {{name}}",
+          "description": "Set the limits of your provider account. Every sender through it shares them, so a large send does not trip them. Leave a field blank for no limit.",
+          "edit": "Provider limit",
+          "hint": "Blank means no limit",
+          "perDay": "Max per 24 hours",
+          "perDayShort": "Per 24 h",
+          "perSecond": "Max per second",
+          "perSecondShort": "Per second",
+          "reported": "The provider reports: {{perSecond}} per second, {{perDay}} per 24 h",
+          "reportedNone": "no limit",
+          "save": "Save limits",
+          "saveError": "Failed to save the Provider limit",
+          "saved": "Provider limit saved",
+          "sentLast24h": "Sent in the last 24 h",
+          "sharedBy": "Shared by every sender through its Connection.",
+          "sourceManual": "Manual",
+          "sourceProvider": "Provider",
+          "title": "Provider limit",
+          "unlimited": "Unlimited"
+        },
         "liveOrdersError": "Could not update live order delivery",
         "loadError": "Failed to load connections",
         "managed": "Operator-managed",
@@ -4127,6 +4152,12 @@ export default interface Resources {
           "sms": "SMS",
           "telegram": "Telegram"
         },
+        "connectionHeld": {
+          "noConnectionTitle": "No connection",
+          "open": "Open the connection",
+          "openProvider": "Open the provider",
+          "title": "Held by its connection"
+        },
         "createError": "Failed to save provider",
         "credentials": {
           "attachAccount": "Choose the account this sender will use.",
@@ -4181,37 +4212,6 @@ export default interface Resources {
         "loadError": "Failed to load providers",
         "makeDefault": "Set as default",
         "nameLabel": "Name",
-        "providerLimit": {
-          "badge": {
-            "probation": "Under review",
-            "quotaUnavailable": "Quota unread",
-            "sandbox": "Sandbox",
-            "stopped": "Stopped",
-            "unlimited": "No limit"
-          },
-          "cancel": "Cancel",
-          "description": "Set the limits of your provider account, so a large send does not trip them. Leave a field blank for no limit.",
-          "edit": "Provider limit",
-          "editTitle": "Provider limit: {{name}}",
-          "hint": "Blank means no limit",
-          "perDay": "Max per 24 hours",
-          "perDayShort": "Per 24 h",
-          "perSecond": "Max per second",
-          "perSecondShort": "Per second",
-          "probationWarning": "The provider reports the account on probation (SES enforcement status PROBATION). Mail still goes out, but if its bounce or complaint rate stays high, the provider may stop the account.",
-          "quotaUnavailableWarning": "Without the provider quota, only the limit you set applies (or none). Grant the ses:GetAccount permission to the access key; it is retried hourly and when you save the provider. Sending is not affected.",
-          "sandboxWarning": "In the SES sandbox, mail is delivered only to verified addresses, at most 200 messages a day. Request production access from AWS to send to your contacts.",
-          "save": "Save limits",
-          "saveError": "Failed to save the Provider limit",
-          "saved": "Provider limit saved",
-          "sentLast24h": "Sent in the last 24 h",
-          "sourceManual": "Manual",
-          "sourceProvider": "Provider",
-          "stoppedWarning": "The provider has paused sending from this account (SES enforcement status SHUTDOWN), so mail through it is on hold and nothing is lost. Resolve the issue with the provider: sending resumes on its own once it reinstates the account, as the account is checked hourly.",
-          "title": "Provider limit",
-          "unlimited": "Unlimited",
-          "unlimitedWarning": "Set a limit that matches your provider account. Without a limit, a large send may be throttled or blocked by the provider."
-        },
         "providers": {
           "telegram": "Telegram bot"
         },
@@ -4275,6 +4275,7 @@ export default interface Resources {
         "inviteError": "Failed to send invitation",
         "inviteUrlNotice": "Copy this invite link — you can also share it directly",
         "inviteUrlsNotice": "Copy each invite link to hand it over yourself. They are shown only now.",
+        "joinLinkWillEnd": "The workspace's join link was made by this member and will end with their access. Make a new one afterwards to keep inviting by link.",
         "loadError": "Failed to load members",
         "membersEmpty": "No members yet",
         "nameHeader": "Name",
@@ -4325,6 +4326,12 @@ export default interface Resources {
         "webhooks": "Webhooks"
       },
       "orderEvents": {
+        "acknowledge": "Acknowledge",
+        "acknowledgeError": "Could not acknowledge the conflict",
+        "discard": "Discard",
+        "discardDescription": "The delivery is dropped without being applied and the order data it carries is deleted. This cannot be undone.",
+        "discardError": "Could not discard the order event",
+        "discardTitle": "Discard this delivery?",
         "empty": "No verified order events yet.",
         "kind": "Event",
         "older": "Older events",
@@ -4332,6 +4339,7 @@ export default interface Resources {
         "outcomes": {
           "applied": "Accepted",
           "conflict": "Conflicts with an accepted order",
+          "discarded": "Discarded",
           "failed": "Processing retries exhausted",
           "invalid": "Order data could not be accepted",
           "pending": "Waiting for processing"
@@ -4553,6 +4561,7 @@ export default interface Resources {
           "accessHeading": "Access",
           "accessRefused": "Access refused",
           "accessRefusedStored": "The Provider refused the saved credentials.",
+          "accessStopped": "Stopped by the provider",
           "accessUnconfirmed": "Access could not be confirmed",
           "accessUnconfirmedHint": "The Provider did not answer the check. The account is saved. Check again later.",
           "accessWorks": "Access works",
@@ -4568,6 +4577,29 @@ export default interface Resources {
           "noSenders": "This account has no senders yet.",
           "pausedDetails": "Nothing sends through this account while it is paused.",
           "sendersHeading": "Senders",
+          "standing": {
+            "heading": "What the provider says",
+            "probation": {
+              "body": "The provider reports the account on probation (SES enforcement status PROBATION). Mail through its integrations still goes out, but if its bounce or complaint rate stays high, the provider may stop the account.",
+              "title": "Under review"
+            },
+            "quotaUnavailable": {
+              "body": "Without the provider quota, only the limit you set applies (or none). Grant the ses:GetAccount permission to the access key; it is retried hourly and when you save the provider. Sending is not affected.",
+              "title": "Quota unread"
+            },
+            "refused": {
+              "body": "The provider refused the integration's credentials or account, for example a revoked bot token or API key, a suspended account or a sender the account cannot use. Replace the credentials in its connection, or save the integration again once the account works, to resume.",
+              "title": "Credentials refused"
+            },
+            "sandbox": {
+              "body": "In the SES sandbox, mail is delivered only to verified addresses, at most 200 messages a day. Request production access from AWS to send to your contacts.",
+              "title": "Sandbox"
+            },
+            "stopped": {
+              "body": "The provider has paused sending from this account (SES enforcement status SHUTDOWN), so mail through all its integrations is on hold and nothing is lost. Resolve the issue with the provider: sending resumes on its own once it reinstates the account, as the account is checked hourly.",
+              "title": "Stopped"
+            }
+          },
           "title": "Sending account",
           "usedBy": "Used by {{count, number}} sender" | "Used by {{count, number}} senders"
         },
@@ -4621,7 +4653,6 @@ export default interface Resources {
         "pausedCount": "{{count, number}} paused" | "{{count, number}} paused",
         "sender": "Sender",
         "senders": "Senders",
-        "sentLast24h": "Sent (24 h)",
         "setup": {
           "businessDetailsDone": "The postal address and the Consent statement are in place.",
           "businessDetailsTitle": "Business details for marketing email",
@@ -4719,7 +4750,8 @@ export default interface Resources {
         "return": "Back to Data sources",
         "saved": "Store authorization saved.",
         "settings": "Store settings",
-        "setupUnavailable": "Store authorization is unavailable."
+        "setupUnavailable": "Store authorization is unavailable.",
+        "waitingOrders": "{{count, number}} order delivery is waiting for the connection to resume." | "{{count, number}} order deliveries are waiting for the connection to resume."
       },
       "testEventDescription": "Send a test event from your terminal and look for it in Live Events. This checks that events can reach the Workspace.",
       "testEventTitle": "Send a test event",

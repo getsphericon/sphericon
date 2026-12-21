@@ -821,6 +821,15 @@ func (UnimplementedHandler) SiteConfirmationRequestsCreate(ctx context.Context, 
 	return r, ht.ErrNotImplemented
 }
 
+// SiteConnectionsAcknowledgeStoreOrderEvent implements SiteConnections_acknowledgeStoreOrderEvent operation.
+//
+// Acknowledge a Conflict, keeping the fact already accepted.
+//
+// POST /workspaces/{workspaceId}/order-events/{orderEventId}/acknowledge
+func (UnimplementedHandler) SiteConnectionsAcknowledgeStoreOrderEvent(ctx context.Context, params SiteConnectionsAcknowledgeStoreOrderEventParams) error {
+	return ht.ErrNotImplemented
+}
+
 // SiteConnectionsCatalog implements SiteConnections_catalog operation.
 //
 // Discover the effective Provider implementations on this Instance.
@@ -914,6 +923,16 @@ func (UnimplementedHandler) SiteConnectionsDeleteOrderSubscription(ctx context.C
 // GET /workspaces/{workspaceId}/connections/{connectionId}/dependencies
 func (UnimplementedHandler) SiteConnectionsDependencies(ctx context.Context, params SiteConnectionsDependenciesParams) (r *SiteConnectionDependencies, _ error) {
 	return r, ht.ErrNotImplemented
+}
+
+// SiteConnectionsDiscardStoreOrderEvent implements SiteConnections_discardStoreOrderEvent operation.
+//
+// Drop a failed store order delivery without applying it; its order data is deleted. Addressed on its
+// own like a retry.
+//
+// POST /workspaces/{workspaceId}/order-events/{orderEventId}/discard
+func (UnimplementedHandler) SiteConnectionsDiscardStoreOrderEvent(ctx context.Context, params SiteConnectionsDiscardStoreOrderEventParams) error {
+	return ht.ErrNotImplemented
 }
 
 // SiteConnectionsGet implements SiteConnections_get operation.
@@ -1061,7 +1080,7 @@ func (UnimplementedHandler) SiteConnectionsSenderOptions(ctx context.Context, re
 // answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
 //
 // PUT /workspaces/{workspaceId}/connections/{connectionId}
-func (UnimplementedHandler) SiteConnectionsUpdate(ctx context.Context, req *UpdateConnectionInput, params SiteConnectionsUpdateParams) (r *ConnectionResource, _ error) {
+func (UnimplementedHandler) SiteConnectionsUpdate(ctx context.Context, req *SiteUpdateConnectionInput, params SiteConnectionsUpdateParams) (r *ConnectionResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

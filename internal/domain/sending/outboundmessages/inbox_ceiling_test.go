@@ -67,9 +67,10 @@ func sendToReaderIn(t *testing.T, env *testhelper.TestEnv, m *outboundmessages.M
 	return res
 }
 
-// The Test inbox accepts 200 messages in a rolling 24 hours: the 201st of a Broadcast or an
-// Automation is Deferred like any rate-limited send, and is sent once capacity returns.
-func TestTestInboxDefersTheMessageAfterItsDailyCeilingAndSendsItLater(t *testing.T) {
+// The Test inbox has no ceiling of a provider (ADR 0327): a provider's reading belongs to a
+// Connection, and it sends to none. The 201st message is sent at once, not Deferred, and the
+// Workspace keeps its newest inbox.PerDay Captured messages.
+func TestTestInboxSendsPastWhatItKeepsWithoutADeferral(t *testing.T) {
 	c := startClock()
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
 	ctx := t.Context()
@@ -78,40 +79,16 @@ func TestTestInboxDefersTheMessageAfterItsDailyCeilingAndSendsItLater(t *testing
 	sendTo := func(key string) outboundmessages.Result { return sendToReader(t, env, m, key) }
 
 	accepted := make([]int64, 0, inbox.PerDay+1)
-	for i := range inbox.PerDay {
+	for i := range inbox.PerDay + 1 {
 		res := sendTo(fmt.Sprintf("bc:%d", i))
 		require.Equalf(t, outboundmessages.Sent, res.Outcome, "message %d", i+1)
 		accepted = append(accepted, res.MessageID)
 	}
 
-	res := sendTo("bc:201")
-	require.Equal(t, outboundmessages.Deferral, res.Outcome, "the 201st is Deferred, not lost or failed")
-	assert.Equal(t, 24*time.Hour/inbox.PerDay, res.Wait, "one token of 200 a day returns every 7.2 minutes")
-	assert.Zero(t, res.MessageID, "a Deferral leaves no Outbound message")
-
-	c.Advance(res.Wait)
-	later := sendTo("bc:201")
-	assert.Equal(t, outboundmessages.Sent, later.Outcome, "sent later with the same key")
-	accepted = append(accepted, later.MessageID)
 	kept := s.CapturedMessage().Query().
 		Where(capturedmessage.IntegrationID(fixtures.IntegrationPinewoodInboxID), capturedmessage.OutboundMessageIDIn(accepted...)).
 		AllX(ctx)
 	keptIDs := lo.Map(kept, func(c *ent.CapturedMessage, _ int) int64 { return *c.OutboundMessageID })
 	// The Workspace keeps its newest inbox.PerDay Captured messages: the 201st pushed the first out.
-	assert.ElementsMatch(t, accepted[1:], keptIDs, "every accepted message was captured")
-}
-
-// A lower limit the user sets on the Test inbox applies as for any Integration.
-func TestTestInboxHonoursALowerUserLimit(t *testing.T) {
-	c := startClock()
-	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
-	m := inboxModule(t, env, fixtures.DomInboxLimitID, fixtures.IntegrationDomInboxLimitID, outboundmessages.Config{})
-	sendTo := func(key string) outboundmessages.Result {
-		return sendToReaderIn(t, env, m, fixtures.DomInboxLimitID, fixtures.ContactDomInboxLimitID, key)
-	}
-
-	require.Equal(t, outboundmessages.Sent, sendTo("lo:1").Outcome)
-	require.Equal(t, outboundmessages.Sent, sendTo("lo:2").Outcome)
-
-	assert.Equal(t, outboundmessages.Deferral, sendTo("lo:3").Outcome)
+	assert.ElementsMatch(t, accepted[1:], keptIDs, "the newest inbox.PerDay messages were captured")
 }

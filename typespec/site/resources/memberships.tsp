@@ -49,6 +49,9 @@ model SiteMembershipResource {
 
   /** When an Owner or Admin deactivated the member (ADR 0318); null for a member with access */
   deactivatedAt: Timestamp | null;
+
+  /** Whether the member made the Workspace's standing Join link, which ends when they are Deactivated or removed (ADR 0325) */
+  hasJoinLink: boolean;
 }
 
 /** Change a member's role. Only an owner may grant/transfer the owner role. A Deactivated member's role cannot be changed (409). */

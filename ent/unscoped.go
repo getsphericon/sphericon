@@ -60,6 +60,8 @@ type Unscoped struct {
 	Connection *ConnectionClient
 	// ConnectionLimiter is the client for interacting with the ConnectionLimiter builders.
 	ConnectionLimiter *ConnectionLimiterClient
+	// ConnectionProviderState is the client for interacting with the ConnectionProviderState builders.
+	ConnectionProviderState *ConnectionProviderStateClient
 	// ConsentRecord is the client for interacting with the ConsentRecord builders.
 	ConsentRecord *ConsentRecordClient
 	// ConsentStamp is the client for interacting with the ConsentStamp builders.
@@ -180,8 +182,6 @@ type Unscoped struct {
 	PendingSignup *PendingSignupClient
 	// PrivateRelayRange is the client for interacting with the PrivateRelayRange builders.
 	PrivateRelayRange *PrivateRelayRangeClient
-	// ProviderLimiter is the client for interacting with the ProviderLimiter builders.
-	ProviderLimiter *ProviderLimiterClient
 	// ProviderOAuthAttempt is the client for interacting with the ProviderOAuthAttempt builders.
 	ProviderOAuthAttempt *ProviderOAuthAttemptClient
 	// RecipientDomain is the client for interacting with the RecipientDomain builders.
@@ -303,6 +303,7 @@ func NewUnscoped(c *Client) *Unscoped {
 		Confirmation:                  c.Confirmation,
 		Connection:                    c.Connection,
 		ConnectionLimiter:             c.ConnectionLimiter,
+		ConnectionProviderState:       c.ConnectionProviderState,
 		ConsentRecord:                 c.ConsentRecord,
 		ConsentStamp:                  c.ConsentStamp,
 		Contact:                       c.Contact,
@@ -363,7 +364,6 @@ func NewUnscoped(c *Client) *Unscoped {
 		PasskeyChallenge:              c.PasskeyChallenge,
 		PendingSignup:                 c.PendingSignup,
 		PrivateRelayRange:             c.PrivateRelayRange,
-		ProviderLimiter:               c.ProviderLimiter,
 		ProviderOAuthAttempt:          c.ProviderOAuthAttempt,
 		RecipientDomain:               c.RecipientDomain,
 		RecoveryCode:                  c.RecoveryCode,

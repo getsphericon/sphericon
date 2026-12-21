@@ -30,9 +30,11 @@ import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
   SHOPIFY_SETUP_PROVIDER,
+  siteProvider,
+  noProviderLimit,
+  standing,
   testId,
   workspace as workspacePayload,
-  siteProvider,
 } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
 import { renderApp, renderWithRouter } from '../../../test/renderWithRouter.tsx'
@@ -79,6 +81,8 @@ test('keeps blank credentials on edit and requires new credentials on creation',
     managed: false,
     canChangeAuthorization: true,
     orderSubscriptionState: 'inactive' as const,
+    ...noProviderLimit(),
+    standing: standing(),
     canSetPause: true,
     canDelete: true,
   }
@@ -148,6 +152,8 @@ test('pauses an account and shows senders that block deletion', async () => {
     managed: false,
     canChangeAuthorization: true,
     orderSubscriptionState: 'inactive' as const,
+    ...noProviderLimit(),
+    standing: standing(),
     canSetPause: true,
     canDelete: true,
   }
@@ -196,6 +202,8 @@ const reviewedAccount: ConnectionResource = {
   managed: false,
   canChangeAuthorization: true,
   orderSubscriptionState: 'inactive',
+  ...noProviderLimit(),
+  standing: standing(),
   canSetPause: true,
   canDelete: true,
 }
@@ -293,6 +301,8 @@ test('shows account access separately from a feature that needs setup', async ()
           managed: false,
           canChangeAuthorization: true,
           orderSubscriptionState: 'inactive' as const,
+          ...noProviderLimit(),
+          standing: standing(),
           canSetPause: true,
           canDelete: true,
         },
@@ -341,6 +351,8 @@ test('opens credential replacement when account access has been revoked', async 
     managed: false,
     canChangeAuthorization: true,
     orderSubscriptionState: 'inactive' as const,
+    ...noProviderLimit(),
+    standing: standing(),
     canSetPause: true,
     canDelete: true,
   }
@@ -382,6 +394,8 @@ test('shows operator management and only permits the controls granted to the wor
     managed: true,
     canChangeAuthorization: false,
     orderSubscriptionState: 'inactive' as const,
+    ...noProviderLimit(),
+    standing: standing(),
     canSetPause: false,
     canDelete: false,
   }
@@ -427,6 +441,8 @@ test('previews a store field selection before activating and running the custome
     managed: false,
     canChangeAuthorization: true,
     orderSubscriptionState: 'inactive' as const,
+    ...noProviderLimit(),
+    standing: standing(),
     canSetPause: true,
     canDelete: true,
     needsAttention: false,
@@ -436,7 +452,7 @@ test('previews a store field selection before activating and running the custome
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSiteDataSourcesList({ body: [] }),
     handleSiteConnectionsList({ body: [store] }),
-    handleSiteConnectionsGet({ body: store }),
+    handleSiteConnectionsGet({ body: { ...store, waitingOrderEvents: 0 } }),
     handleSiteConnectionsGetOrderImport({
       body: { started: false, complete: false, processed: 0 },
     }),

@@ -6,12 +6,14 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 
 	providerexec "github.com/getsphericon/integrations"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
+	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
@@ -26,6 +28,12 @@ var ErrNoProvider = errors.New("no default provider configured")
 // until it is configured again: its Send route is held (holdreason.NoIntegration), and a caller that
 // only reads what it would send (the email lint's From) takes it for none.
 var ErrUnusableConfig = errors.New("integration configuration builds no sender")
+
+// ErrNoConnection means an Integration of a Provider that is not Built-in has no Connection: with no
+// account it can send nothing (ADR 0327). A Built-in provider's sender has none by design, and its
+// Provider's manifest says so, never the missing Connection. It is an ErrUnusableConfig too, so a
+// reader that only asks what the Integration would send takes it for none.
+var ErrNoConnection = fmt.Errorf("%w: its provider is not a Built-in provider and it has no connection", ErrUnusableConfig)
 
 // Resolver turns a workspace's stored integration into a live sender. It is the
 // only in-scope consumer of the catalog's Build path; the marketing send engine
@@ -80,9 +88,9 @@ func (r *Resolver) sender(ctx context.Context, s *ent.Scoped, row *ent.Integrati
 	if r.capturers != nil {
 		deps.Capturer = r.capturers(s, row.ID)
 	}
-	provider, err := CatalogProvider(row, config)
+	provider, err := r.catalogProvider(ctx, row, config)
 	if err != nil {
-		return nil, fmt.Errorf("%w: read integration %d config: %w", ErrUnusableConfig, row.ID, err)
+		return nil, err
 	}
 	if deps.Echo, err = r.echoOf(ctx, row, cmp.Or(deps.AccountAuthorization.Provider, provider)); err != nil {
 		return nil, err
@@ -117,9 +125,9 @@ func (r *Resolver) Echo(ctx context.Context, s *ent.Scoped, row *ent.Integration
 	if err != nil {
 		return EchoHeaders{}, fmt.Errorf("%w: decrypt integration %d config: %w", ErrUnusableConfig, row.ID, err)
 	}
-	provider, err := CatalogProvider(row, config)
+	provider, err := r.catalogProvider(ctx, row, config)
 	if err != nil {
-		return EchoHeaders{}, fmt.Errorf("%w: read integration %d config: %w", ErrUnusableConfig, row.ID, err)
+		return EchoHeaders{}, err
 	}
 	if row.ConnectionID != nil {
 		auth, err := r.accountAuthorization(ctx, s, *row.ConnectionID)
@@ -168,16 +176,27 @@ type StoredProvider struct {
 	ProviderID providers.ID `json:"providerId"`
 }
 
-// CatalogProvider is the key the catalog builds the sender of row by: for a Built-in provider's
-// sender (one with no Connection) the Provider id its config carries, and for any other a generic
-// sender, whose key is empty (ADR 0319).
-func CatalogProvider(row *ent.Integration, config []byte) (providers.ID, error) {
-	if !providers.BuiltIn(row.ConnectionID) {
+// catalogProvider is the key the catalog builds the sender of row by: for a sender with a Connection
+// a generic sender, whose key is empty, and for one with none the Provider id its config carries,
+// which must be a Built-in provider by its manifest (ADR 0319, ADR 0327). A sender of any other
+// Provider with no Connection is ErrNoConnection.
+func (r *Resolver) catalogProvider(ctx context.Context, row *ent.Integration, config []byte) (providers.ID, error) {
+	if row.ConnectionID != nil {
 		return "", nil
 	}
 	var stored StoredProvider
 	if err := json.Unmarshal(config, &stored); err != nil {
-		return "", err
+		return "", fmt.Errorf("%w: read integration %d config: %w", ErrUnusableConfig, row.ID, err)
+	}
+	manifests, err := r.providerExecutor.ListProviders(ctx)
+	if err != nil {
+		return "", fmt.Errorf("list the providers to know whether integration %d's is Built-in: %w", row.ID, err)
+	}
+	builtIn := slices.ContainsFunc(manifests, func(m *integrationv1.ProviderManifest) bool {
+		return m.GetProviderId() == string(stored.ProviderID) && m.GetBuiltIn()
+	})
+	if holdreason.HeldForNoConnection(false, builtIn) {
+		return "", fmt.Errorf("integration %d, provider %q: %w", row.ID, stored.ProviderID, ErrNoConnection)
 	}
 	return stored.ProviderID, nil
 }

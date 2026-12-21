@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-require "date"
 require "microsoft_kiota_abstractions"
 
 module Sphericon
@@ -60,15 +59,6 @@ module Sphericon
           @backing_store.set("id", value)
         end
 
-        # When a verified order most recently conflicted with an accepted financial fact.
-        def last_order_conflict_at
-          @backing_store.get("lastOrderConflictAt")
-        end
-
-        def last_order_conflict_at=(value)
-          @backing_store.set("lastOrderConflictAt", value)
-        end
-
         # Whether the Instance operator provisioned this Connection.
         def managed
           @backing_store.get("managed")
@@ -76,6 +66,24 @@ module Sphericon
 
         def managed=(value)
           @backing_store.set("managed", value)
+        end
+
+        # Provider limit set on the Connection: most messages per rolling 24 hours, shared by every Integration through it; null means none set
+        def max_per_day
+          @backing_store.get("maxPerDay")
+        end
+
+        def max_per_day=(value)
+          @backing_store.set("maxPerDay", value)
+        end
+
+        # Provider limit set on the Connection: most messages per second, shared by every Integration through it (ADR 0327); null means none set
+        def max_per_second
+          @backing_store.get("maxPerSecond")
+        end
+
+        def max_per_second=(value)
+          @backing_store.set("maxPerSecond", value)
         end
 
         # What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (400).
@@ -114,6 +122,15 @@ module Sphericon
           @backing_store.set("providerId", value)
         end
 
+        # The Provider limit as enforced: the lower of the one set and the quota the provider reports, the one set on a tie
+        def provider_limit
+          @backing_store.get("providerLimit")
+        end
+
+        def provider_limit=(value)
+          @backing_store.set("providerLimit", value)
+        end
+
         # The version of the stored account settings.
         def settings_version
           @backing_store.get("settingsVersion")
@@ -121,6 +138,15 @@ module Sphericon
 
         def settings_version=(value)
           @backing_store.set("settingsVersion", value)
+        end
+
+        # What the provider says about this Connection's account (ADR 0327): read once for every Integration through it, never per Integration.
+        def standing
+          @backing_store.get("standing")
+        end
+
+        def standing=(value)
+          @backing_store.set("standing", value)
         end
 
         # Instantiates a new ConnectionResource and sets the default values.
@@ -147,13 +173,16 @@ module Sphericon
             "canDelete" => ->(n) { @backing_store.set("canDelete", n.get_boolean_value) },
             "canSetPause" => ->(n) { @backing_store.set("canSetPause", n.get_boolean_value) },
             "id" => ->(n) { @backing_store.set("id", n.get_string_value) },
-            "lastOrderConflictAt" => ->(n) { @backing_store.set("lastOrderConflictAt", n.get_date_time_value) },
             "managed" => ->(n) { @backing_store.set("managed", n.get_boolean_value) },
+            "maxPerDay" => ->(n) { @backing_store.set("maxPerDay", n.get_object_value(->(pn) { Sphericon::Generated::Models::ConnectionResourceMaxPerDay.create_from_discriminator_value(pn) })) },
+            "maxPerSecond" => ->(n) { @backing_store.set("maxPerSecond", n.get_object_value(->(pn) { Sphericon::Generated::Models::ConnectionResourceMaxPerSecond.create_from_discriminator_value(pn) })) },
             "name" => ->(n) { @backing_store.set("name", n.get_string_value) },
             "orderSubscriptionState" => ->(n) { @backing_store.set("orderSubscriptionState", n.get_enum_value(Sphericon::Generated::Models::OrderSubscriptionState)) },
             "paused" => ->(n) { @backing_store.set("paused", n.get_boolean_value) },
             "providerId" => ->(n) { @backing_store.set("providerId", n.get_string_value) },
-            "settingsVersion" => ->(n) { @backing_store.set("settingsVersion", n.get_number_value) }
+            "providerLimit" => ->(n) { @backing_store.set("providerLimit", n.get_object_value(->(pn) { Sphericon::Generated::Models::ProviderLimitStatus.create_from_discriminator_value(pn) })) },
+            "settingsVersion" => ->(n) { @backing_store.set("settingsVersion", n.get_number_value) },
+            "standing" => ->(n) { @backing_store.set("standing", n.get_object_value(->(pn) { Sphericon::Generated::Models::ConnectionStanding.create_from_discriminator_value(pn) })) }
           }
         end
 
@@ -167,13 +196,16 @@ module Sphericon
           writer.write_boolean_value("canDelete", @backing_store.get("canDelete"))
           writer.write_boolean_value("canSetPause", @backing_store.get("canSetPause"))
           writer.write_string_value("id", @backing_store.get("id"))
-          writer.write_date_time_value("lastOrderConflictAt", @backing_store.get("lastOrderConflictAt"))
           writer.write_boolean_value("managed", @backing_store.get("managed"))
+          writer.write_object_value("maxPerDay", @backing_store.get("maxPerDay"))
+          writer.write_object_value("maxPerSecond", @backing_store.get("maxPerSecond"))
           writer.write_string_value("name", @backing_store.get("name"))
           writer.write_enum_value("orderSubscriptionState", @backing_store.get("orderSubscriptionState"))
           writer.write_boolean_value("paused", @backing_store.get("paused"))
           writer.write_string_value("providerId", @backing_store.get("providerId"))
+          writer.write_object_value("providerLimit", @backing_store.get("providerLimit"))
           writer.write_number_value("settingsVersion", @backing_store.get("settingsVersion"))
+          writer.write_object_value("standing", @backing_store.get("standing"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end

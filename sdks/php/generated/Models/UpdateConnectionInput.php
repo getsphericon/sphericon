@@ -10,7 +10,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * Update the Connection's name. Supplied settings are verified for the same Provider account before saving.
+ * Update the Connection's name and Provider limit. Supplied settings are verified for the same Provider account before saving.
 */
 class UpdateConnectionInput implements BackedModel, Parsable 
 {
@@ -63,8 +63,34 @@ class UpdateConnectionInput implements BackedModel, Parsable
         $o = $this;
         return  [
             'authorization' => fn(ParseNode $n) => $o->setAuthorization($n->getObjectValue([ConnectionSettings::class, 'createFromDiscriminatorValue'])),
+            'maxPerDay' => fn(ParseNode $n) => $o->setMaxPerDay($n->getObjectValue([MaxPerDay::class, 'createFromDiscriminatorValue'])),
+            'maxPerSecond' => fn(ParseNode $n) => $o->setMaxPerSecond($n->getObjectValue([MaxPerSecond::class, 'createFromDiscriminatorValue'])),
             'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
         ];
+    }
+
+    /**
+     * Gets the maxPerDay property value. Provider limit: most messages per rolling 24 hours (1 to 100 000 000) for every Integration through the Connection together; null clears the limit, omit to keep
+     * @return MaxPerDay|null
+    */
+    public function getMaxPerDay(): ?MaxPerDay {
+        $val = $this->getBackingStore()->get('maxPerDay');
+        if (is_null($val) || $val instanceof MaxPerDay) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'maxPerDay'");
+    }
+
+    /**
+     * Gets the maxPerSecond property value. Provider limit: most messages per second (1 to 10 000) for every Integration through the Connection together; null clears the limit, omit to keep
+     * @return MaxPerSecond|null
+    */
+    public function getMaxPerSecond(): ?MaxPerSecond {
+        $val = $this->getBackingStore()->get('maxPerSecond');
+        if (is_null($val) || $val instanceof MaxPerSecond) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'maxPerSecond'");
     }
 
     /**
@@ -85,6 +111,8 @@ class UpdateConnectionInput implements BackedModel, Parsable
     */
     public function serialize(SerializationWriter $writer): void {
         $writer->writeObjectValue('authorization', $this->getAuthorization());
+        $writer->writeObjectValue('maxPerDay', $this->getMaxPerDay());
+        $writer->writeObjectValue('maxPerSecond', $this->getMaxPerSecond());
         $writer->writeStringValue('name', $this->getName());
     }
 
@@ -102,6 +130,22 @@ class UpdateConnectionInput implements BackedModel, Parsable
     */
     public function setBackingStore(BackingStore $value): void {
         $this->backingStore = $value;
+    }
+
+    /**
+     * Sets the maxPerDay property value. Provider limit: most messages per rolling 24 hours (1 to 100 000 000) for every Integration through the Connection together; null clears the limit, omit to keep
+     * @param MaxPerDay|null $value Value to set for the maxPerDay property.
+    */
+    public function setMaxPerDay(?MaxPerDay $value): void {
+        $this->getBackingStore()->set('maxPerDay', $value);
+    }
+
+    /**
+     * Sets the maxPerSecond property value. Provider limit: most messages per second (1 to 10 000) for every Integration through the Connection together; null clears the limit, omit to keep
+     * @param MaxPerSecond|null $value Value to set for the maxPerSecond property.
+    */
+    public function setMaxPerSecond(?MaxPerSecond $value): void {
+        $this->getBackingStore()->set('maxPerSecond', $value);
     }
 
     /**

@@ -44,6 +44,12 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("config", value); }
         }
 #endif
+        /// <summary>Why the Connection this sender sends through holds it (ADR 0327): `provider_stopped` or `provider_refused`, the Connection&apos;s standing, which holds every sender through it; or `no_connection` for a sender of a Provider that is not a Built-in provider and has no Connection (ADR 0327); null when nothing holds it.</summary>
+        public global::Sphericon.Generated.Models.HoldReason? ConnectionHold
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.HoldReason?>("connectionHold"); }
+            set { BackingStore?.Set("connectionHold", value); }
+        }
         /// <summary>Creation timestamp</summary>
         public DateTimeOffset? CreatedAt
         {
@@ -142,38 +148,6 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<bool?>("isDefault"); }
             set { BackingStore?.Set("isDefault", value); }
         }
-        /// <summary>Provider limit set on the Integration: most messages per rolling 24 hours; null means none</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_maxPerDay? MaxPerDay
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_maxPerDay?>("maxPerDay"); }
-            set { BackingStore?.Set("maxPerDay", value); }
-        }
-#nullable restore
-#else
-        public global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_maxPerDay MaxPerDay
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_maxPerDay>("maxPerDay"); }
-            set { BackingStore?.Set("maxPerDay", value); }
-        }
-#endif
-        /// <summary>Provider limit set on the Integration: most messages per second; null means none</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_maxPerSecond? MaxPerSecond
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_maxPerSecond?>("maxPerSecond"); }
-            set { BackingStore?.Set("maxPerSecond", value); }
-        }
-#nullable restore
-#else
-        public global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_maxPerSecond MaxPerSecond
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_maxPerSecond>("maxPerSecond"); }
-            set { BackingStore?.Set("maxPerSecond", value); }
-        }
-#endif
         /// <summary>Human-readable label</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -204,22 +178,6 @@ namespace Sphericon.Generated.Models
         {
             get { return BackingStore?.Get<string>("provider"); }
             set { BackingStore?.Set("provider", value); }
-        }
-#endif
-        /// <summary>The Provider limit as enforced and 24-hour usage</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::Sphericon.Generated.Models.ProviderLimitStatus? ProviderLimit
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ProviderLimitStatus?>("providerLimit"); }
-            set { BackingStore?.Set("providerLimit", value); }
-        }
-#nullable restore
-#else
-        public global::Sphericon.Generated.Models.ProviderLimitStatus ProviderLimit
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ProviderLimitStatus>("providerLimit"); }
-            set { BackingStore?.Set("providerLimit", value); }
         }
 #endif
         /// <summary>The revision of the state this answer shows (ADR 0119, 0222), which is also the answer&apos;s `ETag`: an update names it in `If-Match`. A provider&apos;s reading of the integration (its quota, standing and refusal) does not move it</summary>
@@ -278,6 +236,7 @@ namespace Sphericon.Generated.Models
             {
                 { "channel", n => { Channel = n.GetEnumValue<global::Sphericon.Generated.Models.IntegrationChannel>(); } },
                 { "config", n => { Config = n.GetObjectValue<global::Sphericon.Generated.Models.IntegrationConfig>(global::Sphericon.Generated.Models.IntegrationConfig.CreateFromDiscriminatorValue); } },
+                { "connectionHold", n => { ConnectionHold = n.GetEnumValue<global::Sphericon.Generated.Models.HoldReason>(); } },
                 { "createdAt", n => { CreatedAt = n.GetDateTimeOffsetValue(); } },
                 { "discardedAt", n => { DiscardedAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "enabled", n => { Enabled = n.GetBoolValue(); } },
@@ -286,11 +245,8 @@ namespace Sphericon.Generated.Models
                 { "inbound", n => { Inbound = n.GetObjectValue<global::Sphericon.Generated.Models.InboundResource>(global::Sphericon.Generated.Models.InboundResource.CreateFromDiscriminatorValue); } },
                 { "inboundAdapters", n => { InboundAdapters = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
                 { "isDefault", n => { IsDefault = n.GetBoolValue(); } },
-                { "maxPerDay", n => { MaxPerDay = n.GetObjectValue<global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_maxPerDay>(global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_maxPerDay.CreateFromDiscriminatorValue); } },
-                { "maxPerSecond", n => { MaxPerSecond = n.GetObjectValue<global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_maxPerSecond>(global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_maxPerSecond.CreateFromDiscriminatorValue); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "provider", n => { Provider = n.GetStringValue(); } },
-                { "providerLimit", n => { ProviderLimit = n.GetObjectValue<global::Sphericon.Generated.Models.ProviderLimitStatus>(global::Sphericon.Generated.Models.ProviderLimitStatus.CreateFromDiscriminatorValue); } },
                 { "revision", n => { Revision = n.GetIntValue(); } },
                 { "updatedAt", n => { UpdatedAt = n.GetDateTimeOffsetValue(); } },
                 { "warnings", n => { Warnings = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.SenderWarning>(global::Sphericon.Generated.Models.SenderWarning.CreateFromDiscriminatorValue)?.AsList(); } },
@@ -305,6 +261,7 @@ namespace Sphericon.Generated.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteEnumValue<global::Sphericon.Generated.Models.IntegrationChannel>("channel", Channel);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.IntegrationConfig>("config", Config);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.HoldReason>("connectionHold", ConnectionHold);
             writer.WriteDateTimeOffsetValue("createdAt", CreatedAt);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("discardedAt", DiscardedAt);
             writer.WriteBoolValue("enabled", Enabled);
@@ -313,181 +270,12 @@ namespace Sphericon.Generated.Models
             writer.WriteObjectValue<global::Sphericon.Generated.Models.InboundResource>("inbound", Inbound);
             writer.WriteCollectionOfPrimitiveValues<string>("inboundAdapters", InboundAdapters);
             writer.WriteBoolValue("isDefault", IsDefault);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_maxPerDay>("maxPerDay", MaxPerDay);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_maxPerSecond>("maxPerSecond", MaxPerSecond);
             writer.WriteStringValue("name", Name);
             writer.WriteStringValue("provider", Provider);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.ProviderLimitStatus>("providerLimit", ProviderLimit);
             writer.WriteIntValue("revision", Revision);
             writer.WriteDateTimeOffsetValue("updatedAt", UpdatedAt);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.SenderWarning>("warnings", Warnings);
             writer.WriteAdditionalData(AdditionalData);
-        }
-        /// <summary>
-        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.IntegrationResource_maxPerDayMember1"/>, <see cref="int"/>
-        /// </summary>
-        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        public partial class IntegrationResource_maxPerDay : IBackedModel, IComposedTypeWrapper, IParsable
-        {
-            /// <summary>Stores model information.</summary>
-            public IBackingStore BackingStore { get; private set; }
-            /// <summary>Composed type representation for type <see cref="int"/></summary>
-            public int? Integer
-            {
-                get { return BackingStore?.Get<int?>("integer"); }
-                set { BackingStore?.Set("integer", value); }
-            }
-            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.IntegrationResource_maxPerDayMember1"/></summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-            public global::Sphericon.Generated.Models.IntegrationResource_maxPerDayMember1? IntegrationResourceMaxPerDayMember1
-            {
-                get { return BackingStore?.Get<global::Sphericon.Generated.Models.IntegrationResource_maxPerDayMember1?>("IntegrationResource_maxPerDayMember1"); }
-                set { BackingStore?.Set("IntegrationResource_maxPerDayMember1", value); }
-            }
-#nullable restore
-#else
-            public global::Sphericon.Generated.Models.IntegrationResource_maxPerDayMember1 IntegrationResourceMaxPerDayMember1
-            {
-                get { return BackingStore?.Get<global::Sphericon.Generated.Models.IntegrationResource_maxPerDayMember1>("IntegrationResource_maxPerDayMember1"); }
-                set { BackingStore?.Set("IntegrationResource_maxPerDayMember1", value); }
-            }
-#endif
-            /// <summary>
-            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_maxPerDay"/> and sets the default values.
-            /// </summary>
-            public IntegrationResource_maxPerDay()
-            {
-                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
-            }
-            /// <summary>
-            /// Creates a new instance of the appropriate class based on discriminator value
-            /// </summary>
-            /// <returns>A <see cref="global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_maxPerDay"/></returns>
-            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
-            public static global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_maxPerDay CreateFromDiscriminatorValue(IParseNode parseNode)
-            {
-                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
-                var result = new global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_maxPerDay();
-                if(parseNode.GetIntValue() is int integerValue)
-                {
-                    result.Integer = integerValue;
-                }
-                else {
-                    result.IntegrationResourceMaxPerDayMember1 = new global::Sphericon.Generated.Models.IntegrationResource_maxPerDayMember1();
-                }
-                return result;
-            }
-            /// <summary>
-            /// The deserialization information for the current model
-            /// </summary>
-            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
-            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
-            {
-                if(IntegrationResourceMaxPerDayMember1 != null)
-                {
-                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(IntegrationResourceMaxPerDayMember1);
-                }
-                return new Dictionary<string, Action<IParseNode>>();
-            }
-            /// <summary>
-            /// Serializes information the current object
-            /// </summary>
-            /// <param name="writer">Serialization writer to use to serialize this model</param>
-            public virtual void Serialize(ISerializationWriter writer)
-            {
-                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-                if(Integer != null)
-                {
-                    writer.WriteIntValue(null, Integer);
-                }
-                else {
-                    writer.WriteObjectValue<global::Sphericon.Generated.Models.IntegrationResource_maxPerDayMember1>(null, IntegrationResourceMaxPerDayMember1);
-                }
-            }
-        }
-        /// <summary>
-        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.IntegrationResource_maxPerSecondMember1"/>, <see cref="int"/>
-        /// </summary>
-        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        public partial class IntegrationResource_maxPerSecond : IBackedModel, IComposedTypeWrapper, IParsable
-        {
-            /// <summary>Stores model information.</summary>
-            public IBackingStore BackingStore { get; private set; }
-            /// <summary>Composed type representation for type <see cref="int"/></summary>
-            public int? Integer
-            {
-                get { return BackingStore?.Get<int?>("integer"); }
-                set { BackingStore?.Set("integer", value); }
-            }
-            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.IntegrationResource_maxPerSecondMember1"/></summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-            public global::Sphericon.Generated.Models.IntegrationResource_maxPerSecondMember1? IntegrationResourceMaxPerSecondMember1
-            {
-                get { return BackingStore?.Get<global::Sphericon.Generated.Models.IntegrationResource_maxPerSecondMember1?>("IntegrationResource_maxPerSecondMember1"); }
-                set { BackingStore?.Set("IntegrationResource_maxPerSecondMember1", value); }
-            }
-#nullable restore
-#else
-            public global::Sphericon.Generated.Models.IntegrationResource_maxPerSecondMember1 IntegrationResourceMaxPerSecondMember1
-            {
-                get { return BackingStore?.Get<global::Sphericon.Generated.Models.IntegrationResource_maxPerSecondMember1>("IntegrationResource_maxPerSecondMember1"); }
-                set { BackingStore?.Set("IntegrationResource_maxPerSecondMember1", value); }
-            }
-#endif
-            /// <summary>
-            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_maxPerSecond"/> and sets the default values.
-            /// </summary>
-            public IntegrationResource_maxPerSecond()
-            {
-                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
-            }
-            /// <summary>
-            /// Creates a new instance of the appropriate class based on discriminator value
-            /// </summary>
-            /// <returns>A <see cref="global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_maxPerSecond"/></returns>
-            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
-            public static global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_maxPerSecond CreateFromDiscriminatorValue(IParseNode parseNode)
-            {
-                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
-                var result = new global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_maxPerSecond();
-                if(parseNode.GetIntValue() is int integerValue)
-                {
-                    result.Integer = integerValue;
-                }
-                else {
-                    result.IntegrationResourceMaxPerSecondMember1 = new global::Sphericon.Generated.Models.IntegrationResource_maxPerSecondMember1();
-                }
-                return result;
-            }
-            /// <summary>
-            /// The deserialization information for the current model
-            /// </summary>
-            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
-            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
-            {
-                if(IntegrationResourceMaxPerSecondMember1 != null)
-                {
-                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(IntegrationResourceMaxPerSecondMember1);
-                }
-                return new Dictionary<string, Action<IParseNode>>();
-            }
-            /// <summary>
-            /// Serializes information the current object
-            /// </summary>
-            /// <param name="writer">Serialization writer to use to serialize this model</param>
-            public virtual void Serialize(ISerializationWriter writer)
-            {
-                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-                if(Integer != null)
-                {
-                    writer.WriteIntValue(null, Integer);
-                }
-                else {
-                    writer.WriteObjectValue<global::Sphericon.Generated.Models.IntegrationResource_maxPerSecondMember1>(null, IntegrationResourceMaxPerSecondMember1);
-                }
-            }
         }
     }
 }

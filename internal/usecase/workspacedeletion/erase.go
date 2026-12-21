@@ -67,7 +67,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/orderfactidentity"
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
-	"github.com/getsphericon/sphericon/ent/providerlimiter"
 	"github.com/getsphericon/sphericon/ent/provideroauthattempt"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/ruleauthor"
@@ -356,7 +355,6 @@ func (m *UseCase) eraseSteps() []eraseStep {
 		stepOf((*ent.Scoped).Suppression, suppression.IDIn),
 		stepOf((*ent.Scoped).Usage, usage.IDIn),
 		stepOf((*ent.Scoped).Hold, hold.IDIn),
-		stepOf((*ent.Scoped).ProviderLimiter, providerlimiter.IDIn),
 		stepOf((*ent.Scoped).ConnectionLimiter, connectionlimiter.IDIn),
 		stepOf((*ent.Scoped).SendCapLimiter, sendcaplimiter.IDIn),
 		stepOf((*ent.Scoped).FrequencyCap, frequencycap.IDIn),

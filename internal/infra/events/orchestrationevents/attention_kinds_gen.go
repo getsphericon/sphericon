@@ -8,16 +8,16 @@ type AttentionKind string
 const (
 	AttentionSendingDomainVerificationLost       AttentionKind = "sendingDomainVerificationLost"
 	AttentionSendingDomainEnvelopeBroken         AttentionKind = "sendingDomainEnvelopeBroken"
-	AttentionIntegrationProviderStopped          AttentionKind = "integrationProviderStopped"
-	AttentionIntegrationProviderRefused          AttentionKind = "integrationProviderRefused"
+	AttentionConnectionProviderStopped           AttentionKind = "connectionProviderStopped"
+	AttentionConnectionProviderRefused           AttentionKind = "connectionProviderRefused"
 	AttentionBroadcastHeld                       AttentionKind = "broadcastHeld"
 	AttentionAutomationCannotSend                AttentionKind = "automationCannotSend"
 	AttentionDeliverabilityWarning               AttentionKind = "deliverabilityWarning"
 	AttentionSendCapSpent                        AttentionKind = "sendCapSpent"
 	AttentionProviderLimitSpent                  AttentionKind = "providerLimitSpent"
 	AttentionScheduledBroadcastOverSendCap       AttentionKind = "scheduledBroadcastOverSendCap"
-	AttentionIntegrationProviderProbation        AttentionKind = "integrationProviderProbation"
-	AttentionIntegrationProviderSandbox          AttentionKind = "integrationProviderSandbox"
+	AttentionConnectionProviderProbation         AttentionKind = "connectionProviderProbation"
+	AttentionConnectionProviderSandbox           AttentionKind = "connectionProviderSandbox"
 	AttentionEnrollmentsFailed                   AttentionKind = "enrollmentsFailed"
 	AttentionBroadcastFailed                     AttentionKind = "broadcastFailed"
 	AttentionWebhookDisabled                     AttentionKind = "webhookDisabled"
@@ -38,16 +38,16 @@ const (
 var AttentionKinds = []AttentionKind{
 	AttentionSendingDomainVerificationLost,
 	AttentionSendingDomainEnvelopeBroken,
-	AttentionIntegrationProviderStopped,
-	AttentionIntegrationProviderRefused,
+	AttentionConnectionProviderStopped,
+	AttentionConnectionProviderRefused,
 	AttentionBroadcastHeld,
 	AttentionAutomationCannotSend,
 	AttentionDeliverabilityWarning,
 	AttentionSendCapSpent,
 	AttentionProviderLimitSpent,
 	AttentionScheduledBroadcastOverSendCap,
-	AttentionIntegrationProviderProbation,
-	AttentionIntegrationProviderSandbox,
+	AttentionConnectionProviderProbation,
+	AttentionConnectionProviderSandbox,
 	AttentionEnrollmentsFailed,
 	AttentionBroadcastFailed,
 	AttentionWebhookDisabled,
@@ -71,6 +71,7 @@ const (
 	AttentionObjectSendingDomain         AttentionObjectType = "sendingDomain"
 	AttentionObjectSendingDomainEnvelope AttentionObjectType = "sendingDomainEnvelope"
 	AttentionObjectIntegration           AttentionObjectType = "integration"
+	AttentionObjectConnection            AttentionObjectType = "connection"
 	AttentionObjectBroadcast             AttentionObjectType = "broadcast"
 	AttentionObjectAutomation            AttentionObjectType = "automation"
 	AttentionObjectWebhookEndpoint       AttentionObjectType = "webhookEndpoint"
@@ -83,6 +84,7 @@ var AttentionObjectTypes = []AttentionObjectType{
 	AttentionObjectSendingDomain,
 	AttentionObjectSendingDomainEnvelope,
 	AttentionObjectIntegration,
+	AttentionObjectConnection,
 	AttentionObjectBroadcast,
 	AttentionObjectAutomation,
 	AttentionObjectWebhookEndpoint,

@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// Update the Connection&apos;s name. Supplied settings are verified for the same Provider account before saving.
+    /// Update the Connection&apos;s name and Provider limit. Supplied settings are verified for the same Provider account before saving.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class UpdateConnectionInput : IBackedModel, IParsable
@@ -32,6 +32,38 @@ namespace Sphericon.Generated.Models
 #endif
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
+        /// <summary>Provider limit: most messages per rolling 24 hours (1 to 100 000 000) for every Integration through the Connection together; null clears the limit, omit to keep</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.MaxPerDay? MaxPerDay
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.MaxPerDay?>("maxPerDay"); }
+            set { BackingStore?.Set("maxPerDay", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.MaxPerDay MaxPerDay
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.MaxPerDay>("maxPerDay"); }
+            set { BackingStore?.Set("maxPerDay", value); }
+        }
+#endif
+        /// <summary>Provider limit: most messages per second (1 to 10 000) for every Integration through the Connection together; null clears the limit, omit to keep</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.MaxPerSecond? MaxPerSecond
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.MaxPerSecond?>("maxPerSecond"); }
+            set { BackingStore?.Set("maxPerSecond", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.MaxPerSecond MaxPerSecond
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.MaxPerSecond>("maxPerSecond"); }
+            set { BackingStore?.Set("maxPerSecond", value); }
+        }
+#endif
         /// <summary>What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (400).</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -74,6 +106,8 @@ namespace Sphericon.Generated.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "authorization", n => { Authorization = n.GetObjectValue<global::Sphericon.Generated.Models.ConnectionSettings>(global::Sphericon.Generated.Models.ConnectionSettings.CreateFromDiscriminatorValue); } },
+                { "maxPerDay", n => { MaxPerDay = n.GetObjectValue<global::Sphericon.Generated.Models.MaxPerDay>(global::Sphericon.Generated.Models.MaxPerDay.CreateFromDiscriminatorValue); } },
+                { "maxPerSecond", n => { MaxPerSecond = n.GetObjectValue<global::Sphericon.Generated.Models.MaxPerSecond>(global::Sphericon.Generated.Models.MaxPerSecond.CreateFromDiscriminatorValue); } },
                 { "name", n => { Name = n.GetStringValue(); } },
             };
         }
@@ -85,6 +119,8 @@ namespace Sphericon.Generated.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteObjectValue<global::Sphericon.Generated.Models.ConnectionSettings>("authorization", Authorization);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.MaxPerDay>("maxPerDay", MaxPerDay);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.MaxPerSecond>("maxPerSecond", MaxPerSecond);
             writer.WriteStringValue("name", Name);
         }
     }

@@ -81,11 +81,6 @@ func (m *Module) saveOrderReconciliationIn(ctx context.Context, l *ent.Workspace
 	return update.SetOrderReconcileUntil(*checkpoint.Until).SetOrderReconcileCursor(checkpoint.Cursor).Exec(ctx)
 }
 
-// NoteOrderConflictIn records the last financial conflict without copying any of the conflicting data.
-func (m *Module) NoteOrderConflictIn(ctx context.Context, s *ent.Scoped, id int64, at time.Time) error {
-	return s.Connection().UpdateOneID(id).SetLastOrderConflictAt(at).Exec(ctx)
-}
-
 type OrderImportProgress struct {
 	Started, Complete bool
 	Processed         int64
@@ -193,9 +188,7 @@ func (m *Module) recordOrderPage(ctx context.Context, ts *ent.Scoped, row *ent.C
 		switch {
 		case err == nil:
 		case errors.Is(err, orders.ErrConflictingFact):
-			if err := m.NoteOrderConflictIn(ctx, ts, row.ID, m.now()); err != nil {
-				return err
-			}
+			// A conflicting reconciled order keeps the fact already accepted; only a live delivery is settled by a Member.
 		case errors.Is(err, events.ErrRejected):
 			return errOrderImportUnavailable
 		default:

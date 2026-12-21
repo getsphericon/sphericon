@@ -33,7 +33,7 @@ const TTL = 30 * 24 * time.Hour
 
 // The unique constraints of the table this package writes (ADR 0106).
 var _ = db.Declare(
-	db.Fault("joinlink_workspace_id", "Create deletes the Workspace's link in the same transaction before it inserts, under the Workspace's row lock"),
+	db.Fault("joinlink_workspace_id", "Create deletes the Workspace's link in the same transaction before it inserts, under the Workspace's lock (WithinWorkspaceLockTx), so two creates take turns"),
 	db.Fault("joinlink_token_hash", "a token is 32 random bytes"),
 )
 
@@ -98,7 +98,10 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, actor events.Actor, 
 		return nil, err
 	}
 	var made *ent.JoinLink
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
+	// Under the Workspace's lock, as inviting is: two creates at once take turns, the second ending
+	// the first's link, so the one link per Workspace is never a unique violation.
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher) error {
+		ts := l.Scope()
 		replaced, err := ts.JoinLink().Delete().Exec(ctx)
 		if err != nil {
 			return err
@@ -147,6 +150,44 @@ func (m *Module) Revoke(ctx context.Context, s *ent.Scoped, actor events.Actor) 
 			TargetID:    strconv.FormatInt(row.ID, 10),
 		})
 	})
+}
+
+// EndOfCreatorIn ends the Workspace's Join link when userID made it, on the transaction ts is bound
+// to (ADR 0325): a member who is Deactivated or removed no longer admits anyone. It records
+// `join_link.revoke` with the system as the actor, so a link made by someone else stays and nothing
+// is recorded for it. The member's Deactivation or removal (the teammembers use case) calls it in
+// the same transaction.
+func (m *Module) EndOfCreatorIn(ctx context.Context, ts *ent.Scoped, userID int64) error {
+	row, err := ts.JoinLink().Query().Where(joinlink.CreatedBy(userID)).Only(ctx)
+	if ent.IsNotFound(err) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if err := ts.JoinLink().DeleteOneID(row.ID).Exec(ctx); err != nil {
+		return err
+	}
+	return m.bus.RecordAuditIn(ctx, ts, &events.AuditEntry{
+		WorkspaceID: ts.WorkspaceID(),
+		Actor:       events.Actor{Kind: events.ActorSystem},
+		Action:      events.ActionJoinLinkRevoke,
+		TargetType:  joinlink.Label,
+		TargetID:    strconv.FormatInt(row.ID, 10),
+	})
+}
+
+// CreatorID is the User who made the Workspace's Join link while it stands. ok is false when the
+// Workspace has none, or it has ended or its creator is gone.
+func (m *Module) CreatorID(ctx context.Context, s *ent.Scoped) (id int64, ok bool, err error) {
+	row, err := s.JoinLink().Query().Where(m.unended()).Only(ctx)
+	if ent.IsNotFound(err) || err == nil && row.CreatedBy == nil {
+		return 0, false, nil
+	}
+	if err != nil {
+		return 0, false, err
+	}
+	return *row.CreatedBy, true, nil
 }
 
 // Standing looks up the Join link whose token is raw, with its Workspace, while it has not ended.

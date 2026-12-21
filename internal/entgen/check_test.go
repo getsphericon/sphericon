@@ -233,6 +233,7 @@ func TestEveryOwnerPairIsDeclaredOrListedWithItsReason(t *testing.T) {
 		"BroadcastAuthor.user+broadcast":                    "two different people: an author is who changed the Broadcast, and the Broadcast's own User is who accepted its bounces (bounces_accepted_by, ADR 0269); they need not agree",
 		"AutomationAuthor.user+workspace":                   consentStater,
 		"Broadcast.bounces_accepter+workspace":              consentStater,
+		"StoreOrderEvent.conflict_acknowledger+workspace":   consentStater,
 		"BroadcastAuthor.user+workspace":                    consentStater,
 		"Contact.user+workspace":                            consentStater,
 		"EmailTemplateAuthor.user+workspace":                consentStater,

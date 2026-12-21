@@ -257,7 +257,7 @@ func (h hooked) connect(ctx context.Context, m *Module, s *ent.Scoped, c connect
 	if !c.enabled || c.connectionID == nil {
 		return c.plaintext, nil, nil
 	}
-	account, err := m.accounts.Authorization(ctx, s, *c.connectionID, false)
+	account, err := m.connections.Authorization(ctx, s, *c.connectionID, false)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -316,7 +316,7 @@ func (h hooked) edit(ctx context.Context, m *Module, s *ent.Scoped, row *ent.Int
 
 // reconnect registers the sender's hook at the Provider with the values it holds after the edit.
 func (h hooked) reconnect(ctx context.Context, m *Module, s *ent.Scoped, row *ent.Integration, connectionID *int64, sealed *string) error {
-	account, err := m.accounts.Authorization(ctx, s, *connectionID, false)
+	account, err := m.connections.Authorization(ctx, s, *connectionID, false)
 	if err != nil {
 		return err
 	}
@@ -356,7 +356,7 @@ func (h hooked) repoint(ctx context.Context, m *Module, s *ent.Scoped, row *ent.
 	if !holdsHook(row) {
 		return nil, nil
 	}
-	account, err := m.accounts.Authorization(ctx, s, *row.ConnectionID, false)
+	account, err := m.connections.Authorization(ctx, s, *row.ConnectionID, false)
 	if err != nil {
 		return nil, err
 	}
@@ -377,7 +377,7 @@ func (h hooked) release(ctx context.Context, m *Module, s *ent.Scoped, row *ent.
 		return nil
 	}
 	ctx = context.WithoutCancel(ctx)
-	account, err := m.accounts.Authorization(ctx, s, *row.ConnectionID, false)
+	account, err := m.connections.Authorization(ctx, s, *row.ConnectionID, false)
 	if err != nil {
 		slog.WarnContext(ctx, "open the account to release the sender's hook failed", "integration_id", row.ID, "err", err)
 		return nil

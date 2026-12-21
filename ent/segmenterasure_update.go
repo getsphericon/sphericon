@@ -269,6 +269,9 @@ func (_u *SegmentErasureUpdate) check() error {
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "SegmentErasure.workspace"`)
 	}
+	if _u.mutation.SegmentCleared() && len(_u.mutation.SegmentIDs()) > 0 {
+		return errors.New(`ent: clearing a required unique edge "SegmentErasure.segment"`)
+	}
 	return nil
 }
 
@@ -649,6 +652,9 @@ func (_u *SegmentErasureUpdateOne) check() error {
 	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "SegmentErasure.workspace"`)
+	}
+	if _u.mutation.SegmentCleared() && len(_u.mutation.SegmentIDs()) > 0 {
+		return errors.New(`ent: clearing a required unique edge "SegmentErasure.segment"`)
 	}
 	return nil
 }

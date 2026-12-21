@@ -24,7 +24,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
@@ -32,26 +31,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
 )
 
-const orderEventAttempts = 5
-
 var errOrderEventNotFound = validation.NotFound("store order event not found", i18n.ErrorsNotFound)
 
 var _ = db.Declare(
 	db.Fault("storeorderevent_workspace_id_connection_id_delivery_key", "callback intake inserts ON CONFLICT DO NOTHING for a delivery key"),
 	db.Fault("store_order_events_connections_store_order_events", "callback intake holds the Workspace lock and verifies the Connection before writing an event"),
 )
-
-type ProcessStoreOrderArgs struct {
-	jobkind.Workspace
-
-	EventID int64 `json:"event_id"`
-}
-
-func (ProcessStoreOrderArgs) Kind() string { return "store_order_event_process" }
-
-func (ProcessStoreOrderArgs) InsertOpts() river.InsertOpts {
-	return river.InsertOpts{MaxAttempts: orderEventAttempts}
-}
 
 func (m *OrderHooks) accept(ctx context.Context, row *ent.Connection, eventID string, order *v1.Order) error {
 	body, err := proto.MarshalOptions{Deterministic: true}.Marshal(order)
@@ -76,10 +61,8 @@ func (m *OrderHooks) accept(ctx context.Context, row *ent.Connection, eventID st
 		if err != nil {
 			return err
 		}
-		if current.Paused {
-			return nil
-		}
-		if current.OrderSubscriptionState != ordersubscription.Active {
+		// A paused Connection acknowledges what its store sends and keeps it waiting: resuming queues it (ADR 0324).
+		if !current.Paused && current.OrderSubscriptionState != ordersubscription.Active {
 			return inboundfacts.ErrUnavailable
 		}
 		id, err := ts.StoreOrderEvent().Create().SetConnectionID(row.ID).SetDeliveryKey(key).
@@ -87,15 +70,11 @@ func (m *OrderHooks) accept(ctx context.Context, row *ent.Connection, eventID st
 			OnConflictColumns(storeorderevent.FieldWorkspaceID, storeorderevent.FieldConnectionID, storeorderevent.FieldDeliveryKey).
 			DoNothing().ID(ctx)
 		inserted, err := db.Inserted(err)
-		if err != nil || !inserted {
+		if err != nil || !inserted || current.Paused {
 			return err
 		}
-		return queueOrderEvent(ctx, q, ts.WorkspaceID(), id)
+		return q.Enqueue(ctx, connections.ProcessStoreOrderArgs{WorkspaceID: ts.WorkspaceID(), EventID: id}, nil)
 	})
-}
-
-func queueOrderEvent(ctx context.Context, q events.Enqueuer, workspaceID, eventID int64) error {
-	return q.Enqueue(ctx, ProcessStoreOrderArgs{WorkspaceID: workspaceID, EventID: eventID}, nil)
 }
 
 type StoreOrderEventHistory struct {
@@ -115,7 +94,7 @@ func (m *OrderHooks) EventHistory(ctx context.Context, s *ent.Scoped, id, before
 	}
 	page := StoreOrderEventHistory{Items: []*ent.StoreOrderEvent{}}
 	err := query.Order(ent.Desc(storeorderevent.FieldID)).Limit(pageSize+1).
-		Select(storeorderevent.FieldID, storeorderevent.FieldProcessingState, storeorderevent.FieldCreatedAt).Scan(ctx, &page.Items)
+		Select(storeorderevent.FieldID, storeorderevent.FieldProcessingState, storeorderevent.FieldCreatedAt, storeorderevent.FieldConflictAcknowledgedAt, storeorderevent.FieldConflictAcknowledgedBy).Scan(ctx, &page.Items)
 	if len(page.Items) > pageSize {
 		page.Items = page.Items[:pageSize]
 		page.NextBefore = page.Items[pageSize-1].ID
@@ -144,7 +123,7 @@ func (m *OrderHooks) RetryEvent(ctx context.Context, s *ent.Scoped, eventID int6
 		if err := moveOrderEvent(ctx, ts, eventID, event.ProcessingState, storeorderprocessing.Pending); err != nil {
 			return err
 		}
-		if err := queueOrderEvent(ctx, q, ts.WorkspaceID(), event.ID); err != nil {
+		if err := q.Enqueue(ctx, connections.ProcessStoreOrderArgs{WorkspaceID: ts.WorkspaceID(), EventID: event.ID}, nil); err != nil {
 			return err
 		}
 		return events.RecordAudit(ctx, pub, &events.AuditEntry{
@@ -152,6 +131,76 @@ func (m *OrderHooks) RetryEvent(ctx context.Context, s *ent.Scoped, eventID int6
 			TargetType: connection.Label, TargetID: strconv.FormatInt(id, 10), TargetName: account.Row.Name,
 			Diff: map[string]any{"eventId": strconv.FormatInt(eventID, 10)},
 		})
+	})
+}
+
+// DiscardEvent drops a failed delivery and its order data without applying it. A delivery that is not failed
+// is left as it is, so a repeated request changes nothing.
+func (m *OrderHooks) DiscardEvent(ctx context.Context, s *ent.Scoped, eventID int64) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher) error {
+		ts := l.Scope()
+		account, event, err := m.settleable(ctx, ts, eventID)
+		if err != nil || event.ProcessingState != storeorderprocessing.Failed {
+			return err
+		}
+		if err := moveOrderEvent(ctx, ts, eventID, event.ProcessingState, storeorderprocessing.Discarded); err != nil {
+			return err
+		}
+		return m.auditSettled(ctx, pub, ts, account, eventID, events.ActionConnectionOrderEventDiscard)
+	})
+}
+
+// AcknowledgeConflict keeps the fact a Conflict disagreed with, and ends the Conflict's claim on Needs
+// attention. Acknowledging a delivery that is not an unacknowledged Conflict changes nothing.
+func (m *OrderHooks) AcknowledgeConflict(ctx context.Context, s *ent.Scoped, eventID int64) error {
+	userID, err := events.UserOf(s.Actor())
+	if err != nil {
+		return err
+	}
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher) error {
+		ts := l.Scope()
+		account, event, err := m.settleable(ctx, ts, eventID)
+		if err != nil || event.ProcessingState != storeorderprocessing.Conflict {
+			return err
+		}
+		err = lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
+			u := ts.StoreOrderEvent().Update().
+				Where(storeorderevent.ID(eventID), storeorderevent.ConflictAcknowledgedAtIsNil()).
+				SetConflictAcknowledgedAt(m.now())
+			if userID != 0 {
+				u.SetConflictAcknowledgedBy(userID)
+			}
+			count, err := u.Save(ctx)
+			return count == 1, err
+		})
+		if errors.Is(err, lifecycle.ErrInvalidTransition) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		return m.auditSettled(ctx, pub, ts, account, eventID, events.ActionConnectionOrderEventAcknowledge)
+	})
+}
+
+// settleable reads a delivery by its own id, as a retry does, with the Connection it belongs to.
+func (m *OrderHooks) settleable(ctx context.Context, ts *ent.Scoped, eventID int64) (connections.OrderImportConnection, *ent.StoreOrderEvent, error) {
+	event, err := ts.StoreOrderEvent().Query().Where(storeorderevent.ID(eventID)).Only(ctx)
+	if ent.IsNotFound(err) {
+		return connections.OrderImportConnection{}, nil, errOrderEventNotFound
+	}
+	if err != nil {
+		return connections.OrderImportConnection{}, nil, err
+	}
+	account, err := m.connections.OrderImport(ctx, ts, event.ConnectionID)
+	return account, event, err
+}
+
+func (m *OrderHooks) auditSettled(ctx context.Context, pub events.Publisher, ts *ent.Scoped, account connections.OrderImportConnection, eventID int64, action string) error {
+	return events.RecordAudit(ctx, pub, &events.AuditEntry{
+		WorkspaceID: ts.WorkspaceID(), Actor: ts.Actor(), Action: action,
+		TargetType: connection.Label, TargetID: strconv.FormatInt(account.Row.ID, 10), TargetName: account.Row.Name,
+		Diff: map[string]any{"eventId": strconv.FormatInt(eventID, 10)},
 	})
 }
 
@@ -177,7 +226,8 @@ func (m *OrderHooks) ProcessEvent(ctx context.Context, s *ent.Scoped, eventID in
 		}
 		row := account.Row
 		if row.Paused {
-			return errStoreOrderPending
+			// The event stays waiting: resuming the Connection queues it again.
+			return nil
 		}
 		var order v1.Order
 		state := storeorderprocessing.Invalid
@@ -221,7 +271,7 @@ func (m *OrderHooks) recordOrder(ctx context.Context, ts *ent.Scoped, row *ent.C
 	case err == nil:
 		return storeorderprocessing.Applied, nil
 	case errors.Is(err, orders.ErrConflictingFact):
-		return storeorderprocessing.Conflict, m.connections.NoteOrderConflictIn(ctx, ts, row.ID, m.now())
+		return storeorderprocessing.Conflict, nil
 	case errors.Is(err, events.ErrRejected):
 		return storeorderprocessing.Invalid, nil
 	default:
@@ -236,7 +286,7 @@ func moveOrderEvent(ctx context.Context, s *ent.Scoped, id int64, before, next s
 			update := s.StoreOrderEvent().Update().Where(storeorderevent.ID(id), storeorderevent.ProcessingStateEQ(from)).
 				SetProcessingState(to)
 			switch to {
-			case storeorderprocessing.Applied, storeorderprocessing.Conflict, storeorderprocessing.Invalid:
+			case storeorderprocessing.Applied, storeorderprocessing.Conflict, storeorderprocessing.Invalid, storeorderprocessing.Discarded:
 				update.ClearNormalizedOrder()
 			case storeorderprocessing.Pending, storeorderprocessing.Failed:
 			}
@@ -250,6 +300,7 @@ func moveOrderEvent(ctx context.Context, s *ent.Scoped, id int64, before, next s
 		Permit(storeorderprocessing.Invalid, storeorderprocessing.Invalid).
 		Permit(storeorderprocessing.Failed, storeorderprocessing.Failed)
 	machine.Configure(storeorderprocessing.Failed).
-		Permit(storeorderprocessing.Pending, storeorderprocessing.Pending)
+		Permit(storeorderprocessing.Pending, storeorderprocessing.Pending).
+		Permit(storeorderprocessing.Discarded, storeorderprocessing.Discarded)
 	return machine.FireCtx(ctx, next)
 }

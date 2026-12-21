@@ -1153,7 +1153,7 @@ model SegmentTrigger {
   cooldownHours: EntryCooldownHours;
 }
 
-/** Select a saved Segment. The draft follows the segment's latest version, and Publish pins it. */
+/** Select a saved Segment. The draft follows the segment's latest version, and Publish pins it and refuses an archived segment unless the live version already pins its version (ADR 0326). */
 model SegmentTriggerInput {
   kind: "segment";
   segmentId: EntityId;

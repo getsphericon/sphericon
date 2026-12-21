@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
+	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/storeorderevent"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -131,6 +132,34 @@ func (_c *ConnectionCreate) SetCanDelete(v bool) *ConnectionCreate {
 	return _c
 }
 
+// SetMaxPerSecond sets the "max_per_second" field.
+func (_c *ConnectionCreate) SetMaxPerSecond(v int) *ConnectionCreate {
+	_c.mutation.SetMaxPerSecond(v)
+	return _c
+}
+
+// SetNillableMaxPerSecond sets the "max_per_second" field if the given value is not nil.
+func (_c *ConnectionCreate) SetNillableMaxPerSecond(v *int) *ConnectionCreate {
+	if v != nil {
+		_c.SetMaxPerSecond(*v)
+	}
+	return _c
+}
+
+// SetMaxPerDay sets the "max_per_day" field.
+func (_c *ConnectionCreate) SetMaxPerDay(v int) *ConnectionCreate {
+	_c.mutation.SetMaxPerDay(v)
+	return _c
+}
+
+// SetNillableMaxPerDay sets the "max_per_day" field if the given value is not nil.
+func (_c *ConnectionCreate) SetNillableMaxPerDay(v *int) *ConnectionCreate {
+	if v != nil {
+		_c.SetMaxPerDay(*v)
+	}
+	return _c
+}
+
 // SetExternalAccount sets the "external_account" field.
 func (_c *ConnectionCreate) SetExternalAccount(v string) *ConnectionCreate {
 	_c.mutation.SetExternalAccount(v)
@@ -189,20 +218,6 @@ func (_c *ConnectionCreate) SetLastStoreSyncAt(v time.Time) *ConnectionCreate {
 func (_c *ConnectionCreate) SetNillableLastStoreSyncAt(v *time.Time) *ConnectionCreate {
 	if v != nil {
 		_c.SetLastStoreSyncAt(*v)
-	}
-	return _c
-}
-
-// SetLastOrderConflictAt sets the "last_order_conflict_at" field.
-func (_c *ConnectionCreate) SetLastOrderConflictAt(v time.Time) *ConnectionCreate {
-	_c.mutation.SetLastOrderConflictAt(v)
-	return _c
-}
-
-// SetNillableLastOrderConflictAt sets the "last_order_conflict_at" field if the given value is not nil.
-func (_c *ConnectionCreate) SetNillableLastOrderConflictAt(v *time.Time) *ConnectionCreate {
-	if v != nil {
-		_c.SetLastOrderConflictAt(*v)
 	}
 	return _c
 }
@@ -369,6 +384,25 @@ func (_c *ConnectionCreate) SetLimiter(v *ConnectionLimiter) *ConnectionCreate {
 	return _c.SetLimiterID(v.ID)
 }
 
+// SetProviderStateID sets the "provider_state" edge to the ConnectionProviderState entity by ID.
+func (_c *ConnectionCreate) SetProviderStateID(id int64) *ConnectionCreate {
+	_c.mutation.SetProviderStateID(id)
+	return _c
+}
+
+// SetNillableProviderStateID sets the "provider_state" edge to the ConnectionProviderState entity by ID if the given value is not nil.
+func (_c *ConnectionCreate) SetNillableProviderStateID(id *int64) *ConnectionCreate {
+	if id != nil {
+		_c = _c.SetProviderStateID(*id)
+	}
+	return _c
+}
+
+// SetProviderState sets the "provider_state" edge to the ConnectionProviderState entity.
+func (_c *ConnectionCreate) SetProviderState(v *ConnectionProviderState) *ConnectionCreate {
+	return _c.SetProviderStateID(v.ID)
+}
+
 // Mutation returns the ConnectionMutation object of the builder.
 func (_c *ConnectionCreate) Mutation() *ConnectionMutation {
 	return _c.mutation
@@ -471,6 +505,16 @@ func (_c *ConnectionCreate) check() error {
 	}
 	if _, ok := _c.mutation.CanDelete(); !ok {
 		return &ValidationError{Name: "can_delete", err: errors.New(`ent: missing required field "Connection.can_delete"`)}
+	}
+	if v, ok := _c.mutation.MaxPerSecond(); ok {
+		if err := connection.MaxPerSecondValidator(v); err != nil {
+			return &ValidationError{Name: "max_per_second", err: fmt.Errorf(`ent: validator failed for field "Connection.max_per_second": %w`, err)}
+		}
+	}
+	if v, ok := _c.mutation.MaxPerDay(); ok {
+		if err := connection.MaxPerDayValidator(v); err != nil {
+			return &ValidationError{Name: "max_per_day", err: fmt.Errorf(`ent: validator failed for field "Connection.max_per_day": %w`, err)}
+		}
 	}
 	if _, ok := _c.mutation.OrderSubscriptionState(); !ok {
 		return &ValidationError{Name: "order_subscription_state", err: errors.New(`ent: missing required field "Connection.order_subscription_state"`)}
@@ -578,6 +622,14 @@ func (_c *ConnectionCreate) createSpec() (*Connection, *sqlgraph.CreateSpec) {
 		_spec.SetField(connection.FieldCanDelete, field.TypeBool, value)
 		_node.CanDelete = value
 	}
+	if value, ok := _c.mutation.MaxPerSecond(); ok {
+		_spec.SetField(connection.FieldMaxPerSecond, field.TypeInt, value)
+		_node.MaxPerSecond = &value
+	}
+	if value, ok := _c.mutation.MaxPerDay(); ok {
+		_spec.SetField(connection.FieldMaxPerDay, field.TypeInt, value)
+		_node.MaxPerDay = &value
+	}
 	if value, ok := _c.mutation.ExternalAccount(); ok {
 		_spec.SetField(connection.FieldExternalAccount, field.TypeString, value)
 		_node.ExternalAccount = &value
@@ -597,10 +649,6 @@ func (_c *ConnectionCreate) createSpec() (*Connection, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.LastStoreSyncAt(); ok {
 		_spec.SetField(connection.FieldLastStoreSyncAt, field.TypeTime, value)
 		_node.LastStoreSyncAt = &value
-	}
-	if value, ok := _c.mutation.LastOrderConflictAt(); ok {
-		_spec.SetField(connection.FieldLastOrderConflictAt, field.TypeTime, value)
-		_node.LastOrderConflictAt = &value
 	}
 	if value, ok := _c.mutation.AuthorizationEncrypted(); ok {
 		_spec.SetField(connection.FieldAuthorizationEncrypted, field.TypeString, value)
@@ -696,6 +744,22 @@ func (_c *ConnectionCreate) createSpec() (*Connection, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(connectionlimiter.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.ProviderStateIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   connection.ProviderStateTable,
+			Columns: []string{connection.ProviderStateColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionproviderstate.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

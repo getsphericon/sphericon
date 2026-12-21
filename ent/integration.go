@@ -12,7 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
-	"github.com/getsphericon/sphericon/ent/providerlimiter"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
@@ -51,10 +50,6 @@ type Integration struct {
 	Enabled bool `json:"enabled,omitempty"`
 	// IsDefault holds the value of the "is_default" field.
 	IsDefault bool `json:"is_default,omitempty"`
-	// MaxPerSecond holds the value of the "max_per_second" field.
-	MaxPerSecond *int `json:"max_per_second,omitempty"`
-	// MaxPerDay holds the value of the "max_per_day" field.
-	MaxPerDay *int `json:"max_per_day,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the IntegrationQuery when eager-loading is set.
 	Edges        IntegrationEdges `json:"edges"`
@@ -69,8 +64,6 @@ type IntegrationEdges struct {
 	Connection *Connection `json:"connection,omitempty"`
 	// TestSendReceipts holds the value of the test_send_receipts edge.
 	TestSendReceipts []*TestSendReceipt `json:"test_send_receipts,omitempty"`
-	// ProviderLimiter holds the value of the provider_limiter edge.
-	ProviderLimiter *ProviderLimiter `json:"provider_limiter,omitempty"`
 	// ProviderState holds the value of the provider_state edge.
 	ProviderState *IntegrationProviderState `json:"provider_state,omitempty"`
 	// CapturedMessages holds the value of the captured_messages edge.
@@ -83,7 +76,7 @@ type IntegrationEdges struct {
 	Envelopes []*SendingDomainEnvelope `json:"envelopes,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [9]bool
+	loadedTypes [8]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -117,23 +110,12 @@ func (e IntegrationEdges) TestSendReceiptsOrErr() ([]*TestSendReceipt, error) {
 	return nil, &NotLoadedError{edge: "test_send_receipts"}
 }
 
-// ProviderLimiterOrErr returns the ProviderLimiter value or an error if the edge
-// was not loaded in eager-loading, or loaded but was not found.
-func (e IntegrationEdges) ProviderLimiterOrErr() (*ProviderLimiter, error) {
-	if e.ProviderLimiter != nil {
-		return e.ProviderLimiter, nil
-	} else if e.loadedTypes[3] {
-		return nil, &NotFoundError{label: providerlimiter.Label}
-	}
-	return nil, &NotLoadedError{edge: "provider_limiter"}
-}
-
 // ProviderStateOrErr returns the ProviderState value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
 func (e IntegrationEdges) ProviderStateOrErr() (*IntegrationProviderState, error) {
 	if e.ProviderState != nil {
 		return e.ProviderState, nil
-	} else if e.loadedTypes[4] {
+	} else if e.loadedTypes[3] {
 		return nil, &NotFoundError{label: integrationproviderstate.Label}
 	}
 	return nil, &NotLoadedError{edge: "provider_state"}
@@ -142,7 +124,7 @@ func (e IntegrationEdges) ProviderStateOrErr() (*IntegrationProviderState, error
 // CapturedMessagesOrErr returns the CapturedMessages value or an error if the edge
 // was not loaded in eager-loading.
 func (e IntegrationEdges) CapturedMessagesOrErr() ([]*CapturedMessage, error) {
-	if e.loadedTypes[5] {
+	if e.loadedTypes[4] {
 		return e.CapturedMessages, nil
 	}
 	return nil, &NotLoadedError{edge: "captured_messages"}
@@ -151,7 +133,7 @@ func (e IntegrationEdges) CapturedMessagesOrErr() ([]*CapturedMessage, error) {
 // BindingsOrErr returns the Bindings value or an error if the edge
 // was not loaded in eager-loading.
 func (e IntegrationEdges) BindingsOrErr() ([]*Binding, error) {
-	if e.loadedTypes[6] {
+	if e.loadedTypes[5] {
 		return e.Bindings, nil
 	}
 	return nil, &NotLoadedError{edge: "bindings"}
@@ -160,7 +142,7 @@ func (e IntegrationEdges) BindingsOrErr() ([]*Binding, error) {
 // StartTokensOrErr returns the StartTokens value or an error if the edge
 // was not loaded in eager-loading.
 func (e IntegrationEdges) StartTokensOrErr() ([]*StartToken, error) {
-	if e.loadedTypes[7] {
+	if e.loadedTypes[6] {
 		return e.StartTokens, nil
 	}
 	return nil, &NotLoadedError{edge: "start_tokens"}
@@ -169,7 +151,7 @@ func (e IntegrationEdges) StartTokensOrErr() ([]*StartToken, error) {
 // EnvelopesOrErr returns the Envelopes value or an error if the edge
 // was not loaded in eager-loading.
 func (e IntegrationEdges) EnvelopesOrErr() ([]*SendingDomainEnvelope, error) {
-	if e.loadedTypes[8] {
+	if e.loadedTypes[7] {
 		return e.Envelopes, nil
 	}
 	return nil, &NotLoadedError{edge: "envelopes"}
@@ -182,7 +164,7 @@ func (*Integration) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case integration.FieldEnabled, integration.FieldIsDefault:
 			values[i] = new(sql.NullBool)
-		case integration.FieldID, integration.FieldWorkspaceID, integration.FieldRevision, integration.FieldConnectionID, integration.FieldMaxPerSecond, integration.FieldMaxPerDay:
+		case integration.FieldID, integration.FieldWorkspaceID, integration.FieldRevision, integration.FieldConnectionID:
 			values[i] = new(sql.NullInt64)
 		case integration.FieldName, integration.FieldChannel, integration.FieldConfigEncrypted, integration.FieldInboundAdapter, integration.FieldInboundSettingsEncrypted, integration.FieldIngestKey:
 			values[i] = new(sql.NullString)
@@ -296,20 +278,6 @@ func (_m *Integration) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.IsDefault = value.Bool
 			}
-		case integration.FieldMaxPerSecond:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field max_per_second", values[i])
-			} else if value.Valid {
-				_m.MaxPerSecond = new(int)
-				*_m.MaxPerSecond = int(value.Int64)
-			}
-		case integration.FieldMaxPerDay:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field max_per_day", values[i])
-			} else if value.Valid {
-				_m.MaxPerDay = new(int)
-				*_m.MaxPerDay = int(value.Int64)
-			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -336,11 +304,6 @@ func (_m *Integration) QueryConnection() *ConnectionQuery {
 // QueryTestSendReceipts queries the "test_send_receipts" edge of the Integration entity.
 func (_m *Integration) QueryTestSendReceipts() *TestSendReceiptQuery {
 	return NewIntegrationClient(_m.config).QueryTestSendReceipts(_m)
-}
-
-// QueryProviderLimiter queries the "provider_limiter" edge of the Integration entity.
-func (_m *Integration) QueryProviderLimiter() *ProviderLimiterQuery {
-	return NewIntegrationClient(_m.config).QueryProviderLimiter(_m)
 }
 
 // QueryProviderState queries the "provider_state" edge of the Integration entity.
@@ -436,16 +399,6 @@ func (_m *Integration) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("is_default=")
 	builder.WriteString(fmt.Sprintf("%v", _m.IsDefault))
-	builder.WriteString(", ")
-	if v := _m.MaxPerSecond; v != nil {
-		builder.WriteString("max_per_second=")
-		builder.WriteString(fmt.Sprintf("%v", *v))
-	}
-	builder.WriteString(", ")
-	if v := _m.MaxPerDay; v != nil {
-		builder.WriteString("max_per_day=")
-		builder.WriteString(fmt.Sprintf("%v", *v))
-	}
 	builder.WriteByte(')')
 	return builder.String()
 }

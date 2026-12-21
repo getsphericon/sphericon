@@ -363,19 +363,19 @@ func TestScopedUpdateModifyCannotAssignTheWorkspace(t *testing.T) {
 	s := env.DB.Scoped(acme)
 
 	// test writes: the scoped update's computed assignment on a regular column is the subject
-	n, err := s.ProviderLimiter().Update().
+	n, err := s.ConnectionLimiter().Update().
 		Modify(func(a *ent.ScopedAssign) { a.Set("second_tokens", 0.5) }).
 		Save(ctx)
 	require.NoError(t, err)
 	assert.Positive(t, n, "a computed assignment on a regular column goes through")
 
 	// test writes: the scoped update refusing an assignment to workspace_id is the subject
-	_, err = s.ProviderLimiter().Update().
+	_, err = s.ConnectionLimiter().Update().
 		Modify(func(a *ent.ScopedAssign) { a.Set("workspace_id", globex) }).
 		Save(ctx)
 	require.ErrorIs(t, err, ent.ErrWorkspaceAssign)
 
-	row, err := env.Unscoped.ProviderLimiter.Get(ctx, fixtures.ProviderLimiterAcmeID)
+	row, err := env.Unscoped.ConnectionLimiter.Get(ctx, 1)
 	require.NoError(t, err)
 	assert.Equal(t, acme, row.WorkspaceID, "the row stayed in its Workspace")
 }

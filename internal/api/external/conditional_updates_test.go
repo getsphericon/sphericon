@@ -141,31 +141,6 @@ func TestExternalUpdatesTakeNoRevisionInTheBody(t *testing.T) {
 	assert.Contains(t, rec.Body.String(), "/revision")
 }
 
-// A null clears a field of an update and an absent one keeps it (RFC 7396): an Integration's provider
-// limit is cleared by null and kept when the patch names another field.
-func TestExternalIntegrationMergePatchClearsNullAndKeepsAbsent(t *testing.T) {
-	env := testhelper.Setup(t)
-	bearer := env.ScopedBearer(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
-	path := "/api/integrations/" + strconv.FormatInt(fixtures.IntegrationAcmeGenericAID, 10)
-	read := send(t, env, bearer, http.MethodGet, path, "", nil)
-	limited := send(t, env, bearer, http.MethodPatch, path, `{"maxPerSecond":5}`,
-		map[string]string{"Content-Type": mergePatch, "If-Match": read.Header().Get("ETag")})
-	require.Equal(t, http.StatusOK, limited.Code, limited.Body.String())
-
-	renamed := send(t, env, bearer, http.MethodPatch, path, `{"name":"Renamed"}`,
-		map[string]string{"Content-Type": mergePatch, "If-Match": limited.Header().Get("ETag")})
-	require.Equal(t, http.StatusOK, renamed.Code, renamed.Body.String())
-	limitBefore := bodyOf(t, limited)["providerLimit"]
-	limitKept := bodyOf(t, renamed)["providerLimit"]
-	assert.Equal(t, limitBefore, limitKept, "an absent field is kept")
-
-	cleared := send(t, env, bearer, http.MethodPatch, path, `{"maxPerSecond":null}`,
-		map[string]string{"Content-Type": mergePatch, "If-Match": renamed.Header().Get("ETag")})
-	require.Equal(t, http.StatusOK, cleared.Code, cleared.Body.String())
-	limitCleared := bodyOf(t, cleared)["providerLimit"]
-	assert.NotEqual(t, limitKept, limitCleared, "null clears the limit")
-}
-
 // Publish and Revert of a Rule and of an Automation are conditional on If-Match too (ADR 0222): a 428
 // without it and a 412 with a stale one, and they take no body.
 func TestExternalPublishAndRevertAreConditionalOnIfMatch(t *testing.T) {

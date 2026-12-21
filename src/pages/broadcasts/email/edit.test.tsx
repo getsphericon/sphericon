@@ -43,14 +43,16 @@ import {
 } from '../../../test/broadcastEditor.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
-  broadcastSummary,
   DEFAULT_STYLE,
+  TIMESTAMPS,
+  broadcastSummary,
   emailIntegration,
   genericEmailConfig,
   page,
   paragraphBlocks,
+  noProviderLimit,
+  standing,
   testId,
-  TIMESTAMPS,
   workspace as workspacePayload,
 } from '../../../test/payloads.ts'
 import { pickBroadcastTime } from '../../../test/pickBroadcastTime.ts'
@@ -573,6 +575,8 @@ test('identical senders can be distinguished by account, including a paused acco
     canSetPause: true,
     canDelete: true,
     orderSubscriptionState: 'inactive' as const,
+    ...noProviderLimit(),
+    standing: standing(),
   }
   const paused = { ...account, id: testId(72), name: 'Announcements', paused: true }
   const newsletters = emailIntegration(testId(61), 'Acme', {

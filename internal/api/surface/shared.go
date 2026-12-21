@@ -7,6 +7,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/usecase/customerimport"
 
@@ -41,7 +42,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
 	"github.com/getsphericon/sphericon/internal/usecase/integrationdeletion"
-	"github.com/getsphericon/sphericon/internal/usecase/memberdeactivation"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentsaving"
@@ -49,6 +49,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/senderattention"
 	"github.com/getsphericon/sphericon/internal/usecase/sendingdomaindeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/tagdeletion"
+	"github.com/getsphericon/sphericon/internal/usecase/teammembers"
 	"github.com/getsphericon/sphericon/internal/usecase/templateediting"
 	"github.com/getsphericon/sphericon/internal/usecase/topicarchiving"
 	"github.com/getsphericon/sphericon/internal/usecase/topicreading"
@@ -60,9 +61,11 @@ import (
 // Shared is what the /site and /api handlers are both built from: each surface's Deps embeds it,
 // and the container provides it once, so a module both surfaces call is added here, never to each.
 type Shared struct {
-	CustomerImport  *customerimport.UseCase
-	OrderHooks      *callbackinterpretation.OrderHooks
-	Connections     *connections.Module
+	CustomerImport *customerimport.UseCase
+	OrderHooks     *callbackinterpretation.OrderHooks
+	Connections    *connections.Module
+	// Limits reads the sends through each Connection over the last 24 hours, which a Connection shows beside its Provider limit (ADR 0327).
+	Limits          *providerlimit.Module
 	ProviderCatalog *providercatalog.Module
 	AppURL          origin.Origin
 
@@ -100,8 +103,9 @@ type Shared struct {
 	TopicReading *topicreading.UseCase
 	Tags         *tags.Module
 	TagDeletion  *tagdeletion.UseCase
-	// MemberDeactivation deactivates a member and revokes the credentials they held (a use case, ADR 0318).
-	MemberDeactivation *memberdeactivation.UseCase
+	// TeamMembers lists the members and changes a Membership with the credentials and the Join link
+	// that go with it (a use case, ADRs 0318 and 0325).
+	TeamMembers *teammembers.UseCase
 	// CustomFieldRetyping is the use case behind editing a Custom field (ADR 0102).
 	CustomFieldRetyping *customfieldretyping.UseCase
 	// Unsubscribe records an opt-out (a use case, ADR 0102).

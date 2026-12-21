@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
+	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
@@ -47,6 +48,10 @@ type Connection struct {
 	CanSetPause bool `json:"can_set_pause,omitempty"`
 	// CanDelete holds the value of the "can_delete" field.
 	CanDelete bool `json:"can_delete,omitempty"`
+	// MaxPerSecond holds the value of the "max_per_second" field.
+	MaxPerSecond *int `json:"max_per_second,omitempty"`
+	// MaxPerDay holds the value of the "max_per_day" field.
+	MaxPerDay *int `json:"max_per_day,omitempty"`
 	// ExternalAccount holds the value of the "external_account" field.
 	ExternalAccount *string `json:"external_account,omitempty"`
 	// OrderSubscriptionURL holds the value of the "order_subscription_url" field.
@@ -57,8 +62,6 @@ type Connection struct {
 	OrderSubscriptionSince *time.Time `json:"order_subscription_since,omitempty"`
 	// LastStoreSyncAt holds the value of the "last_store_sync_at" field.
 	LastStoreSyncAt *time.Time `json:"last_store_sync_at,omitempty"`
-	// LastOrderConflictAt holds the value of the "last_order_conflict_at" field.
-	LastOrderConflictAt *time.Time `json:"last_order_conflict_at,omitempty"`
 	// AuthorizationEncrypted holds the value of the "authorization_encrypted" field.
 	AuthorizationEncrypted string `json:"-"`
 	// CustomerImportMode holds the value of the "customer_import_mode" field.
@@ -93,9 +96,11 @@ type ConnectionEdges struct {
 	Integrations []*Integration `json:"integrations,omitempty"`
 	// Limiter holds the value of the limiter edge.
 	Limiter *ConnectionLimiter `json:"limiter,omitempty"`
+	// ProviderState holds the value of the provider_state edge.
+	ProviderState *ConnectionProviderState `json:"provider_state,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [4]bool
+	loadedTypes [5]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -138,6 +143,17 @@ func (e ConnectionEdges) LimiterOrErr() (*ConnectionLimiter, error) {
 	return nil, &NotLoadedError{edge: "limiter"}
 }
 
+// ProviderStateOrErr returns the ProviderState value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e ConnectionEdges) ProviderStateOrErr() (*ConnectionProviderState, error) {
+	if e.ProviderState != nil {
+		return e.ProviderState, nil
+	} else if e.loadedTypes[4] {
+		return nil, &NotFoundError{label: connectionproviderstate.Label}
+	}
+	return nil, &NotLoadedError{edge: "provider_state"}
+}
+
 // scanValues returns the types for scanning values from sql.Rows.
 func (*Connection) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
@@ -147,11 +163,11 @@ func (*Connection) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case connection.FieldPaused, connection.FieldManaged, connection.FieldCanChangeAuthorization, connection.FieldCanSetPause, connection.FieldCanDelete:
 			values[i] = new(sql.NullBool)
-		case connection.FieldID, connection.FieldWorkspaceID, connection.FieldSettingsVersion, connection.FieldOrderImportProcessed:
+		case connection.FieldID, connection.FieldWorkspaceID, connection.FieldSettingsVersion, connection.FieldMaxPerSecond, connection.FieldMaxPerDay, connection.FieldOrderImportProcessed:
 			values[i] = new(sql.NullInt64)
 		case connection.FieldName, connection.FieldProviderID, connection.FieldExternalAccount, connection.FieldOrderSubscriptionURL, connection.FieldOrderSubscriptionState, connection.FieldAuthorizationEncrypted, connection.FieldCustomerImportMode, connection.FieldOrderImportCursor, connection.FieldOrderReconcileCursor:
 			values[i] = new(sql.NullString)
-		case connection.FieldCreatedAt, connection.FieldUpdatedAt, connection.FieldDiscardedAt, connection.FieldOrderSubscriptionSince, connection.FieldLastStoreSyncAt, connection.FieldLastOrderConflictAt, connection.FieldOrderImportBefore, connection.FieldOrderReconcileFrom, connection.FieldOrderReconcileUntil:
+		case connection.FieldCreatedAt, connection.FieldUpdatedAt, connection.FieldDiscardedAt, connection.FieldOrderSubscriptionSince, connection.FieldLastStoreSyncAt, connection.FieldOrderImportBefore, connection.FieldOrderReconcileFrom, connection.FieldOrderReconcileUntil:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -247,6 +263,20 @@ func (_m *Connection) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.CanDelete = value.Bool
 			}
+		case connection.FieldMaxPerSecond:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field max_per_second", values[i])
+			} else if value.Valid {
+				_m.MaxPerSecond = new(int)
+				*_m.MaxPerSecond = int(value.Int64)
+			}
+		case connection.FieldMaxPerDay:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field max_per_day", values[i])
+			} else if value.Valid {
+				_m.MaxPerDay = new(int)
+				*_m.MaxPerDay = int(value.Int64)
+			}
 		case connection.FieldExternalAccount:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field external_account", values[i])
@@ -280,13 +310,6 @@ func (_m *Connection) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.LastStoreSyncAt = new(time.Time)
 				*_m.LastStoreSyncAt = value.Time
-			}
-		case connection.FieldLastOrderConflictAt:
-			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field last_order_conflict_at", values[i])
-			} else if value.Valid {
-				_m.LastOrderConflictAt = new(time.Time)
-				*_m.LastOrderConflictAt = value.Time
 			}
 		case connection.FieldAuthorizationEncrypted:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -380,6 +403,11 @@ func (_m *Connection) QueryLimiter() *ConnectionLimiterQuery {
 	return NewConnectionClient(_m.config).QueryLimiter(_m)
 }
 
+// QueryProviderState queries the "provider_state" edge of the Connection entity.
+func (_m *Connection) QueryProviderState() *ConnectionProviderStateQuery {
+	return NewConnectionClient(_m.config).QueryProviderState(_m)
+}
+
 // Update returns a builder for updating this Connection.
 // Note that you need to call Connection.Unwrap() before calling this method if this Connection
 // was returned from a transaction, and the transaction was committed or rolled back.
@@ -441,6 +469,16 @@ func (_m *Connection) String() string {
 	builder.WriteString("can_delete=")
 	builder.WriteString(fmt.Sprintf("%v", _m.CanDelete))
 	builder.WriteString(", ")
+	if v := _m.MaxPerSecond; v != nil {
+		builder.WriteString("max_per_second=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.MaxPerDay; v != nil {
+		builder.WriteString("max_per_day=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
 	if v := _m.ExternalAccount; v != nil {
 		builder.WriteString("external_account=")
 		builder.WriteString(*v)
@@ -458,11 +496,6 @@ func (_m *Connection) String() string {
 	builder.WriteString(", ")
 	if v := _m.LastStoreSyncAt; v != nil {
 		builder.WriteString("last_store_sync_at=")
-		builder.WriteString(v.Format(time.ANSIC))
-	}
-	builder.WriteString(", ")
-	if v := _m.LastOrderConflictAt; v != nil {
-		builder.WriteString("last_order_conflict_at=")
 		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteString(", ")

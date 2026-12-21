@@ -5,7 +5,6 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"slices"
-	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -522,56 +521,34 @@ func TestMCPListToolsPageByCursor(t *testing.T) {
 	}
 }
 
-// integrationLimitItem is an Integration of the integrations_list page, as far as its provider limit.
-type integrationLimitItem struct {
+// connectionLimitItem is a Connection of the connections_list page, as far as its Provider limit.
+type connectionLimitItem struct {
 	ID            string `json:"id"`
 	ProviderLimit struct {
 		PerSecond struct {
 			Limit  int    `json:"limit"`
 			Source string `json:"source"`
 		} `json:"perSecond"`
-		SentLast24h int `json:"sentLast24h"`
 	} `json:"providerLimit"`
 }
 
-// An agent reads the Provider limit and 24-hour usage of the Integrations over MCP,
-// with the same scope the /api read needs.
-func TestMCPIntegrationsListReadsProviderLimitAndUsage(t *testing.T) {
+// An agent reads the Provider limit of the Connections over MCP (ADR 0327), with the same scope the
+// /api read needs.
+func TestMCPConnectionsListReadsProviderLimit(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	denied := call(t, env.MCPClient(t, env.ScopedBearerFor(t, fixtures.MeteredID, apitokens.ScopeContactsRead)), "integrations_list", nil)
+	denied := call(t, env.MCPClient(t, env.ScopedBearerFor(t, fixtures.MeteredID, apitokens.ScopeContactsRead)), "connections_list", nil)
 	assert.True(t, denied.IsError, "integrations:read is required")
 
-	res := call(t, env.MCPClient(t, env.ScopedBearerFor(t, fixtures.MeteredID, apitokens.ScopeIntegrationsRead)), "integrations_list", nil)
+	res := call(t, env.MCPClient(t, env.ScopedBearerFor(t, fixtures.MeteredID, apitokens.ScopeIntegrationsRead)), "connections_list", nil)
 	require.False(t, res.IsError, res.Text)
 	var page struct {
-		Items []integrationLimitItem `json:"items"`
+		Items []connectionLimitItem `json:"items"`
 	}
 	require.NoError(t, json.Unmarshal([]byte(res.Text), &page))
-	defaultID := strconv.Itoa(fixtures.IntegrationMeteredDefaultID)
-	def, found := lo.Find(page.Items, func(it integrationLimitItem) bool { return it.ID == defaultID })
-	require.True(t, found, "the default Integration is listed")
-	assert.Equal(t, 14, def.ProviderLimit.PerSecond.Limit)
-	assert.Equal(t, "manual", def.ProviderLimit.PerSecond.Source)
-}
-
-// The Integration list carries the sends each one made over the last 24 hours: Quota sent two
-// through its default one inside the window, a third before it, and one through its SES one.
-func TestMCPIntegrationsListReadsTheSendsOfTheLast24Hours(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	res := call(t, env.MCPClient(t, env.ScopedBearerFor(t, fixtures.QuotaID, apitokens.ScopeIntegrationsRead)), "integrations_list", nil)
-	require.False(t, res.IsError, res.Text)
-	var page struct {
-		Items []integrationLimitItem `json:"items"`
-	}
-	require.NoError(t, json.Unmarshal([]byte(res.Text), &page))
-	sent := map[string]int{}
-	for _, it := range page.Items {
-		sent[it.ID] = it.ProviderLimit.SentLast24h
-	}
-	assert.Equal(t, 2, sent[strconv.Itoa(fixtures.IntegrationQuotaDefaultID)])
-	assert.Equal(t, 1, sent[strconv.Itoa(fixtures.IntegrationQuotaSesID)])
+	limited, found := lo.Find(page.Items, func(it connectionLimitItem) bool { return it.ProviderLimit.PerSecond.Limit == 14 })
+	require.True(t, found, "the default Integration's Connection is listed with its limit")
+	assert.Equal(t, "manual", limited.ProviderLimit.PerSecond.Source)
 }
 
 // An agent reads its Workspace's Send cap and last-24-hour sends (ADR 0067) through the tool

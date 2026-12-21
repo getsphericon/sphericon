@@ -76,8 +76,8 @@ func (ms *Module) ChangeRole(ctx context.Context, s *ent.Scoped, caller Caller, 
 // 0318), inside the bus transaction ts is bound to, under the same Owner rules and locking as
 // ChangeRole: owners:manage for an Owner's, and the last Owner stays one. It records
 // `membership.deactivate` in that transaction. The Personal tokens and Agent connections the
-// Membership held are the use case's to revoke in the same transaction (memberdeactivation): this
-// module sits below apitokens. A target outside the Workspace is ErrMemberNotFound, one already
+// Membership held and the Join link they made (ADR 0325) are the use case's to revoke in the same
+// transaction (teammembers): this module sits below apitokens and joinlinks. A target outside the Workspace is ErrMemberNotFound, one already
 // deactivated ErrMemberDeactivated. The returned Membership carries its User.
 func (ms *Module) DeactivateIn(ctx context.Context, ts *ent.Scoped, caller Caller, targetID int64) (*ent.Membership, error) {
 	target, owners, err := lockedTarget(ctx, ts, membership.ID(targetID))
@@ -134,20 +134,32 @@ func (ms *Module) Reactivate(ctx context.Context, s *ent.Scoped, caller Caller, 
 }
 
 // DeleteForGood deletes the Deactivated Membership targetID from the Workspace s on behalf of
-// caller (ADR 0318), under the same Owner rules and locking as ChangeRole, and records
-// `membership.delete`. The person may join again like anyone. A target outside the Workspace is
-// ErrMemberNotFound, one with access ErrMemberNotDeactivated: only a Deactivation takes a member out.
+// caller (ADR 0318), in a transaction of its own. See DeleteForGoodIn for the rules.
 func (ms *Module) DeleteForGood(ctx context.Context, s *ent.Scoped, caller Caller, targetID int64) error {
 	return ms.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
-		target, owners, err := lockedTarget(ctx, ts, membership.ID(targetID))
-		if err != nil {
-			return db.NotFoundAs(err, ErrMemberNotFound)
-		}
-		if err := moveAccess(ctx, ts, target, removal); err != nil {
-			return err
-		}
-		return ms.removeLocked(ctx, ts, caller.Actor, caller.Role(), target, owners)
+		_, err := ms.DeleteForGoodIn(ctx, ts, caller, targetID)
+		return err
 	})
+}
+
+// DeleteForGoodIn deletes the Deactivated Membership targetID from the Workspace ts on behalf of
+// caller (ADR 0318), inside the bus transaction ts is bound to, under the same Owner rules and
+// locking as ChangeRole, and records `membership.delete`. The person may join again like anyone. A
+// target outside the Workspace is ErrMemberNotFound, one with access ErrMemberNotDeactivated: only
+// a Deactivation takes a member out. The Join link they made is the use case's to end in the same
+// transaction (teammembers); it returns the Membership deleted, with its User.
+func (ms *Module) DeleteForGoodIn(ctx context.Context, ts *ent.Scoped, caller Caller, targetID int64) (*ent.Membership, error) {
+	target, owners, err := lockedTarget(ctx, ts, membership.ID(targetID))
+	if err != nil {
+		return nil, db.NotFoundAs(err, ErrMemberNotFound)
+	}
+	if err := moveAccess(ctx, ts, target, removal); err != nil {
+		return nil, err
+	}
+	if err := ms.removeLocked(ctx, ts, caller.Actor, caller.Role(), target, owners); err != nil {
+		return nil, err
+	}
+	return target, nil
 }
 
 // ErrOnlyOwnerLeaves refuses the only Owner leaving the Workspace (Leaving, ADR 0050): they make
@@ -161,6 +173,13 @@ func (ms *Module) Leave(ctx context.Context, s *ent.Scoped, userID int64) error 
 	err := ms.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		return ms.LeaveIn(ctx, ts, userID)
 	})
+	return RefuseOnlyOwnerLeaving(err)
+}
+
+// RefuseOnlyOwnerLeaving is ErrOnlyOwnerLeaves for the refusal of the last Owner's removal that
+// LeaveIn returns, and err for any other error: a caller that runs LeaveIn in a transaction of its
+// own answers a leaving member with it.
+func RefuseOnlyOwnerLeaving(err error) error {
 	if errors.Is(err, ErrRemoveLastOwner) {
 		return ErrOnlyOwnerLeaves
 	}

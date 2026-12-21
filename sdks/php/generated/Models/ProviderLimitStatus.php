@@ -12,7 +12,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 use Microsoft\Kiota\Abstractions\Types\TypeUtils;
 
 /**
- * The Provider limit as enforced, with the last 24 hours of usage
+ * The Provider limit as enforced
 */
 class ProviderLimitStatus implements AdditionalDataHolder, BackedModel, Parsable 
 {
@@ -98,7 +98,7 @@ class ProviderLimitStatus implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the sentLast24h property value. Messages the provider accepted from this Integration in the last 24 hours
+     * Gets the sentLast24h property value. Messages sent through the Connection over the last 24 hours, by every Integration through it: what the provider's own quota counts
      * @return int|null
     */
     public function getSentLast24h(): ?int {
@@ -168,7 +168,7 @@ class ProviderLimitStatus implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the sentLast24h property value. Messages the provider accepted from this Integration in the last 24 hours
+     * Sets the sentLast24h property value. Messages sent through the Connection over the last 24 hours, by every Integration through it: what the provider's own quota counts
      * @param int|null $value Value to set for the sentLast24h property.
     */
     public function setSentLast24h(?int $value): void {

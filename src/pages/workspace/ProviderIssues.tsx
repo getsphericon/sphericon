@@ -5,14 +5,13 @@ import { useTranslation } from 'react-i18next'
 
 import { CodeBlock } from '../../components/CodeBlock.tsx'
 import { CopyTextButton } from '../../components/CopyTextButton.tsx'
+import { AnchorLink } from '../../components/RouterLink.tsx'
+import { senderPageLink } from '../../components/sending-setup/senderLink.ts'
 import { deliveryFeedback } from '../../components/sending-setup/senderSetup.ts'
 import { useProviderCatalogEntry } from '../../components/sending-setup/useProviderName.ts'
 import { parseSchema } from '../../forms/schemaForm.ts'
-import type {
-  ProviderLimitWarning,
-  SenderWarning,
-  SiteIntegrationResource,
-} from '../../generated/site/types.gen.ts'
+import type { SenderWarning, SiteIntegrationResource } from '../../generated/site/types.gen.ts'
+import { holdExplanation } from '../../utils/hold.ts'
 
 // The title the Provider's use schemas give a property, which the warning words name it by; the
 // property itself stands in for one no schema titles.
@@ -34,30 +33,29 @@ interface Issue {
   title: string
   body: string
   hookUrl?: string
+  // The words of the link to where the sender's Connection is looked after, when the issue has one.
+  link?: string
   color: 'red' | 'yellow'
 }
 
-// List the delivery blocker first, then warnings about provider settings, feedback and limits.
+// List the delivery blocker first, then warnings about provider settings and feedback. A limit is the Connection's (ADR 0327).
 function useProviderIssues(workspaceId: string, record: SiteIntegrationResource) {
   const { t } = useTranslation()
   const entry = useProviderCatalogEntry(workspaceId, record.provider)
   const provider = entry?.displayName ?? record.provider
   const issues: Issue[] = []
-  const limits = record.providerLimit.warnings
-  const addLimit = (warning: ProviderLimitWarning, title: string, body: string) => {
-    if (limits.includes(warning)) {
-      issues.push({ title, body, color: warning === 'providerStopped' ? 'red' : 'yellow' })
-    }
-  }
-  addLimit(
-    'providerStopped',
-    t(($) => $.settings.integrations.providerLimit.badge.stopped),
-    t(($) => $.settings.integrations.providerLimit.stoppedWarning),
-  )
-  if (record.authorizationRefused) {
+  // What the provider says of the account is the Connection's (ADR 0327): the sender says only that
+  // the Connection holds it, and links there.
+  if (record.connectionHold !== null) {
+    const noConnection = record.connectionHold === 'no_connection'
     issues.push({
-      title: t(($) => $.settings.sendingProviders.authorizationRefused),
-      body: t(($) => $.holdReasons.provider_refused),
+      title: noConnection
+        ? t(($) => $.settings.integrations.connectionHeld.noConnectionTitle)
+        : t(($) => $.settings.integrations.connectionHeld.title),
+      body: holdExplanation(t, record.connectionHold),
+      link: noConnection
+        ? t(($) => $.settings.integrations.connectionHeld.openProvider)
+        : t(($) => $.settings.integrations.connectionHeld.open),
       color: 'red',
     })
   }
@@ -81,16 +79,6 @@ function useProviderIssues(workspaceId: string, record: SiteIntegrationResource)
       color: 'yellow',
     })
   }
-  addLimit(
-    'providerSandbox',
-    t(($) => $.settings.integrations.providerLimit.badge.sandbox),
-    t(($) => $.settings.integrations.providerLimit.sandboxWarning),
-  )
-  addLimit(
-    'providerProbation',
-    t(($) => $.settings.integrations.providerLimit.badge.probation),
-    t(($) => $.settings.integrations.providerLimit.probationWarning),
-  )
   if (feedback && feedback.warning !== 'smsCallbacks') {
     issues.push({
       title: t(($) => $.settings.integrations.feedback.missing),
@@ -101,16 +89,6 @@ function useProviderIssues(workspaceId: string, record: SiteIntegrationResource)
       color: 'yellow',
     })
   }
-  addLimit(
-    'unlimited',
-    t(($) => $.settings.integrations.providerLimit.badge.unlimited),
-    t(($) => $.settings.integrations.providerLimit.unlimitedWarning),
-  )
-  addLimit(
-    'providerQuotaUnavailable',
-    t(($) => $.settings.integrations.providerLimit.badge.quotaUnavailable),
-    t(($) => $.settings.integrations.providerLimit.quotaUnavailableWarning),
-  )
   return issues
 }
 
@@ -177,10 +155,15 @@ export function ProviderIssuesModal({
       title={t(($) => $.settings.integrations.issuesTitle, { name: record.name })}
     >
       <Stack>
-        {issues.map(({ title, body, hookUrl }) => (
+        {issues.map(({ title, body, hookUrl, link }) => (
           <Stack key={title} gap={4}>
             <Text fw={600}>{title}</Text>
             <Text size="sm">{body}</Text>
+            {link && (
+              <AnchorLink {...senderPageLink(workspaceId, record)} size="sm">
+                {link}
+              </AnchorLink>
+            )}
             {canManage && hookUrl && (
               <Stack gap="xs" align="flex-start">
                 <CodeBlock maw="100%">{hookUrl}</CodeBlock>

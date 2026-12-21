@@ -117,6 +117,7 @@ func exerciseStoreOrderRecovery(t *testing.T) []string {
 	require.NoError(t, err)
 	params := siteapi.SiteConnectionsPutOrderSubscriptionParams{WorkspaceID: workspace, ConnectionID: row.ID}
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	member := env.SiteActor(t, fixtures.MemberMaryEmail)
 	// test writes: a Connection in another Workspace cannot subscribe to order deliveries.
 	_, err = jane.SiteConnectionsPutOrderSubscription(ctx,
 		siteapi.SiteConnectionsPutOrderSubscriptionParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), ConnectionID: row.ID})
@@ -156,16 +157,18 @@ func exerciseStoreOrderRecovery(t *testing.T) []string {
 	got := revenueOf(t, owner, workspace, siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))
 	assert.EqualValues(t, 1900, got.Current.Total)
 	assert.EqualValues(t, 1, got.Current.Orders)
-	read, err := owner.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams{WorkspaceID: workspace, ConnectionID: row.ID})
-	require.NoError(t, err)
-	assert.True(t, read.LastOrderConflictAt.IsSet())
 
 	historyParams := siteapi.SiteConnectionsListStoreOrderEventsParams{WorkspaceID: workspace, ConnectionID: row.ID}
 	assertStoreOrderHistory(t, owner, jane, historyParams)
+	acknowledgeStoreOrderConflict(t, owner, jane, member, historyParams)
 
 	// test writes: an interruption after inserting effect jobs must roll the fact and jobs back.
 	assert.Equal(t, http.StatusOK, post("45", shopifyFixtureShop, "10.00", true))
 	exerciseStoreOrderReplay(t, env, owner, historyParams)
+
+	// test writes: a delivery that fails again is discarded, and the order it carried is never applied.
+	assert.Equal(t, http.StatusOK, post("46", shopifyFixtureShop, "7.00", true))
+	assertFailedStoreOrderDiscarded(t, env, owner, jane, member, historyParams)
 
 	// test writes: reconciliation records a recent purchase before its webhook can be processed.
 	clock.Advance(time.Hour + time.Minute)
@@ -182,6 +185,8 @@ func exerciseStoreOrderRecovery(t *testing.T) []string {
 	assert.EqualValues(t, 3, got.Current.Orders)
 	afterRecovery := shopifyEnrollments(t, owner, workspace)
 	assert.Equal(t, append(enrolled, enrolled...), afterRecovery)
+
+	assertSettledStoreOrdersEndAfterThirtyDays(t, env, owner, clock, post, historyParams)
 
 	// test writes: an authoritative forwarded feed prevents unrelated direct purchases from enrolling a Contact.
 	_, err = owner.SiteWorkspacesUpdateRevenueSettings(ctx, &siteapi.SiteUpdateRevenueSettingsInput{
@@ -208,16 +213,15 @@ func exerciseStoreOrderRecovery(t *testing.T) []string {
 	return assertStoreOrderRetryAudit(t, env)
 }
 
+// assertStoreOrderRetryAudit asserts the Audit entries of the recovery of store order deliveries, each
+// written once, and returns their actions for the test that lists every explicit Audit action.
 func assertStoreOrderRetryAudit(t *testing.T, env *testhelper.TestEnv) []string {
 	t.Helper()
-	var recoveryActions []string
-	for _, entry := range testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry) {
-		if entry.Action == events.ActionConnectionOrderEventRetry {
-			recoveryActions = append(recoveryActions, entry.Action)
-		}
-	}
-	assert.Equal(t, []string{events.ActionConnectionOrderEventRetry}, recoveryActions)
-	return recoveryActions
+	recovery := []string{events.ActionConnectionOrderEventAcknowledge, events.ActionConnectionOrderEventRetry, events.ActionConnectionOrderEventDiscard}
+	written := lo.Map(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(entry *events.AuditEntry, _ int) string { return entry.Action })
+	actions := lo.Intersect(written, recovery)
+	assert.ElementsMatch(t, recovery, actions)
+	return actions
 }
 
 func assertStoreOrderHistory(t *testing.T, owner, other *siteapi.Client, historyParams siteapi.SiteConnectionsListStoreOrderEventsParams) {
@@ -250,15 +254,7 @@ func storeOrderOutcomes(history *siteapi.StoreOrderEventHistory) []siteapi.Store
 func exerciseStoreOrderReplay(t *testing.T, env *testhelper.TestEnv, owner *siteapi.Client, historyParams siteapi.SiteConnectionsListStoreOrderEventsParams) {
 	t.Helper()
 	ctx := t.Context()
-	queue := testhelper.RiverClientOn(t, env.SQLDB)
-	env.Bus.UseJobs(failStoreOrderEffects{JobQueue: queue})
-	for attempt := range 5 {
-		env.TryPerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{})
-		if attempt < 4 {
-			env.RetryJobs(t, jobs.ProcessStoreOrderArgs{})
-		}
-	}
-	env.Bus.UseJobs(queue)
+	exhaustStoreOrderProcessing(t, env)
 	history, err := owner.SiteConnectionsListStoreOrderEvents(ctx, historyParams)
 	require.NoError(t, err)
 	require.Equal(t, []siteapi.StoreOrderEventOutcome{
@@ -280,6 +276,112 @@ func exerciseStoreOrderReplay(t *testing.T, env *testhelper.TestEnv, owner *site
 	env.PerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
 	got = revenueOf(t, owner, historyParams.WorkspaceID, siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))
 	assert.Equal(t, int64(2900), got.Current.Total)
+}
+
+// exhaustStoreOrderProcessing fails every attempt to process the queued deliveries, so each ends Failed.
+func exhaustStoreOrderProcessing(t *testing.T, env *testhelper.TestEnv) {
+	t.Helper()
+	queue := testhelper.RiverClientOn(t, env.SQLDB)
+	env.Bus.UseJobs(failStoreOrderEffects{JobQueue: queue})
+	for attempt := range 5 {
+		env.TryPerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{})
+		if attempt < 4 {
+			env.RetryJobs(t, jobs.ProcessStoreOrderArgs{})
+		}
+	}
+	env.Bus.UseJobs(queue)
+}
+
+func assertFailedStoreOrderDiscarded(t *testing.T, env *testhelper.TestEnv, owner, other, member *siteapi.Client, historyParams siteapi.SiteConnectionsListStoreOrderEventsParams) {
+	t.Helper()
+	exhaustStoreOrderProcessing(t, env)
+	assertShopifyAttention(t, owner, historyParams.WorkspaceID, 1, "a failed delivery needs attention")
+	discardFailedStoreOrder(t, env, owner, other, member, historyParams)
+	assertShopifyAttention(t, owner, historyParams.WorkspaceID, 0, "a discarded delivery no longer does")
+	got := revenueOf(t, owner, historyParams.WorkspaceID, siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))
+	assert.Equal(t, int64(2900), got.Current.Total)
+}
+
+// assertShopifyAttention asserts how many Shopify stores the Data sources page says need attention.
+func assertShopifyAttention(t *testing.T, owner *siteapi.Client, workspace siteapi.EntityID, want int32, msg string) {
+	t.Helper()
+	row := shopifyDataSource(t, owner, workspace)
+	assert.Equal(t, want, row.AttentionCount, msg)
+}
+
+// shopifyDataSource is the row the Data sources page shows for the Shopify stores.
+func shopifyDataSource(t *testing.T, owner *siteapi.Client, workspace siteapi.EntityID) siteapi.SiteDataSourceSummary {
+	t.Helper()
+	rows, err := owner.SiteDataSourcesList(t.Context(), siteapi.SiteDataSourcesListParams{WorkspaceID: workspace})
+	require.NoError(t, err)
+	row, found := lo.Find(rows, func(row siteapi.SiteDataSourceSummary) bool { return row.ProviderID == "shopify" })
+	require.True(t, found, "Shopify missing from Data sources")
+	return row
+}
+
+func acknowledgeStoreOrderConflict(t *testing.T, owner, other, member *siteapi.Client, historyParams siteapi.SiteConnectionsListStoreOrderEventsParams) {
+	t.Helper()
+	ctx := t.Context()
+	assertShopifyAttention(t, owner, historyParams.WorkspaceID, 1, "an unacknowledged Conflict needs attention")
+	history, err := owner.SiteConnectionsListStoreOrderEvents(ctx, historyParams)
+	require.NoError(t, err)
+	conflict, found := lo.Find(history.Items, func(item siteapi.StoreOrderEvent) bool {
+		return item.Outcome == siteapi.StoreOrderEventOutcomeConflict
+	})
+	require.True(t, found)
+	assert.False(t, conflict.AcknowledgedAt.IsSet())
+	params := siteapi.SiteConnectionsAcknowledgeStoreOrderEventParams{WorkspaceID: historyParams.WorkspaceID, OrderEventID: conflict.ID}
+	// test writes: a member of another Workspace cannot settle this store's deliveries.
+	testhelper.SiteRefusal(t, other.SiteConnectionsAcknowledgeStoreOrderEvent(ctx, siteapi.SiteConnectionsAcknowledgeStoreOrderEventParams{
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), OrderEventID: params.OrderEventID,
+	}), http.StatusNotFound)
+	// test writes: a member without the right to manage Integrations cannot acknowledge a Conflict.
+	testhelper.SiteRefusal(t, member.SiteConnectionsAcknowledgeStoreOrderEvent(ctx, siteapi.SiteConnectionsAcknowledgeStoreOrderEventParams{
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), OrderEventID: params.OrderEventID,
+	}), http.StatusForbidden)
+	// test writes: acknowledging twice keeps one acknowledgement.
+	require.NoError(t, owner.SiteConnectionsAcknowledgeStoreOrderEvent(ctx, params))
+	// test writes: the second acknowledgement of the same Conflict changes nothing.
+	require.NoError(t, owner.SiteConnectionsAcknowledgeStoreOrderEvent(ctx, params))
+	history, err = owner.SiteConnectionsListStoreOrderEvents(ctx, historyParams)
+	require.NoError(t, err)
+	assert.Equal(t, []siteapi.StoreOrderEventOutcome{siteapi.StoreOrderEventOutcomeConflict, siteapi.StoreOrderEventOutcomeApplied}, storeOrderOutcomes(history))
+	assert.True(t, history.Items[0].AcknowledgedAt.IsSet())
+	assert.Equal(t, siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.CappedOwnerID)), history.Items[0].AcknowledgedBy, "the Conflict records who acknowledged it")
+	assertShopifyAttention(t, owner, historyParams.WorkspaceID, 0, "an acknowledged Conflict no longer does")
+}
+
+func discardFailedStoreOrder(t *testing.T, env *testhelper.TestEnv, owner, other, member *siteapi.Client, historyParams siteapi.SiteConnectionsListStoreOrderEventsParams) {
+	t.Helper()
+	ctx := t.Context()
+	history, err := owner.SiteConnectionsListStoreOrderEvents(ctx, historyParams)
+	require.NoError(t, err)
+	require.Equal(t, siteapi.StoreOrderEventOutcomeFailed, history.Items[0].Outcome)
+	params := siteapi.SiteConnectionsDiscardStoreOrderEventParams{WorkspaceID: historyParams.WorkspaceID, OrderEventID: history.Items[0].ID}
+	// test writes: a member of another Workspace cannot discard this store's deliveries.
+	testhelper.SiteRefusal(t, other.SiteConnectionsDiscardStoreOrderEvent(ctx, siteapi.SiteConnectionsDiscardStoreOrderEventParams{
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), OrderEventID: params.OrderEventID,
+	}), http.StatusNotFound)
+	// test writes: a member without the right to manage Integrations cannot discard a delivery.
+	testhelper.SiteRefusal(t, member.SiteConnectionsDiscardStoreOrderEvent(ctx, siteapi.SiteConnectionsDiscardStoreOrderEventParams{
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), OrderEventID: params.OrderEventID,
+	}), http.StatusForbidden)
+	// test writes: discarding twice settles it once.
+	require.NoError(t, owner.SiteConnectionsDiscardStoreOrderEvent(ctx, params))
+	// test writes: the second discard of the same delivery changes nothing.
+	require.NoError(t, owner.SiteConnectionsDiscardStoreOrderEvent(ctx, params))
+	history, err = owner.SiteConnectionsListStoreOrderEvents(ctx, historyParams)
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.StoreOrderEventOutcomeDiscarded, history.Items[0].Outcome)
+	// test writes: a discarded delivery cannot be retried back into an Order.
+	require.NoError(t, owner.SiteConnectionsRetryStoreOrderEvent(ctx, siteapi.SiteConnectionsRetryStoreOrderEventParams(params)))
+	env.PerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
+	history, err = owner.SiteConnectionsListStoreOrderEvents(ctx, historyParams)
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.StoreOrderEventOutcomeDiscarded, history.Items[0].Outcome)
+	actions := lo.Map(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(entry *events.AuditEntry, _ int) string { return entry.Action })
+	assert.Equal(t, 1, lo.Count(actions, events.ActionConnectionOrderEventAcknowledge), "the acknowledgement is audited once")
+	assert.Equal(t, 1, lo.Count(actions, events.ActionConnectionOrderEventDiscard), "the discard is audited once")
 }
 
 func assertPendingSubscription(t *testing.T, owner *siteapi.Client, dependencyParams siteapi.SiteConnectionsDependenciesParams) {
@@ -322,4 +424,57 @@ func shopifyEnrollments(t *testing.T, owner *siteapi.Client, workspace siteapi.E
 	})
 	require.NoError(t, err)
 	return lo.Map(enrollments.Items, func(item siteapi.EnrollmentResource, _ int) siteapi.EntityID { return item.ContactID })
+}
+
+// assertSettledStoreOrdersEndAfterThirtyDays asserts the daily sweep (ADR 0324): applied, discarded and acknowledged
+// deliveries go 30 days after they settled, a younger one, a failed one and an unacknowledged Conflict stay, and the
+// Data sources page keeps its failed state and last delivery.
+func assertSettledStoreOrdersEndAfterThirtyDays(t *testing.T, env *testhelper.TestEnv, owner *siteapi.Client, clock *testhelper.Clock,
+	post func(orderID, shop, total string, authentic bool) int, historyParams siteapi.SiteConnectionsListStoreOrderEventsParams) {
+	t.Helper()
+	ctx := t.Context()
+	// test writes: a second Conflict and a delivery that fails stay unsettled for as long as it takes.
+	assert.Equal(t, http.StatusOK, post("42", shopifyFixtureShop, "60.00", true))
+	env.PerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
+	assert.Equal(t, http.StatusOK, post("47", shopifyFixtureShop, "3.00", true))
+	exhaustStoreOrderProcessing(t, env)
+	assertShopifyAttention(t, owner, historyParams.WorkspaceID, 1, "a failed delivery and an unacknowledged Conflict")
+
+	history, err := owner.SiteConnectionsListStoreOrderEvents(ctx, historyParams)
+	require.NoError(t, err)
+	kept := lo.Map(history.Items, func(item siteapi.StoreOrderEvent, _ int) siteapi.EntityID { return item.ID })
+	require.Equal(t, siteapi.StoreOrderEventOutcomeFailed, history.Items[0].Outcome)
+	require.Equal(t, siteapi.StoreOrderEventOutcomeConflict, history.Items[1].Outcome)
+	before := shopifyLastDelivery(t, owner, historyParams.WorkspaceID)
+	sweep := func() {
+		env.EnqueueJob(t, jobs.PruneStoreOrderEventsArgs{})
+		env.PerformEnqueuedJobs(t, jobs.PruneStoreOrderEventsArgs{})
+	}
+
+	// The rest of the flow runs on the day it began: the sweep runs on days after it.
+	defer clock.Set(clock.Now())
+	// test writes: 29 days after they settled the deliveries all stay.
+	clock.Advance(29 * 24 * time.Hour)
+	sweep()
+	history, err = owner.SiteConnectionsListStoreOrderEvents(ctx, historyParams)
+	require.NoError(t, err)
+	younger := lo.Map(history.Items, func(item siteapi.StoreOrderEvent, _ int) siteapi.EntityID { return item.ID })
+	assert.Equal(t, kept, younger)
+
+	// test writes: 31 days after, the settled ones are gone; the failed one and the unacknowledged Conflict stay.
+	clock.Advance(2 * 24 * time.Hour)
+	sweep()
+	history, err = owner.SiteConnectionsListStoreOrderEvents(ctx, historyParams)
+	require.NoError(t, err)
+	assert.Equal(t, []siteapi.StoreOrderEventOutcome{siteapi.StoreOrderEventOutcomeFailed, siteapi.StoreOrderEventOutcomeConflict}, storeOrderOutcomes(history))
+	assert.False(t, history.Items[1].AcknowledgedAt.IsSet(), "the Conflict left is the one nobody acknowledged")
+	assertShopifyAttention(t, owner, historyParams.WorkspaceID, 1, "the same failed state as before the sweep")
+	after := shopifyLastDelivery(t, owner, historyParams.WorkspaceID)
+	assert.Equal(t, before, after, "the last delivery is the failed one, still kept")
+}
+
+// shopifyLastDelivery is the last activity the Data sources page shows for the Shopify stores.
+func shopifyLastDelivery(t *testing.T, owner *siteapi.Client, workspace siteapi.EntityID) time.Time {
+	t.Helper()
+	return time.Time(shopifyDataSource(t, owner, workspace).LastActivityAt.Value)
 }

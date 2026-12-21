@@ -17,10 +17,10 @@ import (
 // last write refills at the ceiling in force at the call, capped at it, so a debt stays the same
 // number of messages. The clock stands still unless a test moves it.
 
-// perDay is a reservation through Acme's default Integration under a Provider limit of perDay
+// perDay is a reservation through Acme's SES Connection, which has no limiter yet, under a Provider limit of perDay
 // messages per 24 hours.
 func perDay(n int) providerlimit.Reservation {
-	return providerlimit.Reservation{IntegrationID: fixtures.IntegrationAcmeDefaultID, Limits: providerlimit.Limits{PerDay: new(n)}}
+	return providerlimit.Reservation{ConnectionID: fixtures.ConnectionAcmeSesID, Limits: providerlimit.Limits{PerDay: new(n)}}
 }
 
 // granted reserves r until it is denied, at most limit times, and reports how many were granted
@@ -85,18 +85,12 @@ func TestALoweredCeilingCapsTheTokens(t *testing.T) {
 	assert.Equal(t, 864*time.Second, wait, "then one every 864 seconds")
 }
 
-// sesPerDay is a reservation through Acme's SES Integration, whose limiter is a fixture, under a
-// Provider limit of n messages per 24 hours.
-func sesPerDay(n int) providerlimit.Reservation {
-	return providerlimit.Reservation{IntegrationID: fixtures.IntegrationAcmeSesID, Limits: providerlimit.Limits{PerDay: new(n)}}
-}
-
-// emptied spends the whole of the fixture limiter of Acme's SES Integration, full as the fixture
+// emptied spends the whole of the fixture limiter of Acme's Vonage Connection, full as the fixture
 // holds it, at now under a Provider limit of ceiling per day, so the bucket was last written empty
 // at that ceiling.
 func emptied(t *testing.T, b *providerlimit.Buckets, env *testhelper.TestEnv, ceiling int) {
 	t.Helper()
-	n, _ := granted(t, b, env, sesPerDay(ceiling), ceiling)
+	n, _ := granted(t, b, env, perDay(ceiling), ceiling)
 	require.Equal(t, ceiling, n, "the full bucket at the starting ceiling")
 }
 
@@ -109,7 +103,7 @@ func TestARaiseAfterIdleTimeRefillsItAtTheNewCeiling(t *testing.T) {
 	emptied(t, b, env, 100)
 	now = now.Add(12 * time.Hour)
 
-	n, _ := granted(t, b, env, sesPerDay(10_000), 10_000)
+	n, _ := granted(t, b, env, perDay(10_000), 10_000)
 
 	assert.Equal(t, 5_000, n)
 }
@@ -123,7 +117,7 @@ func TestALoweringAfterIdleTimeRefillsItAtTheNewCeiling(t *testing.T) {
 	emptied(t, b, env, 10_000)
 	now = now.Add(12 * time.Hour)
 
-	n, _ := granted(t, b, env, sesPerDay(100), 100)
+	n, _ := granted(t, b, env, perDay(100), 100)
 
 	assert.Equal(t, 50, n)
 }

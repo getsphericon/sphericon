@@ -32,16 +32,16 @@ func TestSiteVonageSendersShareAConnectionAndKeepTheFirstDefault(t *testing.T) {
 			smsSender("vonage", account.ID, siteapi.SiteSenderValues{"from": from}),
 		)}
 	}
-	create := func(from string, enabled bool, limit siteapi.MaxPerSecond) testhelper.Writer {
+	create := func(from string, enabled bool) testhelper.Writer {
 		return testhelper.Writer{Name: from, Run: func() error {
 			_, err := actor.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-				Config: sender(from), Enabled: siteapi.NewOptBool(enabled), MaxPerSecond: siteapi.NewOptNilMaxPerSecond(limit),
+				Config: sender(from), Enabled: siteapi.NewOptBool(enabled),
 			}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: workspace})
 			return err
 		}}
 	}
 	for name, err := range env.QueueBehindWorkspaceLock(t, env.DB.Scoped(fixtures.GlobexID),
-		create("GlobexOps", false, 5), create("GlobexLate", false, 4)) {
+		create("GlobexOps", false), create("GlobexLate", false)) {
 		require.NoError(t, err, name)
 	}
 
@@ -59,7 +59,6 @@ func TestSiteVonageSendersShareAConnectionAndKeepTheFirstDefault(t *testing.T) {
 	assert.True(t, senders["Globex"].Enabled)
 	assert.False(t, senders["GlobexOps"].IsDefault)
 	assert.False(t, senders["GlobexOps"].Enabled)
-	assert.EqualValues(t, 5, senders["GlobexOps"].MaxPerSecond.Value)
 	assert.False(t, senders["GlobexLate"].IsDefault)
 
 	other := env.SiteActor(t, fixtures.OwnerJohnEmail)

@@ -3,6 +3,8 @@ package server_test
 import (
 	"fmt"
 	"net/http"
+	"slices"
+	"sync"
 	"testing"
 	"time"
 
@@ -14,6 +16,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
+	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -193,4 +196,39 @@ func assertPopupReportEvents(t *testing.T, env *testhelper.TestEnv, form siteapi
 	assert.Equal(t, replacement, events[2].Properties["versionId"])
 	assert.Equal(t, "capture", events[2].Properties["step"])
 	assert.Empty(t, events[2].VisitorID)
+}
+
+// A busy site's views neither wait on the Workspace's other work nor lose a count to each other (ADR 0326).
+func TestFormObservationsAddUpWhileTheWorkspaceLockIsHeldElsewhere(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.Committed())
+	owner := env.SiteActor(t, fixtures.SqOwnerEmail)
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.SqConfirmerID)
+	form := testhelper.EID[siteapi.EntityID](fixtures.OnsiteFormSqConfirmerSignupID)
+	version := displayedFormVersion(t, env, fixtures.SqConfirmerCollectKey, form)
+	require.NotEmpty(t, version)
+	views := func() int64 {
+		t.Helper()
+		report, err := owner.SiteOnsiteFormReportsGet(t.Context(), siteapi.SiteOnsiteFormReportsGetParams{WorkspaceID: workspace, OnsiteFormID: form})
+		require.NoError(t, err)
+		return report.Totals.Views
+	}
+	before := views()
+
+	const observations = 8
+	codes := make([]int, observations)
+	err := env.RunBesideKey(t, postgres.WorkspaceKey("workspace", fixtures.SqConfirmerID), func() error {
+		var wg sync.WaitGroup
+		for i := range observations {
+			wg.Go(func() {
+				body := fmt.Sprintf(`{"formId":%q,"versionId":%q,"visitorId":"busy-viewer-%d","clientEventId":"busy-view-%d","kind":"shown","step":"capture","device":"desktop","context":{"page":"https://example.com/signup"}}`, form, version, i, i)
+				codes[i] = postJSON(t, env, "/collect/onsite-form-observations", body, map[string]string{"x-collect-key": fixtures.SqConfirmerCollectKey}).Code
+			})
+		}
+		wg.Wait()
+		return nil
+	})
+
+	require.NoError(t, err)
+	assert.Equal(t, slices.Repeat([]int{http.StatusNoContent}, observations), codes)
+	assert.Equal(t, before+observations, views())
 }

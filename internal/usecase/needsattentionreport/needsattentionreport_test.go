@@ -8,11 +8,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
-	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 )
 
@@ -99,52 +99,71 @@ func TestAHeldBroadcastIsABlockedItemThatSaysWhy(t *testing.T) {
 	assert.Equal(t, new(holdreason.UnverifiedDomain), held.HoldReason)
 }
 
-// Fixtures: Meridian's stopped relay was stopped by its provider; its default is on probation and in
-// its provider's sandbox. An item names the Integration's Channel, whose settings page holds it.
-func TestTheProviderStandingOfAnIntegrationIsAnItem(t *testing.T) {
+// connectionOf is the Connection Integration id sends through.
+func connectionOf(t *testing.T, env *testhelper.TestEnv, id int64) *ent.Connection {
+	t.Helper()
+	return env.Unscoped.Connection.GetX(t.Context(), *env.Unscoped.Integration.GetX(t.Context(), id).ConnectionID)
+}
+
+// Fixtures: Meridian's stopped relay and others send through a Connection its provider stopped; its
+// default sends through one on probation and in its provider's sandbox. What the provider says is
+// the Connection's: each reading is one item about the Connection, however many Integrations use it
+// (ADR 0327).
+func TestTheProviderStandingOfAConnectionIsOneItem(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	items := itemsOf(t, env, fixtures.MeridianID)
 
-	stopped, ok := itemAbout(items, needsattentionreport.KindIntegrationProviderStopped, fixtures.IntegrationMeridianStoppedID)
+	stoppedConnection := connectionOf(t, env, fixtures.IntegrationMeridianStoppedID)
+	stopped, ok := itemAbout(items, needsattentionreport.KindConnectionProviderStopped, stoppedConnection.ID)
 	require.True(t, ok)
 	assert.Equal(t, needsattentionreport.SeverityBlocked, stopped.Severity)
-	require.NotNil(t, stopped.Subject)
-	assert.Equal(t, channels.Email, stopped.Subject.Channel)
-	probation, ok := itemAbout(items, needsattentionreport.KindIntegrationProviderProbation, fixtures.IntegrationMeridianDefaultID)
+	assert.Equal(t, &needsattentionreport.Subject{Type: needsattentionreport.ObjectConnection, ID: stoppedConnection.ID, Name: stoppedConnection.Name}, stopped.Subject)
+	assert.Equal(t, 1, lo.CountBy(items, func(i needsattentionreport.Item) bool {
+		return i.Kind == needsattentionreport.KindConnectionProviderStopped
+	}),
+		"the Integrations through the Connection have no item of their own")
+	defaultConnection := connectionOf(t, env, fixtures.IntegrationMeridianDefaultID)
+	probation, ok := itemAbout(items, needsattentionreport.KindConnectionProviderProbation, defaultConnection.ID)
 	require.True(t, ok)
 	assert.Equal(t, needsattentionreport.SeverityDegraded, probation.Severity)
-	sandbox, ok := itemAbout(items, needsattentionreport.KindIntegrationProviderSandbox, fixtures.IntegrationMeridianDefaultID)
+	sandbox, ok := itemAbout(items, needsattentionreport.KindConnectionProviderSandbox, defaultConnection.ID)
 	require.True(t, ok)
 	assert.Equal(t, needsattentionreport.SeverityDegraded, sandbox.Severity)
 }
 
-// Fixtures: Refused's relay had its credentials refused at the moment its provider state holds.
-func TestAnIntegrationWhoseCredentialsTheProviderRefusedIsABlockedItemSinceTheRefusal(t *testing.T) {
+// Fixtures: Refused's relay sends through a Connection whose credentials were refused at the moment
+// its provider state holds.
+func TestAConnectionWhoseCredentialsTheProviderRefusedIsABlockedItemSinceTheRefusal(t *testing.T) {
 	env := testhelper.Setup(t)
-	refusedAt := *env.Unscoped.IntegrationProviderState.Query().
-		Where(integrationproviderstate.IntegrationID(fixtures.IntegrationRefusedRelayID)).OnlyX(t.Context()).ProviderRefusedAt
+	connection := connectionOf(t, env, fixtures.IntegrationRefusedRelayID)
+	refusedAt := *env.Unscoped.ConnectionProviderState.Query().
+		Where(connectionproviderstate.ConnectionID(connection.ID)).OnlyX(t.Context()).ProviderRefusedAt
 
 	items := itemsOf(t, env, fixtures.RefusedID)
 
-	refused, ok := itemAbout(items, needsattentionreport.KindIntegrationProviderRefused, fixtures.IntegrationRefusedRelayID)
+	refused, ok := itemAbout(items, needsattentionreport.KindConnectionProviderRefused, connection.ID)
 	require.True(t, ok)
 	assert.Equal(t, needsattentionreport.SeverityBlocked, refused.Severity)
 	require.NotNil(t, refused.Since)
 	assert.True(t, refusedAt.Equal(*refused.Since), "since is when the provider refused, got %v", *refused.Since)
 }
 
-// When a provider limit is spent is the integrations module's to test (ProviderStandings).
-// Fixtures: Strained's default Integration sent two messages over the last 24 hours, under a
-// Provider limit of one a day.
-func TestASpentProviderLimitIsAnItem(t *testing.T) {
+// When a provider limit is spent is the integrations module's to test (OverProviderLimit).
+// Fixtures: Strained's two Integrations send through one Connection, which sent two messages over the
+// last 24 hours under a Provider limit of one a day.
+func TestASpentProviderLimitIsOneItemOfTheConnectionHoweverManyIntegrationsUseIt(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	items := itemsOf(t, env, fixtures.StrainedID)
 
-	spent, ok := itemAbout(items, needsattentionreport.KindProviderLimitSpent, fixtures.IntegrationStrainedDefaultID)
-	require.True(t, ok)
-	assert.Equal(t, needsattentionreport.SeverityDegraded, spent.Severity)
+	spentItems := lo.Filter(items, func(i needsattentionreport.Item, _ int) bool {
+		return i.Kind == needsattentionreport.KindProviderLimitSpent
+	})
+	spent := lo.Map(spentItems, func(i needsattentionreport.Item, _ int) needsattentionreport.Subject { return *i.Subject })
+	assert.Equal(t, []needsattentionreport.Subject{
+		{Type: needsattentionreport.ObjectConnection, ID: fixtures.ConnectionStrainedSesID, Name: "ses fixture account"},
+	}, spent, "one item for the Connection, none per Integration")
 }
 
 // Fixtures: Strained sent two messages over the last 24 hours under a Send cap of one; the harness
@@ -232,8 +251,9 @@ func TestABlockedItemWithAStartComesBeforeOneWithNone(t *testing.T) {
 
 	first, ok := lo.Find(items, func(i needsattentionreport.Item) bool { return i.Severity == needsattentionreport.SeverityBlocked })
 	require.True(t, ok)
-	assert.Equal(t, needsattentionreport.KindIntegrationProviderRefused, first.Kind)
-	assert.Equal(t, &needsattentionreport.Subject{Type: needsattentionreport.ObjectIntegration, ID: fixtures.IntegrationRefusedRelayID, Name: fixtures.IntegrationRefusedRelayName, Channel: channels.Email}, first.Subject)
+	assert.Equal(t, needsattentionreport.KindConnectionProviderRefused, first.Kind)
+	connection := connectionOf(t, env, fixtures.IntegrationRefusedRelayID)
+	assert.Equal(t, &needsattentionreport.Subject{Type: needsattentionreport.ObjectConnection, ID: connection.ID, Name: connection.Name}, first.Subject)
 }
 
 // A verified Sending domain whose last DMARC lookup found no record is not bulk-ready (ADR 0012), which

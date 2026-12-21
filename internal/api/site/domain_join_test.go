@@ -352,3 +352,32 @@ func TestTheSwitchIsReadBackAsSet(t *testing.T) {
 	require.NoError(t, err)
 	assert.True(t, read.Enabled)
 }
+
+// Saving the switch while it is on changes neither the member told nor their choice (ADR 0325);
+// turning it on from off makes the one who did the member told, with their choice.
+func TestSavingDomainJoinWhileOnKeepsTheMemberToldAndTurningItOnTakesOver(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	admin := env.SiteActor(t, fixtures.AdminAliceEmail)
+	acmeWorkspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+
+	on, err := setDomainJoinAsking(owner, true, true)
+	require.NoError(t, err)
+	assert.True(t, on.NotifyMe)
+
+	saved, err := setDomainJoinAsking(admin, true, false)
+	require.NoError(t, err)
+	assert.True(t, saved.Enabled)
+	assert.True(t, saved.NotifyMe, "an Admin's save while it is on keeps the choice of the member told")
+	for _, entry := range entriesNamed(t, env, fixtures.OwnerJohnEmail, acmeWorkspace, events.ActionWorkspaceUpdate) {
+		diff, err := json.Marshal(entry.Diff.Value)
+		require.NoError(t, err)
+		assert.NotContains(t, string(diff), `"domain_join_notify": {"from": true`, "no save while it is on moves the choice")
+	}
+
+	_, err = setDomainJoinAsking(owner, false, true)
+	require.NoError(t, err)
+	again, err := setDomainJoinAsking(admin, true, false)
+	require.NoError(t, err)
+	assert.False(t, again.NotifyMe, "turning it on from off records the Admin's own choice")
+}

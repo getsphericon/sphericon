@@ -8,8 +8,10 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/connectionlimiter"
+	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
-	"github.com/getsphericon/sphericon/ent/providerlimiter"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
@@ -19,17 +21,32 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 )
 
-// Provider limit (ADR 0023), observed at the Outbound send seam on an injected clock that stands
-// still until the test moves it. The default Acme Integration (fixture) carries the limits.
+// Provider limit (ADR 0023, ADR 0327), observed at the Outbound send seam on an injected clock that
+// stands still until the test moves it. The fixture Connections of the limited Acme relays carry the
+// limits.
 
-// changeLimit sets the Provider limit of the Integration id (nil = unchanged), as its settings
-// would. It is for a test whose scenario changes the limit mid-way and checks that change; a limit
-// the test starts from is the fixture Integration it names.
+// connectionOf is the Connection the Integration id sends through: its Provider limit is shared
+// by every Integration through it (ADR 0327).
+func connectionOf(t *testing.T, env *testhelper.TestEnv, workspaceID, integrationID int64) *ent.Connection {
+	t.Helper()
+	s := env.DB.Scoped(workspaceID)
+	row, err := s.Integration().Query().Where(integration.ID(integrationID)).Only(t.Context())
+	require.NoError(t, err)
+	require.NotNil(t, row.ConnectionID)
+	conn, err := s.Connection().Get(t.Context(), *row.ConnectionID)
+	require.NoError(t, err)
+	return conn
+}
+
+// changeLimit sets the Provider limit of the Connection the Integration id sends through (nil =
+// unchanged), as its page would. It is for a test whose scenario changes the limit mid-way and
+// checks that change; a limit the test starts from is the fixture Connection it names.
 func changeLimit(t *testing.T, env *testhelper.TestEnv, workspaceID, integrationID int64, perSecond, perDay *int) {
 	t.Helper()
-	in := integrations.UpdateInput{MaxPerSecond: patch.FromPtr(perSecond), MaxPerDay: patch.FromPtr(perDay)}
+	conn := connectionOf(t, env, workspaceID, integrationID)
+	in := connections.UpdateInput{Name: conn.Name, MaxPerSecond: patch.FromPtr(perSecond), MaxPerDay: patch.FromPtr(perDay)}
 	// test writes: the limit change is the operation under test of the callers: the sends must meet the new limit
-	_, err := testhelper.Module[*integrations.Module](env).Update(t.Context(), env.DB.Scoped(workspaceID), integrationID, in)
+	_, err := testhelper.Module[*integrations.Module](env).UpdateConnection(t.Context(), env.DB.Scoped(workspaceID), conn.ID, in)
 	require.NoError(t, err)
 }
 
@@ -80,6 +97,43 @@ func TestSpentPerSecondLimitIsADeferralWithTheWaitUntilCapacityReturns(t *testin
 	assert.Zero(t, res.MessageID)
 	sent := env.CustomerMail.Messages()
 	assert.Equal(t, []int64{first.MessageID, second.MessageID}, outboundIDs(sent), "the provider is not called")
+}
+
+// The Provider limit is the Connection's, not the Integration's (ADR 0327): two Integrations through
+// one Connection limited to 2 a second send 2 a second together, not 2 each.
+func TestTwoIntegrationsThroughOneConnectionShareItsLimit(t *testing.T) {
+	c := startClock()
+	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
+	m := newModule(env)
+	first, twin := sendVia(fixtures.IntegrationAcmeLimitS2ID), sendVia(fixtures.IntegrationAcmeLimitS2TwinID)
+
+	one := first(t, m, env, "bc:1")
+	two := twin(t, m, env, "bc:2")
+	assert.Equal(t, outboundmessages.Sent, one.Outcome)
+	assert.Equal(t, outboundmessages.Sent, two.Outcome)
+
+	for _, send := range []func(*testing.T, *outboundmessages.Module, *testhelper.TestEnv, string) outboundmessages.Result{first, twin} {
+		res := send(t, m, env, "bc:3")
+		assert.Equal(t, outboundmessages.Deferral, res.Outcome, "the Connection's two a second are spent whichever Integration asks")
+		assert.Equal(t, 500*time.Millisecond, res.Wait)
+	}
+}
+
+// A Transactional send through either Integration spends the shared 24-hour total without waiting.
+func TestTransactionalSendThroughAnIntegrationSpendsTheConnectionsTotalForItsSiblings(t *testing.T) {
+	c := startClock()
+	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
+	m := newModule(env)
+	twin := sendVia(fixtures.IntegrationAcmeLimitS2TwinID)
+
+	for _, key := range []string{"tx:1", "tx:2"} {
+		res, err := m.Send(t.Context(), acme(env), named(transactional(key, "a@example.com"), fixtures.IntegrationAcmeLimitS2ID))
+		require.NoError(t, err)
+		require.Equal(t, outboundmessages.Sent, res.Outcome)
+		assert.Zero(t, res.Wait, "a Transactional send is never deferred")
+	}
+	res := twin(t, m, env, "bc:1")
+	assert.Equal(t, outboundmessages.Deferral, res.Outcome, "the sibling's Broadcast send meets the spent second")
 }
 
 func TestDeferredSendLeavesNoClaimAndSendsExactlyOnceAfterTheWait(t *testing.T) {
@@ -192,7 +246,7 @@ func TestNoLimitMeansNoLimiterStateAndNoDeferral(t *testing.T) {
 		res := send(t, m, env, key)
 		assert.Equal(t, outboundmessages.Sent, res.Outcome)
 	}
-	limiters, err := env.Unscoped.ProviderLimiter.Query().Where(providerlimiter.IntegrationID(fixtures.IntegrationAcmeDefaultID)).All(t.Context())
+	limiters, err := env.Unscoped.ConnectionLimiter.Query().Where(connectionlimiter.ConnectionID(connectionOf(t, env, fixtures.AcmeID, fixtures.IntegrationAcmeDefaultID).ID)).All(t.Context())
 	require.NoError(t, err)
 	assert.Empty(t, limiters)
 }
@@ -275,7 +329,7 @@ func TestTransactionalThatIsSkippedSpendsNoCapacity(t *testing.T) {
 	assert.Equal(t, outboundmessages.Sent, marketingRes.Outcome, "the suppressed Transactional took no token")
 }
 
-func TestUnlimitedIntegrationKeepsNoStateForTransactional(t *testing.T) {
+func TestUnlimitedConnectionKeepsNoStateForTransactional(t *testing.T) {
 	c := startClock()
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
 	m := newModule(env)
@@ -283,7 +337,7 @@ func TestUnlimitedIntegrationKeepsNoStateForTransactional(t *testing.T) {
 	res, err := m.Send(t.Context(), acme(env), transactional("tx:1", "a@example.com"))
 	require.NoError(t, err)
 	require.Equal(t, outboundmessages.Sent, res.Outcome)
-	limiters, err := env.Unscoped.ProviderLimiter.Query().Where(providerlimiter.IntegrationID(fixtures.IntegrationAcmeDefaultID)).All(t.Context())
+	limiters, err := env.Unscoped.ConnectionLimiter.Query().Where(connectionlimiter.ConnectionID(connectionOf(t, env, fixtures.AcmeID, fixtures.IntegrationAcmeDefaultID).ID)).All(t.Context())
 	require.NoError(t, err)
 	assert.Empty(t, limiters)
 }
@@ -344,7 +398,8 @@ func TestSentMessageIsStampedWithItsIntegrationAndCountsAsUsage(t *testing.T) {
 
 	after, err := providerlimit.New(nil, time.Now).Usage(t.Context(), acme(env))
 	require.NoError(t, err)
-	assert.Equal(t, before[fixtures.IntegrationAcmeDefaultID]+1, after[fixtures.IntegrationAcmeDefaultID])
+	connectionID := connectionOf(t, env, fixtures.AcmeID, fixtures.IntegrationAcmeDefaultID).ID
+	assert.Equal(t, before[connectionID]+1, after[connectionID], "the Connection's 24-hour usage counts it")
 }
 
 // sendIn is send of a Contact of the fixture Workspace ws, a stack that is sendable by its own

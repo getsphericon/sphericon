@@ -66,6 +66,8 @@ type ConfirmationForm struct {
 	VersionID int64  `json:"versionId,string"`
 	Device    string `json:"device"`
 	Filling   string `json:"filling"`
+	// FilledAt is the Unix time the filling was submitted: the day its Confirmation counts on.
+	FilledAt int64 `json:"filledAt"`
 }
 
 // Preference is the Destination a fresh Preference page link proves.
