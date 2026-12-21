@@ -4,6 +4,7 @@ import { page } from 'vitest/browser'
 
 import { worker } from '../../../src/test/worker.ts'
 import type { PublicForm } from './formDisplay.ts'
+import { formTestConfig } from './formTestConfig.ts'
 import { formTestDocument } from './formTestDocument.ts'
 import { initTracking } from './index.ts'
 
@@ -19,7 +20,7 @@ const delayed: PublicForm = {
 const replacement = { ...delayed, version: '83' }
 
 function config(forms: PublicForm[], age = '0'): Response {
-  return Response.json({ requireTrackerConsent: true, forms }, { headers: { Age: age } })
+  return formTestConfig({ requireTrackerConsent: true, forms }, age)
 }
 
 test('discovers new versions on a visible tab and keeps open content while a stopped version stays closed', async () => {

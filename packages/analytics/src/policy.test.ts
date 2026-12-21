@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest'
 
+import { formTestConfig } from './formTestConfig.ts'
 import {
   getTrackerConsent,
   initTracking,
@@ -15,10 +16,7 @@ afterEach(() => {
 })
 
 function policy(required: boolean, age = 0) {
-  return Response.json(
-    { requireTrackerConsent: required, forms: [] },
-    { headers: { Age: String(age) } },
-  )
+  return formTestConfig({ requireTrackerConsent: required, forms: [] }, String(age))
 }
 
 test('refreshes empty Workspace configuration by cache age and recovers on a visible page', async () => {
