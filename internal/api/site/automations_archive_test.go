@@ -23,7 +23,7 @@ func listAutomations(t *testing.T, c *siteapi.Client, archived bool) []int64 {
 	var ids []int64
 	for page := int32(1); ; page++ {
 		res, err := c.SiteAutomationsList(t.Context(), siteapi.SiteAutomationsListParams{
-			WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+			WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
 			Page:        siteapi.NewOptInt32(page),
 			PageSize:    siteapi.NewOptInt32(100),
 			Archived:    siteapi.NewOptBool(archived),
@@ -38,7 +38,7 @@ func listAutomations(t *testing.T, c *siteapi.Client, archived bool) []int64 {
 
 func archiveAutomation(c *siteapi.Client, id int64) (*siteapi.SiteAutomationResource, error) {
 	// test writes: archiving through the site API is the operation under test: every caller asserts its result, its refusal, its audit entry or the state it leaves
-	return c.SiteAutomationsArchive(context.Background(), siteapi.SiteAutomationsArchiveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: testhelper.EID[siteapi.EntityId](id)})
+	return c.SiteAutomationsArchive(context.Background(), siteapi.SiteAutomationsArchiveParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), AutomationID: testhelper.EID[siteapi.EntityID](id)})
 }
 
 // An Automation with active Enrollments is refused with 409 and their count; the Automation
@@ -79,10 +79,10 @@ func TestSiteAutomationsArchiveAndUnarchive(t *testing.T) {
 	assert.Contains(t, shown, int64(fixtures.AutomationArchivedID))
 	assert.NotContains(t, shown, int64(fixtures.AutomationWelcomeSeriesID))
 
-	_, err = c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: testhelper.EID[siteapi.EntityId](id)})
+	_, err = c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), AutomationID: testhelper.EID[siteapi.EntityID](id)})
 	require.NoError(t, err)
 
-	back, err := c.SiteAutomationsUnarchive(ctx, siteapi.SiteAutomationsUnarchiveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: testhelper.EID[siteapi.EntityId](id)})
+	back, err := c.SiteAutomationsUnarchive(ctx, siteapi.SiteAutomationsUnarchiveParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), AutomationID: testhelper.EID[siteapi.EntityID](id)})
 	require.NoError(t, err)
 	restored := back
 	assert.True(t, restored.ArchivedAt.IsNull())
@@ -116,13 +116,13 @@ func TestArchivedAutomationEnrollsNobody(t *testing.T) {
 	queued := env.JobsOf(t, automations.RunStepArgs{}.Kind())
 	assert.Empty(t, queued, "an archived Automation starts no Enrollment")
 
-	_, err = c.SiteAutomationsUnarchive(ctx, siteapi.SiteAutomationsUnarchiveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: testhelper.EID[siteapi.EntityId](id)})
+	_, err = c.SiteAutomationsUnarchive(ctx, siteapi.SiteAutomationsUnarchiveParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), AutomationID: testhelper.EID[siteapi.EntityID](id)})
 	require.NoError(t, err)
 	evaluateHoldDemo()
 	queued = env.JobsOf(t, automations.RunStepArgs{}.Kind())
 	assert.Empty(t, queued, "the unarchived Automation is inactive")
 
-	_, err = c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, testhelper.Key(testhelper.EID[siteapi.EntityId](id))))}, siteapi.SiteAutomationsPublishParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: testhelper.EID[siteapi.EntityId](id)})
+	_, err = c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, testhelper.Key(testhelper.EID[siteapi.EntityID](id))))}, siteapi.SiteAutomationsPublishParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), AutomationID: testhelper.EID[siteapi.EntityID](id)})
 	require.NoError(t, err)
 	evaluateHoldDemo()
 	run, err := env.Unscoped.AutomationRun.Query().Where(automationrun.AutomationID(id), automationrun.ContactID(fixtures.ContactAliceID)).Only(ctx)
@@ -145,7 +145,7 @@ func TestSiteAutomationsArchiveKeepsEveryAutomation(t *testing.T) {
 		archived := out
 		assert.False(t, archived.ArchivedAt.IsNull())
 
-		_, err = c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: testhelper.EID[siteapi.EntityId](id)})
+		_, err = c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), AutomationID: testhelper.EID[siteapi.EntityID](id)})
 		require.NoError(t, err)
 	}
 	shown := listAutomations(t, c, true)
@@ -159,15 +159,15 @@ func TestSiteAnArchivedAutomationIsReadOnly(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteAutomationsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: testhelper.EID[siteapi.EntityId](fixtures.AutomationArchivedID)}
+	params := siteapi.SiteAutomationsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), AutomationID: testhelper.EID[siteapi.EntityID](fixtures.AutomationArchivedID)}
 	before, err := c.SiteAutomationsGet(ctx, params)
 	require.NoError(t, err)
 
 	_, edited := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{Name: siteapi.NewOptName("Renamed")},
-		siteapi.SiteAutomationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: testhelper.EID[siteapi.EntityId](fixtures.AutomationArchivedID)})
-	_, published := c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, testhelper.Key(testhelper.EID[siteapi.EntityId](fixtures.AutomationArchivedID))))}, siteapi.SiteAutomationsPublishParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: testhelper.EID[siteapi.EntityId](fixtures.AutomationArchivedID)})
-	_, reverted := c.SiteAutomationsRevert(ctx, siteapi.SiteAutomationsRevertParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: testhelper.EID[siteapi.EntityId](fixtures.AutomationArchivedID)})
-	_, deactivated := c.SiteAutomationsDeactivate(ctx, siteapi.SiteAutomationsDeactivateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: testhelper.EID[siteapi.EntityId](fixtures.AutomationArchivedID)})
+		siteapi.SiteAutomationsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), AutomationID: testhelper.EID[siteapi.EntityID](fixtures.AutomationArchivedID)})
+	_, published := c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, testhelper.Key(testhelper.EID[siteapi.EntityID](fixtures.AutomationArchivedID))))}, siteapi.SiteAutomationsPublishParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), AutomationID: testhelper.EID[siteapi.EntityID](fixtures.AutomationArchivedID)})
+	_, reverted := c.SiteAutomationsRevert(ctx, siteapi.SiteAutomationsRevertParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), AutomationID: testhelper.EID[siteapi.EntityID](fixtures.AutomationArchivedID)})
+	_, deactivated := c.SiteAutomationsDeactivate(ctx, siteapi.SiteAutomationsDeactivateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), AutomationID: testhelper.EID[siteapi.EntityID](fixtures.AutomationArchivedID)})
 	after, err := c.SiteAutomationsGet(ctx, params)
 	require.NoError(t, err)
 
@@ -185,7 +185,7 @@ func TestSiteAutomationsArchiveIsAudited(t *testing.T) {
 
 	_, err := archiveAutomation(c, fixtures.AutomationNotifySlackID)
 	require.NoError(t, err)
-	_, err = c.SiteAutomationsUnarchive(t.Context(), siteapi.SiteAutomationsUnarchiveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: testhelper.EID[siteapi.EntityId](fixtures.AutomationNotifySlackID)})
+	_, err = c.SiteAutomationsUnarchive(t.Context(), siteapi.SiteAutomationsUnarchiveParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), AutomationID: testhelper.EID[siteapi.EntityID](fixtures.AutomationNotifySlackID)})
 	require.NoError(t, err)
 
 	entries := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
@@ -202,7 +202,7 @@ func TestArchivedAutomationDoesNotUseTheDefaultIntegration(t *testing.T) {
 	c := env.SiteActor(t, fixtures.ArchivingOwnerEmail)
 	archiving := env.DB.Scoped(fixtures.ArchivingID)
 	del := func() error {
-		return deleteIntegrationOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.ArchivingID), fixtures.IntegrationArchivingDefaultID)
+		return deleteIntegrationOf(t, c, testhelper.EID[siteapi.EntityID](fixtures.ArchivingID), fixtures.IntegrationArchivingDefaultID)
 	}
 	refused := testhelper.SiteRefusal(t, del(), http.StatusConflict)
 	assert.Equal(t, map[siteapi.UsedByKind][]string{siteapi.UsedByKindAutomation: {fixtures.AutomationArchivingWelcomeName}}, usedBy(refused))

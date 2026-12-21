@@ -18,7 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func acme() siteapi.EntityId { return testhelper.EID[siteapi.EntityId](fixtures.AcmeID) }
+func acme() siteapi.EntityID { return testhelper.EID[siteapi.EntityID](fixtures.AcmeID) }
 
 // issueKey opens access to a Website input.
 func issueKey(t *testing.T, c *siteapi.Client, platform string) *siteapi.SiteEventSourceKeyResponse {
@@ -28,27 +28,27 @@ func issueKey(t *testing.T, c *siteapi.Client, platform string) *siteapi.SiteEve
 		source := &listed[i]
 		if source.Platform == platform && source.InputName == "Website" {
 			// test writes: reissuing is the operation under test and callers check the Key or resulting access.
-			res, err := c.SiteEventSourcesIssueKey(t.Context(), siteapi.SiteEventSourcesIssueKeyParams{WorkspaceId: acme(), InputId: source.InputId})
+			res, err := c.SiteEventSourcesIssueKey(t.Context(), siteapi.SiteEventSourcesIssueKeyParams{WorkspaceID: acme(), InputID: source.InputID})
 			require.NoError(t, err)
 			return res
 		}
 	}
 	// test writes: first connection is the operation under test and callers check the Key or resulting access.
 	res, err := c.SiteEventSourcesAddInput(t.Context(), &siteapi.SiteCreateEventSourceInput{Name: "Website"},
-		siteapi.SiteEventSourcesAddInputParams{WorkspaceId: acme(), Platform: platform})
+		siteapi.SiteEventSourcesAddInputParams{WorkspaceID: acme(), Platform: platform})
 	require.NoError(t, err)
 	return res
 }
 
-func revokeKey(t *testing.T, c *siteapi.Client, inputID siteapi.EntityId) {
+func revokeKey(t *testing.T, c *siteapi.Client, inputID siteapi.EntityID) {
 	t.Helper()
 	// test writes: revoking the key is the operation under test: both callers assert the audit entry or that the Event source is disconnected
-	require.NoError(t, c.SiteEventSourcesRevokeKeys(t.Context(), siteapi.SiteEventSourcesRevokeKeysParams{WorkspaceId: acme(), InputId: inputID}))
+	require.NoError(t, c.SiteEventSourcesRevokeKeys(t.Context(), siteapi.SiteEventSourcesRevokeKeysParams{WorkspaceID: acme(), InputID: inputID}))
 }
 
 func listEventSources(t *testing.T, c *siteapi.Client) []siteapi.SiteEventSourceResource {
 	t.Helper()
-	list, err := c.SiteEventSourcesList(t.Context(), siteapi.SiteEventSourcesListParams{WorkspaceId: acme()})
+	list, err := c.SiteEventSourcesList(t.Context(), siteapi.SiteEventSourcesListParams{WorkspaceID: acme()})
 	require.NoError(t, err)
 	return list
 }
@@ -65,7 +65,7 @@ func segmentSource(t *testing.T, c *siteapi.Client) siteapi.SiteEventSourceResou
 
 func TestAnOwnerAndAnAdminIssueAKeyAndReadItOnce(t *testing.T) {
 	env := testhelper.Setup(t)
-	issuedPrefixes := make(map[siteapi.EntityId]string)
+	issuedPrefixes := make(map[siteapi.EntityID]string)
 	for platform, email := range map[string]string{
 		"segment":     fixtures.OwnerJohnEmail,
 		"rudderstack": fixtures.AdminAliceEmail,
@@ -79,15 +79,15 @@ func TestAnOwnerAndAnAdminIssueAKeyAndReadItOnce(t *testing.T) {
 		assert.Equal(t, "Website", issued.Resource.InputName)
 		assert.True(t, issued.Resource.KeyExpiresAt.Null)
 		assert.True(t, issued.Resource.KeyLastUsedAt.Null)
-		issuedPrefixes[issued.Resource.InputId] = parsed.Prefix
+		issuedPrefixes[issued.Resource.InputID] = parsed.Prefix
 	}
 
 	list := listEventSources(t, env.SiteActor(t, fixtures.OwnerJohnEmail))
 	connected := lo.Filter(list, func(input siteapi.SiteEventSourceResource, _ int) bool {
 		return !input.KeyPrefix.Null
 	})
-	assert.Equal(t, issuedPrefixes, lo.SliceToMap(connected, func(input siteapi.SiteEventSourceResource) (siteapi.EntityId, string) {
-		return input.InputId, input.KeyPrefix.Value
+	assert.Equal(t, issuedPrefixes, lo.SliceToMap(connected, func(input siteapi.SiteEventSourceResource) (siteapi.EntityID, string) {
+		return input.InputID, input.KeyPrefix.Value
 	}))
 	raw, err := json.Marshal(list)
 	require.NoError(t, err)
@@ -105,14 +105,14 @@ func TestIssuingAKeyAgainCannotReplaceTheActiveKey(t *testing.T) {
 	assert.Equal(t, testhelper.Key(first.Resource.ID), got.ID)
 	assert.Equal(t, int64(fixtures.AcmeID), got.WorkspaceID)
 
-	_, err = c.SiteEventSourcesIssueKey(t.Context(), siteapi.SiteEventSourcesIssueKeyParams{WorkspaceId: acme(), InputId: first.Resource.InputId})
+	_, err = c.SiteEventSourcesIssueKey(t.Context(), siteapi.SiteEventSourcesIssueKeyParams{WorkspaceID: acme(), InputID: first.Resource.InputID})
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 	_, err = sources.Resolve(t.Context(), first.Key)
 	require.NoError(t, err)
 	segments := lo.Filter(listEventSources(t, c), func(it siteapi.SiteEventSourceResource, _ int) bool {
 		return it.Platform == "segment"
 	})
-	assert.Equal(t, []siteapi.EntityId{first.Resource.ID}, lo.Map(segments, func(it siteapi.SiteEventSourceResource, _ int) siteapi.EntityId { return it.ID }))
+	assert.Equal(t, []siteapi.EntityID{first.Resource.ID}, lo.Map(segments, func(it siteapi.SiteEventSourceResource, _ int) siteapi.EntityID { return it.ID }))
 }
 
 func TestRevokingTheKeyDisconnectsTheEventSourceAndIssuingOneReopensIt(t *testing.T) {
@@ -120,10 +120,10 @@ func TestRevokingTheKeyDisconnectsTheEventSourceAndIssuingOneReopensIt(t *testin
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	sources := testhelper.Module[*eventsources.Module](env)
 	issued := issueKey(t, c, "segment")
-	_, err := declareServerOnly(t, c, issued.Resource.InputId, true)
+	_, err := declareServerOnly(t, c, issued.Resource.InputID, true)
 	require.NoError(t, err)
 
-	revokeKey(t, c, issued.Resource.InputId)
+	revokeKey(t, c, issued.Resource.InputID)
 
 	_, err = sources.Resolve(t.Context(), issued.Key)
 	require.ErrorIs(t, err, eventsources.ErrKeyInvalid, "a revoked Key opens no door")
@@ -135,7 +135,7 @@ func TestRevokingTheKeyDisconnectsTheEventSourceAndIssuingOneReopensIt(t *testin
 
 	again := issueKey(t, c, "segment")
 	assert.Equal(t, issued.Resource.ID, again.Resource.ID)
-	assert.Equal(t, issued.Resource.InputId, again.Resource.InputId)
+	assert.Equal(t, issued.Resource.InputID, again.Resource.InputID)
 	_, err = sources.Resolve(t.Context(), again.Key)
 	require.NoError(t, err)
 }
@@ -143,7 +143,7 @@ func TestRevokingTheKeyDisconnectsTheEventSourceAndIssuingOneReopensIt(t *testin
 func TestRevokingTheKeyOfAnUnknownInputIs404(t *testing.T) {
 	env := testhelper.Setup(t)
 	err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteEventSourcesRevokeKeys(t.Context(),
-		siteapi.SiteEventSourcesRevokeKeysParams{WorkspaceId: acme(), InputId: testhelper.EID[siteapi.EntityId](1)})
+		siteapi.SiteEventSourcesRevokeKeysParams{WorkspaceID: acme(), InputID: testhelper.EID[siteapi.EntityID](1)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
@@ -156,13 +156,13 @@ func TestAMemberCanReadEventSourcesAndCannotManageThem(t *testing.T) {
 	read := segmentSource(t, c)
 	assert.Equal(t, issued.Resource, read)
 	_, err := c.SiteEventSourcesAddInput(ctx, &siteapi.SiteCreateEventSourceInput{Name: "Website"},
-		siteapi.SiteEventSourcesAddInputParams{WorkspaceId: acme(), Platform: "rudderstack"})
+		siteapi.SiteEventSourcesAddInputParams{WorkspaceID: acme(), Platform: "rudderstack"})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	err = c.SiteEventSourcesRevokeKeys(ctx, siteapi.SiteEventSourcesRevokeKeysParams{WorkspaceId: acme(), InputId: issued.Resource.InputId})
+	err = c.SiteEventSourcesRevokeKeys(ctx, siteapi.SiteEventSourcesRevokeKeysParams{WorkspaceID: acme(), InputID: issued.Resource.InputID})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 
 	outsider := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	_, err = outsider.SiteEventSourcesList(ctx, siteapi.SiteEventSourcesListParams{WorkspaceId: acme()})
+	_, err = outsider.SiteEventSourcesList(ctx, siteapi.SiteEventSourcesListParams{WorkspaceID: acme()})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
@@ -170,9 +170,9 @@ func TestEventSourceKeyChangesAreAuditedWithoutTheSecret(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	created := issueKey(t, c, "segment")
-	revokeKey(t, c, created.Resource.InputId)
+	revokeKey(t, c, created.Resource.InputID)
 	reissued := issueKey(t, c, "segment")
-	assert.Equal(t, created.Resource.InputId, reissued.Resource.InputId)
+	assert.Equal(t, created.Resource.InputID, reissued.Resource.InputID)
 
 	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, acme(), "event_source_key.create")
 	createdPrefixes := lo.Map(got, func(entry siteapi.AuditEntryResource, _ int) string { return entry.Target.Name.Value })
@@ -208,10 +208,10 @@ func TestLiveEventsFilterByTheSourceOfEachPlatformAndTheIgnoredOutcome(t *testin
 	}
 
 	segment, err := owner.SiteLiveEventsList(t.Context(), siteapi.SiteLiveEventsListParams{
-		WorkspaceId: acme(), Source: siteapi.NewOptString("segment")})
+		WorkspaceID: acme(), Source: siteapi.NewOptString("segment")})
 	require.NoError(t, err)
 	rudder, err := owner.SiteLiveEventsList(t.Context(), siteapi.SiteLiveEventsListParams{
-		WorkspaceId: acme(), Source: siteapi.NewOptString("rudderstack"),
+		WorkspaceID: acme(), Source: siteapi.NewOptString("rudderstack"),
 		Outcome: siteapi.NewOptSiteTrackingOutcome(siteapi.SiteTrackingOutcomeIgnored)})
 	require.NoError(t, err)
 
@@ -219,16 +219,16 @@ func TestLiveEventsFilterByTheSourceOfEachPlatformAndTheIgnoredOutcome(t *testin
 	assert.Equal(t, []string{"ignored"}, attemptOutcomes(rudder.Items))
 }
 
-func declareServerOnly(t *testing.T, c *siteapi.Client, inputID siteapi.EntityId, serverOnly bool) (*siteapi.SiteEventSourceTrustResponse, error) {
+func declareServerOnly(t *testing.T, c *siteapi.Client, inputID siteapi.EntityID, serverOnly bool) (*siteapi.SiteEventSourceTrustResponse, error) {
 	t.Helper()
 	listed := listEventSources(t, c)
 	name := "Website"
-	if input, found := lo.Find(listed, func(it siteapi.SiteEventSourceResource) bool { return it.InputId == inputID }); found {
+	if input, found := lo.Find(listed, func(it siteapi.SiteEventSourceResource) bool { return it.InputID == inputID }); found {
 		name = input.InputName
 	}
 	// test writes: the server-only declaration is the operation under test: every caller asserts what it sets, its refusal or its audit entry
 	return c.SiteEventSourcesUpdate(t.Context(), &siteapi.SiteUpdateEventSourceInput{Name: siteapi.EventSourceInputLabel(name), ServerOnly: serverOnly},
-		siteapi.SiteEventSourcesUpdateParams{WorkspaceId: acme(), InputId: inputID})
+		siteapi.SiteEventSourcesUpdateParams{WorkspaceID: acme(), InputID: inputID})
 }
 
 func TestAnOwnerAndAnAdminDeclareAnEventSourceServerOnlyAndItIsOffByDefault(t *testing.T) {
@@ -238,13 +238,13 @@ func TestAnOwnerAndAnAdminDeclareAnEventSourceServerOnlyAndItIsOffByDefault(t *t
 
 	for _, email := range []string{fixtures.OwnerJohnEmail, fixtures.AdminAliceEmail} {
 		c := env.SiteActor(t, email)
-		on, err := declareServerOnly(t, c, created.Resource.InputId, true)
+		on, err := declareServerOnly(t, c, created.Resource.InputID, true)
 		require.NoError(t, err)
 		assert.True(t, on.Resource.ServerOnly)
 		require.NotEmpty(t, on.Key.Value)
 		segment := segmentSource(t, c)
 		assert.True(t, segment.ServerOnly)
-		off, err := declareServerOnly(t, c, created.Resource.InputId, false)
+		off, err := declareServerOnly(t, c, created.Resource.InputID, false)
 		require.NoError(t, err)
 		assert.False(t, off.Resource.ServerOnly)
 		assert.False(t, off.Key.Set)
@@ -256,7 +256,7 @@ func TestAMemberCannotDeclareAnEventSourceServerOnly(t *testing.T) {
 	env := testhelper.Setup(t)
 	issued := issueKey(t, env.SiteActor(t, fixtures.OwnerJohnEmail), "segment")
 
-	_, err := declareServerOnly(t, env.SiteActor(t, fixtures.MemberMaryEmail), issued.Resource.InputId, true)
+	_, err := declareServerOnly(t, env.SiteActor(t, fixtures.MemberMaryEmail), issued.Resource.InputID, true)
 
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	segment := segmentSource(t, env.SiteActor(t, fixtures.OwnerJohnEmail))
@@ -266,7 +266,7 @@ func TestAMemberCannotDeclareAnEventSourceServerOnly(t *testing.T) {
 func TestDeclaringAPlatformThatNeverConnectedIs404(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	_, err := declareServerOnly(t, env.SiteActor(t, fixtures.OwnerJohnEmail), testhelper.EID[siteapi.EntityId](1), true)
+	_, err := declareServerOnly(t, env.SiteActor(t, fixtures.OwnerJohnEmail), testhelper.EID[siteapi.EntityID](1), true)
 
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
@@ -275,9 +275,9 @@ func TestTheServerOnlyDeclarationIsAuditedWithItsActor(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	issued := issueKey(t, owner, "segment")
-	_, err := declareServerOnly(t, owner, issued.Resource.InputId, true)
+	_, err := declareServerOnly(t, owner, issued.Resource.InputID, true)
 	require.NoError(t, err)
-	_, err = declareServerOnly(t, env.SiteActor(t, fixtures.AdminAliceEmail), issued.Resource.InputId, false)
+	_, err = declareServerOnly(t, env.SiteActor(t, fixtures.AdminAliceEmail), issued.Resource.InputID, false)
 	require.NoError(t, err)
 
 	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, acme(), "event_source_input.update")
@@ -286,7 +286,7 @@ func TestTheServerOnlyDeclarationIsAuditedWithItsActor(t *testing.T) {
 	require.ElementsMatch(t, []string{"John", "Alice"}, actors)
 	for _, e := range got {
 		assert.Equal(t, "event_source_input", e.Target.Type)
-		assert.Equal(t, string(issued.Resource.InputId), e.Target.ID.Value)
+		assert.Equal(t, string(issued.Resource.InputID), e.Target.ID.Value)
 		diff, err := json.Marshal(e.Diff.Value)
 		require.NoError(t, err)
 		assert.Contains(t, string(diff), "trust_state")
@@ -313,7 +313,7 @@ func TestKeyUseAndDeliveryAreReadIndependently(t *testing.T) {
 	delivered := segmentSource(t, member)
 	assert.False(t, delivered.LastDeliveredAt.Null)
 
-	elevated, err := declareServerOnly(t, owner, issued.Resource.InputId, true)
+	elevated, err := declareServerOnly(t, owner, issued.Resource.InputID, true)
 	require.NoError(t, err)
 	require.NotEmpty(t, elevated.Key.Value)
 	post(issued.Key, track, http.StatusUnauthorized)
@@ -321,7 +321,7 @@ func TestKeyUseAndDeliveryAreReadIndependently(t *testing.T) {
 	assert.Equal(t, delivered.LastDeliveredAt, elevated.Resource.LastDeliveredAt)
 	post(elevated.Key.Value, track, http.StatusOK)
 
-	lowered, err := declareServerOnly(t, owner, issued.Resource.InputId, false)
+	lowered, err := declareServerOnly(t, owner, issued.Resource.InputID, false)
 	require.NoError(t, err)
 	assert.False(t, lowered.Resource.ServerOnly)
 	assert.False(t, lowered.Key.Set)

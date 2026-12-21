@@ -27,8 +27,8 @@ func automationReport(t *testing.T, env *testhelper.TestEnv, automationID int64)
 	t.Helper()
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	res, err := c.SiteAutomationReportsGet(t.Context(), siteapi.SiteAutomationReportsGetParams{
-		WorkspaceId:  testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
-		AutomationId: testhelper.EID[siteapi.EntityId](automationID),
+		WorkspaceID:  testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
+		AutomationID: testhelper.EID[siteapi.EntityID](automationID),
 	})
 	require.NoError(t, err)
 	report := res
@@ -77,8 +77,8 @@ func TestAClickOfAnAutomationEmailNamesItsVersionAndStep(t *testing.T) {
 
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	page, err := john.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), Action: siteapi.NewOptString(systemevent.MessageClicked),
-		ContactId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.ContactAliceID)),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), Action: siteapi.NewOptString(systemevent.MessageClicked),
+		ContactID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.ContactAliceID)),
 	})
 	require.NoError(t, err)
 
@@ -160,7 +160,7 @@ func TestAnOpen500DaysOldCountsInItsAutomationsReport(t *testing.T) {
 	clock.Advance(500 * 24 * time.Hour)
 	site := automationReport(t, env, fixtures.AutomationWelcomeSeriesID)
 	external, err := env.ExternalScoped(t, apitokens.ScopeAutomationsRead).
-		AutomationsReport(t.Context(), externalapi.AutomationsReportParams{AutomationId: testhelper.EID[externalapi.EntityId](fixtures.AutomationWelcomeSeriesID)})
+		AutomationsReport(t.Context(), externalapi.AutomationsReportParams{AutomationID: testhelper.EID[externalapi.EntityID](fixtures.AutomationWelcomeSeriesID)})
 	require.NoError(t, err)
 
 	siteEmail := automationEmailFigures(t, site)

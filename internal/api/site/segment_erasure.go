@@ -10,7 +10,7 @@ import (
 )
 
 func (h *Handlers) SiteSegmentErasurePreviewsGet(ctx context.Context, params siteapi.SiteSegmentErasurePreviewsGetParams) (*siteapi.SiteSegmentErasure, error) {
-	view, err := h.Erasure.SegmentErasureStatus(ctx, workspaceScope(ctx), resources.EntityKey(params.SegmentId))
+	view, err := h.Erasure.SegmentErasureStatus(ctx, workspaceScope(ctx), resources.EntityKey(params.SegmentID))
 	if err != nil {
 		return nil, err
 	}
@@ -20,7 +20,7 @@ func (h *Handlers) SiteSegmentErasurePreviewsGet(ctx context.Context, params sit
 func (h *Handlers) SiteSegmentErasuresStart(ctx context.Context, req *siteapi.SiteStartSegmentErasureInput, params siteapi.SiteSegmentErasuresStartParams) (*siteapi.SiteSegmentErasure, error) {
 	member := callerMembership(ctx)
 	view, err := h.Erasure.StartSegmentErasure(ctx, workspaceScope(ctx), contacterasure.SegmentErasureConfirmation{
-		SegmentID: resources.EntityKey(params.SegmentId), Count: int(req.ConfirmedCount),
+		SegmentID: resources.EntityKey(params.SegmentID), Count: int(req.ConfirmedCount),
 		Actor: segments.ErasureActor{MemberID: member.ID, UserID: member.UserID},
 	})
 	if err != nil {
@@ -30,7 +30,7 @@ func (h *Handlers) SiteSegmentErasuresStart(ctx context.Context, req *siteapi.Si
 }
 
 func (h *Handlers) SiteSegmentErasureJobsGet(ctx context.Context, params siteapi.SiteSegmentErasureJobsGetParams) (*siteapi.SiteSegmentErasureJob, error) {
-	job, err := h.Erasure.SegmentErasure(ctx, workspaceScope(ctx), resources.EntityKey(params.ErasureId))
+	job, err := h.Erasure.SegmentErasure(ctx, workspaceScope(ctx), resources.EntityKey(params.ErasureID))
 	if err != nil {
 		return nil, err
 	}
@@ -38,7 +38,7 @@ func (h *Handlers) SiteSegmentErasureJobsGet(ctx context.Context, params siteapi
 }
 
 func (h *Handlers) SiteSegmentErasureJobsStop(ctx context.Context, params siteapi.SiteSegmentErasureJobsStopParams) (*siteapi.SiteSegmentErasureJob, error) {
-	job, err := h.Erasure.StopSegmentErasure(ctx, workspaceScope(ctx), resources.EntityKey(params.ErasureId))
+	job, err := h.Erasure.StopSegmentErasure(ctx, workspaceScope(ctx), resources.EntityKey(params.ErasureID))
 	if err != nil {
 		return nil, err
 	}

@@ -21,19 +21,19 @@ func TestExternalSkippedEntriesOfAContactAreReadWithAutomationsRead(t *testing.T
 	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead)
 
 	listed, err := c.SkippedEntriesList(t.Context(), externalapi.SkippedEntriesListParams{
-		AutomationId: entityIDString(fixtures.AutomationWelcomeSeriesID),
-		ContactId:    externalapi.NewOptEntityId(entityIDString(fixtures.ContactLiamID)),
+		AutomationID: entityIDString(fixtures.AutomationWelcomeSeriesID),
+		ContactID:    externalapi.NewOptEntityID(entityIDString(fixtures.ContactLiamID)),
 	})
 
 	require.NoError(t, err)
-	ids := lo.Map(listed.Items, func(e externalapi.SkippedEntryResource, _ int) externalapi.EntityId { return e.ID })
-	assert.Equal(t, []externalapi.EntityId{entityIDString(fixtures.SkippedEntryWelcomeLiamID), entityIDString(fixtures.SkippedEntryOldID)}, ids,
+	ids := lo.Map(listed.Items, func(e externalapi.SkippedEntryResource, _ int) externalapi.EntityID { return e.ID })
+	assert.Equal(t, []externalapi.EntityID{entityIDString(fixtures.SkippedEntryWelcomeLiamID), entityIDString(fixtures.SkippedEntryOldID)}, ids,
 		"Liam's, newest first; Emma's is not his")
 	newest := listed.Items[0]
 	assert.Equal(t, externalapi.SkippedEntryReasonOnce, newest.Reason)
-	assert.Equal(t, entityIDString(fixtures.ContactLiamID), newest.ContactId)
-	assert.Equal(t, "fixture:skipped-welcome-liam", newest.EventSourceId.Or(""))
-	assert.False(t, newest.FiringId.IsSet())
+	assert.Equal(t, entityIDString(fixtures.ContactLiamID), newest.ContactID)
+	assert.Equal(t, "fixture:skipped-welcome-liam", newest.EventSourceID.Or(""))
+	assert.False(t, newest.FiringID.IsSet())
 }
 
 func TestExternalSkippedEntriesNeedAutomationsReadAndStayInTheWorkspace(t *testing.T) {
@@ -42,8 +42,8 @@ func TestExternalSkippedEntriesNeedAutomationsReadAndStayInTheWorkspace(t *testi
 	denied := env.ExternalScoped(t, apitokens.ScopeEnrollmentsRead)
 	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead)
 
-	_, err := denied.SkippedEntriesList(ctx, externalapi.SkippedEntriesListParams{AutomationId: entityIDString(fixtures.AutomationWelcomeSeriesID)})
+	_, err := denied.SkippedEntriesList(ctx, externalapi.SkippedEntriesListParams{AutomationID: entityIDString(fixtures.AutomationWelcomeSeriesID)})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	_, err = c.SkippedEntriesList(ctx, externalapi.SkippedEntriesListParams{AutomationId: entityIDString(fixtures.AutomationGlobexID)})
+	_, err = c.SkippedEntriesList(ctx, externalapi.SkippedEntriesListParams{AutomationID: entityIDString(fixtures.AutomationGlobexID)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 }

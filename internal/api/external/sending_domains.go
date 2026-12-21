@@ -39,7 +39,7 @@ func (h *Handlers) SendingDomainsCreate(ctx context.Context, req *externalapi.Cr
 // SendingDomainsGet returns one Sending domain.
 func (h *Handlers) SendingDomainsGet(ctx context.Context, params externalapi.SendingDomainsGetParams) (*externalapi.SendingDomainResource, error) {
 	s := auth.TokenScoped(ctx)
-	id := resources.EntityKey(params.SendingDomainId)
+	id := resources.EntityKey(params.SendingDomainID)
 	row, err := h.SendingDomains.Get(ctx, s, id)
 	if err != nil {
 		return nil, err
@@ -51,7 +51,7 @@ func (h *Handlers) SendingDomainsGet(ctx context.Context, params externalapi.Sen
 // SendingDomainsUpdate changes the DKIM selector, which unverifies the domain.
 func (h *Handlers) SendingDomainsUpdate(ctx context.Context, req *externalapi.UpdateSendingDomainInput, params externalapi.SendingDomainsUpdateParams) (*externalapi.SendingDomainResource, error) {
 	s := auth.TokenScoped(ctx)
-	id := resources.EntityKey(params.SendingDomainId)
+	id := resources.EntityKey(params.SendingDomainID)
 	row, err := h.SendingDomains.Update(ctx, s, id, inputs.SendingDomainUpdate(req))
 	if err != nil {
 		return nil, err
@@ -63,13 +63,13 @@ func (h *Handlers) SendingDomainsUpdate(ctx context.Context, req *externalapi.Up
 // SendingDomainsDelete deletes a Sending domain for good (ADR 0049): it leaves the list. Live
 // sends from it refuse it with 409.
 func (h *Handlers) SendingDomainsDelete(ctx context.Context, params externalapi.SendingDomainsDeleteParams) error {
-	return h.SendingDomainDeletion.Delete(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.SendingDomainId))
+	return h.SendingDomainDeletion.Delete(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.SendingDomainID))
 }
 
 // SendingDomainsVerify runs the live DNS check and returns the domain as the check left it
 // (`verified`, `lastCheckedAt`, the envelopes).
 func (h *Handlers) SendingDomainsVerify(ctx context.Context, params externalapi.SendingDomainsVerifyParams) (*externalapi.SendingDomainResource, error) {
-	id := resources.EntityKey(params.SendingDomainId)
+	id := resources.EntityKey(params.SendingDomainID)
 	s := auth.TokenScoped(ctx)
 	row, err := h.SendingDomains.Verify(ctx, s, id)
 	if err != nil {

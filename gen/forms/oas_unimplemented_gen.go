@@ -18,7 +18,7 @@ var _ Handler = UnimplementedHandler{}
 // Resolve eligible forms for this Visitor and the versions the browser received.
 //
 // POST /audience-grants
-func (UnimplementedHandler) FormAudienceGrantCreate(ctx context.Context, req *FormAudienceGrantInput) (r []EntityId, _ error) {
+func (UnimplementedHandler) FormAudienceGrantCreate(ctx context.Context, req *FormAudienceGrantInput) (r []EntityID, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -27,7 +27,7 @@ func (UnimplementedHandler) FormAudienceGrantCreate(ctx context.Context, req *Fo
 // Record that the Visitor refused Tracker consent; the answer holds no personal audience.
 //
 // POST /audience-refusals
-func (UnimplementedHandler) FormAudienceRefusalCreate(ctx context.Context, req *FormAudienceRefusalInput) (r []EntityId, _ error) {
+func (UnimplementedHandler) FormAudienceRefusalCreate(ctx context.Context, req *FormAudienceRefusalInput) (r []EntityID, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

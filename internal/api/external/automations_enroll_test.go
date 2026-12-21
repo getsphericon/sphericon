@@ -22,9 +22,9 @@ const enrollStepID = "7d2a4b3c-9e5f-4a6b-8c7d-2e3f4a5b6c11"
 func saveEnroll(t *testing.T, c *externalapi.Client, target int64) (*externalapi.AutomationResource, error) {
 	t.Helper()
 	step := externalapi.EnrollStepInput{
-		ID:           externalapi.NewOptStepId(externalapi.StepId(uuid.MustParse(enrollStepID))),
+		ID:           externalapi.NewOptStepID(externalapi.StepID(uuid.MustParse(enrollStepID))),
 		Type:         externalapi.EnrollStepInputTypeEnroll,
-		AutomationId: testhelper.EID[externalapi.EntityId](target),
+		AutomationID: testhelper.EID[externalapi.EntityID](target),
 	}
 	// test writes: saving the Enroll step through /api is the operation under test: each caller asserts what the save keeps or the refusal it answers
 	return testhelper.ResponseOf(c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
@@ -42,12 +42,12 @@ func TestExternalAutomationKeepsAnEnrollStep(t *testing.T) {
 	created, err := saveEnroll(t, c, target)
 	require.NoError(t, err)
 
-	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{AutomationId: created.ID})
+	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{AutomationID: created.ID})
 
 	require.NoError(t, err)
 	steps := got.Response.Draft.Value.Steps.Steps
 	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.EnrollStepAutomationStepSum}, stepTypes(steps))
-	written := `{"id":"` + enrollStepID + `","type":"enroll","automationId":"` + string(testhelper.EID[externalapi.EntityId](target)) + `"}`
+	written := `{"id":"` + enrollStepID + `","type":"enroll","automationId":"` + string(testhelper.EID[externalapi.EntityID](target)) + `"}`
 	kept := testhelper.JSONOf(t, &steps[0].OneOf.EnrollStep)
 	assert.JSONEq(t, written, kept)
 }
@@ -55,9 +55,9 @@ func TestExternalAutomationKeepsAnEnrollStep(t *testing.T) {
 // A field an Enroll step does not hold, and an Automation the Workspace does not have, are refused.
 func TestExternalAutomationRefusesAnEnrollStepOutsideTheContract(t *testing.T) {
 	env := testhelper.Setup(t)
-	edited := env.ExternalVia(t, env.ScopedBearer(t, apitokens.ScopeAutomationsWrite), testhelper.EditBody(func(body map[string]any) {
+	edited := env.ExternalVia(t, env.ScopedBearer(t, apitokens.ScopeAutomationsWrite), externalapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {
 		body["steps"].(map[string]any)["steps"].([]any)[0].(map[string]any)["seconds"] = 3
-	}))
+	})))
 
 	_, extra := saveEnroll(t, edited, fixtures.AutomationWelcomeSeriesID)
 	c := env.ExternalScoped(t, stepAuthorScopes...)
@@ -79,7 +79,7 @@ func TestExternalAutomationKeepsASetFieldAndANotifyStepAndRefusesAnUnknownField(
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, stepAuthorScopes...)
 	setField := externalapi.SetFieldStepInput{
-		ID:    externalapi.NewOptStepId(externalapi.StepId(uuid.MustParse(setFieldStepID))),
+		ID:    externalapi.NewOptStepID(externalapi.StepID(uuid.MustParse(setFieldStepID))),
 		Type:  externalapi.SetFieldStepInputTypeSetField,
 		Field: fixtures.CustomFieldAcmePlanKey,
 		Value: externalapi.SetFieldStepValueInput{OneOf: externalapi.NewSetFieldStepPropertyInputSetFieldStepValueInputSum(externalapi.SetFieldStepPropertyInput{
@@ -88,9 +88,9 @@ func TestExternalAutomationKeepsASetFieldAndANotifyStepAndRefusesAnUnknownField(
 		})},
 	}
 	notify := externalapi.NotifyStepInput{
-		ID:            externalapi.NewOptStepId(externalapi.StepId(uuid.MustParse(notifyStepID))),
+		ID:            externalapi.NewOptStepID(externalapi.StepID(uuid.MustParse(notifyStepID))),
 		Type:          externalapi.NotifyStepInputTypeNotify,
-		MembershipIds: []externalapi.EntityId{testhelper.EID[externalapi.EntityId](fixtures.AcmeOwnerMembershipID)},
+		MembershipIds: []externalapi.EntityID{testhelper.EID[externalapi.EntityID](fixtures.AcmeOwnerMembershipID)},
 		Text:          "A lead asked for a demo",
 	}
 
@@ -101,7 +101,7 @@ func TestExternalAutomationKeepsASetFieldAndANotifyStepAndRefusesAnUnknownField(
 	}, externalapi.AutomationsCreateParams{}))
 	require.NoError(t, err)
 
-	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{AutomationId: created.ID})
+	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{AutomationID: created.ID})
 
 	require.NoError(t, err)
 	steps := got.Response.Draft.Value.Steps.Steps
@@ -110,12 +110,12 @@ func TestExternalAutomationKeepsASetFieldAndANotifyStepAndRefusesAnUnknownField(
 	notifyKept := testhelper.JSONOf(t, &steps[1].OneOf.NotifyStep)
 	assert.JSONEq(t, `{"id":"`+setFieldStepID+`","type":"set_field","field":"plan","value":{"kind":"property","subject":{"kind":"trigger"},"key":"plan"}}`,
 		setFieldKept)
-	assert.JSONEq(t, `{"id":"`+notifyStepID+`","type":"notify","membershipIds":["`+string(testhelper.EID[externalapi.EntityId](fixtures.AcmeOwnerMembershipID))+`"],"text":"A lead asked for a demo"}`,
+	assert.JSONEq(t, `{"id":"`+notifyStepID+`","type":"notify","membershipIds":["`+string(testhelper.EID[externalapi.EntityID](fixtures.AcmeOwnerMembershipID))+`"],"text":"A lead asked for a demo"}`,
 		notifyKept)
 
-	edited := env.ExternalVia(t, env.ScopedBearer(t, apitokens.ScopeAutomationsWrite), testhelper.EditBody(func(body map[string]any) {
+	edited := env.ExternalVia(t, env.ScopedBearer(t, apitokens.ScopeAutomationsWrite), externalapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {
 		body["steps"].(map[string]any)["steps"].([]any)[1].(map[string]any)["tag"] = "vip"
-	}))
+	})))
 	_, refused := testhelper.ResponseOf(edited.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
 		Name: "Typo", Trigger: testhelper.ExternalTrigger("demo.requested"),
 		Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(setField, notify)),
@@ -129,15 +129,15 @@ func TestExternalAutomationKeepsASetFieldAndANotifyStepAndRefusesAnUnknownField(
 func TestExternalAutomationKeepsASetFieldStepOfAnHTTPResponse(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, stepAuthorScopes...)
-	call := externalapi.HttpStepInput{Name: "shop", Body: `{}`, URL: externalapi.NewOptString("https://example.com/coupon")}
+	call := externalapi.HTTPStepInput{Name: "shop", Body: `{}`, URL: externalapi.NewOptString("https://example.com/coupon")}
 	setField := func(from string) externalapi.SetFieldStepInput {
 		return externalapi.SetFieldStepInput{
-			ID:    externalapi.NewOptStepId(externalapi.StepId(uuid.MustParse(setFieldStepID))),
+			ID:    externalapi.NewOptStepID(externalapi.StepID(uuid.MustParse(setFieldStepID))),
 			Type:  externalapi.SetFieldStepInputTypeSetField,
 			Field: fixtures.CustomFieldAcmePlanKey,
 			Value: externalapi.SetFieldStepValueInput{OneOf: externalapi.NewSetFieldStepPropertyInputSetFieldStepValueInputSum(externalapi.SetFieldStepPropertyInput{
 				Kind: externalapi.SetFieldStepPropertyInputKindProperty, Key: "coupon",
-				Subject: externalapi.StepPropertySourceInput{OneOf: externalapi.NewHttpSourceInputStepPropertySourceInputSum(externalapi.HttpSourceInput{Kind: externalapi.HttpSourceInputKindHTTP, Name: externalapi.StepName(from)})},
+				Subject: externalapi.StepPropertySourceInput{OneOf: externalapi.NewHTTPSourceInputStepPropertySourceInputSum(externalapi.HTTPSourceInput{Kind: externalapi.HTTPSourceInputKindHTTP, Name: externalapi.StepName(from)})},
 			})},
 		}
 	}
@@ -151,7 +151,7 @@ func TestExternalAutomationKeepsASetFieldStepOfAnHTTPResponse(t *testing.T) {
 	// test writes: saving the Steps through /api is the operation under test
 	created, err := testhelper.ResponseOf(c.AutomationsCreate(t.Context(), body(call, setField("shop")), externalapi.AutomationsCreateParams{}))
 	require.NoError(t, err)
-	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{AutomationId: created.ID})
+	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{AutomationID: created.ID})
 	require.NoError(t, err)
 	_, refused := testhelper.ResponseOf(c.AutomationsCreate(t.Context(), body(setField("shop"), call), externalapi.AutomationsCreateParams{}))
 
@@ -169,7 +169,7 @@ func TestExternalAutomationKeepsASetFieldStepsAwaitedSubjectAndRefusesOneNamingN
 		"awaits":{"kind":"event","matchers":[{"selection":{"kind":"customer","action":"order.created"}}]},"arrived":{"steps":[]},"timedOut":{"steps":[]}}`)
 	setField := func(name string) externalapi.SetFieldStepInput {
 		return externalapi.SetFieldStepInput{
-			ID:    externalapi.NewOptStepId(externalapi.StepId(uuid.MustParse(setFieldStepID))),
+			ID:    externalapi.NewOptStepID(externalapi.StepID(uuid.MustParse(setFieldStepID))),
 			Type:  externalapi.SetFieldStepInputTypeSetField,
 			Field: fixtures.CustomFieldAcmePlanKey,
 			Value: externalapi.SetFieldStepValueInput{OneOf: externalapi.NewSetFieldStepPropertyInputSetFieldStepValueInputSum(externalapi.SetFieldStepPropertyInput{
@@ -186,7 +186,7 @@ func TestExternalAutomationKeepsASetFieldStepsAwaitedSubjectAndRefusesOneNamingN
 		Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(wait, setField("purchase"))),
 	}, externalapi.AutomationsCreateParams{}))
 	require.NoError(t, err)
-	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{AutomationId: created.ID})
+	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{AutomationID: created.ID})
 	require.NoError(t, err)
 	_, refused := testhelper.ResponseOf(c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
 		Name: "Names no wait", Trigger: testhelper.ExternalTrigger("demo.requested"),

@@ -15,7 +15,7 @@ import (
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/require"
 
-	sphericon "github.com/getsphericon/sphericon"
+	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -32,7 +32,7 @@ type webhookContract struct {
 
 func loadWebhookContract(t *testing.T) webhookContract {
 	t.Helper()
-	doc, err := openapi3.NewLoader().LoadFromData(sphericon.ExternalOpenAPI)
+	doc, err := openapi3.NewLoader().LoadFromData(externalapi.SpecJSON())
 	require.NoError(t, err)
 	var raw struct {
 		Components struct {
@@ -47,7 +47,7 @@ func loadWebhookContract(t *testing.T) webhookContract {
 			} `json:"schemas"`
 		} `json:"components"`
 	}
-	require.NoError(t, json.Unmarshal(sphericon.ExternalOpenAPI, &raw))
+	require.NoError(t, json.Unmarshal(externalapi.SpecJSON(), &raw))
 	d := raw.Components.Schemas.WebhookEvent.Discriminator
 	require.Equal(t, "type", d.PropertyName)
 	return webhookContract{doc: doc, mapping: d.Mapping, fallback: d.DefaultMapping}

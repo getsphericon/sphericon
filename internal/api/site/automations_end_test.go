@@ -22,26 +22,26 @@ func TestSiteAutomationKeepsAnEndThatFinishesItsPath(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	created, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
 		Name: "Ends", Trigger: testhelper.SiteTrigger("signup"),
 		Steps: testhelper.SitePathEdit(
 			siteapi.WaitStepInput{Seconds: 60},
-			siteapi.EndStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(endStepID))},
+			siteapi.EndStepInput{ID: siteapi.NewOptStepID(siteapi.StepID(endStepID))},
 		),
-	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: workspaceID})
+	}, siteapi.SiteAutomationsCreateParams{WorkspaceID: workspaceID})
 	require.NoError(t, err)
 
 	resent := testhelper.SitePath(
 		siteapi.ApplyTagStepInput{Tag: "ending"},
-		siteapi.EndStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(endStepID))},
+		siteapi.EndStepInput{ID: siteapi.NewOptStepID(siteapi.StepID(endStepID))},
 	)
-	resent.ID = siteapi.NewOptStepId(created.Draft.Value.Steps.ID)
+	resent.ID = siteapi.NewOptStepID(created.Draft.Value.Steps.ID)
 	_, err = c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
 		Steps: siteapi.NewOptAutomationPathInput(resent),
-	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, AutomationId: created.ID})
+	}, siteapi.SiteAutomationsUpdateParams{WorkspaceID: workspaceID, AutomationID: created.ID})
 	require.NoError(t, err)
-	got, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: workspaceID, AutomationId: created.ID})
+	got, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceID: workspaceID, AutomationID: created.ID})
 	require.NoError(t, err)
 
 	steps := got.Draft.Value.Steps.Steps
@@ -61,9 +61,9 @@ func TestSiteAutomationRefusesAStepAfterAnEnd(t *testing.T) {
 		Name: "After the end", Trigger: testhelper.SiteTrigger("signup"),
 		Steps: testhelper.SitePathEdit(
 			siteapi.EndStepInput{},
-			siteapi.ApplyTagStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(uuid.MustParse(after))), Tag: "never"},
+			siteapi.ApplyTagStepInput{ID: siteapi.NewOptStepID(siteapi.StepID(uuid.MustParse(after))), Tag: "never"},
 		),
-	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	}, siteapi.SiteAutomationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	detail := refused.Detail.Or("")

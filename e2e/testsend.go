@@ -11,8 +11,8 @@ import (
 // cookieSource is the signed-in session of the SPA's API.
 type cookieSource string
 
-func (c cookieSource) ApiKeyAuth(context.Context, siteapi.OperationName) (siteapi.ApiKeyAuth, error) {
-	return siteapi.ApiKeyAuth{APIKey: string(c)}, nil
+func (c cookieSource) APIKeyAuth(context.Context, siteapi.OperationName) (siteapi.APIKeyAuth, error) {
+	return siteapi.APIKeyAuth{APIKey: string(c)}, nil
 }
 
 // RequestTestSend creates a draft Broadcast and, as the Workspace's owner, asks for a Test
@@ -23,7 +23,7 @@ func (w *Workspace) RequestTestSend(b Broadcast) string {
 	created := w.createBroadcast(b)
 	res, err := w.site.SiteEmailBroadcastsTestSend(w.t.Context(),
 		&siteapi.SiteTestSendEmailBroadcastInput{Email: siteapi.EmailAddress(w.OwnerEmail)},
-		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: w.workspaceID, BroadcastId: siteapi.EntityId(created)})
+		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceID: w.workspaceID, BroadcastID: siteapi.EntityID(created)})
 	sent := ok[siteapi.TestSendEmailBroadcastResult](w.t, "test send", res, err)
 	return string(sent.From)
 }

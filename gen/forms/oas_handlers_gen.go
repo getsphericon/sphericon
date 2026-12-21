@@ -131,7 +131,7 @@ func (s *Server) handleFormAudienceGrantCreateRequest(args [0]string, argsEscape
 		}
 	}()
 
-	var response []EntityId
+	var response []EntityID
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -148,7 +148,7 @@ func (s *Server) handleFormAudienceGrantCreateRequest(args [0]string, argsEscape
 		type (
 			Request  = *FormAudienceGrantInput
 			Params   = struct{}
-			Response = []EntityId
+			Response = []EntityID
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -290,7 +290,7 @@ func (s *Server) handleFormAudienceRefusalCreateRequest(args [0]string, argsEsca
 		}
 	}()
 
-	var response []EntityId
+	var response []EntityID
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -307,7 +307,7 @@ func (s *Server) handleFormAudienceRefusalCreateRequest(args [0]string, argsEsca
 		type (
 			Request  = *FormAudienceRefusalInput
 			Params   = struct{}
-			Response = []EntityId
+			Response = []EntityID
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -469,7 +469,7 @@ func (s *Server) handleFormChallengeCreateRequest(args [0]string, argsEscaped bo
 				{
 					Name: "submissionId",
 					In:   "query",
-				}: params.SubmissionId,
+				}: params.SubmissionID,
 			},
 			ParamsStruct: params,
 			Raw:          r,

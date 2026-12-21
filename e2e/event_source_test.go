@@ -22,7 +22,7 @@ func TestEventSourceRecoversWhenItsExecutorReturns(t *testing.T) {
 	require.Equal(t, "Example CDP", entry.DisplayName)
 	require.Contains(t, entry.Capabilities, siteapi.ProviderCapabilityEventSource)
 	require.Equal(t, siteapi.ProviderSetupEventSource, entry.Setup)
-	require.NotEmpty(t, entry.IconUrl.Value)
+	require.NotEmpty(t, entry.IconURL.Value)
 	require.NotEmpty(t, entry.SetupInstructions.Value)
 
 	claimSender := w.connectEventSource(platform)
@@ -39,7 +39,7 @@ func TestEventSourceRecoversWhenItsExecutorReturns(t *testing.T) {
 	require.NoError(t, err)
 	require.True(t, found)
 	visitor, found := lo.Find(prior.Visitors, func(v externalapi.ContactExportVisitor) bool {
-		return v.Namespace == platform && v.VisitorId == "returning-visitor"
+		return v.Namespace == platform && v.VisitorID == "returning-visitor"
 	})
 	require.True(t, found)
 
@@ -52,7 +52,7 @@ func TestEventSourceRecoversWhenItsExecutorReturns(t *testing.T) {
 	require.Equal(t, entry.DisplayName, unavailable.DisplayName)
 	sender.deliver(recovery, http.StatusServiceUnavailable)
 	during := w.readEventSource(platform)
-	require.Equal(t, before.InputId, during.InputId)
+	require.Equal(t, before.InputID, during.InputID)
 	require.Equal(t, before.LastDeliveredAt, during.LastDeliveredAt)
 
 	env.cdp.offline.Store(false)
@@ -62,10 +62,10 @@ func TestEventSourceRecoversWhenItsExecutorReturns(t *testing.T) {
 	doc, found, err := w.contactExport(email)
 	require.NoError(t, err)
 	require.True(t, found)
-	bound := lo.FilterMap(doc.Visitors, func(v externalapi.ContactExportVisitor, _ int) (externalapi.EntityId, bool) {
-		return v.ID, v.Namespace == platform && v.VisitorId == visitor.VisitorId
+	bound := lo.FilterMap(doc.Visitors, func(v externalapi.ContactExportVisitor, _ int) (externalapi.EntityID, bool) {
+		return v.ID, v.Namespace == platform && v.VisitorID == visitor.VisitorID
 	})
-	require.Equal(t, []externalapi.EntityId{visitor.ID}, bound)
+	require.Equal(t, []externalapi.EntityID{visitor.ID}, bound)
 	actions := lo.FilterMap(doc.Events, func(event externalapi.ContactExportEvent, _ int) (string, bool) {
 		return event.Action, event.VisitorNamespace.Value == platform
 	})

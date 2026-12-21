@@ -24,7 +24,7 @@ func unknownPathOf(t *testing.T, conditions ...string) bool {
 	}
 	// test writes: the branch Automation save is the operation under test: every caller asserts whether it asks for an unknown path
 	res, err := c.SiteAutomationsCheckUnknownPath(t.Context(), &in,
-		siteapi.SiteAutomationsCheckUnknownPathParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+		siteapi.SiteAutomationsCheckUnknownPathParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 	return res.Needed
 }

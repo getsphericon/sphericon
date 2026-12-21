@@ -162,6 +162,7 @@ jobs:
               - '!migrations/**'
               - '!tools/**'
               - '!ogen.yml'
+              - '!ogen.external.yml'
               - '!ogen.telemetry.yml'
               - '!schemalens.yml'
 

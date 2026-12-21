@@ -20,7 +20,7 @@ func TestSiteRuleRefusesAnEnrollmentTargetArchivedAfterSelection(t *testing.T) {
 	ctx := t.Context()
 	workspaceID := idStr(fixtures.AcmeID)
 	targetID := idStr(fixtures.AutomationNotifySlackID)
-	query := siteapi.SiteAutomationEnrollmentTargetsGetParams{WorkspaceId: workspaceID, TargetId: targetID}
+	query := siteapi.SiteAutomationEnrollmentTargetsGetParams{WorkspaceID: workspaceID, TargetID: targetID}
 
 	selected, err := c.SiteAutomationEnrollmentTargetsGet(ctx, query)
 	require.NoError(t, err)
@@ -37,7 +37,7 @@ func TestSiteRuleRefusesAnEnrollmentTargetArchivedAfterSelection(t *testing.T) {
 	assert.Equal(t, siteapi.EnrollmentTargetUnavailableReason("archived"), saved.UnavailableReason.Value)
 
 	input := ruleEnrollInput(t, targetID)
-	_, err = c.SiteRulesCreate(ctx, input, siteapi.SiteRulesCreateParams{WorkspaceId: workspaceID})
+	_, err = c.SiteRulesCreate(ctx, input, siteapi.SiteRulesCreateParams{WorkspaceID: workspaceID})
 	assertRuleEnrollRefusal(t, err, "archived")
 }
 
@@ -55,12 +55,12 @@ func TestSiteRuleCanSaveTargetsWithEligibleTriggers(t *testing.T) {
 		t.Run(target.name, func(t *testing.T) {
 			input := ruleEnrollInput(t, idStr(target.id))
 			input.Name = siteapi.NewOptName(siteapi.Name("Enroll for " + target.name))
-			created, err := c.SiteRulesCreate(t.Context(), input, siteapi.SiteRulesCreateParams{WorkspaceId: workspaceID})
+			created, err := c.SiteRulesCreate(t.Context(), input, siteapi.SiteRulesCreateParams{WorkspaceID: workspaceID})
 			require.NoError(t, err)
-			targetIDs := lo.Map(created.Actions, func(a siteapi.SiteRuleAction, _ int) siteapi.EntityId {
-				return a.AutomationId.Value
+			targetIDs := lo.Map(created.Actions, func(a siteapi.SiteRuleAction, _ int) siteapi.EntityID {
+				return a.AutomationID.Value
 			})
-			assert.Equal(t, []siteapi.EntityId{idStr(target.id)}, targetIDs)
+			assert.Equal(t, []siteapi.EntityID{idStr(target.id)}, targetIDs)
 		})
 	}
 }
@@ -79,20 +79,20 @@ func TestSiteRuleRefusesTargetsWithIneligibleTriggers(t *testing.T) {
 	} {
 		t.Run(target.name, func(t *testing.T) {
 			input := ruleEnrollInput(t, idStr(target.id))
-			_, err := c.SiteRulesCreate(t.Context(), input, siteapi.SiteRulesCreateParams{WorkspaceId: workspaceID})
+			_, err := c.SiteRulesCreate(t.Context(), input, siteapi.SiteRulesCreateParams{WorkspaceID: workspaceID})
 			assertRuleEnrollRefusal(t, err, target.detail)
 		})
 	}
 }
 
-func ruleEnrollInput(t *testing.T, targetID siteapi.EntityId) *siteapi.SiteCreateRuleInput {
+func ruleEnrollInput(t *testing.T, targetID siteapi.EntityID) *siteapi.SiteCreateRuleInput {
 	t.Helper()
 	return &siteapi.SiteCreateRuleInput{
 		Name:          siteapi.NewOptName("Enroll signups"),
 		TriggerEvents: testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, "signup"),
 		Actions: []siteapi.SiteRuleActionInput{{
 			Type:         siteapi.RuleActionTypeEnroll,
-			AutomationId: siteapi.NewOptNilEntityId(targetID),
+			AutomationID: siteapi.NewOptNilEntityID(targetID),
 		}},
 	}
 }

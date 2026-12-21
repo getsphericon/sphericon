@@ -5,6 +5,7 @@ package externalapi
 import (
 	"context"
 	"io"
+	"net/http"
 	"net/url"
 	"strings"
 	"time"
@@ -22,6 +23,64 @@ import (
 	"go.opentelemetry.io/otel/trace"
 )
 
+type requestConfig struct {
+	Client       ht.Client
+	ServerURL    *url.URL
+	EditRequest  func(req *http.Request) error
+	EditResponse func(resp *http.Response) error
+}
+
+func (cfg *requestConfig) setDefaults(c baseClient) {
+	if cfg.Client == nil {
+		cfg.Client = c.cfg.Client
+	}
+}
+
+func (cfg *requestConfig) onRequest(req *http.Request) error {
+	if fn := cfg.EditRequest; fn != nil {
+		return fn(req)
+	}
+	return nil
+}
+
+func (cfg *requestConfig) onResponse(resp *http.Response) error {
+	if fn := cfg.EditResponse; fn != nil {
+		return fn(resp)
+	}
+	return nil
+}
+
+// RequestOption defines options for request.
+type RequestOption func(cfg *requestConfig)
+
+// WithRequestClient sets client for request.
+func WithRequestClient(client ht.Client) RequestOption {
+	return func(cfg *requestConfig) {
+		cfg.Client = client
+	}
+}
+
+// WithServerURL sets client for request.
+func WithServerURL(u *url.URL) RequestOption {
+	return func(cfg *requestConfig) {
+		cfg.ServerURL = u
+	}
+}
+
+// WithEditRequest sets function to edit request.
+func WithEditRequest(fn func(req *http.Request) error) RequestOption {
+	return func(cfg *requestConfig) {
+		cfg.EditRequest = fn
+	}
+}
+
+// WithEditResponse sets function to edit response.
+func WithEditResponse(fn func(resp *http.Response) error) RequestOption {
+	return func(cfg *requestConfig) {
+		cfg.EditResponse = fn
+	}
+}
+
 func trimTrailingSlashes(u *url.URL) {
 	u.Path = strings.TrimRight(u.Path, "/")
 	u.RawPath = strings.TrimRight(u.RawPath, "/")
@@ -34,13 +93,13 @@ type Invoker interface {
 	// Read what needs attention in the Workspace, most urgent first.
 	//
 	// GET /attention
-	AttentionGet(ctx context.Context) (*AttentionList, error)
+	AttentionGet(ctx context.Context, options ...RequestOption) (*AttentionList, error)
 	// AuditEntriesList invokes AuditEntries_list operation.
 	//
 	// List the Workspace's Audit log, newest first (Enterprise; needs the `audit:read` scope).
 	//
 	// GET /audit-entries
-	AuditEntriesList(ctx context.Context, params AuditEntriesListParams) (*AuditEntryList, error)
+	AuditEntriesList(ctx context.Context, params AuditEntriesListParams, options ...RequestOption) (*AuditEntryList, error)
 	// AuthInitialTokensCreate invokes Auth_initialTokensCreate operation.
 	//
 	// Create the first API token of a Workspace from its one-time bootstrap token, without any other
@@ -48,44 +107,44 @@ type Invoker interface {
 	// none.
 	//
 	// POST /initial-tokens
-	AuthInitialTokensCreate(ctx context.Context, request *CreateApiTokenInput) (*CreateApiTokenResponseHeaders, error)
+	AuthInitialTokensCreate(ctx context.Context, request *CreateAPITokenInput, options ...RequestOption) (*CreateAPITokenResponseHeaders, error)
 	// AuthMeGet invokes Auth_meGet operation.
 	//
 	// Read the API token the call is made with: its name, scopes and when it was last used.
 	//
 	// GET /me
-	AuthMeGet(ctx context.Context) (*ApiTokenInfo, error)
+	AuthMeGet(ctx context.Context, options ...RequestOption) (*APITokenInfo, error)
 	// AuthTokensCreate invokes Auth_tokensCreate operation.
 	//
 	// Create an API token for the Workspace; its secret is shown once, in this answer.
 	//
 	// POST /tokens
-	AuthTokensCreate(ctx context.Context, request *CreateApiTokenInput, params AuthTokensCreateParams) (*CreateApiTokenResponseHeaders, error)
+	AuthTokensCreate(ctx context.Context, request *CreateAPITokenInput, params AuthTokensCreateParams, options ...RequestOption) (*CreateAPITokenResponseHeaders, error)
 	// AuthTokensDelete invokes Auth_tokensDelete operation.
 	//
 	// Revoke and delete an API token of the Workspace by id.
 	//
 	// DELETE /tokens/{tokenId}
-	AuthTokensDelete(ctx context.Context, params AuthTokensDeleteParams) error
+	AuthTokensDelete(ctx context.Context, params AuthTokensDeleteParams, options ...RequestOption) error
 	// AuthTokensGet invokes Auth_tokensGet operation.
 	//
 	// Read an API token of the Workspace by id: what it is named, may do and when it was last used, never
 	// its secret.
 	//
 	// GET /tokens/{tokenId}
-	AuthTokensGet(ctx context.Context, params AuthTokensGetParams) (*ApiTokenInfo, error)
+	AuthTokensGet(ctx context.Context, params AuthTokensGetParams, options ...RequestOption) (*APITokenInfo, error)
 	// AuthTokensList invokes Auth_tokensList operation.
 	//
 	// List the Workspace's API tokens, newest first, a page at a time.
 	//
 	// GET /tokens
-	AuthTokensList(ctx context.Context, params AuthTokensListParams) (*ApiTokenList, error)
+	AuthTokensList(ctx context.Context, params AuthTokensListParams, options ...RequestOption) (*APITokenList, error)
 	// AutomationPathPreviewsPreview invokes AutomationPathPreviews_preview operation.
 	//
 	// Preview one Contact's path through a draft or live Automation without running it.
 	//
 	// POST /automations/{automationId}/path-preview
-	AutomationPathPreviewsPreview(ctx context.Context, request *PathPreviewInput, params AutomationPathPreviewsPreviewParams) (*PathPreviewResult, error)
+	AutomationPathPreviewsPreview(ctx context.Context, request *PathPreviewInput, params AutomationPathPreviewsPreviewParams, options ...RequestOption) (*PathPreviewResult, error)
 	// AutomationsArchive invokes Automations_archive operation.
 	//
 	// Archive an automation: it leaves the list, enrolls nobody (an active one is deactivated) and keeps
@@ -93,13 +152,13 @@ type Invoker interface {
 	// an active rule enrolls contacts in it (`usedBy` names them).
 	//
 	// POST /automations/{automationId}/archive
-	AutomationsArchive(ctx context.Context, params AutomationsArchiveParams) (*AutomationsGetOKHeaders, error)
+	AutomationsArchive(ctx context.Context, params AutomationsArchiveParams, options ...RequestOption) (*AutomationsGetOKHeaders, error)
 	// AutomationsCreate invokes Automations_create operation.
 	//
 	// Create an inactive Automation. Selecting a Segment Trigger also requires segments:read.
 	//
 	// POST /automations
-	AutomationsCreate(ctx context.Context, request *CreateAutomationInput, params AutomationsCreateParams) (*AutomationResourceHeaders, error)
+	AutomationsCreate(ctx context.Context, request *CreateAutomationInput, params AutomationsCreateParams, options ...RequestOption) (*AutomationResourceHeaders, error)
 	// AutomationsDeactivate invokes Automations_deactivate operation.
 	//
 	// Deactivate an automation (ADR 0212): it enrolls nobody new and every active enrollment ends now,
@@ -108,25 +167,25 @@ type Invoker interface {
 	// automations:write. 409 when it is archived.
 	//
 	// POST /automations/{automationId}/deactivate
-	AutomationsDeactivate(ctx context.Context, params AutomationsDeactivateParams) (*AutomationsGetOKHeaders, error)
+	AutomationsDeactivate(ctx context.Context, params AutomationsDeactivateParams, options ...RequestOption) (*AutomationsGetOKHeaders, error)
 	// AutomationsGet invokes Automations_get operation.
 	//
 	// Get a resource by ID. The answer's `ETag` is its Revision.
 	//
 	// GET /automations/{automationId}
-	AutomationsGet(ctx context.Context, params AutomationsGetParams) (*AutomationsGetOKHeaders, error)
+	AutomationsGet(ctx context.Context, params AutomationsGetParams, options ...RequestOption) (*AutomationsGetOKHeaders, error)
 	// AutomationsList invokes Automations_list operation.
 	//
 	// List resources, newest first, a page at a time (ADR 0222).
 	//
 	// GET /automations
-	AutomationsList(ctx context.Context, params AutomationsListParams) (*AutomationList, error)
-	// AutomationsPreviewHttpStep invokes Automations_previewHttpStep operation.
+	AutomationsList(ctx context.Context, params AutomationsListParams, options ...RequestOption) (*AutomationList, error)
+	// AutomationsPreviewHTTPStep invokes Automations_previewHttpStep operation.
 	//
 	// Render an HTTP step's body for a Contact and validate it, calling nothing.
 	//
 	// POST /http-step-previews
-	AutomationsPreviewHttpStep(ctx context.Context, request *DryRunHttpStepInput) (*DryRunHttpStepResult, error)
+	AutomationsPreviewHTTPStep(ctx context.Context, request *DryRunHTTPStepInput, options ...RequestOption) (*DryRunHTTPStepResult, error)
 	// AutomationsPublish invokes Automations_publish operation.
 	//
 	// Publish an automation, conditional on `If-Match` (`428` without it, `412` when the automation has
@@ -143,7 +202,7 @@ type Invoker interface {
 	// a step through a test inbox is never refused. Needs the automations:publish scope.
 	//
 	// POST /automations/{automationId}/publish
-	AutomationsPublish(ctx context.Context, params AutomationsPublishParams) (*AutomationsGetOKHeaders, error)
+	AutomationsPublish(ctx context.Context, params AutomationsPublishParams, options ...RequestOption) (*AutomationsGetOKHeaders, error)
 	// AutomationsReport invokes Automations_report operation.
 	//
 	// Read the report: the engagement of the automation's emails over its whole history, the orders and
@@ -154,14 +213,14 @@ type Invoker interface {
 	// 0192). Needs the automations:read scope.
 	//
 	// GET /automations/{automationId}/report
-	AutomationsReport(ctx context.Context, params AutomationsReportParams) (*AutomationReport, error)
+	AutomationsReport(ctx context.Context, params AutomationsReportParams, options ...RequestOption) (*AutomationReport, error)
 	// AutomationsRevert invokes Automations_revert operation.
 	//
 	// Drop the draft, conditional on `If-Match`: the live version is again the latest. 409 when there is
 	// no draft or nothing is live, or when the automation is archived. Needs the automations:write scope.
 	//
 	// POST /automations/{automationId}/revert
-	AutomationsRevert(ctx context.Context, params AutomationsRevertParams) (*AutomationsGetOKHeaders, error)
+	AutomationsRevert(ctx context.Context, params AutomationsRevertParams, options ...RequestOption) (*AutomationsGetOKHeaders, error)
 	// AutomationsReview invokes Automations_review operation.
 	//
 	// Read what publishing the automation would approve (ADR 0132): every author of a change to its draft
@@ -171,20 +230,20 @@ type Invoker interface {
 	// no mcp:send. Needs the automations:read scope.
 	//
 	// GET /automations/{automationId}/review
-	AutomationsReview(ctx context.Context, params AutomationsReviewParams) (*AutomationDraftReview, error)
+	AutomationsReview(ctx context.Context, params AutomationsReviewParams, options ...RequestOption) (*AutomationDraftReview, error)
 	// AutomationsUnarchive invokes Automations_unarchive operation.
 	//
 	// Unarchive an archived automation: it is back in the list, inactive, and only publish makes it enroll
 	// again.
 	//
 	// POST /automations/{automationId}/unarchive
-	AutomationsUnarchive(ctx context.Context, params AutomationsUnarchiveParams) (*AutomationsGetOKHeaders, error)
+	AutomationsUnarchive(ctx context.Context, params AutomationsUnarchiveParams, options ...RequestOption) (*AutomationsGetOKHeaders, error)
 	// AutomationsUpdate invokes Automations_update operation.
 	//
 	// Update an Automation draft. Sending a Segment Trigger also requires segments:read.
 	//
 	// PATCH /automations/{automationId}
-	AutomationsUpdate(ctx context.Context, request *UpdateAutomationInput, params AutomationsUpdateParams) (*AutomationsGetOKHeaders, error)
+	AutomationsUpdate(ctx context.Context, request *UpdateAutomationInput, params AutomationsUpdateParams, options ...RequestOption) (*AutomationsGetOKHeaders, error)
 	// BrandKitGet invokes BrandKit_get operation.
 	//
 	// Read the Workspace's Brand kit: the style a message starts with (a write of a message without a
@@ -193,7 +252,7 @@ type Invoker interface {
 	// instructions. Read-only: an agent never changes the Brand kit.
 	//
 	// GET /brand-kit
-	BrandKitGet(ctx context.Context) (*BrandKitResourceHeaders, error)
+	BrandKitGet(ctx context.Context, options ...RequestOption) (*BrandKitResourceHeaders, error)
 	// BroadcastsArchive invokes Broadcasts_archive operation.
 	//
 	// Archive a draft, sent, failed or cancelled broadcast: it leaves the list but keeps its report and
@@ -201,7 +260,7 @@ type Invoker interface {
 	// archived (409). Archiving an archived broadcast changes nothing.
 	//
 	// POST /broadcasts/{broadcastId}/archive
-	BroadcastsArchive(ctx context.Context, params BroadcastsArchiveParams) (*BroadcastSummaryHeaders, error)
+	BroadcastsArchive(ctx context.Context, params BroadcastsArchiveParams, options ...RequestOption) (*BroadcastSummaryHeaders, error)
 	// BroadcastsCancel invokes Broadcasts_cancel operation.
 	//
 	// Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final, and no recipient without a
@@ -211,28 +270,28 @@ type Invoker interface {
 	// it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
 	//
 	// POST /broadcasts/{broadcastId}/cancel
-	BroadcastsCancel(ctx context.Context, params BroadcastsCancelParams) (*BroadcastSummaryHeaders, error)
+	BroadcastsCancel(ctx context.Context, params BroadcastsCancelParams, options ...RequestOption) (*BroadcastSummaryHeaders, error)
 	// BroadcastsGet invokes Broadcasts_get operation.
 	//
 	// Read a broadcast of any Channel as its summary: its Channel, lifecycle and figures, without its
 	// content, which `/<channel>-broadcasts/{broadcastId}` answers. The answer's `ETag` is its Revision.
 	//
 	// GET /broadcasts/{broadcastId}
-	BroadcastsGet(ctx context.Context, params BroadcastsGetParams) (*BroadcastSummaryHeaders, error)
+	BroadcastsGet(ctx context.Context, params BroadcastsGetParams, options ...RequestOption) (*BroadcastSummaryHeaders, error)
 	// BroadcastsList invokes Broadcasts_list operation.
 	//
 	// List the broadcasts of every Channel, each as its summary. A broadcast is created, read and updated
 	// at `/<channel>-broadcasts` (ADR 0330).
 	//
 	// GET /broadcasts
-	BroadcastsList(ctx context.Context, params BroadcastsListParams) (*BroadcastList, error)
+	BroadcastsList(ctx context.Context, params BroadcastsListParams, options ...RequestOption) (*BroadcastList, error)
 	// BroadcastsReport invokes Broadcasts_report operation.
 	//
 	// Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue
 	// credited to the broadcast and its Revenue per recipient.
 	//
 	// GET /broadcasts/{broadcastId}/report
-	BroadcastsReport(ctx context.Context, params BroadcastsReportParams) (*BroadcastReport, error)
+	BroadcastsReport(ctx context.Context, params BroadcastsReportParams, options ...RequestOption) (*BroadcastReport, error)
 	// BroadcastsReview invokes Broadcasts_review operation.
 	//
 	// Read what scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a change to
@@ -243,7 +302,7 @@ type Invoker interface {
 	// their own checks. Not send-class: over MCP no mcp:send.
 	//
 	// GET /broadcasts/{broadcastId}/review
-	BroadcastsReview(ctx context.Context, params BroadcastsReviewParams) (*BroadcastReview, error)
+	BroadcastsReview(ctx context.Context, params BroadcastsReviewParams, options ...RequestOption) (*BroadcastReview, error)
 	// BroadcastsSchedule invokes Broadcasts_schedule operation.
 	//
 	// Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires
@@ -266,20 +325,20 @@ type Invoker interface {
 	// still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
 	//
 	// POST /broadcasts/{broadcastId}/schedule
-	BroadcastsSchedule(ctx context.Context, request *ScheduleBroadcastInput, params BroadcastsScheduleParams) (*BroadcastSummaryHeaders, error)
+	BroadcastsSchedule(ctx context.Context, request *ScheduleBroadcastInput, params BroadcastsScheduleParams, options ...RequestOption) (*BroadcastSummaryHeaders, error)
 	// BroadcastsSetSegment invokes Broadcasts_setSegment operation.
 	//
 	// Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires
 	// `If-Match`. An archived broadcast is a 409.
 	//
 	// PUT /broadcasts/{broadcastId}/segment
-	BroadcastsSetSegment(ctx context.Context, request *SetBroadcastSegmentInput, params BroadcastsSetSegmentParams) (*BroadcastSummaryHeaders, error)
+	BroadcastsSetSegment(ctx context.Context, request *SetBroadcastSegmentInput, params BroadcastsSetSegmentParams, options ...RequestOption) (*BroadcastSummaryHeaders, error)
 	// BroadcastsUnarchive invokes Broadcasts_unarchive operation.
 	//
 	// Bring an archived broadcast back to the list, in the send state it had.
 	//
 	// POST /broadcasts/{broadcastId}/unarchive
-	BroadcastsUnarchive(ctx context.Context, params BroadcastsUnarchiveParams) (*BroadcastSummaryHeaders, error)
+	BroadcastsUnarchive(ctx context.Context, params BroadcastsUnarchiveParams, options ...RequestOption) (*BroadcastSummaryHeaders, error)
 	// BroadcastsUnschedule invokes Broadcasts_unschedule operation.
 	//
 	// Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version:
@@ -287,31 +346,31 @@ type Invoker interface {
 	// Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
 	//
 	// POST /broadcasts/{broadcastId}/unschedule
-	BroadcastsUnschedule(ctx context.Context, params BroadcastsUnscheduleParams) (*BroadcastSummaryHeaders, error)
+	BroadcastsUnschedule(ctx context.Context, params BroadcastsUnscheduleParams, options ...RequestOption) (*BroadcastSummaryHeaders, error)
 	// CapturedMessagesDelete invokes CapturedMessages_delete operation.
 	//
 	// Delete one Captured message.
 	//
 	// DELETE /captured-messages/{capturedMessageId}
-	CapturedMessagesDelete(ctx context.Context, params CapturedMessagesDeleteParams) error
+	CapturedMessagesDelete(ctx context.Context, params CapturedMessagesDeleteParams, options ...RequestOption) error
 	// CapturedMessagesDeleteAll invokes CapturedMessages_deleteAll operation.
 	//
 	// Delete every Captured message of the Workspace. Needs a person: hidden from MCP.
 	//
 	// DELETE /captured-messages
-	CapturedMessagesDeleteAll(ctx context.Context) error
+	CapturedMessagesDeleteAll(ctx context.Context, options ...RequestOption) error
 	// CapturedMessagesGet invokes CapturedMessages_get operation.
 	//
 	// Read one Captured message in full: headers, HTML, text and links.
 	//
 	// GET /captured-messages/{capturedMessageId}
-	CapturedMessagesGet(ctx context.Context, params CapturedMessagesGetParams) (*CapturedMessageResource, error)
+	CapturedMessagesGet(ctx context.Context, params CapturedMessagesGetParams, options ...RequestOption) (*CapturedMessageResource, error)
 	// CapturedMessagesList invokes CapturedMessages_list operation.
 	//
 	// List the Captured messages, newest first, without their content (read one for it).
 	//
 	// GET /captured-messages
-	CapturedMessagesList(ctx context.Context, params CapturedMessagesListParams) (*CapturedMessageList, error)
+	CapturedMessagesList(ctx context.Context, params CapturedMessagesListParams, options ...RequestOption) (*CapturedMessageList, error)
 	// ConfirmationRequestsCreate invokes ConfirmationRequests_create operation.
 	//
 	// Ask for a double opt-in confirmation email to the contact's email address (ADR 0013): it is sent by
@@ -327,7 +386,7 @@ type Invoker interface {
 	// scope, and mcp:send over MCP.
 	//
 	// POST /contacts/{contactId}/confirmation-requests
-	ConfirmationRequestsCreate(ctx context.Context, params ConfirmationRequestsCreateParams) (*ConfirmationRequestResult, error)
+	ConfirmationRequestsCreate(ctx context.Context, params ConfirmationRequestsCreateParams, options ...RequestOption) (*ConfirmationRequestResult, error)
 	// ConfirmationsCreate invokes Confirmations_create operation.
 	//
 	// Record consent an email address or a phone number gave outside sphericon (a form of your own, a
@@ -339,33 +398,33 @@ type Invoker interface {
 	// withdrew it changes nothing and is refused with a conflict.
 	//
 	// POST /confirmations
-	ConfirmationsCreate(ctx context.Context, request *CreateConfirmationInput, params ConfirmationsCreateParams) (*ConfirmationResourceHeaders, error)
+	ConfirmationsCreate(ctx context.Context, request *CreateConfirmationInput, params ConfirmationsCreateParams, options ...RequestOption) (*ConfirmationResourceHeaders, error)
 	// ConfirmationsGet invokes Confirmations_get operation.
 	//
 	// Read a Confirmation by its id, the one a create answered.
 	//
 	// GET /confirmations/{confirmationId}
-	ConfirmationsGet(ctx context.Context, params ConfirmationsGetParams) (*ConfirmationResource, error)
+	ConfirmationsGet(ctx context.Context, params ConfirmationsGetParams, options ...RequestOption) (*ConfirmationResource, error)
 	// ConfirmationsList invokes Confirmations_list operation.
 	//
 	// List the Confirmations, a page at a time. The list has no address filter: an address is looked up
 	// with `POST /destination-lookups`.
 	//
 	// GET /confirmations
-	ConfirmationsList(ctx context.Context, params ConfirmationsListParams) (*ConfirmationList, error)
+	ConfirmationsList(ctx context.Context, params ConfirmationsListParams, options ...RequestOption) (*ConfirmationList, error)
 	// ConnectionsCatalog invokes Connections_catalog operation.
 	//
 	// Discover the effective Provider implementations on this Instance. Connections that require browser
 	// authorization are set up in the console.
 	//
 	// GET /provider-catalog
-	ConnectionsCatalog(ctx context.Context) (*ProviderCatalogList, error)
+	ConnectionsCatalog(ctx context.Context, options ...RequestOption) (*ProviderCatalogList, error)
 	// ConnectionsCheck invokes Connections_check operation.
 	//
 	// Test saved account access without sending a message or changing settings.
 	//
 	// POST /connections/{connectionId}/check
-	ConnectionsCheck(ctx context.Context, params ConnectionsCheckParams) (*ConnectionCheck, error)
+	ConnectionsCheck(ctx context.Context, params ConnectionsCheckParams, options ...RequestOption) (*ConnectionCheck, error)
 	// ConnectionsCreate invokes Connections_create operation.
 	//
 	// Save an account's authorization and its first sender in one write. The credentials are checked with
@@ -376,132 +435,132 @@ type Invoker interface {
 	// sends nothing (a store, an event source) takes no sender.
 	//
 	// POST /connections
-	ConnectionsCreate(ctx context.Context, request *CreateConnectionInput, params ConnectionsCreateParams) (*ConnectionResourceHeaders, error)
+	ConnectionsCreate(ctx context.Context, request *CreateConnectionInput, params ConnectionsCreateParams, options ...RequestOption) (*ConnectionResourceHeaders, error)
 	// ConnectionsCreateCustomerImportPreview invokes Connections_createCustomerImportPreview operation.
 	//
 	// Preview the fields in a page from the connected store.
 	//
 	// POST /connections/{connectionId}/customer-import/previews
-	ConnectionsCreateCustomerImportPreview(ctx context.Context, request *CustomerImportPageInput, params ConnectionsCreateCustomerImportPreviewParams) (*CustomerImportPreview, error)
+	ConnectionsCreateCustomerImportPreview(ctx context.Context, request *CustomerImportPageInput, params ConnectionsCreateCustomerImportPreviewParams, options ...RequestOption) (*CustomerImportPreview, error)
 	// ConnectionsDelete invokes Connections_delete operation.
 	//
 	// Remove an unused Connection and its authorization.
 	//
 	// DELETE /connections/{connectionId}
-	ConnectionsDelete(ctx context.Context, params ConnectionsDeleteParams) error
+	ConnectionsDelete(ctx context.Context, params ConnectionsDeleteParams, options ...RequestOption) error
 	// ConnectionsDeleteAuthorization invokes Connections_deleteAuthorization operation.
 	//
 	// Revoke the Provider authorization for a Connection after releasing its live subscription.
 	//
 	// DELETE /connections/{connectionId}/authorization
-	ConnectionsDeleteAuthorization(ctx context.Context, params ConnectionsDeleteAuthorizationParams) error
+	ConnectionsDeleteAuthorization(ctx context.Context, params ConnectionsDeleteAuthorizationParams, options ...RequestOption) error
 	// ConnectionsDeleteOrderSubscription invokes Connections_deleteOrderSubscription operation.
 	//
 	// Release this Connection's live paid order subscription. Releasing an inactive subscription changes
 	// nothing.
 	//
 	// DELETE /connections/{connectionId}/order-subscription
-	ConnectionsDeleteOrderSubscription(ctx context.Context, params ConnectionsDeleteOrderSubscriptionParams) error
+	ConnectionsDeleteOrderSubscription(ctx context.Context, params ConnectionsDeleteOrderSubscriptionParams, options ...RequestOption) error
 	// ConnectionsDependencies invokes Connections_dependencies operation.
 	//
 	// List uses that must be moved or removed before deleting the Connection.
 	//
 	// GET /connections/{connectionId}/dependencies
-	ConnectionsDependencies(ctx context.Context, params ConnectionsDependenciesParams) (*ConnectionDependencies, error)
+	ConnectionsDependencies(ctx context.Context, params ConnectionsDependenciesParams, options ...RequestOption) (*ConnectionDependencies, error)
 	// ConnectionsGet invokes Connections_get operation.
 	//
 	// Read a Connection's metadata.
 	//
 	// GET /connections/{connectionId}
-	ConnectionsGet(ctx context.Context, params ConnectionsGetParams) (*ConnectionResource, error)
+	ConnectionsGet(ctx context.Context, params ConnectionsGetParams, options ...RequestOption) (*ConnectionResource, error)
 	// ConnectionsGetCustomerImport invokes Connections_getCustomerImport operation.
 	//
 	// Read the saved import mode and the fields selected for manual import.
 	//
 	// GET /connections/{connectionId}/customer-import
-	ConnectionsGetCustomerImport(ctx context.Context, params ConnectionsGetCustomerImportParams) (*CustomerImportSettings, error)
+	ConnectionsGetCustomerImport(ctx context.Context, params ConnectionsGetCustomerImportParams, options ...RequestOption) (*CustomerImportSettings, error)
 	// ConnectionsGetOrderImport invokes Connections_getOrderImport operation.
 	//
 	// Read the saved progress of this store's historical order import.
 	//
 	// GET /connections/{connectionId}/order-import
-	ConnectionsGetOrderImport(ctx context.Context, params ConnectionsGetOrderImportParams) (*OrderImportProgress, error)
+	ConnectionsGetOrderImport(ctx context.Context, params ConnectionsGetOrderImportParams, options ...RequestOption) (*OrderImportProgress, error)
 	// ConnectionsGetOrderSubscription invokes Connections_getOrderSubscription operation.
 	//
 	// Read where this Connection's paid order subscription stands.
 	//
 	// GET /connections/{connectionId}/order-subscription
-	ConnectionsGetOrderSubscription(ctx context.Context, params ConnectionsGetOrderSubscriptionParams) (*OrderSubscription, error)
+	ConnectionsGetOrderSubscription(ctx context.Context, params ConnectionsGetOrderSubscriptionParams, options ...RequestOption) (*OrderSubscription, error)
 	// ConnectionsList invokes Connections_list operation.
 	//
 	// List the Workspace's Connections, newest first. Credentials are write-only.
 	//
 	// GET /connections
-	ConnectionsList(ctx context.Context, params ConnectionsListParams) (*ConnectionList, error)
+	ConnectionsList(ctx context.Context, params ConnectionsListParams, options ...RequestOption) (*ConnectionList, error)
 	// ConnectionsListStoreOrderEvents invokes Connections_listStoreOrderEvents operation.
 	//
 	// Read a page of verified order deliveries for this Connection, newest first.
 	//
 	// GET /connections/{connectionId}/order-events
-	ConnectionsListStoreOrderEvents(ctx context.Context, params ConnectionsListStoreOrderEventsParams) (*StoreOrderEventHistory, error)
+	ConnectionsListStoreOrderEvents(ctx context.Context, params ConnectionsListStoreOrderEventsParams, options ...RequestOption) (*StoreOrderEventHistory, error)
 	// ConnectionsPause invokes Connections_pause operation.
 	//
 	// Suspend every attached use of the Connection. Pausing a paused Connection changes nothing.
 	//
 	// POST /connections/{connectionId}/pause
-	ConnectionsPause(ctx context.Context, params ConnectionsPauseParams) (*ConnectionResource, error)
+	ConnectionsPause(ctx context.Context, params ConnectionsPauseParams, options ...RequestOption) (*ConnectionResource, error)
 	// ConnectionsPutOrderSubscription invokes Connections_putOrderSubscription operation.
 	//
 	// Register this Connection's live paid order subscription with the Provider. Registering an active
 	// subscription changes nothing.
 	//
 	// PUT /connections/{connectionId}/order-subscription
-	ConnectionsPutOrderSubscription(ctx context.Context, params ConnectionsPutOrderSubscriptionParams) (*OrderSubscription, error)
+	ConnectionsPutOrderSubscription(ctx context.Context, params ConnectionsPutOrderSubscriptionParams, options ...RequestOption) (*OrderSubscription, error)
 	// ConnectionsResume invokes Connections_resume operation.
 	//
 	// Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes
 	// nothing.
 	//
 	// POST /connections/{connectionId}/resume
-	ConnectionsResume(ctx context.Context, params ConnectionsResumeParams) (*ConnectionResource, error)
+	ConnectionsResume(ctx context.Context, params ConnectionsResumeParams, options ...RequestOption) (*ConnectionResource, error)
 	// ConnectionsRetryStoreOrderEvent invokes Connections_retryStoreOrderEvent operation.
 	//
 	// Requeue a store order delivery that exhausted its processing retries.
 	//
 	// POST /order-events/{orderEventId}/retry
-	ConnectionsRetryStoreOrderEvent(ctx context.Context, params ConnectionsRetryStoreOrderEventParams) error
+	ConnectionsRetryStoreOrderEvent(ctx context.Context, params ConnectionsRetryStoreOrderEventParams, options ...RequestOption) error
 	// ConnectionsRunCustomerImport invokes Connections_runCustomerImport operation.
 	//
 	// Import one page of customers using the saved configuration.
 	//
 	// POST /connections/{connectionId}/customer-import/run
-	ConnectionsRunCustomerImport(ctx context.Context, request *CustomerImportPageInput, params ConnectionsRunCustomerImportParams) (*CustomerImportPage, error)
+	ConnectionsRunCustomerImport(ctx context.Context, request *CustomerImportPageInput, params ConnectionsRunCustomerImportParams, options ...RequestOption) (*CustomerImportPage, error)
 	// ConnectionsRunOrderImport invokes Connections_runOrderImport operation.
 	//
 	// Import the next page of historical orders, resuming at the saved checkpoint.
 	//
 	// POST /connections/{connectionId}/order-import/run
-	ConnectionsRunOrderImport(ctx context.Context, params ConnectionsRunOrderImportParams) (*OrderImportProgress, error)
+	ConnectionsRunOrderImport(ctx context.Context, params ConnectionsRunOrderImportParams, options ...RequestOption) (*OrderImportProgress, error)
 	// ConnectionsSenderOptions invokes Connections_senderOptions operation.
 	//
 	// Read the sender choices authorized for this Connection and the selected use settings.
 	//
 	// POST /connections/{connectionId}/sender-options
-	ConnectionsSenderOptions(ctx context.Context, request *ConnectionOptionsInput, params ConnectionsSenderOptionsParams) (*ConnectionOptionsPage, error)
+	ConnectionsSenderOptions(ctx context.Context, request *ConnectionOptionsInput, params ConnectionsSenderOptionsParams, options ...RequestOption) (*ConnectionOptionsPage, error)
 	// ConnectionsUpdate invokes Connections_update operation.
 	//
 	// Update a Connection. New credentials are checked with the Provider like a new account's: a rejection
 	// answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
 	//
 	// PATCH /connections/{connectionId}
-	ConnectionsUpdate(ctx context.Context, request *UpdateConnectionInput, params ConnectionsUpdateParams) (*ConnectionResource, error)
+	ConnectionsUpdate(ctx context.Context, request *UpdateConnectionInput, params ConnectionsUpdateParams, options ...RequestOption) (*ConnectionResource, error)
 	// ConnectionsUpdateCustomerImport invokes Connections_updateCustomerImport operation.
 	//
 	// Save the import mode and the fields selected for manual import. The answer reads back what was
 	// saved.
 	//
 	// PATCH /connections/{connectionId}/customer-import
-	ConnectionsUpdateCustomerImport(ctx context.Context, request *SetCustomerImportInput, params ConnectionsUpdateCustomerImportParams) (*CustomerImportSettings, error)
+	ConnectionsUpdateCustomerImport(ctx context.Context, request *SetCustomerImportInput, params ConnectionsUpdateCustomerImportParams, options ...RequestOption) (*CustomerImportSettings, error)
 	// ContactConsentsGet invokes ContactConsents_get operation.
 	//
 	// Read a contact's consent on every Channel it has a Destination on: its email address, its phone, and
@@ -517,7 +576,7 @@ type Invoker interface {
 	// one that already stands.
 	//
 	// GET /contacts/{contactId}/consent
-	ContactConsentsGet(ctx context.Context, params ContactConsentsGetParams) (*ContactConsent, error)
+	ContactConsentsGet(ctx context.Context, params ContactConsentsGetParams, options ...RequestOption) (*ContactConsent, error)
 	// ContactDataExportsCreate invokes ContactDataExports_create operation.
 	//
 	// Export everything held about one contact as a streamed JSON download: the contact, its custom
@@ -526,7 +585,7 @@ type Invoker interface {
 	// `ContactExportDocument`.
 	//
 	// POST /contacts/{contactId}/data-exports
-	ContactDataExportsCreate(ctx context.Context, params ContactDataExportsCreateParams) (ContactDataExportsCreateRes, error)
+	ContactDataExportsCreate(ctx context.Context, params ContactDataExportsCreateParams, options ...RequestOption) (ContactDataExportsCreateRes, error)
 	// ContactsBatchUpsert invokes ContactsBatch_upsert operation.
 	//
 	// Upsert up to 1000 contacts by alias keys; a failing item does not affect the others. An item that
@@ -535,58 +594,58 @@ type Invoker interface {
 	// accepted.
 	//
 	// POST /contacts/batch
-	ContactsBatchUpsert(ctx context.Context, request *UpsertContactsInput, params ContactsBatchUpsertParams) (*UpsertContactsResult, error)
+	ContactsBatchUpsert(ctx context.Context, request *UpsertContactsInput, params ContactsBatchUpsertParams, options ...RequestOption) (*UpsertContactsResult, error)
 	// ContactsCreate invokes Contacts_create operation.
 	//
 	// Create a resource.
 	//
 	// POST /contacts
-	ContactsCreate(ctx context.Context, request *CreateContactInput, params ContactsCreateParams) (*ContactResourceHeaders, error)
+	ContactsCreate(ctx context.Context, request *CreateContactInput, params ContactsCreateParams, options ...RequestOption) (*ContactResourceHeaders, error)
 	// ContactsDelete invokes Contacts_delete operation.
 	//
 	// Erase a contact (GDPR Art. 17): its personal data is removed, delivery records are anonymized and
 	// its opt-outs survive. Requires the contacts:erase scope.
 	//
 	// DELETE /contacts/{contactId}
-	ContactsDelete(ctx context.Context, params ContactsDeleteParams) error
+	ContactsDelete(ctx context.Context, params ContactsDeleteParams, options ...RequestOption) error
 	// ContactsGet invokes Contacts_get operation.
 	//
 	// Get a resource by ID. The answer's `ETag` is its Revision.
 	//
 	// GET /contacts/{contactId}
-	ContactsGet(ctx context.Context, params ContactsGetParams) (*ContactsGetOKHeaders, error)
+	ContactsGet(ctx context.Context, params ContactsGetParams, options ...RequestOption) (*ContactsGetOKHeaders, error)
 	// ContactsList invokes Contacts_list operation.
 	//
 	// List resources, newest first, a page at a time (ADR 0222).
 	//
 	// GET /contacts
-	ContactsList(ctx context.Context, params ContactsListParams) (*ContactList, error)
+	ContactsList(ctx context.Context, params ContactsListParams, options ...RequestOption) (*ContactList, error)
 	// ContactsUpdate invokes Contacts_update operation.
 	//
 	// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
 	// `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 	//
 	// PATCH /contacts/{contactId}
-	ContactsUpdate(ctx context.Context, request *UpdateContactInput, params ContactsUpdateParams) (*ContactsGetOKHeaders, error)
+	ContactsUpdate(ctx context.Context, request *UpdateContactInput, params ContactsUpdateParams, options ...RequestOption) (*ContactsGetOKHeaders, error)
 	// CustomFieldsGet invokes CustomFields_get operation.
 	//
 	// Get a custom field by ID. The answer's `ETag` is its Revision.
 	//
 	// GET /custom-fields/{customFieldId}
-	CustomFieldsGet(ctx context.Context, params CustomFieldsGetParams) (*CustomFieldResourceHeaders, error)
+	CustomFieldsGet(ctx context.Context, params CustomFieldsGetParams, options ...RequestOption) (*CustomFieldResourceHeaders, error)
 	// CustomFieldsList invokes CustomFields_list operation.
 	//
 	// List the workspace's custom field definitions, newest first, a page at a time.
 	//
 	// GET /custom-fields
-	CustomFieldsList(ctx context.Context, params CustomFieldsListParams) (*CustomFieldList, error)
+	CustomFieldsList(ctx context.Context, params CustomFieldsListParams, options ...RequestOption) (*CustomFieldList, error)
 	// CustomFieldsUnreadCount invokes CustomFields_unreadCount operation.
 	//
 	// Count the Contacts whose stored value for the field a candidate type does not read: what a retype to
 	// it leaves out of the field's tests. Reads only.
 	//
 	// GET /custom-fields/{customFieldId}/unread-count
-	CustomFieldsUnreadCount(ctx context.Context, params CustomFieldsUnreadCountParams) (*CustomFieldUnreadCount, error)
+	CustomFieldsUnreadCount(ctx context.Context, params CustomFieldsUnreadCountParams, options ...RequestOption) (*CustomFieldUnreadCount, error)
 	// CustomFieldsUpdate invokes CustomFields_update operation.
 	//
 	// Rename a custom field or change its type, by JSON Merge Patch (RFC 7396): a field the body leaves
@@ -595,7 +654,7 @@ type Invoker interface {
 	// operator the new type does not take (`usedBy` names them).
 	//
 	// PATCH /custom-fields/{customFieldId}
-	CustomFieldsUpdate(ctx context.Context, request *UpdateCustomFieldInput, params CustomFieldsUpdateParams) (*CustomFieldResourceHeaders, error)
+	CustomFieldsUpdate(ctx context.Context, request *UpdateCustomFieldInput, params CustomFieldsUpdateParams, options ...RequestOption) (*CustomFieldResourceHeaders, error)
 	// DestinationLookupsCreate invokes DestinationLookups_create operation.
 	//
 	// Look up the state of a Destination by its address, which travels in the body so that no personal
@@ -605,19 +664,19 @@ type Invoker interface {
 	// `Idempotency-Key`.
 	//
 	// POST /destination-lookups
-	DestinationLookupsCreate(ctx context.Context, request *LookupDestinationInput) (*DestinationState, error)
+	DestinationLookupsCreate(ctx context.Context, request *LookupDestinationInput, options ...RequestOption) (*DestinationState, error)
 	// EmailBroadcastsCreate invokes EmailBroadcasts_create operation.
 	//
 	// Create a draft email broadcast.
 	//
 	// POST /email-broadcasts
-	EmailBroadcastsCreate(ctx context.Context, request *CreateEmailBroadcastInput, params EmailBroadcastsCreateParams) (*EmailBroadcastResourceHeaders, error)
+	EmailBroadcastsCreate(ctx context.Context, request *CreateEmailBroadcastInput, params EmailBroadcastsCreateParams, options ...RequestOption) (*EmailBroadcastResourceHeaders, error)
 	// EmailBroadcastsGet invokes EmailBroadcasts_get operation.
 	//
 	// Read an email broadcast with its content. The answer's `ETag` is its Revision.
 	//
 	// GET /email-broadcasts/{broadcastId}
-	EmailBroadcastsGet(ctx context.Context, params EmailBroadcastsGetParams) (*EmailBroadcastsGetOKHeaders, error)
+	EmailBroadcastsGet(ctx context.Context, params EmailBroadcastsGetParams, options ...RequestOption) (*EmailBroadcastsGetOKHeaders, error)
 	// EmailBroadcastsTestSend invokes EmailBroadcasts_testSend operation.
 	//
 	// Send a rendered preview of an email broadcast with sample merge data to the address given, through
@@ -629,7 +688,7 @@ type Invoker interface {
 	// (ADR 0132).
 	//
 	// POST /email-broadcasts/{broadcastId}/test-send
-	EmailBroadcastsTestSend(ctx context.Context, request *TestSendEmailBroadcastInput, params EmailBroadcastsTestSendParams) (*TestSendEmailBroadcastResult, error)
+	EmailBroadcastsTestSend(ctx context.Context, request *TestSendEmailBroadcastInput, params EmailBroadcastsTestSendParams, options ...RequestOption) (*TestSendEmailBroadcastResult, error)
 	// EmailBroadcastsUpdate invokes EmailBroadcasts_update operation.
 	//
 	// Update a draft email broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its
@@ -637,7 +696,7 @@ type Invoker interface {
 	// draft. The answer's `ETag` is the new Revision.
 	//
 	// PATCH /email-broadcasts/{broadcastId}
-	EmailBroadcastsUpdate(ctx context.Context, request *UpdateEmailBroadcastInput, params EmailBroadcastsUpdateParams) (*EmailBroadcastsGetOKHeaders, error)
+	EmailBroadcastsUpdate(ctx context.Context, request *UpdateEmailBroadcastInput, params EmailBroadcastsUpdateParams, options ...RequestOption) (*EmailBroadcastsGetOKHeaders, error)
 	// EmailLintLint invokes EmailLint_lint operation.
 	//
 	// Lint a message before a person sees it: the same lint that runs when a message is saved and when a
@@ -648,7 +707,7 @@ type Invoker interface {
 	// result.
 	//
 	// POST /email-lint-reports
-	EmailLintLint(ctx context.Context, request *LintEmailInput) (*LintEmailResult, error)
+	EmailLintLint(ctx context.Context, request *LintEmailInput, options ...RequestOption) (*LintEmailResult, error)
 	// EmailSchemaGet invokes EmailSchema_get operation.
 	//
 	// Read the JSON Schema of an email's document and of its style, with the rules they leave to words and
@@ -657,7 +716,7 @@ type Invoker interface {
 	// Template, Broadcast or Automation email step.
 	//
 	// GET /emails/schema
-	EmailSchemaGet(ctx context.Context) (*EmailSchemaResult, error)
+	EmailSchemaGet(ctx context.Context, options ...RequestOption) (*EmailSchemaResult, error)
 	// EmailsSend invokes Emails_send operation.
 	//
 	// Send a transactional email and answer `202` with the Message once the send is made, not queued: the
@@ -676,13 +735,13 @@ type Invoker interface {
 	// so send it again; the key is freed for that retry.
 	//
 	// POST /emails
-	EmailsSend(ctx context.Context, request *SendTransactionalEmailInput, params EmailsSendParams) (*MessageResource, error)
+	EmailsSend(ctx context.Context, request *SendTransactionalEmailInput, params EmailsSendParams, options ...RequestOption) (*MessageResource, error)
 	// EngagementTrackingGet invokes EngagementTracking_get operation.
 	//
 	// Read an Engagement tracking consent by its id, the one a create answered.
 	//
 	// GET /engagement-tracking-consents/{engagementTrackingConsentId}
-	EngagementTrackingGet(ctx context.Context, params EngagementTrackingGetParams) (*EngagementTrackingConsentResource, error)
+	EngagementTrackingGet(ctx context.Context, params EngagementTrackingGetParams, options ...RequestOption) (*EngagementTrackingConsentResource, error)
 	// EngagementTrackingGrantsCreate invokes EngagementTrackingGrants_create operation.
 	//
 	// Record that a destination agreed to have its opens and clicks tracked, as an `imported` consent
@@ -692,14 +751,14 @@ type Invoker interface {
 	// and is answered as `superseded`.
 	//
 	// POST /engagement-tracking-grants
-	EngagementTrackingGrantsCreate(ctx context.Context, request *RecordEngagementTrackingInput, params EngagementTrackingGrantsCreateParams) (*RecordedEngagementTrackingConsentHeaders, error)
+	EngagementTrackingGrantsCreate(ctx context.Context, request *RecordEngagementTrackingInput, params EngagementTrackingGrantsCreateParams, options ...RequestOption) (*RecordedEngagementTrackingConsentHeaders, error)
 	// EngagementTrackingList invokes EngagementTracking_list operation.
 	//
 	// List the Engagement tracking consents that are recorded, a page at a time. The list has no address
 	// filter: an address is looked up with `POST /destination-lookups`.
 	//
 	// GET /engagement-tracking-consents
-	EngagementTrackingList(ctx context.Context, params EngagementTrackingListParams) (*EngagementTrackingConsentList, error)
+	EngagementTrackingList(ctx context.Context, params EngagementTrackingListParams, options ...RequestOption) (*EngagementTrackingConsentList, error)
 	// EngagementTrackingRefusalsCreate invokes EngagementTrackingRefusals_create operation.
 	//
 	// Record that a destination refused to have its opens and clicks tracked, as an `imported` consent
@@ -709,31 +768,31 @@ type Invoker interface {
 	// wins.
 	//
 	// POST /engagement-tracking-refusals
-	EngagementTrackingRefusalsCreate(ctx context.Context, request *RecordEngagementTrackingInput, params EngagementTrackingRefusalsCreateParams) (*RecordedEngagementTrackingConsentHeaders, error)
+	EngagementTrackingRefusalsCreate(ctx context.Context, request *RecordEngagementTrackingInput, params EngagementTrackingRefusalsCreateParams, options ...RequestOption) (*RecordedEngagementTrackingConsentHeaders, error)
 	// EnrollmentsGet invokes Enrollments_get operation.
 	//
 	// Get one Enrollment. Needs the enrollments:read scope.
 	//
 	// GET /enrollments/{enrollmentId}
-	EnrollmentsGet(ctx context.Context, params EnrollmentsGetParams) (*EnrollmentResource, error)
+	EnrollmentsGet(ctx context.Context, params EnrollmentsGetParams, options ...RequestOption) (*EnrollmentResource, error)
 	// EnrollmentsList invokes Enrollments_list operation.
 	//
 	// List an Automation's Enrollments, newest first. Needs the enrollments:read scope.
 	//
 	// GET /automations/{automationId}/enrollments
-	EnrollmentsList(ctx context.Context, params EnrollmentsListParams) (*EnrollmentList, error)
+	EnrollmentsList(ctx context.Context, params EnrollmentsListParams, options ...RequestOption) (*EnrollmentList, error)
 	// EnrollmentsTimeline invokes Enrollments_timeline operation.
 	//
 	// Read an Enrollment's recorded path. Needs the automations:read scope.
 	//
 	// GET /enrollments/{enrollmentId}/timeline
-	EnrollmentsTimeline(ctx context.Context, params EnrollmentsTimelineParams) (*EnrollmentTimeline, error)
+	EnrollmentsTimeline(ctx context.Context, params EnrollmentsTimelineParams, options ...RequestOption) (*EnrollmentTimeline, error)
 	// EventActionsList invokes EventActions_list operation.
 	//
 	// List unique event actions.
 	//
 	// GET /events/actions
-	EventActionsList(ctx context.Context, params EventActionsListParams) (*EventActionList, error)
+	EventActionsList(ctx context.Context, params EventActionsListParams, options ...RequestOption) (*EventActionList, error)
 	// EventsCreate invokes Events_create operation.
 	//
 	// Record one Event or many, at most 1000. The answer is `200` with a result per Event, in request
@@ -742,13 +801,13 @@ type Invoker interface {
 	// a `400` problem. With `backfill: true` the Events are history.
 	//
 	// POST /events
-	EventsCreate(ctx context.Context, request *RecordEventsInput, params EventsCreateParams) (*RecordEventsResult, error)
+	EventsCreate(ctx context.Context, request *RecordEventsInput, params EventsCreateParams, options ...RequestOption) (*RecordEventsResult, error)
 	// IntegrationsCreate invokes Integrations_create operation.
 	//
 	// Create an integration.
 	//
 	// POST /integrations
-	IntegrationsCreate(ctx context.Context, request *CreateIntegrationInput, params IntegrationsCreateParams) (*IntegrationResourceHeaders, error)
+	IntegrationsCreate(ctx context.Context, request *CreateIntegrationInput, params IntegrationsCreateParams, options ...RequestOption) (*IntegrationResourceHeaders, error)
 	// IntegrationsDelete invokes Integrations_delete operation.
 	//
 	// Delete an integration for good: it leaves the list, gives up the default and is never restored; what
@@ -757,19 +816,19 @@ type Invoker interface {
 	// Provider is released, best effort.
 	//
 	// DELETE /integrations/{integrationId}
-	IntegrationsDelete(ctx context.Context, params IntegrationsDeleteParams) error
+	IntegrationsDelete(ctx context.Context, params IntegrationsDeleteParams, options ...RequestOption) error
 	// IntegrationsGet invokes Integrations_get operation.
 	//
 	// Get an integration by ID, deleted or not.
 	//
 	// GET /integrations/{integrationId}
-	IntegrationsGet(ctx context.Context, params IntegrationsGetParams) (*IntegrationsGetOKHeaders, error)
+	IntegrationsGet(ctx context.Context, params IntegrationsGetParams, options ...RequestOption) (*IntegrationsGetOKHeaders, error)
 	// IntegrationsList invokes Integrations_list operation.
 	//
 	// List integrations with pagination.
 	//
 	// GET /integrations
-	IntegrationsList(ctx context.Context, params IntegrationsListParams) (*IntegrationList, error)
+	IntegrationsList(ctx context.Context, params IntegrationsListParams, options ...RequestOption) (*IntegrationList, error)
 	// IntegrationsRegenerateKey invokes Integrations_regenerateKey operation.
 	//
 	// Replace the Integration's hook key: the old hook URL stops working at once and the new one must be
@@ -777,19 +836,19 @@ type Invoker interface {
 	// is a 400); a deleted integration answers 404. Needs a person: hidden from MCP.
 	//
 	// POST /integrations/{integrationId}/regenerate-key
-	IntegrationsRegenerateKey(ctx context.Context, params IntegrationsRegenerateKeyParams) (*IntegrationsGetOKHeaders, error)
+	IntegrationsRegenerateKey(ctx context.Context, params IntegrationsRegenerateKeyParams, options ...RequestOption) (*IntegrationsGetOKHeaders, error)
 	// IntegrationsUpdate invokes Integrations_update operation.
 	//
 	// Update an integration; a deleted one is read-only and answers 404.
 	//
 	// PATCH /integrations/{integrationId}
-	IntegrationsUpdate(ctx context.Context, request *UpdateIntegrationInput, params IntegrationsUpdateParams) (*IntegrationsGetOKHeaders, error)
+	IntegrationsUpdate(ctx context.Context, request *UpdateIntegrationInput, params IntegrationsUpdateParams, options ...RequestOption) (*IntegrationsGetOKHeaders, error)
 	// MessagesGet invokes Messages_get operation.
 	//
 	// Read one Message with its current delivery state. A Message of another Workspace answers 404.
 	//
 	// GET /messages/{messageId}
-	MessagesGet(ctx context.Context, params MessagesGetParams) (*MessageResource, error)
+	MessagesGet(ctx context.Context, params MessagesGetParams, options ...RequestOption) (*MessageResource, error)
 	// PreferenceLinksCreate invokes PreferenceLinks_create operation.
 	//
 	// Make a link to the Preference page of an email address, for the "Email settings" button of your own
@@ -802,7 +861,7 @@ type Invoker interface {
 	// never in the URL, and the link carries it sealed. It is not an MCP tool.
 	//
 	// POST /preference-links
-	PreferenceLinksCreate(ctx context.Context, request *CreatePreferenceLinkInput, params PreferenceLinksCreateParams) (*PreferenceLinkResource, error)
+	PreferenceLinksCreate(ctx context.Context, request *CreatePreferenceLinkInput, params PreferenceLinksCreateParams, options ...RequestOption) (*PreferenceLinkResource, error)
 	// PrivacyDataExportsCreate invokes PrivacyDataExports_create operation.
 	//
 	// Export everything held about the contact that holds one email address (a Privacy request), as
@@ -810,7 +869,7 @@ type Invoker interface {
 	// data is in a URL (ADR 0222). It answers 404 when no contact holds the address.
 	//
 	// POST /privacy-data-exports
-	PrivacyDataExportsCreate(ctx context.Context, request *PrivacyRequestInput, params PrivacyDataExportsCreateParams) (PrivacyDataExportsCreateRes, error)
+	PrivacyDataExportsCreate(ctx context.Context, request *PrivacyRequestInput, params PrivacyDataExportsCreateParams, options ...RequestOption) (PrivacyDataExportsCreateRes, error)
 	// PrivacyErasuresCreate invokes PrivacyErasures_create operation.
 	//
 	// Erase by email address (GDPR Art. 17, a Privacy request): the same Erasure as deleting the contact
@@ -818,50 +877,50 @@ type Invoker interface {
 	// address travels in the body (ADR 0222). Requires the contacts:erase scope.
 	//
 	// POST /privacy-erasures
-	PrivacyErasuresCreate(ctx context.Context, request *PrivacyRequestInput, params PrivacyErasuresCreateParams) error
+	PrivacyErasuresCreate(ctx context.Context, request *PrivacyRequestInput, params PrivacyErasuresCreateParams, options ...RequestOption) error
 	// RuleFiringsList invokes RuleFirings_list operation.
 	//
 	// List a Rule's Firings, newest first. Needs the automations:read scope.
 	//
 	// GET /rules/{ruleId}/firings
-	RuleFiringsList(ctx context.Context, params RuleFiringsListParams) (*RuleFiringList, error)
+	RuleFiringsList(ctx context.Context, params RuleFiringsListParams, options ...RequestOption) (*RuleFiringList, error)
 	// RulesCreate invokes Rules_create operation.
 	//
 	// Create a resource.
 	//
 	// POST /rules
-	RulesCreate(ctx context.Context, request *CreateRuleInput, params RulesCreateParams) (*RuleResourceHeaders, error)
+	RulesCreate(ctx context.Context, request *CreateRuleInput, params RulesCreateParams, options ...RequestOption) (*RuleResourceHeaders, error)
 	// RulesDeactivate invokes Rules_deactivate operation.
 	//
 	// Deactivate a Rule: it stops firing. Needs the automations:write scope.
 	//
 	// POST /rules/{ruleId}/deactivate
-	RulesDeactivate(ctx context.Context, params RulesDeactivateParams) (*RulesGetOKHeaders, error)
+	RulesDeactivate(ctx context.Context, params RulesDeactivateParams, options ...RequestOption) (*RulesGetOKHeaders, error)
 	// RulesDelete invokes Rules_delete operation.
 	//
 	// Delete a resource.
 	//
 	// DELETE /rules/{ruleId}
-	RulesDelete(ctx context.Context, params RulesDeleteParams) error
+	RulesDelete(ctx context.Context, params RulesDeleteParams, options ...RequestOption) error
 	// RulesGet invokes Rules_get operation.
 	//
 	// Get a resource by ID. The answer's `ETag` is its Revision.
 	//
 	// GET /rules/{ruleId}
-	RulesGet(ctx context.Context, params RulesGetParams) (*RulesGetOKHeaders, error)
+	RulesGet(ctx context.Context, params RulesGetParams, options ...RequestOption) (*RulesGetOKHeaders, error)
 	// RulesList invokes Rules_list operation.
 	//
 	// List resources, newest first, a page at a time (ADR 0222).
 	//
 	// GET /rules
-	RulesList(ctx context.Context, params RulesListParams) (*RuleList, error)
+	RulesList(ctx context.Context, params RulesListParams, options ...RequestOption) (*RuleList, error)
 	// RulesPreviewFiring invokes Rules_previewFiring operation.
 	//
 	// Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs
 	// nothing. Needs the automations:read scope.
 	//
 	// POST /rules/{ruleId}/firing-previews
-	RulesPreviewFiring(ctx context.Context, request *DryRunRuleInput, params RulesPreviewFiringParams) (*RuleDryRunResource, error)
+	RulesPreviewFiring(ctx context.Context, request *DryRunRuleInput, params RulesPreviewFiringParams, options ...RequestOption) (*RuleDryRunResource, error)
 	// RulesPublish invokes Rules_publish operation.
 	//
 	// Publish a Rule, conditional on `If-Match` (`428` without it, `412` when the Rule has moved): its
@@ -870,14 +929,14 @@ type Invoker interface {
 	// live version. Needs the automations:publish scope.
 	//
 	// POST /rules/{ruleId}/publish
-	RulesPublish(ctx context.Context, params RulesPublishParams) (*RulesGetOKHeaders, error)
+	RulesPublish(ctx context.Context, params RulesPublishParams, options ...RequestOption) (*RulesGetOKHeaders, error)
 	// RulesRevert invokes Rules_revert operation.
 	//
 	// Drop the draft, conditional on `If-Match`: the live version is again the latest. 409 when there is
 	// no draft or nothing is live. Needs the automations:write scope.
 	//
 	// POST /rules/{ruleId}/revert
-	RulesRevert(ctx context.Context, params RulesRevertParams) (*RulesGetOKHeaders, error)
+	RulesRevert(ctx context.Context, params RulesRevertParams, options ...RequestOption) (*RulesGetOKHeaders, error)
 	// RulesReview invokes Rules_review operation.
 	//
 	// Read what publishing the Rule would approve (ADR 0132): every author of a change to its draft since
@@ -887,150 +946,27 @@ type Invoker interface {
 	// automations:read scope.
 	//
 	// GET /rules/{ruleId}/review
-	RulesReview(ctx context.Context, params RulesReviewParams) (*RuleDraftReview, error)
+	RulesReview(ctx context.Context, params RulesReviewParams, options ...RequestOption) (*RuleDraftReview, error)
 	// RulesUpdate invokes Rules_update operation.
 	//
 	// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
 	// `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 	//
 	// PATCH /rules/{ruleId}
-	RulesUpdate(ctx context.Context, request *UpdateRuleInput, params RulesUpdateParams) (*RulesGetOKHeaders, error)
-	// SegmentUsesList invokes SegmentUses_list operation.
-	//
-	// List where a segment is used: the scheduled and sending broadcasts, the automations whose live
-	// version pins it and the published on-site forms, each with the version it pinned (ADR 0316). Needs
-	// the segments:read scope.
-	//
-	// GET /segments/{segmentId}/uses
-	SegmentUsesList(ctx context.Context, params SegmentUsesListParams) (*SegmentUseList, error)
-	// SegmentVersionsGet invokes SegmentVersions_get operation.
-	//
-	// Read one version of a segment by its number. A version of another workspace's segment is not found.
-	// Needs the segments:read scope.
-	//
-	// GET /segments/{segmentId}/versions/{number}
-	SegmentVersionsGet(ctx context.Context, params SegmentVersionsGetParams) (*SegmentVersionResource, error)
-	// SegmentVersionsList invokes SegmentVersions_list operation.
-	//
-	// List a segment's versions, newest first: each with its number, time, author and condition (ADR
-	// 0316). Needs the segments:read scope.
-	//
-	// GET /segments/{segmentId}/versions
-	SegmentVersionsList(ctx context.Context, params SegmentVersionsListParams) (*SegmentVersionList, error)
-	// SegmentsArchive invokes Segments_archive operation.
-	//
-	// Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused
-	// with 409 while live work uses it.
-	//
-	// POST /segments/{segmentId}/archive
-	SegmentsArchive(ctx context.Context, params SegmentsArchiveParams) (*SegmentsGetOKHeaders, error)
-	// SegmentsCreate invokes Segments_create operation.
-	//
-	// Create a resource.
-	//
-	// POST /segments
-	SegmentsCreate(ctx context.Context, request *CreateSegmentInput, params SegmentsCreateParams) (*SegmentResourceHeaders, error)
-	// SegmentsGet invokes Segments_get operation.
-	//
-	// Get a resource by ID. The answer's `ETag` is its Revision.
-	//
-	// GET /segments/{segmentId}
-	SegmentsGet(ctx context.Context, params SegmentsGetParams) (*SegmentsGetOKHeaders, error)
-	// SegmentsList invokes Segments_list operation.
-	//
-	// List resources, newest first, a page at a time (ADR 0222).
-	//
-	// GET /segments
-	SegmentsList(ctx context.Context, params SegmentsListParams) (*SegmentList, error)
-	// SegmentsPreview invokes Segments_preview operation.
-	//
-	// Count the contacts matching an unsaved Condition, or all contacts without one. With a `channel` it
-	// also counts the recipients a Broadcast there would take now: read it back before a Broadcast is
-	// handed over for scheduling (ADR 0149).
-	//
-	// POST /segments/preview
-	SegmentsPreview(ctx context.Context, request *PreviewSegmentInput) (*PreviewSegmentResult, error)
-	// SegmentsUnarchive invokes Segments_unarchive operation.
-	//
-	// Restore an archived resource.
-	//
-	// POST /segments/{segmentId}/unarchive
-	SegmentsUnarchive(ctx context.Context, params SegmentsUnarchiveParams) (*SegmentsGetOKHeaders, error)
-	// SegmentsUpdate invokes Segments_update operation.
-	//
-	// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
-	// `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
-	//
-	// PATCH /segments/{segmentId}
-	SegmentsUpdate(ctx context.Context, request *UpdateSegmentInput, params SegmentsUpdateParams) (*SegmentsGetOKHeaders, error)
-	// SendingDomainRatesList invokes SendingDomainRates_list operation.
-	//
-	// Complaint and bounce rates per sending domain over a trailing window.
-	//
-	// GET /sending-domains/rates
-	SendingDomainRatesList(ctx context.Context, params SendingDomainRatesListParams) (*SendingDomainRatesList, error)
-	// SendingDomainsCreate invokes SendingDomains_create operation.
-	//
-	// Create a resource.
-	//
-	// POST /sending-domains
-	SendingDomainsCreate(ctx context.Context, request *CreateSendingDomainInput, params SendingDomainsCreateParams) (*SendingDomainResourceHeaders, error)
-	// SendingDomainsDelete invokes SendingDomains_delete operation.
-	//
-	// Delete a Sending domain for good: it leaves the list and is never restored; what it sent keeps its
-	// history. Refused with 409 (`usedBy`) while a scheduled or sending Broadcast or an active Automation
-	// sends from it.
-	//
-	// DELETE /sending-domains/{sendingDomainId}
-	SendingDomainsDelete(ctx context.Context, params SendingDomainsDeleteParams) error
-	// SendingDomainsGet invokes SendingDomains_get operation.
-	//
-	// Get a resource by ID.
-	//
-	// GET /sending-domains/{sendingDomainId}
-	SendingDomainsGet(ctx context.Context, params SendingDomainsGetParams) (*SendingDomainResource, error)
-	// SendingDomainsList invokes SendingDomains_list operation.
-	//
-	// List resources with pagination.
-	//
-	// GET /sending-domains
-	SendingDomainsList(ctx context.Context, params SendingDomainsListParams) (*SendingDomainList, error)
-	// SendingDomainsUpdate invokes SendingDomains_update operation.
-	//
-	// Update a Sending domain by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value
-	// and `null` clears it. A deleted one is read-only and answers 404. A Sending domain has no Revision,
-	// so the update names none and the answer carries no `ETag`.
-	//
-	// PATCH /sending-domains/{sendingDomainId}
-	SendingDomainsUpdate(ctx context.Context, request *UpdateSendingDomainInput, params SendingDomainsUpdateParams) (*SendingDomainResource, error)
-	// SendingDomainsVerify invokes SendingDomains_verify operation.
-	//
-	// Run a live DNS check now and answer once it is done: the domain as the check left it (`verified`,
-	// `lastCheckedAt`). Verification is never set by the caller, and a deleted domain is never checked
-	// again (404).
-	//
-	// POST /sending-domains/{sendingDomainId}/verify
-	SendingDomainsVerify(ctx context.Context, params SendingDomainsVerifyParams) (*SendingDomainResource, error)
-	// SkippedEntriesList invokes SkippedEntries_list operation.
-	//
-	// List an automation's skipped entries, newest first: the entries its entry checks refused, each with
-	// its reason. Needs the automations:read scope.
-	//
-	// GET /automations/{automationId}/skipped-entries
-	SkippedEntriesList(ctx context.Context, params SkippedEntriesListParams) (*SkippedEntryList, error)
-	// SmsBroadcastsCreate invokes SmsBroadcasts_create operation.
+	RulesUpdate(ctx context.Context, request *UpdateRuleInput, params RulesUpdateParams, options ...RequestOption) (*RulesGetOKHeaders, error)
+	// SMSBroadcastsCreate invokes SmsBroadcasts_create operation.
 	//
 	// Create a draft SMS broadcast.
 	//
 	// POST /sms-broadcasts
-	SmsBroadcastsCreate(ctx context.Context, request *CreateSmsBroadcastInput, params SmsBroadcastsCreateParams) (*SmsBroadcastResourceHeaders, error)
-	// SmsBroadcastsGet invokes SmsBroadcasts_get operation.
+	SMSBroadcastsCreate(ctx context.Context, request *CreateSMSBroadcastInput, params SMSBroadcastsCreateParams, options ...RequestOption) (*SMSBroadcastResourceHeaders, error)
+	// SMSBroadcastsGet invokes SmsBroadcasts_get operation.
 	//
 	// Read an SMS broadcast with its content. The answer's `ETag` is its Revision.
 	//
 	// GET /sms-broadcasts/{broadcastId}
-	SmsBroadcastsGet(ctx context.Context, params SmsBroadcastsGetParams) (*SmsBroadcastsGetOKHeaders, error)
-	// SmsBroadcastsTestSend invokes SmsBroadcasts_testSend operation.
+	SMSBroadcastsGet(ctx context.Context, params SMSBroadcastsGetParams, options ...RequestOption) (*SMSBroadcastsGetOKHeaders, error)
+	// SMSBroadcastsTestSend invokes SmsBroadcasts_testSend operation.
 	//
 	// Send the rendered text of an SMS broadcast with sample merge data to the phone number given, through
 	// the broadcast's Integration. Never sends to the audience, and leaves no message and no figure.
@@ -1038,15 +974,138 @@ type Invoker interface {
 	// 0132).
 	//
 	// POST /sms-broadcasts/{broadcastId}/test-send
-	SmsBroadcastsTestSend(ctx context.Context, request *TestSendSmsBroadcastInput, params SmsBroadcastsTestSendParams) error
-	// SmsBroadcastsUpdate invokes SmsBroadcasts_update operation.
+	SMSBroadcastsTestSend(ctx context.Context, request *TestSendSMSBroadcastInput, params SMSBroadcastsTestSendParams, options ...RequestOption) error
+	// SMSBroadcastsUpdate invokes SmsBroadcasts_update operation.
 	//
 	// Update a draft SMS broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its
 	// value and `null` clears it. Requires `If-Match`. An archived broadcast is a 409, and so is one past
 	// draft. The answer's `ETag` is the new Revision.
 	//
 	// PATCH /sms-broadcasts/{broadcastId}
-	SmsBroadcastsUpdate(ctx context.Context, request *UpdateSmsBroadcastInput, params SmsBroadcastsUpdateParams) (*SmsBroadcastsGetOKHeaders, error)
+	SMSBroadcastsUpdate(ctx context.Context, request *UpdateSMSBroadcastInput, params SMSBroadcastsUpdateParams, options ...RequestOption) (*SMSBroadcastsGetOKHeaders, error)
+	// SegmentUsesList invokes SegmentUses_list operation.
+	//
+	// List where a segment is used: the scheduled and sending broadcasts, the automations whose live
+	// version pins it and the published on-site forms, each with the version it pinned (ADR 0316). Needs
+	// the segments:read scope.
+	//
+	// GET /segments/{segmentId}/uses
+	SegmentUsesList(ctx context.Context, params SegmentUsesListParams, options ...RequestOption) (*SegmentUseList, error)
+	// SegmentVersionsGet invokes SegmentVersions_get operation.
+	//
+	// Read one version of a segment by its number. A version of another workspace's segment is not found.
+	// Needs the segments:read scope.
+	//
+	// GET /segments/{segmentId}/versions/{number}
+	SegmentVersionsGet(ctx context.Context, params SegmentVersionsGetParams, options ...RequestOption) (*SegmentVersionResource, error)
+	// SegmentVersionsList invokes SegmentVersions_list operation.
+	//
+	// List a segment's versions, newest first: each with its number, time, author and condition (ADR
+	// 0316). Needs the segments:read scope.
+	//
+	// GET /segments/{segmentId}/versions
+	SegmentVersionsList(ctx context.Context, params SegmentVersionsListParams, options ...RequestOption) (*SegmentVersionList, error)
+	// SegmentsArchive invokes Segments_archive operation.
+	//
+	// Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused
+	// with 409 while live work uses it.
+	//
+	// POST /segments/{segmentId}/archive
+	SegmentsArchive(ctx context.Context, params SegmentsArchiveParams, options ...RequestOption) (*SegmentsGetOKHeaders, error)
+	// SegmentsCreate invokes Segments_create operation.
+	//
+	// Create a resource.
+	//
+	// POST /segments
+	SegmentsCreate(ctx context.Context, request *CreateSegmentInput, params SegmentsCreateParams, options ...RequestOption) (*SegmentResourceHeaders, error)
+	// SegmentsGet invokes Segments_get operation.
+	//
+	// Get a resource by ID. The answer's `ETag` is its Revision.
+	//
+	// GET /segments/{segmentId}
+	SegmentsGet(ctx context.Context, params SegmentsGetParams, options ...RequestOption) (*SegmentsGetOKHeaders, error)
+	// SegmentsList invokes Segments_list operation.
+	//
+	// List resources, newest first, a page at a time (ADR 0222).
+	//
+	// GET /segments
+	SegmentsList(ctx context.Context, params SegmentsListParams, options ...RequestOption) (*SegmentList, error)
+	// SegmentsPreview invokes Segments_preview operation.
+	//
+	// Count the contacts matching an unsaved Condition, or all contacts without one. With a `channel` it
+	// also counts the recipients a Broadcast there would take now: read it back before a Broadcast is
+	// handed over for scheduling (ADR 0149).
+	//
+	// POST /segments/preview
+	SegmentsPreview(ctx context.Context, request *PreviewSegmentInput, options ...RequestOption) (*PreviewSegmentResult, error)
+	// SegmentsUnarchive invokes Segments_unarchive operation.
+	//
+	// Restore an archived resource.
+	//
+	// POST /segments/{segmentId}/unarchive
+	SegmentsUnarchive(ctx context.Context, params SegmentsUnarchiveParams, options ...RequestOption) (*SegmentsGetOKHeaders, error)
+	// SegmentsUpdate invokes Segments_update operation.
+	//
+	// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
+	// `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
+	//
+	// PATCH /segments/{segmentId}
+	SegmentsUpdate(ctx context.Context, request *UpdateSegmentInput, params SegmentsUpdateParams, options ...RequestOption) (*SegmentsGetOKHeaders, error)
+	// SendingDomainRatesList invokes SendingDomainRates_list operation.
+	//
+	// Complaint and bounce rates per sending domain over a trailing window.
+	//
+	// GET /sending-domains/rates
+	SendingDomainRatesList(ctx context.Context, params SendingDomainRatesListParams, options ...RequestOption) (*SendingDomainRatesList, error)
+	// SendingDomainsCreate invokes SendingDomains_create operation.
+	//
+	// Create a resource.
+	//
+	// POST /sending-domains
+	SendingDomainsCreate(ctx context.Context, request *CreateSendingDomainInput, params SendingDomainsCreateParams, options ...RequestOption) (*SendingDomainResourceHeaders, error)
+	// SendingDomainsDelete invokes SendingDomains_delete operation.
+	//
+	// Delete a Sending domain for good: it leaves the list and is never restored; what it sent keeps its
+	// history. Refused with 409 (`usedBy`) while a scheduled or sending Broadcast or an active Automation
+	// sends from it.
+	//
+	// DELETE /sending-domains/{sendingDomainId}
+	SendingDomainsDelete(ctx context.Context, params SendingDomainsDeleteParams, options ...RequestOption) error
+	// SendingDomainsGet invokes SendingDomains_get operation.
+	//
+	// Get a resource by ID.
+	//
+	// GET /sending-domains/{sendingDomainId}
+	SendingDomainsGet(ctx context.Context, params SendingDomainsGetParams, options ...RequestOption) (*SendingDomainResource, error)
+	// SendingDomainsList invokes SendingDomains_list operation.
+	//
+	// List resources with pagination.
+	//
+	// GET /sending-domains
+	SendingDomainsList(ctx context.Context, params SendingDomainsListParams, options ...RequestOption) (*SendingDomainList, error)
+	// SendingDomainsUpdate invokes SendingDomains_update operation.
+	//
+	// Update a Sending domain by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value
+	// and `null` clears it. A deleted one is read-only and answers 404. A Sending domain has no Revision,
+	// so the update names none and the answer carries no `ETag`.
+	//
+	// PATCH /sending-domains/{sendingDomainId}
+	SendingDomainsUpdate(ctx context.Context, request *UpdateSendingDomainInput, params SendingDomainsUpdateParams, options ...RequestOption) (*SendingDomainResource, error)
+	// SendingDomainsVerify invokes SendingDomains_verify operation.
+	//
+	// Run a live DNS check now and answer once it is done: the domain as the check left it (`verified`,
+	// `lastCheckedAt`). Verification is never set by the caller, and a deleted domain is never checked
+	// again (404).
+	//
+	// POST /sending-domains/{sendingDomainId}/verify
+	SendingDomainsVerify(ctx context.Context, params SendingDomainsVerifyParams, options ...RequestOption) (*SendingDomainResource, error)
+	// SkippedEntriesList invokes SkippedEntries_list operation.
+	//
+	// List an automation's skipped entries, newest first: the entries its entry checks refused, each with
+	// its reason. Needs the automations:read scope.
+	//
+	// GET /automations/{automationId}/skipped-entries
+	SkippedEntriesList(ctx context.Context, params SkippedEntriesListParams, options ...RequestOption) (*SkippedEntryList, error)
 	// SuppressionsCreate invokes Suppressions_create operation.
 	//
 	// Suppress a destination so no surface sends to it (a manual Suppression). Idempotent: an
@@ -1054,64 +1113,64 @@ type Invoker interface {
 	// available through the API.
 	//
 	// POST /suppressions
-	SuppressionsCreate(ctx context.Context, request *CreateSuppressionInput, params SuppressionsCreateParams) (*SuppressionResourceHeaders, error)
+	SuppressionsCreate(ctx context.Context, request *CreateSuppressionInput, params SuppressionsCreateParams, options ...RequestOption) (*SuppressionResourceHeaders, error)
 	// SuppressionsGet invokes Suppressions_get operation.
 	//
 	// Read a Suppression that stands by its id, the one a create answered.
 	//
 	// GET /suppressions/{suppressionId}
-	SuppressionsGet(ctx context.Context, params SuppressionsGetParams) (*SuppressionResource, error)
+	SuppressionsGet(ctx context.Context, params SuppressionsGetParams, options ...RequestOption) (*SuppressionResource, error)
 	// SuppressionsList invokes Suppressions_list operation.
 	//
 	// List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no
 	// address filter: an address is looked up with `POST /destination-lookups`.
 	//
 	// GET /suppressions
-	SuppressionsList(ctx context.Context, params SuppressionsListParams) (*SuppressionList, error)
+	SuppressionsList(ctx context.Context, params SuppressionsListParams, options ...RequestOption) (*SuppressionList, error)
 	// TagsApply invokes Tags_apply operation.
 	//
 	// Apply a tag to a contact, creating the tag on first use. Idempotent.
 	//
 	// POST /contacts/{contactId}/tags
-	TagsApply(ctx context.Context, request *ApplyTagInput, params TagsApplyParams) (*TagResource, error)
+	TagsApply(ctx context.Context, request *ApplyTagInput, params TagsApplyParams, options ...RequestOption) (*TagResource, error)
 	// TagsDelete invokes Tags_delete operation.
 	//
 	// Delete a tag from the catalogue, unless a segment rule or an automation step names it. The 409 names
 	// the users.
 	//
 	// DELETE /tags/{tagId}
-	TagsDelete(ctx context.Context, params TagsDeleteParams) error
+	TagsDelete(ctx context.Context, params TagsDeleteParams, options ...RequestOption) error
 	// TagsList invokes Tags_list operation.
 	//
 	// List the workspace's tags.
 	//
 	// GET /tags
-	TagsList(ctx context.Context, params TagsListParams) (*TagList, error)
+	TagsList(ctx context.Context, params TagsListParams, options ...RequestOption) (*TagList, error)
 	// TagsListForContact invokes Tags_listForContact operation.
 	//
 	// List the tags a contact has.
 	//
 	// GET /contacts/{contactId}/tags
-	TagsListForContact(ctx context.Context, params TagsListForContactParams) (*TagList, error)
+	TagsListForContact(ctx context.Context, params TagsListForContactParams, options ...RequestOption) (*TagList, error)
 	// TagsRemove invokes Tags_remove operation.
 	//
 	// Remove a tag from a contact by the tag's id. Idempotent for a tag the contact does not have; the tag
 	// stays in the catalogue. A tag the Workspace does not hold is 404.
 	//
 	// DELETE /contacts/{contactId}/tags/{tagId}
-	TagsRemove(ctx context.Context, params TagsRemoveParams) error
+	TagsRemove(ctx context.Context, params TagsRemoveParams, options ...RequestOption) error
 	// TelegramBroadcastsCreate invokes TelegramBroadcasts_create operation.
 	//
 	// Create a draft Telegram broadcast.
 	//
 	// POST /telegram-broadcasts
-	TelegramBroadcastsCreate(ctx context.Context, request *CreateTelegramBroadcastInput, params TelegramBroadcastsCreateParams) (*TelegramBroadcastResourceHeaders, error)
+	TelegramBroadcastsCreate(ctx context.Context, request *CreateTelegramBroadcastInput, params TelegramBroadcastsCreateParams, options ...RequestOption) (*TelegramBroadcastResourceHeaders, error)
 	// TelegramBroadcastsGet invokes TelegramBroadcasts_get operation.
 	//
 	// Read a Telegram broadcast with its content. The answer's `ETag` is its Revision.
 	//
 	// GET /telegram-broadcasts/{broadcastId}
-	TelegramBroadcastsGet(ctx context.Context, params TelegramBroadcastsGetParams) (*TelegramBroadcastsGetOKHeaders, error)
+	TelegramBroadcastsGet(ctx context.Context, params TelegramBroadcastsGetParams, options ...RequestOption) (*TelegramBroadcastsGetOKHeaders, error)
 	// TelegramBroadcastsUpdate invokes TelegramBroadcasts_update operation.
 	//
 	// Update a draft Telegram broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps
@@ -1119,83 +1178,83 @@ type Invoker interface {
 	// past draft. The answer's `ETag` is the new Revision.
 	//
 	// PATCH /telegram-broadcasts/{broadcastId}
-	TelegramBroadcastsUpdate(ctx context.Context, request *UpdateTelegramBroadcastInput, params TelegramBroadcastsUpdateParams) (*TelegramBroadcastsGetOKHeaders, error)
+	TelegramBroadcastsUpdate(ctx context.Context, request *UpdateTelegramBroadcastInput, params TelegramBroadcastsUpdateParams, options ...RequestOption) (*TelegramBroadcastsGetOKHeaders, error)
 	// TelegramStartLinksIssue invokes TelegramStartLinks_issue operation.
 	//
 	// Issue a start link for a contact: `https://t.me/<bot>?start=<token>`. The chat that starts with it
 	// binds to the contact, once. Each call issues a new link.
 	//
 	// POST /contacts/{contactId}/telegram-start-links
-	TelegramStartLinksIssue(ctx context.Context, request *IssueTelegramStartLinkInput, params TelegramStartLinksIssueParams) (*TelegramStartLinkResource, error)
+	TelegramStartLinksIssue(ctx context.Context, request *IssueTelegramStartLinkInput, params TelegramStartLinksIssueParams, options ...RequestOption) (*TelegramStartLinkResource, error)
 	// TemplatesCreate invokes Templates_create operation.
 	//
 	// Create a resource.
 	//
 	// POST /templates
-	TemplatesCreate(ctx context.Context, request *CreateTemplateInput, params TemplatesCreateParams) (*TemplateResourceHeaders, error)
+	TemplatesCreate(ctx context.Context, request *CreateTemplateInput, params TemplatesCreateParams, options ...RequestOption) (*TemplateResourceHeaders, error)
 	// TemplatesDelete invokes Templates_delete operation.
 	//
 	// Delete a resource.
 	//
 	// DELETE /templates/{templateId}
-	TemplatesDelete(ctx context.Context, params TemplatesDeleteParams) error
+	TemplatesDelete(ctx context.Context, params TemplatesDeleteParams, options ...RequestOption) error
 	// TemplatesGet invokes Templates_get operation.
 	//
 	// Get a resource by ID. The answer's `ETag` is its Revision.
 	//
 	// GET /templates/{templateId}
-	TemplatesGet(ctx context.Context, params TemplatesGetParams) (*TemplatesGetOKHeaders, error)
+	TemplatesGet(ctx context.Context, params TemplatesGetParams, options ...RequestOption) (*TemplatesGetOKHeaders, error)
 	// TemplatesList invokes Templates_list operation.
 	//
 	// List resources, newest first, a page at a time (ADR 0222).
 	//
 	// GET /templates
-	TemplatesList(ctx context.Context, params TemplatesListParams) (*TemplateList, error)
+	TemplatesList(ctx context.Context, params TemplatesListParams, options ...RequestOption) (*TemplateList, error)
 	// TemplatesUpdate invokes Templates_update operation.
 	//
 	// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
 	// `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 	//
 	// PATCH /templates/{templateId}
-	TemplatesUpdate(ctx context.Context, request *UpdateTemplateInput, params TemplatesUpdateParams) (*TemplatesGetOKHeaders, error)
+	TemplatesUpdate(ctx context.Context, request *UpdateTemplateInput, params TemplatesUpdateParams, options ...RequestOption) (*TemplatesGetOKHeaders, error)
 	// TopicsArchive invokes Topics_archive operation.
 	//
 	// Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused
 	// with 409 while live work uses it.
 	//
 	// POST /topics/{topicId}/archive
-	TopicsArchive(ctx context.Context, params TopicsArchiveParams) (*TopicsGetOKHeaders, error)
+	TopicsArchive(ctx context.Context, params TopicsArchiveParams, options ...RequestOption) (*TopicsGetOKHeaders, error)
 	// TopicsCreate invokes Topics_create operation.
 	//
 	// Create a resource.
 	//
 	// POST /topics
-	TopicsCreate(ctx context.Context, request *CreateTopicInput, params TopicsCreateParams) (*TopicResourceHeaders, error)
+	TopicsCreate(ctx context.Context, request *CreateTopicInput, params TopicsCreateParams, options ...RequestOption) (*TopicResourceHeaders, error)
 	// TopicsGet invokes Topics_get operation.
 	//
 	// Get a resource by ID. The answer's `ETag` is its Revision.
 	//
 	// GET /topics/{topicId}
-	TopicsGet(ctx context.Context, params TopicsGetParams) (*TopicsGetOKHeaders, error)
+	TopicsGet(ctx context.Context, params TopicsGetParams, options ...RequestOption) (*TopicsGetOKHeaders, error)
 	// TopicsList invokes Topics_list operation.
 	//
 	// List resources, newest first, a page at a time (ADR 0222).
 	//
 	// GET /topics
-	TopicsList(ctx context.Context, params TopicsListParams) (*TopicList, error)
+	TopicsList(ctx context.Context, params TopicsListParams, options ...RequestOption) (*TopicList, error)
 	// TopicsUnarchive invokes Topics_unarchive operation.
 	//
 	// Restore an archived resource.
 	//
 	// POST /topics/{topicId}/unarchive
-	TopicsUnarchive(ctx context.Context, params TopicsUnarchiveParams) (*TopicsGetOKHeaders, error)
+	TopicsUnarchive(ctx context.Context, params TopicsUnarchiveParams, options ...RequestOption) (*TopicsGetOKHeaders, error)
 	// TopicsUpdate invokes Topics_update operation.
 	//
 	// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
 	// `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 	//
 	// PATCH /topics/{topicId}
-	TopicsUpdate(ctx context.Context, request *UpdateTopicInput, params TopicsUpdateParams) (*TopicsGetOKHeaders, error)
+	TopicsUpdate(ctx context.Context, request *UpdateTopicInput, params TopicsUpdateParams, options ...RequestOption) (*TopicsGetOKHeaders, error)
 	// TrackingDomainsCreate invokes TrackingDomains_create operation.
 	//
 	// Create a Tracking domain of the Workspace. With none it becomes the current one. While the current
@@ -1205,20 +1264,20 @@ type Invoker interface {
 	// refused; 404 when the Instance offers no Tracking domains.
 	//
 	// POST /tracking-domains
-	TrackingDomainsCreate(ctx context.Context, request *SetTrackingDomainInput, params TrackingDomainsCreateParams) (*TrackingDomainResourceHeaders, error)
+	TrackingDomainsCreate(ctx context.Context, request *SetTrackingDomainInput, params TrackingDomainsCreateParams, options ...RequestOption) (*TrackingDomainResourceHeaders, error)
 	// TrackingDomainsGet invokes TrackingDomains_get operation.
 	//
 	// Read a Tracking domain of the Workspace, with the records to publish.
 	//
 	// GET /tracking-domains/{trackingDomainId}
-	TrackingDomainsGet(ctx context.Context, params TrackingDomainsGetParams) (*TrackingDomainResource, error)
+	TrackingDomainsGet(ctx context.Context, params TrackingDomainsGetParams, options ...RequestOption) (*TrackingDomainResource, error)
 	// TrackingDomainsList invokes TrackingDomains_list operation.
 	//
 	// List the Workspace's Tracking domains: the current one, the replacement, then the retired ones,
 	// every one in one response (ADR 0222). Empty while the Instance offers none.
 	//
 	// GET /tracking-domains
-	TrackingDomainsList(ctx context.Context) (*TrackingDomainList, error)
+	TrackingDomainsList(ctx context.Context, options ...RequestOption) (*TrackingDomainList, error)
 	// TrackingDomainsRemove invokes TrackingDomains_remove operation.
 	//
 	// Remove a Tracking domain by its role. The current one stops being used: it is retired when it served
@@ -1227,14 +1286,14 @@ type Invoker interface {
 	// it stop working.
 	//
 	// DELETE /tracking-domains/{trackingDomainId}
-	TrackingDomainsRemove(ctx context.Context, params TrackingDomainsRemoveParams) error
+	TrackingDomainsRemove(ctx context.Context, params TrackingDomainsRemoveParams, options ...RequestOption) error
 	// TrackingDomainsVerify invokes TrackingDomains_verify operation.
 	//
 	// Check the host now and answer once the check is done: the Tracking domain as it left it. A
 	// replacement that reaches `serving` becomes current. Verification is never set by the caller.
 	//
 	// POST /tracking-domains/{trackingDomainId}/verify
-	TrackingDomainsVerify(ctx context.Context, params TrackingDomainsVerifyParams) (*TrackingDomainResource, error)
+	TrackingDomainsVerify(ctx context.Context, params TrackingDomainsVerifyParams, options ...RequestOption) (*TrackingDomainResource, error)
 	// UnsubscribeLiftsCreate invokes UnsubscribeLifts_create operation.
 	//
 	// Lift the email opt-out you recorded (ADR 0270), for the box a person ticks again in your own account
@@ -1249,7 +1308,7 @@ type Invoker interface {
 	// order of consent observations (ADR 0154) at the time of the call. It is not an MCP tool.
 	//
 	// POST /unsubscribe-lifts
-	UnsubscribeLiftsCreate(ctx context.Context, request *CreateUnsubscribeInput, params UnsubscribeLiftsCreateParams) (*LiftUnsubscribeResult, error)
+	UnsubscribeLiftsCreate(ctx context.Context, request *CreateUnsubscribeInput, params UnsubscribeLiftsCreateParams, options ...RequestOption) (*LiftUnsubscribeResult, error)
 	// UnsubscribesCreate invokes Unsubscribes_create operation.
 	//
 	// Record that a destination unsubscribed from a sending source, for an opt-out that reached you by any
@@ -1261,71 +1320,71 @@ type Invoker interface {
 	// a Suppression is not available through the API.
 	//
 	// POST /unsubscribes
-	UnsubscribesCreate(ctx context.Context, request *CreateUnsubscribeInput, params UnsubscribesCreateParams) (*UnsubscribeResourceHeaders, error)
+	UnsubscribesCreate(ctx context.Context, request *CreateUnsubscribeInput, params UnsubscribesCreateParams, options ...RequestOption) (*UnsubscribeResourceHeaders, error)
 	// UnsubscribesGet invokes Unsubscribes_get operation.
 	//
 	// Read an Unsubscribe by its id, the one a create answered.
 	//
 	// GET /unsubscribes/{unsubscribeId}
-	UnsubscribesGet(ctx context.Context, params UnsubscribesGetParams) (*UnsubscribeResource, error)
+	UnsubscribesGet(ctx context.Context, params UnsubscribesGetParams, options ...RequestOption) (*UnsubscribeResource, error)
 	// UnsubscribesList invokes Unsubscribes_list operation.
 	//
 	// List the Unsubscribes that stand, a page at a time. The list has no address filter: an address is
 	// looked up with `POST /destination-lookups`.
 	//
 	// GET /unsubscribes
-	UnsubscribesList(ctx context.Context, params UnsubscribesListParams) (*UnsubscribeList, error)
+	UnsubscribesList(ctx context.Context, params UnsubscribesListParams, options ...RequestOption) (*UnsubscribeList, error)
 	// VisitorsDelete invokes Visitors_delete operation.
 	//
 	// Erase an anonymous visitor and its events (GDPR Art. 17), named by the id the tracker or a customer
 	// data platform gave it. It needs no contact. Requires the contacts:erase scope.
 	//
 	// DELETE /visitors/{visitorId}
-	VisitorsDelete(ctx context.Context, params VisitorsDeleteParams) error
+	VisitorsDelete(ctx context.Context, params VisitorsDeleteParams, options ...RequestOption) error
 	// WebhooksCreate invokes Webhooks_create operation.
 	//
 	// Create a webhook endpoint. Selecting Suppression events also requires suppressions:write.
 	//
 	// POST /webhooks
-	WebhooksCreate(ctx context.Context, request *CreateWebhookInput, params WebhooksCreateParams) (*WebhookResourceHeaders, error)
+	WebhooksCreate(ctx context.Context, request *CreateWebhookInput, params WebhooksCreateParams, options ...RequestOption) (*WebhookResourceHeaders, error)
 	// WebhooksDelete invokes Webhooks_delete operation.
 	//
 	// Delete a resource.
 	//
 	// DELETE /webhooks/{webhookId}
-	WebhooksDelete(ctx context.Context, params WebhooksDeleteParams) error
+	WebhooksDelete(ctx context.Context, params WebhooksDeleteParams, options ...RequestOption) error
 	// WebhooksGet invokes Webhooks_get operation.
 	//
 	// Get a resource by ID. The answer's `ETag` is its Revision.
 	//
 	// GET /webhooks/{webhookId}
-	WebhooksGet(ctx context.Context, params WebhooksGetParams) (*WebhooksGetOKHeaders, error)
+	WebhooksGet(ctx context.Context, params WebhooksGetParams, options ...RequestOption) (*WebhooksGetOKHeaders, error)
 	// WebhooksList invokes Webhooks_list operation.
 	//
 	// List resources, newest first, a page at a time (ADR 0222).
 	//
 	// GET /webhooks
-	WebhooksList(ctx context.Context, params WebhooksListParams) (*WebhookList, error)
+	WebhooksList(ctx context.Context, params WebhooksListParams, options ...RequestOption) (*WebhookList, error)
 	// WebhooksRegenerateSecret invokes Webhooks_regenerateSecret operation.
 	//
 	// Replace the endpoint's signing secret; the old one stops verifying at once. The new secret is never
 	// returned here: read it in the app. Needs the webhooks:regenerate scope.
 	//
 	// POST /webhooks/{webhookId}/regenerate-secret
-	WebhooksRegenerateSecret(ctx context.Context, params WebhooksRegenerateSecretParams) (*WebhooksGetOKHeaders, error)
+	WebhooksRegenerateSecret(ctx context.Context, params WebhooksRegenerateSecretParams, options ...RequestOption) (*WebhooksGetOKHeaders, error)
 	// WebhooksTest invokes Webhooks_test operation.
 	//
 	// Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer.
 	// Does not change the endpoint's failure state. Needs the webhooks:test scope.
 	//
 	// POST /webhooks/{webhookId}/test
-	WebhooksTest(ctx context.Context, request *TestWebhookInput, params WebhooksTestParams) (*WebhookTestResult, error)
+	WebhooksTest(ctx context.Context, request *TestWebhookInput, params WebhooksTestParams, options ...RequestOption) (*WebhookTestResult, error)
 	// WebhooksUpdate invokes Webhooks_update operation.
 	//
 	// Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write.
 	//
 	// PATCH /webhooks/{webhookId}
-	WebhooksUpdate(ctx context.Context, request *UpdateWebhookInput, params WebhooksUpdateParams) (*WebhooksGetOKHeaders, error)
+	WebhooksUpdate(ctx context.Context, request *UpdateWebhookInput, params WebhooksUpdateParams, options ...RequestOption) (*WebhooksGetOKHeaders, error)
 	// WorkspaceControlGroupReport invokes Workspace_controlGroupReport operation.
 	//
 	// Read the Control group report (ADR 0163): per period, the Contacts held back from every marketing
@@ -1336,7 +1395,7 @@ type Invoker interface {
 	// changes its share, in the console.
 	//
 	// GET /workspace/control-group-report
-	WorkspaceControlGroupReport(ctx context.Context) (*ControlGroupReport, error)
+	WorkspaceControlGroupReport(ctx context.Context, options ...RequestOption) (*ControlGroupReport, error)
 	// WorkspaceGet invokes Workspace_get operation.
 	//
 	// Read the Workspace the token acts in: its name, postal address, confirmed opt-in, Engagement
@@ -1351,7 +1410,7 @@ type Invoker interface {
 	// default.
 	//
 	// GET /workspace
-	WorkspaceGet(ctx context.Context) (*WorkspaceResourceHeaders, error)
+	WorkspaceGet(ctx context.Context, options ...RequestOption) (*WorkspaceResourceHeaders, error)
 	// WorkspaceSendingRules invokes Workspace_sendingRules operation.
 	//
 	// Read the Workspace's sending rules (ADR 0134, ADR 0137), to explain a marketing message that waits
@@ -1360,7 +1419,7 @@ type Invoker interface {
 	// only a person changes them, in the console's Workspace settings.
 	//
 	// GET /workspace/sending-rules
-	WorkspaceSendingRules(ctx context.Context) (*SendingRules, error)
+	WorkspaceSendingRules(ctx context.Context, options ...RequestOption) (*SendingRules, error)
 }
 
 // Client implements OAS client.
@@ -1388,20 +1447,22 @@ func NewClient(serverURL string, sec SecuritySource, opts ...ClientOption) (*Cli
 		baseClient: c,
 	}, nil
 }
-
-type serverURLKey struct{}
-
-// WithServerURL sets context key to override server URL.
-func WithServerURL(ctx context.Context, u *url.URL) context.Context {
-	return context.WithValue(ctx, serverURLKey{}, u)
+func (c *Client) onRequest(ctx context.Context, req *http.Request) error {
+	for _, fn := range c.cfg.RequestEditors {
+		if err := fn(ctx, req); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
-func (c *Client) requestURL(ctx context.Context) *url.URL {
-	u, ok := ctx.Value(serverURLKey{}).(*url.URL)
-	if !ok {
-		return c.serverURL
+func (c *Client) onResponse(ctx context.Context, resp *http.Response) error {
+	for _, fn := range c.cfg.ResponseEditors {
+		if err := fn(ctx, resp); err != nil {
+			return err
+		}
 	}
-	return u
+	return nil
 }
 
 // AttentionGet invokes Attention_get operation.
@@ -1409,12 +1470,12 @@ func (c *Client) requestURL(ctx context.Context) *url.URL {
 // Read what needs attention in the Workspace, most urgent first.
 //
 // GET /attention
-func (c *Client) AttentionGet(ctx context.Context) (*AttentionList, error) {
-	res, err := c.sendAttentionGet(ctx)
+func (c *Client) AttentionGet(ctx context.Context, options ...RequestOption) (*AttentionList, error) {
+	res, err := c.sendAttentionGet(ctx, options...)
 	return res, err
 }
 
-func (c *Client) sendAttentionGet(ctx context.Context) (res *AttentionList, err error) {
+func (c *Client) sendAttentionGet(ctx context.Context, requestOptions ...RequestOption) (res *AttentionList, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Attention_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -1449,8 +1510,18 @@ func (c *Client) sendAttentionGet(ctx context.Context) (res *AttentionList, err 
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/attention"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -1494,8 +1565,16 @@ func (c *Client) sendAttentionGet(ctx context.Context) (res *AttentionList, err 
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -1507,6 +1586,14 @@ func (c *Client) sendAttentionGet(ctx context.Context) (res *AttentionList, err 
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeAttentionGetResponse(resp)
@@ -1522,12 +1609,12 @@ func (c *Client) sendAttentionGet(ctx context.Context) (res *AttentionList, err 
 // List the Workspace's Audit log, newest first (Enterprise; needs the `audit:read` scope).
 //
 // GET /audit-entries
-func (c *Client) AuditEntriesList(ctx context.Context, params AuditEntriesListParams) (*AuditEntryList, error) {
-	res, err := c.sendAuditEntriesList(ctx, params)
+func (c *Client) AuditEntriesList(ctx context.Context, params AuditEntriesListParams, options ...RequestOption) (*AuditEntryList, error) {
+	res, err := c.sendAuditEntriesList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendAuditEntriesList(ctx context.Context, params AuditEntriesListParams) (res *AuditEntryList, err error) {
+func (c *Client) sendAuditEntriesList(ctx context.Context, params AuditEntriesListParams, requestOptions ...RequestOption) (res *AuditEntryList, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("AuditEntries_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -1562,8 +1649,18 @@ func (c *Client) sendAuditEntriesList(ctx context.Context, params AuditEntriesLi
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/audit-entries"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -1636,7 +1733,7 @@ func (c *Client) sendAuditEntriesList(ctx context.Context, params AuditEntriesLi
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.ActorId.Get(); ok {
+			if val, ok := params.ActorID.Get(); ok {
 				return e.EncodeValue(conv.StringToString(val))
 			}
 			return nil
@@ -1687,7 +1784,7 @@ func (c *Client) sendAuditEntriesList(ctx context.Context, params AuditEntriesLi
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.TargetId.Get(); ok {
+			if val, ok := params.TargetID.Get(); ok {
 				return e.EncodeValue(conv.StringToString(val))
 			}
 			return nil
@@ -1721,7 +1818,7 @@ func (c *Client) sendAuditEntriesList(ctx context.Context, params AuditEntriesLi
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.RequestId.Get(); ok {
+			if val, ok := params.RequestID.Get(); ok {
 				return e.EncodeValue(conv.StringToString(val))
 			}
 			return nil
@@ -1804,8 +1901,16 @@ func (c *Client) sendAuditEntriesList(ctx context.Context, params AuditEntriesLi
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -1817,6 +1922,14 @@ func (c *Client) sendAuditEntriesList(ctx context.Context, params AuditEntriesLi
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeAuditEntriesListResponse(resp)
@@ -1834,12 +1947,12 @@ func (c *Client) sendAuditEntriesList(ctx context.Context, params AuditEntriesLi
 // none.
 //
 // POST /initial-tokens
-func (c *Client) AuthInitialTokensCreate(ctx context.Context, request *CreateApiTokenInput) (*CreateApiTokenResponseHeaders, error) {
-	res, err := c.sendAuthInitialTokensCreate(ctx, request)
+func (c *Client) AuthInitialTokensCreate(ctx context.Context, request *CreateAPITokenInput, options ...RequestOption) (*CreateAPITokenResponseHeaders, error) {
+	res, err := c.sendAuthInitialTokensCreate(ctx, request, options...)
 	return res, err
 }
 
-func (c *Client) sendAuthInitialTokensCreate(ctx context.Context, request *CreateApiTokenInput) (res *CreateApiTokenResponseHeaders, err error) {
+func (c *Client) sendAuthInitialTokensCreate(ctx context.Context, request *CreateAPITokenInput, requestOptions ...RequestOption) (res *CreateAPITokenResponseHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Auth_initialTokensCreate"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -1874,8 +1987,18 @@ func (c *Client) sendAuthInitialTokensCreate(ctx context.Context, request *Creat
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/initial-tokens"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -1922,8 +2045,16 @@ func (c *Client) sendAuthInitialTokensCreate(ctx context.Context, request *Creat
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -1935,6 +2066,14 @@ func (c *Client) sendAuthInitialTokensCreate(ctx context.Context, request *Creat
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeAuthInitialTokensCreateResponse(resp)
@@ -1950,12 +2089,12 @@ func (c *Client) sendAuthInitialTokensCreate(ctx context.Context, request *Creat
 // Read the API token the call is made with: its name, scopes and when it was last used.
 //
 // GET /me
-func (c *Client) AuthMeGet(ctx context.Context) (*ApiTokenInfo, error) {
-	res, err := c.sendAuthMeGet(ctx)
+func (c *Client) AuthMeGet(ctx context.Context, options ...RequestOption) (*APITokenInfo, error) {
+	res, err := c.sendAuthMeGet(ctx, options...)
 	return res, err
 }
 
-func (c *Client) sendAuthMeGet(ctx context.Context) (res *ApiTokenInfo, err error) {
+func (c *Client) sendAuthMeGet(ctx context.Context, requestOptions ...RequestOption) (res *APITokenInfo, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Auth_meGet"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -1990,8 +2129,18 @@ func (c *Client) sendAuthMeGet(ctx context.Context) (res *ApiTokenInfo, err erro
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/me"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -2035,8 +2184,16 @@ func (c *Client) sendAuthMeGet(ctx context.Context) (res *ApiTokenInfo, err erro
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -2048,6 +2205,14 @@ func (c *Client) sendAuthMeGet(ctx context.Context) (res *ApiTokenInfo, err erro
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeAuthMeGetResponse(resp)
@@ -2063,12 +2228,12 @@ func (c *Client) sendAuthMeGet(ctx context.Context) (res *ApiTokenInfo, err erro
 // Create an API token for the Workspace; its secret is shown once, in this answer.
 //
 // POST /tokens
-func (c *Client) AuthTokensCreate(ctx context.Context, request *CreateApiTokenInput, params AuthTokensCreateParams) (*CreateApiTokenResponseHeaders, error) {
-	res, err := c.sendAuthTokensCreate(ctx, request, params)
+func (c *Client) AuthTokensCreate(ctx context.Context, request *CreateAPITokenInput, params AuthTokensCreateParams, options ...RequestOption) (*CreateAPITokenResponseHeaders, error) {
+	res, err := c.sendAuthTokensCreate(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendAuthTokensCreate(ctx context.Context, request *CreateApiTokenInput, params AuthTokensCreateParams) (res *CreateApiTokenResponseHeaders, err error) {
+func (c *Client) sendAuthTokensCreate(ctx context.Context, request *CreateAPITokenInput, params AuthTokensCreateParams, requestOptions ...RequestOption) (res *CreateAPITokenResponseHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Auth_tokensCreate"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -2103,8 +2268,18 @@ func (c *Client) sendAuthTokensCreate(ctx context.Context, request *CreateApiTok
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/tokens"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -2168,8 +2343,16 @@ func (c *Client) sendAuthTokensCreate(ctx context.Context, request *CreateApiTok
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -2181,6 +2364,14 @@ func (c *Client) sendAuthTokensCreate(ctx context.Context, request *CreateApiTok
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeAuthTokensCreateResponse(resp)
@@ -2196,12 +2387,12 @@ func (c *Client) sendAuthTokensCreate(ctx context.Context, request *CreateApiTok
 // Revoke and delete an API token of the Workspace by id.
 //
 // DELETE /tokens/{tokenId}
-func (c *Client) AuthTokensDelete(ctx context.Context, params AuthTokensDeleteParams) error {
-	_, err := c.sendAuthTokensDelete(ctx, params)
+func (c *Client) AuthTokensDelete(ctx context.Context, params AuthTokensDeleteParams, options ...RequestOption) error {
+	_, err := c.sendAuthTokensDelete(ctx, params, options...)
 	return err
 }
 
-func (c *Client) sendAuthTokensDelete(ctx context.Context, params AuthTokensDeleteParams) (res *AuthTokensDeleteNoContent, err error) {
+func (c *Client) sendAuthTokensDelete(ctx context.Context, params AuthTokensDeleteParams, requestOptions ...RequestOption) (res *AuthTokensDeleteNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Auth_tokensDelete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
@@ -2236,8 +2427,18 @@ func (c *Client) sendAuthTokensDelete(ctx context.Context, params AuthTokensDele
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/tokens/"
 	{
@@ -2248,7 +2449,7 @@ func (c *Client) sendAuthTokensDelete(ctx context.Context, params AuthTokensDele
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.TokenId); true {
+			if unwrapped := string(params.TokenID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -2302,8 +2503,16 @@ func (c *Client) sendAuthTokensDelete(ctx context.Context, params AuthTokensDele
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -2315,6 +2524,14 @@ func (c *Client) sendAuthTokensDelete(ctx context.Context, params AuthTokensDele
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeAuthTokensDeleteResponse(resp)
@@ -2331,12 +2548,12 @@ func (c *Client) sendAuthTokensDelete(ctx context.Context, params AuthTokensDele
 // its secret.
 //
 // GET /tokens/{tokenId}
-func (c *Client) AuthTokensGet(ctx context.Context, params AuthTokensGetParams) (*ApiTokenInfo, error) {
-	res, err := c.sendAuthTokensGet(ctx, params)
+func (c *Client) AuthTokensGet(ctx context.Context, params AuthTokensGetParams, options ...RequestOption) (*APITokenInfo, error) {
+	res, err := c.sendAuthTokensGet(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendAuthTokensGet(ctx context.Context, params AuthTokensGetParams) (res *ApiTokenInfo, err error) {
+func (c *Client) sendAuthTokensGet(ctx context.Context, params AuthTokensGetParams, requestOptions ...RequestOption) (res *APITokenInfo, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Auth_tokensGet"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -2371,8 +2588,18 @@ func (c *Client) sendAuthTokensGet(ctx context.Context, params AuthTokensGetPara
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/tokens/"
 	{
@@ -2383,7 +2610,7 @@ func (c *Client) sendAuthTokensGet(ctx context.Context, params AuthTokensGetPara
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.TokenId); true {
+			if unwrapped := string(params.TokenID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -2437,8 +2664,16 @@ func (c *Client) sendAuthTokensGet(ctx context.Context, params AuthTokensGetPara
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -2450,6 +2685,14 @@ func (c *Client) sendAuthTokensGet(ctx context.Context, params AuthTokensGetPara
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeAuthTokensGetResponse(resp)
@@ -2465,12 +2708,12 @@ func (c *Client) sendAuthTokensGet(ctx context.Context, params AuthTokensGetPara
 // List the Workspace's API tokens, newest first, a page at a time.
 //
 // GET /tokens
-func (c *Client) AuthTokensList(ctx context.Context, params AuthTokensListParams) (*ApiTokenList, error) {
-	res, err := c.sendAuthTokensList(ctx, params)
+func (c *Client) AuthTokensList(ctx context.Context, params AuthTokensListParams, options ...RequestOption) (*APITokenList, error) {
+	res, err := c.sendAuthTokensList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendAuthTokensList(ctx context.Context, params AuthTokensListParams) (res *ApiTokenList, err error) {
+func (c *Client) sendAuthTokensList(ctx context.Context, params AuthTokensListParams, requestOptions ...RequestOption) (res *APITokenList, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Auth_tokensList"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -2505,8 +2748,18 @@ func (c *Client) sendAuthTokensList(ctx context.Context, params AuthTokensListPa
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/tokens"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -2588,8 +2841,16 @@ func (c *Client) sendAuthTokensList(ctx context.Context, params AuthTokensListPa
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -2601,6 +2862,14 @@ func (c *Client) sendAuthTokensList(ctx context.Context, params AuthTokensListPa
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeAuthTokensListResponse(resp)
@@ -2616,12 +2885,12 @@ func (c *Client) sendAuthTokensList(ctx context.Context, params AuthTokensListPa
 // Preview one Contact's path through a draft or live Automation without running it.
 //
 // POST /automations/{automationId}/path-preview
-func (c *Client) AutomationPathPreviewsPreview(ctx context.Context, request *PathPreviewInput, params AutomationPathPreviewsPreviewParams) (*PathPreviewResult, error) {
-	res, err := c.sendAutomationPathPreviewsPreview(ctx, request, params)
+func (c *Client) AutomationPathPreviewsPreview(ctx context.Context, request *PathPreviewInput, params AutomationPathPreviewsPreviewParams, options ...RequestOption) (*PathPreviewResult, error) {
+	res, err := c.sendAutomationPathPreviewsPreview(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendAutomationPathPreviewsPreview(ctx context.Context, request *PathPreviewInput, params AutomationPathPreviewsPreviewParams) (res *PathPreviewResult, err error) {
+func (c *Client) sendAutomationPathPreviewsPreview(ctx context.Context, request *PathPreviewInput, params AutomationPathPreviewsPreviewParams, requestOptions ...RequestOption) (res *PathPreviewResult, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("AutomationPathPreviews_preview"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -2656,8 +2925,18 @@ func (c *Client) sendAutomationPathPreviewsPreview(ctx context.Context, request 
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/automations/"
 	{
@@ -2668,7 +2947,7 @@ func (c *Client) sendAutomationPathPreviewsPreview(ctx context.Context, request 
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.AutomationId); true {
+			if unwrapped := string(params.AutomationID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -2726,8 +3005,16 @@ func (c *Client) sendAutomationPathPreviewsPreview(ctx context.Context, request 
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -2739,6 +3026,14 @@ func (c *Client) sendAutomationPathPreviewsPreview(ctx context.Context, request 
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeAutomationPathPreviewsPreviewResponse(resp)
@@ -2756,12 +3051,12 @@ func (c *Client) sendAutomationPathPreviewsPreview(ctx context.Context, request 
 // an active rule enrolls contacts in it (`usedBy` names them).
 //
 // POST /automations/{automationId}/archive
-func (c *Client) AutomationsArchive(ctx context.Context, params AutomationsArchiveParams) (*AutomationsGetOKHeaders, error) {
-	res, err := c.sendAutomationsArchive(ctx, params)
+func (c *Client) AutomationsArchive(ctx context.Context, params AutomationsArchiveParams, options ...RequestOption) (*AutomationsGetOKHeaders, error) {
+	res, err := c.sendAutomationsArchive(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendAutomationsArchive(ctx context.Context, params AutomationsArchiveParams) (res *AutomationsGetOKHeaders, err error) {
+func (c *Client) sendAutomationsArchive(ctx context.Context, params AutomationsArchiveParams, requestOptions ...RequestOption) (res *AutomationsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Automations_archive"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -2796,8 +3091,18 @@ func (c *Client) sendAutomationsArchive(ctx context.Context, params AutomationsA
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/automations/"
 	{
@@ -2808,7 +3113,7 @@ func (c *Client) sendAutomationsArchive(ctx context.Context, params AutomationsA
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.AutomationId); true {
+			if unwrapped := string(params.AutomationID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -2880,8 +3185,16 @@ func (c *Client) sendAutomationsArchive(ctx context.Context, params AutomationsA
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -2893,6 +3206,14 @@ func (c *Client) sendAutomationsArchive(ctx context.Context, params AutomationsA
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeAutomationsArchiveResponse(resp)
@@ -2908,12 +3229,12 @@ func (c *Client) sendAutomationsArchive(ctx context.Context, params AutomationsA
 // Create an inactive Automation. Selecting a Segment Trigger also requires segments:read.
 //
 // POST /automations
-func (c *Client) AutomationsCreate(ctx context.Context, request *CreateAutomationInput, params AutomationsCreateParams) (*AutomationResourceHeaders, error) {
-	res, err := c.sendAutomationsCreate(ctx, request, params)
+func (c *Client) AutomationsCreate(ctx context.Context, request *CreateAutomationInput, params AutomationsCreateParams, options ...RequestOption) (*AutomationResourceHeaders, error) {
+	res, err := c.sendAutomationsCreate(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendAutomationsCreate(ctx context.Context, request *CreateAutomationInput, params AutomationsCreateParams) (res *AutomationResourceHeaders, err error) {
+func (c *Client) sendAutomationsCreate(ctx context.Context, request *CreateAutomationInput, params AutomationsCreateParams, requestOptions ...RequestOption) (res *AutomationResourceHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Automations_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -2948,8 +3269,18 @@ func (c *Client) sendAutomationsCreate(ctx context.Context, request *CreateAutom
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/automations"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -3013,8 +3344,16 @@ func (c *Client) sendAutomationsCreate(ctx context.Context, request *CreateAutom
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -3026,6 +3365,14 @@ func (c *Client) sendAutomationsCreate(ctx context.Context, request *CreateAutom
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeAutomationsCreateResponse(resp)
@@ -3044,12 +3391,12 @@ func (c *Client) sendAutomationsCreate(ctx context.Context, request *CreateAutom
 // automations:write. 409 when it is archived.
 //
 // POST /automations/{automationId}/deactivate
-func (c *Client) AutomationsDeactivate(ctx context.Context, params AutomationsDeactivateParams) (*AutomationsGetOKHeaders, error) {
-	res, err := c.sendAutomationsDeactivate(ctx, params)
+func (c *Client) AutomationsDeactivate(ctx context.Context, params AutomationsDeactivateParams, options ...RequestOption) (*AutomationsGetOKHeaders, error) {
+	res, err := c.sendAutomationsDeactivate(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendAutomationsDeactivate(ctx context.Context, params AutomationsDeactivateParams) (res *AutomationsGetOKHeaders, err error) {
+func (c *Client) sendAutomationsDeactivate(ctx context.Context, params AutomationsDeactivateParams, requestOptions ...RequestOption) (res *AutomationsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Automations_deactivate"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -3084,8 +3431,18 @@ func (c *Client) sendAutomationsDeactivate(ctx context.Context, params Automatio
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/automations/"
 	{
@@ -3096,7 +3453,7 @@ func (c *Client) sendAutomationsDeactivate(ctx context.Context, params Automatio
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.AutomationId); true {
+			if unwrapped := string(params.AutomationID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -3168,8 +3525,16 @@ func (c *Client) sendAutomationsDeactivate(ctx context.Context, params Automatio
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -3181,6 +3546,14 @@ func (c *Client) sendAutomationsDeactivate(ctx context.Context, params Automatio
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeAutomationsDeactivateResponse(resp)
@@ -3196,12 +3569,12 @@ func (c *Client) sendAutomationsDeactivate(ctx context.Context, params Automatio
 // Get a resource by ID. The answer's `ETag` is its Revision.
 //
 // GET /automations/{automationId}
-func (c *Client) AutomationsGet(ctx context.Context, params AutomationsGetParams) (*AutomationsGetOKHeaders, error) {
-	res, err := c.sendAutomationsGet(ctx, params)
+func (c *Client) AutomationsGet(ctx context.Context, params AutomationsGetParams, options ...RequestOption) (*AutomationsGetOKHeaders, error) {
+	res, err := c.sendAutomationsGet(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendAutomationsGet(ctx context.Context, params AutomationsGetParams) (res *AutomationsGetOKHeaders, err error) {
+func (c *Client) sendAutomationsGet(ctx context.Context, params AutomationsGetParams, requestOptions ...RequestOption) (res *AutomationsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Automations_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -3236,8 +3609,18 @@ func (c *Client) sendAutomationsGet(ctx context.Context, params AutomationsGetPa
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/automations/"
 	{
@@ -3248,7 +3631,7 @@ func (c *Client) sendAutomationsGet(ctx context.Context, params AutomationsGetPa
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.AutomationId); true {
+			if unwrapped := string(params.AutomationID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -3302,8 +3685,16 @@ func (c *Client) sendAutomationsGet(ctx context.Context, params AutomationsGetPa
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -3315,6 +3706,14 @@ func (c *Client) sendAutomationsGet(ctx context.Context, params AutomationsGetPa
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeAutomationsGetResponse(resp)
@@ -3330,12 +3729,12 @@ func (c *Client) sendAutomationsGet(ctx context.Context, params AutomationsGetPa
 // List resources, newest first, a page at a time (ADR 0222).
 //
 // GET /automations
-func (c *Client) AutomationsList(ctx context.Context, params AutomationsListParams) (*AutomationList, error) {
-	res, err := c.sendAutomationsList(ctx, params)
+func (c *Client) AutomationsList(ctx context.Context, params AutomationsListParams, options ...RequestOption) (*AutomationList, error) {
+	res, err := c.sendAutomationsList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendAutomationsList(ctx context.Context, params AutomationsListParams) (res *AutomationList, err error) {
+func (c *Client) sendAutomationsList(ctx context.Context, params AutomationsListParams, requestOptions ...RequestOption) (res *AutomationList, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Automations_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -3370,8 +3769,18 @@ func (c *Client) sendAutomationsList(ctx context.Context, params AutomationsList
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/automations"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -3470,8 +3879,16 @@ func (c *Client) sendAutomationsList(ctx context.Context, params AutomationsList
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -3484,6 +3901,14 @@ func (c *Client) sendAutomationsList(ctx context.Context, params AutomationsList
 		_ = body.Close()
 	}()
 
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
 	stage = "DecodeResponse"
 	result, err := decodeAutomationsListResponse(resp)
 	if err != nil {
@@ -3493,17 +3918,17 @@ func (c *Client) sendAutomationsList(ctx context.Context, params AutomationsList
 	return result, nil
 }
 
-// AutomationsPreviewHttpStep invokes Automations_previewHttpStep operation.
+// AutomationsPreviewHTTPStep invokes Automations_previewHttpStep operation.
 //
 // Render an HTTP step's body for a Contact and validate it, calling nothing.
 //
 // POST /http-step-previews
-func (c *Client) AutomationsPreviewHttpStep(ctx context.Context, request *DryRunHttpStepInput) (*DryRunHttpStepResult, error) {
-	res, err := c.sendAutomationsPreviewHttpStep(ctx, request)
+func (c *Client) AutomationsPreviewHTTPStep(ctx context.Context, request *DryRunHTTPStepInput, options ...RequestOption) (*DryRunHTTPStepResult, error) {
+	res, err := c.sendAutomationsPreviewHTTPStep(ctx, request, options...)
 	return res, err
 }
 
-func (c *Client) sendAutomationsPreviewHttpStep(ctx context.Context, request *DryRunHttpStepInput) (res *DryRunHttpStepResult, err error) {
+func (c *Client) sendAutomationsPreviewHTTPStep(ctx context.Context, request *DryRunHTTPStepInput, requestOptions ...RequestOption) (res *DryRunHTTPStepResult, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Automations_previewHttpStep"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -3523,7 +3948,7 @@ func (c *Client) sendAutomationsPreviewHttpStep(ctx context.Context, request *Dr
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, AutomationsPreviewHttpStepOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, AutomationsPreviewHTTPStepOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -3538,8 +3963,18 @@ func (c *Client) sendAutomationsPreviewHttpStep(ctx context.Context, request *Dr
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/http-step-previews"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -3549,7 +3984,7 @@ func (c *Client) sendAutomationsPreviewHttpStep(ctx context.Context, request *Dr
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
-	if err := encodeAutomationsPreviewHttpStepRequest(request, r); err != nil {
+	if err := encodeAutomationsPreviewHTTPStepRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
 	}
 
@@ -3558,7 +3993,7 @@ func (c *Client) sendAutomationsPreviewHttpStep(ctx context.Context, request *Dr
 		var satisfied bitset
 		{
 			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, AutomationsPreviewHttpStepOperation, r); {
+			switch err := c.securityBearerAuth(ctx, AutomationsPreviewHTTPStepOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -3586,8 +4021,16 @@ func (c *Client) sendAutomationsPreviewHttpStep(ctx context.Context, request *Dr
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -3600,8 +4043,16 @@ func (c *Client) sendAutomationsPreviewHttpStep(ctx context.Context, request *Dr
 		_ = body.Close()
 	}()
 
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
 	stage = "DecodeResponse"
-	result, err := decodeAutomationsPreviewHttpStepResponse(resp)
+	result, err := decodeAutomationsPreviewHTTPStepResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -3625,12 +4076,12 @@ func (c *Client) sendAutomationsPreviewHttpStep(ctx context.Context, request *Dr
 // a step through a test inbox is never refused. Needs the automations:publish scope.
 //
 // POST /automations/{automationId}/publish
-func (c *Client) AutomationsPublish(ctx context.Context, params AutomationsPublishParams) (*AutomationsGetOKHeaders, error) {
-	res, err := c.sendAutomationsPublish(ctx, params)
+func (c *Client) AutomationsPublish(ctx context.Context, params AutomationsPublishParams, options ...RequestOption) (*AutomationsGetOKHeaders, error) {
+	res, err := c.sendAutomationsPublish(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendAutomationsPublish(ctx context.Context, params AutomationsPublishParams) (res *AutomationsGetOKHeaders, err error) {
+func (c *Client) sendAutomationsPublish(ctx context.Context, params AutomationsPublishParams, requestOptions ...RequestOption) (res *AutomationsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Automations_publish"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -3665,8 +4116,18 @@ func (c *Client) sendAutomationsPublish(ctx context.Context, params AutomationsP
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/automations/"
 	{
@@ -3677,7 +4138,7 @@ func (c *Client) sendAutomationsPublish(ctx context.Context, params AutomationsP
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.AutomationId); true {
+			if unwrapped := string(params.AutomationID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -3760,8 +4221,16 @@ func (c *Client) sendAutomationsPublish(ctx context.Context, params AutomationsP
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -3773,6 +4242,14 @@ func (c *Client) sendAutomationsPublish(ctx context.Context, params AutomationsP
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeAutomationsPublishResponse(resp)
@@ -3793,12 +4270,12 @@ func (c *Client) sendAutomationsPublish(ctx context.Context, params AutomationsP
 // 0192). Needs the automations:read scope.
 //
 // GET /automations/{automationId}/report
-func (c *Client) AutomationsReport(ctx context.Context, params AutomationsReportParams) (*AutomationReport, error) {
-	res, err := c.sendAutomationsReport(ctx, params)
+func (c *Client) AutomationsReport(ctx context.Context, params AutomationsReportParams, options ...RequestOption) (*AutomationReport, error) {
+	res, err := c.sendAutomationsReport(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendAutomationsReport(ctx context.Context, params AutomationsReportParams) (res *AutomationReport, err error) {
+func (c *Client) sendAutomationsReport(ctx context.Context, params AutomationsReportParams, requestOptions ...RequestOption) (res *AutomationReport, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Automations_report"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -3833,8 +4310,18 @@ func (c *Client) sendAutomationsReport(ctx context.Context, params AutomationsRe
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/automations/"
 	{
@@ -3845,7 +4332,7 @@ func (c *Client) sendAutomationsReport(ctx context.Context, params AutomationsRe
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.AutomationId); true {
+			if unwrapped := string(params.AutomationID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -3938,8 +4425,16 @@ func (c *Client) sendAutomationsReport(ctx context.Context, params AutomationsRe
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -3951,6 +4446,14 @@ func (c *Client) sendAutomationsReport(ctx context.Context, params AutomationsRe
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeAutomationsReportResponse(resp)
@@ -3967,12 +4470,12 @@ func (c *Client) sendAutomationsReport(ctx context.Context, params AutomationsRe
 // no draft or nothing is live, or when the automation is archived. Needs the automations:write scope.
 //
 // POST /automations/{automationId}/revert
-func (c *Client) AutomationsRevert(ctx context.Context, params AutomationsRevertParams) (*AutomationsGetOKHeaders, error) {
-	res, err := c.sendAutomationsRevert(ctx, params)
+func (c *Client) AutomationsRevert(ctx context.Context, params AutomationsRevertParams, options ...RequestOption) (*AutomationsGetOKHeaders, error) {
+	res, err := c.sendAutomationsRevert(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendAutomationsRevert(ctx context.Context, params AutomationsRevertParams) (res *AutomationsGetOKHeaders, err error) {
+func (c *Client) sendAutomationsRevert(ctx context.Context, params AutomationsRevertParams, requestOptions ...RequestOption) (res *AutomationsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Automations_revert"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -4007,8 +4510,18 @@ func (c *Client) sendAutomationsRevert(ctx context.Context, params AutomationsRe
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/automations/"
 	{
@@ -4019,7 +4532,7 @@ func (c *Client) sendAutomationsRevert(ctx context.Context, params AutomationsRe
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.AutomationId); true {
+			if unwrapped := string(params.AutomationID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -4102,8 +4615,16 @@ func (c *Client) sendAutomationsRevert(ctx context.Context, params AutomationsRe
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -4115,6 +4636,14 @@ func (c *Client) sendAutomationsRevert(ctx context.Context, params AutomationsRe
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeAutomationsRevertResponse(resp)
@@ -4134,12 +4663,12 @@ func (c *Client) sendAutomationsRevert(ctx context.Context, params AutomationsRe
 // no mcp:send. Needs the automations:read scope.
 //
 // GET /automations/{automationId}/review
-func (c *Client) AutomationsReview(ctx context.Context, params AutomationsReviewParams) (*AutomationDraftReview, error) {
-	res, err := c.sendAutomationsReview(ctx, params)
+func (c *Client) AutomationsReview(ctx context.Context, params AutomationsReviewParams, options ...RequestOption) (*AutomationDraftReview, error) {
+	res, err := c.sendAutomationsReview(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendAutomationsReview(ctx context.Context, params AutomationsReviewParams) (res *AutomationDraftReview, err error) {
+func (c *Client) sendAutomationsReview(ctx context.Context, params AutomationsReviewParams, requestOptions ...RequestOption) (res *AutomationDraftReview, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Automations_review"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -4174,8 +4703,18 @@ func (c *Client) sendAutomationsReview(ctx context.Context, params AutomationsRe
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/automations/"
 	{
@@ -4186,7 +4725,7 @@ func (c *Client) sendAutomationsReview(ctx context.Context, params AutomationsRe
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.AutomationId); true {
+			if unwrapped := string(params.AutomationID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -4241,8 +4780,16 @@ func (c *Client) sendAutomationsReview(ctx context.Context, params AutomationsRe
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -4254,6 +4801,14 @@ func (c *Client) sendAutomationsReview(ctx context.Context, params AutomationsRe
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeAutomationsReviewResponse(resp)
@@ -4270,12 +4825,12 @@ func (c *Client) sendAutomationsReview(ctx context.Context, params AutomationsRe
 // again.
 //
 // POST /automations/{automationId}/unarchive
-func (c *Client) AutomationsUnarchive(ctx context.Context, params AutomationsUnarchiveParams) (*AutomationsGetOKHeaders, error) {
-	res, err := c.sendAutomationsUnarchive(ctx, params)
+func (c *Client) AutomationsUnarchive(ctx context.Context, params AutomationsUnarchiveParams, options ...RequestOption) (*AutomationsGetOKHeaders, error) {
+	res, err := c.sendAutomationsUnarchive(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendAutomationsUnarchive(ctx context.Context, params AutomationsUnarchiveParams) (res *AutomationsGetOKHeaders, err error) {
+func (c *Client) sendAutomationsUnarchive(ctx context.Context, params AutomationsUnarchiveParams, requestOptions ...RequestOption) (res *AutomationsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Automations_unarchive"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -4310,8 +4865,18 @@ func (c *Client) sendAutomationsUnarchive(ctx context.Context, params Automation
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/automations/"
 	{
@@ -4322,7 +4887,7 @@ func (c *Client) sendAutomationsUnarchive(ctx context.Context, params Automation
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.AutomationId); true {
+			if unwrapped := string(params.AutomationID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -4394,8 +4959,16 @@ func (c *Client) sendAutomationsUnarchive(ctx context.Context, params Automation
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -4407,6 +4980,14 @@ func (c *Client) sendAutomationsUnarchive(ctx context.Context, params Automation
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeAutomationsUnarchiveResponse(resp)
@@ -4422,12 +5003,12 @@ func (c *Client) sendAutomationsUnarchive(ctx context.Context, params Automation
 // Update an Automation draft. Sending a Segment Trigger also requires segments:read.
 //
 // PATCH /automations/{automationId}
-func (c *Client) AutomationsUpdate(ctx context.Context, request *UpdateAutomationInput, params AutomationsUpdateParams) (*AutomationsGetOKHeaders, error) {
-	res, err := c.sendAutomationsUpdate(ctx, request, params)
+func (c *Client) AutomationsUpdate(ctx context.Context, request *UpdateAutomationInput, params AutomationsUpdateParams, options ...RequestOption) (*AutomationsGetOKHeaders, error) {
+	res, err := c.sendAutomationsUpdate(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendAutomationsUpdate(ctx context.Context, request *UpdateAutomationInput, params AutomationsUpdateParams) (res *AutomationsGetOKHeaders, err error) {
+func (c *Client) sendAutomationsUpdate(ctx context.Context, request *UpdateAutomationInput, params AutomationsUpdateParams, requestOptions ...RequestOption) (res *AutomationsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Automations_update"),
 		semconv.HTTPRequestMethodKey.String("PATCH"),
@@ -4462,8 +5043,18 @@ func (c *Client) sendAutomationsUpdate(ctx context.Context, request *UpdateAutom
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/automations/"
 	{
@@ -4474,7 +5065,7 @@ func (c *Client) sendAutomationsUpdate(ctx context.Context, request *UpdateAutom
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.AutomationId); true {
+			if unwrapped := string(params.AutomationID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -4545,8 +5136,16 @@ func (c *Client) sendAutomationsUpdate(ctx context.Context, request *UpdateAutom
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -4558,6 +5157,14 @@ func (c *Client) sendAutomationsUpdate(ctx context.Context, request *UpdateAutom
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeAutomationsUpdateResponse(resp)
@@ -4576,12 +5183,12 @@ func (c *Client) sendAutomationsUpdate(ctx context.Context, request *UpdateAutom
 // instructions. Read-only: an agent never changes the Brand kit.
 //
 // GET /brand-kit
-func (c *Client) BrandKitGet(ctx context.Context) (*BrandKitResourceHeaders, error) {
-	res, err := c.sendBrandKitGet(ctx)
+func (c *Client) BrandKitGet(ctx context.Context, options ...RequestOption) (*BrandKitResourceHeaders, error) {
+	res, err := c.sendBrandKitGet(ctx, options...)
 	return res, err
 }
 
-func (c *Client) sendBrandKitGet(ctx context.Context) (res *BrandKitResourceHeaders, err error) {
+func (c *Client) sendBrandKitGet(ctx context.Context, requestOptions ...RequestOption) (res *BrandKitResourceHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("BrandKit_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -4616,8 +5223,18 @@ func (c *Client) sendBrandKitGet(ctx context.Context) (res *BrandKitResourceHead
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/brand-kit"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -4661,8 +5278,16 @@ func (c *Client) sendBrandKitGet(ctx context.Context) (res *BrandKitResourceHead
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -4674,6 +5299,14 @@ func (c *Client) sendBrandKitGet(ctx context.Context) (res *BrandKitResourceHead
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeBrandKitGetResponse(resp)
@@ -4691,12 +5324,12 @@ func (c *Client) sendBrandKitGet(ctx context.Context) (res *BrandKitResourceHead
 // archived (409). Archiving an archived broadcast changes nothing.
 //
 // POST /broadcasts/{broadcastId}/archive
-func (c *Client) BroadcastsArchive(ctx context.Context, params BroadcastsArchiveParams) (*BroadcastSummaryHeaders, error) {
-	res, err := c.sendBroadcastsArchive(ctx, params)
+func (c *Client) BroadcastsArchive(ctx context.Context, params BroadcastsArchiveParams, options ...RequestOption) (*BroadcastSummaryHeaders, error) {
+	res, err := c.sendBroadcastsArchive(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendBroadcastsArchive(ctx context.Context, params BroadcastsArchiveParams) (res *BroadcastSummaryHeaders, err error) {
+func (c *Client) sendBroadcastsArchive(ctx context.Context, params BroadcastsArchiveParams, requestOptions ...RequestOption) (res *BroadcastSummaryHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Broadcasts_archive"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -4731,8 +5364,18 @@ func (c *Client) sendBroadcastsArchive(ctx context.Context, params BroadcastsArc
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/broadcasts/"
 	{
@@ -4743,7 +5386,7 @@ func (c *Client) sendBroadcastsArchive(ctx context.Context, params BroadcastsArc
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.BroadcastId); true {
+			if unwrapped := string(params.BroadcastID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -4815,8 +5458,16 @@ func (c *Client) sendBroadcastsArchive(ctx context.Context, params BroadcastsArc
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -4828,6 +5479,14 @@ func (c *Client) sendBroadcastsArchive(ctx context.Context, params BroadcastsArc
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeBroadcastsArchiveResponse(resp)
@@ -4847,12 +5506,12 @@ func (c *Client) sendBroadcastsArchive(ctx context.Context, params BroadcastsArc
 // it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
 //
 // POST /broadcasts/{broadcastId}/cancel
-func (c *Client) BroadcastsCancel(ctx context.Context, params BroadcastsCancelParams) (*BroadcastSummaryHeaders, error) {
-	res, err := c.sendBroadcastsCancel(ctx, params)
+func (c *Client) BroadcastsCancel(ctx context.Context, params BroadcastsCancelParams, options ...RequestOption) (*BroadcastSummaryHeaders, error) {
+	res, err := c.sendBroadcastsCancel(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendBroadcastsCancel(ctx context.Context, params BroadcastsCancelParams) (res *BroadcastSummaryHeaders, err error) {
+func (c *Client) sendBroadcastsCancel(ctx context.Context, params BroadcastsCancelParams, requestOptions ...RequestOption) (res *BroadcastSummaryHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Broadcasts_cancel"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -4887,8 +5546,18 @@ func (c *Client) sendBroadcastsCancel(ctx context.Context, params BroadcastsCanc
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/broadcasts/"
 	{
@@ -4899,7 +5568,7 @@ func (c *Client) sendBroadcastsCancel(ctx context.Context, params BroadcastsCanc
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.BroadcastId); true {
+			if unwrapped := string(params.BroadcastID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -4971,8 +5640,16 @@ func (c *Client) sendBroadcastsCancel(ctx context.Context, params BroadcastsCanc
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -4984,6 +5661,14 @@ func (c *Client) sendBroadcastsCancel(ctx context.Context, params BroadcastsCanc
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeBroadcastsCancelResponse(resp)
@@ -5000,12 +5685,12 @@ func (c *Client) sendBroadcastsCancel(ctx context.Context, params BroadcastsCanc
 // content, which `/<channel>-broadcasts/{broadcastId}` answers. The answer's `ETag` is its Revision.
 //
 // GET /broadcasts/{broadcastId}
-func (c *Client) BroadcastsGet(ctx context.Context, params BroadcastsGetParams) (*BroadcastSummaryHeaders, error) {
-	res, err := c.sendBroadcastsGet(ctx, params)
+func (c *Client) BroadcastsGet(ctx context.Context, params BroadcastsGetParams, options ...RequestOption) (*BroadcastSummaryHeaders, error) {
+	res, err := c.sendBroadcastsGet(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendBroadcastsGet(ctx context.Context, params BroadcastsGetParams) (res *BroadcastSummaryHeaders, err error) {
+func (c *Client) sendBroadcastsGet(ctx context.Context, params BroadcastsGetParams, requestOptions ...RequestOption) (res *BroadcastSummaryHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Broadcasts_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -5040,8 +5725,18 @@ func (c *Client) sendBroadcastsGet(ctx context.Context, params BroadcastsGetPara
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/broadcasts/"
 	{
@@ -5052,7 +5747,7 @@ func (c *Client) sendBroadcastsGet(ctx context.Context, params BroadcastsGetPara
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.BroadcastId); true {
+			if unwrapped := string(params.BroadcastID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -5106,8 +5801,16 @@ func (c *Client) sendBroadcastsGet(ctx context.Context, params BroadcastsGetPara
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -5119,6 +5822,14 @@ func (c *Client) sendBroadcastsGet(ctx context.Context, params BroadcastsGetPara
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeBroadcastsGetResponse(resp)
@@ -5135,12 +5846,12 @@ func (c *Client) sendBroadcastsGet(ctx context.Context, params BroadcastsGetPara
 // at `/<channel>-broadcasts` (ADR 0330).
 //
 // GET /broadcasts
-func (c *Client) BroadcastsList(ctx context.Context, params BroadcastsListParams) (*BroadcastList, error) {
-	res, err := c.sendBroadcastsList(ctx, params)
+func (c *Client) BroadcastsList(ctx context.Context, params BroadcastsListParams, options ...RequestOption) (*BroadcastList, error) {
+	res, err := c.sendBroadcastsList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendBroadcastsList(ctx context.Context, params BroadcastsListParams) (res *BroadcastList, err error) {
+func (c *Client) sendBroadcastsList(ctx context.Context, params BroadcastsListParams, requestOptions ...RequestOption) (res *BroadcastList, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Broadcasts_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -5175,8 +5886,18 @@ func (c *Client) sendBroadcastsList(ctx context.Context, params BroadcastsListPa
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/broadcasts"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -5292,8 +6013,16 @@ func (c *Client) sendBroadcastsList(ctx context.Context, params BroadcastsListPa
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -5305,6 +6034,14 @@ func (c *Client) sendBroadcastsList(ctx context.Context, params BroadcastsListPa
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeBroadcastsListResponse(resp)
@@ -5321,12 +6058,12 @@ func (c *Client) sendBroadcastsList(ctx context.Context, params BroadcastsListPa
 // credited to the broadcast and its Revenue per recipient.
 //
 // GET /broadcasts/{broadcastId}/report
-func (c *Client) BroadcastsReport(ctx context.Context, params BroadcastsReportParams) (*BroadcastReport, error) {
-	res, err := c.sendBroadcastsReport(ctx, params)
+func (c *Client) BroadcastsReport(ctx context.Context, params BroadcastsReportParams, options ...RequestOption) (*BroadcastReport, error) {
+	res, err := c.sendBroadcastsReport(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendBroadcastsReport(ctx context.Context, params BroadcastsReportParams) (res *BroadcastReport, err error) {
+func (c *Client) sendBroadcastsReport(ctx context.Context, params BroadcastsReportParams, requestOptions ...RequestOption) (res *BroadcastReport, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Broadcasts_report"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -5361,8 +6098,18 @@ func (c *Client) sendBroadcastsReport(ctx context.Context, params BroadcastsRepo
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/broadcasts/"
 	{
@@ -5373,7 +6120,7 @@ func (c *Client) sendBroadcastsReport(ctx context.Context, params BroadcastsRepo
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.BroadcastId); true {
+			if unwrapped := string(params.BroadcastID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -5428,8 +6175,16 @@ func (c *Client) sendBroadcastsReport(ctx context.Context, params BroadcastsRepo
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -5441,6 +6196,14 @@ func (c *Client) sendBroadcastsReport(ctx context.Context, params BroadcastsRepo
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeBroadcastsReportResponse(resp)
@@ -5461,12 +6224,12 @@ func (c *Client) sendBroadcastsReport(ctx context.Context, params BroadcastsRepo
 // their own checks. Not send-class: over MCP no mcp:send.
 //
 // GET /broadcasts/{broadcastId}/review
-func (c *Client) BroadcastsReview(ctx context.Context, params BroadcastsReviewParams) (*BroadcastReview, error) {
-	res, err := c.sendBroadcastsReview(ctx, params)
+func (c *Client) BroadcastsReview(ctx context.Context, params BroadcastsReviewParams, options ...RequestOption) (*BroadcastReview, error) {
+	res, err := c.sendBroadcastsReview(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendBroadcastsReview(ctx context.Context, params BroadcastsReviewParams) (res *BroadcastReview, err error) {
+func (c *Client) sendBroadcastsReview(ctx context.Context, params BroadcastsReviewParams, requestOptions ...RequestOption) (res *BroadcastReview, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Broadcasts_review"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -5501,8 +6264,18 @@ func (c *Client) sendBroadcastsReview(ctx context.Context, params BroadcastsRevi
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/broadcasts/"
 	{
@@ -5513,7 +6286,7 @@ func (c *Client) sendBroadcastsReview(ctx context.Context, params BroadcastsRevi
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.BroadcastId); true {
+			if unwrapped := string(params.BroadcastID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -5568,8 +6341,16 @@ func (c *Client) sendBroadcastsReview(ctx context.Context, params BroadcastsRevi
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -5581,6 +6362,14 @@ func (c *Client) sendBroadcastsReview(ctx context.Context, params BroadcastsRevi
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeBroadcastsReviewResponse(resp)
@@ -5613,12 +6402,12 @@ func (c *Client) sendBroadcastsReview(ctx context.Context, params BroadcastsRevi
 // still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
 //
 // POST /broadcasts/{broadcastId}/schedule
-func (c *Client) BroadcastsSchedule(ctx context.Context, request *ScheduleBroadcastInput, params BroadcastsScheduleParams) (*BroadcastSummaryHeaders, error) {
-	res, err := c.sendBroadcastsSchedule(ctx, request, params)
+func (c *Client) BroadcastsSchedule(ctx context.Context, request *ScheduleBroadcastInput, params BroadcastsScheduleParams, options ...RequestOption) (*BroadcastSummaryHeaders, error) {
+	res, err := c.sendBroadcastsSchedule(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendBroadcastsSchedule(ctx context.Context, request *ScheduleBroadcastInput, params BroadcastsScheduleParams) (res *BroadcastSummaryHeaders, err error) {
+func (c *Client) sendBroadcastsSchedule(ctx context.Context, request *ScheduleBroadcastInput, params BroadcastsScheduleParams, requestOptions ...RequestOption) (res *BroadcastSummaryHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Broadcasts_schedule"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -5653,8 +6442,18 @@ func (c *Client) sendBroadcastsSchedule(ctx context.Context, request *ScheduleBr
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/broadcasts/"
 	{
@@ -5665,7 +6464,7 @@ func (c *Client) sendBroadcastsSchedule(ctx context.Context, request *ScheduleBr
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.BroadcastId); true {
+			if unwrapped := string(params.BroadcastID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -5751,8 +6550,16 @@ func (c *Client) sendBroadcastsSchedule(ctx context.Context, request *ScheduleBr
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -5764,6 +6571,14 @@ func (c *Client) sendBroadcastsSchedule(ctx context.Context, request *ScheduleBr
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeBroadcastsScheduleResponse(resp)
@@ -5780,12 +6595,12 @@ func (c *Client) sendBroadcastsSchedule(ctx context.Context, request *ScheduleBr
 // `If-Match`. An archived broadcast is a 409.
 //
 // PUT /broadcasts/{broadcastId}/segment
-func (c *Client) BroadcastsSetSegment(ctx context.Context, request *SetBroadcastSegmentInput, params BroadcastsSetSegmentParams) (*BroadcastSummaryHeaders, error) {
-	res, err := c.sendBroadcastsSetSegment(ctx, request, params)
+func (c *Client) BroadcastsSetSegment(ctx context.Context, request *SetBroadcastSegmentInput, params BroadcastsSetSegmentParams, options ...RequestOption) (*BroadcastSummaryHeaders, error) {
+	res, err := c.sendBroadcastsSetSegment(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendBroadcastsSetSegment(ctx context.Context, request *SetBroadcastSegmentInput, params BroadcastsSetSegmentParams) (res *BroadcastSummaryHeaders, err error) {
+func (c *Client) sendBroadcastsSetSegment(ctx context.Context, request *SetBroadcastSegmentInput, params BroadcastsSetSegmentParams, requestOptions ...RequestOption) (res *BroadcastSummaryHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Broadcasts_setSegment"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
@@ -5820,8 +6635,18 @@ func (c *Client) sendBroadcastsSetSegment(ctx context.Context, request *SetBroad
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/broadcasts/"
 	{
@@ -5832,7 +6657,7 @@ func (c *Client) sendBroadcastsSetSegment(ctx context.Context, request *SetBroad
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.BroadcastId); true {
+			if unwrapped := string(params.BroadcastID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -5904,8 +6729,16 @@ func (c *Client) sendBroadcastsSetSegment(ctx context.Context, request *SetBroad
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -5917,6 +6750,14 @@ func (c *Client) sendBroadcastsSetSegment(ctx context.Context, request *SetBroad
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeBroadcastsSetSegmentResponse(resp)
@@ -5932,12 +6773,12 @@ func (c *Client) sendBroadcastsSetSegment(ctx context.Context, request *SetBroad
 // Bring an archived broadcast back to the list, in the send state it had.
 //
 // POST /broadcasts/{broadcastId}/unarchive
-func (c *Client) BroadcastsUnarchive(ctx context.Context, params BroadcastsUnarchiveParams) (*BroadcastSummaryHeaders, error) {
-	res, err := c.sendBroadcastsUnarchive(ctx, params)
+func (c *Client) BroadcastsUnarchive(ctx context.Context, params BroadcastsUnarchiveParams, options ...RequestOption) (*BroadcastSummaryHeaders, error) {
+	res, err := c.sendBroadcastsUnarchive(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendBroadcastsUnarchive(ctx context.Context, params BroadcastsUnarchiveParams) (res *BroadcastSummaryHeaders, err error) {
+func (c *Client) sendBroadcastsUnarchive(ctx context.Context, params BroadcastsUnarchiveParams, requestOptions ...RequestOption) (res *BroadcastSummaryHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Broadcasts_unarchive"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -5972,8 +6813,18 @@ func (c *Client) sendBroadcastsUnarchive(ctx context.Context, params BroadcastsU
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/broadcasts/"
 	{
@@ -5984,7 +6835,7 @@ func (c *Client) sendBroadcastsUnarchive(ctx context.Context, params BroadcastsU
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.BroadcastId); true {
+			if unwrapped := string(params.BroadcastID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -6056,8 +6907,16 @@ func (c *Client) sendBroadcastsUnarchive(ctx context.Context, params BroadcastsU
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -6069,6 +6928,14 @@ func (c *Client) sendBroadcastsUnarchive(ctx context.Context, params BroadcastsU
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeBroadcastsUnarchiveResponse(resp)
@@ -6086,12 +6953,12 @@ func (c *Client) sendBroadcastsUnarchive(ctx context.Context, params BroadcastsU
 // Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
 //
 // POST /broadcasts/{broadcastId}/unschedule
-func (c *Client) BroadcastsUnschedule(ctx context.Context, params BroadcastsUnscheduleParams) (*BroadcastSummaryHeaders, error) {
-	res, err := c.sendBroadcastsUnschedule(ctx, params)
+func (c *Client) BroadcastsUnschedule(ctx context.Context, params BroadcastsUnscheduleParams, options ...RequestOption) (*BroadcastSummaryHeaders, error) {
+	res, err := c.sendBroadcastsUnschedule(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendBroadcastsUnschedule(ctx context.Context, params BroadcastsUnscheduleParams) (res *BroadcastSummaryHeaders, err error) {
+func (c *Client) sendBroadcastsUnschedule(ctx context.Context, params BroadcastsUnscheduleParams, requestOptions ...RequestOption) (res *BroadcastSummaryHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Broadcasts_unschedule"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -6126,8 +6993,18 @@ func (c *Client) sendBroadcastsUnschedule(ctx context.Context, params Broadcasts
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/broadcasts/"
 	{
@@ -6138,7 +7015,7 @@ func (c *Client) sendBroadcastsUnschedule(ctx context.Context, params Broadcasts
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.BroadcastId); true {
+			if unwrapped := string(params.BroadcastID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -6210,8 +7087,16 @@ func (c *Client) sendBroadcastsUnschedule(ctx context.Context, params Broadcasts
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -6223,6 +7108,14 @@ func (c *Client) sendBroadcastsUnschedule(ctx context.Context, params Broadcasts
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeBroadcastsUnscheduleResponse(resp)
@@ -6238,12 +7131,12 @@ func (c *Client) sendBroadcastsUnschedule(ctx context.Context, params Broadcasts
 // Delete one Captured message.
 //
 // DELETE /captured-messages/{capturedMessageId}
-func (c *Client) CapturedMessagesDelete(ctx context.Context, params CapturedMessagesDeleteParams) error {
-	_, err := c.sendCapturedMessagesDelete(ctx, params)
+func (c *Client) CapturedMessagesDelete(ctx context.Context, params CapturedMessagesDeleteParams, options ...RequestOption) error {
+	_, err := c.sendCapturedMessagesDelete(ctx, params, options...)
 	return err
 }
 
-func (c *Client) sendCapturedMessagesDelete(ctx context.Context, params CapturedMessagesDeleteParams) (res *CapturedMessagesDeleteNoContent, err error) {
+func (c *Client) sendCapturedMessagesDelete(ctx context.Context, params CapturedMessagesDeleteParams, requestOptions ...RequestOption) (res *CapturedMessagesDeleteNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("CapturedMessages_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
@@ -6278,8 +7171,18 @@ func (c *Client) sendCapturedMessagesDelete(ctx context.Context, params Captured
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/captured-messages/"
 	{
@@ -6290,7 +7193,7 @@ func (c *Client) sendCapturedMessagesDelete(ctx context.Context, params Captured
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.CapturedMessageId); true {
+			if unwrapped := string(params.CapturedMessageID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -6344,8 +7247,16 @@ func (c *Client) sendCapturedMessagesDelete(ctx context.Context, params Captured
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -6357,6 +7268,14 @@ func (c *Client) sendCapturedMessagesDelete(ctx context.Context, params Captured
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeCapturedMessagesDeleteResponse(resp)
@@ -6372,12 +7291,12 @@ func (c *Client) sendCapturedMessagesDelete(ctx context.Context, params Captured
 // Delete every Captured message of the Workspace. Needs a person: hidden from MCP.
 //
 // DELETE /captured-messages
-func (c *Client) CapturedMessagesDeleteAll(ctx context.Context) error {
-	_, err := c.sendCapturedMessagesDeleteAll(ctx)
+func (c *Client) CapturedMessagesDeleteAll(ctx context.Context, options ...RequestOption) error {
+	_, err := c.sendCapturedMessagesDeleteAll(ctx, options...)
 	return err
 }
 
-func (c *Client) sendCapturedMessagesDeleteAll(ctx context.Context) (res *CapturedMessagesDeleteAllNoContent, err error) {
+func (c *Client) sendCapturedMessagesDeleteAll(ctx context.Context, requestOptions ...RequestOption) (res *CapturedMessagesDeleteAllNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("CapturedMessages_deleteAll"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
@@ -6412,8 +7331,18 @@ func (c *Client) sendCapturedMessagesDeleteAll(ctx context.Context) (res *Captur
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/captured-messages"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -6457,8 +7386,16 @@ func (c *Client) sendCapturedMessagesDeleteAll(ctx context.Context) (res *Captur
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -6470,6 +7407,14 @@ func (c *Client) sendCapturedMessagesDeleteAll(ctx context.Context) (res *Captur
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeCapturedMessagesDeleteAllResponse(resp)
@@ -6485,12 +7430,12 @@ func (c *Client) sendCapturedMessagesDeleteAll(ctx context.Context) (res *Captur
 // Read one Captured message in full: headers, HTML, text and links.
 //
 // GET /captured-messages/{capturedMessageId}
-func (c *Client) CapturedMessagesGet(ctx context.Context, params CapturedMessagesGetParams) (*CapturedMessageResource, error) {
-	res, err := c.sendCapturedMessagesGet(ctx, params)
+func (c *Client) CapturedMessagesGet(ctx context.Context, params CapturedMessagesGetParams, options ...RequestOption) (*CapturedMessageResource, error) {
+	res, err := c.sendCapturedMessagesGet(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendCapturedMessagesGet(ctx context.Context, params CapturedMessagesGetParams) (res *CapturedMessageResource, err error) {
+func (c *Client) sendCapturedMessagesGet(ctx context.Context, params CapturedMessagesGetParams, requestOptions ...RequestOption) (res *CapturedMessageResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("CapturedMessages_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -6525,8 +7470,18 @@ func (c *Client) sendCapturedMessagesGet(ctx context.Context, params CapturedMes
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/captured-messages/"
 	{
@@ -6537,7 +7492,7 @@ func (c *Client) sendCapturedMessagesGet(ctx context.Context, params CapturedMes
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.CapturedMessageId); true {
+			if unwrapped := string(params.CapturedMessageID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -6591,8 +7546,16 @@ func (c *Client) sendCapturedMessagesGet(ctx context.Context, params CapturedMes
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -6604,6 +7567,14 @@ func (c *Client) sendCapturedMessagesGet(ctx context.Context, params CapturedMes
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeCapturedMessagesGetResponse(resp)
@@ -6619,12 +7590,12 @@ func (c *Client) sendCapturedMessagesGet(ctx context.Context, params CapturedMes
 // List the Captured messages, newest first, without their content (read one for it).
 //
 // GET /captured-messages
-func (c *Client) CapturedMessagesList(ctx context.Context, params CapturedMessagesListParams) (*CapturedMessageList, error) {
-	res, err := c.sendCapturedMessagesList(ctx, params)
+func (c *Client) CapturedMessagesList(ctx context.Context, params CapturedMessagesListParams, options ...RequestOption) (*CapturedMessageList, error) {
+	res, err := c.sendCapturedMessagesList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendCapturedMessagesList(ctx context.Context, params CapturedMessagesListParams) (res *CapturedMessageList, err error) {
+func (c *Client) sendCapturedMessagesList(ctx context.Context, params CapturedMessagesListParams, requestOptions ...RequestOption) (res *CapturedMessageList, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("CapturedMessages_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -6659,8 +7630,18 @@ func (c *Client) sendCapturedMessagesList(ctx context.Context, params CapturedMe
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/captured-messages"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -6742,8 +7723,16 @@ func (c *Client) sendCapturedMessagesList(ctx context.Context, params CapturedMe
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -6755,6 +7744,14 @@ func (c *Client) sendCapturedMessagesList(ctx context.Context, params CapturedMe
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeCapturedMessagesListResponse(resp)
@@ -6780,12 +7777,12 @@ func (c *Client) sendCapturedMessagesList(ctx context.Context, params CapturedMe
 // scope, and mcp:send over MCP.
 //
 // POST /contacts/{contactId}/confirmation-requests
-func (c *Client) ConfirmationRequestsCreate(ctx context.Context, params ConfirmationRequestsCreateParams) (*ConfirmationRequestResult, error) {
-	res, err := c.sendConfirmationRequestsCreate(ctx, params)
+func (c *Client) ConfirmationRequestsCreate(ctx context.Context, params ConfirmationRequestsCreateParams, options ...RequestOption) (*ConfirmationRequestResult, error) {
+	res, err := c.sendConfirmationRequestsCreate(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendConfirmationRequestsCreate(ctx context.Context, params ConfirmationRequestsCreateParams) (res *ConfirmationRequestResult, err error) {
+func (c *Client) sendConfirmationRequestsCreate(ctx context.Context, params ConfirmationRequestsCreateParams, requestOptions ...RequestOption) (res *ConfirmationRequestResult, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("ConfirmationRequests_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -6820,8 +7817,18 @@ func (c *Client) sendConfirmationRequestsCreate(ctx context.Context, params Conf
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/contacts/"
 	{
@@ -6832,7 +7839,7 @@ func (c *Client) sendConfirmationRequestsCreate(ctx context.Context, params Conf
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ContactId); true {
+			if unwrapped := string(params.ContactID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -6904,8 +7911,16 @@ func (c *Client) sendConfirmationRequestsCreate(ctx context.Context, params Conf
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -6917,6 +7932,14 @@ func (c *Client) sendConfirmationRequestsCreate(ctx context.Context, params Conf
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeConfirmationRequestsCreateResponse(resp)
@@ -6938,12 +7961,12 @@ func (c *Client) sendConfirmationRequestsCreate(ctx context.Context, params Conf
 // withdrew it changes nothing and is refused with a conflict.
 //
 // POST /confirmations
-func (c *Client) ConfirmationsCreate(ctx context.Context, request *CreateConfirmationInput, params ConfirmationsCreateParams) (*ConfirmationResourceHeaders, error) {
-	res, err := c.sendConfirmationsCreate(ctx, request, params)
+func (c *Client) ConfirmationsCreate(ctx context.Context, request *CreateConfirmationInput, params ConfirmationsCreateParams, options ...RequestOption) (*ConfirmationResourceHeaders, error) {
+	res, err := c.sendConfirmationsCreate(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendConfirmationsCreate(ctx context.Context, request *CreateConfirmationInput, params ConfirmationsCreateParams) (res *ConfirmationResourceHeaders, err error) {
+func (c *Client) sendConfirmationsCreate(ctx context.Context, request *CreateConfirmationInput, params ConfirmationsCreateParams, requestOptions ...RequestOption) (res *ConfirmationResourceHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Confirmations_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -6978,8 +8001,18 @@ func (c *Client) sendConfirmationsCreate(ctx context.Context, request *CreateCon
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/confirmations"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -7043,8 +8076,16 @@ func (c *Client) sendConfirmationsCreate(ctx context.Context, request *CreateCon
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -7056,6 +8097,14 @@ func (c *Client) sendConfirmationsCreate(ctx context.Context, request *CreateCon
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeConfirmationsCreateResponse(resp)
@@ -7071,12 +8120,12 @@ func (c *Client) sendConfirmationsCreate(ctx context.Context, request *CreateCon
 // Read a Confirmation by its id, the one a create answered.
 //
 // GET /confirmations/{confirmationId}
-func (c *Client) ConfirmationsGet(ctx context.Context, params ConfirmationsGetParams) (*ConfirmationResource, error) {
-	res, err := c.sendConfirmationsGet(ctx, params)
+func (c *Client) ConfirmationsGet(ctx context.Context, params ConfirmationsGetParams, options ...RequestOption) (*ConfirmationResource, error) {
+	res, err := c.sendConfirmationsGet(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendConfirmationsGet(ctx context.Context, params ConfirmationsGetParams) (res *ConfirmationResource, err error) {
+func (c *Client) sendConfirmationsGet(ctx context.Context, params ConfirmationsGetParams, requestOptions ...RequestOption) (res *ConfirmationResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Confirmations_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -7111,8 +8160,18 @@ func (c *Client) sendConfirmationsGet(ctx context.Context, params ConfirmationsG
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/confirmations/"
 	{
@@ -7123,7 +8182,7 @@ func (c *Client) sendConfirmationsGet(ctx context.Context, params ConfirmationsG
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ConfirmationId); true {
+			if unwrapped := string(params.ConfirmationID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -7177,8 +8236,16 @@ func (c *Client) sendConfirmationsGet(ctx context.Context, params ConfirmationsG
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -7190,6 +8257,14 @@ func (c *Client) sendConfirmationsGet(ctx context.Context, params ConfirmationsG
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeConfirmationsGetResponse(resp)
@@ -7206,12 +8281,12 @@ func (c *Client) sendConfirmationsGet(ctx context.Context, params ConfirmationsG
 // with `POST /destination-lookups`.
 //
 // GET /confirmations
-func (c *Client) ConfirmationsList(ctx context.Context, params ConfirmationsListParams) (*ConfirmationList, error) {
-	res, err := c.sendConfirmationsList(ctx, params)
+func (c *Client) ConfirmationsList(ctx context.Context, params ConfirmationsListParams, options ...RequestOption) (*ConfirmationList, error) {
+	res, err := c.sendConfirmationsList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendConfirmationsList(ctx context.Context, params ConfirmationsListParams) (res *ConfirmationList, err error) {
+func (c *Client) sendConfirmationsList(ctx context.Context, params ConfirmationsListParams, requestOptions ...RequestOption) (res *ConfirmationList, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Confirmations_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -7246,8 +8321,18 @@ func (c *Client) sendConfirmationsList(ctx context.Context, params Confirmations
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/confirmations"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -7329,8 +8414,16 @@ func (c *Client) sendConfirmationsList(ctx context.Context, params Confirmations
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -7342,6 +8435,14 @@ func (c *Client) sendConfirmationsList(ctx context.Context, params Confirmations
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeConfirmationsListResponse(resp)
@@ -7358,12 +8459,12 @@ func (c *Client) sendConfirmationsList(ctx context.Context, params Confirmations
 // authorization are set up in the console.
 //
 // GET /provider-catalog
-func (c *Client) ConnectionsCatalog(ctx context.Context) (*ProviderCatalogList, error) {
-	res, err := c.sendConnectionsCatalog(ctx)
+func (c *Client) ConnectionsCatalog(ctx context.Context, options ...RequestOption) (*ProviderCatalogList, error) {
+	res, err := c.sendConnectionsCatalog(ctx, options...)
 	return res, err
 }
 
-func (c *Client) sendConnectionsCatalog(ctx context.Context) (res *ProviderCatalogList, err error) {
+func (c *Client) sendConnectionsCatalog(ctx context.Context, requestOptions ...RequestOption) (res *ProviderCatalogList, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Connections_catalog"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -7398,8 +8499,18 @@ func (c *Client) sendConnectionsCatalog(ctx context.Context) (res *ProviderCatal
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/provider-catalog"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -7443,8 +8554,16 @@ func (c *Client) sendConnectionsCatalog(ctx context.Context) (res *ProviderCatal
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -7456,6 +8575,14 @@ func (c *Client) sendConnectionsCatalog(ctx context.Context) (res *ProviderCatal
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeConnectionsCatalogResponse(resp)
@@ -7471,12 +8598,12 @@ func (c *Client) sendConnectionsCatalog(ctx context.Context) (res *ProviderCatal
 // Test saved account access without sending a message or changing settings.
 //
 // POST /connections/{connectionId}/check
-func (c *Client) ConnectionsCheck(ctx context.Context, params ConnectionsCheckParams) (*ConnectionCheck, error) {
-	res, err := c.sendConnectionsCheck(ctx, params)
+func (c *Client) ConnectionsCheck(ctx context.Context, params ConnectionsCheckParams, options ...RequestOption) (*ConnectionCheck, error) {
+	res, err := c.sendConnectionsCheck(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendConnectionsCheck(ctx context.Context, params ConnectionsCheckParams) (res *ConnectionCheck, err error) {
+func (c *Client) sendConnectionsCheck(ctx context.Context, params ConnectionsCheckParams, requestOptions ...RequestOption) (res *ConnectionCheck, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Connections_check"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -7511,8 +8638,18 @@ func (c *Client) sendConnectionsCheck(ctx context.Context, params ConnectionsChe
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/connections/"
 	{
@@ -7523,7 +8660,7 @@ func (c *Client) sendConnectionsCheck(ctx context.Context, params ConnectionsChe
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ConnectionId); true {
+			if unwrapped := string(params.ConnectionID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -7578,8 +8715,16 @@ func (c *Client) sendConnectionsCheck(ctx context.Context, params ConnectionsChe
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -7591,6 +8736,14 @@ func (c *Client) sendConnectionsCheck(ctx context.Context, params ConnectionsChe
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeConnectionsCheckResponse(resp)
@@ -7611,12 +8764,12 @@ func (c *Client) sendConnectionsCheck(ctx context.Context, params ConnectionsChe
 // sends nothing (a store, an event source) takes no sender.
 //
 // POST /connections
-func (c *Client) ConnectionsCreate(ctx context.Context, request *CreateConnectionInput, params ConnectionsCreateParams) (*ConnectionResourceHeaders, error) {
-	res, err := c.sendConnectionsCreate(ctx, request, params)
+func (c *Client) ConnectionsCreate(ctx context.Context, request *CreateConnectionInput, params ConnectionsCreateParams, options ...RequestOption) (*ConnectionResourceHeaders, error) {
+	res, err := c.sendConnectionsCreate(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendConnectionsCreate(ctx context.Context, request *CreateConnectionInput, params ConnectionsCreateParams) (res *ConnectionResourceHeaders, err error) {
+func (c *Client) sendConnectionsCreate(ctx context.Context, request *CreateConnectionInput, params ConnectionsCreateParams, requestOptions ...RequestOption) (res *ConnectionResourceHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Connections_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -7651,8 +8804,18 @@ func (c *Client) sendConnectionsCreate(ctx context.Context, request *CreateConne
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/connections"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -7716,8 +8879,16 @@ func (c *Client) sendConnectionsCreate(ctx context.Context, request *CreateConne
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -7729,6 +8900,14 @@ func (c *Client) sendConnectionsCreate(ctx context.Context, request *CreateConne
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeConnectionsCreateResponse(resp)
@@ -7744,12 +8923,12 @@ func (c *Client) sendConnectionsCreate(ctx context.Context, request *CreateConne
 // Preview the fields in a page from the connected store.
 //
 // POST /connections/{connectionId}/customer-import/previews
-func (c *Client) ConnectionsCreateCustomerImportPreview(ctx context.Context, request *CustomerImportPageInput, params ConnectionsCreateCustomerImportPreviewParams) (*CustomerImportPreview, error) {
-	res, err := c.sendConnectionsCreateCustomerImportPreview(ctx, request, params)
+func (c *Client) ConnectionsCreateCustomerImportPreview(ctx context.Context, request *CustomerImportPageInput, params ConnectionsCreateCustomerImportPreviewParams, options ...RequestOption) (*CustomerImportPreview, error) {
+	res, err := c.sendConnectionsCreateCustomerImportPreview(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendConnectionsCreateCustomerImportPreview(ctx context.Context, request *CustomerImportPageInput, params ConnectionsCreateCustomerImportPreviewParams) (res *CustomerImportPreview, err error) {
+func (c *Client) sendConnectionsCreateCustomerImportPreview(ctx context.Context, request *CustomerImportPageInput, params ConnectionsCreateCustomerImportPreviewParams, requestOptions ...RequestOption) (res *CustomerImportPreview, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Connections_createCustomerImportPreview"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -7784,8 +8963,18 @@ func (c *Client) sendConnectionsCreateCustomerImportPreview(ctx context.Context,
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/connections/"
 	{
@@ -7796,7 +8985,7 @@ func (c *Client) sendConnectionsCreateCustomerImportPreview(ctx context.Context,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ConnectionId); true {
+			if unwrapped := string(params.ConnectionID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -7854,8 +9043,16 @@ func (c *Client) sendConnectionsCreateCustomerImportPreview(ctx context.Context,
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -7867,6 +9064,14 @@ func (c *Client) sendConnectionsCreateCustomerImportPreview(ctx context.Context,
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeConnectionsCreateCustomerImportPreviewResponse(resp)
@@ -7882,12 +9087,12 @@ func (c *Client) sendConnectionsCreateCustomerImportPreview(ctx context.Context,
 // Remove an unused Connection and its authorization.
 //
 // DELETE /connections/{connectionId}
-func (c *Client) ConnectionsDelete(ctx context.Context, params ConnectionsDeleteParams) error {
-	_, err := c.sendConnectionsDelete(ctx, params)
+func (c *Client) ConnectionsDelete(ctx context.Context, params ConnectionsDeleteParams, options ...RequestOption) error {
+	_, err := c.sendConnectionsDelete(ctx, params, options...)
 	return err
 }
 
-func (c *Client) sendConnectionsDelete(ctx context.Context, params ConnectionsDeleteParams) (res *ConnectionsDeleteNoContent, err error) {
+func (c *Client) sendConnectionsDelete(ctx context.Context, params ConnectionsDeleteParams, requestOptions ...RequestOption) (res *ConnectionsDeleteNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Connections_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
@@ -7922,8 +9127,18 @@ func (c *Client) sendConnectionsDelete(ctx context.Context, params ConnectionsDe
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/connections/"
 	{
@@ -7934,7 +9149,7 @@ func (c *Client) sendConnectionsDelete(ctx context.Context, params ConnectionsDe
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ConnectionId); true {
+			if unwrapped := string(params.ConnectionID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -7988,8 +9203,16 @@ func (c *Client) sendConnectionsDelete(ctx context.Context, params ConnectionsDe
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -8001,6 +9224,14 @@ func (c *Client) sendConnectionsDelete(ctx context.Context, params ConnectionsDe
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeConnectionsDeleteResponse(resp)
@@ -8016,12 +9247,12 @@ func (c *Client) sendConnectionsDelete(ctx context.Context, params ConnectionsDe
 // Revoke the Provider authorization for a Connection after releasing its live subscription.
 //
 // DELETE /connections/{connectionId}/authorization
-func (c *Client) ConnectionsDeleteAuthorization(ctx context.Context, params ConnectionsDeleteAuthorizationParams) error {
-	_, err := c.sendConnectionsDeleteAuthorization(ctx, params)
+func (c *Client) ConnectionsDeleteAuthorization(ctx context.Context, params ConnectionsDeleteAuthorizationParams, options ...RequestOption) error {
+	_, err := c.sendConnectionsDeleteAuthorization(ctx, params, options...)
 	return err
 }
 
-func (c *Client) sendConnectionsDeleteAuthorization(ctx context.Context, params ConnectionsDeleteAuthorizationParams) (res *ConnectionsDeleteAuthorizationNoContent, err error) {
+func (c *Client) sendConnectionsDeleteAuthorization(ctx context.Context, params ConnectionsDeleteAuthorizationParams, requestOptions ...RequestOption) (res *ConnectionsDeleteAuthorizationNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Connections_deleteAuthorization"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
@@ -8056,8 +9287,18 @@ func (c *Client) sendConnectionsDeleteAuthorization(ctx context.Context, params 
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/connections/"
 	{
@@ -8068,7 +9309,7 @@ func (c *Client) sendConnectionsDeleteAuthorization(ctx context.Context, params 
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ConnectionId); true {
+			if unwrapped := string(params.ConnectionID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -8123,8 +9364,16 @@ func (c *Client) sendConnectionsDeleteAuthorization(ctx context.Context, params 
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -8136,6 +9385,14 @@ func (c *Client) sendConnectionsDeleteAuthorization(ctx context.Context, params 
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeConnectionsDeleteAuthorizationResponse(resp)
@@ -8152,12 +9409,12 @@ func (c *Client) sendConnectionsDeleteAuthorization(ctx context.Context, params 
 // nothing.
 //
 // DELETE /connections/{connectionId}/order-subscription
-func (c *Client) ConnectionsDeleteOrderSubscription(ctx context.Context, params ConnectionsDeleteOrderSubscriptionParams) error {
-	_, err := c.sendConnectionsDeleteOrderSubscription(ctx, params)
+func (c *Client) ConnectionsDeleteOrderSubscription(ctx context.Context, params ConnectionsDeleteOrderSubscriptionParams, options ...RequestOption) error {
+	_, err := c.sendConnectionsDeleteOrderSubscription(ctx, params, options...)
 	return err
 }
 
-func (c *Client) sendConnectionsDeleteOrderSubscription(ctx context.Context, params ConnectionsDeleteOrderSubscriptionParams) (res *ConnectionsDeleteOrderSubscriptionNoContent, err error) {
+func (c *Client) sendConnectionsDeleteOrderSubscription(ctx context.Context, params ConnectionsDeleteOrderSubscriptionParams, requestOptions ...RequestOption) (res *ConnectionsDeleteOrderSubscriptionNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Connections_deleteOrderSubscription"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
@@ -8192,8 +9449,18 @@ func (c *Client) sendConnectionsDeleteOrderSubscription(ctx context.Context, par
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/connections/"
 	{
@@ -8204,7 +9471,7 @@ func (c *Client) sendConnectionsDeleteOrderSubscription(ctx context.Context, par
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ConnectionId); true {
+			if unwrapped := string(params.ConnectionID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -8259,8 +9526,16 @@ func (c *Client) sendConnectionsDeleteOrderSubscription(ctx context.Context, par
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -8272,6 +9547,14 @@ func (c *Client) sendConnectionsDeleteOrderSubscription(ctx context.Context, par
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeConnectionsDeleteOrderSubscriptionResponse(resp)
@@ -8287,12 +9570,12 @@ func (c *Client) sendConnectionsDeleteOrderSubscription(ctx context.Context, par
 // List uses that must be moved or removed before deleting the Connection.
 //
 // GET /connections/{connectionId}/dependencies
-func (c *Client) ConnectionsDependencies(ctx context.Context, params ConnectionsDependenciesParams) (*ConnectionDependencies, error) {
-	res, err := c.sendConnectionsDependencies(ctx, params)
+func (c *Client) ConnectionsDependencies(ctx context.Context, params ConnectionsDependenciesParams, options ...RequestOption) (*ConnectionDependencies, error) {
+	res, err := c.sendConnectionsDependencies(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendConnectionsDependencies(ctx context.Context, params ConnectionsDependenciesParams) (res *ConnectionDependencies, err error) {
+func (c *Client) sendConnectionsDependencies(ctx context.Context, params ConnectionsDependenciesParams, requestOptions ...RequestOption) (res *ConnectionDependencies, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Connections_dependencies"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -8327,8 +9610,18 @@ func (c *Client) sendConnectionsDependencies(ctx context.Context, params Connect
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/connections/"
 	{
@@ -8339,7 +9632,7 @@ func (c *Client) sendConnectionsDependencies(ctx context.Context, params Connect
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ConnectionId); true {
+			if unwrapped := string(params.ConnectionID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -8394,8 +9687,16 @@ func (c *Client) sendConnectionsDependencies(ctx context.Context, params Connect
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -8407,6 +9708,14 @@ func (c *Client) sendConnectionsDependencies(ctx context.Context, params Connect
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeConnectionsDependenciesResponse(resp)
@@ -8422,12 +9731,12 @@ func (c *Client) sendConnectionsDependencies(ctx context.Context, params Connect
 // Read a Connection's metadata.
 //
 // GET /connections/{connectionId}
-func (c *Client) ConnectionsGet(ctx context.Context, params ConnectionsGetParams) (*ConnectionResource, error) {
-	res, err := c.sendConnectionsGet(ctx, params)
+func (c *Client) ConnectionsGet(ctx context.Context, params ConnectionsGetParams, options ...RequestOption) (*ConnectionResource, error) {
+	res, err := c.sendConnectionsGet(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendConnectionsGet(ctx context.Context, params ConnectionsGetParams) (res *ConnectionResource, err error) {
+func (c *Client) sendConnectionsGet(ctx context.Context, params ConnectionsGetParams, requestOptions ...RequestOption) (res *ConnectionResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Connections_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -8462,8 +9771,18 @@ func (c *Client) sendConnectionsGet(ctx context.Context, params ConnectionsGetPa
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/connections/"
 	{
@@ -8474,7 +9793,7 @@ func (c *Client) sendConnectionsGet(ctx context.Context, params ConnectionsGetPa
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ConnectionId); true {
+			if unwrapped := string(params.ConnectionID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -8528,8 +9847,16 @@ func (c *Client) sendConnectionsGet(ctx context.Context, params ConnectionsGetPa
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -8541,6 +9868,14 @@ func (c *Client) sendConnectionsGet(ctx context.Context, params ConnectionsGetPa
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeConnectionsGetResponse(resp)
@@ -8556,12 +9891,12 @@ func (c *Client) sendConnectionsGet(ctx context.Context, params ConnectionsGetPa
 // Read the saved import mode and the fields selected for manual import.
 //
 // GET /connections/{connectionId}/customer-import
-func (c *Client) ConnectionsGetCustomerImport(ctx context.Context, params ConnectionsGetCustomerImportParams) (*CustomerImportSettings, error) {
-	res, err := c.sendConnectionsGetCustomerImport(ctx, params)
+func (c *Client) ConnectionsGetCustomerImport(ctx context.Context, params ConnectionsGetCustomerImportParams, options ...RequestOption) (*CustomerImportSettings, error) {
+	res, err := c.sendConnectionsGetCustomerImport(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendConnectionsGetCustomerImport(ctx context.Context, params ConnectionsGetCustomerImportParams) (res *CustomerImportSettings, err error) {
+func (c *Client) sendConnectionsGetCustomerImport(ctx context.Context, params ConnectionsGetCustomerImportParams, requestOptions ...RequestOption) (res *CustomerImportSettings, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Connections_getCustomerImport"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -8596,8 +9931,18 @@ func (c *Client) sendConnectionsGetCustomerImport(ctx context.Context, params Co
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/connections/"
 	{
@@ -8608,7 +9953,7 @@ func (c *Client) sendConnectionsGetCustomerImport(ctx context.Context, params Co
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ConnectionId); true {
+			if unwrapped := string(params.ConnectionID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -8663,8 +10008,16 @@ func (c *Client) sendConnectionsGetCustomerImport(ctx context.Context, params Co
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -8676,6 +10029,14 @@ func (c *Client) sendConnectionsGetCustomerImport(ctx context.Context, params Co
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeConnectionsGetCustomerImportResponse(resp)
@@ -8691,12 +10052,12 @@ func (c *Client) sendConnectionsGetCustomerImport(ctx context.Context, params Co
 // Read the saved progress of this store's historical order import.
 //
 // GET /connections/{connectionId}/order-import
-func (c *Client) ConnectionsGetOrderImport(ctx context.Context, params ConnectionsGetOrderImportParams) (*OrderImportProgress, error) {
-	res, err := c.sendConnectionsGetOrderImport(ctx, params)
+func (c *Client) ConnectionsGetOrderImport(ctx context.Context, params ConnectionsGetOrderImportParams, options ...RequestOption) (*OrderImportProgress, error) {
+	res, err := c.sendConnectionsGetOrderImport(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendConnectionsGetOrderImport(ctx context.Context, params ConnectionsGetOrderImportParams) (res *OrderImportProgress, err error) {
+func (c *Client) sendConnectionsGetOrderImport(ctx context.Context, params ConnectionsGetOrderImportParams, requestOptions ...RequestOption) (res *OrderImportProgress, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Connections_getOrderImport"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -8731,8 +10092,18 @@ func (c *Client) sendConnectionsGetOrderImport(ctx context.Context, params Conne
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/connections/"
 	{
@@ -8743,7 +10114,7 @@ func (c *Client) sendConnectionsGetOrderImport(ctx context.Context, params Conne
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ConnectionId); true {
+			if unwrapped := string(params.ConnectionID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -8798,8 +10169,16 @@ func (c *Client) sendConnectionsGetOrderImport(ctx context.Context, params Conne
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -8811,6 +10190,14 @@ func (c *Client) sendConnectionsGetOrderImport(ctx context.Context, params Conne
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeConnectionsGetOrderImportResponse(resp)
@@ -8826,12 +10213,12 @@ func (c *Client) sendConnectionsGetOrderImport(ctx context.Context, params Conne
 // Read where this Connection's paid order subscription stands.
 //
 // GET /connections/{connectionId}/order-subscription
-func (c *Client) ConnectionsGetOrderSubscription(ctx context.Context, params ConnectionsGetOrderSubscriptionParams) (*OrderSubscription, error) {
-	res, err := c.sendConnectionsGetOrderSubscription(ctx, params)
+func (c *Client) ConnectionsGetOrderSubscription(ctx context.Context, params ConnectionsGetOrderSubscriptionParams, options ...RequestOption) (*OrderSubscription, error) {
+	res, err := c.sendConnectionsGetOrderSubscription(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendConnectionsGetOrderSubscription(ctx context.Context, params ConnectionsGetOrderSubscriptionParams) (res *OrderSubscription, err error) {
+func (c *Client) sendConnectionsGetOrderSubscription(ctx context.Context, params ConnectionsGetOrderSubscriptionParams, requestOptions ...RequestOption) (res *OrderSubscription, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Connections_getOrderSubscription"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -8866,8 +10253,18 @@ func (c *Client) sendConnectionsGetOrderSubscription(ctx context.Context, params
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/connections/"
 	{
@@ -8878,7 +10275,7 @@ func (c *Client) sendConnectionsGetOrderSubscription(ctx context.Context, params
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ConnectionId); true {
+			if unwrapped := string(params.ConnectionID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -8933,8 +10330,16 @@ func (c *Client) sendConnectionsGetOrderSubscription(ctx context.Context, params
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -8946,6 +10351,14 @@ func (c *Client) sendConnectionsGetOrderSubscription(ctx context.Context, params
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeConnectionsGetOrderSubscriptionResponse(resp)
@@ -8961,12 +10374,12 @@ func (c *Client) sendConnectionsGetOrderSubscription(ctx context.Context, params
 // List the Workspace's Connections, newest first. Credentials are write-only.
 //
 // GET /connections
-func (c *Client) ConnectionsList(ctx context.Context, params ConnectionsListParams) (*ConnectionList, error) {
-	res, err := c.sendConnectionsList(ctx, params)
+func (c *Client) ConnectionsList(ctx context.Context, params ConnectionsListParams, options ...RequestOption) (*ConnectionList, error) {
+	res, err := c.sendConnectionsList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendConnectionsList(ctx context.Context, params ConnectionsListParams) (res *ConnectionList, err error) {
+func (c *Client) sendConnectionsList(ctx context.Context, params ConnectionsListParams, requestOptions ...RequestOption) (res *ConnectionList, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Connections_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -9001,8 +10414,18 @@ func (c *Client) sendConnectionsList(ctx context.Context, params ConnectionsList
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/connections"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -9084,8 +10507,16 @@ func (c *Client) sendConnectionsList(ctx context.Context, params ConnectionsList
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -9097,6 +10528,14 @@ func (c *Client) sendConnectionsList(ctx context.Context, params ConnectionsList
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeConnectionsListResponse(resp)
@@ -9112,12 +10551,12 @@ func (c *Client) sendConnectionsList(ctx context.Context, params ConnectionsList
 // Read a page of verified order deliveries for this Connection, newest first.
 //
 // GET /connections/{connectionId}/order-events
-func (c *Client) ConnectionsListStoreOrderEvents(ctx context.Context, params ConnectionsListStoreOrderEventsParams) (*StoreOrderEventHistory, error) {
-	res, err := c.sendConnectionsListStoreOrderEvents(ctx, params)
+func (c *Client) ConnectionsListStoreOrderEvents(ctx context.Context, params ConnectionsListStoreOrderEventsParams, options ...RequestOption) (*StoreOrderEventHistory, error) {
+	res, err := c.sendConnectionsListStoreOrderEvents(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendConnectionsListStoreOrderEvents(ctx context.Context, params ConnectionsListStoreOrderEventsParams) (res *StoreOrderEventHistory, err error) {
+func (c *Client) sendConnectionsListStoreOrderEvents(ctx context.Context, params ConnectionsListStoreOrderEventsParams, requestOptions ...RequestOption) (res *StoreOrderEventHistory, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Connections_listStoreOrderEvents"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -9152,8 +10591,18 @@ func (c *Client) sendConnectionsListStoreOrderEvents(ctx context.Context, params
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/connections/"
 	{
@@ -9164,7 +10613,7 @@ func (c *Client) sendConnectionsListStoreOrderEvents(ctx context.Context, params
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ConnectionId); true {
+			if unwrapped := string(params.ConnectionID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -9243,8 +10692,16 @@ func (c *Client) sendConnectionsListStoreOrderEvents(ctx context.Context, params
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -9256,6 +10713,14 @@ func (c *Client) sendConnectionsListStoreOrderEvents(ctx context.Context, params
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeConnectionsListStoreOrderEventsResponse(resp)
@@ -9271,12 +10736,12 @@ func (c *Client) sendConnectionsListStoreOrderEvents(ctx context.Context, params
 // Suspend every attached use of the Connection. Pausing a paused Connection changes nothing.
 //
 // POST /connections/{connectionId}/pause
-func (c *Client) ConnectionsPause(ctx context.Context, params ConnectionsPauseParams) (*ConnectionResource, error) {
-	res, err := c.sendConnectionsPause(ctx, params)
+func (c *Client) ConnectionsPause(ctx context.Context, params ConnectionsPauseParams, options ...RequestOption) (*ConnectionResource, error) {
+	res, err := c.sendConnectionsPause(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendConnectionsPause(ctx context.Context, params ConnectionsPauseParams) (res *ConnectionResource, err error) {
+func (c *Client) sendConnectionsPause(ctx context.Context, params ConnectionsPauseParams, requestOptions ...RequestOption) (res *ConnectionResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Connections_pause"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -9311,8 +10776,18 @@ func (c *Client) sendConnectionsPause(ctx context.Context, params ConnectionsPau
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/connections/"
 	{
@@ -9323,7 +10798,7 @@ func (c *Client) sendConnectionsPause(ctx context.Context, params ConnectionsPau
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ConnectionId); true {
+			if unwrapped := string(params.ConnectionID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -9395,8 +10870,16 @@ func (c *Client) sendConnectionsPause(ctx context.Context, params ConnectionsPau
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -9408,6 +10891,14 @@ func (c *Client) sendConnectionsPause(ctx context.Context, params ConnectionsPau
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeConnectionsPauseResponse(resp)
@@ -9424,12 +10915,12 @@ func (c *Client) sendConnectionsPause(ctx context.Context, params ConnectionsPau
 // subscription changes nothing.
 //
 // PUT /connections/{connectionId}/order-subscription
-func (c *Client) ConnectionsPutOrderSubscription(ctx context.Context, params ConnectionsPutOrderSubscriptionParams) (*OrderSubscription, error) {
-	res, err := c.sendConnectionsPutOrderSubscription(ctx, params)
+func (c *Client) ConnectionsPutOrderSubscription(ctx context.Context, params ConnectionsPutOrderSubscriptionParams, options ...RequestOption) (*OrderSubscription, error) {
+	res, err := c.sendConnectionsPutOrderSubscription(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendConnectionsPutOrderSubscription(ctx context.Context, params ConnectionsPutOrderSubscriptionParams) (res *OrderSubscription, err error) {
+func (c *Client) sendConnectionsPutOrderSubscription(ctx context.Context, params ConnectionsPutOrderSubscriptionParams, requestOptions ...RequestOption) (res *OrderSubscription, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Connections_putOrderSubscription"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
@@ -9464,8 +10955,18 @@ func (c *Client) sendConnectionsPutOrderSubscription(ctx context.Context, params
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/connections/"
 	{
@@ -9476,7 +10977,7 @@ func (c *Client) sendConnectionsPutOrderSubscription(ctx context.Context, params
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ConnectionId); true {
+			if unwrapped := string(params.ConnectionID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -9531,8 +11032,16 @@ func (c *Client) sendConnectionsPutOrderSubscription(ctx context.Context, params
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -9544,6 +11053,14 @@ func (c *Client) sendConnectionsPutOrderSubscription(ctx context.Context, params
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeConnectionsPutOrderSubscriptionResponse(resp)
@@ -9560,12 +11077,12 @@ func (c *Client) sendConnectionsPutOrderSubscription(ctx context.Context, params
 // nothing.
 //
 // POST /connections/{connectionId}/resume
-func (c *Client) ConnectionsResume(ctx context.Context, params ConnectionsResumeParams) (*ConnectionResource, error) {
-	res, err := c.sendConnectionsResume(ctx, params)
+func (c *Client) ConnectionsResume(ctx context.Context, params ConnectionsResumeParams, options ...RequestOption) (*ConnectionResource, error) {
+	res, err := c.sendConnectionsResume(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendConnectionsResume(ctx context.Context, params ConnectionsResumeParams) (res *ConnectionResource, err error) {
+func (c *Client) sendConnectionsResume(ctx context.Context, params ConnectionsResumeParams, requestOptions ...RequestOption) (res *ConnectionResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Connections_resume"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -9600,8 +11117,18 @@ func (c *Client) sendConnectionsResume(ctx context.Context, params ConnectionsRe
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/connections/"
 	{
@@ -9612,7 +11139,7 @@ func (c *Client) sendConnectionsResume(ctx context.Context, params ConnectionsRe
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ConnectionId); true {
+			if unwrapped := string(params.ConnectionID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -9684,8 +11211,16 @@ func (c *Client) sendConnectionsResume(ctx context.Context, params ConnectionsRe
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -9697,6 +11232,14 @@ func (c *Client) sendConnectionsResume(ctx context.Context, params ConnectionsRe
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeConnectionsResumeResponse(resp)
@@ -9712,12 +11255,12 @@ func (c *Client) sendConnectionsResume(ctx context.Context, params ConnectionsRe
 // Requeue a store order delivery that exhausted its processing retries.
 //
 // POST /order-events/{orderEventId}/retry
-func (c *Client) ConnectionsRetryStoreOrderEvent(ctx context.Context, params ConnectionsRetryStoreOrderEventParams) error {
-	_, err := c.sendConnectionsRetryStoreOrderEvent(ctx, params)
+func (c *Client) ConnectionsRetryStoreOrderEvent(ctx context.Context, params ConnectionsRetryStoreOrderEventParams, options ...RequestOption) error {
+	_, err := c.sendConnectionsRetryStoreOrderEvent(ctx, params, options...)
 	return err
 }
 
-func (c *Client) sendConnectionsRetryStoreOrderEvent(ctx context.Context, params ConnectionsRetryStoreOrderEventParams) (res *ConnectionsRetryStoreOrderEventNoContent, err error) {
+func (c *Client) sendConnectionsRetryStoreOrderEvent(ctx context.Context, params ConnectionsRetryStoreOrderEventParams, requestOptions ...RequestOption) (res *ConnectionsRetryStoreOrderEventNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Connections_retryStoreOrderEvent"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -9752,8 +11295,18 @@ func (c *Client) sendConnectionsRetryStoreOrderEvent(ctx context.Context, params
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/order-events/"
 	{
@@ -9764,7 +11317,7 @@ func (c *Client) sendConnectionsRetryStoreOrderEvent(ctx context.Context, params
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.OrderEventId); true {
+			if unwrapped := string(params.OrderEventID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -9836,8 +11389,16 @@ func (c *Client) sendConnectionsRetryStoreOrderEvent(ctx context.Context, params
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -9849,6 +11410,14 @@ func (c *Client) sendConnectionsRetryStoreOrderEvent(ctx context.Context, params
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeConnectionsRetryStoreOrderEventResponse(resp)
@@ -9864,12 +11433,12 @@ func (c *Client) sendConnectionsRetryStoreOrderEvent(ctx context.Context, params
 // Import one page of customers using the saved configuration.
 //
 // POST /connections/{connectionId}/customer-import/run
-func (c *Client) ConnectionsRunCustomerImport(ctx context.Context, request *CustomerImportPageInput, params ConnectionsRunCustomerImportParams) (*CustomerImportPage, error) {
-	res, err := c.sendConnectionsRunCustomerImport(ctx, request, params)
+func (c *Client) ConnectionsRunCustomerImport(ctx context.Context, request *CustomerImportPageInput, params ConnectionsRunCustomerImportParams, options ...RequestOption) (*CustomerImportPage, error) {
+	res, err := c.sendConnectionsRunCustomerImport(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendConnectionsRunCustomerImport(ctx context.Context, request *CustomerImportPageInput, params ConnectionsRunCustomerImportParams) (res *CustomerImportPage, err error) {
+func (c *Client) sendConnectionsRunCustomerImport(ctx context.Context, request *CustomerImportPageInput, params ConnectionsRunCustomerImportParams, requestOptions ...RequestOption) (res *CustomerImportPage, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Connections_runCustomerImport"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -9904,8 +11473,18 @@ func (c *Client) sendConnectionsRunCustomerImport(ctx context.Context, request *
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/connections/"
 	{
@@ -9916,7 +11495,7 @@ func (c *Client) sendConnectionsRunCustomerImport(ctx context.Context, request *
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ConnectionId); true {
+			if unwrapped := string(params.ConnectionID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -9991,8 +11570,16 @@ func (c *Client) sendConnectionsRunCustomerImport(ctx context.Context, request *
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -10004,6 +11591,14 @@ func (c *Client) sendConnectionsRunCustomerImport(ctx context.Context, request *
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeConnectionsRunCustomerImportResponse(resp)
@@ -10019,12 +11614,12 @@ func (c *Client) sendConnectionsRunCustomerImport(ctx context.Context, request *
 // Import the next page of historical orders, resuming at the saved checkpoint.
 //
 // POST /connections/{connectionId}/order-import/run
-func (c *Client) ConnectionsRunOrderImport(ctx context.Context, params ConnectionsRunOrderImportParams) (*OrderImportProgress, error) {
-	res, err := c.sendConnectionsRunOrderImport(ctx, params)
+func (c *Client) ConnectionsRunOrderImport(ctx context.Context, params ConnectionsRunOrderImportParams, options ...RequestOption) (*OrderImportProgress, error) {
+	res, err := c.sendConnectionsRunOrderImport(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendConnectionsRunOrderImport(ctx context.Context, params ConnectionsRunOrderImportParams) (res *OrderImportProgress, err error) {
+func (c *Client) sendConnectionsRunOrderImport(ctx context.Context, params ConnectionsRunOrderImportParams, requestOptions ...RequestOption) (res *OrderImportProgress, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Connections_runOrderImport"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -10059,8 +11654,18 @@ func (c *Client) sendConnectionsRunOrderImport(ctx context.Context, params Conne
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/connections/"
 	{
@@ -10071,7 +11676,7 @@ func (c *Client) sendConnectionsRunOrderImport(ctx context.Context, params Conne
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ConnectionId); true {
+			if unwrapped := string(params.ConnectionID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -10143,8 +11748,16 @@ func (c *Client) sendConnectionsRunOrderImport(ctx context.Context, params Conne
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -10156,6 +11769,14 @@ func (c *Client) sendConnectionsRunOrderImport(ctx context.Context, params Conne
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeConnectionsRunOrderImportResponse(resp)
@@ -10171,12 +11792,12 @@ func (c *Client) sendConnectionsRunOrderImport(ctx context.Context, params Conne
 // Read the sender choices authorized for this Connection and the selected use settings.
 //
 // POST /connections/{connectionId}/sender-options
-func (c *Client) ConnectionsSenderOptions(ctx context.Context, request *ConnectionOptionsInput, params ConnectionsSenderOptionsParams) (*ConnectionOptionsPage, error) {
-	res, err := c.sendConnectionsSenderOptions(ctx, request, params)
+func (c *Client) ConnectionsSenderOptions(ctx context.Context, request *ConnectionOptionsInput, params ConnectionsSenderOptionsParams, options ...RequestOption) (*ConnectionOptionsPage, error) {
+	res, err := c.sendConnectionsSenderOptions(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendConnectionsSenderOptions(ctx context.Context, request *ConnectionOptionsInput, params ConnectionsSenderOptionsParams) (res *ConnectionOptionsPage, err error) {
+func (c *Client) sendConnectionsSenderOptions(ctx context.Context, request *ConnectionOptionsInput, params ConnectionsSenderOptionsParams, requestOptions ...RequestOption) (res *ConnectionOptionsPage, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Connections_senderOptions"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -10211,8 +11832,18 @@ func (c *Client) sendConnectionsSenderOptions(ctx context.Context, request *Conn
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/connections/"
 	{
@@ -10223,7 +11854,7 @@ func (c *Client) sendConnectionsSenderOptions(ctx context.Context, request *Conn
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ConnectionId); true {
+			if unwrapped := string(params.ConnectionID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -10281,8 +11912,16 @@ func (c *Client) sendConnectionsSenderOptions(ctx context.Context, request *Conn
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -10294,6 +11933,14 @@ func (c *Client) sendConnectionsSenderOptions(ctx context.Context, request *Conn
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeConnectionsSenderOptionsResponse(resp)
@@ -10310,12 +11957,12 @@ func (c *Client) sendConnectionsSenderOptions(ctx context.Context, request *Conn
 // answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
 //
 // PATCH /connections/{connectionId}
-func (c *Client) ConnectionsUpdate(ctx context.Context, request *UpdateConnectionInput, params ConnectionsUpdateParams) (*ConnectionResource, error) {
-	res, err := c.sendConnectionsUpdate(ctx, request, params)
+func (c *Client) ConnectionsUpdate(ctx context.Context, request *UpdateConnectionInput, params ConnectionsUpdateParams, options ...RequestOption) (*ConnectionResource, error) {
+	res, err := c.sendConnectionsUpdate(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendConnectionsUpdate(ctx context.Context, request *UpdateConnectionInput, params ConnectionsUpdateParams) (res *ConnectionResource, err error) {
+func (c *Client) sendConnectionsUpdate(ctx context.Context, request *UpdateConnectionInput, params ConnectionsUpdateParams, requestOptions ...RequestOption) (res *ConnectionResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Connections_update"),
 		semconv.HTTPRequestMethodKey.String("PATCH"),
@@ -10350,8 +11997,18 @@ func (c *Client) sendConnectionsUpdate(ctx context.Context, request *UpdateConne
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/connections/"
 	{
@@ -10362,7 +12019,7 @@ func (c *Client) sendConnectionsUpdate(ctx context.Context, request *UpdateConne
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ConnectionId); true {
+			if unwrapped := string(params.ConnectionID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -10419,8 +12076,16 @@ func (c *Client) sendConnectionsUpdate(ctx context.Context, request *UpdateConne
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -10432,6 +12097,14 @@ func (c *Client) sendConnectionsUpdate(ctx context.Context, request *UpdateConne
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeConnectionsUpdateResponse(resp)
@@ -10448,12 +12121,12 @@ func (c *Client) sendConnectionsUpdate(ctx context.Context, request *UpdateConne
 // saved.
 //
 // PATCH /connections/{connectionId}/customer-import
-func (c *Client) ConnectionsUpdateCustomerImport(ctx context.Context, request *SetCustomerImportInput, params ConnectionsUpdateCustomerImportParams) (*CustomerImportSettings, error) {
-	res, err := c.sendConnectionsUpdateCustomerImport(ctx, request, params)
+func (c *Client) ConnectionsUpdateCustomerImport(ctx context.Context, request *SetCustomerImportInput, params ConnectionsUpdateCustomerImportParams, options ...RequestOption) (*CustomerImportSettings, error) {
+	res, err := c.sendConnectionsUpdateCustomerImport(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendConnectionsUpdateCustomerImport(ctx context.Context, request *SetCustomerImportInput, params ConnectionsUpdateCustomerImportParams) (res *CustomerImportSettings, err error) {
+func (c *Client) sendConnectionsUpdateCustomerImport(ctx context.Context, request *SetCustomerImportInput, params ConnectionsUpdateCustomerImportParams, requestOptions ...RequestOption) (res *CustomerImportSettings, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Connections_updateCustomerImport"),
 		semconv.HTTPRequestMethodKey.String("PATCH"),
@@ -10488,8 +12161,18 @@ func (c *Client) sendConnectionsUpdateCustomerImport(ctx context.Context, reques
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/connections/"
 	{
@@ -10500,7 +12183,7 @@ func (c *Client) sendConnectionsUpdateCustomerImport(ctx context.Context, reques
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ConnectionId); true {
+			if unwrapped := string(params.ConnectionID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -10558,8 +12241,16 @@ func (c *Client) sendConnectionsUpdateCustomerImport(ctx context.Context, reques
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -10571,6 +12262,14 @@ func (c *Client) sendConnectionsUpdateCustomerImport(ctx context.Context, reques
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeConnectionsUpdateCustomerImportResponse(resp)
@@ -10596,12 +12295,12 @@ func (c *Client) sendConnectionsUpdateCustomerImport(ctx context.Context, reques
 // one that already stands.
 //
 // GET /contacts/{contactId}/consent
-func (c *Client) ContactConsentsGet(ctx context.Context, params ContactConsentsGetParams) (*ContactConsent, error) {
-	res, err := c.sendContactConsentsGet(ctx, params)
+func (c *Client) ContactConsentsGet(ctx context.Context, params ContactConsentsGetParams, options ...RequestOption) (*ContactConsent, error) {
+	res, err := c.sendContactConsentsGet(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendContactConsentsGet(ctx context.Context, params ContactConsentsGetParams) (res *ContactConsent, err error) {
+func (c *Client) sendContactConsentsGet(ctx context.Context, params ContactConsentsGetParams, requestOptions ...RequestOption) (res *ContactConsent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("ContactConsents_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -10636,8 +12335,18 @@ func (c *Client) sendContactConsentsGet(ctx context.Context, params ContactConse
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/contacts/"
 	{
@@ -10648,7 +12357,7 @@ func (c *Client) sendContactConsentsGet(ctx context.Context, params ContactConse
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ContactId); true {
+			if unwrapped := string(params.ContactID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -10703,8 +12412,16 @@ func (c *Client) sendContactConsentsGet(ctx context.Context, params ContactConse
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -10716,6 +12433,14 @@ func (c *Client) sendContactConsentsGet(ctx context.Context, params ContactConse
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeContactConsentsGetResponse(resp)
@@ -10734,12 +12459,12 @@ func (c *Client) sendContactConsentsGet(ctx context.Context, params ContactConse
 // `ContactExportDocument`.
 //
 // POST /contacts/{contactId}/data-exports
-func (c *Client) ContactDataExportsCreate(ctx context.Context, params ContactDataExportsCreateParams) (ContactDataExportsCreateRes, error) {
-	res, err := c.sendContactDataExportsCreate(ctx, params)
+func (c *Client) ContactDataExportsCreate(ctx context.Context, params ContactDataExportsCreateParams, options ...RequestOption) (ContactDataExportsCreateRes, error) {
+	res, err := c.sendContactDataExportsCreate(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendContactDataExportsCreate(ctx context.Context, params ContactDataExportsCreateParams) (res ContactDataExportsCreateRes, err error) {
+func (c *Client) sendContactDataExportsCreate(ctx context.Context, params ContactDataExportsCreateParams, requestOptions ...RequestOption) (res ContactDataExportsCreateRes, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("ContactDataExports_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -10774,8 +12499,18 @@ func (c *Client) sendContactDataExportsCreate(ctx context.Context, params Contac
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/contacts/"
 	{
@@ -10786,7 +12521,7 @@ func (c *Client) sendContactDataExportsCreate(ctx context.Context, params Contac
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ContactId); true {
+			if unwrapped := string(params.ContactID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -10855,8 +12590,16 @@ func (c *Client) sendContactDataExportsCreate(ctx context.Context, params Contac
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -10868,6 +12611,14 @@ func (c *Client) sendContactDataExportsCreate(ctx context.Context, params Contac
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeContactDataExportsCreateResponse(resp)
@@ -10886,12 +12637,12 @@ func (c *Client) sendContactDataExportsCreate(ctx context.Context, params Contac
 // accepted.
 //
 // POST /contacts/batch
-func (c *Client) ContactsBatchUpsert(ctx context.Context, request *UpsertContactsInput, params ContactsBatchUpsertParams) (*UpsertContactsResult, error) {
-	res, err := c.sendContactsBatchUpsert(ctx, request, params)
+func (c *Client) ContactsBatchUpsert(ctx context.Context, request *UpsertContactsInput, params ContactsBatchUpsertParams, options ...RequestOption) (*UpsertContactsResult, error) {
+	res, err := c.sendContactsBatchUpsert(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendContactsBatchUpsert(ctx context.Context, request *UpsertContactsInput, params ContactsBatchUpsertParams) (res *UpsertContactsResult, err error) {
+func (c *Client) sendContactsBatchUpsert(ctx context.Context, request *UpsertContactsInput, params ContactsBatchUpsertParams, requestOptions ...RequestOption) (res *UpsertContactsResult, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("ContactsBatch_upsert"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -10926,8 +12677,18 @@ func (c *Client) sendContactsBatchUpsert(ctx context.Context, request *UpsertCon
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/contacts/batch"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -10991,8 +12752,16 @@ func (c *Client) sendContactsBatchUpsert(ctx context.Context, request *UpsertCon
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -11004,6 +12773,14 @@ func (c *Client) sendContactsBatchUpsert(ctx context.Context, request *UpsertCon
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeContactsBatchUpsertResponse(resp)
@@ -11019,12 +12796,12 @@ func (c *Client) sendContactsBatchUpsert(ctx context.Context, request *UpsertCon
 // Create a resource.
 //
 // POST /contacts
-func (c *Client) ContactsCreate(ctx context.Context, request *CreateContactInput, params ContactsCreateParams) (*ContactResourceHeaders, error) {
-	res, err := c.sendContactsCreate(ctx, request, params)
+func (c *Client) ContactsCreate(ctx context.Context, request *CreateContactInput, params ContactsCreateParams, options ...RequestOption) (*ContactResourceHeaders, error) {
+	res, err := c.sendContactsCreate(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendContactsCreate(ctx context.Context, request *CreateContactInput, params ContactsCreateParams) (res *ContactResourceHeaders, err error) {
+func (c *Client) sendContactsCreate(ctx context.Context, request *CreateContactInput, params ContactsCreateParams, requestOptions ...RequestOption) (res *ContactResourceHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Contacts_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -11059,8 +12836,18 @@ func (c *Client) sendContactsCreate(ctx context.Context, request *CreateContactI
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/contacts"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -11124,8 +12911,16 @@ func (c *Client) sendContactsCreate(ctx context.Context, request *CreateContactI
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -11137,6 +12932,14 @@ func (c *Client) sendContactsCreate(ctx context.Context, request *CreateContactI
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeContactsCreateResponse(resp)
@@ -11153,12 +12956,12 @@ func (c *Client) sendContactsCreate(ctx context.Context, request *CreateContactI
 // its opt-outs survive. Requires the contacts:erase scope.
 //
 // DELETE /contacts/{contactId}
-func (c *Client) ContactsDelete(ctx context.Context, params ContactsDeleteParams) error {
-	_, err := c.sendContactsDelete(ctx, params)
+func (c *Client) ContactsDelete(ctx context.Context, params ContactsDeleteParams, options ...RequestOption) error {
+	_, err := c.sendContactsDelete(ctx, params, options...)
 	return err
 }
 
-func (c *Client) sendContactsDelete(ctx context.Context, params ContactsDeleteParams) (res *ContactsDeleteNoContent, err error) {
+func (c *Client) sendContactsDelete(ctx context.Context, params ContactsDeleteParams, requestOptions ...RequestOption) (res *ContactsDeleteNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Contacts_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
@@ -11193,8 +12996,18 @@ func (c *Client) sendContactsDelete(ctx context.Context, params ContactsDeletePa
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/contacts/"
 	{
@@ -11205,7 +13018,7 @@ func (c *Client) sendContactsDelete(ctx context.Context, params ContactsDeletePa
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ContactId); true {
+			if unwrapped := string(params.ContactID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -11259,8 +13072,16 @@ func (c *Client) sendContactsDelete(ctx context.Context, params ContactsDeletePa
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -11272,6 +13093,14 @@ func (c *Client) sendContactsDelete(ctx context.Context, params ContactsDeletePa
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeContactsDeleteResponse(resp)
@@ -11287,12 +13116,12 @@ func (c *Client) sendContactsDelete(ctx context.Context, params ContactsDeletePa
 // Get a resource by ID. The answer's `ETag` is its Revision.
 //
 // GET /contacts/{contactId}
-func (c *Client) ContactsGet(ctx context.Context, params ContactsGetParams) (*ContactsGetOKHeaders, error) {
-	res, err := c.sendContactsGet(ctx, params)
+func (c *Client) ContactsGet(ctx context.Context, params ContactsGetParams, options ...RequestOption) (*ContactsGetOKHeaders, error) {
+	res, err := c.sendContactsGet(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendContactsGet(ctx context.Context, params ContactsGetParams) (res *ContactsGetOKHeaders, err error) {
+func (c *Client) sendContactsGet(ctx context.Context, params ContactsGetParams, requestOptions ...RequestOption) (res *ContactsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Contacts_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -11327,8 +13156,18 @@ func (c *Client) sendContactsGet(ctx context.Context, params ContactsGetParams) 
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/contacts/"
 	{
@@ -11339,7 +13178,7 @@ func (c *Client) sendContactsGet(ctx context.Context, params ContactsGetParams) 
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ContactId); true {
+			if unwrapped := string(params.ContactID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -11393,8 +13232,16 @@ func (c *Client) sendContactsGet(ctx context.Context, params ContactsGetParams) 
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -11406,6 +13253,14 @@ func (c *Client) sendContactsGet(ctx context.Context, params ContactsGetParams) 
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeContactsGetResponse(resp)
@@ -11421,12 +13276,12 @@ func (c *Client) sendContactsGet(ctx context.Context, params ContactsGetParams) 
 // List resources, newest first, a page at a time (ADR 0222).
 //
 // GET /contacts
-func (c *Client) ContactsList(ctx context.Context, params ContactsListParams) (*ContactList, error) {
-	res, err := c.sendContactsList(ctx, params)
+func (c *Client) ContactsList(ctx context.Context, params ContactsListParams, options ...RequestOption) (*ContactList, error) {
+	res, err := c.sendContactsList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendContactsList(ctx context.Context, params ContactsListParams) (res *ContactList, err error) {
+func (c *Client) sendContactsList(ctx context.Context, params ContactsListParams, requestOptions ...RequestOption) (res *ContactList, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Contacts_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -11461,8 +13316,18 @@ func (c *Client) sendContactsList(ctx context.Context, params ContactsListParams
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/contacts"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -11544,8 +13409,16 @@ func (c *Client) sendContactsList(ctx context.Context, params ContactsListParams
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -11557,6 +13430,14 @@ func (c *Client) sendContactsList(ctx context.Context, params ContactsListParams
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeContactsListResponse(resp)
@@ -11573,12 +13454,12 @@ func (c *Client) sendContactsList(ctx context.Context, params ContactsListParams
 // `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 //
 // PATCH /contacts/{contactId}
-func (c *Client) ContactsUpdate(ctx context.Context, request *UpdateContactInput, params ContactsUpdateParams) (*ContactsGetOKHeaders, error) {
-	res, err := c.sendContactsUpdate(ctx, request, params)
+func (c *Client) ContactsUpdate(ctx context.Context, request *UpdateContactInput, params ContactsUpdateParams, options ...RequestOption) (*ContactsGetOKHeaders, error) {
+	res, err := c.sendContactsUpdate(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendContactsUpdate(ctx context.Context, request *UpdateContactInput, params ContactsUpdateParams) (res *ContactsGetOKHeaders, err error) {
+func (c *Client) sendContactsUpdate(ctx context.Context, request *UpdateContactInput, params ContactsUpdateParams, requestOptions ...RequestOption) (res *ContactsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Contacts_update"),
 		semconv.HTTPRequestMethodKey.String("PATCH"),
@@ -11613,8 +13494,18 @@ func (c *Client) sendContactsUpdate(ctx context.Context, request *UpdateContactI
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/contacts/"
 	{
@@ -11625,7 +13516,7 @@ func (c *Client) sendContactsUpdate(ctx context.Context, request *UpdateContactI
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ContactId); true {
+			if unwrapped := string(params.ContactID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -11696,8 +13587,16 @@ func (c *Client) sendContactsUpdate(ctx context.Context, request *UpdateContactI
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -11709,6 +13608,14 @@ func (c *Client) sendContactsUpdate(ctx context.Context, request *UpdateContactI
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeContactsUpdateResponse(resp)
@@ -11724,12 +13631,12 @@ func (c *Client) sendContactsUpdate(ctx context.Context, request *UpdateContactI
 // Get a custom field by ID. The answer's `ETag` is its Revision.
 //
 // GET /custom-fields/{customFieldId}
-func (c *Client) CustomFieldsGet(ctx context.Context, params CustomFieldsGetParams) (*CustomFieldResourceHeaders, error) {
-	res, err := c.sendCustomFieldsGet(ctx, params)
+func (c *Client) CustomFieldsGet(ctx context.Context, params CustomFieldsGetParams, options ...RequestOption) (*CustomFieldResourceHeaders, error) {
+	res, err := c.sendCustomFieldsGet(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendCustomFieldsGet(ctx context.Context, params CustomFieldsGetParams) (res *CustomFieldResourceHeaders, err error) {
+func (c *Client) sendCustomFieldsGet(ctx context.Context, params CustomFieldsGetParams, requestOptions ...RequestOption) (res *CustomFieldResourceHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("CustomFields_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -11764,8 +13671,18 @@ func (c *Client) sendCustomFieldsGet(ctx context.Context, params CustomFieldsGet
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/custom-fields/"
 	{
@@ -11776,7 +13693,7 @@ func (c *Client) sendCustomFieldsGet(ctx context.Context, params CustomFieldsGet
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.CustomFieldId); true {
+			if unwrapped := string(params.CustomFieldID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -11830,8 +13747,16 @@ func (c *Client) sendCustomFieldsGet(ctx context.Context, params CustomFieldsGet
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -11843,6 +13768,14 @@ func (c *Client) sendCustomFieldsGet(ctx context.Context, params CustomFieldsGet
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeCustomFieldsGetResponse(resp)
@@ -11858,12 +13791,12 @@ func (c *Client) sendCustomFieldsGet(ctx context.Context, params CustomFieldsGet
 // List the workspace's custom field definitions, newest first, a page at a time.
 //
 // GET /custom-fields
-func (c *Client) CustomFieldsList(ctx context.Context, params CustomFieldsListParams) (*CustomFieldList, error) {
-	res, err := c.sendCustomFieldsList(ctx, params)
+func (c *Client) CustomFieldsList(ctx context.Context, params CustomFieldsListParams, options ...RequestOption) (*CustomFieldList, error) {
+	res, err := c.sendCustomFieldsList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendCustomFieldsList(ctx context.Context, params CustomFieldsListParams) (res *CustomFieldList, err error) {
+func (c *Client) sendCustomFieldsList(ctx context.Context, params CustomFieldsListParams, requestOptions ...RequestOption) (res *CustomFieldList, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("CustomFields_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -11898,8 +13831,18 @@ func (c *Client) sendCustomFieldsList(ctx context.Context, params CustomFieldsLi
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/custom-fields"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -11981,8 +13924,16 @@ func (c *Client) sendCustomFieldsList(ctx context.Context, params CustomFieldsLi
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -11994,6 +13945,14 @@ func (c *Client) sendCustomFieldsList(ctx context.Context, params CustomFieldsLi
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeCustomFieldsListResponse(resp)
@@ -12010,12 +13969,12 @@ func (c *Client) sendCustomFieldsList(ctx context.Context, params CustomFieldsLi
 // it leaves out of the field's tests. Reads only.
 //
 // GET /custom-fields/{customFieldId}/unread-count
-func (c *Client) CustomFieldsUnreadCount(ctx context.Context, params CustomFieldsUnreadCountParams) (*CustomFieldUnreadCount, error) {
-	res, err := c.sendCustomFieldsUnreadCount(ctx, params)
+func (c *Client) CustomFieldsUnreadCount(ctx context.Context, params CustomFieldsUnreadCountParams, options ...RequestOption) (*CustomFieldUnreadCount, error) {
+	res, err := c.sendCustomFieldsUnreadCount(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendCustomFieldsUnreadCount(ctx context.Context, params CustomFieldsUnreadCountParams) (res *CustomFieldUnreadCount, err error) {
+func (c *Client) sendCustomFieldsUnreadCount(ctx context.Context, params CustomFieldsUnreadCountParams, requestOptions ...RequestOption) (res *CustomFieldUnreadCount, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("CustomFields_unreadCount"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -12050,8 +14009,18 @@ func (c *Client) sendCustomFieldsUnreadCount(ctx context.Context, params CustomF
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/custom-fields/"
 	{
@@ -12062,7 +14031,7 @@ func (c *Client) sendCustomFieldsUnreadCount(ctx context.Context, params CustomF
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.CustomFieldId); true {
+			if unwrapped := string(params.CustomFieldID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -12135,8 +14104,16 @@ func (c *Client) sendCustomFieldsUnreadCount(ctx context.Context, params CustomF
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -12148,6 +14125,14 @@ func (c *Client) sendCustomFieldsUnreadCount(ctx context.Context, params CustomF
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeCustomFieldsUnreadCountResponse(resp)
@@ -12166,12 +14151,12 @@ func (c *Client) sendCustomFieldsUnreadCount(ctx context.Context, params CustomF
 // operator the new type does not take (`usedBy` names them).
 //
 // PATCH /custom-fields/{customFieldId}
-func (c *Client) CustomFieldsUpdate(ctx context.Context, request *UpdateCustomFieldInput, params CustomFieldsUpdateParams) (*CustomFieldResourceHeaders, error) {
-	res, err := c.sendCustomFieldsUpdate(ctx, request, params)
+func (c *Client) CustomFieldsUpdate(ctx context.Context, request *UpdateCustomFieldInput, params CustomFieldsUpdateParams, options ...RequestOption) (*CustomFieldResourceHeaders, error) {
+	res, err := c.sendCustomFieldsUpdate(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendCustomFieldsUpdate(ctx context.Context, request *UpdateCustomFieldInput, params CustomFieldsUpdateParams) (res *CustomFieldResourceHeaders, err error) {
+func (c *Client) sendCustomFieldsUpdate(ctx context.Context, request *UpdateCustomFieldInput, params CustomFieldsUpdateParams, requestOptions ...RequestOption) (res *CustomFieldResourceHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("CustomFields_update"),
 		semconv.HTTPRequestMethodKey.String("PATCH"),
@@ -12206,8 +14191,18 @@ func (c *Client) sendCustomFieldsUpdate(ctx context.Context, request *UpdateCust
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/custom-fields/"
 	{
@@ -12218,7 +14213,7 @@ func (c *Client) sendCustomFieldsUpdate(ctx context.Context, request *UpdateCust
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.CustomFieldId); true {
+			if unwrapped := string(params.CustomFieldID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -12289,8 +14284,16 @@ func (c *Client) sendCustomFieldsUpdate(ctx context.Context, request *UpdateCust
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -12302,6 +14305,14 @@ func (c *Client) sendCustomFieldsUpdate(ctx context.Context, request *UpdateCust
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeCustomFieldsUpdateResponse(resp)
@@ -12321,12 +14332,12 @@ func (c *Client) sendCustomFieldsUpdate(ctx context.Context, request *UpdateCust
 // `Idempotency-Key`.
 //
 // POST /destination-lookups
-func (c *Client) DestinationLookupsCreate(ctx context.Context, request *LookupDestinationInput) (*DestinationState, error) {
-	res, err := c.sendDestinationLookupsCreate(ctx, request)
+func (c *Client) DestinationLookupsCreate(ctx context.Context, request *LookupDestinationInput, options ...RequestOption) (*DestinationState, error) {
+	res, err := c.sendDestinationLookupsCreate(ctx, request, options...)
 	return res, err
 }
 
-func (c *Client) sendDestinationLookupsCreate(ctx context.Context, request *LookupDestinationInput) (res *DestinationState, err error) {
+func (c *Client) sendDestinationLookupsCreate(ctx context.Context, request *LookupDestinationInput, requestOptions ...RequestOption) (res *DestinationState, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("DestinationLookups_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -12361,8 +14372,18 @@ func (c *Client) sendDestinationLookupsCreate(ctx context.Context, request *Look
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/destination-lookups"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -12409,8 +14430,16 @@ func (c *Client) sendDestinationLookupsCreate(ctx context.Context, request *Look
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -12422,6 +14451,14 @@ func (c *Client) sendDestinationLookupsCreate(ctx context.Context, request *Look
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeDestinationLookupsCreateResponse(resp)
@@ -12437,12 +14474,12 @@ func (c *Client) sendDestinationLookupsCreate(ctx context.Context, request *Look
 // Create a draft email broadcast.
 //
 // POST /email-broadcasts
-func (c *Client) EmailBroadcastsCreate(ctx context.Context, request *CreateEmailBroadcastInput, params EmailBroadcastsCreateParams) (*EmailBroadcastResourceHeaders, error) {
-	res, err := c.sendEmailBroadcastsCreate(ctx, request, params)
+func (c *Client) EmailBroadcastsCreate(ctx context.Context, request *CreateEmailBroadcastInput, params EmailBroadcastsCreateParams, options ...RequestOption) (*EmailBroadcastResourceHeaders, error) {
+	res, err := c.sendEmailBroadcastsCreate(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendEmailBroadcastsCreate(ctx context.Context, request *CreateEmailBroadcastInput, params EmailBroadcastsCreateParams) (res *EmailBroadcastResourceHeaders, err error) {
+func (c *Client) sendEmailBroadcastsCreate(ctx context.Context, request *CreateEmailBroadcastInput, params EmailBroadcastsCreateParams, requestOptions ...RequestOption) (res *EmailBroadcastResourceHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("EmailBroadcasts_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -12477,8 +14514,18 @@ func (c *Client) sendEmailBroadcastsCreate(ctx context.Context, request *CreateE
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/email-broadcasts"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -12542,8 +14589,16 @@ func (c *Client) sendEmailBroadcastsCreate(ctx context.Context, request *CreateE
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -12555,6 +14610,14 @@ func (c *Client) sendEmailBroadcastsCreate(ctx context.Context, request *CreateE
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeEmailBroadcastsCreateResponse(resp)
@@ -12570,12 +14633,12 @@ func (c *Client) sendEmailBroadcastsCreate(ctx context.Context, request *CreateE
 // Read an email broadcast with its content. The answer's `ETag` is its Revision.
 //
 // GET /email-broadcasts/{broadcastId}
-func (c *Client) EmailBroadcastsGet(ctx context.Context, params EmailBroadcastsGetParams) (*EmailBroadcastsGetOKHeaders, error) {
-	res, err := c.sendEmailBroadcastsGet(ctx, params)
+func (c *Client) EmailBroadcastsGet(ctx context.Context, params EmailBroadcastsGetParams, options ...RequestOption) (*EmailBroadcastsGetOKHeaders, error) {
+	res, err := c.sendEmailBroadcastsGet(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendEmailBroadcastsGet(ctx context.Context, params EmailBroadcastsGetParams) (res *EmailBroadcastsGetOKHeaders, err error) {
+func (c *Client) sendEmailBroadcastsGet(ctx context.Context, params EmailBroadcastsGetParams, requestOptions ...RequestOption) (res *EmailBroadcastsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("EmailBroadcasts_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -12610,8 +14673,18 @@ func (c *Client) sendEmailBroadcastsGet(ctx context.Context, params EmailBroadca
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/email-broadcasts/"
 	{
@@ -12622,7 +14695,7 @@ func (c *Client) sendEmailBroadcastsGet(ctx context.Context, params EmailBroadca
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.BroadcastId); true {
+			if unwrapped := string(params.BroadcastID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -12676,8 +14749,16 @@ func (c *Client) sendEmailBroadcastsGet(ctx context.Context, params EmailBroadca
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -12689,6 +14770,14 @@ func (c *Client) sendEmailBroadcastsGet(ctx context.Context, params EmailBroadca
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeEmailBroadcastsGetResponse(resp)
@@ -12710,12 +14799,12 @@ func (c *Client) sendEmailBroadcastsGet(ctx context.Context, params EmailBroadca
 // (ADR 0132).
 //
 // POST /email-broadcasts/{broadcastId}/test-send
-func (c *Client) EmailBroadcastsTestSend(ctx context.Context, request *TestSendEmailBroadcastInput, params EmailBroadcastsTestSendParams) (*TestSendEmailBroadcastResult, error) {
-	res, err := c.sendEmailBroadcastsTestSend(ctx, request, params)
+func (c *Client) EmailBroadcastsTestSend(ctx context.Context, request *TestSendEmailBroadcastInput, params EmailBroadcastsTestSendParams, options ...RequestOption) (*TestSendEmailBroadcastResult, error) {
+	res, err := c.sendEmailBroadcastsTestSend(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendEmailBroadcastsTestSend(ctx context.Context, request *TestSendEmailBroadcastInput, params EmailBroadcastsTestSendParams) (res *TestSendEmailBroadcastResult, err error) {
+func (c *Client) sendEmailBroadcastsTestSend(ctx context.Context, request *TestSendEmailBroadcastInput, params EmailBroadcastsTestSendParams, requestOptions ...RequestOption) (res *TestSendEmailBroadcastResult, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("EmailBroadcasts_testSend"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -12750,8 +14839,18 @@ func (c *Client) sendEmailBroadcastsTestSend(ctx context.Context, request *TestS
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/email-broadcasts/"
 	{
@@ -12762,7 +14861,7 @@ func (c *Client) sendEmailBroadcastsTestSend(ctx context.Context, request *TestS
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.BroadcastId); true {
+			if unwrapped := string(params.BroadcastID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -12837,8 +14936,16 @@ func (c *Client) sendEmailBroadcastsTestSend(ctx context.Context, request *TestS
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -12850,6 +14957,14 @@ func (c *Client) sendEmailBroadcastsTestSend(ctx context.Context, request *TestS
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeEmailBroadcastsTestSendResponse(resp)
@@ -12867,12 +14982,12 @@ func (c *Client) sendEmailBroadcastsTestSend(ctx context.Context, request *TestS
 // draft. The answer's `ETag` is the new Revision.
 //
 // PATCH /email-broadcasts/{broadcastId}
-func (c *Client) EmailBroadcastsUpdate(ctx context.Context, request *UpdateEmailBroadcastInput, params EmailBroadcastsUpdateParams) (*EmailBroadcastsGetOKHeaders, error) {
-	res, err := c.sendEmailBroadcastsUpdate(ctx, request, params)
+func (c *Client) EmailBroadcastsUpdate(ctx context.Context, request *UpdateEmailBroadcastInput, params EmailBroadcastsUpdateParams, options ...RequestOption) (*EmailBroadcastsGetOKHeaders, error) {
+	res, err := c.sendEmailBroadcastsUpdate(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendEmailBroadcastsUpdate(ctx context.Context, request *UpdateEmailBroadcastInput, params EmailBroadcastsUpdateParams) (res *EmailBroadcastsGetOKHeaders, err error) {
+func (c *Client) sendEmailBroadcastsUpdate(ctx context.Context, request *UpdateEmailBroadcastInput, params EmailBroadcastsUpdateParams, requestOptions ...RequestOption) (res *EmailBroadcastsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("EmailBroadcasts_update"),
 		semconv.HTTPRequestMethodKey.String("PATCH"),
@@ -12907,8 +15022,18 @@ func (c *Client) sendEmailBroadcastsUpdate(ctx context.Context, request *UpdateE
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/email-broadcasts/"
 	{
@@ -12919,7 +15044,7 @@ func (c *Client) sendEmailBroadcastsUpdate(ctx context.Context, request *UpdateE
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.BroadcastId); true {
+			if unwrapped := string(params.BroadcastID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -12990,8 +15115,16 @@ func (c *Client) sendEmailBroadcastsUpdate(ctx context.Context, request *UpdateE
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -13003,6 +15136,14 @@ func (c *Client) sendEmailBroadcastsUpdate(ctx context.Context, request *UpdateE
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeEmailBroadcastsUpdateResponse(resp)
@@ -13023,12 +15164,12 @@ func (c *Client) sendEmailBroadcastsUpdate(ctx context.Context, request *UpdateE
 // result.
 //
 // POST /email-lint-reports
-func (c *Client) EmailLintLint(ctx context.Context, request *LintEmailInput) (*LintEmailResult, error) {
-	res, err := c.sendEmailLintLint(ctx, request)
+func (c *Client) EmailLintLint(ctx context.Context, request *LintEmailInput, options ...RequestOption) (*LintEmailResult, error) {
+	res, err := c.sendEmailLintLint(ctx, request, options...)
 	return res, err
 }
 
-func (c *Client) sendEmailLintLint(ctx context.Context, request *LintEmailInput) (res *LintEmailResult, err error) {
+func (c *Client) sendEmailLintLint(ctx context.Context, request *LintEmailInput, requestOptions ...RequestOption) (res *LintEmailResult, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("EmailLint_lint"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -13063,8 +15204,18 @@ func (c *Client) sendEmailLintLint(ctx context.Context, request *LintEmailInput)
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/email-lint-reports"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -13111,8 +15262,16 @@ func (c *Client) sendEmailLintLint(ctx context.Context, request *LintEmailInput)
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -13124,6 +15283,14 @@ func (c *Client) sendEmailLintLint(ctx context.Context, request *LintEmailInput)
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeEmailLintLintResponse(resp)
@@ -13142,12 +15309,12 @@ func (c *Client) sendEmailLintLint(ctx context.Context, request *LintEmailInput)
 // Template, Broadcast or Automation email step.
 //
 // GET /emails/schema
-func (c *Client) EmailSchemaGet(ctx context.Context) (*EmailSchemaResult, error) {
-	res, err := c.sendEmailSchemaGet(ctx)
+func (c *Client) EmailSchemaGet(ctx context.Context, options ...RequestOption) (*EmailSchemaResult, error) {
+	res, err := c.sendEmailSchemaGet(ctx, options...)
 	return res, err
 }
 
-func (c *Client) sendEmailSchemaGet(ctx context.Context) (res *EmailSchemaResult, err error) {
+func (c *Client) sendEmailSchemaGet(ctx context.Context, requestOptions ...RequestOption) (res *EmailSchemaResult, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("EmailSchema_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -13182,8 +15349,18 @@ func (c *Client) sendEmailSchemaGet(ctx context.Context) (res *EmailSchemaResult
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/emails/schema"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -13227,8 +15404,16 @@ func (c *Client) sendEmailSchemaGet(ctx context.Context) (res *EmailSchemaResult
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -13240,6 +15425,14 @@ func (c *Client) sendEmailSchemaGet(ctx context.Context) (res *EmailSchemaResult
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeEmailSchemaGetResponse(resp)
@@ -13268,12 +15461,12 @@ func (c *Client) sendEmailSchemaGet(ctx context.Context) (res *EmailSchemaResult
 // so send it again; the key is freed for that retry.
 //
 // POST /emails
-func (c *Client) EmailsSend(ctx context.Context, request *SendTransactionalEmailInput, params EmailsSendParams) (*MessageResource, error) {
-	res, err := c.sendEmailsSend(ctx, request, params)
+func (c *Client) EmailsSend(ctx context.Context, request *SendTransactionalEmailInput, params EmailsSendParams, options ...RequestOption) (*MessageResource, error) {
+	res, err := c.sendEmailsSend(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendEmailsSend(ctx context.Context, request *SendTransactionalEmailInput, params EmailsSendParams) (res *MessageResource, err error) {
+func (c *Client) sendEmailsSend(ctx context.Context, request *SendTransactionalEmailInput, params EmailsSendParams, requestOptions ...RequestOption) (res *MessageResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Emails_send"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -13308,8 +15501,18 @@ func (c *Client) sendEmailsSend(ctx context.Context, request *SendTransactionalE
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/emails"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -13373,8 +15576,16 @@ func (c *Client) sendEmailsSend(ctx context.Context, request *SendTransactionalE
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -13386,6 +15597,14 @@ func (c *Client) sendEmailsSend(ctx context.Context, request *SendTransactionalE
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeEmailsSendResponse(resp)
@@ -13401,12 +15620,12 @@ func (c *Client) sendEmailsSend(ctx context.Context, request *SendTransactionalE
 // Read an Engagement tracking consent by its id, the one a create answered.
 //
 // GET /engagement-tracking-consents/{engagementTrackingConsentId}
-func (c *Client) EngagementTrackingGet(ctx context.Context, params EngagementTrackingGetParams) (*EngagementTrackingConsentResource, error) {
-	res, err := c.sendEngagementTrackingGet(ctx, params)
+func (c *Client) EngagementTrackingGet(ctx context.Context, params EngagementTrackingGetParams, options ...RequestOption) (*EngagementTrackingConsentResource, error) {
+	res, err := c.sendEngagementTrackingGet(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendEngagementTrackingGet(ctx context.Context, params EngagementTrackingGetParams) (res *EngagementTrackingConsentResource, err error) {
+func (c *Client) sendEngagementTrackingGet(ctx context.Context, params EngagementTrackingGetParams, requestOptions ...RequestOption) (res *EngagementTrackingConsentResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("EngagementTracking_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -13441,8 +15660,18 @@ func (c *Client) sendEngagementTrackingGet(ctx context.Context, params Engagemen
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/engagement-tracking-consents/"
 	{
@@ -13453,7 +15682,7 @@ func (c *Client) sendEngagementTrackingGet(ctx context.Context, params Engagemen
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.EngagementTrackingConsentId); true {
+			if unwrapped := string(params.EngagementTrackingConsentID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -13507,8 +15736,16 @@ func (c *Client) sendEngagementTrackingGet(ctx context.Context, params Engagemen
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -13520,6 +15757,14 @@ func (c *Client) sendEngagementTrackingGet(ctx context.Context, params Engagemen
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeEngagementTrackingGetResponse(resp)
@@ -13539,12 +15784,12 @@ func (c *Client) sendEngagementTrackingGet(ctx context.Context, params Engagemen
 // and is answered as `superseded`.
 //
 // POST /engagement-tracking-grants
-func (c *Client) EngagementTrackingGrantsCreate(ctx context.Context, request *RecordEngagementTrackingInput, params EngagementTrackingGrantsCreateParams) (*RecordedEngagementTrackingConsentHeaders, error) {
-	res, err := c.sendEngagementTrackingGrantsCreate(ctx, request, params)
+func (c *Client) EngagementTrackingGrantsCreate(ctx context.Context, request *RecordEngagementTrackingInput, params EngagementTrackingGrantsCreateParams, options ...RequestOption) (*RecordedEngagementTrackingConsentHeaders, error) {
+	res, err := c.sendEngagementTrackingGrantsCreate(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendEngagementTrackingGrantsCreate(ctx context.Context, request *RecordEngagementTrackingInput, params EngagementTrackingGrantsCreateParams) (res *RecordedEngagementTrackingConsentHeaders, err error) {
+func (c *Client) sendEngagementTrackingGrantsCreate(ctx context.Context, request *RecordEngagementTrackingInput, params EngagementTrackingGrantsCreateParams, requestOptions ...RequestOption) (res *RecordedEngagementTrackingConsentHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("EngagementTrackingGrants_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -13579,8 +15824,18 @@ func (c *Client) sendEngagementTrackingGrantsCreate(ctx context.Context, request
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/engagement-tracking-grants"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -13644,8 +15899,16 @@ func (c *Client) sendEngagementTrackingGrantsCreate(ctx context.Context, request
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -13657,6 +15920,14 @@ func (c *Client) sendEngagementTrackingGrantsCreate(ctx context.Context, request
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeEngagementTrackingGrantsCreateResponse(resp)
@@ -13673,12 +15944,12 @@ func (c *Client) sendEngagementTrackingGrantsCreate(ctx context.Context, request
 // filter: an address is looked up with `POST /destination-lookups`.
 //
 // GET /engagement-tracking-consents
-func (c *Client) EngagementTrackingList(ctx context.Context, params EngagementTrackingListParams) (*EngagementTrackingConsentList, error) {
-	res, err := c.sendEngagementTrackingList(ctx, params)
+func (c *Client) EngagementTrackingList(ctx context.Context, params EngagementTrackingListParams, options ...RequestOption) (*EngagementTrackingConsentList, error) {
+	res, err := c.sendEngagementTrackingList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendEngagementTrackingList(ctx context.Context, params EngagementTrackingListParams) (res *EngagementTrackingConsentList, err error) {
+func (c *Client) sendEngagementTrackingList(ctx context.Context, params EngagementTrackingListParams, requestOptions ...RequestOption) (res *EngagementTrackingConsentList, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("EngagementTracking_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -13713,8 +15984,18 @@ func (c *Client) sendEngagementTrackingList(ctx context.Context, params Engageme
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/engagement-tracking-consents"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -13796,8 +16077,16 @@ func (c *Client) sendEngagementTrackingList(ctx context.Context, params Engageme
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -13809,6 +16098,14 @@ func (c *Client) sendEngagementTrackingList(ctx context.Context, params Engageme
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeEngagementTrackingListResponse(resp)
@@ -13828,12 +16125,12 @@ func (c *Client) sendEngagementTrackingList(ctx context.Context, params Engageme
 // wins.
 //
 // POST /engagement-tracking-refusals
-func (c *Client) EngagementTrackingRefusalsCreate(ctx context.Context, request *RecordEngagementTrackingInput, params EngagementTrackingRefusalsCreateParams) (*RecordedEngagementTrackingConsentHeaders, error) {
-	res, err := c.sendEngagementTrackingRefusalsCreate(ctx, request, params)
+func (c *Client) EngagementTrackingRefusalsCreate(ctx context.Context, request *RecordEngagementTrackingInput, params EngagementTrackingRefusalsCreateParams, options ...RequestOption) (*RecordedEngagementTrackingConsentHeaders, error) {
+	res, err := c.sendEngagementTrackingRefusalsCreate(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendEngagementTrackingRefusalsCreate(ctx context.Context, request *RecordEngagementTrackingInput, params EngagementTrackingRefusalsCreateParams) (res *RecordedEngagementTrackingConsentHeaders, err error) {
+func (c *Client) sendEngagementTrackingRefusalsCreate(ctx context.Context, request *RecordEngagementTrackingInput, params EngagementTrackingRefusalsCreateParams, requestOptions ...RequestOption) (res *RecordedEngagementTrackingConsentHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("EngagementTrackingRefusals_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -13868,8 +16165,18 @@ func (c *Client) sendEngagementTrackingRefusalsCreate(ctx context.Context, reque
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/engagement-tracking-refusals"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -13933,8 +16240,16 @@ func (c *Client) sendEngagementTrackingRefusalsCreate(ctx context.Context, reque
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -13946,6 +16261,14 @@ func (c *Client) sendEngagementTrackingRefusalsCreate(ctx context.Context, reque
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeEngagementTrackingRefusalsCreateResponse(resp)
@@ -13961,12 +16284,12 @@ func (c *Client) sendEngagementTrackingRefusalsCreate(ctx context.Context, reque
 // Get one Enrollment. Needs the enrollments:read scope.
 //
 // GET /enrollments/{enrollmentId}
-func (c *Client) EnrollmentsGet(ctx context.Context, params EnrollmentsGetParams) (*EnrollmentResource, error) {
-	res, err := c.sendEnrollmentsGet(ctx, params)
+func (c *Client) EnrollmentsGet(ctx context.Context, params EnrollmentsGetParams, options ...RequestOption) (*EnrollmentResource, error) {
+	res, err := c.sendEnrollmentsGet(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendEnrollmentsGet(ctx context.Context, params EnrollmentsGetParams) (res *EnrollmentResource, err error) {
+func (c *Client) sendEnrollmentsGet(ctx context.Context, params EnrollmentsGetParams, requestOptions ...RequestOption) (res *EnrollmentResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Enrollments_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -14001,8 +16324,18 @@ func (c *Client) sendEnrollmentsGet(ctx context.Context, params EnrollmentsGetPa
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/enrollments/"
 	{
@@ -14013,7 +16346,7 @@ func (c *Client) sendEnrollmentsGet(ctx context.Context, params EnrollmentsGetPa
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.EnrollmentId); true {
+			if unwrapped := string(params.EnrollmentID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -14067,8 +16400,16 @@ func (c *Client) sendEnrollmentsGet(ctx context.Context, params EnrollmentsGetPa
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -14080,6 +16421,14 @@ func (c *Client) sendEnrollmentsGet(ctx context.Context, params EnrollmentsGetPa
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeEnrollmentsGetResponse(resp)
@@ -14095,12 +16444,12 @@ func (c *Client) sendEnrollmentsGet(ctx context.Context, params EnrollmentsGetPa
 // List an Automation's Enrollments, newest first. Needs the enrollments:read scope.
 //
 // GET /automations/{automationId}/enrollments
-func (c *Client) EnrollmentsList(ctx context.Context, params EnrollmentsListParams) (*EnrollmentList, error) {
-	res, err := c.sendEnrollmentsList(ctx, params)
+func (c *Client) EnrollmentsList(ctx context.Context, params EnrollmentsListParams, options ...RequestOption) (*EnrollmentList, error) {
+	res, err := c.sendEnrollmentsList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendEnrollmentsList(ctx context.Context, params EnrollmentsListParams) (res *EnrollmentList, err error) {
+func (c *Client) sendEnrollmentsList(ctx context.Context, params EnrollmentsListParams, requestOptions ...RequestOption) (res *EnrollmentList, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Enrollments_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -14135,8 +16484,18 @@ func (c *Client) sendEnrollmentsList(ctx context.Context, params EnrollmentsList
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/automations/"
 	{
@@ -14147,7 +16506,7 @@ func (c *Client) sendEnrollmentsList(ctx context.Context, params EnrollmentsList
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.AutomationId); true {
+			if unwrapped := string(params.AutomationID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -14257,8 +16616,16 @@ func (c *Client) sendEnrollmentsList(ctx context.Context, params EnrollmentsList
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -14270,6 +16637,14 @@ func (c *Client) sendEnrollmentsList(ctx context.Context, params EnrollmentsList
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeEnrollmentsListResponse(resp)
@@ -14285,12 +16660,12 @@ func (c *Client) sendEnrollmentsList(ctx context.Context, params EnrollmentsList
 // Read an Enrollment's recorded path. Needs the automations:read scope.
 //
 // GET /enrollments/{enrollmentId}/timeline
-func (c *Client) EnrollmentsTimeline(ctx context.Context, params EnrollmentsTimelineParams) (*EnrollmentTimeline, error) {
-	res, err := c.sendEnrollmentsTimeline(ctx, params)
+func (c *Client) EnrollmentsTimeline(ctx context.Context, params EnrollmentsTimelineParams, options ...RequestOption) (*EnrollmentTimeline, error) {
+	res, err := c.sendEnrollmentsTimeline(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendEnrollmentsTimeline(ctx context.Context, params EnrollmentsTimelineParams) (res *EnrollmentTimeline, err error) {
+func (c *Client) sendEnrollmentsTimeline(ctx context.Context, params EnrollmentsTimelineParams, requestOptions ...RequestOption) (res *EnrollmentTimeline, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Enrollments_timeline"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -14325,8 +16700,18 @@ func (c *Client) sendEnrollmentsTimeline(ctx context.Context, params Enrollments
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/enrollments/"
 	{
@@ -14337,7 +16722,7 @@ func (c *Client) sendEnrollmentsTimeline(ctx context.Context, params Enrollments
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.EnrollmentId); true {
+			if unwrapped := string(params.EnrollmentID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -14392,8 +16777,16 @@ func (c *Client) sendEnrollmentsTimeline(ctx context.Context, params Enrollments
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -14405,6 +16798,14 @@ func (c *Client) sendEnrollmentsTimeline(ctx context.Context, params Enrollments
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeEnrollmentsTimelineResponse(resp)
@@ -14420,12 +16821,12 @@ func (c *Client) sendEnrollmentsTimeline(ctx context.Context, params Enrollments
 // List unique event actions.
 //
 // GET /events/actions
-func (c *Client) EventActionsList(ctx context.Context, params EventActionsListParams) (*EventActionList, error) {
-	res, err := c.sendEventActionsList(ctx, params)
+func (c *Client) EventActionsList(ctx context.Context, params EventActionsListParams, options ...RequestOption) (*EventActionList, error) {
+	res, err := c.sendEventActionsList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendEventActionsList(ctx context.Context, params EventActionsListParams) (res *EventActionList, err error) {
+func (c *Client) sendEventActionsList(ctx context.Context, params EventActionsListParams, requestOptions ...RequestOption) (res *EventActionList, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("EventActions_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -14460,8 +16861,18 @@ func (c *Client) sendEventActionsList(ctx context.Context, params EventActionsLi
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/events/actions"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -14543,8 +16954,16 @@ func (c *Client) sendEventActionsList(ctx context.Context, params EventActionsLi
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -14556,6 +16975,14 @@ func (c *Client) sendEventActionsList(ctx context.Context, params EventActionsLi
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeEventActionsListResponse(resp)
@@ -14574,12 +17001,12 @@ func (c *Client) sendEventActionsList(ctx context.Context, params EventActionsLi
 // a `400` problem. With `backfill: true` the Events are history.
 //
 // POST /events
-func (c *Client) EventsCreate(ctx context.Context, request *RecordEventsInput, params EventsCreateParams) (*RecordEventsResult, error) {
-	res, err := c.sendEventsCreate(ctx, request, params)
+func (c *Client) EventsCreate(ctx context.Context, request *RecordEventsInput, params EventsCreateParams, options ...RequestOption) (*RecordEventsResult, error) {
+	res, err := c.sendEventsCreate(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendEventsCreate(ctx context.Context, request *RecordEventsInput, params EventsCreateParams) (res *RecordEventsResult, err error) {
+func (c *Client) sendEventsCreate(ctx context.Context, request *RecordEventsInput, params EventsCreateParams, requestOptions ...RequestOption) (res *RecordEventsResult, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Events_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -14614,8 +17041,18 @@ func (c *Client) sendEventsCreate(ctx context.Context, request *RecordEventsInpu
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/events"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -14679,8 +17116,16 @@ func (c *Client) sendEventsCreate(ctx context.Context, request *RecordEventsInpu
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -14692,6 +17137,14 @@ func (c *Client) sendEventsCreate(ctx context.Context, request *RecordEventsInpu
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeEventsCreateResponse(resp)
@@ -14707,12 +17160,12 @@ func (c *Client) sendEventsCreate(ctx context.Context, request *RecordEventsInpu
 // Create an integration.
 //
 // POST /integrations
-func (c *Client) IntegrationsCreate(ctx context.Context, request *CreateIntegrationInput, params IntegrationsCreateParams) (*IntegrationResourceHeaders, error) {
-	res, err := c.sendIntegrationsCreate(ctx, request, params)
+func (c *Client) IntegrationsCreate(ctx context.Context, request *CreateIntegrationInput, params IntegrationsCreateParams, options ...RequestOption) (*IntegrationResourceHeaders, error) {
+	res, err := c.sendIntegrationsCreate(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendIntegrationsCreate(ctx context.Context, request *CreateIntegrationInput, params IntegrationsCreateParams) (res *IntegrationResourceHeaders, err error) {
+func (c *Client) sendIntegrationsCreate(ctx context.Context, request *CreateIntegrationInput, params IntegrationsCreateParams, requestOptions ...RequestOption) (res *IntegrationResourceHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Integrations_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -14747,8 +17200,18 @@ func (c *Client) sendIntegrationsCreate(ctx context.Context, request *CreateInte
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/integrations"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -14812,8 +17275,16 @@ func (c *Client) sendIntegrationsCreate(ctx context.Context, request *CreateInte
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -14825,6 +17296,14 @@ func (c *Client) sendIntegrationsCreate(ctx context.Context, request *CreateInte
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeIntegrationsCreateResponse(resp)
@@ -14843,12 +17322,12 @@ func (c *Client) sendIntegrationsCreate(ctx context.Context, request *CreateInte
 // Provider is released, best effort.
 //
 // DELETE /integrations/{integrationId}
-func (c *Client) IntegrationsDelete(ctx context.Context, params IntegrationsDeleteParams) error {
-	_, err := c.sendIntegrationsDelete(ctx, params)
+func (c *Client) IntegrationsDelete(ctx context.Context, params IntegrationsDeleteParams, options ...RequestOption) error {
+	_, err := c.sendIntegrationsDelete(ctx, params, options...)
 	return err
 }
 
-func (c *Client) sendIntegrationsDelete(ctx context.Context, params IntegrationsDeleteParams) (res *IntegrationsDeleteNoContent, err error) {
+func (c *Client) sendIntegrationsDelete(ctx context.Context, params IntegrationsDeleteParams, requestOptions ...RequestOption) (res *IntegrationsDeleteNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Integrations_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
@@ -14883,8 +17362,18 @@ func (c *Client) sendIntegrationsDelete(ctx context.Context, params Integrations
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/integrations/"
 	{
@@ -14895,7 +17384,7 @@ func (c *Client) sendIntegrationsDelete(ctx context.Context, params Integrations
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.IntegrationId); true {
+			if unwrapped := string(params.IntegrationID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -14949,8 +17438,16 @@ func (c *Client) sendIntegrationsDelete(ctx context.Context, params Integrations
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -14962,6 +17459,14 @@ func (c *Client) sendIntegrationsDelete(ctx context.Context, params Integrations
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeIntegrationsDeleteResponse(resp)
@@ -14977,12 +17482,12 @@ func (c *Client) sendIntegrationsDelete(ctx context.Context, params Integrations
 // Get an integration by ID, deleted or not.
 //
 // GET /integrations/{integrationId}
-func (c *Client) IntegrationsGet(ctx context.Context, params IntegrationsGetParams) (*IntegrationsGetOKHeaders, error) {
-	res, err := c.sendIntegrationsGet(ctx, params)
+func (c *Client) IntegrationsGet(ctx context.Context, params IntegrationsGetParams, options ...RequestOption) (*IntegrationsGetOKHeaders, error) {
+	res, err := c.sendIntegrationsGet(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendIntegrationsGet(ctx context.Context, params IntegrationsGetParams) (res *IntegrationsGetOKHeaders, err error) {
+func (c *Client) sendIntegrationsGet(ctx context.Context, params IntegrationsGetParams, requestOptions ...RequestOption) (res *IntegrationsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Integrations_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -15017,8 +17522,18 @@ func (c *Client) sendIntegrationsGet(ctx context.Context, params IntegrationsGet
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/integrations/"
 	{
@@ -15029,7 +17544,7 @@ func (c *Client) sendIntegrationsGet(ctx context.Context, params IntegrationsGet
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.IntegrationId); true {
+			if unwrapped := string(params.IntegrationID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -15083,8 +17598,16 @@ func (c *Client) sendIntegrationsGet(ctx context.Context, params IntegrationsGet
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -15096,6 +17619,14 @@ func (c *Client) sendIntegrationsGet(ctx context.Context, params IntegrationsGet
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeIntegrationsGetResponse(resp)
@@ -15111,12 +17642,12 @@ func (c *Client) sendIntegrationsGet(ctx context.Context, params IntegrationsGet
 // List integrations with pagination.
 //
 // GET /integrations
-func (c *Client) IntegrationsList(ctx context.Context, params IntegrationsListParams) (*IntegrationList, error) {
-	res, err := c.sendIntegrationsList(ctx, params)
+func (c *Client) IntegrationsList(ctx context.Context, params IntegrationsListParams, options ...RequestOption) (*IntegrationList, error) {
+	res, err := c.sendIntegrationsList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendIntegrationsList(ctx context.Context, params IntegrationsListParams) (res *IntegrationList, err error) {
+func (c *Client) sendIntegrationsList(ctx context.Context, params IntegrationsListParams, requestOptions ...RequestOption) (res *IntegrationList, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Integrations_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -15151,8 +17682,18 @@ func (c *Client) sendIntegrationsList(ctx context.Context, params IntegrationsLi
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/integrations"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -15234,8 +17775,16 @@ func (c *Client) sendIntegrationsList(ctx context.Context, params IntegrationsLi
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -15247,6 +17796,14 @@ func (c *Client) sendIntegrationsList(ctx context.Context, params IntegrationsLi
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeIntegrationsListResponse(resp)
@@ -15264,12 +17821,12 @@ func (c *Client) sendIntegrationsList(ctx context.Context, params IntegrationsLi
 // is a 400); a deleted integration answers 404. Needs a person: hidden from MCP.
 //
 // POST /integrations/{integrationId}/regenerate-key
-func (c *Client) IntegrationsRegenerateKey(ctx context.Context, params IntegrationsRegenerateKeyParams) (*IntegrationsGetOKHeaders, error) {
-	res, err := c.sendIntegrationsRegenerateKey(ctx, params)
+func (c *Client) IntegrationsRegenerateKey(ctx context.Context, params IntegrationsRegenerateKeyParams, options ...RequestOption) (*IntegrationsGetOKHeaders, error) {
+	res, err := c.sendIntegrationsRegenerateKey(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendIntegrationsRegenerateKey(ctx context.Context, params IntegrationsRegenerateKeyParams) (res *IntegrationsGetOKHeaders, err error) {
+func (c *Client) sendIntegrationsRegenerateKey(ctx context.Context, params IntegrationsRegenerateKeyParams, requestOptions ...RequestOption) (res *IntegrationsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Integrations_regenerateKey"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -15304,8 +17861,18 @@ func (c *Client) sendIntegrationsRegenerateKey(ctx context.Context, params Integ
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/integrations/"
 	{
@@ -15316,7 +17883,7 @@ func (c *Client) sendIntegrationsRegenerateKey(ctx context.Context, params Integ
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.IntegrationId); true {
+			if unwrapped := string(params.IntegrationID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -15388,8 +17955,16 @@ func (c *Client) sendIntegrationsRegenerateKey(ctx context.Context, params Integ
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -15401,6 +17976,14 @@ func (c *Client) sendIntegrationsRegenerateKey(ctx context.Context, params Integ
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeIntegrationsRegenerateKeyResponse(resp)
@@ -15416,12 +17999,12 @@ func (c *Client) sendIntegrationsRegenerateKey(ctx context.Context, params Integ
 // Update an integration; a deleted one is read-only and answers 404.
 //
 // PATCH /integrations/{integrationId}
-func (c *Client) IntegrationsUpdate(ctx context.Context, request *UpdateIntegrationInput, params IntegrationsUpdateParams) (*IntegrationsGetOKHeaders, error) {
-	res, err := c.sendIntegrationsUpdate(ctx, request, params)
+func (c *Client) IntegrationsUpdate(ctx context.Context, request *UpdateIntegrationInput, params IntegrationsUpdateParams, options ...RequestOption) (*IntegrationsGetOKHeaders, error) {
+	res, err := c.sendIntegrationsUpdate(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendIntegrationsUpdate(ctx context.Context, request *UpdateIntegrationInput, params IntegrationsUpdateParams) (res *IntegrationsGetOKHeaders, err error) {
+func (c *Client) sendIntegrationsUpdate(ctx context.Context, request *UpdateIntegrationInput, params IntegrationsUpdateParams, requestOptions ...RequestOption) (res *IntegrationsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Integrations_update"),
 		semconv.HTTPRequestMethodKey.String("PATCH"),
@@ -15456,8 +18039,18 @@ func (c *Client) sendIntegrationsUpdate(ctx context.Context, request *UpdateInte
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/integrations/"
 	{
@@ -15468,7 +18061,7 @@ func (c *Client) sendIntegrationsUpdate(ctx context.Context, request *UpdateInte
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.IntegrationId); true {
+			if unwrapped := string(params.IntegrationID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -15539,8 +18132,16 @@ func (c *Client) sendIntegrationsUpdate(ctx context.Context, request *UpdateInte
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -15552,6 +18153,14 @@ func (c *Client) sendIntegrationsUpdate(ctx context.Context, request *UpdateInte
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeIntegrationsUpdateResponse(resp)
@@ -15567,12 +18176,12 @@ func (c *Client) sendIntegrationsUpdate(ctx context.Context, request *UpdateInte
 // Read one Message with its current delivery state. A Message of another Workspace answers 404.
 //
 // GET /messages/{messageId}
-func (c *Client) MessagesGet(ctx context.Context, params MessagesGetParams) (*MessageResource, error) {
-	res, err := c.sendMessagesGet(ctx, params)
+func (c *Client) MessagesGet(ctx context.Context, params MessagesGetParams, options ...RequestOption) (*MessageResource, error) {
+	res, err := c.sendMessagesGet(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendMessagesGet(ctx context.Context, params MessagesGetParams) (res *MessageResource, err error) {
+func (c *Client) sendMessagesGet(ctx context.Context, params MessagesGetParams, requestOptions ...RequestOption) (res *MessageResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Messages_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -15607,8 +18216,18 @@ func (c *Client) sendMessagesGet(ctx context.Context, params MessagesGetParams) 
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/messages/"
 	{
@@ -15619,7 +18238,7 @@ func (c *Client) sendMessagesGet(ctx context.Context, params MessagesGetParams) 
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.MessageId); true {
+			if unwrapped := string(params.MessageID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -15673,8 +18292,16 @@ func (c *Client) sendMessagesGet(ctx context.Context, params MessagesGetParams) 
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -15686,6 +18313,14 @@ func (c *Client) sendMessagesGet(ctx context.Context, params MessagesGetParams) 
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeMessagesGetResponse(resp)
@@ -15708,12 +18343,12 @@ func (c *Client) sendMessagesGet(ctx context.Context, params MessagesGetParams) 
 // never in the URL, and the link carries it sealed. It is not an MCP tool.
 //
 // POST /preference-links
-func (c *Client) PreferenceLinksCreate(ctx context.Context, request *CreatePreferenceLinkInput, params PreferenceLinksCreateParams) (*PreferenceLinkResource, error) {
-	res, err := c.sendPreferenceLinksCreate(ctx, request, params)
+func (c *Client) PreferenceLinksCreate(ctx context.Context, request *CreatePreferenceLinkInput, params PreferenceLinksCreateParams, options ...RequestOption) (*PreferenceLinkResource, error) {
+	res, err := c.sendPreferenceLinksCreate(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendPreferenceLinksCreate(ctx context.Context, request *CreatePreferenceLinkInput, params PreferenceLinksCreateParams) (res *PreferenceLinkResource, err error) {
+func (c *Client) sendPreferenceLinksCreate(ctx context.Context, request *CreatePreferenceLinkInput, params PreferenceLinksCreateParams, requestOptions ...RequestOption) (res *PreferenceLinkResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("PreferenceLinks_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -15748,8 +18383,18 @@ func (c *Client) sendPreferenceLinksCreate(ctx context.Context, request *CreateP
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/preference-links"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -15813,8 +18458,16 @@ func (c *Client) sendPreferenceLinksCreate(ctx context.Context, request *CreateP
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -15826,6 +18479,14 @@ func (c *Client) sendPreferenceLinksCreate(ctx context.Context, request *CreateP
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodePreferenceLinksCreateResponse(resp)
@@ -15843,12 +18504,12 @@ func (c *Client) sendPreferenceLinksCreate(ctx context.Context, request *CreateP
 // data is in a URL (ADR 0222). It answers 404 when no contact holds the address.
 //
 // POST /privacy-data-exports
-func (c *Client) PrivacyDataExportsCreate(ctx context.Context, request *PrivacyRequestInput, params PrivacyDataExportsCreateParams) (PrivacyDataExportsCreateRes, error) {
-	res, err := c.sendPrivacyDataExportsCreate(ctx, request, params)
+func (c *Client) PrivacyDataExportsCreate(ctx context.Context, request *PrivacyRequestInput, params PrivacyDataExportsCreateParams, options ...RequestOption) (PrivacyDataExportsCreateRes, error) {
+	res, err := c.sendPrivacyDataExportsCreate(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendPrivacyDataExportsCreate(ctx context.Context, request *PrivacyRequestInput, params PrivacyDataExportsCreateParams) (res PrivacyDataExportsCreateRes, err error) {
+func (c *Client) sendPrivacyDataExportsCreate(ctx context.Context, request *PrivacyRequestInput, params PrivacyDataExportsCreateParams, requestOptions ...RequestOption) (res PrivacyDataExportsCreateRes, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("PrivacyDataExports_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -15883,8 +18544,18 @@ func (c *Client) sendPrivacyDataExportsCreate(ctx context.Context, request *Priv
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/privacy-data-exports"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -15945,8 +18616,16 @@ func (c *Client) sendPrivacyDataExportsCreate(ctx context.Context, request *Priv
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -15958,6 +18637,14 @@ func (c *Client) sendPrivacyDataExportsCreate(ctx context.Context, request *Priv
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodePrivacyDataExportsCreateResponse(resp)
@@ -15975,12 +18662,12 @@ func (c *Client) sendPrivacyDataExportsCreate(ctx context.Context, request *Priv
 // address travels in the body (ADR 0222). Requires the contacts:erase scope.
 //
 // POST /privacy-erasures
-func (c *Client) PrivacyErasuresCreate(ctx context.Context, request *PrivacyRequestInput, params PrivacyErasuresCreateParams) error {
-	_, err := c.sendPrivacyErasuresCreate(ctx, request, params)
+func (c *Client) PrivacyErasuresCreate(ctx context.Context, request *PrivacyRequestInput, params PrivacyErasuresCreateParams, options ...RequestOption) error {
+	_, err := c.sendPrivacyErasuresCreate(ctx, request, params, options...)
 	return err
 }
 
-func (c *Client) sendPrivacyErasuresCreate(ctx context.Context, request *PrivacyRequestInput, params PrivacyErasuresCreateParams) (res *PrivacyErasuresCreateNoContent, err error) {
+func (c *Client) sendPrivacyErasuresCreate(ctx context.Context, request *PrivacyRequestInput, params PrivacyErasuresCreateParams, requestOptions ...RequestOption) (res *PrivacyErasuresCreateNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("PrivacyErasures_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -16015,8 +18702,18 @@ func (c *Client) sendPrivacyErasuresCreate(ctx context.Context, request *Privacy
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/privacy-erasures"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -16080,8 +18777,16 @@ func (c *Client) sendPrivacyErasuresCreate(ctx context.Context, request *Privacy
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -16093,6 +18798,14 @@ func (c *Client) sendPrivacyErasuresCreate(ctx context.Context, request *Privacy
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodePrivacyErasuresCreateResponse(resp)
@@ -16108,12 +18821,12 @@ func (c *Client) sendPrivacyErasuresCreate(ctx context.Context, request *Privacy
 // List a Rule's Firings, newest first. Needs the automations:read scope.
 //
 // GET /rules/{ruleId}/firings
-func (c *Client) RuleFiringsList(ctx context.Context, params RuleFiringsListParams) (*RuleFiringList, error) {
-	res, err := c.sendRuleFiringsList(ctx, params)
+func (c *Client) RuleFiringsList(ctx context.Context, params RuleFiringsListParams, options ...RequestOption) (*RuleFiringList, error) {
+	res, err := c.sendRuleFiringsList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendRuleFiringsList(ctx context.Context, params RuleFiringsListParams) (res *RuleFiringList, err error) {
+func (c *Client) sendRuleFiringsList(ctx context.Context, params RuleFiringsListParams, requestOptions ...RequestOption) (res *RuleFiringList, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("RuleFirings_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -16148,8 +18861,18 @@ func (c *Client) sendRuleFiringsList(ctx context.Context, params RuleFiringsList
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/rules/"
 	{
@@ -16160,7 +18883,7 @@ func (c *Client) sendRuleFiringsList(ctx context.Context, params RuleFiringsList
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.RuleId); true {
+			if unwrapped := string(params.RuleID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -16253,8 +18976,16 @@ func (c *Client) sendRuleFiringsList(ctx context.Context, params RuleFiringsList
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -16266,6 +18997,14 @@ func (c *Client) sendRuleFiringsList(ctx context.Context, params RuleFiringsList
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeRuleFiringsListResponse(resp)
@@ -16281,12 +19020,12 @@ func (c *Client) sendRuleFiringsList(ctx context.Context, params RuleFiringsList
 // Create a resource.
 //
 // POST /rules
-func (c *Client) RulesCreate(ctx context.Context, request *CreateRuleInput, params RulesCreateParams) (*RuleResourceHeaders, error) {
-	res, err := c.sendRulesCreate(ctx, request, params)
+func (c *Client) RulesCreate(ctx context.Context, request *CreateRuleInput, params RulesCreateParams, options ...RequestOption) (*RuleResourceHeaders, error) {
+	res, err := c.sendRulesCreate(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendRulesCreate(ctx context.Context, request *CreateRuleInput, params RulesCreateParams) (res *RuleResourceHeaders, err error) {
+func (c *Client) sendRulesCreate(ctx context.Context, request *CreateRuleInput, params RulesCreateParams, requestOptions ...RequestOption) (res *RuleResourceHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Rules_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -16321,8 +19060,18 @@ func (c *Client) sendRulesCreate(ctx context.Context, request *CreateRuleInput, 
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/rules"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -16386,8 +19135,16 @@ func (c *Client) sendRulesCreate(ctx context.Context, request *CreateRuleInput, 
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -16399,6 +19156,14 @@ func (c *Client) sendRulesCreate(ctx context.Context, request *CreateRuleInput, 
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeRulesCreateResponse(resp)
@@ -16414,12 +19179,12 @@ func (c *Client) sendRulesCreate(ctx context.Context, request *CreateRuleInput, 
 // Deactivate a Rule: it stops firing. Needs the automations:write scope.
 //
 // POST /rules/{ruleId}/deactivate
-func (c *Client) RulesDeactivate(ctx context.Context, params RulesDeactivateParams) (*RulesGetOKHeaders, error) {
-	res, err := c.sendRulesDeactivate(ctx, params)
+func (c *Client) RulesDeactivate(ctx context.Context, params RulesDeactivateParams, options ...RequestOption) (*RulesGetOKHeaders, error) {
+	res, err := c.sendRulesDeactivate(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendRulesDeactivate(ctx context.Context, params RulesDeactivateParams) (res *RulesGetOKHeaders, err error) {
+func (c *Client) sendRulesDeactivate(ctx context.Context, params RulesDeactivateParams, requestOptions ...RequestOption) (res *RulesGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Rules_deactivate"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -16454,8 +19219,18 @@ func (c *Client) sendRulesDeactivate(ctx context.Context, params RulesDeactivate
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/rules/"
 	{
@@ -16466,7 +19241,7 @@ func (c *Client) sendRulesDeactivate(ctx context.Context, params RulesDeactivate
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.RuleId); true {
+			if unwrapped := string(params.RuleID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -16538,8 +19313,16 @@ func (c *Client) sendRulesDeactivate(ctx context.Context, params RulesDeactivate
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -16551,6 +19334,14 @@ func (c *Client) sendRulesDeactivate(ctx context.Context, params RulesDeactivate
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeRulesDeactivateResponse(resp)
@@ -16566,12 +19357,12 @@ func (c *Client) sendRulesDeactivate(ctx context.Context, params RulesDeactivate
 // Delete a resource.
 //
 // DELETE /rules/{ruleId}
-func (c *Client) RulesDelete(ctx context.Context, params RulesDeleteParams) error {
-	_, err := c.sendRulesDelete(ctx, params)
+func (c *Client) RulesDelete(ctx context.Context, params RulesDeleteParams, options ...RequestOption) error {
+	_, err := c.sendRulesDelete(ctx, params, options...)
 	return err
 }
 
-func (c *Client) sendRulesDelete(ctx context.Context, params RulesDeleteParams) (res *RulesDeleteNoContent, err error) {
+func (c *Client) sendRulesDelete(ctx context.Context, params RulesDeleteParams, requestOptions ...RequestOption) (res *RulesDeleteNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Rules_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
@@ -16606,8 +19397,18 @@ func (c *Client) sendRulesDelete(ctx context.Context, params RulesDeleteParams) 
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/rules/"
 	{
@@ -16618,7 +19419,7 @@ func (c *Client) sendRulesDelete(ctx context.Context, params RulesDeleteParams) 
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.RuleId); true {
+			if unwrapped := string(params.RuleID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -16672,8 +19473,16 @@ func (c *Client) sendRulesDelete(ctx context.Context, params RulesDeleteParams) 
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -16685,6 +19494,14 @@ func (c *Client) sendRulesDelete(ctx context.Context, params RulesDeleteParams) 
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeRulesDeleteResponse(resp)
@@ -16700,12 +19517,12 @@ func (c *Client) sendRulesDelete(ctx context.Context, params RulesDeleteParams) 
 // Get a resource by ID. The answer's `ETag` is its Revision.
 //
 // GET /rules/{ruleId}
-func (c *Client) RulesGet(ctx context.Context, params RulesGetParams) (*RulesGetOKHeaders, error) {
-	res, err := c.sendRulesGet(ctx, params)
+func (c *Client) RulesGet(ctx context.Context, params RulesGetParams, options ...RequestOption) (*RulesGetOKHeaders, error) {
+	res, err := c.sendRulesGet(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendRulesGet(ctx context.Context, params RulesGetParams) (res *RulesGetOKHeaders, err error) {
+func (c *Client) sendRulesGet(ctx context.Context, params RulesGetParams, requestOptions ...RequestOption) (res *RulesGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Rules_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -16740,8 +19557,18 @@ func (c *Client) sendRulesGet(ctx context.Context, params RulesGetParams) (res *
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/rules/"
 	{
@@ -16752,7 +19579,7 @@ func (c *Client) sendRulesGet(ctx context.Context, params RulesGetParams) (res *
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.RuleId); true {
+			if unwrapped := string(params.RuleID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -16806,8 +19633,16 @@ func (c *Client) sendRulesGet(ctx context.Context, params RulesGetParams) (res *
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -16819,6 +19654,14 @@ func (c *Client) sendRulesGet(ctx context.Context, params RulesGetParams) (res *
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeRulesGetResponse(resp)
@@ -16834,12 +19677,12 @@ func (c *Client) sendRulesGet(ctx context.Context, params RulesGetParams) (res *
 // List resources, newest first, a page at a time (ADR 0222).
 //
 // GET /rules
-func (c *Client) RulesList(ctx context.Context, params RulesListParams) (*RuleList, error) {
-	res, err := c.sendRulesList(ctx, params)
+func (c *Client) RulesList(ctx context.Context, params RulesListParams, options ...RequestOption) (*RuleList, error) {
+	res, err := c.sendRulesList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendRulesList(ctx context.Context, params RulesListParams) (res *RuleList, err error) {
+func (c *Client) sendRulesList(ctx context.Context, params RulesListParams, requestOptions ...RequestOption) (res *RuleList, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Rules_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -16874,8 +19717,18 @@ func (c *Client) sendRulesList(ctx context.Context, params RulesListParams) (res
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/rules"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -16957,8 +19810,16 @@ func (c *Client) sendRulesList(ctx context.Context, params RulesListParams) (res
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -16970,6 +19831,14 @@ func (c *Client) sendRulesList(ctx context.Context, params RulesListParams) (res
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeRulesListResponse(resp)
@@ -16986,12 +19855,12 @@ func (c *Client) sendRulesList(ctx context.Context, params RulesListParams) (res
 // nothing. Needs the automations:read scope.
 //
 // POST /rules/{ruleId}/firing-previews
-func (c *Client) RulesPreviewFiring(ctx context.Context, request *DryRunRuleInput, params RulesPreviewFiringParams) (*RuleDryRunResource, error) {
-	res, err := c.sendRulesPreviewFiring(ctx, request, params)
+func (c *Client) RulesPreviewFiring(ctx context.Context, request *DryRunRuleInput, params RulesPreviewFiringParams, options ...RequestOption) (*RuleDryRunResource, error) {
+	res, err := c.sendRulesPreviewFiring(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendRulesPreviewFiring(ctx context.Context, request *DryRunRuleInput, params RulesPreviewFiringParams) (res *RuleDryRunResource, err error) {
+func (c *Client) sendRulesPreviewFiring(ctx context.Context, request *DryRunRuleInput, params RulesPreviewFiringParams, requestOptions ...RequestOption) (res *RuleDryRunResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Rules_previewFiring"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -17026,8 +19895,18 @@ func (c *Client) sendRulesPreviewFiring(ctx context.Context, request *DryRunRule
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/rules/"
 	{
@@ -17038,7 +19917,7 @@ func (c *Client) sendRulesPreviewFiring(ctx context.Context, request *DryRunRule
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.RuleId); true {
+			if unwrapped := string(params.RuleID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -17096,8 +19975,16 @@ func (c *Client) sendRulesPreviewFiring(ctx context.Context, request *DryRunRule
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -17109,6 +19996,14 @@ func (c *Client) sendRulesPreviewFiring(ctx context.Context, request *DryRunRule
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeRulesPreviewFiringResponse(resp)
@@ -17127,12 +20022,12 @@ func (c *Client) sendRulesPreviewFiring(ctx context.Context, request *DryRunRule
 // live version. Needs the automations:publish scope.
 //
 // POST /rules/{ruleId}/publish
-func (c *Client) RulesPublish(ctx context.Context, params RulesPublishParams) (*RulesGetOKHeaders, error) {
-	res, err := c.sendRulesPublish(ctx, params)
+func (c *Client) RulesPublish(ctx context.Context, params RulesPublishParams, options ...RequestOption) (*RulesGetOKHeaders, error) {
+	res, err := c.sendRulesPublish(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendRulesPublish(ctx context.Context, params RulesPublishParams) (res *RulesGetOKHeaders, err error) {
+func (c *Client) sendRulesPublish(ctx context.Context, params RulesPublishParams, requestOptions ...RequestOption) (res *RulesGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Rules_publish"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -17167,8 +20062,18 @@ func (c *Client) sendRulesPublish(ctx context.Context, params RulesPublishParams
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/rules/"
 	{
@@ -17179,7 +20084,7 @@ func (c *Client) sendRulesPublish(ctx context.Context, params RulesPublishParams
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.RuleId); true {
+			if unwrapped := string(params.RuleID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -17262,8 +20167,16 @@ func (c *Client) sendRulesPublish(ctx context.Context, params RulesPublishParams
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -17275,6 +20188,14 @@ func (c *Client) sendRulesPublish(ctx context.Context, params RulesPublishParams
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeRulesPublishResponse(resp)
@@ -17291,12 +20212,12 @@ func (c *Client) sendRulesPublish(ctx context.Context, params RulesPublishParams
 // no draft or nothing is live. Needs the automations:write scope.
 //
 // POST /rules/{ruleId}/revert
-func (c *Client) RulesRevert(ctx context.Context, params RulesRevertParams) (*RulesGetOKHeaders, error) {
-	res, err := c.sendRulesRevert(ctx, params)
+func (c *Client) RulesRevert(ctx context.Context, params RulesRevertParams, options ...RequestOption) (*RulesGetOKHeaders, error) {
+	res, err := c.sendRulesRevert(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendRulesRevert(ctx context.Context, params RulesRevertParams) (res *RulesGetOKHeaders, err error) {
+func (c *Client) sendRulesRevert(ctx context.Context, params RulesRevertParams, requestOptions ...RequestOption) (res *RulesGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Rules_revert"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -17331,8 +20252,18 @@ func (c *Client) sendRulesRevert(ctx context.Context, params RulesRevertParams) 
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/rules/"
 	{
@@ -17343,7 +20274,7 @@ func (c *Client) sendRulesRevert(ctx context.Context, params RulesRevertParams) 
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.RuleId); true {
+			if unwrapped := string(params.RuleID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -17426,8 +20357,16 @@ func (c *Client) sendRulesRevert(ctx context.Context, params RulesRevertParams) 
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -17439,6 +20378,14 @@ func (c *Client) sendRulesRevert(ctx context.Context, params RulesRevertParams) 
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeRulesRevertResponse(resp)
@@ -17458,12 +20405,12 @@ func (c *Client) sendRulesRevert(ctx context.Context, params RulesRevertParams) 
 // automations:read scope.
 //
 // GET /rules/{ruleId}/review
-func (c *Client) RulesReview(ctx context.Context, params RulesReviewParams) (*RuleDraftReview, error) {
-	res, err := c.sendRulesReview(ctx, params)
+func (c *Client) RulesReview(ctx context.Context, params RulesReviewParams, options ...RequestOption) (*RuleDraftReview, error) {
+	res, err := c.sendRulesReview(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendRulesReview(ctx context.Context, params RulesReviewParams) (res *RuleDraftReview, err error) {
+func (c *Client) sendRulesReview(ctx context.Context, params RulesReviewParams, requestOptions ...RequestOption) (res *RuleDraftReview, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Rules_review"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -17498,8 +20445,18 @@ func (c *Client) sendRulesReview(ctx context.Context, params RulesReviewParams) 
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/rules/"
 	{
@@ -17510,7 +20467,7 @@ func (c *Client) sendRulesReview(ctx context.Context, params RulesReviewParams) 
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.RuleId); true {
+			if unwrapped := string(params.RuleID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -17565,8 +20522,16 @@ func (c *Client) sendRulesReview(ctx context.Context, params RulesReviewParams) 
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -17578,6 +20543,14 @@ func (c *Client) sendRulesReview(ctx context.Context, params RulesReviewParams) 
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeRulesReviewResponse(resp)
@@ -17594,12 +20567,12 @@ func (c *Client) sendRulesReview(ctx context.Context, params RulesReviewParams) 
 // `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 //
 // PATCH /rules/{ruleId}
-func (c *Client) RulesUpdate(ctx context.Context, request *UpdateRuleInput, params RulesUpdateParams) (*RulesGetOKHeaders, error) {
-	res, err := c.sendRulesUpdate(ctx, request, params)
+func (c *Client) RulesUpdate(ctx context.Context, request *UpdateRuleInput, params RulesUpdateParams, options ...RequestOption) (*RulesGetOKHeaders, error) {
+	res, err := c.sendRulesUpdate(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendRulesUpdate(ctx context.Context, request *UpdateRuleInput, params RulesUpdateParams) (res *RulesGetOKHeaders, err error) {
+func (c *Client) sendRulesUpdate(ctx context.Context, request *UpdateRuleInput, params RulesUpdateParams, requestOptions ...RequestOption) (res *RulesGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Rules_update"),
 		semconv.HTTPRequestMethodKey.String("PATCH"),
@@ -17634,8 +20607,18 @@ func (c *Client) sendRulesUpdate(ctx context.Context, request *UpdateRuleInput, 
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/rules/"
 	{
@@ -17646,7 +20629,7 @@ func (c *Client) sendRulesUpdate(ctx context.Context, request *UpdateRuleInput, 
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.RuleId); true {
+			if unwrapped := string(params.RuleID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -17717,8 +20700,16 @@ func (c *Client) sendRulesUpdate(ctx context.Context, request *UpdateRuleInput, 
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -17731,8 +20722,698 @@ func (c *Client) sendRulesUpdate(ctx context.Context, request *UpdateRuleInput, 
 		_ = body.Close()
 	}()
 
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
 	stage = "DecodeResponse"
 	result, err := decodeRulesUpdateResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SMSBroadcastsCreate invokes SmsBroadcasts_create operation.
+//
+// Create a draft SMS broadcast.
+//
+// POST /sms-broadcasts
+func (c *Client) SMSBroadcastsCreate(ctx context.Context, request *CreateSMSBroadcastInput, params SMSBroadcastsCreateParams, options ...RequestOption) (*SMSBroadcastResourceHeaders, error) {
+	res, err := c.sendSMSBroadcastsCreate(ctx, request, params, options...)
+	return res, err
+}
+
+func (c *Client) sendSMSBroadcastsCreate(ctx context.Context, request *CreateSMSBroadcastInput, params SMSBroadcastsCreateParams, requestOptions ...RequestOption) (res *SMSBroadcastResourceHeaders, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SmsBroadcasts_create"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/sms-broadcasts"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SMSBroadcastsCreateOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [1]string
+	pathParts[0] = "/sms-broadcasts"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeSMSBroadcastsCreateRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, SMSBroadcastsCreateOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeSMSBroadcastsCreateResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SMSBroadcastsGet invokes SmsBroadcasts_get operation.
+//
+// Read an SMS broadcast with its content. The answer's `ETag` is its Revision.
+//
+// GET /sms-broadcasts/{broadcastId}
+func (c *Client) SMSBroadcastsGet(ctx context.Context, params SMSBroadcastsGetParams, options ...RequestOption) (*SMSBroadcastsGetOKHeaders, error) {
+	res, err := c.sendSMSBroadcastsGet(ctx, params, options...)
+	return res, err
+}
+
+func (c *Client) sendSMSBroadcastsGet(ctx context.Context, params SMSBroadcastsGetParams, requestOptions ...RequestOption) (res *SMSBroadcastsGetOKHeaders, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SmsBroadcasts_get"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/sms-broadcasts/{broadcastId}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SMSBroadcastsGetOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [2]string
+	pathParts[0] = "/sms-broadcasts/"
+	{
+		// Encode "broadcastId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "broadcastId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.BroadcastID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, SMSBroadcastsGetOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeSMSBroadcastsGetResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SMSBroadcastsTestSend invokes SmsBroadcasts_testSend operation.
+//
+// Send the rendered text of an SMS broadcast with sample merge data to the phone number given, through
+// the broadcast's Integration. Never sends to the audience, and leaves no message and no figure.
+// Answers 204. Through an Agent connection without mcp:send, any phone number is refused with 400 (ADR
+// 0132).
+//
+// POST /sms-broadcasts/{broadcastId}/test-send
+func (c *Client) SMSBroadcastsTestSend(ctx context.Context, request *TestSendSMSBroadcastInput, params SMSBroadcastsTestSendParams, options ...RequestOption) error {
+	_, err := c.sendSMSBroadcastsTestSend(ctx, request, params, options...)
+	return err
+}
+
+func (c *Client) sendSMSBroadcastsTestSend(ctx context.Context, request *TestSendSMSBroadcastInput, params SMSBroadcastsTestSendParams, requestOptions ...RequestOption) (res *SMSBroadcastsTestSendNoContent, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SmsBroadcasts_testSend"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/sms-broadcasts/{broadcastId}/test-send"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SMSBroadcastsTestSendOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [3]string
+	pathParts[0] = "/sms-broadcasts/"
+	{
+		// Encode "broadcastId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "broadcastId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.BroadcastID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/test-send"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeSMSBroadcastsTestSendRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, SMSBroadcastsTestSendOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeSMSBroadcastsTestSendResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SMSBroadcastsUpdate invokes SmsBroadcasts_update operation.
+//
+// Update a draft SMS broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its
+// value and `null` clears it. Requires `If-Match`. An archived broadcast is a 409, and so is one past
+// draft. The answer's `ETag` is the new Revision.
+//
+// PATCH /sms-broadcasts/{broadcastId}
+func (c *Client) SMSBroadcastsUpdate(ctx context.Context, request *UpdateSMSBroadcastInput, params SMSBroadcastsUpdateParams, options ...RequestOption) (*SMSBroadcastsGetOKHeaders, error) {
+	res, err := c.sendSMSBroadcastsUpdate(ctx, request, params, options...)
+	return res, err
+}
+
+func (c *Client) sendSMSBroadcastsUpdate(ctx context.Context, request *UpdateSMSBroadcastInput, params SMSBroadcastsUpdateParams, requestOptions ...RequestOption) (res *SMSBroadcastsGetOKHeaders, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SmsBroadcasts_update"),
+		semconv.HTTPRequestMethodKey.String("PATCH"),
+		semconv.URLTemplateKey.String("/sms-broadcasts/{broadcastId}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SMSBroadcastsUpdateOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [2]string
+	pathParts[0] = "/sms-broadcasts/"
+	{
+		// Encode "broadcastId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "broadcastId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.BroadcastID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "PATCH", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeSMSBroadcastsUpdateRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "If-Match",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			return e.EncodeValue(conv.StringToString(params.IfMatch))
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, SMSBroadcastsUpdateOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeSMSBroadcastsUpdateResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -17747,12 +21428,12 @@ func (c *Client) sendRulesUpdate(ctx context.Context, request *UpdateRuleInput, 
 // the segments:read scope.
 //
 // GET /segments/{segmentId}/uses
-func (c *Client) SegmentUsesList(ctx context.Context, params SegmentUsesListParams) (*SegmentUseList, error) {
-	res, err := c.sendSegmentUsesList(ctx, params)
+func (c *Client) SegmentUsesList(ctx context.Context, params SegmentUsesListParams, options ...RequestOption) (*SegmentUseList, error) {
+	res, err := c.sendSegmentUsesList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendSegmentUsesList(ctx context.Context, params SegmentUsesListParams) (res *SegmentUseList, err error) {
+func (c *Client) sendSegmentUsesList(ctx context.Context, params SegmentUsesListParams, requestOptions ...RequestOption) (res *SegmentUseList, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SegmentUses_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -17787,8 +21468,18 @@ func (c *Client) sendSegmentUsesList(ctx context.Context, params SegmentUsesList
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/segments/"
 	{
@@ -17799,7 +21490,7 @@ func (c *Client) sendSegmentUsesList(ctx context.Context, params SegmentUsesList
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.SegmentId); true {
+			if unwrapped := string(params.SegmentID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -17854,8 +21545,16 @@ func (c *Client) sendSegmentUsesList(ctx context.Context, params SegmentUsesList
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -17867,6 +21566,14 @@ func (c *Client) sendSegmentUsesList(ctx context.Context, params SegmentUsesList
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeSegmentUsesListResponse(resp)
@@ -17883,12 +21590,12 @@ func (c *Client) sendSegmentUsesList(ctx context.Context, params SegmentUsesList
 // Needs the segments:read scope.
 //
 // GET /segments/{segmentId}/versions/{number}
-func (c *Client) SegmentVersionsGet(ctx context.Context, params SegmentVersionsGetParams) (*SegmentVersionResource, error) {
-	res, err := c.sendSegmentVersionsGet(ctx, params)
+func (c *Client) SegmentVersionsGet(ctx context.Context, params SegmentVersionsGetParams, options ...RequestOption) (*SegmentVersionResource, error) {
+	res, err := c.sendSegmentVersionsGet(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendSegmentVersionsGet(ctx context.Context, params SegmentVersionsGetParams) (res *SegmentVersionResource, err error) {
+func (c *Client) sendSegmentVersionsGet(ctx context.Context, params SegmentVersionsGetParams, requestOptions ...RequestOption) (res *SegmentVersionResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SegmentVersions_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -17923,8 +21630,18 @@ func (c *Client) sendSegmentVersionsGet(ctx context.Context, params SegmentVersi
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [4]string
 	pathParts[0] = "/segments/"
 	{
@@ -17935,7 +21652,7 @@ func (c *Client) sendSegmentVersionsGet(ctx context.Context, params SegmentVersi
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.SegmentId); true {
+			if unwrapped := string(params.SegmentID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -18011,8 +21728,16 @@ func (c *Client) sendSegmentVersionsGet(ctx context.Context, params SegmentVersi
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -18024,6 +21749,14 @@ func (c *Client) sendSegmentVersionsGet(ctx context.Context, params SegmentVersi
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeSegmentVersionsGetResponse(resp)
@@ -18040,12 +21773,12 @@ func (c *Client) sendSegmentVersionsGet(ctx context.Context, params SegmentVersi
 // 0316). Needs the segments:read scope.
 //
 // GET /segments/{segmentId}/versions
-func (c *Client) SegmentVersionsList(ctx context.Context, params SegmentVersionsListParams) (*SegmentVersionList, error) {
-	res, err := c.sendSegmentVersionsList(ctx, params)
+func (c *Client) SegmentVersionsList(ctx context.Context, params SegmentVersionsListParams, options ...RequestOption) (*SegmentVersionList, error) {
+	res, err := c.sendSegmentVersionsList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendSegmentVersionsList(ctx context.Context, params SegmentVersionsListParams) (res *SegmentVersionList, err error) {
+func (c *Client) sendSegmentVersionsList(ctx context.Context, params SegmentVersionsListParams, requestOptions ...RequestOption) (res *SegmentVersionList, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SegmentVersions_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -18080,8 +21813,18 @@ func (c *Client) sendSegmentVersionsList(ctx context.Context, params SegmentVers
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/segments/"
 	{
@@ -18092,7 +21835,7 @@ func (c *Client) sendSegmentVersionsList(ctx context.Context, params SegmentVers
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.SegmentId); true {
+			if unwrapped := string(params.SegmentID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -18185,8 +21928,16 @@ func (c *Client) sendSegmentVersionsList(ctx context.Context, params SegmentVers
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -18198,6 +21949,14 @@ func (c *Client) sendSegmentVersionsList(ctx context.Context, params SegmentVers
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeSegmentVersionsListResponse(resp)
@@ -18214,12 +21973,12 @@ func (c *Client) sendSegmentVersionsList(ctx context.Context, params SegmentVers
 // with 409 while live work uses it.
 //
 // POST /segments/{segmentId}/archive
-func (c *Client) SegmentsArchive(ctx context.Context, params SegmentsArchiveParams) (*SegmentsGetOKHeaders, error) {
-	res, err := c.sendSegmentsArchive(ctx, params)
+func (c *Client) SegmentsArchive(ctx context.Context, params SegmentsArchiveParams, options ...RequestOption) (*SegmentsGetOKHeaders, error) {
+	res, err := c.sendSegmentsArchive(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendSegmentsArchive(ctx context.Context, params SegmentsArchiveParams) (res *SegmentsGetOKHeaders, err error) {
+func (c *Client) sendSegmentsArchive(ctx context.Context, params SegmentsArchiveParams, requestOptions ...RequestOption) (res *SegmentsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Segments_archive"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -18254,8 +22013,18 @@ func (c *Client) sendSegmentsArchive(ctx context.Context, params SegmentsArchive
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/segments/"
 	{
@@ -18266,7 +22035,7 @@ func (c *Client) sendSegmentsArchive(ctx context.Context, params SegmentsArchive
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.SegmentId); true {
+			if unwrapped := string(params.SegmentID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -18338,8 +22107,16 @@ func (c *Client) sendSegmentsArchive(ctx context.Context, params SegmentsArchive
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -18351,6 +22128,14 @@ func (c *Client) sendSegmentsArchive(ctx context.Context, params SegmentsArchive
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeSegmentsArchiveResponse(resp)
@@ -18366,12 +22151,12 @@ func (c *Client) sendSegmentsArchive(ctx context.Context, params SegmentsArchive
 // Create a resource.
 //
 // POST /segments
-func (c *Client) SegmentsCreate(ctx context.Context, request *CreateSegmentInput, params SegmentsCreateParams) (*SegmentResourceHeaders, error) {
-	res, err := c.sendSegmentsCreate(ctx, request, params)
+func (c *Client) SegmentsCreate(ctx context.Context, request *CreateSegmentInput, params SegmentsCreateParams, options ...RequestOption) (*SegmentResourceHeaders, error) {
+	res, err := c.sendSegmentsCreate(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendSegmentsCreate(ctx context.Context, request *CreateSegmentInput, params SegmentsCreateParams) (res *SegmentResourceHeaders, err error) {
+func (c *Client) sendSegmentsCreate(ctx context.Context, request *CreateSegmentInput, params SegmentsCreateParams, requestOptions ...RequestOption) (res *SegmentResourceHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Segments_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -18406,8 +22191,18 @@ func (c *Client) sendSegmentsCreate(ctx context.Context, request *CreateSegmentI
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/segments"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -18471,8 +22266,16 @@ func (c *Client) sendSegmentsCreate(ctx context.Context, request *CreateSegmentI
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -18484,6 +22287,14 @@ func (c *Client) sendSegmentsCreate(ctx context.Context, request *CreateSegmentI
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeSegmentsCreateResponse(resp)
@@ -18499,12 +22310,12 @@ func (c *Client) sendSegmentsCreate(ctx context.Context, request *CreateSegmentI
 // Get a resource by ID. The answer's `ETag` is its Revision.
 //
 // GET /segments/{segmentId}
-func (c *Client) SegmentsGet(ctx context.Context, params SegmentsGetParams) (*SegmentsGetOKHeaders, error) {
-	res, err := c.sendSegmentsGet(ctx, params)
+func (c *Client) SegmentsGet(ctx context.Context, params SegmentsGetParams, options ...RequestOption) (*SegmentsGetOKHeaders, error) {
+	res, err := c.sendSegmentsGet(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendSegmentsGet(ctx context.Context, params SegmentsGetParams) (res *SegmentsGetOKHeaders, err error) {
+func (c *Client) sendSegmentsGet(ctx context.Context, params SegmentsGetParams, requestOptions ...RequestOption) (res *SegmentsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Segments_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -18539,8 +22350,18 @@ func (c *Client) sendSegmentsGet(ctx context.Context, params SegmentsGetParams) 
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/segments/"
 	{
@@ -18551,7 +22372,7 @@ func (c *Client) sendSegmentsGet(ctx context.Context, params SegmentsGetParams) 
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.SegmentId); true {
+			if unwrapped := string(params.SegmentID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -18605,8 +22426,16 @@ func (c *Client) sendSegmentsGet(ctx context.Context, params SegmentsGetParams) 
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -18618,6 +22447,14 @@ func (c *Client) sendSegmentsGet(ctx context.Context, params SegmentsGetParams) 
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeSegmentsGetResponse(resp)
@@ -18633,12 +22470,12 @@ func (c *Client) sendSegmentsGet(ctx context.Context, params SegmentsGetParams) 
 // List resources, newest first, a page at a time (ADR 0222).
 //
 // GET /segments
-func (c *Client) SegmentsList(ctx context.Context, params SegmentsListParams) (*SegmentList, error) {
-	res, err := c.sendSegmentsList(ctx, params)
+func (c *Client) SegmentsList(ctx context.Context, params SegmentsListParams, options ...RequestOption) (*SegmentList, error) {
+	res, err := c.sendSegmentsList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendSegmentsList(ctx context.Context, params SegmentsListParams) (res *SegmentList, err error) {
+func (c *Client) sendSegmentsList(ctx context.Context, params SegmentsListParams, requestOptions ...RequestOption) (res *SegmentList, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Segments_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -18673,8 +22510,18 @@ func (c *Client) sendSegmentsList(ctx context.Context, params SegmentsListParams
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/segments"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -18773,8 +22620,16 @@ func (c *Client) sendSegmentsList(ctx context.Context, params SegmentsListParams
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -18786,6 +22641,14 @@ func (c *Client) sendSegmentsList(ctx context.Context, params SegmentsListParams
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeSegmentsListResponse(resp)
@@ -18803,12 +22666,12 @@ func (c *Client) sendSegmentsList(ctx context.Context, params SegmentsListParams
 // handed over for scheduling (ADR 0149).
 //
 // POST /segments/preview
-func (c *Client) SegmentsPreview(ctx context.Context, request *PreviewSegmentInput) (*PreviewSegmentResult, error) {
-	res, err := c.sendSegmentsPreview(ctx, request)
+func (c *Client) SegmentsPreview(ctx context.Context, request *PreviewSegmentInput, options ...RequestOption) (*PreviewSegmentResult, error) {
+	res, err := c.sendSegmentsPreview(ctx, request, options...)
 	return res, err
 }
 
-func (c *Client) sendSegmentsPreview(ctx context.Context, request *PreviewSegmentInput) (res *PreviewSegmentResult, err error) {
+func (c *Client) sendSegmentsPreview(ctx context.Context, request *PreviewSegmentInput, requestOptions ...RequestOption) (res *PreviewSegmentResult, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Segments_preview"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -18843,8 +22706,18 @@ func (c *Client) sendSegmentsPreview(ctx context.Context, request *PreviewSegmen
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/segments/preview"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -18891,8 +22764,16 @@ func (c *Client) sendSegmentsPreview(ctx context.Context, request *PreviewSegmen
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -18904,6 +22785,14 @@ func (c *Client) sendSegmentsPreview(ctx context.Context, request *PreviewSegmen
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeSegmentsPreviewResponse(resp)
@@ -18919,12 +22808,12 @@ func (c *Client) sendSegmentsPreview(ctx context.Context, request *PreviewSegmen
 // Restore an archived resource.
 //
 // POST /segments/{segmentId}/unarchive
-func (c *Client) SegmentsUnarchive(ctx context.Context, params SegmentsUnarchiveParams) (*SegmentsGetOKHeaders, error) {
-	res, err := c.sendSegmentsUnarchive(ctx, params)
+func (c *Client) SegmentsUnarchive(ctx context.Context, params SegmentsUnarchiveParams, options ...RequestOption) (*SegmentsGetOKHeaders, error) {
+	res, err := c.sendSegmentsUnarchive(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendSegmentsUnarchive(ctx context.Context, params SegmentsUnarchiveParams) (res *SegmentsGetOKHeaders, err error) {
+func (c *Client) sendSegmentsUnarchive(ctx context.Context, params SegmentsUnarchiveParams, requestOptions ...RequestOption) (res *SegmentsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Segments_unarchive"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -18959,8 +22848,18 @@ func (c *Client) sendSegmentsUnarchive(ctx context.Context, params SegmentsUnarc
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/segments/"
 	{
@@ -18971,7 +22870,7 @@ func (c *Client) sendSegmentsUnarchive(ctx context.Context, params SegmentsUnarc
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.SegmentId); true {
+			if unwrapped := string(params.SegmentID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -19043,8 +22942,16 @@ func (c *Client) sendSegmentsUnarchive(ctx context.Context, params SegmentsUnarc
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -19056,6 +22963,14 @@ func (c *Client) sendSegmentsUnarchive(ctx context.Context, params SegmentsUnarc
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeSegmentsUnarchiveResponse(resp)
@@ -19072,12 +22987,12 @@ func (c *Client) sendSegmentsUnarchive(ctx context.Context, params SegmentsUnarc
 // `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 //
 // PATCH /segments/{segmentId}
-func (c *Client) SegmentsUpdate(ctx context.Context, request *UpdateSegmentInput, params SegmentsUpdateParams) (*SegmentsGetOKHeaders, error) {
-	res, err := c.sendSegmentsUpdate(ctx, request, params)
+func (c *Client) SegmentsUpdate(ctx context.Context, request *UpdateSegmentInput, params SegmentsUpdateParams, options ...RequestOption) (*SegmentsGetOKHeaders, error) {
+	res, err := c.sendSegmentsUpdate(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendSegmentsUpdate(ctx context.Context, request *UpdateSegmentInput, params SegmentsUpdateParams) (res *SegmentsGetOKHeaders, err error) {
+func (c *Client) sendSegmentsUpdate(ctx context.Context, request *UpdateSegmentInput, params SegmentsUpdateParams, requestOptions ...RequestOption) (res *SegmentsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Segments_update"),
 		semconv.HTTPRequestMethodKey.String("PATCH"),
@@ -19112,8 +23027,18 @@ func (c *Client) sendSegmentsUpdate(ctx context.Context, request *UpdateSegmentI
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/segments/"
 	{
@@ -19124,7 +23049,7 @@ func (c *Client) sendSegmentsUpdate(ctx context.Context, request *UpdateSegmentI
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.SegmentId); true {
+			if unwrapped := string(params.SegmentID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -19195,8 +23120,16 @@ func (c *Client) sendSegmentsUpdate(ctx context.Context, request *UpdateSegmentI
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -19208,6 +23141,14 @@ func (c *Client) sendSegmentsUpdate(ctx context.Context, request *UpdateSegmentI
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeSegmentsUpdateResponse(resp)
@@ -19223,12 +23164,12 @@ func (c *Client) sendSegmentsUpdate(ctx context.Context, request *UpdateSegmentI
 // Complaint and bounce rates per sending domain over a trailing window.
 //
 // GET /sending-domains/rates
-func (c *Client) SendingDomainRatesList(ctx context.Context, params SendingDomainRatesListParams) (*SendingDomainRatesList, error) {
-	res, err := c.sendSendingDomainRatesList(ctx, params)
+func (c *Client) SendingDomainRatesList(ctx context.Context, params SendingDomainRatesListParams, options ...RequestOption) (*SendingDomainRatesList, error) {
+	res, err := c.sendSendingDomainRatesList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendSendingDomainRatesList(ctx context.Context, params SendingDomainRatesListParams) (res *SendingDomainRatesList, err error) {
+func (c *Client) sendSendingDomainRatesList(ctx context.Context, params SendingDomainRatesListParams, requestOptions ...RequestOption) (res *SendingDomainRatesList, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SendingDomainRates_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -19263,8 +23204,18 @@ func (c *Client) sendSendingDomainRatesList(ctx context.Context, params SendingD
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/sending-domains/rates"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -19329,8 +23280,16 @@ func (c *Client) sendSendingDomainRatesList(ctx context.Context, params SendingD
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -19342,6 +23301,14 @@ func (c *Client) sendSendingDomainRatesList(ctx context.Context, params SendingD
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeSendingDomainRatesListResponse(resp)
@@ -19357,12 +23324,12 @@ func (c *Client) sendSendingDomainRatesList(ctx context.Context, params SendingD
 // Create a resource.
 //
 // POST /sending-domains
-func (c *Client) SendingDomainsCreate(ctx context.Context, request *CreateSendingDomainInput, params SendingDomainsCreateParams) (*SendingDomainResourceHeaders, error) {
-	res, err := c.sendSendingDomainsCreate(ctx, request, params)
+func (c *Client) SendingDomainsCreate(ctx context.Context, request *CreateSendingDomainInput, params SendingDomainsCreateParams, options ...RequestOption) (*SendingDomainResourceHeaders, error) {
+	res, err := c.sendSendingDomainsCreate(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendSendingDomainsCreate(ctx context.Context, request *CreateSendingDomainInput, params SendingDomainsCreateParams) (res *SendingDomainResourceHeaders, err error) {
+func (c *Client) sendSendingDomainsCreate(ctx context.Context, request *CreateSendingDomainInput, params SendingDomainsCreateParams, requestOptions ...RequestOption) (res *SendingDomainResourceHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SendingDomains_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -19397,8 +23364,18 @@ func (c *Client) sendSendingDomainsCreate(ctx context.Context, request *CreateSe
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/sending-domains"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -19462,8 +23439,16 @@ func (c *Client) sendSendingDomainsCreate(ctx context.Context, request *CreateSe
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -19475,6 +23460,14 @@ func (c *Client) sendSendingDomainsCreate(ctx context.Context, request *CreateSe
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeSendingDomainsCreateResponse(resp)
@@ -19492,12 +23485,12 @@ func (c *Client) sendSendingDomainsCreate(ctx context.Context, request *CreateSe
 // sends from it.
 //
 // DELETE /sending-domains/{sendingDomainId}
-func (c *Client) SendingDomainsDelete(ctx context.Context, params SendingDomainsDeleteParams) error {
-	_, err := c.sendSendingDomainsDelete(ctx, params)
+func (c *Client) SendingDomainsDelete(ctx context.Context, params SendingDomainsDeleteParams, options ...RequestOption) error {
+	_, err := c.sendSendingDomainsDelete(ctx, params, options...)
 	return err
 }
 
-func (c *Client) sendSendingDomainsDelete(ctx context.Context, params SendingDomainsDeleteParams) (res *SendingDomainsDeleteNoContent, err error) {
+func (c *Client) sendSendingDomainsDelete(ctx context.Context, params SendingDomainsDeleteParams, requestOptions ...RequestOption) (res *SendingDomainsDeleteNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SendingDomains_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
@@ -19532,8 +23525,18 @@ func (c *Client) sendSendingDomainsDelete(ctx context.Context, params SendingDom
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/sending-domains/"
 	{
@@ -19544,7 +23547,7 @@ func (c *Client) sendSendingDomainsDelete(ctx context.Context, params SendingDom
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.SendingDomainId); true {
+			if unwrapped := string(params.SendingDomainID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -19598,8 +23601,16 @@ func (c *Client) sendSendingDomainsDelete(ctx context.Context, params SendingDom
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -19611,6 +23622,14 @@ func (c *Client) sendSendingDomainsDelete(ctx context.Context, params SendingDom
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeSendingDomainsDeleteResponse(resp)
@@ -19626,12 +23645,12 @@ func (c *Client) sendSendingDomainsDelete(ctx context.Context, params SendingDom
 // Get a resource by ID.
 //
 // GET /sending-domains/{sendingDomainId}
-func (c *Client) SendingDomainsGet(ctx context.Context, params SendingDomainsGetParams) (*SendingDomainResource, error) {
-	res, err := c.sendSendingDomainsGet(ctx, params)
+func (c *Client) SendingDomainsGet(ctx context.Context, params SendingDomainsGetParams, options ...RequestOption) (*SendingDomainResource, error) {
+	res, err := c.sendSendingDomainsGet(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendSendingDomainsGet(ctx context.Context, params SendingDomainsGetParams) (res *SendingDomainResource, err error) {
+func (c *Client) sendSendingDomainsGet(ctx context.Context, params SendingDomainsGetParams, requestOptions ...RequestOption) (res *SendingDomainResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SendingDomains_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -19666,8 +23685,18 @@ func (c *Client) sendSendingDomainsGet(ctx context.Context, params SendingDomain
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/sending-domains/"
 	{
@@ -19678,7 +23707,7 @@ func (c *Client) sendSendingDomainsGet(ctx context.Context, params SendingDomain
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.SendingDomainId); true {
+			if unwrapped := string(params.SendingDomainID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -19732,8 +23761,16 @@ func (c *Client) sendSendingDomainsGet(ctx context.Context, params SendingDomain
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -19745,6 +23782,14 @@ func (c *Client) sendSendingDomainsGet(ctx context.Context, params SendingDomain
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeSendingDomainsGetResponse(resp)
@@ -19760,12 +23805,12 @@ func (c *Client) sendSendingDomainsGet(ctx context.Context, params SendingDomain
 // List resources with pagination.
 //
 // GET /sending-domains
-func (c *Client) SendingDomainsList(ctx context.Context, params SendingDomainsListParams) (*SendingDomainList, error) {
-	res, err := c.sendSendingDomainsList(ctx, params)
+func (c *Client) SendingDomainsList(ctx context.Context, params SendingDomainsListParams, options ...RequestOption) (*SendingDomainList, error) {
+	res, err := c.sendSendingDomainsList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendSendingDomainsList(ctx context.Context, params SendingDomainsListParams) (res *SendingDomainList, err error) {
+func (c *Client) sendSendingDomainsList(ctx context.Context, params SendingDomainsListParams, requestOptions ...RequestOption) (res *SendingDomainList, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SendingDomains_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -19800,8 +23845,18 @@ func (c *Client) sendSendingDomainsList(ctx context.Context, params SendingDomai
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/sending-domains"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -19883,8 +23938,16 @@ func (c *Client) sendSendingDomainsList(ctx context.Context, params SendingDomai
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -19896,6 +23959,14 @@ func (c *Client) sendSendingDomainsList(ctx context.Context, params SendingDomai
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeSendingDomainsListResponse(resp)
@@ -19913,12 +23984,12 @@ func (c *Client) sendSendingDomainsList(ctx context.Context, params SendingDomai
 // so the update names none and the answer carries no `ETag`.
 //
 // PATCH /sending-domains/{sendingDomainId}
-func (c *Client) SendingDomainsUpdate(ctx context.Context, request *UpdateSendingDomainInput, params SendingDomainsUpdateParams) (*SendingDomainResource, error) {
-	res, err := c.sendSendingDomainsUpdate(ctx, request, params)
+func (c *Client) SendingDomainsUpdate(ctx context.Context, request *UpdateSendingDomainInput, params SendingDomainsUpdateParams, options ...RequestOption) (*SendingDomainResource, error) {
+	res, err := c.sendSendingDomainsUpdate(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendSendingDomainsUpdate(ctx context.Context, request *UpdateSendingDomainInput, params SendingDomainsUpdateParams) (res *SendingDomainResource, err error) {
+func (c *Client) sendSendingDomainsUpdate(ctx context.Context, request *UpdateSendingDomainInput, params SendingDomainsUpdateParams, requestOptions ...RequestOption) (res *SendingDomainResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SendingDomains_update"),
 		semconv.HTTPRequestMethodKey.String("PATCH"),
@@ -19953,8 +24024,18 @@ func (c *Client) sendSendingDomainsUpdate(ctx context.Context, request *UpdateSe
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/sending-domains/"
 	{
@@ -19965,7 +24046,7 @@ func (c *Client) sendSendingDomainsUpdate(ctx context.Context, request *UpdateSe
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.SendingDomainId); true {
+			if unwrapped := string(params.SendingDomainID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -20022,8 +24103,16 @@ func (c *Client) sendSendingDomainsUpdate(ctx context.Context, request *UpdateSe
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -20035,6 +24124,14 @@ func (c *Client) sendSendingDomainsUpdate(ctx context.Context, request *UpdateSe
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeSendingDomainsUpdateResponse(resp)
@@ -20052,12 +24149,12 @@ func (c *Client) sendSendingDomainsUpdate(ctx context.Context, request *UpdateSe
 // again (404).
 //
 // POST /sending-domains/{sendingDomainId}/verify
-func (c *Client) SendingDomainsVerify(ctx context.Context, params SendingDomainsVerifyParams) (*SendingDomainResource, error) {
-	res, err := c.sendSendingDomainsVerify(ctx, params)
+func (c *Client) SendingDomainsVerify(ctx context.Context, params SendingDomainsVerifyParams, options ...RequestOption) (*SendingDomainResource, error) {
+	res, err := c.sendSendingDomainsVerify(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendSendingDomainsVerify(ctx context.Context, params SendingDomainsVerifyParams) (res *SendingDomainResource, err error) {
+func (c *Client) sendSendingDomainsVerify(ctx context.Context, params SendingDomainsVerifyParams, requestOptions ...RequestOption) (res *SendingDomainResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SendingDomains_verify"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -20092,8 +24189,18 @@ func (c *Client) sendSendingDomainsVerify(ctx context.Context, params SendingDom
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/sending-domains/"
 	{
@@ -20104,7 +24211,7 @@ func (c *Client) sendSendingDomainsVerify(ctx context.Context, params SendingDom
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.SendingDomainId); true {
+			if unwrapped := string(params.SendingDomainID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -20176,8 +24283,16 @@ func (c *Client) sendSendingDomainsVerify(ctx context.Context, params SendingDom
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -20189,6 +24304,14 @@ func (c *Client) sendSendingDomainsVerify(ctx context.Context, params SendingDom
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeSendingDomainsVerifyResponse(resp)
@@ -20205,12 +24328,12 @@ func (c *Client) sendSendingDomainsVerify(ctx context.Context, params SendingDom
 // its reason. Needs the automations:read scope.
 //
 // GET /automations/{automationId}/skipped-entries
-func (c *Client) SkippedEntriesList(ctx context.Context, params SkippedEntriesListParams) (*SkippedEntryList, error) {
-	res, err := c.sendSkippedEntriesList(ctx, params)
+func (c *Client) SkippedEntriesList(ctx context.Context, params SkippedEntriesListParams, options ...RequestOption) (*SkippedEntryList, error) {
+	res, err := c.sendSkippedEntriesList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendSkippedEntriesList(ctx context.Context, params SkippedEntriesListParams) (res *SkippedEntryList, err error) {
+func (c *Client) sendSkippedEntriesList(ctx context.Context, params SkippedEntriesListParams, requestOptions ...RequestOption) (res *SkippedEntryList, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SkippedEntries_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -20245,8 +24368,18 @@ func (c *Client) sendSkippedEntriesList(ctx context.Context, params SkippedEntri
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/automations/"
 	{
@@ -20257,7 +24390,7 @@ func (c *Client) sendSkippedEntriesList(ctx context.Context, params SkippedEntri
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.AutomationId); true {
+			if unwrapped := string(params.AutomationID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -20318,7 +24451,7 @@ func (c *Client) sendSkippedEntriesList(ctx context.Context, params SkippedEntri
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.ContactId.Get(); ok {
+			if val, ok := params.ContactID.Get(); ok {
 				if unwrapped := string(val); true {
 					return e.EncodeValue(conv.StringToString(unwrapped))
 				}
@@ -20370,8 +24503,16 @@ func (c *Client) sendSkippedEntriesList(ctx context.Context, params SkippedEntri
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -20383,587 +24524,17 @@ func (c *Client) sendSkippedEntriesList(ctx context.Context, params SkippedEntri
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeSkippedEntriesListResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// SmsBroadcastsCreate invokes SmsBroadcasts_create operation.
-//
-// Create a draft SMS broadcast.
-//
-// POST /sms-broadcasts
-func (c *Client) SmsBroadcastsCreate(ctx context.Context, request *CreateSmsBroadcastInput, params SmsBroadcastsCreateParams) (*SmsBroadcastResourceHeaders, error) {
-	res, err := c.sendSmsBroadcastsCreate(ctx, request, params)
-	return res, err
-}
-
-func (c *Client) sendSmsBroadcastsCreate(ctx context.Context, request *CreateSmsBroadcastInput, params SmsBroadcastsCreateParams) (res *SmsBroadcastResourceHeaders, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SmsBroadcasts_create"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/sms-broadcasts"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SmsBroadcastsCreateOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [1]string
-	pathParts[0] = "/sms-broadcasts"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeSmsBroadcastsCreateRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	stage = "EncodeHeaderParams"
-	h := uri.NewHeaderEncoder(r.Header)
-	{
-		cfg := uri.HeaderParameterEncodingConfig{
-			Name:    "Idempotency-Key",
-			Explode: false,
-		}
-		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.IdempotencyKey.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode header")
-		}
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, SmsBroadcastsCreateOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"BearerAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeSmsBroadcastsCreateResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// SmsBroadcastsGet invokes SmsBroadcasts_get operation.
-//
-// Read an SMS broadcast with its content. The answer's `ETag` is its Revision.
-//
-// GET /sms-broadcasts/{broadcastId}
-func (c *Client) SmsBroadcastsGet(ctx context.Context, params SmsBroadcastsGetParams) (*SmsBroadcastsGetOKHeaders, error) {
-	res, err := c.sendSmsBroadcastsGet(ctx, params)
-	return res, err
-}
-
-func (c *Client) sendSmsBroadcastsGet(ctx context.Context, params SmsBroadcastsGetParams) (res *SmsBroadcastsGetOKHeaders, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SmsBroadcasts_get"),
-		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/sms-broadcasts/{broadcastId}"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SmsBroadcastsGetOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [2]string
-	pathParts[0] = "/sms-broadcasts/"
-	{
-		// Encode "broadcastId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "broadcastId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := string(params.BroadcastId); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "GET", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, SmsBroadcastsGetOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"BearerAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeSmsBroadcastsGetResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// SmsBroadcastsTestSend invokes SmsBroadcasts_testSend operation.
-//
-// Send the rendered text of an SMS broadcast with sample merge data to the phone number given, through
-// the broadcast's Integration. Never sends to the audience, and leaves no message and no figure.
-// Answers 204. Through an Agent connection without mcp:send, any phone number is refused with 400 (ADR
-// 0132).
-//
-// POST /sms-broadcasts/{broadcastId}/test-send
-func (c *Client) SmsBroadcastsTestSend(ctx context.Context, request *TestSendSmsBroadcastInput, params SmsBroadcastsTestSendParams) error {
-	_, err := c.sendSmsBroadcastsTestSend(ctx, request, params)
-	return err
-}
-
-func (c *Client) sendSmsBroadcastsTestSend(ctx context.Context, request *TestSendSmsBroadcastInput, params SmsBroadcastsTestSendParams) (res *SmsBroadcastsTestSendNoContent, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SmsBroadcasts_testSend"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/sms-broadcasts/{broadcastId}/test-send"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SmsBroadcastsTestSendOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [3]string
-	pathParts[0] = "/sms-broadcasts/"
-	{
-		// Encode "broadcastId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "broadcastId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := string(params.BroadcastId); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/test-send"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeSmsBroadcastsTestSendRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	stage = "EncodeHeaderParams"
-	h := uri.NewHeaderEncoder(r.Header)
-	{
-		cfg := uri.HeaderParameterEncodingConfig{
-			Name:    "Idempotency-Key",
-			Explode: false,
-		}
-		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.IdempotencyKey.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode header")
-		}
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, SmsBroadcastsTestSendOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"BearerAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeSmsBroadcastsTestSendResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// SmsBroadcastsUpdate invokes SmsBroadcasts_update operation.
-//
-// Update a draft SMS broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its
-// value and `null` clears it. Requires `If-Match`. An archived broadcast is a 409, and so is one past
-// draft. The answer's `ETag` is the new Revision.
-//
-// PATCH /sms-broadcasts/{broadcastId}
-func (c *Client) SmsBroadcastsUpdate(ctx context.Context, request *UpdateSmsBroadcastInput, params SmsBroadcastsUpdateParams) (*SmsBroadcastsGetOKHeaders, error) {
-	res, err := c.sendSmsBroadcastsUpdate(ctx, request, params)
-	return res, err
-}
-
-func (c *Client) sendSmsBroadcastsUpdate(ctx context.Context, request *UpdateSmsBroadcastInput, params SmsBroadcastsUpdateParams) (res *SmsBroadcastsGetOKHeaders, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SmsBroadcasts_update"),
-		semconv.HTTPRequestMethodKey.String("PATCH"),
-		semconv.URLTemplateKey.String("/sms-broadcasts/{broadcastId}"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SmsBroadcastsUpdateOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [2]string
-	pathParts[0] = "/sms-broadcasts/"
-	{
-		// Encode "broadcastId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "broadcastId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := string(params.BroadcastId); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "PATCH", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeSmsBroadcastsUpdateRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	stage = "EncodeHeaderParams"
-	h := uri.NewHeaderEncoder(r.Header)
-	{
-		cfg := uri.HeaderParameterEncodingConfig{
-			Name:    "If-Match",
-			Explode: false,
-		}
-		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-			return e.EncodeValue(conv.StringToString(params.IfMatch))
-		}); err != nil {
-			return res, errors.Wrap(err, "encode header")
-		}
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, SmsBroadcastsUpdateOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"BearerAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeSmsBroadcastsUpdateResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -20978,12 +24549,12 @@ func (c *Client) sendSmsBroadcastsUpdate(ctx context.Context, request *UpdateSms
 // available through the API.
 //
 // POST /suppressions
-func (c *Client) SuppressionsCreate(ctx context.Context, request *CreateSuppressionInput, params SuppressionsCreateParams) (*SuppressionResourceHeaders, error) {
-	res, err := c.sendSuppressionsCreate(ctx, request, params)
+func (c *Client) SuppressionsCreate(ctx context.Context, request *CreateSuppressionInput, params SuppressionsCreateParams, options ...RequestOption) (*SuppressionResourceHeaders, error) {
+	res, err := c.sendSuppressionsCreate(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendSuppressionsCreate(ctx context.Context, request *CreateSuppressionInput, params SuppressionsCreateParams) (res *SuppressionResourceHeaders, err error) {
+func (c *Client) sendSuppressionsCreate(ctx context.Context, request *CreateSuppressionInput, params SuppressionsCreateParams, requestOptions ...RequestOption) (res *SuppressionResourceHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Suppressions_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -21018,8 +24589,18 @@ func (c *Client) sendSuppressionsCreate(ctx context.Context, request *CreateSupp
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/suppressions"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -21083,8 +24664,16 @@ func (c *Client) sendSuppressionsCreate(ctx context.Context, request *CreateSupp
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -21096,6 +24685,14 @@ func (c *Client) sendSuppressionsCreate(ctx context.Context, request *CreateSupp
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeSuppressionsCreateResponse(resp)
@@ -21111,12 +24708,12 @@ func (c *Client) sendSuppressionsCreate(ctx context.Context, request *CreateSupp
 // Read a Suppression that stands by its id, the one a create answered.
 //
 // GET /suppressions/{suppressionId}
-func (c *Client) SuppressionsGet(ctx context.Context, params SuppressionsGetParams) (*SuppressionResource, error) {
-	res, err := c.sendSuppressionsGet(ctx, params)
+func (c *Client) SuppressionsGet(ctx context.Context, params SuppressionsGetParams, options ...RequestOption) (*SuppressionResource, error) {
+	res, err := c.sendSuppressionsGet(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendSuppressionsGet(ctx context.Context, params SuppressionsGetParams) (res *SuppressionResource, err error) {
+func (c *Client) sendSuppressionsGet(ctx context.Context, params SuppressionsGetParams, requestOptions ...RequestOption) (res *SuppressionResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Suppressions_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -21151,8 +24748,18 @@ func (c *Client) sendSuppressionsGet(ctx context.Context, params SuppressionsGet
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/suppressions/"
 	{
@@ -21163,7 +24770,7 @@ func (c *Client) sendSuppressionsGet(ctx context.Context, params SuppressionsGet
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.SuppressionId); true {
+			if unwrapped := string(params.SuppressionID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -21217,8 +24824,16 @@ func (c *Client) sendSuppressionsGet(ctx context.Context, params SuppressionsGet
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -21230,6 +24845,14 @@ func (c *Client) sendSuppressionsGet(ctx context.Context, params SuppressionsGet
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeSuppressionsGetResponse(resp)
@@ -21246,12 +24869,12 @@ func (c *Client) sendSuppressionsGet(ctx context.Context, params SuppressionsGet
 // address filter: an address is looked up with `POST /destination-lookups`.
 //
 // GET /suppressions
-func (c *Client) SuppressionsList(ctx context.Context, params SuppressionsListParams) (*SuppressionList, error) {
-	res, err := c.sendSuppressionsList(ctx, params)
+func (c *Client) SuppressionsList(ctx context.Context, params SuppressionsListParams, options ...RequestOption) (*SuppressionList, error) {
+	res, err := c.sendSuppressionsList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendSuppressionsList(ctx context.Context, params SuppressionsListParams) (res *SuppressionList, err error) {
+func (c *Client) sendSuppressionsList(ctx context.Context, params SuppressionsListParams, requestOptions ...RequestOption) (res *SuppressionList, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Suppressions_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -21286,8 +24909,18 @@ func (c *Client) sendSuppressionsList(ctx context.Context, params SuppressionsLi
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/suppressions"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -21369,8 +25002,16 @@ func (c *Client) sendSuppressionsList(ctx context.Context, params SuppressionsLi
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -21382,6 +25023,14 @@ func (c *Client) sendSuppressionsList(ctx context.Context, params SuppressionsLi
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeSuppressionsListResponse(resp)
@@ -21397,12 +25046,12 @@ func (c *Client) sendSuppressionsList(ctx context.Context, params SuppressionsLi
 // Apply a tag to a contact, creating the tag on first use. Idempotent.
 //
 // POST /contacts/{contactId}/tags
-func (c *Client) TagsApply(ctx context.Context, request *ApplyTagInput, params TagsApplyParams) (*TagResource, error) {
-	res, err := c.sendTagsApply(ctx, request, params)
+func (c *Client) TagsApply(ctx context.Context, request *ApplyTagInput, params TagsApplyParams, options ...RequestOption) (*TagResource, error) {
+	res, err := c.sendTagsApply(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendTagsApply(ctx context.Context, request *ApplyTagInput, params TagsApplyParams) (res *TagResource, err error) {
+func (c *Client) sendTagsApply(ctx context.Context, request *ApplyTagInput, params TagsApplyParams, requestOptions ...RequestOption) (res *TagResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Tags_apply"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -21437,8 +25086,18 @@ func (c *Client) sendTagsApply(ctx context.Context, request *ApplyTagInput, para
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/contacts/"
 	{
@@ -21449,7 +25108,7 @@ func (c *Client) sendTagsApply(ctx context.Context, request *ApplyTagInput, para
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ContactId); true {
+			if unwrapped := string(params.ContactID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -21524,8 +25183,16 @@ func (c *Client) sendTagsApply(ctx context.Context, request *ApplyTagInput, para
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -21537,6 +25204,14 @@ func (c *Client) sendTagsApply(ctx context.Context, request *ApplyTagInput, para
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeTagsApplyResponse(resp)
@@ -21553,12 +25228,12 @@ func (c *Client) sendTagsApply(ctx context.Context, request *ApplyTagInput, para
 // the users.
 //
 // DELETE /tags/{tagId}
-func (c *Client) TagsDelete(ctx context.Context, params TagsDeleteParams) error {
-	_, err := c.sendTagsDelete(ctx, params)
+func (c *Client) TagsDelete(ctx context.Context, params TagsDeleteParams, options ...RequestOption) error {
+	_, err := c.sendTagsDelete(ctx, params, options...)
 	return err
 }
 
-func (c *Client) sendTagsDelete(ctx context.Context, params TagsDeleteParams) (res *TagsDeleteNoContent, err error) {
+func (c *Client) sendTagsDelete(ctx context.Context, params TagsDeleteParams, requestOptions ...RequestOption) (res *TagsDeleteNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Tags_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
@@ -21593,8 +25268,18 @@ func (c *Client) sendTagsDelete(ctx context.Context, params TagsDeleteParams) (r
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/tags/"
 	{
@@ -21605,7 +25290,7 @@ func (c *Client) sendTagsDelete(ctx context.Context, params TagsDeleteParams) (r
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.TagId); true {
+			if unwrapped := string(params.TagID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -21659,8 +25344,16 @@ func (c *Client) sendTagsDelete(ctx context.Context, params TagsDeleteParams) (r
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -21672,6 +25365,14 @@ func (c *Client) sendTagsDelete(ctx context.Context, params TagsDeleteParams) (r
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeTagsDeleteResponse(resp)
@@ -21687,12 +25388,12 @@ func (c *Client) sendTagsDelete(ctx context.Context, params TagsDeleteParams) (r
 // List the workspace's tags.
 //
 // GET /tags
-func (c *Client) TagsList(ctx context.Context, params TagsListParams) (*TagList, error) {
-	res, err := c.sendTagsList(ctx, params)
+func (c *Client) TagsList(ctx context.Context, params TagsListParams, options ...RequestOption) (*TagList, error) {
+	res, err := c.sendTagsList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendTagsList(ctx context.Context, params TagsListParams) (res *TagList, err error) {
+func (c *Client) sendTagsList(ctx context.Context, params TagsListParams, requestOptions ...RequestOption) (res *TagList, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Tags_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -21727,8 +25428,18 @@ func (c *Client) sendTagsList(ctx context.Context, params TagsListParams) (res *
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/tags"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -21810,8 +25521,16 @@ func (c *Client) sendTagsList(ctx context.Context, params TagsListParams) (res *
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -21823,6 +25542,14 @@ func (c *Client) sendTagsList(ctx context.Context, params TagsListParams) (res *
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeTagsListResponse(resp)
@@ -21838,12 +25565,12 @@ func (c *Client) sendTagsList(ctx context.Context, params TagsListParams) (res *
 // List the tags a contact has.
 //
 // GET /contacts/{contactId}/tags
-func (c *Client) TagsListForContact(ctx context.Context, params TagsListForContactParams) (*TagList, error) {
-	res, err := c.sendTagsListForContact(ctx, params)
+func (c *Client) TagsListForContact(ctx context.Context, params TagsListForContactParams, options ...RequestOption) (*TagList, error) {
+	res, err := c.sendTagsListForContact(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendTagsListForContact(ctx context.Context, params TagsListForContactParams) (res *TagList, err error) {
+func (c *Client) sendTagsListForContact(ctx context.Context, params TagsListForContactParams, requestOptions ...RequestOption) (res *TagList, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Tags_listForContact"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -21878,8 +25605,18 @@ func (c *Client) sendTagsListForContact(ctx context.Context, params TagsListForC
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/contacts/"
 	{
@@ -21890,7 +25627,7 @@ func (c *Client) sendTagsListForContact(ctx context.Context, params TagsListForC
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ContactId); true {
+			if unwrapped := string(params.ContactID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -21983,8 +25720,16 @@ func (c *Client) sendTagsListForContact(ctx context.Context, params TagsListForC
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -21996,6 +25741,14 @@ func (c *Client) sendTagsListForContact(ctx context.Context, params TagsListForC
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeTagsListForContactResponse(resp)
@@ -22012,12 +25765,12 @@ func (c *Client) sendTagsListForContact(ctx context.Context, params TagsListForC
 // stays in the catalogue. A tag the Workspace does not hold is 404.
 //
 // DELETE /contacts/{contactId}/tags/{tagId}
-func (c *Client) TagsRemove(ctx context.Context, params TagsRemoveParams) error {
-	_, err := c.sendTagsRemove(ctx, params)
+func (c *Client) TagsRemove(ctx context.Context, params TagsRemoveParams, options ...RequestOption) error {
+	_, err := c.sendTagsRemove(ctx, params, options...)
 	return err
 }
 
-func (c *Client) sendTagsRemove(ctx context.Context, params TagsRemoveParams) (res *TagsRemoveNoContent, err error) {
+func (c *Client) sendTagsRemove(ctx context.Context, params TagsRemoveParams, requestOptions ...RequestOption) (res *TagsRemoveNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Tags_remove"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
@@ -22052,8 +25805,18 @@ func (c *Client) sendTagsRemove(ctx context.Context, params TagsRemoveParams) (r
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [4]string
 	pathParts[0] = "/contacts/"
 	{
@@ -22064,7 +25827,7 @@ func (c *Client) sendTagsRemove(ctx context.Context, params TagsRemoveParams) (r
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ContactId); true {
+			if unwrapped := string(params.ContactID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -22086,7 +25849,7 @@ func (c *Client) sendTagsRemove(ctx context.Context, params TagsRemoveParams) (r
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.TagId); true {
+			if unwrapped := string(params.TagID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -22140,8 +25903,16 @@ func (c *Client) sendTagsRemove(ctx context.Context, params TagsRemoveParams) (r
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -22153,6 +25924,14 @@ func (c *Client) sendTagsRemove(ctx context.Context, params TagsRemoveParams) (r
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeTagsRemoveResponse(resp)
@@ -22168,12 +25947,12 @@ func (c *Client) sendTagsRemove(ctx context.Context, params TagsRemoveParams) (r
 // Create a draft Telegram broadcast.
 //
 // POST /telegram-broadcasts
-func (c *Client) TelegramBroadcastsCreate(ctx context.Context, request *CreateTelegramBroadcastInput, params TelegramBroadcastsCreateParams) (*TelegramBroadcastResourceHeaders, error) {
-	res, err := c.sendTelegramBroadcastsCreate(ctx, request, params)
+func (c *Client) TelegramBroadcastsCreate(ctx context.Context, request *CreateTelegramBroadcastInput, params TelegramBroadcastsCreateParams, options ...RequestOption) (*TelegramBroadcastResourceHeaders, error) {
+	res, err := c.sendTelegramBroadcastsCreate(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendTelegramBroadcastsCreate(ctx context.Context, request *CreateTelegramBroadcastInput, params TelegramBroadcastsCreateParams) (res *TelegramBroadcastResourceHeaders, err error) {
+func (c *Client) sendTelegramBroadcastsCreate(ctx context.Context, request *CreateTelegramBroadcastInput, params TelegramBroadcastsCreateParams, requestOptions ...RequestOption) (res *TelegramBroadcastResourceHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("TelegramBroadcasts_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -22208,8 +25987,18 @@ func (c *Client) sendTelegramBroadcastsCreate(ctx context.Context, request *Crea
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/telegram-broadcasts"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -22273,8 +26062,16 @@ func (c *Client) sendTelegramBroadcastsCreate(ctx context.Context, request *Crea
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -22286,6 +26083,14 @@ func (c *Client) sendTelegramBroadcastsCreate(ctx context.Context, request *Crea
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeTelegramBroadcastsCreateResponse(resp)
@@ -22301,12 +26106,12 @@ func (c *Client) sendTelegramBroadcastsCreate(ctx context.Context, request *Crea
 // Read a Telegram broadcast with its content. The answer's `ETag` is its Revision.
 //
 // GET /telegram-broadcasts/{broadcastId}
-func (c *Client) TelegramBroadcastsGet(ctx context.Context, params TelegramBroadcastsGetParams) (*TelegramBroadcastsGetOKHeaders, error) {
-	res, err := c.sendTelegramBroadcastsGet(ctx, params)
+func (c *Client) TelegramBroadcastsGet(ctx context.Context, params TelegramBroadcastsGetParams, options ...RequestOption) (*TelegramBroadcastsGetOKHeaders, error) {
+	res, err := c.sendTelegramBroadcastsGet(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendTelegramBroadcastsGet(ctx context.Context, params TelegramBroadcastsGetParams) (res *TelegramBroadcastsGetOKHeaders, err error) {
+func (c *Client) sendTelegramBroadcastsGet(ctx context.Context, params TelegramBroadcastsGetParams, requestOptions ...RequestOption) (res *TelegramBroadcastsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("TelegramBroadcasts_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -22341,8 +26146,18 @@ func (c *Client) sendTelegramBroadcastsGet(ctx context.Context, params TelegramB
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/telegram-broadcasts/"
 	{
@@ -22353,7 +26168,7 @@ func (c *Client) sendTelegramBroadcastsGet(ctx context.Context, params TelegramB
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.BroadcastId); true {
+			if unwrapped := string(params.BroadcastID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -22407,8 +26222,16 @@ func (c *Client) sendTelegramBroadcastsGet(ctx context.Context, params TelegramB
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -22420,6 +26243,14 @@ func (c *Client) sendTelegramBroadcastsGet(ctx context.Context, params TelegramB
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeTelegramBroadcastsGetResponse(resp)
@@ -22437,12 +26268,12 @@ func (c *Client) sendTelegramBroadcastsGet(ctx context.Context, params TelegramB
 // past draft. The answer's `ETag` is the new Revision.
 //
 // PATCH /telegram-broadcasts/{broadcastId}
-func (c *Client) TelegramBroadcastsUpdate(ctx context.Context, request *UpdateTelegramBroadcastInput, params TelegramBroadcastsUpdateParams) (*TelegramBroadcastsGetOKHeaders, error) {
-	res, err := c.sendTelegramBroadcastsUpdate(ctx, request, params)
+func (c *Client) TelegramBroadcastsUpdate(ctx context.Context, request *UpdateTelegramBroadcastInput, params TelegramBroadcastsUpdateParams, options ...RequestOption) (*TelegramBroadcastsGetOKHeaders, error) {
+	res, err := c.sendTelegramBroadcastsUpdate(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendTelegramBroadcastsUpdate(ctx context.Context, request *UpdateTelegramBroadcastInput, params TelegramBroadcastsUpdateParams) (res *TelegramBroadcastsGetOKHeaders, err error) {
+func (c *Client) sendTelegramBroadcastsUpdate(ctx context.Context, request *UpdateTelegramBroadcastInput, params TelegramBroadcastsUpdateParams, requestOptions ...RequestOption) (res *TelegramBroadcastsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("TelegramBroadcasts_update"),
 		semconv.HTTPRequestMethodKey.String("PATCH"),
@@ -22477,8 +26308,18 @@ func (c *Client) sendTelegramBroadcastsUpdate(ctx context.Context, request *Upda
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/telegram-broadcasts/"
 	{
@@ -22489,7 +26330,7 @@ func (c *Client) sendTelegramBroadcastsUpdate(ctx context.Context, request *Upda
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.BroadcastId); true {
+			if unwrapped := string(params.BroadcastID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -22560,8 +26401,16 @@ func (c *Client) sendTelegramBroadcastsUpdate(ctx context.Context, request *Upda
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -22573,6 +26422,14 @@ func (c *Client) sendTelegramBroadcastsUpdate(ctx context.Context, request *Upda
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeTelegramBroadcastsUpdateResponse(resp)
@@ -22589,12 +26446,12 @@ func (c *Client) sendTelegramBroadcastsUpdate(ctx context.Context, request *Upda
 // binds to the contact, once. Each call issues a new link.
 //
 // POST /contacts/{contactId}/telegram-start-links
-func (c *Client) TelegramStartLinksIssue(ctx context.Context, request *IssueTelegramStartLinkInput, params TelegramStartLinksIssueParams) (*TelegramStartLinkResource, error) {
-	res, err := c.sendTelegramStartLinksIssue(ctx, request, params)
+func (c *Client) TelegramStartLinksIssue(ctx context.Context, request *IssueTelegramStartLinkInput, params TelegramStartLinksIssueParams, options ...RequestOption) (*TelegramStartLinkResource, error) {
+	res, err := c.sendTelegramStartLinksIssue(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendTelegramStartLinksIssue(ctx context.Context, request *IssueTelegramStartLinkInput, params TelegramStartLinksIssueParams) (res *TelegramStartLinkResource, err error) {
+func (c *Client) sendTelegramStartLinksIssue(ctx context.Context, request *IssueTelegramStartLinkInput, params TelegramStartLinksIssueParams, requestOptions ...RequestOption) (res *TelegramStartLinkResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("TelegramStartLinks_issue"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -22629,8 +26486,18 @@ func (c *Client) sendTelegramStartLinksIssue(ctx context.Context, request *Issue
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/contacts/"
 	{
@@ -22641,7 +26508,7 @@ func (c *Client) sendTelegramStartLinksIssue(ctx context.Context, request *Issue
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.ContactId); true {
+			if unwrapped := string(params.ContactID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -22716,8 +26583,16 @@ func (c *Client) sendTelegramStartLinksIssue(ctx context.Context, request *Issue
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -22729,6 +26604,14 @@ func (c *Client) sendTelegramStartLinksIssue(ctx context.Context, request *Issue
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeTelegramStartLinksIssueResponse(resp)
@@ -22744,12 +26627,12 @@ func (c *Client) sendTelegramStartLinksIssue(ctx context.Context, request *Issue
 // Create a resource.
 //
 // POST /templates
-func (c *Client) TemplatesCreate(ctx context.Context, request *CreateTemplateInput, params TemplatesCreateParams) (*TemplateResourceHeaders, error) {
-	res, err := c.sendTemplatesCreate(ctx, request, params)
+func (c *Client) TemplatesCreate(ctx context.Context, request *CreateTemplateInput, params TemplatesCreateParams, options ...RequestOption) (*TemplateResourceHeaders, error) {
+	res, err := c.sendTemplatesCreate(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendTemplatesCreate(ctx context.Context, request *CreateTemplateInput, params TemplatesCreateParams) (res *TemplateResourceHeaders, err error) {
+func (c *Client) sendTemplatesCreate(ctx context.Context, request *CreateTemplateInput, params TemplatesCreateParams, requestOptions ...RequestOption) (res *TemplateResourceHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Templates_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -22784,8 +26667,18 @@ func (c *Client) sendTemplatesCreate(ctx context.Context, request *CreateTemplat
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/templates"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -22849,8 +26742,16 @@ func (c *Client) sendTemplatesCreate(ctx context.Context, request *CreateTemplat
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -22862,6 +26763,14 @@ func (c *Client) sendTemplatesCreate(ctx context.Context, request *CreateTemplat
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeTemplatesCreateResponse(resp)
@@ -22877,12 +26786,12 @@ func (c *Client) sendTemplatesCreate(ctx context.Context, request *CreateTemplat
 // Delete a resource.
 //
 // DELETE /templates/{templateId}
-func (c *Client) TemplatesDelete(ctx context.Context, params TemplatesDeleteParams) error {
-	_, err := c.sendTemplatesDelete(ctx, params)
+func (c *Client) TemplatesDelete(ctx context.Context, params TemplatesDeleteParams, options ...RequestOption) error {
+	_, err := c.sendTemplatesDelete(ctx, params, options...)
 	return err
 }
 
-func (c *Client) sendTemplatesDelete(ctx context.Context, params TemplatesDeleteParams) (res *TemplatesDeleteNoContent, err error) {
+func (c *Client) sendTemplatesDelete(ctx context.Context, params TemplatesDeleteParams, requestOptions ...RequestOption) (res *TemplatesDeleteNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Templates_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
@@ -22917,8 +26826,18 @@ func (c *Client) sendTemplatesDelete(ctx context.Context, params TemplatesDelete
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/templates/"
 	{
@@ -22929,7 +26848,7 @@ func (c *Client) sendTemplatesDelete(ctx context.Context, params TemplatesDelete
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.TemplateId); true {
+			if unwrapped := string(params.TemplateID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -22983,8 +26902,16 @@ func (c *Client) sendTemplatesDelete(ctx context.Context, params TemplatesDelete
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -22996,6 +26923,14 @@ func (c *Client) sendTemplatesDelete(ctx context.Context, params TemplatesDelete
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeTemplatesDeleteResponse(resp)
@@ -23011,12 +26946,12 @@ func (c *Client) sendTemplatesDelete(ctx context.Context, params TemplatesDelete
 // Get a resource by ID. The answer's `ETag` is its Revision.
 //
 // GET /templates/{templateId}
-func (c *Client) TemplatesGet(ctx context.Context, params TemplatesGetParams) (*TemplatesGetOKHeaders, error) {
-	res, err := c.sendTemplatesGet(ctx, params)
+func (c *Client) TemplatesGet(ctx context.Context, params TemplatesGetParams, options ...RequestOption) (*TemplatesGetOKHeaders, error) {
+	res, err := c.sendTemplatesGet(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendTemplatesGet(ctx context.Context, params TemplatesGetParams) (res *TemplatesGetOKHeaders, err error) {
+func (c *Client) sendTemplatesGet(ctx context.Context, params TemplatesGetParams, requestOptions ...RequestOption) (res *TemplatesGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Templates_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -23051,8 +26986,18 @@ func (c *Client) sendTemplatesGet(ctx context.Context, params TemplatesGetParams
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/templates/"
 	{
@@ -23063,7 +27008,7 @@ func (c *Client) sendTemplatesGet(ctx context.Context, params TemplatesGetParams
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.TemplateId); true {
+			if unwrapped := string(params.TemplateID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -23117,8 +27062,16 @@ func (c *Client) sendTemplatesGet(ctx context.Context, params TemplatesGetParams
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -23130,6 +27083,14 @@ func (c *Client) sendTemplatesGet(ctx context.Context, params TemplatesGetParams
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeTemplatesGetResponse(resp)
@@ -23145,12 +27106,12 @@ func (c *Client) sendTemplatesGet(ctx context.Context, params TemplatesGetParams
 // List resources, newest first, a page at a time (ADR 0222).
 //
 // GET /templates
-func (c *Client) TemplatesList(ctx context.Context, params TemplatesListParams) (*TemplateList, error) {
-	res, err := c.sendTemplatesList(ctx, params)
+func (c *Client) TemplatesList(ctx context.Context, params TemplatesListParams, options ...RequestOption) (*TemplateList, error) {
+	res, err := c.sendTemplatesList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendTemplatesList(ctx context.Context, params TemplatesListParams) (res *TemplateList, err error) {
+func (c *Client) sendTemplatesList(ctx context.Context, params TemplatesListParams, requestOptions ...RequestOption) (res *TemplateList, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Templates_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -23185,8 +27146,18 @@ func (c *Client) sendTemplatesList(ctx context.Context, params TemplatesListPara
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/templates"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -23294,8 +27265,16 @@ func (c *Client) sendTemplatesList(ctx context.Context, params TemplatesListPara
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -23307,6 +27286,14 @@ func (c *Client) sendTemplatesList(ctx context.Context, params TemplatesListPara
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeTemplatesListResponse(resp)
@@ -23323,12 +27310,12 @@ func (c *Client) sendTemplatesList(ctx context.Context, params TemplatesListPara
 // `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 //
 // PATCH /templates/{templateId}
-func (c *Client) TemplatesUpdate(ctx context.Context, request *UpdateTemplateInput, params TemplatesUpdateParams) (*TemplatesGetOKHeaders, error) {
-	res, err := c.sendTemplatesUpdate(ctx, request, params)
+func (c *Client) TemplatesUpdate(ctx context.Context, request *UpdateTemplateInput, params TemplatesUpdateParams, options ...RequestOption) (*TemplatesGetOKHeaders, error) {
+	res, err := c.sendTemplatesUpdate(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendTemplatesUpdate(ctx context.Context, request *UpdateTemplateInput, params TemplatesUpdateParams) (res *TemplatesGetOKHeaders, err error) {
+func (c *Client) sendTemplatesUpdate(ctx context.Context, request *UpdateTemplateInput, params TemplatesUpdateParams, requestOptions ...RequestOption) (res *TemplatesGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Templates_update"),
 		semconv.HTTPRequestMethodKey.String("PATCH"),
@@ -23363,8 +27350,18 @@ func (c *Client) sendTemplatesUpdate(ctx context.Context, request *UpdateTemplat
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/templates/"
 	{
@@ -23375,7 +27372,7 @@ func (c *Client) sendTemplatesUpdate(ctx context.Context, request *UpdateTemplat
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.TemplateId); true {
+			if unwrapped := string(params.TemplateID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -23446,8 +27443,16 @@ func (c *Client) sendTemplatesUpdate(ctx context.Context, request *UpdateTemplat
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -23459,6 +27464,14 @@ func (c *Client) sendTemplatesUpdate(ctx context.Context, request *UpdateTemplat
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeTemplatesUpdateResponse(resp)
@@ -23475,12 +27488,12 @@ func (c *Client) sendTemplatesUpdate(ctx context.Context, request *UpdateTemplat
 // with 409 while live work uses it.
 //
 // POST /topics/{topicId}/archive
-func (c *Client) TopicsArchive(ctx context.Context, params TopicsArchiveParams) (*TopicsGetOKHeaders, error) {
-	res, err := c.sendTopicsArchive(ctx, params)
+func (c *Client) TopicsArchive(ctx context.Context, params TopicsArchiveParams, options ...RequestOption) (*TopicsGetOKHeaders, error) {
+	res, err := c.sendTopicsArchive(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendTopicsArchive(ctx context.Context, params TopicsArchiveParams) (res *TopicsGetOKHeaders, err error) {
+func (c *Client) sendTopicsArchive(ctx context.Context, params TopicsArchiveParams, requestOptions ...RequestOption) (res *TopicsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Topics_archive"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -23515,8 +27528,18 @@ func (c *Client) sendTopicsArchive(ctx context.Context, params TopicsArchivePara
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/topics/"
 	{
@@ -23527,7 +27550,7 @@ func (c *Client) sendTopicsArchive(ctx context.Context, params TopicsArchivePara
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.TopicId); true {
+			if unwrapped := string(params.TopicID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -23599,8 +27622,16 @@ func (c *Client) sendTopicsArchive(ctx context.Context, params TopicsArchivePara
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -23612,6 +27643,14 @@ func (c *Client) sendTopicsArchive(ctx context.Context, params TopicsArchivePara
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeTopicsArchiveResponse(resp)
@@ -23627,12 +27666,12 @@ func (c *Client) sendTopicsArchive(ctx context.Context, params TopicsArchivePara
 // Create a resource.
 //
 // POST /topics
-func (c *Client) TopicsCreate(ctx context.Context, request *CreateTopicInput, params TopicsCreateParams) (*TopicResourceHeaders, error) {
-	res, err := c.sendTopicsCreate(ctx, request, params)
+func (c *Client) TopicsCreate(ctx context.Context, request *CreateTopicInput, params TopicsCreateParams, options ...RequestOption) (*TopicResourceHeaders, error) {
+	res, err := c.sendTopicsCreate(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendTopicsCreate(ctx context.Context, request *CreateTopicInput, params TopicsCreateParams) (res *TopicResourceHeaders, err error) {
+func (c *Client) sendTopicsCreate(ctx context.Context, request *CreateTopicInput, params TopicsCreateParams, requestOptions ...RequestOption) (res *TopicResourceHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Topics_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -23667,8 +27706,18 @@ func (c *Client) sendTopicsCreate(ctx context.Context, request *CreateTopicInput
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/topics"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -23732,8 +27781,16 @@ func (c *Client) sendTopicsCreate(ctx context.Context, request *CreateTopicInput
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -23745,6 +27802,14 @@ func (c *Client) sendTopicsCreate(ctx context.Context, request *CreateTopicInput
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeTopicsCreateResponse(resp)
@@ -23760,12 +27825,12 @@ func (c *Client) sendTopicsCreate(ctx context.Context, request *CreateTopicInput
 // Get a resource by ID. The answer's `ETag` is its Revision.
 //
 // GET /topics/{topicId}
-func (c *Client) TopicsGet(ctx context.Context, params TopicsGetParams) (*TopicsGetOKHeaders, error) {
-	res, err := c.sendTopicsGet(ctx, params)
+func (c *Client) TopicsGet(ctx context.Context, params TopicsGetParams, options ...RequestOption) (*TopicsGetOKHeaders, error) {
+	res, err := c.sendTopicsGet(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendTopicsGet(ctx context.Context, params TopicsGetParams) (res *TopicsGetOKHeaders, err error) {
+func (c *Client) sendTopicsGet(ctx context.Context, params TopicsGetParams, requestOptions ...RequestOption) (res *TopicsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Topics_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -23800,8 +27865,18 @@ func (c *Client) sendTopicsGet(ctx context.Context, params TopicsGetParams) (res
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/topics/"
 	{
@@ -23812,7 +27887,7 @@ func (c *Client) sendTopicsGet(ctx context.Context, params TopicsGetParams) (res
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.TopicId); true {
+			if unwrapped := string(params.TopicID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -23866,8 +27941,16 @@ func (c *Client) sendTopicsGet(ctx context.Context, params TopicsGetParams) (res
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -23879,6 +27962,14 @@ func (c *Client) sendTopicsGet(ctx context.Context, params TopicsGetParams) (res
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeTopicsGetResponse(resp)
@@ -23894,12 +27985,12 @@ func (c *Client) sendTopicsGet(ctx context.Context, params TopicsGetParams) (res
 // List resources, newest first, a page at a time (ADR 0222).
 //
 // GET /topics
-func (c *Client) TopicsList(ctx context.Context, params TopicsListParams) (*TopicList, error) {
-	res, err := c.sendTopicsList(ctx, params)
+func (c *Client) TopicsList(ctx context.Context, params TopicsListParams, options ...RequestOption) (*TopicList, error) {
+	res, err := c.sendTopicsList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendTopicsList(ctx context.Context, params TopicsListParams) (res *TopicList, err error) {
+func (c *Client) sendTopicsList(ctx context.Context, params TopicsListParams, requestOptions ...RequestOption) (res *TopicList, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Topics_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -23934,8 +28025,18 @@ func (c *Client) sendTopicsList(ctx context.Context, params TopicsListParams) (r
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/topics"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -24034,8 +28135,16 @@ func (c *Client) sendTopicsList(ctx context.Context, params TopicsListParams) (r
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -24047,6 +28156,14 @@ func (c *Client) sendTopicsList(ctx context.Context, params TopicsListParams) (r
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeTopicsListResponse(resp)
@@ -24062,12 +28179,12 @@ func (c *Client) sendTopicsList(ctx context.Context, params TopicsListParams) (r
 // Restore an archived resource.
 //
 // POST /topics/{topicId}/unarchive
-func (c *Client) TopicsUnarchive(ctx context.Context, params TopicsUnarchiveParams) (*TopicsGetOKHeaders, error) {
-	res, err := c.sendTopicsUnarchive(ctx, params)
+func (c *Client) TopicsUnarchive(ctx context.Context, params TopicsUnarchiveParams, options ...RequestOption) (*TopicsGetOKHeaders, error) {
+	res, err := c.sendTopicsUnarchive(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendTopicsUnarchive(ctx context.Context, params TopicsUnarchiveParams) (res *TopicsGetOKHeaders, err error) {
+func (c *Client) sendTopicsUnarchive(ctx context.Context, params TopicsUnarchiveParams, requestOptions ...RequestOption) (res *TopicsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Topics_unarchive"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -24102,8 +28219,18 @@ func (c *Client) sendTopicsUnarchive(ctx context.Context, params TopicsUnarchive
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/topics/"
 	{
@@ -24114,7 +28241,7 @@ func (c *Client) sendTopicsUnarchive(ctx context.Context, params TopicsUnarchive
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.TopicId); true {
+			if unwrapped := string(params.TopicID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -24186,8 +28313,16 @@ func (c *Client) sendTopicsUnarchive(ctx context.Context, params TopicsUnarchive
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -24199,6 +28334,14 @@ func (c *Client) sendTopicsUnarchive(ctx context.Context, params TopicsUnarchive
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeTopicsUnarchiveResponse(resp)
@@ -24215,12 +28358,12 @@ func (c *Client) sendTopicsUnarchive(ctx context.Context, params TopicsUnarchive
 // `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 //
 // PATCH /topics/{topicId}
-func (c *Client) TopicsUpdate(ctx context.Context, request *UpdateTopicInput, params TopicsUpdateParams) (*TopicsGetOKHeaders, error) {
-	res, err := c.sendTopicsUpdate(ctx, request, params)
+func (c *Client) TopicsUpdate(ctx context.Context, request *UpdateTopicInput, params TopicsUpdateParams, options ...RequestOption) (*TopicsGetOKHeaders, error) {
+	res, err := c.sendTopicsUpdate(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendTopicsUpdate(ctx context.Context, request *UpdateTopicInput, params TopicsUpdateParams) (res *TopicsGetOKHeaders, err error) {
+func (c *Client) sendTopicsUpdate(ctx context.Context, request *UpdateTopicInput, params TopicsUpdateParams, requestOptions ...RequestOption) (res *TopicsGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Topics_update"),
 		semconv.HTTPRequestMethodKey.String("PATCH"),
@@ -24255,8 +28398,18 @@ func (c *Client) sendTopicsUpdate(ctx context.Context, request *UpdateTopicInput
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/topics/"
 	{
@@ -24267,7 +28420,7 @@ func (c *Client) sendTopicsUpdate(ctx context.Context, request *UpdateTopicInput
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.TopicId); true {
+			if unwrapped := string(params.TopicID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -24338,8 +28491,16 @@ func (c *Client) sendTopicsUpdate(ctx context.Context, request *UpdateTopicInput
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -24351,6 +28512,14 @@ func (c *Client) sendTopicsUpdate(ctx context.Context, request *UpdateTopicInput
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeTopicsUpdateResponse(resp)
@@ -24370,12 +28539,12 @@ func (c *Client) sendTopicsUpdate(ctx context.Context, request *UpdateTopicInput
 // refused; 404 when the Instance offers no Tracking domains.
 //
 // POST /tracking-domains
-func (c *Client) TrackingDomainsCreate(ctx context.Context, request *SetTrackingDomainInput, params TrackingDomainsCreateParams) (*TrackingDomainResourceHeaders, error) {
-	res, err := c.sendTrackingDomainsCreate(ctx, request, params)
+func (c *Client) TrackingDomainsCreate(ctx context.Context, request *SetTrackingDomainInput, params TrackingDomainsCreateParams, options ...RequestOption) (*TrackingDomainResourceHeaders, error) {
+	res, err := c.sendTrackingDomainsCreate(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendTrackingDomainsCreate(ctx context.Context, request *SetTrackingDomainInput, params TrackingDomainsCreateParams) (res *TrackingDomainResourceHeaders, err error) {
+func (c *Client) sendTrackingDomainsCreate(ctx context.Context, request *SetTrackingDomainInput, params TrackingDomainsCreateParams, requestOptions ...RequestOption) (res *TrackingDomainResourceHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("TrackingDomains_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -24410,8 +28579,18 @@ func (c *Client) sendTrackingDomainsCreate(ctx context.Context, request *SetTrac
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/tracking-domains"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -24475,8 +28654,16 @@ func (c *Client) sendTrackingDomainsCreate(ctx context.Context, request *SetTrac
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -24488,6 +28675,14 @@ func (c *Client) sendTrackingDomainsCreate(ctx context.Context, request *SetTrac
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeTrackingDomainsCreateResponse(resp)
@@ -24503,12 +28698,12 @@ func (c *Client) sendTrackingDomainsCreate(ctx context.Context, request *SetTrac
 // Read a Tracking domain of the Workspace, with the records to publish.
 //
 // GET /tracking-domains/{trackingDomainId}
-func (c *Client) TrackingDomainsGet(ctx context.Context, params TrackingDomainsGetParams) (*TrackingDomainResource, error) {
-	res, err := c.sendTrackingDomainsGet(ctx, params)
+func (c *Client) TrackingDomainsGet(ctx context.Context, params TrackingDomainsGetParams, options ...RequestOption) (*TrackingDomainResource, error) {
+	res, err := c.sendTrackingDomainsGet(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendTrackingDomainsGet(ctx context.Context, params TrackingDomainsGetParams) (res *TrackingDomainResource, err error) {
+func (c *Client) sendTrackingDomainsGet(ctx context.Context, params TrackingDomainsGetParams, requestOptions ...RequestOption) (res *TrackingDomainResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("TrackingDomains_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -24543,8 +28738,18 @@ func (c *Client) sendTrackingDomainsGet(ctx context.Context, params TrackingDoma
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/tracking-domains/"
 	{
@@ -24555,7 +28760,7 @@ func (c *Client) sendTrackingDomainsGet(ctx context.Context, params TrackingDoma
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.TrackingDomainId); true {
+			if unwrapped := string(params.TrackingDomainID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -24609,8 +28814,16 @@ func (c *Client) sendTrackingDomainsGet(ctx context.Context, params TrackingDoma
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -24622,6 +28835,14 @@ func (c *Client) sendTrackingDomainsGet(ctx context.Context, params TrackingDoma
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeTrackingDomainsGetResponse(resp)
@@ -24638,12 +28859,12 @@ func (c *Client) sendTrackingDomainsGet(ctx context.Context, params TrackingDoma
 // every one in one response (ADR 0222). Empty while the Instance offers none.
 //
 // GET /tracking-domains
-func (c *Client) TrackingDomainsList(ctx context.Context) (*TrackingDomainList, error) {
-	res, err := c.sendTrackingDomainsList(ctx)
+func (c *Client) TrackingDomainsList(ctx context.Context, options ...RequestOption) (*TrackingDomainList, error) {
+	res, err := c.sendTrackingDomainsList(ctx, options...)
 	return res, err
 }
 
-func (c *Client) sendTrackingDomainsList(ctx context.Context) (res *TrackingDomainList, err error) {
+func (c *Client) sendTrackingDomainsList(ctx context.Context, requestOptions ...RequestOption) (res *TrackingDomainList, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("TrackingDomains_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -24678,8 +28899,18 @@ func (c *Client) sendTrackingDomainsList(ctx context.Context) (res *TrackingDoma
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/tracking-domains"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -24723,8 +28954,16 @@ func (c *Client) sendTrackingDomainsList(ctx context.Context) (res *TrackingDoma
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -24736,6 +28975,14 @@ func (c *Client) sendTrackingDomainsList(ctx context.Context) (res *TrackingDoma
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeTrackingDomainsListResponse(resp)
@@ -24754,12 +29001,12 @@ func (c *Client) sendTrackingDomainsList(ctx context.Context) (res *TrackingDoma
 // it stop working.
 //
 // DELETE /tracking-domains/{trackingDomainId}
-func (c *Client) TrackingDomainsRemove(ctx context.Context, params TrackingDomainsRemoveParams) error {
-	_, err := c.sendTrackingDomainsRemove(ctx, params)
+func (c *Client) TrackingDomainsRemove(ctx context.Context, params TrackingDomainsRemoveParams, options ...RequestOption) error {
+	_, err := c.sendTrackingDomainsRemove(ctx, params, options...)
 	return err
 }
 
-func (c *Client) sendTrackingDomainsRemove(ctx context.Context, params TrackingDomainsRemoveParams) (res *TrackingDomainsRemoveNoContent, err error) {
+func (c *Client) sendTrackingDomainsRemove(ctx context.Context, params TrackingDomainsRemoveParams, requestOptions ...RequestOption) (res *TrackingDomainsRemoveNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("TrackingDomains_remove"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
@@ -24794,8 +29041,18 @@ func (c *Client) sendTrackingDomainsRemove(ctx context.Context, params TrackingD
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/tracking-domains/"
 	{
@@ -24806,7 +29063,7 @@ func (c *Client) sendTrackingDomainsRemove(ctx context.Context, params TrackingD
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.TrackingDomainId); true {
+			if unwrapped := string(params.TrackingDomainID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -24860,8 +29117,16 @@ func (c *Client) sendTrackingDomainsRemove(ctx context.Context, params TrackingD
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -24873,6 +29138,14 @@ func (c *Client) sendTrackingDomainsRemove(ctx context.Context, params TrackingD
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeTrackingDomainsRemoveResponse(resp)
@@ -24889,12 +29162,12 @@ func (c *Client) sendTrackingDomainsRemove(ctx context.Context, params TrackingD
 // replacement that reaches `serving` becomes current. Verification is never set by the caller.
 //
 // POST /tracking-domains/{trackingDomainId}/verify
-func (c *Client) TrackingDomainsVerify(ctx context.Context, params TrackingDomainsVerifyParams) (*TrackingDomainResource, error) {
-	res, err := c.sendTrackingDomainsVerify(ctx, params)
+func (c *Client) TrackingDomainsVerify(ctx context.Context, params TrackingDomainsVerifyParams, options ...RequestOption) (*TrackingDomainResource, error) {
+	res, err := c.sendTrackingDomainsVerify(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendTrackingDomainsVerify(ctx context.Context, params TrackingDomainsVerifyParams) (res *TrackingDomainResource, err error) {
+func (c *Client) sendTrackingDomainsVerify(ctx context.Context, params TrackingDomainsVerifyParams, requestOptions ...RequestOption) (res *TrackingDomainResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("TrackingDomains_verify"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -24929,8 +29202,18 @@ func (c *Client) sendTrackingDomainsVerify(ctx context.Context, params TrackingD
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/tracking-domains/"
 	{
@@ -24941,7 +29224,7 @@ func (c *Client) sendTrackingDomainsVerify(ctx context.Context, params TrackingD
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.TrackingDomainId); true {
+			if unwrapped := string(params.TrackingDomainID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -25013,8 +29296,16 @@ func (c *Client) sendTrackingDomainsVerify(ctx context.Context, params TrackingD
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -25026,6 +29317,14 @@ func (c *Client) sendTrackingDomainsVerify(ctx context.Context, params TrackingD
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeTrackingDomainsVerifyResponse(resp)
@@ -25050,12 +29349,12 @@ func (c *Client) sendTrackingDomainsVerify(ctx context.Context, params TrackingD
 // order of consent observations (ADR 0154) at the time of the call. It is not an MCP tool.
 //
 // POST /unsubscribe-lifts
-func (c *Client) UnsubscribeLiftsCreate(ctx context.Context, request *CreateUnsubscribeInput, params UnsubscribeLiftsCreateParams) (*LiftUnsubscribeResult, error) {
-	res, err := c.sendUnsubscribeLiftsCreate(ctx, request, params)
+func (c *Client) UnsubscribeLiftsCreate(ctx context.Context, request *CreateUnsubscribeInput, params UnsubscribeLiftsCreateParams, options ...RequestOption) (*LiftUnsubscribeResult, error) {
+	res, err := c.sendUnsubscribeLiftsCreate(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendUnsubscribeLiftsCreate(ctx context.Context, request *CreateUnsubscribeInput, params UnsubscribeLiftsCreateParams) (res *LiftUnsubscribeResult, err error) {
+func (c *Client) sendUnsubscribeLiftsCreate(ctx context.Context, request *CreateUnsubscribeInput, params UnsubscribeLiftsCreateParams, requestOptions ...RequestOption) (res *LiftUnsubscribeResult, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("UnsubscribeLifts_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -25090,8 +29389,18 @@ func (c *Client) sendUnsubscribeLiftsCreate(ctx context.Context, request *Create
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/unsubscribe-lifts"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -25155,8 +29464,16 @@ func (c *Client) sendUnsubscribeLiftsCreate(ctx context.Context, request *Create
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -25168,6 +29485,14 @@ func (c *Client) sendUnsubscribeLiftsCreate(ctx context.Context, request *Create
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeUnsubscribeLiftsCreateResponse(resp)
@@ -25189,12 +29514,12 @@ func (c *Client) sendUnsubscribeLiftsCreate(ctx context.Context, request *Create
 // a Suppression is not available through the API.
 //
 // POST /unsubscribes
-func (c *Client) UnsubscribesCreate(ctx context.Context, request *CreateUnsubscribeInput, params UnsubscribesCreateParams) (*UnsubscribeResourceHeaders, error) {
-	res, err := c.sendUnsubscribesCreate(ctx, request, params)
+func (c *Client) UnsubscribesCreate(ctx context.Context, request *CreateUnsubscribeInput, params UnsubscribesCreateParams, options ...RequestOption) (*UnsubscribeResourceHeaders, error) {
+	res, err := c.sendUnsubscribesCreate(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendUnsubscribesCreate(ctx context.Context, request *CreateUnsubscribeInput, params UnsubscribesCreateParams) (res *UnsubscribeResourceHeaders, err error) {
+func (c *Client) sendUnsubscribesCreate(ctx context.Context, request *CreateUnsubscribeInput, params UnsubscribesCreateParams, requestOptions ...RequestOption) (res *UnsubscribeResourceHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Unsubscribes_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -25229,8 +29554,18 @@ func (c *Client) sendUnsubscribesCreate(ctx context.Context, request *CreateUnsu
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/unsubscribes"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -25294,8 +29629,16 @@ func (c *Client) sendUnsubscribesCreate(ctx context.Context, request *CreateUnsu
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -25307,6 +29650,14 @@ func (c *Client) sendUnsubscribesCreate(ctx context.Context, request *CreateUnsu
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeUnsubscribesCreateResponse(resp)
@@ -25322,12 +29673,12 @@ func (c *Client) sendUnsubscribesCreate(ctx context.Context, request *CreateUnsu
 // Read an Unsubscribe by its id, the one a create answered.
 //
 // GET /unsubscribes/{unsubscribeId}
-func (c *Client) UnsubscribesGet(ctx context.Context, params UnsubscribesGetParams) (*UnsubscribeResource, error) {
-	res, err := c.sendUnsubscribesGet(ctx, params)
+func (c *Client) UnsubscribesGet(ctx context.Context, params UnsubscribesGetParams, options ...RequestOption) (*UnsubscribeResource, error) {
+	res, err := c.sendUnsubscribesGet(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendUnsubscribesGet(ctx context.Context, params UnsubscribesGetParams) (res *UnsubscribeResource, err error) {
+func (c *Client) sendUnsubscribesGet(ctx context.Context, params UnsubscribesGetParams, requestOptions ...RequestOption) (res *UnsubscribeResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Unsubscribes_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -25362,8 +29713,18 @@ func (c *Client) sendUnsubscribesGet(ctx context.Context, params UnsubscribesGet
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/unsubscribes/"
 	{
@@ -25374,7 +29735,7 @@ func (c *Client) sendUnsubscribesGet(ctx context.Context, params UnsubscribesGet
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.UnsubscribeId); true {
+			if unwrapped := string(params.UnsubscribeID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -25428,8 +29789,16 @@ func (c *Client) sendUnsubscribesGet(ctx context.Context, params UnsubscribesGet
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -25441,6 +29810,14 @@ func (c *Client) sendUnsubscribesGet(ctx context.Context, params UnsubscribesGet
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeUnsubscribesGetResponse(resp)
@@ -25457,12 +29834,12 @@ func (c *Client) sendUnsubscribesGet(ctx context.Context, params UnsubscribesGet
 // looked up with `POST /destination-lookups`.
 //
 // GET /unsubscribes
-func (c *Client) UnsubscribesList(ctx context.Context, params UnsubscribesListParams) (*UnsubscribeList, error) {
-	res, err := c.sendUnsubscribesList(ctx, params)
+func (c *Client) UnsubscribesList(ctx context.Context, params UnsubscribesListParams, options ...RequestOption) (*UnsubscribeList, error) {
+	res, err := c.sendUnsubscribesList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendUnsubscribesList(ctx context.Context, params UnsubscribesListParams) (res *UnsubscribeList, err error) {
+func (c *Client) sendUnsubscribesList(ctx context.Context, params UnsubscribesListParams, requestOptions ...RequestOption) (res *UnsubscribeList, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Unsubscribes_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -25497,8 +29874,18 @@ func (c *Client) sendUnsubscribesList(ctx context.Context, params UnsubscribesLi
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/unsubscribes"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -25580,8 +29967,16 @@ func (c *Client) sendUnsubscribesList(ctx context.Context, params UnsubscribesLi
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -25593,6 +29988,14 @@ func (c *Client) sendUnsubscribesList(ctx context.Context, params UnsubscribesLi
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeUnsubscribesListResponse(resp)
@@ -25609,12 +30012,12 @@ func (c *Client) sendUnsubscribesList(ctx context.Context, params UnsubscribesLi
 // data platform gave it. It needs no contact. Requires the contacts:erase scope.
 //
 // DELETE /visitors/{visitorId}
-func (c *Client) VisitorsDelete(ctx context.Context, params VisitorsDeleteParams) error {
-	_, err := c.sendVisitorsDelete(ctx, params)
+func (c *Client) VisitorsDelete(ctx context.Context, params VisitorsDeleteParams, options ...RequestOption) error {
+	_, err := c.sendVisitorsDelete(ctx, params, options...)
 	return err
 }
 
-func (c *Client) sendVisitorsDelete(ctx context.Context, params VisitorsDeleteParams) (res *VisitorsDeleteNoContent, err error) {
+func (c *Client) sendVisitorsDelete(ctx context.Context, params VisitorsDeleteParams, requestOptions ...RequestOption) (res *VisitorsDeleteNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Visitors_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
@@ -25649,8 +30052,18 @@ func (c *Client) sendVisitorsDelete(ctx context.Context, params VisitorsDeletePa
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/visitors/"
 	{
@@ -25661,7 +30074,7 @@ func (c *Client) sendVisitorsDelete(ctx context.Context, params VisitorsDeletePa
 			Explode: false,
 		})
 		if err := func() error {
-			return e.EncodeValue(conv.StringToString(params.VisitorId))
+			return e.EncodeValue(conv.StringToString(params.VisitorID))
 		}(); err != nil {
 			return res, errors.Wrap(err, "encode path")
 		}
@@ -25733,8 +30146,16 @@ func (c *Client) sendVisitorsDelete(ctx context.Context, params VisitorsDeletePa
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -25746,6 +30167,14 @@ func (c *Client) sendVisitorsDelete(ctx context.Context, params VisitorsDeletePa
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeVisitorsDeleteResponse(resp)
@@ -25761,12 +30190,12 @@ func (c *Client) sendVisitorsDelete(ctx context.Context, params VisitorsDeletePa
 // Create a webhook endpoint. Selecting Suppression events also requires suppressions:write.
 //
 // POST /webhooks
-func (c *Client) WebhooksCreate(ctx context.Context, request *CreateWebhookInput, params WebhooksCreateParams) (*WebhookResourceHeaders, error) {
-	res, err := c.sendWebhooksCreate(ctx, request, params)
+func (c *Client) WebhooksCreate(ctx context.Context, request *CreateWebhookInput, params WebhooksCreateParams, options ...RequestOption) (*WebhookResourceHeaders, error) {
+	res, err := c.sendWebhooksCreate(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendWebhooksCreate(ctx context.Context, request *CreateWebhookInput, params WebhooksCreateParams) (res *WebhookResourceHeaders, err error) {
+func (c *Client) sendWebhooksCreate(ctx context.Context, request *CreateWebhookInput, params WebhooksCreateParams, requestOptions ...RequestOption) (res *WebhookResourceHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Webhooks_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -25801,8 +30230,18 @@ func (c *Client) sendWebhooksCreate(ctx context.Context, request *CreateWebhookI
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/webhooks"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -25866,8 +30305,16 @@ func (c *Client) sendWebhooksCreate(ctx context.Context, request *CreateWebhookI
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -25879,6 +30326,14 @@ func (c *Client) sendWebhooksCreate(ctx context.Context, request *CreateWebhookI
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeWebhooksCreateResponse(resp)
@@ -25894,12 +30349,12 @@ func (c *Client) sendWebhooksCreate(ctx context.Context, request *CreateWebhookI
 // Delete a resource.
 //
 // DELETE /webhooks/{webhookId}
-func (c *Client) WebhooksDelete(ctx context.Context, params WebhooksDeleteParams) error {
-	_, err := c.sendWebhooksDelete(ctx, params)
+func (c *Client) WebhooksDelete(ctx context.Context, params WebhooksDeleteParams, options ...RequestOption) error {
+	_, err := c.sendWebhooksDelete(ctx, params, options...)
 	return err
 }
 
-func (c *Client) sendWebhooksDelete(ctx context.Context, params WebhooksDeleteParams) (res *WebhooksDeleteNoContent, err error) {
+func (c *Client) sendWebhooksDelete(ctx context.Context, params WebhooksDeleteParams, requestOptions ...RequestOption) (res *WebhooksDeleteNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Webhooks_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
@@ -25934,8 +30389,18 @@ func (c *Client) sendWebhooksDelete(ctx context.Context, params WebhooksDeletePa
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/webhooks/"
 	{
@@ -25946,7 +30411,7 @@ func (c *Client) sendWebhooksDelete(ctx context.Context, params WebhooksDeletePa
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.WebhookId); true {
+			if unwrapped := string(params.WebhookID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -26000,8 +30465,16 @@ func (c *Client) sendWebhooksDelete(ctx context.Context, params WebhooksDeletePa
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -26013,6 +30486,14 @@ func (c *Client) sendWebhooksDelete(ctx context.Context, params WebhooksDeletePa
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeWebhooksDeleteResponse(resp)
@@ -26028,12 +30509,12 @@ func (c *Client) sendWebhooksDelete(ctx context.Context, params WebhooksDeletePa
 // Get a resource by ID. The answer's `ETag` is its Revision.
 //
 // GET /webhooks/{webhookId}
-func (c *Client) WebhooksGet(ctx context.Context, params WebhooksGetParams) (*WebhooksGetOKHeaders, error) {
-	res, err := c.sendWebhooksGet(ctx, params)
+func (c *Client) WebhooksGet(ctx context.Context, params WebhooksGetParams, options ...RequestOption) (*WebhooksGetOKHeaders, error) {
+	res, err := c.sendWebhooksGet(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendWebhooksGet(ctx context.Context, params WebhooksGetParams) (res *WebhooksGetOKHeaders, err error) {
+func (c *Client) sendWebhooksGet(ctx context.Context, params WebhooksGetParams, requestOptions ...RequestOption) (res *WebhooksGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Webhooks_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -26068,8 +30549,18 @@ func (c *Client) sendWebhooksGet(ctx context.Context, params WebhooksGetParams) 
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/webhooks/"
 	{
@@ -26080,7 +30571,7 @@ func (c *Client) sendWebhooksGet(ctx context.Context, params WebhooksGetParams) 
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.WebhookId); true {
+			if unwrapped := string(params.WebhookID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -26134,8 +30625,16 @@ func (c *Client) sendWebhooksGet(ctx context.Context, params WebhooksGetParams) 
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -26147,6 +30646,14 @@ func (c *Client) sendWebhooksGet(ctx context.Context, params WebhooksGetParams) 
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeWebhooksGetResponse(resp)
@@ -26162,12 +30669,12 @@ func (c *Client) sendWebhooksGet(ctx context.Context, params WebhooksGetParams) 
 // List resources, newest first, a page at a time (ADR 0222).
 //
 // GET /webhooks
-func (c *Client) WebhooksList(ctx context.Context, params WebhooksListParams) (*WebhookList, error) {
-	res, err := c.sendWebhooksList(ctx, params)
+func (c *Client) WebhooksList(ctx context.Context, params WebhooksListParams, options ...RequestOption) (*WebhookList, error) {
+	res, err := c.sendWebhooksList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendWebhooksList(ctx context.Context, params WebhooksListParams) (res *WebhookList, err error) {
+func (c *Client) sendWebhooksList(ctx context.Context, params WebhooksListParams, requestOptions ...RequestOption) (res *WebhookList, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Webhooks_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -26202,8 +30709,18 @@ func (c *Client) sendWebhooksList(ctx context.Context, params WebhooksListParams
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/webhooks"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -26285,8 +30802,16 @@ func (c *Client) sendWebhooksList(ctx context.Context, params WebhooksListParams
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -26298,6 +30823,14 @@ func (c *Client) sendWebhooksList(ctx context.Context, params WebhooksListParams
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeWebhooksListResponse(resp)
@@ -26314,12 +30847,12 @@ func (c *Client) sendWebhooksList(ctx context.Context, params WebhooksListParams
 // returned here: read it in the app. Needs the webhooks:regenerate scope.
 //
 // POST /webhooks/{webhookId}/regenerate-secret
-func (c *Client) WebhooksRegenerateSecret(ctx context.Context, params WebhooksRegenerateSecretParams) (*WebhooksGetOKHeaders, error) {
-	res, err := c.sendWebhooksRegenerateSecret(ctx, params)
+func (c *Client) WebhooksRegenerateSecret(ctx context.Context, params WebhooksRegenerateSecretParams, options ...RequestOption) (*WebhooksGetOKHeaders, error) {
+	res, err := c.sendWebhooksRegenerateSecret(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendWebhooksRegenerateSecret(ctx context.Context, params WebhooksRegenerateSecretParams) (res *WebhooksGetOKHeaders, err error) {
+func (c *Client) sendWebhooksRegenerateSecret(ctx context.Context, params WebhooksRegenerateSecretParams, requestOptions ...RequestOption) (res *WebhooksGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Webhooks_regenerateSecret"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -26354,8 +30887,18 @@ func (c *Client) sendWebhooksRegenerateSecret(ctx context.Context, params Webhoo
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/webhooks/"
 	{
@@ -26366,7 +30909,7 @@ func (c *Client) sendWebhooksRegenerateSecret(ctx context.Context, params Webhoo
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.WebhookId); true {
+			if unwrapped := string(params.WebhookID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -26438,8 +30981,16 @@ func (c *Client) sendWebhooksRegenerateSecret(ctx context.Context, params Webhoo
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -26451,6 +31002,14 @@ func (c *Client) sendWebhooksRegenerateSecret(ctx context.Context, params Webhoo
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeWebhooksRegenerateSecretResponse(resp)
@@ -26467,12 +31026,12 @@ func (c *Client) sendWebhooksRegenerateSecret(ctx context.Context, params Webhoo
 // Does not change the endpoint's failure state. Needs the webhooks:test scope.
 //
 // POST /webhooks/{webhookId}/test
-func (c *Client) WebhooksTest(ctx context.Context, request *TestWebhookInput, params WebhooksTestParams) (*WebhookTestResult, error) {
-	res, err := c.sendWebhooksTest(ctx, request, params)
+func (c *Client) WebhooksTest(ctx context.Context, request *TestWebhookInput, params WebhooksTestParams, options ...RequestOption) (*WebhookTestResult, error) {
+	res, err := c.sendWebhooksTest(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendWebhooksTest(ctx context.Context, request *TestWebhookInput, params WebhooksTestParams) (res *WebhookTestResult, err error) {
+func (c *Client) sendWebhooksTest(ctx context.Context, request *TestWebhookInput, params WebhooksTestParams, requestOptions ...RequestOption) (res *WebhookTestResult, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Webhooks_test"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -26507,8 +31066,18 @@ func (c *Client) sendWebhooksTest(ctx context.Context, request *TestWebhookInput
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/webhooks/"
 	{
@@ -26519,7 +31088,7 @@ func (c *Client) sendWebhooksTest(ctx context.Context, request *TestWebhookInput
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.WebhookId); true {
+			if unwrapped := string(params.WebhookID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -26594,8 +31163,16 @@ func (c *Client) sendWebhooksTest(ctx context.Context, request *TestWebhookInput
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -26607,6 +31184,14 @@ func (c *Client) sendWebhooksTest(ctx context.Context, request *TestWebhookInput
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeWebhooksTestResponse(resp)
@@ -26622,12 +31207,12 @@ func (c *Client) sendWebhooksTest(ctx context.Context, request *TestWebhookInput
 // Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write.
 //
 // PATCH /webhooks/{webhookId}
-func (c *Client) WebhooksUpdate(ctx context.Context, request *UpdateWebhookInput, params WebhooksUpdateParams) (*WebhooksGetOKHeaders, error) {
-	res, err := c.sendWebhooksUpdate(ctx, request, params)
+func (c *Client) WebhooksUpdate(ctx context.Context, request *UpdateWebhookInput, params WebhooksUpdateParams, options ...RequestOption) (*WebhooksGetOKHeaders, error) {
+	res, err := c.sendWebhooksUpdate(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendWebhooksUpdate(ctx context.Context, request *UpdateWebhookInput, params WebhooksUpdateParams) (res *WebhooksGetOKHeaders, err error) {
+func (c *Client) sendWebhooksUpdate(ctx context.Context, request *UpdateWebhookInput, params WebhooksUpdateParams, requestOptions ...RequestOption) (res *WebhooksGetOKHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Webhooks_update"),
 		semconv.HTTPRequestMethodKey.String("PATCH"),
@@ -26662,8 +31247,18 @@ func (c *Client) sendWebhooksUpdate(ctx context.Context, request *UpdateWebhookI
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/webhooks/"
 	{
@@ -26674,7 +31269,7 @@ func (c *Client) sendWebhooksUpdate(ctx context.Context, request *UpdateWebhookI
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.WebhookId); true {
+			if unwrapped := string(params.WebhookID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -26745,8 +31340,16 @@ func (c *Client) sendWebhooksUpdate(ctx context.Context, request *UpdateWebhookI
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -26758,6 +31361,14 @@ func (c *Client) sendWebhooksUpdate(ctx context.Context, request *UpdateWebhookI
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeWebhooksUpdateResponse(resp)
@@ -26778,12 +31389,12 @@ func (c *Client) sendWebhooksUpdate(ctx context.Context, request *UpdateWebhookI
 // changes its share, in the console.
 //
 // GET /workspace/control-group-report
-func (c *Client) WorkspaceControlGroupReport(ctx context.Context) (*ControlGroupReport, error) {
-	res, err := c.sendWorkspaceControlGroupReport(ctx)
+func (c *Client) WorkspaceControlGroupReport(ctx context.Context, options ...RequestOption) (*ControlGroupReport, error) {
+	res, err := c.sendWorkspaceControlGroupReport(ctx, options...)
 	return res, err
 }
 
-func (c *Client) sendWorkspaceControlGroupReport(ctx context.Context) (res *ControlGroupReport, err error) {
+func (c *Client) sendWorkspaceControlGroupReport(ctx context.Context, requestOptions ...RequestOption) (res *ControlGroupReport, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Workspace_controlGroupReport"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -26818,8 +31429,18 @@ func (c *Client) sendWorkspaceControlGroupReport(ctx context.Context) (res *Cont
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/workspace/control-group-report"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -26863,8 +31484,16 @@ func (c *Client) sendWorkspaceControlGroupReport(ctx context.Context) (res *Cont
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -26876,6 +31505,14 @@ func (c *Client) sendWorkspaceControlGroupReport(ctx context.Context) (res *Cont
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeWorkspaceControlGroupReportResponse(resp)
@@ -26900,12 +31537,12 @@ func (c *Client) sendWorkspaceControlGroupReport(ctx context.Context) (res *Cont
 // default.
 //
 // GET /workspace
-func (c *Client) WorkspaceGet(ctx context.Context) (*WorkspaceResourceHeaders, error) {
-	res, err := c.sendWorkspaceGet(ctx)
+func (c *Client) WorkspaceGet(ctx context.Context, options ...RequestOption) (*WorkspaceResourceHeaders, error) {
+	res, err := c.sendWorkspaceGet(ctx, options...)
 	return res, err
 }
 
-func (c *Client) sendWorkspaceGet(ctx context.Context) (res *WorkspaceResourceHeaders, err error) {
+func (c *Client) sendWorkspaceGet(ctx context.Context, requestOptions ...RequestOption) (res *WorkspaceResourceHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Workspace_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -26940,8 +31577,18 @@ func (c *Client) sendWorkspaceGet(ctx context.Context) (res *WorkspaceResourceHe
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/workspace"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -26985,8 +31632,16 @@ func (c *Client) sendWorkspaceGet(ctx context.Context) (res *WorkspaceResourceHe
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -26998,6 +31653,14 @@ func (c *Client) sendWorkspaceGet(ctx context.Context) (res *WorkspaceResourceHe
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeWorkspaceGetResponse(resp)
@@ -27016,12 +31679,12 @@ func (c *Client) sendWorkspaceGet(ctx context.Context) (res *WorkspaceResourceHe
 // only a person changes them, in the console's Workspace settings.
 //
 // GET /workspace/sending-rules
-func (c *Client) WorkspaceSendingRules(ctx context.Context) (*SendingRules, error) {
-	res, err := c.sendWorkspaceSendingRules(ctx)
+func (c *Client) WorkspaceSendingRules(ctx context.Context, options ...RequestOption) (*SendingRules, error) {
+	res, err := c.sendWorkspaceSendingRules(ctx, options...)
 	return res, err
 }
 
-func (c *Client) sendWorkspaceSendingRules(ctx context.Context) (res *SendingRules, err error) {
+func (c *Client) sendWorkspaceSendingRules(ctx context.Context, requestOptions ...RequestOption) (res *SendingRules, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Workspace_sendingRules"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -27056,8 +31719,18 @@ func (c *Client) sendWorkspaceSendingRules(ctx context.Context) (res *SendingRul
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/workspace/sending-rules"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -27101,8 +31774,16 @@ func (c *Client) sendWorkspaceSendingRules(ctx context.Context) (res *SendingRul
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -27114,6 +31795,14 @@ func (c *Client) sendWorkspaceSendingRules(ctx context.Context) (res *SendingRul
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeWorkspaceSendingRulesResponse(resp)

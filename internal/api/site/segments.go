@@ -41,7 +41,7 @@ func (h *Handlers) SiteSegmentsCreate(ctx context.Context, req *siteapi.CreateSe
 func (h *Handlers) SiteSegmentsGet(ctx context.Context, params siteapi.SiteSegmentsGetParams) (*siteapi.SiteSegmentResource, error) {
 	ws := workspaceScope(ctx)
 
-	id := resources.EntityKey(params.SegmentId)
+	id := resources.EntityKey(params.SegmentID)
 	s, err := h.Segments.Get(ctx, ws, id)
 	if err != nil {
 		return nil, err
@@ -56,7 +56,7 @@ func (h *Handlers) SiteSegmentsGet(ctx context.Context, params siteapi.SiteSegme
 func (h *Handlers) SiteSegmentsUpdate(ctx context.Context, req *siteapi.SiteUpdateSegmentInput, params siteapi.SiteSegmentsUpdateParams) (*siteapi.SiteSegmentResource, error) {
 	ws := workspaceScope(ctx)
 
-	id := resources.EntityKey(params.SegmentId)
+	id := resources.EntityKey(params.SegmentID)
 	in, err := inputs.SegmentUpdate(req)
 	if err != nil {
 		return nil, err
@@ -77,7 +77,7 @@ func (h *Handlers) SiteSegmentsUpdate(ctx context.Context, req *siteapi.SiteUpda
 func (h *Handlers) SiteSegmentsArchive(ctx context.Context, params siteapi.SiteSegmentsArchiveParams) (*siteapi.SiteSegmentResource, error) {
 	ws := workspaceScope(ctx)
 
-	id := resources.EntityKey(params.SegmentId)
+	id := resources.EntityKey(params.SegmentID)
 	s, err := h.Segments.Archive(ctx, ws, id)
 	if err != nil {
 		return nil, err
@@ -93,7 +93,7 @@ func (h *Handlers) SiteSegmentsArchive(ctx context.Context, params siteapi.SiteS
 func (h *Handlers) SiteSegmentsUnarchive(ctx context.Context, params siteapi.SiteSegmentsUnarchiveParams) (*siteapi.SiteSegmentResource, error) {
 	ws := workspaceScope(ctx)
 
-	id := resources.EntityKey(params.SegmentId)
+	id := resources.EntityKey(params.SegmentID)
 	s, err := h.Segments.Unarchive(ctx, ws, id)
 	if err != nil {
 		return nil, err
@@ -134,7 +134,7 @@ func (h *Handlers) SiteSegmentContactsList(ctx context.Context, params siteapi.S
 
 // SiteSegmentVersionsList lists a Segment's versions a page at a time, newest first (ADR 0316).
 func (h *Handlers) SiteSegmentVersionsList(ctx context.Context, params siteapi.SiteSegmentVersionsListParams) (*siteapi.SiteSegmentVersionsListOK, error) {
-	page, err := h.Segments.Versions(ctx, workspaceScope(ctx), resources.EntityKey(params.SegmentId), pagination.ParamsOf(params.Page, params.PageSize))
+	page, err := h.Segments.Versions(ctx, workspaceScope(ctx), resources.EntityKey(params.SegmentID), pagination.ParamsOf(params.Page, params.PageSize))
 	if err != nil {
 		return nil, err
 	}
@@ -143,7 +143,7 @@ func (h *Handlers) SiteSegmentVersionsList(ctx context.Context, params siteapi.S
 
 // SiteSegmentVersionsGet reads one version of a Segment by its number.
 func (h *Handlers) SiteSegmentVersionsGet(ctx context.Context, params siteapi.SiteSegmentVersionsGetParams) (*siteapi.SegmentVersionResource, error) {
-	v, err := h.Segments.Version(ctx, workspaceScope(ctx), resources.EntityKey(params.SegmentId), int64(params.Number))
+	v, err := h.Segments.Version(ctx, workspaceScope(ctx), resources.EntityKey(params.SegmentID), int64(params.Number))
 	if err != nil {
 		return nil, err
 	}
@@ -156,7 +156,7 @@ func (h *Handlers) SiteSegmentVersionsGet(ctx context.Context, params siteapi.Si
 
 // SiteSegmentUsesList lists where a Segment is used: its armed uses with the version each pinned (ADR 0316).
 func (h *Handlers) SiteSegmentUsesList(ctx context.Context, params siteapi.SiteSegmentUsesListParams) (*siteapi.SegmentUseList, error) {
-	uses, err := h.SegmentUses.Run(ctx, workspaceScope(ctx), resources.EntityKey(params.SegmentId))
+	uses, err := h.SegmentUses.Run(ctx, workspaceScope(ctx), resources.EntityKey(params.SegmentID))
 	if err != nil {
 		return nil, err
 	}

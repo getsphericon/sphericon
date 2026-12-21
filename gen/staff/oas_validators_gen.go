@@ -29,7 +29,7 @@ func (s EmailAddress) Validate() error {
 	return nil
 }
 
-func (s EntityId) Validate() error {
+func (s EntityID) Validate() error {
 	alias := (string)(s)
 	if err := (validate.String{
 		MinLength:     0,
@@ -527,7 +527,7 @@ func (s *StaffActivityDestinationInput) Validate() error {
 
 	var failures []validate.FieldError
 	if err := func() error {
-		if err := s.WorkspaceId.Validate(); err != nil {
+		if err := s.WorkspaceID.Validate(); err != nil {
 			return err
 		}
 		return nil

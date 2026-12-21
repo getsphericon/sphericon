@@ -41,7 +41,7 @@ func TestAnSmsHookRefusesAResultOfAKindItDoesNotAccept(t *testing.T) {
 			env := testhelper.Setup(t, testhelper.WithProviderExecutor(verifiedAs{Registry: registry, response: response}))
 			sms := env.AcmeTwilio(t)
 
-			posted := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,
+			posted := env.PostTwilioCallback(t, sms.Integration.HookURL, sms.Account.AuthToken,
 				twilioInbound(sms, "SM0001", "+15550100", "hello"))
 
 			require.Equal(t, http.StatusInternalServerError, posted.Code, posted.Body.String())

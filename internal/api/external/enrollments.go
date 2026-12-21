@@ -19,7 +19,7 @@ func (h *Handlers) EnrollmentsList(ctx context.Context, params externalapi.Enrol
 }
 
 func (h *Handlers) EnrollmentsGet(ctx context.Context, params externalapi.EnrollmentsGetParams) (*externalapi.EnrollmentResource, error) {
-	r, err := h.Automations.Enrollment(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.EnrollmentId))
+	r, err := h.Automations.Enrollment(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.EnrollmentID))
 	if err != nil {
 		return nil, err
 	}
@@ -36,7 +36,7 @@ func (h *Handlers) SkippedEntriesList(ctx context.Context, params externalapi.Sk
 }
 
 func (h *Handlers) AutomationPathPreviewsPreview(ctx context.Context, req *externalapi.PathPreviewInput, params externalapi.AutomationPathPreviewsPreviewParams) (*externalapi.PathPreviewResult, error) {
-	result, err := h.Automations.PathPreview(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.AutomationId), resources.PreviewAutomation(inputs, req))
+	result, err := h.Automations.PathPreview(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.AutomationID), resources.PreviewAutomation(inputs, req))
 	if err != nil {
 		return nil, err
 	}
@@ -44,7 +44,7 @@ func (h *Handlers) AutomationPathPreviewsPreview(ctx context.Context, req *exter
 }
 
 func (h *Handlers) EnrollmentsTimeline(ctx context.Context, params externalapi.EnrollmentsTimelineParams) (*externalapi.EnrollmentTimeline, error) {
-	r, err := h.Automations.Enrollment(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.EnrollmentId))
+	r, err := h.Automations.Enrollment(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.EnrollmentID))
 	if err != nil {
 		return nil, err
 	}

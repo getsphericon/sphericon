@@ -13,7 +13,7 @@ func automationChannelFigure(c Converter, figures automations.ChannelFigures) ex
 	case channels.Email:
 		sum = externalapi.NewAutomationEmailFiguresAutomationChannelFiguresSum(c.AutomationEmailFiguresToResource(figures))
 	case channels.SMS:
-		sum = externalapi.NewAutomationSmsFiguresAutomationChannelFiguresSum(c.AutomationSmsFiguresToResource(figures))
+		sum = externalapi.NewAutomationSMSFiguresAutomationChannelFiguresSum(c.AutomationSmsFiguresToResource(figures))
 	case channels.Telegram:
 		sum = externalapi.NewAutomationTelegramFiguresAutomationChannelFiguresSum(c.AutomationTelegramFiguresToResource(figures))
 	}
@@ -24,8 +24,8 @@ func automationEmailFiguresChannel(channels.Channel) externalapi.AutomationEmail
 	return externalapi.AutomationEmailFiguresChannelEmail
 }
 
-func automationSmsFiguresChannel(channels.Channel) externalapi.AutomationSmsFiguresChannel {
-	return externalapi.AutomationSmsFiguresChannelSMS
+func automationSmsFiguresChannel(channels.Channel) externalapi.AutomationSMSFiguresChannel {
+	return externalapi.AutomationSMSFiguresChannelSMS
 }
 
 func automationTelegramFiguresChannel(channels.Channel) externalapi.AutomationTelegramFiguresChannel {

@@ -170,7 +170,7 @@ func TestExternalUnsubscribesCreateAutomationSource(t *testing.T) {
 	require.NoError(t, err)
 	created := createdAnswer.Response
 	assert.Equal(t, externalapi.SendingSource{
-		Kind: externalapi.SendingSourceKindAutomation, AutomationId: externalapi.NewOptEntityId(entityIDString(fixtures.AutomationWelcomeSeriesID)),
+		Kind: externalapi.SendingSourceKindAutomation, AutomationID: externalapi.NewOptEntityID(entityIDString(fixtures.AutomationWelcomeSeriesID)),
 	}, created.SendingSource)
 	welcomeSeries := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(sendingsource.Automation(fixtures.AutomationWelcomeSeriesID)))
 	assert.False(t, welcomeSeries.Eligible)
@@ -185,12 +185,12 @@ func TestExternalUnsubscribesCreateAutomationSource(t *testing.T) {
 func TestExternalUnsubscribesCreateRejectsUnknownSource(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
-	welcome := externalapi.NewOptEntityId(entityIDString(fixtures.AutomationWelcomeSeriesID))
+	welcome := externalapi.NewOptEntityID(entityIDString(fixtures.AutomationWelcomeSeriesID))
 	for name, src := range map[string]externalapi.SendingSourceInput{
-		"no such automation":     {Kind: externalapi.SendingSourceKindAutomation, AutomationId: externalapi.NewOptEntityId(entityIDString(999999))},
+		"no such automation":     {Kind: externalapi.SendingSourceKindAutomation, AutomationID: externalapi.NewOptEntityID(entityIDString(999999))},
 		"automation without one": {Kind: externalapi.SendingSourceKindAutomation},
-		"broadcasts with one":    {Kind: externalapi.SendingSourceKindBroadcasts, AutomationId: welcome},
-		"everything with one":    {Kind: externalapi.SendingSourceKindEverything, AutomationId: welcome},
+		"broadcasts with one":    {Kind: externalapi.SendingSourceKindBroadcasts, AutomationID: welcome},
+		"everything with one":    {Kind: externalapi.SendingSourceKindEverything, AutomationID: welcome},
 	} {
 		_, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{
 			Destination: fixtures.ContactAliceEmail, SendingSource: externalapi.NewOptSendingSourceInput(src),

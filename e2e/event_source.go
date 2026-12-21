@@ -18,10 +18,10 @@ type eventSourceSender struct {
 
 func (w *Workspace) eventSourceCatalog(platform string) siteapi.SiteProviderCatalogEntry {
 	w.t.Helper()
-	catalog, err := w.site.SiteConnectionsCatalog(w.t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceId: w.workspaceID})
+	catalog, err := w.site.SiteConnectionsCatalog(w.t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceID: w.workspaceID})
 	require.NoError(w.t, err)
 	for i := range catalog {
-		if catalog[i].ProviderId == platform {
+		if catalog[i].ProviderID == platform {
 			return catalog[i]
 		}
 	}
@@ -32,7 +32,7 @@ func (w *Workspace) eventSourceCatalog(platform string) siteapi.SiteProviderCata
 func (w *Workspace) connectEventSource(platform string) eventSourceSender {
 	w.t.Helper()
 	issued, err := w.site.SiteEventSourcesAddInput(w.t.Context(), &siteapi.SiteCreateEventSourceInput{Name: "Website"}, siteapi.SiteEventSourcesAddInputParams{
-		WorkspaceId: w.workspaceID, Platform: platform,
+		WorkspaceID: w.workspaceID, Platform: platform,
 	})
 	require.NoError(w.t, err)
 	require.NotEmpty(w.t, issued.Key)
@@ -45,7 +45,7 @@ func (w *Workspace) declareServerOnly(platform string, sender eventSourceSender)
 	input := w.readEventSource(platform)
 	updated, err := w.site.SiteEventSourcesUpdate(w.t.Context(),
 		&siteapi.SiteUpdateEventSourceInput{Name: siteapi.EventSourceInputLabel(input.InputName), ServerOnly: true},
-		siteapi.SiteEventSourcesUpdateParams{WorkspaceId: w.workspaceID, InputId: input.InputId})
+		siteapi.SiteEventSourcesUpdateParams{WorkspaceID: w.workspaceID, InputID: input.InputID})
 	require.NoError(w.t, err)
 	require.True(w.t, updated.Resource.ServerOnly)
 	require.NotEmpty(w.t, updated.Key.Value)
@@ -55,7 +55,7 @@ func (w *Workspace) declareServerOnly(platform string, sender eventSourceSender)
 
 func (w *Workspace) readEventSource(platform string) siteapi.SiteEventSourceResource {
 	w.t.Helper()
-	sources, err := w.site.SiteEventSourcesList(w.t.Context(), siteapi.SiteEventSourcesListParams{WorkspaceId: w.workspaceID})
+	sources, err := w.site.SiteEventSourcesList(w.t.Context(), siteapi.SiteEventSourcesListParams{WorkspaceID: w.workspaceID})
 	require.NoError(w.t, err)
 	for i := range sources {
 		if sources[i].Platform == platform {
@@ -69,7 +69,7 @@ func (w *Workspace) readEventSource(platform string) siteapi.SiteEventSourceReso
 func (w *Workspace) disconnectEventSource(platform string) {
 	w.t.Helper()
 	err := w.site.SiteEventSourcesRevokeKeys(w.t.Context(), siteapi.SiteEventSourcesRevokeKeysParams{
-		WorkspaceId: w.workspaceID, InputId: w.readEventSource(platform).InputId,
+		WorkspaceID: w.workspaceID, InputID: w.readEventSource(platform).InputID,
 	})
 	require.NoError(w.t, err)
 }

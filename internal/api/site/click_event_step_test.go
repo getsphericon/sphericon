@@ -30,15 +30,15 @@ func followTextOf(t *testing.T, env *testhelper.TestEnv, messageID int64) {
 
 // textClickOf is the one message.clicked Event of the Contact in the Workspace, as its Owner's Event list
 // shows it.
-func textClickOf(t *testing.T, env *testhelper.TestEnv, owner string, workspaceID, contactID, messageID int64) siteapi.JsonObject {
+func textClickOf(t *testing.T, env *testhelper.TestEnv, owner string, workspaceID, contactID, messageID int64) siteapi.JSONObject {
 	t.Helper()
 	lena := env.SiteActor(t, owner)
 	page, err := lena.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](workspaceID), Action: siteapi.NewOptString(systemevent.MessageClicked),
-		ContactId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](contactID)),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](workspaceID), Action: siteapi.NewOptString(systemevent.MessageClicked),
+		ContactID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](contactID)),
 	})
 	require.NoError(t, err)
-	clicks := lo.FilterMap(page.Items, func(e siteapi.SiteEventResource, _ int) (siteapi.JsonObject, bool) {
+	clicks := lo.FilterMap(page.Items, func(e siteapi.SiteEventResource, _ int) (siteapi.JSONObject, bool) {
 		return e.Properties.Value, !e.Properties.Null && isClickOfText(e.Properties.Value, messageID)
 	})
 	require.NotEmpty(t, clicks)
@@ -47,7 +47,7 @@ func textClickOf(t *testing.T, env *testhelper.TestEnv, owner string, workspaceI
 }
 
 // isClickOfText is whether the properties of a click Event name the text with the id.
-func isClickOfText(properties siteapi.JsonObject, messageID int64) bool {
+func isClickOfText(properties siteapi.JSONObject, messageID int64) bool {
 	return string(properties["outboundMessageId"]) == strconv.FormatInt(messageID, 10)
 }
 
@@ -63,11 +63,11 @@ func quoted(s string) string { return `"` + s + `"` }
 
 // exportedTextClickOf is the one message.clicked Event of the Contact in the Workspace, as the Contact's
 // export shows it.
-func exportedTextClickOf(t *testing.T, env *testhelper.TestEnv, owner string, workspaceID, contactID, messageID int64) siteapi.JsonObject {
+func exportedTextClickOf(t *testing.T, env *testhelper.TestEnv, owner string, workspaceID, contactID, messageID int64) siteapi.JSONObject {
 	t.Helper()
 	lena := env.SiteActor(t, owner)
 	// test writes: the Contact export is the operation under test: the caller asserts the version and step a text click names
-	res, err := lena.SiteContactDataExportsCreate(t.Context(), siteapi.SiteContactDataExportsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](workspaceID), ContactId: testhelper.EID[siteapi.EntityId](contactID)})
+	res, err := lena.SiteContactDataExportsCreate(t.Context(), siteapi.SiteContactDataExportsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](workspaceID), ContactID: testhelper.EID[siteapi.EntityID](contactID)})
 	require.NoError(t, err)
 	doc := readSiteExport(t, res)
 	clicks := lo.Filter(doc.Events, func(e siteapi.ContactExportEvent, _ int) bool { return e.Action == systemevent.MessageClicked })

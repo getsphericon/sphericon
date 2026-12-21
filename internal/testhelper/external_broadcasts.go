@@ -28,13 +28,13 @@ func CreateEmailBroadcast(ctx context.Context, c *externalapi.Client, in *extern
 }
 
 // CreateSMSBroadcast creates a draft SMS Broadcast.
-func CreateSMSBroadcast(ctx context.Context, c *externalapi.Client, in *externalapi.CreateSmsBroadcastInput) (*Made[externalapi.SmsBroadcastResource], error) {
+func CreateSMSBroadcast(ctx context.Context, c *externalapi.Client, in *externalapi.CreateSMSBroadcastInput) (*Made[externalapi.SMSBroadcastResource], error) {
 	// test writes: the Broadcast create call: callers assert its response or its refusal; only the e2e step that needs a draft of its own (e2e/broadcast.go) reads nothing but the id
-	res, err := c.SmsBroadcastsCreate(ctx, in, externalapi.SmsBroadcastsCreateParams{})
+	res, err := c.SMSBroadcastsCreate(ctx, in, externalapi.SMSBroadcastsCreateParams{})
 	if err != nil {
 		return nil, err
 	}
-	return &Made[externalapi.SmsBroadcastResource]{Response: res.Response, Location: res.Location, ETag: res.ETag}, nil
+	return &Made[externalapi.SMSBroadcastResource]{Response: res.Response, Location: res.Location, ETag: res.ETag}, nil
 }
 
 // CreateTelegramBroadcast creates a draft Telegram Broadcast.
@@ -57,8 +57,8 @@ func GetEmailBroadcast(ctx context.Context, c *externalapi.Client, params extern
 }
 
 // GetSMSBroadcast reads an SMS Broadcast; one of another Channel is a 404.
-func GetSMSBroadcast(ctx context.Context, c *externalapi.Client, params externalapi.SmsBroadcastsGetParams) (*externalapi.SmsBroadcastResource, error) {
-	res, err := c.SmsBroadcastsGet(ctx, params)
+func GetSMSBroadcast(ctx context.Context, c *externalapi.Client, params externalapi.SMSBroadcastsGetParams) (*externalapi.SMSBroadcastResource, error) {
+	res, err := c.SMSBroadcastsGet(ctx, params)
 	if err != nil {
 		return nil, err
 	}
@@ -85,9 +85,9 @@ func UpdateEmailBroadcast(ctx context.Context, c *externalapi.Client, in *extern
 }
 
 // UpdateSMSBroadcast patches an SMS Broadcast on the Revision params names in IfMatch.
-func UpdateSMSBroadcast(ctx context.Context, c *externalapi.Client, in *externalapi.UpdateSmsBroadcastInput, params externalapi.SmsBroadcastsUpdateParams) (*externalapi.SmsBroadcastResource, error) {
+func UpdateSMSBroadcast(ctx context.Context, c *externalapi.Client, in *externalapi.UpdateSMSBroadcastInput, params externalapi.SMSBroadcastsUpdateParams) (*externalapi.SMSBroadcastResource, error) {
 	// test writes: the helper is the Broadcast update call whose response callers assert
-	res, err := c.SmsBroadcastsUpdate(ctx, in, params)
+	res, err := c.SMSBroadcastsUpdate(ctx, in, params)
 	if err != nil {
 		return nil, err
 	}
@@ -111,7 +111,7 @@ func TestSendEmailBroadcast(ctx context.Context, c *externalapi.Client, in *exte
 }
 
 // TestSendSMSBroadcast sends the Test send of an SMS Broadcast.
-func TestSendSMSBroadcast(ctx context.Context, c *externalapi.Client, in *externalapi.TestSendSmsBroadcastInput, params externalapi.SmsBroadcastsTestSendParams) error {
+func TestSendSMSBroadcast(ctx context.Context, c *externalapi.Client, in *externalapi.TestSendSMSBroadcastInput, params externalapi.SMSBroadcastsTestSendParams) error {
 	// test writes: the helper is the Broadcast Test send call whose result callers assert
-	return c.SmsBroadcastsTestSend(ctx, in, params)
+	return c.SMSBroadcastsTestSend(ctx, in, params)
 }

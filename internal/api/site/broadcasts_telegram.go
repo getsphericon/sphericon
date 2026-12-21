@@ -29,7 +29,7 @@ func (h *Handlers) SiteTelegramBroadcastsCreate(ctx context.Context, req *siteap
 
 // SiteTelegramBroadcastsGet reads a Telegram Broadcast.
 func (h *Handlers) SiteTelegramBroadcastsGet(ctx context.Context, params siteapi.SiteTelegramBroadcastsGetParams) (*siteapi.SiteTelegramBroadcastResource, error) {
-	v, err := h.BroadcastViews.GetOn(ctx, workspaceScope(ctx), onChannel(channels.Telegram, params.BroadcastId))
+	v, err := h.BroadcastViews.GetOn(ctx, workspaceScope(ctx), onChannel(channels.Telegram, params.BroadcastID))
 	if err != nil {
 		return nil, err
 	}
@@ -38,7 +38,7 @@ func (h *Handlers) SiteTelegramBroadcastsGet(ctx context.Context, params siteapi
 
 // SiteTelegramBroadcastsUpdate saves a draft Telegram Broadcast whole (ADR 0203).
 func (h *Handlers) SiteTelegramBroadcastsUpdate(ctx context.Context, req *siteapi.SiteUpdateTelegramBroadcastInput, params siteapi.SiteTelegramBroadcastsUpdateParams) (*siteapi.SiteTelegramBroadcastResource, error) {
-	v, err := h.BroadcastViews.UpdateOn(ctx, workspaceScope(ctx), onChannel(channels.Telegram, params.BroadcastId), inputs.TelegramBroadcastUpdate(req))
+	v, err := h.BroadcastViews.UpdateOn(ctx, workspaceScope(ctx), onChannel(channels.Telegram, params.BroadcastID), inputs.TelegramBroadcastUpdate(req))
 	if err != nil {
 		return nil, err
 	}

@@ -20,7 +20,7 @@ func (h *Handlers) StaffSignupSurveyCounts(ctx context.Context) (*staffeeapi.Sta
 
 // StaffSignupSurveyGet is one User's Sign-up survey answers.
 func (h *Handlers) StaffSignupSurveyGet(ctx context.Context, params staffeeapi.StaffSignupSurveyGetParams) (*staffeeapi.StaffSignupSurveyResponseResource, error) {
-	row, err := h.module.SignupSurveyResponse(ctx, resources.StaffeeEntityKey(params.UserId))
+	row, err := h.module.SignupSurveyResponse(ctx, resources.StaffeeEntityKey(params.UserID))
 	if err != nil {
 		return nil, err
 	}

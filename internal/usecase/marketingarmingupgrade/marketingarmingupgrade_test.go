@@ -22,7 +22,7 @@ func TestMarketingEmailUpgradeLocksCompletedBroadcastWorkspaceOnce(t *testing.T)
 	clock := testhelper.NewClock(at)
 	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSaaS), testhelper.WithClock(clock.Now))
 	owner := env.SiteActor(t, fixtures.SqWithdrawOwnerEmail)
-	id := testhelper.EID[siteapi.EntityId](fixtures.SqWithdrawID)
+	id := testhelper.EID[siteapi.EntityID](fixtures.SqWithdrawID)
 	before := workspaceOf(t, owner, id)
 	require.True(t, before.SecondFactorRequiredAt.Null)
 
@@ -38,7 +38,7 @@ func TestMarketingEmailUpgradeLocksCompletedBroadcastWorkspaceOnce(t *testing.T)
 	assert.Equal(t, at, time.Time(ws.SecondFactorRequiredAt.Value).UTC())
 	assert.Equal(t, time.Date(2026, time.December, 23, 15, 0, 0, 0, time.UTC), time.Time(ws.SecondFactorRequirementGraceEndsAt.Value).UTC())
 	// test writes: lifting the upgraded requirement must be refused
-	_, err := owner.SiteWorkspacesLiftSecondFactorRequirement(t.Context(), siteapi.SiteWorkspacesLiftSecondFactorRequirementParams{WorkspaceId: id})
+	_, err := owner.SiteWorkspacesLiftSecondFactorRequirement(t.Context(), siteapi.SiteWorkspacesLiftSecondFactorRequirementParams{WorkspaceID: id})
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 
 	assertUpgradeNoticeAndAudit(t, env)
@@ -72,7 +72,7 @@ func TestMarketingEmailUpgradeUsesPublishedHistoryAndPreservesTheExistingDeadlin
 	at := time.Date(2026, time.December, 16, 15, 0, 0, 0, time.UTC)
 	clock := testhelper.NewClock(at)
 	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSaaS), testhelper.WithClock(clock.Now))
-	id := testhelper.EID[siteapi.EntityId](fixtures.PriorArmingID)
+	id := testhelper.EID[siteapi.EntityID](fixtures.PriorArmingID)
 	owner := env.SiteActor(t, fixtures.PriorArmingOwnerEmail)
 	before := workspaceOf(t, owner, id)
 	require.False(t, before.SecondFactorRequiredAt.Null)
@@ -100,7 +100,7 @@ func TestMarketingEmailUpgradeUsesPublishedHistoryAndPreservesTheExistingDeadlin
 func TestMarketingEmailUpgradeReadsRetainedUnschedulingAudit(t *testing.T) {
 	at := time.Date(2026, time.December, 16, 15, 0, 0, 0, time.UTC)
 	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSaaS), testhelper.WithClock(func() time.Time { return at }))
-	id := testhelper.EID[siteapi.EntityId](fixtures.UnscheduledArmingID)
+	id := testhelper.EID[siteapi.EntityID](fixtures.UnscheduledArmingID)
 	owner := env.SiteActor(t, fixtures.UnscheduledArmingOwnerEmail)
 	before := workspaceOf(t, owner, id)
 	require.True(t, before.MarketingEmailArmedAt.Null)
@@ -128,7 +128,7 @@ func TestMarketingEmailUpgradeRequiresArmingEvidenceAndSaaS(t *testing.T) {
 			// test writes: upgrade must leave this Workspace's policy alone
 			require.NoError(t, testhelper.Module[*marketingarmingupgrade.UseCase](env).Apply(t.Context()))
 
-			ws := workspaceOf(t, env.SiteActor(t, tc.email), testhelper.EID[siteapi.EntityId](tc.workspaceID))
+			ws := workspaceOf(t, env.SiteActor(t, tc.email), testhelper.EID[siteapi.EntityID](tc.workspaceID))
 			assert.True(t, ws.MarketingEmailArmedAt.Null)
 			assert.True(t, ws.SecondFactorRequiredAt.Null)
 			recipients := upgradeNoticeRecipients(env, ws.Name)
@@ -161,7 +161,7 @@ func upgradeNoticeRecipients(env *testhelper.TestEnv, workspaceName string) []st
 	return recipients
 }
 
-func workspaceOf(t *testing.T, c *siteapi.Client, id siteapi.EntityId) siteapi.SiteWorkspaceResource {
+func workspaceOf(t *testing.T, c *siteapi.Client, id siteapi.EntityID) siteapi.SiteWorkspaceResource {
 	t.Helper()
 	list, err := c.SiteWorkspacesList(t.Context())
 	require.NoError(t, err)

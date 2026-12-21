@@ -15,6 +15,14 @@ import (
 )
 
 func encodeStaffSignupSurveyCountsResponse(response *StaffSignupSurveyCounts, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -28,6 +36,14 @@ func encodeStaffSignupSurveyCountsResponse(response *StaffSignupSurveyCounts, w 
 }
 
 func encodeStaffSignupSurveyGetResponse(response *StaffSignupSurveyResponseResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -41,6 +57,14 @@ func encodeStaffSignupSurveyGetResponse(response *StaffSignupSurveyResponseResou
 }
 
 func encodeStaffWorkspaceAuditListResponse(response *StaffAuditEntryList, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -93,6 +117,14 @@ func encodeStaffWorkspacesExemptResponse(response *StaffWorkspaceChange, w http.
 }
 
 func encodeStaffWorkspacesGetResponse(response *StaffWorkspaceDetailResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -106,6 +138,14 @@ func encodeStaffWorkspacesGetResponse(response *StaffWorkspaceDetailResource, w 
 }
 
 func encodeStaffWorkspacesListResponse(response *StaffWorkspacesListOK, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -184,6 +224,14 @@ func encodeStaffWorkspacesUnsuspendResponse(response *StaffWorkspaceChange, w ht
 }
 
 func encodeErrorResponse(response *ProblemDetailsStatusCodeWithHeaders, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy,Retry-After")
 	// Encoding response headers.

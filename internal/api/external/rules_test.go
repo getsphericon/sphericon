@@ -29,7 +29,7 @@ func TestExternalRulesReadAnEnrollAction(t *testing.T) {
 	require.NotEmpty(t, live.Actions)
 	enroll, isEnroll := live.Actions[0].OneOf.GetEnrollAction()
 	require.True(t, isEnroll, "an enroll Action, by its type")
-	assert.Equal(t, entityIDString(fixtures.AutomationJobsGreetingID), enroll.AutomationId)
+	assert.Equal(t, entityIDString(fixtures.AutomationJobsGreetingID), enroll.AutomationID)
 }
 
 func TestExternalRulesReadNeedsTheAutomationsReadScope(t *testing.T) {
@@ -54,7 +54,7 @@ func TestExternalRulesReadNeedsTheAutomationsReadScope(t *testing.T) {
 	require.True(t, isTag, "an apply_tag Action, by its type")
 	assert.Equal(t, "rule-vip-seen", tag.Tag)
 
-	listed, err := reader.RuleFiringsList(ctx, externalapi.RuleFiringsListParams{RuleId: entityIDString(fixtures.RuleTagClickedID)})
+	listed, err := reader.RuleFiringsList(ctx, externalapi.RuleFiringsListParams{RuleID: entityIDString(fixtures.RuleTagClickedID)})
 	require.NoError(t, err)
 	assert.NotEmpty(t, lo.Drop(listed.Items, 1), "two firings")
 	assert.Empty(t, lo.Drop(listed.Items, 2), "no more than two")
@@ -120,14 +120,14 @@ func TestExternalRulesCreatePublishAndDeactivate(t *testing.T) {
 // is no Action type of the contract and is refused.
 func TestExternalRuleRefusesTheEarlierSpellingOfAnEnrollAction(t *testing.T) {
 	env := testhelper.Setup(t)
-	edited := env.ExternalVia(t, env.ScopedBearer(t, apitokens.ScopeAutomationsWrite), testhelper.EditBody(func(body map[string]any) {
+	edited := env.ExternalVia(t, env.ScopedBearer(t, apitokens.ScopeAutomationsWrite), externalapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {
 		body["actions"].([]any)[0].(map[string]any)["type"] = "enroll_automation"
-	}))
+	})))
 
 	_, err := edited.RulesCreate(t.Context(), &externalapi.CreateRuleInput{
 		Name: "Enroll", TriggerEvents: testhelper.RuleTriggerInputs[externalapi.RuleTriggerEventInput](t, "checkout"),
 		Actions: []externalapi.RuleActionInput{{OneOf: externalapi.NewEnrollActionInputRuleActionInputSum(externalapi.EnrollActionInput{
-			Type: externalapi.EnrollActionInputTypeEnroll, AutomationId: entityIDString(fixtures.AutomationJobsGreetingID),
+			Type: externalapi.EnrollActionInputTypeEnroll, AutomationID: entityIDString(fixtures.AutomationJobsGreetingID),
 		})}},
 	}, externalapi.RulesCreateParams{})
 

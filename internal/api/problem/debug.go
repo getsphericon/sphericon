@@ -32,7 +32,7 @@ func Debug(r *http.Request, w http.ResponseWriter, cause, stack string) *siteapi
 		dbg.Stack = siteapi.NewOptString(stack)
 	}
 	if id := w.Header().Get("X-Request-ID"); id != "" {
-		dbg.RequestId = siteapi.NewOptString(id)
+		dbg.RequestID = siteapi.NewOptString(id)
 	}
 	return dbg
 }

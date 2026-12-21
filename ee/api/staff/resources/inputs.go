@@ -110,8 +110,8 @@ func staffMaxPerDayIn(v staffeeapi.MaxPerDay) *int {
 }
 
 func staffTimestampIn(t staffeeapi.Timestamp) time.Time { return time.Time(t) }
-func staffHoldActionURLIn(o staffeeapi.OptNilHoldActionUrl) *string {
-	return convert.PtrVia(o, func(v staffeeapi.HoldActionUrl) string { return string(v) })
+func staffHoldActionURLIn(o staffeeapi.OptNilHoldActionURL) *string {
+	return convert.PtrVia(o, func(v staffeeapi.HoldActionURL) string { return string(v) })
 }
 
 // ServiceInputs maps the service API's requests onto the module's inputs: the input direction of
@@ -145,6 +145,6 @@ type ServiceInputs interface {
 }
 
 func serviceTimestampIn(t serviceapi.Timestamp) time.Time { return time.Time(t) }
-func serviceHoldActionURLIn(o serviceapi.OptNilHoldActionUrl) *string {
-	return convert.PtrVia(o, func(v serviceapi.HoldActionUrl) string { return string(v) })
+func serviceHoldActionURLIn(o serviceapi.OptNilHoldActionURL) *string {
+	return convert.PtrVia(o, func(v serviceapi.HoldActionURL) string { return string(v) })
 }

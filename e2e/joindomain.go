@@ -21,7 +21,7 @@ type Colleague struct {
 	// Email is the address they signed up with.
 	Email string
 	// Landing is the Workspace the verify link opened.
-	Landing siteapi.EntityId
+	Landing siteapi.EntityID
 	// site is the SPA's API under the session the verify link started.
 	site *siteapi.Client
 }
@@ -35,13 +35,13 @@ func (w *Workspace) AddVerifiedJoinDomain() string {
 	ctx := w.t.Context()
 	domain := "join-" + uniq() + "." + ownersDomain
 	res, err := w.site.SiteJoinDomainsAdd(ctx, &siteapi.SiteAddJoinDomainInput{Domain: domain},
-		siteapi.SiteJoinDomainsAddParams{WorkspaceId: w.workspaceID})
+		siteapi.SiteJoinDomainsAddParams{WorkspaceID: w.workspaceID})
 	added := ok[siteapi.SiteJoinDomainResource](w.t, "add join domain", res, err)
 	require.NoError(w.t, w.env.dns.PublishTXT(added.Record.Host, added.Record.Value))
 	require.NoError(w.t, w.env.dns.PublishMX(domain))
 
 	verified, err := w.site.SiteJoinDomainsVerify(ctx,
-		siteapi.SiteJoinDomainsVerifyParams{WorkspaceId: w.workspaceID, JoinDomainId: added.ID})
+		siteapi.SiteJoinDomainsVerifyParams{WorkspaceID: w.workspaceID, JoinDomainID: added.ID})
 	row := ok[siteapi.SiteJoinDomainResource](w.t, "verify join domain", verified, err)
 	require.True(w.t, row.Verified, "the domain %s reads as verified", domain)
 	return domain
@@ -51,7 +51,7 @@ func (w *Workspace) AddVerifiedJoinDomain() string {
 func (w *Workspace) EnableDomainJoin() {
 	w.t.Helper()
 	res, err := w.site.SiteDomainJoinSet(w.t.Context(), &siteapi.SiteSetDomainJoinInput{Enabled: true},
-		siteapi.SiteDomainJoinSetParams{WorkspaceId: w.workspaceID})
+		siteapi.SiteDomainJoinSetParams{WorkspaceID: w.workspaceID})
 	got := ok[siteapi.SiteDomainJoinResource](w.t, "switch domain join on", res, err)
 	require.True(w.t, got.Enabled)
 }
@@ -84,7 +84,7 @@ func (w *Workspace) SignUpColleague(domain string) *Colleague {
 
 	cookie, err := http.ParseSetCookie(landed.SetCookie)
 	require.NoError(w.t, err)
-	return &Colleague{Email: email, Landing: landed.Response.LandingWorkspaceId, site: w.siteAs(cookie.Value)}
+	return &Colleague{Email: email, Landing: landed.Response.LandingWorkspaceID, site: w.siteAs(cookie.Value)}
 }
 
 // RequireJoinedByDomain asserts that the Colleague landed in this Workspace and that the
@@ -102,7 +102,7 @@ func (w *Workspace) RequireJoinedByDomain(c *Colleague) {
 	require.True(w.t, found)
 	require.Equal(w.t, siteapi.SiteMembershipRoleMember, joinedWorkspace.Role)
 
-	members, err := w.site.SiteMembershipsList(ctx, siteapi.SiteMembershipsListParams{WorkspaceId: w.workspaceID})
+	members, err := w.site.SiteMembershipsList(ctx, siteapi.SiteMembershipsListParams{WorkspaceID: w.workspaceID})
 	require.NoError(w.t, err)
 	var joined *siteapi.SiteMembershipResource
 	for i := range members {

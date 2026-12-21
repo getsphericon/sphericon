@@ -18,14 +18,14 @@ func TestContactWritesOfTheConsoleAreCountedUnderTheManualOrigin(t *testing.T) {
 	metricstest.StartMetrics(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 
-	created, err := c.SiteContactsCreate(ctx, &siteapi.SiteCreateContactInput{Email: siteapi.NewOptString("console-person@example.com")}, siteapi.SiteContactsCreateParams{WorkspaceId: workspace})
+	created, err := c.SiteContactsCreate(ctx, &siteapi.SiteCreateContactInput{Email: siteapi.NewOptString("console-person@example.com")}, siteapi.SiteContactsCreateParams{WorkspaceID: workspace})
 	require.NoError(t, err)
 	body := testhelper.SiteContactEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(created.ID), func(in *siteapi.SiteUpdateContactInput) { in.LastName = "Edited" })
-	_, err = c.SiteContactsUpdate(ctx, body, siteapi.SiteContactsUpdateParams{WorkspaceId: workspace, ContactId: created.ID})
+	_, err = c.SiteContactsUpdate(ctx, body, siteapi.SiteContactsUpdateParams{WorkspaceID: workspace, ContactID: created.ID})
 	require.NoError(t, err)
-	require.NoError(t, c.SiteContactsDelete(ctx, siteapi.SiteContactsDeleteParams{WorkspaceId: workspace, ContactId: created.ID}))
+	require.NoError(t, c.SiteContactsDelete(ctx, siteapi.SiteContactsDeleteParams{WorkspaceID: workspace, ContactID: created.ID}))
 
 	value := metricstest.ScrapeMetrics(t).Reader(t)
 	for _, op := range []string{"created", "updated", "erased"} {

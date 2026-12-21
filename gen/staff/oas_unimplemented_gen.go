@@ -161,7 +161,7 @@ func (UnimplementedHandler) StaffInstanceListAuditEntries(ctx context.Context, p
 // schema describes, built by the code that sends it. Works whether or not sending is on.
 //
 // GET /instance/telemetry/preview
-func (UnimplementedHandler) StaffInstancePreviewTelemetryReport(ctx context.Context) (r JsonObject, _ error) {
+func (UnimplementedHandler) StaffInstancePreviewTelemetryReport(ctx context.Context) (r JSONObject, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

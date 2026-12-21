@@ -58,7 +58,7 @@ func (h *Handlers) Access(req middleware.Request, next middleware.Next) (middlew
 	r.WhileWithheld = a.whileWithheld
 	if a.workspace {
 		id, _ := req.Params.Path("workspaceId")
-		workspaceID, _ := id.(siteapi.EntityId)
+		workspaceID, _ := id.(siteapi.EntityID)
 		if workspaceID == "" {
 			// No Workspace is named: never the operation of no Workspace.
 			return middleware.Response{}, workspaces.ErrNotFound

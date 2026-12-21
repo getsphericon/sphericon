@@ -77,7 +77,7 @@ func TestATelegramUnauthorizedHoldsTheBotUntilItsTokenIsSavedAgain(t *testing.T)
 
 	c := env.SiteActor(t, fixtures.JtTelegramOwnerEmail)
 	// test writes: attaching the bot Connection lifts the provider refusal hold.
-	_, err = testhelper.SaveTelegramToken(t, c, testhelper.EID[siteapi.EntityId](fixtures.JtTelegramID), bot.Integration.ID, rotated)
+	_, err = testhelper.SaveTelegramToken(t, c, testhelper.EID[siteapi.EntityID](fixtures.JtTelegramID), bot.Integration.ID, rotated)
 	require.NoError(t, err)
 
 	env.RunQueuedSteps(t, mod)
@@ -180,7 +180,7 @@ func saveTelegramToken(t *testing.T, env *testhelper.TestEnv, bot testhelper.Tel
 	t.Helper()
 	c := env.SiteActor(t, fixtures.JtTelegramOwnerEmail)
 	// test writes: callers verify that attaching the Connection lifts the hold or that a refused token keeps it.
-	return testhelper.SaveTelegramToken(t, c, testhelper.EID[siteapi.EntityId](fixtures.JtTelegramID), bot.Integration.ID, bot.Token)
+	return testhelper.SaveTelegramToken(t, c, testhelper.EID[siteapi.EntityID](fixtures.JtTelegramID), bot.Integration.ID, bot.Token)
 }
 
 // saveTelegramTokenExternal saves the bot's token on its own Connection through the External API.
@@ -189,7 +189,7 @@ func saveTelegramTokenExternal(t *testing.T, env *testhelper.TestEnv, bot testhe
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.JtTelegramID, apitokens.ScopeIntegrationsWrite))
 	ctx := t.Context()
 	row, err := env.SiteActor(t, fixtures.JtTelegramOwnerEmail).SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.JtTelegramID), IntegrationId: bot.Integration.ID,
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.JtTelegramID), IntegrationID: bot.Integration.ID,
 	})
 	require.NoError(t, err)
 	cfg, ok := row.Config.OneOf.GetSiteGenericConfig()
@@ -197,7 +197,7 @@ func saveTelegramTokenExternal(t *testing.T, env *testhelper.TestEnv, bot testhe
 	// test writes: the bot's saved token replaces the one of its own Connection, which lifts the credential hold.
 	return c.ConnectionsUpdate(ctx, &externalapi.UpdateConnectionInput{
 		Name: externalapi.Name(row.Name), Authorization: externalapi.NewOptConnectionSettings(externalapi.ConnectionSettings{"token": bot.Token}),
-	}, externalapi.ConnectionsUpdateParams{ConnectionId: externalapi.EntityId(cfg.ConnectionId.Value)})
+	}, externalapi.ConnectionsUpdateParams{ConnectionID: externalapi.EntityID(cfg.ConnectionID.Value)})
 }
 
 // A 429 is a Deferral of at least retry_after: the message is not failed, the step is asked again

@@ -25,7 +25,7 @@ func TestExternalBroadcastIsCreatedOnTheChannelOfItsEndpoint(t *testing.T) {
 	b, err := testhelper.CreateEmailBroadcast(ctx, c, &externalapi.CreateEmailBroadcastInput{
 		Name:      "Launch",
 		Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("Hello")}),
-		SegmentId: externalapi.NewOptEntityId(entityIDString(fixtures.SegmentAllContactsAcmeID)),
+		SegmentID: externalapi.NewOptEntityID(entityIDString(fixtures.SegmentAllContactsAcmeID)),
 	})
 	require.NoError(t, err)
 	read, err := testhelper.GetEmailBroadcast(ctx, c, externalapi.EmailBroadcastsGetParams{BroadcastId: b.Response.ID})
@@ -44,8 +44,8 @@ func TestExternalBroadcastRefusesAnIntegrationOfAnotherChannel(t *testing.T) {
 	// test writes: the create over /api is the operation under test: the channel rules of the created Broadcast
 	_, err := testhelper.CreateEmailBroadcast(t.Context(), c, &externalapi.CreateEmailBroadcastInput{
 		Name:          "Through SMS",
-		IntegrationId: externalapi.NewOptNilEntityId(entityIDString(fixtures.IntegrationAcmeSmsID)),
-		SegmentId:     externalapi.NewOptEntityId(entityIDString(fixtures.SegmentAllContactsAcmeID)),
+		IntegrationID: externalapi.NewOptNilEntityID(entityIDString(fixtures.IntegrationAcmeSmsID)),
+		SegmentID:     externalapi.NewOptEntityID(entityIDString(fixtures.SegmentAllContactsAcmeID)),
 	})
 
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
@@ -75,8 +75,8 @@ func TestExternalBroadcastsListFiltersByChannel(t *testing.T) {
 		lo.Map(telegramList.Items, func(b externalapi.BroadcastSummary, _ int) string { return b.Name }))
 	assert.ElementsMatch(t, []string{fixtures.BroadcastSmsDraftName, fixtures.BroadcastSmsBlankDraftName, fixtures.BroadcastSmsSentName},
 		lo.Map(smsList.Items, func(b externalapi.BroadcastSummary, _ int) string { return b.Name }))
-	broadcastIDs := func(items []externalapi.BroadcastSummary) []externalapi.EntityId {
-		return lo.Map(items, func(b externalapi.BroadcastSummary, _ int) externalapi.EntityId { return b.ID })
+	broadcastIDs := func(items []externalapi.BroadcastSummary) []externalapi.EntityID {
+		return lo.Map(items, func(b externalapi.BroadcastSummary, _ int) externalapi.EntityID { return b.ID })
 	}
 	assert.ElementsMatch(t, broadcastIDs(everyList.Items),
 		slices.Concat(broadcastIDs(emailList.Items), broadcastIDs(telegramList.Items), broadcastIDs(smsList.Items)))

@@ -114,15 +114,15 @@ func (s *Server) handleCollectEventsCreateRequest(args [0]string, argsEscaped bo
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, CollectEventsCreateOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, CollectEventsCreateOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -317,15 +317,15 @@ func (s *Server) handleCollectIdentifyCreateRequest(args [0]string, argsEscaped 
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, CollectIdentifyCreateOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, CollectIdentifyCreateOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -526,15 +526,15 @@ func (s *Server) handleCollectLinkIdentitiesCreateRequest(args [0]string, argsEs
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, CollectLinkIdentitiesCreateOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, CollectLinkIdentitiesCreateOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -729,15 +729,15 @@ func (s *Server) handleCollectOnsiteFormObservationsCreateRequest(args [0]string
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, CollectOnsiteFormObservationsCreateOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, CollectOnsiteFormObservationsCreateOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -935,15 +935,15 @@ func (s *Server) handleCollectTelegramStartLinksCreateRequest(args [0]string, ar
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, CollectTelegramStartLinksCreateOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, CollectTelegramStartLinksCreateOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}

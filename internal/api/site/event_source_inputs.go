@@ -20,7 +20,7 @@ func (h *Handlers) SiteEventSourcesAddInput(ctx context.Context, req *siteapi.Si
 // SiteEventSourcesUpdate replaces an input's name and whether it receives only from server-side sources.
 func (h *Handlers) SiteEventSourcesUpdate(ctx context.Context, req *siteapi.SiteUpdateEventSourceInput, params siteapi.SiteEventSourcesUpdateParams) (*siteapi.SiteEventSourceTrustResponse, error) {
 	change := inputs.EventSourceUpdate(req)
-	change.InputID = resources.EntityKey(params.InputId)
+	change.InputID = resources.EntityKey(params.InputID)
 	row, err := h.EventSources.Update(ctx, workspaceScope(ctx), change)
 	if err != nil {
 		return nil, err

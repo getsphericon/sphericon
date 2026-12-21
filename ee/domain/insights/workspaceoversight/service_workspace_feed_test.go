@@ -60,7 +60,7 @@ func feedIDs(entries []serviceapi.ServiceWorkspaceResource) []int64 {
 func ownerIDs(w serviceapi.ServiceWorkspaceResource) []int64 {
 	out := make([]int64, len(w.Owners))
 	for i, o := range w.Owners {
-		out[i] = testhelper.Key(o.UserId)
+		out[i] = testhelper.Key(o.UserID)
 	}
 	return out
 }
@@ -87,7 +87,7 @@ func TestTheFeedFromAnEmptyCursorListsEveryWorkspaceWithAllOfItsOwners(t *testin
 	assert.ElementsMatch(t, []int64{fixtures.InitechOwnerOlgaID, fixtures.InitechCoOwnerOwenID}, ownerIDs(initech), "a co-owned Workspace carries both owners")
 	emails := map[int64]string{fixtures.InitechOwnerOlgaID: fixtures.InitechOwnerOlgaEmail, fixtures.InitechCoOwnerOwenID: fixtures.InitechCoOwnerOwenEmail}
 	for _, o := range initech.Owners {
-		assert.Equal(t, emails[testhelper.Key(o.UserId)], string(o.Email))
+		assert.Equal(t, emails[testhelper.Key(o.UserID)], string(o.Email))
 	}
 	acme := entry(t, entries, fixtures.AcmeID)
 	assert.Equal(t, []int64{fixtures.OwnerJohnID}, ownerIDs(acme), "only owners, never members")
@@ -220,10 +220,10 @@ func TestAnOwnersEmailOrVerificationChangingPutsEveryTheirWorkspaceBackInTheFeed
 	got, saved := feedFrom(t, c, saved)
 	require.Equal(t, []int64{fixtures.VirtuconID}, feedIDs(got))
 	vera, foundVera := lo.Find(got[0].Owners, func(o serviceapi.ServiceWorkspaceOwner) bool {
-		return o.UserId == testhelper.EID[serviceapi.EntityId](fixtures.VirtuconOwnerVeraID)
+		return o.UserID == testhelper.EID[serviceapi.EntityID](fixtures.VirtuconOwnerVeraID)
 	})
 	vic, foundVic := lo.Find(got[0].Owners, func(o serviceapi.ServiceWorkspaceOwner) bool {
-		return o.UserId == testhelper.EID[serviceapi.EntityId](fixtures.VirtuconCoOwnerVicID)
+		return o.UserID == testhelper.EID[serviceapi.EntityID](fixtures.VirtuconCoOwnerVicID)
 	})
 	require.True(t, foundVera)
 	require.True(t, foundVic)

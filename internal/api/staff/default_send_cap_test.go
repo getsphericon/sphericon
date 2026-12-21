@@ -133,7 +133,7 @@ func TestAStaffMemberSetsChangesAndClearsTheDefaultSendCap(t *testing.T) {
 	}), sendCapLog(t, c), "each change records the old and the new value, absent where there is none")
 	newest := auditPage(t, c, staffapi.StaffInstanceListAuditEntriesParams{Limit: staffapi.NewOptInt32(3)})
 	for _, e := range newest.Items {
-		assert.Equal(t, testhelper.EID[staffapi.EntityId](fixtures.StaffEnrolledID), e.Actor.Value.ID, "the signed-in Staff member is the actor")
+		assert.Equal(t, testhelper.EID[staffapi.EntityID](fixtures.StaffEnrolledID), e.Actor.Value.ID, "the signed-in Staff member is the actor")
 		assert.Equal(t, staffapi.EmailAddress(fixtures.StaffEnrolledEmail), e.Actor.Value.Email)
 	}
 }

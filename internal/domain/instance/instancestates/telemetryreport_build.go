@@ -56,7 +56,7 @@ func (m *Module) buildReport(ctx context.Context, now time.Time) (telemetryapi.T
 
 	return telemetryapi.TelemetryReport{
 		SchemaVersion:      schemaVersion,
-		InstanceId:         row.InstanceID,
+		InstanceID:         row.InstanceID,
 		AppVersion:         host.AppVersion,
 		Edition:            host.Edition,
 		Os:                 host.OS,

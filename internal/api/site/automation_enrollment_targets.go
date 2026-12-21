@@ -26,8 +26,8 @@ func (h *Handlers) SiteAutomationEnrollmentTargetsGet(ctx context.Context, param
 	target, err := h.Automations.GetEnrollmentTarget(
 		ctx,
 		workspaceScope(ctx),
-		convert.OptKey[siteapi.EntityId](params.SourceAutomationId),
-		resources.EntityKey(params.TargetId),
+		convert.OptKey[siteapi.EntityID](params.SourceAutomationID),
+		resources.EntityKey(params.TargetID),
 	)
 	if err != nil {
 		return nil, err

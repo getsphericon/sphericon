@@ -185,7 +185,7 @@ func TestTheUnsubscribeLinkOptsTheChatOutOfTheAutomationOnTelegramOnly(t *testin
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.NewOptSiteMaskedDestination(siteapi.SiteMaskedDestination{Label: "@" + bot.Username}), page.Destination)
 	assert.True(t, page.HasContact)
-	source := siteapi.SendingSource{Kind: siteapi.SendingSourceKindAutomation, AutomationId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](automationID))}
+	source := siteapi.SendingSource{Kind: siteapi.SendingSourceKindAutomation, AutomationID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](automationID))}
 	assert.Equal(t, siteapi.NewOptSendingSource(source), page.FirstAction)
 	assert.Contains(t, page.Sources, siteapi.SitePreferenceSource{
 		Source: source, PublicName: siteapi.NewOptString("Messages about your account"), State: siteapi.SitePreferenceSourceStateReceiving,

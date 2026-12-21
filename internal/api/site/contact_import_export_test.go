@@ -53,17 +53,17 @@ func importIntoGlobex(t *testing.T, env *testhelper.TestEnv, file string) *sitea
 	owner := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	// test writes: the import of an export into Globex is the operation under test: the caller asserts the Contacts the roundtrip brings back as they were
 	imp, err := owner.SiteContactImportsUpload(ctx, siteapi.SiteContactImportsUploadReq{Data: strings.NewReader(file)},
-		siteapi.SiteContactImportsUploadParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID)})
+		siteapi.SiteContactImportsUploadParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID)})
 	require.NoError(t, err)
 	in := withConsentEvidence(mappingInput(t, imp), "Sign me up for the newsletter", "Globex")
 	// test writes: the import of an export into Globex is the operation under test: the caller asserts the Contacts the roundtrip brings back as they were
-	_, err = owner.SiteContactImportsSaveMapping(ctx, in, siteapi.SiteContactImportsSaveMappingParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ImportId: imp.ID})
+	_, err = owner.SiteContactImportsSaveMapping(ctx, in, siteapi.SiteContactImportsSaveMappingParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), ImportID: imp.ID})
 	require.NoError(t, err, "the proposal saves with the consent's evidence given")
 	// test writes: the import of an export into Globex is the operation under test: the caller asserts the Contacts the roundtrip brings back as they were
-	_, err = owner.SiteContactImportsRun(ctx, siteapi.SiteContactImportsRunParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ImportId: imp.ID})
+	_, err = owner.SiteContactImportsRun(ctx, siteapi.SiteContactImportsRunParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), ImportID: imp.ID})
 	require.NoError(t, err, "the proposal runs with the consent's evidence given")
 	env.PerformEnqueuedJobs(t)
-	done, err := owner.SiteContactImportsGet(ctx, siteapi.SiteContactImportsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ImportId: imp.ID})
+	done, err := owner.SiteContactImportsGet(ctx, siteapi.SiteContactImportsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), ImportID: imp.ID})
 	require.NoError(t, err)
 	return done
 }
@@ -90,14 +90,14 @@ func TestAnExportsConsentIsProposedWithoutTheEvidenceItLacks(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	imp, err := owner.SiteContactImportsUpload(t.Context(), siteapi.SiteContactImportsUploadReq{Data: strings.NewReader(acmeExport(t, env))},
-		siteapi.SiteContactImportsUploadParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID)})
+		siteapi.SiteContactImportsUploadParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID)})
 	require.NoError(t, err)
 	at := lo.IndexOf(imp.Header, "email.confirmation")
 	require.GreaterOrEqual(t, at, 0)
 	consent, ok := imp.Mapping.Columns[at].OneOf.GetContactImportConsentColumn()
 	require.True(t, ok)
 
-	_, unsaved := owner.SiteContactImportsSaveMapping(t.Context(), mappingInput(t, imp), siteapi.SiteContactImportsSaveMappingParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ImportId: imp.ID})
+	_, unsaved := owner.SiteContactImportsSaveMapping(t.Context(), mappingInput(t, imp), siteapi.SiteContactImportsSaveMappingParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), ImportID: imp.ID})
 
 	assert.Empty(t, consent.Evidence.Wording, "no wording is made up")
 	assert.Empty(t, consent.Evidence.Brand, "no brand is made up")
@@ -196,12 +196,12 @@ func TestEveryHeaderOfAnExportIsProposed(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJaneEmail)
 
 	imp, err := owner.SiteContactImportsUpload(t.Context(), siteapi.SiteContactImportsUploadReq{Data: strings.NewReader(file)},
-		siteapi.SiteContactImportsUploadParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID)})
+		siteapi.SiteContactImportsUploadParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID)})
 	require.NoError(t, err)
 	kinds := proposedKinds(t, imp)
 
 	assert.Equal(t, map[string]csvimport.Kind{
-		string(siteapi.ContactCsvColumnSubjectId): csvimport.KindKey, string(siteapi.ContactCsvColumnEmail): csvimport.KindKey, string(siteapi.ContactCsvColumnPhone): csvimport.KindKey,
+		string(siteapi.ContactCsvColumnSubjectID): csvimport.KindKey, string(siteapi.ContactCsvColumnEmail): csvimport.KindKey, string(siteapi.ContactCsvColumnPhone): csvimport.KindKey,
 		string(siteapi.ContactCsvColumnFirstName): csvimport.KindAttribute, string(siteapi.ContactCsvColumnLastName): csvimport.KindAttribute, string(siteapi.ContactCsvColumnTimeZone): csvimport.KindAttribute, string(siteapi.ContactCsvColumnCountry): csvimport.KindAttribute,
 		string(siteapi.ContactCsvColumnLocale): csvimport.KindAttribute, string(siteapi.ContactCsvColumnBirthday): csvimport.KindAttribute, string(siteapi.ContactCsvColumnCity): csvimport.KindAttribute, string(siteapi.ContactCsvColumnAvatar): csvimport.KindAttribute,
 		string(siteapi.ContactCsvColumnSource): csvimport.KindIgnore, string(siteapi.ContactCsvColumnCreatedAt): csvimport.KindIgnore, string(siteapi.ContactCsvColumnUpdatedAt): csvimport.KindIgnore,

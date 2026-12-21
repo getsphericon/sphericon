@@ -99,7 +99,7 @@ func TestAnonymousObservationsSurviveErasureInEitherHandlingOrder(t *testing.T) 
 			beforeErasure(t, env)
 			client := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.InitechID, apitokens.ScopeContactsErase))
 			// test writes: the Erasure of the Contact is the operation under test: the anonymous observations must survive it whichever order it is handled in
-			err := client.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ContactId: testhelper.EID[externalapi.EntityId](fixtures.ContactErasableID)})
+			err := client.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ContactID: testhelper.EID[externalapi.EntityID](fixtures.ContactErasableID)})
 			require.NoError(t, err)
 			env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 			for _, id := range ids {

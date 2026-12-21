@@ -26,24 +26,24 @@ func TestExternalAnSMSStepIsPublishedAndKeepsItsIntegrationInUse(t *testing.T) {
 		PublicName: externalapi.NewOptName("Account text messages"),
 		Name:       "Cart reminder",
 		Trigger:    testhelper.ExternalTrigger("cart_abandoned"),
-		Steps: testhelper.ExternalPathEdit(externalapi.SmsStepInput{
+		Steps: testhelper.ExternalPathEdit(externalapi.SMSStepInput{
 			Text:          "Your cart is waiting, {{ first_name }}",
-			IntegrationId: externalapi.NewOptNilEntityId(externalapi.EntityId(twilio)),
+			IntegrationID: externalapi.NewOptNilEntityID(externalapi.EntityID(twilio)),
 		}),
 	}, externalapi.AutomationsCreateParams{})
 	require.NoError(t, err)
 	types := stepTypes(a.Response.Draft.Value.Steps.Steps)
-	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.SmsStepAutomationStepSum}, types)
+	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.SMSStepAutomationStepSum}, types)
 	read := a.Response.Draft.Value.Steps.Steps[0].OneOf
-	step := read.SmsStep
+	step := read.SMSStep
 	assert.Equal(t, "Your cart is waiting, {{ first_name }}", step.Text)
-	assert.Equal(t, externalapi.EntityId(twilio), step.IntegrationId.Value)
+	assert.Equal(t, externalapi.EntityID(twilio), step.IntegrationID.Value)
 	assert.True(t, step.LinkTracking, "links are tracked unless the step turns it off")
 
-	_, err = c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{AutomationId: a.Response.ID, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, testhelper.Key(a.Response.ID)))})
+	_, err = c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{AutomationID: a.Response.ID, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, testhelper.Key(a.Response.ID)))})
 	require.NoError(t, err)
 
-	err = c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{IntegrationId: externalapi.EntityId(twilio)})
+	err = c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{IntegrationID: externalapi.EntityID(twilio)})
 	users := usersOfRefusal(t, err)
 	cart := lo.Map(automationUsers(users, testhelper.Key(a.Response.ID)), func(u externalapi.UsedBy, _ int) string { return u.Name })
 	assert.Equal(t, []string{"Cart reminder"}, cart, "the live SMS step sends through it")
@@ -60,12 +60,12 @@ func TestExternalAnSMSStepWithNoTextIsRefusedAtPublish(t *testing.T) {
 	a, err := c.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{
 		PublicName: externalapi.NewOptName("Account text messages"),
 		Name:       "Blank", Trigger: testhelper.ExternalTrigger("cart_abandoned"),
-		Steps: testhelper.ExternalPathEdit(externalapi.SmsStepInput{
-			Text: "  ", IntegrationId: externalapi.NewOptNilEntityId(externalapi.EntityId(twilio)),
+		Steps: testhelper.ExternalPathEdit(externalapi.SMSStepInput{
+			Text: "  ", IntegrationID: externalapi.NewOptNilEntityID(externalapi.EntityID(twilio)),
 		}),
 	}, externalapi.AutomationsCreateParams{})
 	require.NoError(t, err)
 
-	_, err = c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{AutomationId: a.Response.ID, IfMatch: testhelper.ETag(int64(a.Response.Revision))})
+	_, err = c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{AutomationID: a.Response.ID, IfMatch: testhelper.ETag(int64(a.Response.Revision))})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 }

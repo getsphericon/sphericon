@@ -44,7 +44,7 @@ func TestExternalAutomationReportCountsAnEnrollmentThatEndsTodayInThePeriod(t *t
 	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead)
 	loc := acmeLocation(t, env)
 	params := externalapi.AutomationsReportParams{
-		AutomationId: entityIDString(fixtures.AutomationTagOnEngagementID),
+		AutomationID: entityIDString(fixtures.AutomationTagOnEngagementID),
 		Period:       externalapi.NewOptAutomationReportPeriod(externalapi.AutomationReportPeriod14d),
 	}
 	before := automationReport(t, c, params)
@@ -131,6 +131,6 @@ func TestExternalAutomationReportGivesEachForkPath(t *testing.T) {
 	report := automationReport(t, c, externalapi.AutomationsReportParams{AutomationId: entityIDString(fixtures.AutomationForkingID)})
 
 	assert.Equal(t, []externalapi.AutomationPathFigures{
-		{StepId: externalapi.StepId(forkBranchStep), PathId: externalapi.StepId(forkOtherwisePath), Enrollments: 1},
+		{StepID: externalapi.StepID(forkBranchStep), PathID: externalapi.StepID(forkOtherwisePath), Enrollments: 1},
 	}, report.Paths)
 }

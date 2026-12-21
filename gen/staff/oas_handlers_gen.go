@@ -594,15 +594,15 @@ func (s *Server) handleStaffInstanceAcknowledgeNoticeRequest(args [0]string, arg
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, StaffInstanceAcknowledgeNoticeOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffInstanceAcknowledgeNoticeOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -784,15 +784,15 @@ func (s *Server) handleStaffInstanceClearActivityDestinationRequest(args [0]stri
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, StaffInstanceClearActivityDestinationOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffInstanceClearActivityDestinationOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -975,15 +975,15 @@ func (s *Server) handleStaffInstanceClearDefaultSendCapRequest(args [0]string, a
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, StaffInstanceClearDefaultSendCapOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffInstanceClearDefaultSendCapOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -1164,15 +1164,15 @@ func (s *Server) handleStaffInstanceGetActivityDestinationRequest(args [0]string
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, StaffInstanceGetActivityDestinationOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffInstanceGetActivityDestinationOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -1354,15 +1354,15 @@ func (s *Server) handleStaffInstanceGetEmailFiguresRequest(args [0]string, argsE
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, StaffInstanceGetEmailFiguresOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffInstanceGetEmailFiguresOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -1544,15 +1544,15 @@ func (s *Server) handleStaffInstanceGetLicenseRequest(args [0]string, argsEscape
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, StaffInstanceGetLicenseOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffInstanceGetLicenseOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -1733,15 +1733,15 @@ func (s *Server) handleStaffInstanceGetSignUpRequest(args [0]string, argsEscaped
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, StaffInstanceGetSignUpOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffInstanceGetSignUpOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -1922,15 +1922,15 @@ func (s *Server) handleStaffInstanceGetStateRequest(args [0]string, argsEscaped 
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, StaffInstanceGetStateOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffInstanceGetStateOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -2111,15 +2111,15 @@ func (s *Server) handleStaffInstanceGetTelemetryRequest(args [0]string, argsEsca
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, StaffInstanceGetTelemetryOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffInstanceGetTelemetryOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -2300,15 +2300,15 @@ func (s *Server) handleStaffInstanceGetWriteOptionsRequest(args [0]string, argsE
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, StaffInstanceGetWriteOptionsOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffInstanceGetWriteOptionsOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -2489,15 +2489,15 @@ func (s *Server) handleStaffInstanceListActivityWorkspacesRequest(args [0]string
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, StaffInstanceListActivityWorkspacesOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffInstanceListActivityWorkspacesOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -2695,15 +2695,15 @@ func (s *Server) handleStaffInstanceListAuditEntriesRequest(args [0]string, args
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, StaffInstanceListAuditEntriesOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffInstanceListAuditEntriesOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -2909,15 +2909,15 @@ func (s *Server) handleStaffInstancePreviewTelemetryReportRequest(args [0]string
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, StaffInstancePreviewTelemetryReportOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffInstancePreviewTelemetryReportOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -2954,7 +2954,7 @@ func (s *Server) handleStaffInstancePreviewTelemetryReportRequest(args [0]string
 
 	var rawBody []byte
 
-	var response JsonObject
+	var response JSONObject
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -2971,7 +2971,7 @@ func (s *Server) handleStaffInstancePreviewTelemetryReportRequest(args [0]string
 		type (
 			Request  = struct{}
 			Params   = struct{}
-			Response = JsonObject
+			Response = JSONObject
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -3099,15 +3099,15 @@ func (s *Server) handleStaffInstanceSetActivityDestinationRequest(args [0]string
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, StaffInstanceSetActivityDestinationOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffInstanceSetActivityDestinationOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -3306,15 +3306,15 @@ func (s *Server) handleStaffInstanceSetDefaultSendCapRequest(args [0]string, arg
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, StaffInstanceSetDefaultSendCapOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffInstanceSetDefaultSendCapOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -3513,15 +3513,15 @@ func (s *Server) handleStaffInstanceSetSignUpRequest(args [0]string, argsEscaped
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, StaffInstanceSetSignUpOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffInstanceSetSignUpOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -3718,15 +3718,15 @@ func (s *Server) handleStaffInstanceSetTelemetryRequest(args [0]string, argsEsca
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, StaffInstanceSetTelemetryOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffInstanceSetTelemetryOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -3923,15 +3923,15 @@ func (s *Server) handleStaffInvitationsCancelRequest(args [1]string, argsEscaped
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, StaffInvitationsCancelOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffInvitationsCancelOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -3992,7 +3992,7 @@ func (s *Server) handleStaffInvitationsCancelRequest(args [1]string, argsEscaped
 				{
 					Name: "invitationId",
 					In:   "path",
-				}: params.InvitationId,
+				}: params.InvitationID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -4128,15 +4128,15 @@ func (s *Server) handleStaffInvitationsCreateRequest(args [0]string, argsEscaped
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, StaffInvitationsCreateOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffInvitationsCreateOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -4333,15 +4333,15 @@ func (s *Server) handleStaffInvitationsListRequest(args [0]string, argsEscaped b
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, StaffInvitationsListOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffInvitationsListOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -4522,15 +4522,15 @@ func (s *Server) handleStaffInvitationsReissueRequest(args [1]string, argsEscape
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, StaffInvitationsReissueOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffInvitationsReissueOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -4591,7 +4591,7 @@ func (s *Server) handleStaffInvitationsReissueRequest(args [1]string, argsEscape
 				{
 					Name: "invitationId",
 					In:   "path",
-				}: params.InvitationId,
+				}: params.InvitationID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -4725,15 +4725,15 @@ func (s *Server) handleStaffJobsCancelRequest(args [1]string, argsEscaped bool, 
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, StaffJobsCancelOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffJobsCancelOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -4794,7 +4794,7 @@ func (s *Server) handleStaffJobsCancelRequest(args [1]string, argsEscaped bool, 
 				{
 					Name: "jobId",
 					In:   "path",
-				}: params.JobId,
+				}: params.JobID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -4928,15 +4928,15 @@ func (s *Server) handleStaffJobsDeleteRequest(args [1]string, argsEscaped bool, 
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, StaffJobsDeleteOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffJobsDeleteOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -4997,7 +4997,7 @@ func (s *Server) handleStaffJobsDeleteRequest(args [1]string, argsEscaped bool, 
 				{
 					Name: "jobId",
 					In:   "path",
-				}: params.JobId,
+				}: params.JobID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -5131,15 +5131,15 @@ func (s *Server) handleStaffJobsGetRequest(args [1]string, argsEscaped bool, w h
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, StaffJobsGetOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffJobsGetOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -5200,7 +5200,7 @@ func (s *Server) handleStaffJobsGetRequest(args [1]string, argsEscaped bool, w h
 				{
 					Name: "jobId",
 					In:   "path",
-				}: params.JobId,
+				}: params.JobID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -5336,15 +5336,15 @@ func (s *Server) handleStaffJobsListRequest(args [0]string, argsEscaped bool, w 
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, StaffJobsListOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffJobsListOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -5547,15 +5547,15 @@ func (s *Server) handleStaffJobsListQueuesRequest(args [0]string, argsEscaped bo
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, StaffJobsListQueuesOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffJobsListQueuesOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -5734,15 +5734,15 @@ func (s *Server) handleStaffJobsPauseQueueRequest(args [1]string, argsEscaped bo
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, StaffJobsPauseQueueOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffJobsPauseQueueOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -5937,15 +5937,15 @@ func (s *Server) handleStaffJobsResumeQueueRequest(args [1]string, argsEscaped b
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, StaffJobsResumeQueueOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffJobsResumeQueueOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -6140,15 +6140,15 @@ func (s *Server) handleStaffJobsRetryRequest(args [1]string, argsEscaped bool, w
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, StaffJobsRetryOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffJobsRetryOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -6209,7 +6209,7 @@ func (s *Server) handleStaffJobsRetryRequest(args [1]string, argsEscaped bool, w
 				{
 					Name: "jobId",
 					In:   "path",
-				}: params.JobId,
+				}: params.JobID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -6345,15 +6345,15 @@ func (s *Server) handleStaffMeChangePasswordRequest(args [0]string, argsEscaped 
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, StaffMeChangePasswordOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffMeChangePasswordOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -6550,15 +6550,15 @@ func (s *Server) handleStaffMeGetRequest(args [0]string, argsEscaped bool, w htt
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, StaffMeGetOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffMeGetOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -6739,15 +6739,15 @@ func (s *Server) handleStaffMeReplaceAuthenticatorRequest(args [0]string, argsEs
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, StaffMeReplaceAuthenticatorOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffMeReplaceAuthenticatorOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -6944,15 +6944,15 @@ func (s *Server) handleStaffMeStartAuthenticatorReplacementRequest(args [0]strin
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, StaffMeStartAuthenticatorReplacementOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffMeStartAuthenticatorReplacementOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -7133,15 +7133,15 @@ func (s *Server) handleStaffMembersDisableRequest(args [1]string, argsEscaped bo
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, StaffMembersDisableOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffMembersDisableOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -7202,7 +7202,7 @@ func (s *Server) handleStaffMembersDisableRequest(args [1]string, argsEscaped bo
 				{
 					Name: "memberId",
 					In:   "path",
-				}: params.MemberId,
+				}: params.MemberID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -7338,15 +7338,15 @@ func (s *Server) handleStaffMembersGrantRequest(args [2]string, argsEscaped bool
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, StaffMembersGrantOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffMembersGrantOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -7407,7 +7407,7 @@ func (s *Server) handleStaffMembersGrantRequest(args [2]string, argsEscaped bool
 				{
 					Name: "memberId",
 					In:   "path",
-				}: params.MemberId,
+				}: params.MemberID,
 				{
 					Name: "permission",
 					In:   "path",
@@ -7547,15 +7547,15 @@ func (s *Server) handleStaffMembersListRequest(args [0]string, argsEscaped bool,
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, StaffMembersListOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffMembersListOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -7736,15 +7736,15 @@ func (s *Server) handleStaffMembersRevokeRequest(args [2]string, argsEscaped boo
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, StaffMembersRevokeOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffMembersRevokeOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -7805,7 +7805,7 @@ func (s *Server) handleStaffMembersRevokeRequest(args [2]string, argsEscaped boo
 				{
 					Name: "memberId",
 					In:   "path",
-				}: params.MemberId,
+				}: params.MemberID,
 				{
 					Name: "permission",
 					In:   "path",
@@ -8106,15 +8106,15 @@ func (s *Server) handleStaffSessionDeleteRequest(args [0]string, argsEscaped boo
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, StaffSessionDeleteOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffSessionDeleteOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -8457,15 +8457,15 @@ func (s *Server) handleStaffSessionTotpConfirmationCreateRequest(args [0]string,
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, StaffSessionTotpConfirmationCreateOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffSessionTotpConfirmationCreateOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -8663,15 +8663,15 @@ func (s *Server) handleStaffSignupItemOrderingReplaceRequest(args [0]string, arg
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, StaffSignupItemOrderingReplaceOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffSignupItemOrderingReplaceOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -8869,15 +8869,15 @@ func (s *Server) handleStaffSignupItemsCreateRequest(args [0]string, argsEscaped
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, StaffSignupItemsCreateOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffSignupItemsCreateOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -9077,15 +9077,15 @@ func (s *Server) handleStaffSignupItemsDeleteRequest(args [1]string, argsEscaped
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, StaffSignupItemsDeleteOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffSignupItemsDeleteOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -9146,7 +9146,7 @@ func (s *Server) handleStaffSignupItemsDeleteRequest(args [1]string, argsEscaped
 				{
 					Name: "signupItemId",
 					In:   "path",
-				}: params.SignupItemId,
+				}: params.SignupItemID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -9282,15 +9282,15 @@ func (s *Server) handleStaffSignupItemsGetRequest(args [1]string, argsEscaped bo
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, StaffSignupItemsGetOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffSignupItemsGetOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -9351,7 +9351,7 @@ func (s *Server) handleStaffSignupItemsGetRequest(args [1]string, argsEscaped bo
 				{
 					Name: "signupItemId",
 					In:   "path",
-				}: params.SignupItemId,
+				}: params.SignupItemID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -9487,15 +9487,15 @@ func (s *Server) handleStaffSignupItemsListRequest(args [0]string, argsEscaped b
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, StaffSignupItemsListOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffSignupItemsListOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -9677,15 +9677,15 @@ func (s *Server) handleStaffSignupItemsListVersionsRequest(args [1]string, argsE
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, StaffSignupItemsListVersionsOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffSignupItemsListVersionsOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -9746,7 +9746,7 @@ func (s *Server) handleStaffSignupItemsListVersionsRequest(args [1]string, argsE
 				{
 					Name: "signupItemId",
 					In:   "path",
-				}: params.SignupItemId,
+				}: params.SignupItemID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -9884,15 +9884,15 @@ func (s *Server) handleStaffSignupItemsPublishRequest(args [1]string, argsEscape
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, StaffSignupItemsPublishOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffSignupItemsPublishOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -9969,7 +9969,7 @@ func (s *Server) handleStaffSignupItemsPublishRequest(args [1]string, argsEscape
 				{
 					Name: "signupItemId",
 					In:   "path",
-				}: params.SignupItemId,
+				}: params.SignupItemID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -10106,15 +10106,15 @@ func (s *Server) handleStaffSignupItemsSaveDraftRequest(args [1]string, argsEsca
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, StaffSignupItemsSaveDraftOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffSignupItemsSaveDraftOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -10191,7 +10191,7 @@ func (s *Server) handleStaffSignupItemsSaveDraftRequest(args [1]string, argsEsca
 				{
 					Name: "signupItemId",
 					In:   "path",
-				}: params.SignupItemId,
+				}: params.SignupItemID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -10328,15 +10328,15 @@ func (s *Server) handleStaffSignupItemsUpdateRequest(args [1]string, argsEscaped
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityApiKeyAuth(ctx, StaffSignupItemsUpdateOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffSignupItemsUpdateOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
-					Security:         "ApiKeyAuth",
+					Security:         "APIKeyAuth",
 					Err:              err,
 				}
 				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:ApiKeyAuth", err)
+					defer recordError("Security:APIKeyAuth", err)
 				}
 				return
 			}
@@ -10413,7 +10413,7 @@ func (s *Server) handleStaffSignupItemsUpdateRequest(args [1]string, argsEscaped
 				{
 					Name: "signupItemId",
 					In:   "path",
-				}: params.SignupItemId,
+				}: params.SignupItemID,
 			},
 			ParamsStruct: params,
 			Raw:          r,

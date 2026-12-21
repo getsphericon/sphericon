@@ -26,7 +26,7 @@ func TestInstanceActivityRecordsAutomationCreatedWithAnUnpublishedDraft(t *testi
 	const action = "instance_activity.automation_created"
 
 	input := &siteapi.CreateAutomationInput{Name: "First draft", Trigger: testhelper.SiteTrigger("order.placed")}
-	params := siteapi.SiteAutomationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}
+	params := siteapi.SiteAutomationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
 	failDraft := true
 	env.DB.Use(hook.If(hook.FixedError(errors.New("failed to write the initial draft")), func(_ context.Context, m ent.Mutation) bool {
 		return failDraft && m.Type() == ent.TypeAutomationVersion && m.Op().Is(ent.OpCreate)
@@ -52,7 +52,7 @@ func TestInstanceActivityRecordsAutomationCreatedWithAnUnpublishedDraft(t *testi
 	selection := testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[{"kind":"event","selection":{"kind":"instanceActivity","action":"instance_activity.automation_created"},"operator":"atLeast","times":1}]}`)
 	count, err := reader.SiteSegmentsPreview(t.Context(), &siteapi.SitePreviewSegmentInput{
 		Condition: siteapi.NewOptSegmentConditionInput(selection),
-	}, siteapi.SiteSegmentsPreviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.ActivityDestinationID)})
+	}, siteapi.SiteSegmentsPreviewParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.ActivityDestinationID)})
 	require.NoError(t, err)
 	assert.Equal(t, int32(1), count.Count)
 
@@ -69,12 +69,12 @@ func TestInstanceActivityRecordsEachSuccessfulAutomationPublish(t *testing.T) {
 
 	draft, err := author.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{
 		Name: "Order workflow", Trigger: testhelper.SiteTrigger("order.placed"),
-	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	}, siteapi.SiteAutomationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 	publish := func(revision siteapi.Revision) *siteapi.SiteAutomationResource {
 		t.Helper()
 		res, err := author.SiteAutomationsPublish(t.Context(), &siteapi.RevisionInput{Revision: revision},
-			siteapi.SiteAutomationsPublishParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: draft.ID})
+			siteapi.SiteAutomationsPublishParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), AutomationID: draft.ID})
 		require.NoError(t, err)
 		return res
 	}
@@ -83,7 +83,7 @@ func TestInstanceActivityRecordsEachSuccessfulAutomationPublish(t *testing.T) {
 	first := publish(draft.Revision)
 	require.Equal(t, draft.Draft.Value, first.Live.Value)
 	off, err := author.SiteAutomationsDeactivate(t.Context(), siteapi.SiteAutomationsDeactivateParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: draft.ID,
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), AutomationID: draft.ID,
 	})
 	require.NoError(t, err)
 	clock.Advance(time.Minute)
@@ -98,7 +98,7 @@ func TestInstanceActivityRecordsEachSuccessfulAutomationPublish(t *testing.T) {
 
 	edited, err := author.SiteAutomationsUpdate(t.Context(), &siteapi.SiteUpdateAutomationInput{
 		Trigger: siteapi.NewOptAutomationTriggerInput(testhelper.SiteTrigger("order.completed")),
-	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: draft.ID})
+	}, siteapi.SiteAutomationsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), AutomationID: draft.ID})
 	require.NoError(t, err)
 	clock.Advance(time.Minute)
 	newestAt := clock.Now()
@@ -121,7 +121,7 @@ func TestInstanceActivityRecordsEachSuccessfulAutomationPublish(t *testing.T) {
 		source := activitySourceWorkspace(t, &record)
 		assert.Equal(t, workspaceID, source)
 		assert.Equal(t, automationID, string(record.Properties.Value["automationId"]))
-		assert.Empty(t, record.SubjectId)
+		assert.Empty(t, record.SubjectID)
 		at := time.Time(record.OccurredAt).UTC()
 		occurrences = append(occurrences, occurrence{at, *wasActive})
 	}

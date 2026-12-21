@@ -16,7 +16,7 @@ func TestSiteAutomationKeepsListFiltersOnExitGoalAndWaitMatchers(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	filter := testhelper.ConditionInput[siteapi.EventFilterInput](t, eventFilterOfEveryTest)
 	wait := `{"type":"wait_for_event","name":"purchase","timeoutSeconds":60,
 		"awaits":{"kind":"event","matchers":[{"selection":{"kind":"customer","action":"order.completed"},"filter":` + eventFilterOfEveryTest + `}]},
@@ -27,19 +27,19 @@ func TestSiteAutomationKeepsListFiltersOnExitGoalAndWaitMatchers(t *testing.T) {
 		ExitEvents: []siteapi.AutomationExitMatcherInput{testhelper.SiteExitMatcher("order.cancelled", filter)},
 		GoalEvent:  siteapi.NewOptNilEventMatcherInput(testhelper.SiteMatcher("order.paid", filter)),
 		Steps:      testhelper.SitePathEdit(testhelper.SiteWaitForEvent(t, wait)),
-	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: workspaceID})
+	}, siteapi.SiteAutomationsCreateParams{WorkspaceID: workspaceID})
 	require.NoError(t, err)
 
-	invalidEdit := env.SiteActorVia(t, fixtures.OwnerJohnEmail, testhelper.EditBody(func(body map[string]any) {
+	invalidEdit := env.SiteActorVia(t, fixtures.OwnerJohnEmail, siteapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {
 		body["goalEvent"].(map[string]any)["filter"] = filterNesting(t, nestedListTest)
-	}))
+	})))
 	_, err = invalidEdit.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
 		GoalEvent: siteapi.NewOptNilEventMatcherInput(testhelper.SiteMatcher("order.paid", filter)),
-	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, AutomationId: created.ID})
+	}, siteapi.SiteAutomationsUpdateParams{WorkspaceID: workspaceID, AutomationID: created.ID})
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/goalEvent/filter/entries/1/entries/0/test/filter/entries/0/entries/0/test")
 
-	got, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: workspaceID, AutomationId: created.ID})
+	got, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceID: workspaceID, AutomationID: created.ID})
 
 	require.NoError(t, err)
 	draft := got.Draft.Value

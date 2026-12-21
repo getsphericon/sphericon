@@ -37,8 +37,8 @@ func TestTheAutomationReportCountsAnEnrollmentThatEndsTodayInThePeriod(t *testin
 	require.NoError(t, err)
 	c := env.SiteActor(t, fixtures.MemberMaryEmail)
 	params := siteapi.SiteAutomationReportsGetParams{
-		WorkspaceId:  testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
-		AutomationId: idStr(fixtures.AutomationTagOnEngagementID),
+		WorkspaceID:  testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
+		AutomationID: idStr(fixtures.AutomationTagOnEngagementID),
 		Period:       siteapi.NewOptAutomationReportPeriod(siteapi.AutomationReportPeriod7d),
 	}
 	before := automationResults(t, c, params)
@@ -67,8 +67,8 @@ func TestTheAutomationReportEndsOnTheInstanceClocksDay(t *testing.T) {
 	today := at.In(loc).Format(time.DateOnly)
 
 	results := automationResults(t, c, siteapi.SiteAutomationReportsGetParams{
-		WorkspaceId:  testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
-		AutomationId: idStr(fixtures.AutomationWelcomeSeriesID),
+		WorkspaceID:  testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
+		AutomationID: idStr(fixtures.AutomationWelcomeSeriesID),
 	})
 
 	require.NotEmpty(t, results.Series)
@@ -86,8 +86,8 @@ func TestTheAutomationReportReadsThirtyDaysByDefault(t *testing.T) {
 	c := env.SiteActor(t, fixtures.MemberMaryEmail)
 
 	results := automationResults(t, c, siteapi.SiteAutomationReportsGetParams{
-		WorkspaceId:  testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
-		AutomationId: idStr(fixtures.AutomationWelcomeSeriesID),
+		WorkspaceID:  testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
+		AutomationID: idStr(fixtures.AutomationWelcomeSeriesID),
 	})
 
 	assert.Equal(t, siteapi.AutomationReportPeriod30d, results.Period)
@@ -115,12 +115,12 @@ func TestTheAutomationReportGivesTheConsoleEachForkPath(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	report, err := env.SiteActor(t, fixtures.ForkingOwnerEmail).SiteAutomationReportsGet(ctx, siteapi.SiteAutomationReportsGetParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.ForkingID), AutomationId: idStr(fixtures.AutomationForkingID),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.ForkingID), AutomationID: idStr(fixtures.AutomationForkingID),
 	})
 	require.NoError(t, err)
 
 	assert.Equal(t, []siteapi.AutomationPathFigures{
-		{StepId: siteapi.StepId(forkBranchStep), PathId: siteapi.StepId(forkOtherwisePath), Enrollments: 1},
+		{StepID: siteapi.StepID(forkBranchStep), PathID: siteapi.StepID(forkOtherwisePath), Enrollments: 1},
 	}, report.Paths)
 }
 
@@ -142,8 +142,8 @@ func TestTheAutomationReportReadsASplitsVersionAndRefusesAnUnknownOne(t *testing
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.MemberMaryEmail)
 	params := siteapi.SiteAutomationReportsGetParams{
-		WorkspaceId:  testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
-		AutomationId: idStr(fixtures.AutomationWelcomeSeriesID),
+		WorkspaceID:  testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
+		AutomationID: idStr(fixtures.AutomationWelcomeSeriesID),
 	}
 
 	live, err := c.SiteAutomationReportsGet(t.Context(), params)

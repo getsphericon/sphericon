@@ -1330,7 +1330,7 @@ unowned:
   - typespec/**
   # The frontend's ambient type declarations (the i18next resources), read by tsc, imported by none.
   - types/**
-  # Tool configs and the two embed files at the repository root. A glob without a directory
+  # Tool configs and the embed file at the repository root. A glob without a directory
   # matches at any depth (`'*.go'` would leave every Go file uncovered), so each file is named.
   - commitlint.config.ts
   - i18next.config.ts
@@ -1340,4 +1340,3 @@ unowned:
   - oxlint.config.ts
   - vite.config.ts
   - migrations.go
-  - spec.go

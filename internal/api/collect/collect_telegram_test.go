@@ -23,7 +23,7 @@ import (
 func startLink(t *testing.T, env *testhelper.TestEnv, visitorID string) *collectapi.CollectTelegramStartLink {
 	t.Helper()
 	// test writes: the Visitor's Telegram start link is the operation under test of the callers: they start the chat from it and assert the Binding it makes to the Visitor and what a later Identify does with that chat
-	link, err := env.CollectAcme(t).CollectTelegramStartLinksCreate(t.Context(), &collectapi.CollectTelegramStartLinkInput{VisitorId: visitorID})
+	link, err := env.CollectAcme(t).CollectTelegramStartLinksCreate(t.Context(), &collectapi.CollectTelegramStartLinkInput{VisitorID: visitorID})
 	require.NoError(t, err)
 	return link
 }
@@ -34,7 +34,7 @@ func contactChats(t *testing.T, env *testhelper.TestEnv, email string) []siteapi
 	t.Helper()
 	contact := env.Unscoped.Contact.Query().Where(entcontact.WorkspaceID(fixtures.AcmeID), entcontact.Email(emailaddress.Address(email))).OnlyX(t.Context())
 	chats, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteTelegramListBindings(t.Context(), siteapi.SiteTelegramListBindingsParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: testhelper.EID[siteapi.EntityId](contact.ID),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ContactID: testhelper.EID[siteapi.EntityID](contact.ID),
 	})
 	require.NoError(t, err)
 	return chats
@@ -87,7 +87,7 @@ func TestAVisitorStartLinkIsRefusedWithoutAnEnabledDefaultBot(t *testing.T) {
 
 	before := env.Unscoped.StartToken.Query().IDsX(t.Context())
 
-	_, err := env.CollectWithKey(t, fixtures.NobotCollectKey).CollectTelegramStartLinksCreate(t.Context(), &collectapi.CollectTelegramStartLinkInput{VisitorId: "dev-nobot"})
+	_, err := env.CollectWithKey(t, fixtures.NobotCollectKey).CollectTelegramStartLinksCreate(t.Context(), &collectapi.CollectTelegramStartLinkInput{VisitorID: "dev-nobot"})
 
 	testhelper.CollectRefusal(t, err, http.StatusBadRequest)
 	issued := env.Unscoped.StartToken.Query().Where(starttoken.IDNotIn(before...)).IDsX(t.Context())

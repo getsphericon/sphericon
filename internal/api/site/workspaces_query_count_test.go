@@ -32,8 +32,8 @@ func TestSiteWorkspacesListRunsTheSameQueriesForOneWorkspaceAndSeveral(t *testin
 	require.NoError(t, err)
 	severalQueries := n.Load()
 
-	assert.Equal(t, []siteapi.EntityId{testhelper.EID[siteapi.EntityId](fixtures.CyberdyneID)}, listedWorkspaceIDs(oneList))
-	assert.Equal(t, lo.Map([]int64{fixtures.PiedPiperID, fixtures.AviatoID}, func(id int64, _ int) siteapi.EntityId { return testhelper.EID[siteapi.EntityId](id) }),
+	assert.Equal(t, []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.CyberdyneID)}, listedWorkspaceIDs(oneList))
+	assert.Equal(t, lo.Map([]int64{fixtures.PiedPiperID, fixtures.AviatoID}, func(id int64, _ int) siteapi.EntityID { return testhelper.EID[siteapi.EntityID](id) }),
 		listedWorkspaceIDs(severalList))
 	for _, w := range append(oneList, severalList...) {
 		assert.NotEmpty(t, holdKeys(w.Holds), "a Hold")

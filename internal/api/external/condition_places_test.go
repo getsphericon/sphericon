@@ -164,9 +164,9 @@ func TestExternalConditionRefusesWhatItsPlaceDoesNotAdmitByItsPath(t *testing.T)
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			edited := env.ExternalVia(t, env.ScopedBearer(t, apitokens.ScopeSegmentsWrite), testhelper.EditBody(func(body map[string]any) {
+			edited := env.ExternalVia(t, env.ScopedBearer(t, apitokens.ScopeSegmentsWrite), externalapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {
 				body["condition"] = testhelper.NestedCondition(t, tc.leaf)
-			}))
+			})))
 
 			_, err := edited.SegmentsCreate(t.Context(), &externalapi.CreateSegmentInput{
 				Name: "Misplaced", Condition: testhelper.ConditionInput[externalapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[]}`),
@@ -204,9 +204,9 @@ func TestExternalRuleConditionRefusesWhatOnlyAnAutomationAdmitsByItsPath(t *test
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			edited := env.ExternalVia(t, env.ScopedBearer(t, apitokens.ScopeAutomationsWrite), testhelper.EditBody(func(body map[string]any) {
+			edited := env.ExternalVia(t, env.ScopedBearer(t, apitokens.ScopeAutomationsWrite), externalapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {
 				body["condition"] = testhelper.NestedCondition(t, tc.leaf)
-			}))
+			})))
 
 			_, err := edited.RulesCreate(t.Context(), &externalapi.CreateRuleInput{
 				Name: "Misplaced", TriggerEvents: testhelper.RuleTriggerInputs[externalapi.RuleTriggerEventInput](t, "checkout"),

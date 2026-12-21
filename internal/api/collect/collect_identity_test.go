@@ -30,9 +30,9 @@ func TestCollectedEventPropertiesKeepTheirJSONValues(t *testing.T) {
 
 	err := env.CollectAcme(t).CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{
 		Events: []collectapi.CollectEventInput{{
-			VisitorId: "dev-props",
+			VisitorID: "dev-props",
 			Action:    "viewed",
-			Properties: collectapi.NewOptNilJsonObject(collectapi.JsonObject{
+			Properties: collectapi.NewOptNilJSONObject(collectapi.JSONObject{
 				"s": jx.Raw(`"x"`), "n": jx.Raw(`2`), "b": jx.Raw(`true`), "o": jx.Raw(`{"k":"v"}`), "l": jx.Raw(`[1]`), "z": jx.Raw(`null`),
 			}),
 		}},
@@ -54,9 +54,9 @@ func TestCollectIdentifyAssertsPhoneAndSubjectID(t *testing.T) {
 	ctx := t.Context()
 
 	_, err := c.CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
-		VisitorId: "dev-phone",
+		VisitorID: "dev-phone",
 		Phone:     collectapi.NewOptNilIdentifyPhone(collectapi.IdentifyPhone("+14155550117")),
-		SubjectId: collectapi.NewOptNilIdentifySubjectId(collectapi.IdentifySubjectId("crm-77")),
+		SubjectID: collectapi.NewOptNilIdentifySubjectID(collectapi.IdentifySubjectID("crm-77")),
 	})
 	require.NoError(t, err)
 
@@ -78,7 +78,7 @@ func TestCollectIdentifyIsScopedToTheKeysWorkspace(t *testing.T) {
 	ctx := t.Context()
 
 	_, err := env.CollectWithKey(t, fixtures.GlobexCollectKey).CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
-		VisitorId: "shared-device",
+		VisitorID: "shared-device",
 		Email:     collectapi.NewOptNilEmailAddress(fixtures.ContactAliceEmail),
 	})
 	require.NoError(t, err)
@@ -95,7 +95,7 @@ func TestCollectIdentifyWithoutAnAliasKeyIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	_, err := env.CollectAcme(t).CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{VisitorId: "dev-anon-only"})
+	_, err := env.CollectAcme(t).CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{VisitorID: "dev-anon-only"})
 	require.Error(t, err, "nothing to identify the visitor by")
 
 	devices, err := env.Unscoped.Visitor.Query().Where(visitor.VisitorID("dev-anon-only")).IDs(ctx)
@@ -103,7 +103,7 @@ func TestCollectIdentifyWithoutAnAliasKeyIsRefused(t *testing.T) {
 	assert.Empty(t, devices, "a refused identify leaves no device behind")
 
 	_, err = env.CollectAcme(t).CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
-		VisitorId: "   ", Email: collectapi.NewOptNilEmailAddress("blank@example.com"),
+		VisitorID: "   ", Email: collectapi.NewOptNilEmailAddress("blank@example.com"),
 	})
 	require.Error(t, err, "a blank visitor id")
 	exists, err := env.Unscoped.Contact.Query().Where(contact.Email("blank@example.com")).Exist(ctx)
@@ -118,10 +118,10 @@ func TestCollectEventsCarryOccurredAtPropertiesAndTheKeysWorkspace(t *testing.T)
 
 	err := env.CollectWithKey(t, fixtures.GlobexCollectKey).CollectEventsCreate(ctx, &collectapi.CollectEventsInput{
 		Events: []collectapi.CollectEventInput{{
-			VisitorId:  "dev-ev",
+			VisitorID:  "dev-ev",
 			Action:     "checkout",
 			OccurredAt: collectapi.NewOptNilTimestamp(collectapi.Timestamp(at)),
-			Properties: collectapi.NewOptNilJsonObject(collectapi.JsonObject{"total": jx.Raw(`12.5`)}),
+			Properties: collectapi.NewOptNilJSONObject(collectapi.JSONObject{"total": jx.Raw(`12.5`)}),
 		}},
 	})
 	require.NoError(t, err)
@@ -147,7 +147,7 @@ func TestCollectEventsStorageFailureIsNotAcknowledged(t *testing.T) {
 
 	err := h.CollectEventsCreate(
 		auth.WithCollectAuth(t.Context(), &auth.CollectAuth{WorkspaceID: fixtures.AcmeID, Scoped: entclient.Core.New(sqlDB).Scoped(fixtures.AcmeID)}),
-		&collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{{VisitorId: "dev", Action: "x"}}},
+		&collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{{VisitorID: "dev", Action: "x"}}},
 	)
 	require.Error(t, err)
 }

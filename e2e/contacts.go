@@ -10,16 +10,16 @@ import (
 
 // ImportContacts upserts a Contact per email through the batch endpoint and returns their ids, in
 // the order of the emails.
-func (w *Workspace) ImportContacts(emails ...string) []externalapi.EntityId {
+func (w *Workspace) ImportContacts(emails ...string) []externalapi.EntityID {
 	w.t.Helper()
 	items := make([]externalapi.UpsertContactInput, len(emails))
 	for i, e := range emails {
 		items[i] = externalapi.UpsertContactInput{Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(e))}
 	}
 	results := w.upsertContacts(items...)
-	ids := make([]externalapi.EntityId, len(results))
+	ids := make([]externalapi.EntityID, len(results))
 	for i := range results {
-		ids[i] = results[i].ContactId.Value
+		ids[i] = results[i].ContactID.Value
 	}
 	return ids
 }

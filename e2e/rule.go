@@ -22,7 +22,7 @@ type Rule struct {
 	Tag string
 	// EnrollIn is the id of an Automation (from PublishAutomation) the Contact is enrolled in;
 	// zero adds no enroll Action.
-	EnrollIn externalapi.EntityId
+	EnrollIn externalapi.EntityID
 	// OptOutOfEverything adds an Action that records an opt-out of everything on email.
 	OptOutOfEverything bool
 	// Condition is the typed tree of a Rule (ADR 0181), written as JSON; empty sends none, and the
@@ -32,7 +32,7 @@ type Rule struct {
 
 // PublishedRule is a Rule the console published, as a later step edits it.
 type PublishedRule struct {
-	ID   siteapi.EntityId
+	ID   siteapi.EntityID
 	Rule Rule
 }
 
@@ -46,7 +46,7 @@ func (w *Workspace) PublishRule(r Rule) PublishedRule {
 		TriggerEvents: []siteapi.RuleTriggerEventInput{{Selection: eventSelection[siteapi.RuleEventSelectionInput](r.TriggerEvent)}},
 		Condition:     w.ruleCondition(r.Condition),
 		Actions:       ruleActions(r),
-	}, siteapi.SiteRulesCreateParams{WorkspaceId: w.workspaceID})
+	}, siteapi.SiteRulesCreateParams{WorkspaceID: w.workspaceID})
 	created := ok[siteapi.SiteRuleResource](w.t, "create rule", res, err)
 	w.requireRuleCondition(r.Condition, created.Draft)
 
@@ -59,14 +59,14 @@ func (w *Workspace) PublishRule(r Rule) PublishedRule {
 func (w *Workspace) EditRuleCondition(p PublishedRule, condition string) {
 	w.t.Helper()
 	ctx := w.t.Context()
-	read, err := w.site.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceId: w.workspaceID, RuleId: p.ID})
+	read, err := w.site.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceID: w.workspaceID, RuleID: p.ID})
 	rule := ok[siteapi.SiteRuleResource](w.t, "read rule", read, err)
 	// The console sends the Rule as it read it, with the Condition it changed.
 	raw, err := rule.MarshalJSON()
 	require.NoError(w.t, err)
 	edit := conditionOf[siteapi.SiteUpdateRuleInput](w.t, string(raw))
 	edit.Condition = conditionOf[siteapi.RuleConditionInput](w.t, condition)
-	res, err := w.site.SiteRulesUpdate(ctx, &edit, siteapi.SiteRulesUpdateParams{WorkspaceId: w.workspaceID, RuleId: p.ID})
+	res, err := w.site.SiteRulesUpdate(ctx, &edit, siteapi.SiteRulesUpdateParams{WorkspaceID: w.workspaceID, RuleID: p.ID})
 	edited := ok[siteapi.SiteRuleResource](w.t, "edit rule", res, err)
 	w.requireRuleCondition(condition, edited.Draft)
 
@@ -76,7 +76,7 @@ func (w *Workspace) EditRuleCondition(p PublishedRule, condition string) {
 // publishRule publishes the Rule's draft and checks that the Rule is active.
 func (w *Workspace) publishRule(r *siteapi.SiteRuleResource) {
 	w.t.Helper()
-	params := siteapi.SiteRulesPublishParams{WorkspaceId: w.workspaceID, RuleId: r.ID}
+	params := siteapi.SiteRulesPublishParams{WorkspaceID: w.workspaceID, RuleID: r.ID}
 	published, err := w.site.SiteRulesPublish(w.t.Context(), &siteapi.RevisionInput{Revision: r.Revision}, params)
 	got := ok[siteapi.SiteRuleResource](w.t, "publish rule", published, err)
 	require.Equal(w.t, siteapi.RuleActivityStateActive, got.ActivityState)
@@ -89,7 +89,7 @@ func ruleActions(r Rule) []siteapi.SiteRuleActionInput {
 	if r.EnrollIn != "" {
 		actions = append(actions, siteapi.SiteRuleActionInput{
 			Type:         siteapi.RuleActionTypeEnroll,
-			AutomationId: siteapi.NewOptNilEntityId(siteapi.EntityId(r.EnrollIn)),
+			AutomationID: siteapi.NewOptNilEntityID(siteapi.EntityID(r.EnrollIn)),
 		})
 	}
 	if r.OptOutOfEverything {
@@ -125,30 +125,30 @@ func (w *Workspace) requireRuleCondition(condition string, draft siteapi.NilSite
 // Contact with this email, then records the action for that visitor, through /collect.
 func (w *Workspace) Visit(email, action string) {
 	w.t.Helper()
-	w.visit(email, action, collectapi.OptNilJsonObject{})
+	w.visit(email, action, collectapi.OptNilJSONObject{})
 }
 
 // VisitWith is Visit of an action that carries properties, a JSON object.
 func (w *Workspace) VisitWith(email, action, properties string) {
 	w.t.Helper()
-	var props collectapi.JsonObject
+	var props collectapi.JSONObject
 	require.NoError(w.t, json.Unmarshal([]byte(properties), &props), "the properties are a JSON object")
-	w.visit(email, action, collectapi.NewOptNilJsonObject(props))
+	w.visit(email, action, collectapi.NewOptNilJSONObject(props))
 }
 
 // visit identifies the visitor and records the action with its properties, if any.
-func (w *Workspace) visit(email, action string, properties collectapi.OptNilJsonObject) {
+func (w *Workspace) visit(email, action string, properties collectapi.OptNilJSONObject) {
 	w.t.Helper()
 	ctx := w.t.Context()
 	visitor := "visitor-" + uniq()
 	_, err := w.collect.CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
-		VisitorId: visitor,
+		VisitorID: visitor,
 		Email:     collectapi.NewOptNilEmailAddress(collectapi.EmailAddress(email)),
 	})
 	require.NoError(w.t, err, "identify visitor")
 
 	err = w.collect.CollectEventsCreate(ctx, &collectapi.CollectEventsInput{
-		Events: []collectapi.CollectEventInput{{VisitorId: visitor, Action: action, Properties: properties}},
+		Events: []collectapi.CollectEventInput{{VisitorID: visitor, Action: action, Properties: properties}},
 	})
 	require.NoError(w.t, err, "collect event")
 }

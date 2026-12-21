@@ -3,6 +3,7 @@
 package externalapi
 
 import (
+	"context"
 	"net/http"
 	"strings"
 
@@ -75,6 +76,7 @@ type serverConfig struct {
 	Prefix             string
 	Middleware         Middleware
 	MaxMultipartMemory int64
+	Docs               *docsRouter
 }
 
 // ServerOption is server config option.
@@ -176,7 +178,12 @@ func (cfg serverConfig) baseServer() (s baseServer, err error) {
 
 type clientConfig struct {
 	otelConfig
-	Client ht.Client
+	// A list of callbacks for modifying requests which are generated before sending over
+	// the network.
+	RequestEditors []RequestEditor
+	// A list of callbacks for modifying response.
+	ResponseEditors []ResponseEditor
+	Client          ht.Client
 }
 
 // ClientOption is client config option.
@@ -272,6 +279,28 @@ func WithClient(client ht.Client) ClientOption {
 	})
 }
 
+// RequestEditor is the function signature for the RequestEditor callback function
+type RequestEditor func(ctx context.Context, req *http.Request) error
+
+// ResponseEditor is the function signature for the ResponseEditor callback function
+type ResponseEditor func(ctx context.Context, resp *http.Response) error
+
+// WithRequestEditor allows setting up a callback function, which will be
+// called right before sending the request. This can be used to mutate the request.
+func WithRequestEditor(fn RequestEditor) ClientOption {
+	return optionFunc[clientConfig](func(cfg *clientConfig) {
+		cfg.RequestEditors = append(cfg.RequestEditors, fn)
+	})
+}
+
+// WithResponseEditor allows setting up a callback function, which will be
+// called right after receiving the response. This can be used to mutate the response.
+func WithResponseEditor(fn ResponseEditor) ClientOption {
+	return optionFunc[clientConfig](func(cfg *clientConfig) {
+		cfg.ResponseEditors = append(cfg.ResponseEditors, fn)
+	})
+}
+
 // WithNotFound specifies Not Found handler to use.
 func WithNotFound(notFound http.HandlerFunc) ServerOption {
 	return optionFunc[serverConfig](func(cfg *serverConfig) {
@@ -326,6 +355,47 @@ func WithMaxMultipartMemory(max int64) ServerOption {
 	return optionFunc[serverConfig](func(cfg *serverConfig) {
 		if max > 0 {
 			cfg.MaxMultipartMemory = max
+		}
+	})
+}
+
+// docsRouter mounts docsHandler under a path prefix.
+type docsRouter struct {
+	prefix  string
+	handler docsHandler
+}
+
+// serve handles given path (with the server path prefix already cut).
+//
+// It returns false if the path is not a documentation path.
+func (d *docsRouter) serve(w http.ResponseWriter, r *http.Request, elem string) bool {
+	rest, ok := strings.CutPrefix(elem, d.prefix)
+	if !ok || (rest != "" && rest[0] != '/') {
+		return false
+	}
+	if !d.handler.match(rest) {
+		return false
+	}
+	return d.handler.serve(w, r, rest)
+}
+
+// WithDocs serves the embedded OpenAPI document under given
+// path prefix (relative to the prefix set by WithPathPrefix):
+//
+//	<prefix>/openapi.json  OpenAPI document encoded as JSON
+//	<prefix>/openapi.yaml  OpenAPI document encoded as YAML
+//
+// Documentation paths are matched before API routes and bypass Middleware.
+// An empty prefix mounts the documentation at the server root.
+func WithDocs(prefix string, opts ...DocsOption) ServerOption {
+	return optionFunc[serverConfig](func(cfg *serverConfig) {
+		prefix = strings.TrimSuffix(prefix, "/")
+		if prefix != "" && !strings.HasPrefix(prefix, "/") {
+			prefix = "/" + prefix
+		}
+		cfg.Docs = &docsRouter{
+			prefix:  prefix,
+			handler: newDocsHandler(false, opts...),
 		}
 	})
 }

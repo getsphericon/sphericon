@@ -18,30 +18,30 @@ func TestSiteMalformedIDIsABadRequest(t *testing.T) {
 	ctx := t.Context()
 	for _, bad := range []string{"abc", "99999999999999999999", "1.5", "AAAAAAAAAAAAAAAAAAAAAA"} {
 		t.Run(bad, func(t *testing.T) {
-			c := env.SiteActorVia(t, fixtures.OwnerJohnEmail, testhelper.RewriteURL(testhelper.ID(123456789), bad))
+			c := env.SiteActorVia(t, fixtures.OwnerJohnEmail, siteapi.WithRequestEditor(testhelper.RewriteURL(testhelper.ID(123456789), bad)))
 
-			_, err := c.SiteContactsGet(ctx, siteapi.SiteContactsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: testhelper.EID[siteapi.EntityId](123456789)})
+			_, err := c.SiteContactsGet(ctx, siteapi.SiteContactsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ContactID: testhelper.EID[siteapi.EntityID](123456789)})
 			testhelper.SiteRefusal(t, err, http.StatusBadRequest, bad)
 
-			_, err = c.SiteEventsList(ctx, siteapi.SiteEventsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](123456789))})
+			_, err = c.SiteEventsList(ctx, siteapi.SiteEventsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ContactID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](123456789))})
 			testhelper.SiteRefusal(t, err, http.StatusBadRequest, "a malformed contactId query is refused: %s", bad)
 		})
 	}
 }
 
-// An id the EntityId pattern does not admit, though it parses as an int64, is refused the same way:
+// An id the EntityID pattern does not admit, though it parses as an int64, is refused the same way:
 // zero, a negative, a sign, leading zeros and a nineteenth digit.
 func TestSiteEntityIDOutsideItsPatternIsABadRequest(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	for _, bad := range []string{"0", "-1", "+7", "007", "1000000000000000000"} {
 		t.Run(bad, func(t *testing.T) {
-			c := env.SiteActorVia(t, fixtures.OwnerJohnEmail, testhelper.RewriteURL(testhelper.ID(123456789), bad))
+			c := env.SiteActorVia(t, fixtures.OwnerJohnEmail, siteapi.WithRequestEditor(testhelper.RewriteURL(testhelper.ID(123456789), bad)))
 
-			_, err := c.SiteContactsGet(ctx, siteapi.SiteContactsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: testhelper.EID[siteapi.EntityId](123456789)})
+			_, err := c.SiteContactsGet(ctx, siteapi.SiteContactsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ContactID: testhelper.EID[siteapi.EntityID](123456789)})
 			testhelper.SiteRefusal(t, err, http.StatusBadRequest, bad)
 
-			_, err = c.SiteEventsList(ctx, siteapi.SiteEventsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](123456789))})
+			_, err = c.SiteEventsList(ctx, siteapi.SiteEventsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ContactID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](123456789))})
 			testhelper.SiteRefusal(t, err, http.StatusBadRequest, "a contactId query outside the pattern is refused: %s", bad)
 		})
 	}

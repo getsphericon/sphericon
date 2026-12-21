@@ -13,7 +13,7 @@ import (
 // they parse as an int64: zero, a negative, a sign or leading zeros, and a nineteenth digit.
 var outsideEntityID = []string{"0", "-1", "+7", "007", "1000000000000000000"}
 
-// An id outside the EntityId pattern is refused with a 400 problem before a handler runs: in a
+// An id outside the EntityID pattern is refused with a 400 problem before a handler runs: in a
 // path, in a query and in a request body. The typed client cannot spell one, so each call carries a
 // sentinel that is swapped on the wire.
 func TestExternalEntityIDOutsideItsPatternIsABadRequest(t *testing.T) {
@@ -22,22 +22,22 @@ func TestExternalEntityIDOutsideItsPatternIsABadRequest(t *testing.T) {
 	bearer := env.ScopedBearer(t, apitokens.Scopes...)
 	for _, bad := range outsideEntityID {
 		t.Run("path/"+bad, func(t *testing.T) {
-			c := env.ExternalVia(t, bearer, testhelper.RewriteURL(testhelper.ID(123456789), bad))
-			_, err := c.ContactsGet(ctx, externalapi.ContactsGetParams{ContactId: entityIDString(123456789)})
+			c := env.ExternalVia(t, bearer, externalapi.WithRequestEditor(testhelper.RewriteURL(testhelper.ID(123456789), bad)))
+			_, err := c.ContactsGet(ctx, externalapi.ContactsGetParams{ContactID: entityIDString(123456789)})
 			testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 		})
 		t.Run("query/"+bad, func(t *testing.T) {
-			c := env.ExternalVia(t, bearer, testhelper.RewriteURL(testhelper.ID(123456789), bad))
+			c := env.ExternalVia(t, bearer, externalapi.WithRequestEditor(testhelper.RewriteURL(testhelper.ID(123456789), bad)))
 			_, err := c.SkippedEntriesList(ctx, externalapi.SkippedEntriesListParams{
-				AutomationId: entityIDString(1),
-				ContactId:    externalapi.NewOptEntityId(entityIDString(123456789)),
+				AutomationID: entityIDString(1),
+				ContactID:    externalapi.NewOptEntityID(entityIDString(123456789)),
 			})
 			testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 		})
 		t.Run("body/"+bad, func(t *testing.T) {
-			c := env.ExternalVia(t, bearer, testhelper.EditBody(func(body map[string]any) { body["segmentId"] = bad }))
-			_, err := c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentId: entityIDString(1)},
-				externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(1)), BroadcastId: entityIDString(1)})
+			c := env.ExternalVia(t, bearer, externalapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) { body["segmentId"] = bad })))
+			_, err := c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentID: entityIDString(1)},
+				externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(1)), BroadcastID: entityIDString(1)})
 			testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 		})
 	}

@@ -20,9 +20,9 @@ func TestTrackerEventsAreCountedReceivedAndWritten(t *testing.T) {
 	env := testhelper.Setup(t)
 	metricstest.StartMetrics(t)
 
-	repeated := collectapi.CollectEventInput{VisitorId: "v-1", Action: "page_view", ClientEventId: collectapi.NewOptNilClientEventId("evt-1")}
+	repeated := collectapi.CollectEventInput{VisitorID: "v-1", Action: "page_view", ClientEventID: collectapi.NewOptNilClientEventID("evt-1")}
 	err := env.CollectAcme(t).CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{
-		Events: []collectapi.CollectEventInput{{VisitorId: "v-1", Action: "page_view"}, repeated, repeated},
+		Events: []collectapi.CollectEventInput{{VisitorID: "v-1", Action: "page_view"}, repeated, repeated},
 	})
 	require.NoError(t, err)
 
@@ -39,7 +39,7 @@ func TestARefusedTrackerBatchIsCountedWithItsReason(t *testing.T) {
 	metricstest.StartMetrics(t)
 
 	err := env.CollectAcme(t).CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{
-		Events: []collectapi.CollectEventInput{{VisitorId: "v-1", Action: "page_view"}, {VisitorId: "v-1", Action: systemevent.EmailOpened}},
+		Events: []collectapi.CollectEventInput{{VisitorID: "v-1", Action: "page_view"}, {VisitorID: "v-1", Action: systemevent.EmailOpened}},
 	})
 	require.Error(t, err)
 
@@ -58,10 +58,10 @@ func TestTrackerIdentifyIsCountedWrittenRefusedAndAsAContactWrite(t *testing.T) 
 	c := env.CollectAcme(t)
 
 	_, err := c.CollectIdentifyCreate(t.Context(), &collectapi.CollectIdentifyInput{
-		VisitorId: "dev-1", Email: collectapi.NewOptNilEmailAddress("new-visitor@example.com"),
+		VisitorID: "dev-1", Email: collectapi.NewOptNilEmailAddress("new-visitor@example.com"),
 	})
 	require.NoError(t, err)
-	_, err = c.CollectIdentifyCreate(t.Context(), &collectapi.CollectIdentifyInput{VisitorId: "dev-2"})
+	_, err = c.CollectIdentifyCreate(t.Context(), &collectapi.CollectIdentifyInput{VisitorID: "dev-2"})
 	require.Error(t, err)
 
 	value := metricstest.ScrapeMetrics(t).Reader(t)

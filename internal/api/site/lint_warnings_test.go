@@ -65,7 +65,7 @@ func TestSiteTemplateSaveReturnsWarningsAndStoresTheContent(t *testing.T) {
 	created, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
 		Purpose: siteapi.TemplatePurposeMarketing,
 		Name:    "Warned", Subject: siteapi.NewOptString("Hi"), Doc: hiddenBlocks(t),
-	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	}, siteapi.SiteTemplatesCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 
 	got := findings(created.Warnings)
@@ -84,7 +84,7 @@ func TestSiteTemplateSaveRefusesOnlyWhatCannotRender(t *testing.T) {
 	_, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
 		Purpose: siteapi.TemplatePurposeMarketing,
 		Name:    "Broken", Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("{% if %}")),
-	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	}, siteapi.SiteTemplatesCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	_, lookupErr := env.DB.Scoped(fixtures.AcmeID).EmailTemplate().Query().Where(emailtemplate.Name("Broken")).Only(ctx)
 	assert.True(t, ent.IsNotFound(lookupErr))
@@ -98,8 +98,8 @@ func TestSiteBroadcastSaveReturnsWarnings(t *testing.T) {
 	created, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
 		Name:      "Warned",
 		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Hi"), Doc: hiddenEmailDocument(t)}),
-		SegmentId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.SegmentAllContactsAcmeID)),
-	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+		SegmentID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.SegmentAllContactsAcmeID)),
+	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 	res := created
 	got := findings(res.Warnings)
@@ -108,7 +108,7 @@ func TestSiteBroadcastSaveReturnsWarnings(t *testing.T) {
 	// A write that changes the subject alone lints what is stored.
 	updated, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(res.ID), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.Content.Subject = "Hello"
-	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: res.ID})
+	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: res.ID})
 	require.NoError(t, err)
 	upd := updated
 	hidden := findings(upd.Warnings)[siteapi.LintCodeHiddenCharacters]
@@ -122,7 +122,7 @@ func TestSiteTemplateSaveOfACleanMessageHasNoWarnings(t *testing.T) {
 	created, err := c.SiteTemplatesCreate(t.Context(), &siteapi.SiteCreateTemplateInput{
 		Purpose: siteapi.TemplatePurposeMarketing,
 		Name:    "Clean", Doc: testhelper.SiteBlocks(t, withFooter(testhelper.ParagraphBlocks("Hi"))),
-	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	}, siteapi.SiteTemplatesCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 	res := created
 	assert.Empty(t, res.Warnings)
@@ -136,11 +136,11 @@ func TestSiteTemplateReadReturnsWarnings(t *testing.T) {
 	created, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
 		Purpose: siteapi.TemplatePurposeMarketing,
 		Name:    "Warned", Subject: siteapi.NewOptString("Hi"), Doc: hiddenBlocks(t),
-	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	}, siteapi.SiteTemplatesCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 
 	// The editor opened later shows what a save would answer.
-	got, err := c.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), TemplateId: created.ID})
+	got, err := c.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), TemplateID: created.ID})
 	require.NoError(t, err)
 	hidden := findings(got.Warnings)[siteapi.LintCodeHiddenCharacters]
 	assert.Equal(t, hiddenWarning, hidden)
@@ -154,11 +154,11 @@ func TestSiteBroadcastDraftReadReturnsWarningsAndSchedules(t *testing.T) {
 	created, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
 		Name:      "Warned",
 		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Hi"), Doc: hiddenEmailDocument(t)}),
-		SegmentId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.SegmentAllContactsAcmeID)),
-	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+		SegmentID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.SegmentAllContactsAcmeID)),
+	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 
-	got, err := c.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: created.ID})
+	got, err := c.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: created.ID})
 	require.NoError(t, err)
 	hidden := findings(got.Warnings)[siteapi.LintCodeHiddenCharacters]
 	assert.Equal(t, hiddenWarning, hidden)
@@ -167,7 +167,7 @@ func TestSiteBroadcastDraftReadReturnsWarningsAndSchedules(t *testing.T) {
 	scheduled, err := c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{
 		Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(created.ID))),
 		Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour)),
-	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: created.ID})
+	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: created.ID})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.BroadcastSendStateScheduled, scheduled.SendState)
 }
@@ -176,7 +176,7 @@ func TestSiteAutomationSaveReturnsTheWarningsOfEachEmailStep(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	ws := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	ws := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	const warned, clean, nested = "6f1c1f6e-8d0a-4c2e-9a54-1d3b2f6a7c01", "6f1c1f6e-8d0a-4c2e-9a54-1d3b2f6a7c02", "6f1c1f6e-8d0a-4c2e-9a54-1d3b2f6a7c03"
 
 	created, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
@@ -184,15 +184,15 @@ func TestSiteAutomationSaveReturnsTheWarningsOfEachEmailStep(t *testing.T) {
 		Name:       "Warned",
 		Trigger:    testhelper.SiteTrigger(systemevent.ContactCreated),
 		Steps: testhelper.SitePathEdit(
-			siteapi.EmailStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(uuid.MustParse(warned))), Subject: "Hi", Doc: testhelper.SiteBlocks(t, withFooter(testhelper.ParagraphBlocks(hiddenText)))},
+			siteapi.EmailStepInput{ID: siteapi.NewOptStepID(siteapi.StepID(uuid.MustParse(warned))), Subject: "Hi", Doc: testhelper.SiteBlocks(t, withFooter(testhelper.ParagraphBlocks(hiddenText)))},
 			siteapi.WaitStepInput{Seconds: 3600},
-			siteapi.EmailStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(uuid.MustParse(clean))), Subject: "Again", Doc: testhelper.SiteBlocks(t, withFooter(testhelper.ParagraphBlocks("Hi")))},
+			siteapi.EmailStepInput{ID: siteapi.NewOptStepID(siteapi.StepID(uuid.MustParse(clean))), Subject: "Again", Doc: testhelper.SiteBlocks(t, withFooter(testhelper.ParagraphBlocks("Hi")))},
 			testhelper.SiteSplit(t, `{"type":"split","paths":[`+
 				`{"weight":50,"steps":[{"type":"email","id":"`+nested+`","subject":"A","doc":`+
 				`[{"type":"paragraph","content":[{"type":"text","text":"Gi\u2060ft","styles":{}}]},`+footerParagraph+`]}]},`+
 				`{"weight":50,"steps":[]}]}`),
 		),
-	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: ws})
+	}, siteapi.SiteAutomationsCreateParams{WorkspaceID: ws})
 	require.NoError(t, err)
 
 	byStep := stepFindings(created.Warnings)
@@ -204,21 +204,21 @@ func TestSiteAutomationSaveReturnsTheWarningsOfEachEmailStep(t *testing.T) {
 	// A rename lints what the draft holds, and so does a read.
 	updated, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
 		Name: siteapi.NewOptName("Renamed"),
-	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: ws, AutomationId: created.ID})
+	}, siteapi.SiteAutomationsUpdateParams{WorkspaceID: ws, AutomationID: created.ID})
 	require.NoError(t, err)
 	afterRename := stepFindings(updated.Warnings)
 	assert.Equal(t, byStep, afterRename)
-	got, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: ws, AutomationId: created.ID})
+	got, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceID: ws, AutomationID: created.ID})
 	require.NoError(t, err)
 	readWarnings := stepFindings(got.Warnings)
 	assert.Equal(t, byStep, readWarnings)
 
 	// Warnings never block a Publish; the live version is linted once there is no draft.
 	published, err := c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, testhelper.Key(created.ID)))},
-		siteapi.SiteAutomationsPublishParams{WorkspaceId: ws, AutomationId: created.ID})
+		siteapi.SiteAutomationsPublishParams{WorkspaceID: ws, AutomationID: created.ID})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.AutomationActivityStateActive, published.ActivityState)
-	got, err = c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: ws, AutomationId: created.ID})
+	got, err = c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceID: ws, AutomationID: created.ID})
 	require.NoError(t, err)
 	liveWarnings := stepFindings(got.Warnings)
 	assert.Equal(t, byStep, liveWarnings)
@@ -232,7 +232,7 @@ func TestSiteAutomationSaveRefusesAnEmailStepThatCannotRender(t *testing.T) {
 		Name:    "Broken",
 		Trigger: testhelper.SiteTrigger(systemevent.ContactCreated),
 		Steps:   testhelper.SitePathEdit(siteapi.EmailStepInput{Subject: "Hi", Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("{% if %}"))}),
-	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	}, siteapi.SiteAutomationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
 
@@ -240,7 +240,7 @@ func TestSiteAutomationSaveRefusesAnEmailStepThatCannotRender(t *testing.T) {
 func stepFindings(list []siteapi.AutomationStepWarnings) map[string]map[siteapi.LintCode][]string {
 	got := map[string]map[siteapi.LintCode][]string{}
 	for _, s := range list {
-		got[uuid.UUID(s.StepId).String()] = findings(s.Warnings)
+		got[uuid.UUID(s.StepID).String()] = findings(s.Warnings)
 	}
 	return got
 }
@@ -250,7 +250,7 @@ func stepFindings(list []siteapi.AutomationStepWarnings) map[string]map[siteapi.
 func TestSiteTransactionalTemplateHasNoFooterWarnings(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteTemplatesCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}
+	params := siteapi.SiteTemplatesCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
 
 	receipt, err := c.SiteTemplatesCreate(t.Context(), &siteapi.SiteCreateTemplateInput{
 		Purpose: siteapi.TemplatePurposeTransactional, Name: "Receipt", Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("Thanks")),
@@ -263,7 +263,7 @@ func TestSiteTransactionalTemplateHasNoFooterWarnings(t *testing.T) {
 
 	assert.Empty(t, receipt.Warnings)
 	assert.NotEmpty(t, findings(campaign.Warnings)[siteapi.LintCodeMissingUnsubscribeURL])
-	read, err := c.SiteTemplatesGet(t.Context(), siteapi.SiteTemplatesGetParams{WorkspaceId: params.WorkspaceId, TemplateId: receipt.ID})
+	read, err := c.SiteTemplatesGet(t.Context(), siteapi.SiteTemplatesGetParams{WorkspaceID: params.WorkspaceID, TemplateID: receipt.ID})
 	require.NoError(t, err)
 	assert.Empty(t, read.Warnings)
 }

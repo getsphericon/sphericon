@@ -30,11 +30,11 @@ func draftHosts(hosts []siteapi.ReviewHost) []reviewedHost {
 
 // slackStep is the Notify Slack Automation's live HTTP step as an edit keeps it: its id and header
 // name resent, its URL, header value and secret left to the stored ones.
-var slackStep = siteapi.HttpStepInput{
-	ID:      siteapi.NewOptStepId(siteapi.StepId(uuid.MustParse("01900000-0000-0000-0000-000000000001"))),
+var slackStep = siteapi.HTTPStepInput{
+	ID:      siteapi.NewOptStepID(siteapi.StepID(uuid.MustParse("01900000-0000-0000-0000-000000000001"))),
 	Name:    "notify",
 	Body:    `{"text": "New signup: {{ first_name }} {{ last_name }}"}`,
-	Headers: []siteapi.AutomationHttpHeaderInput{{Name: "Authorization"}},
+	Headers: []siteapi.AutomationHTTPHeaderInput{{Name: "Authorization"}},
 }
 
 // editSlackSteps writes the steps of the Notify Slack Automation's draft in the app, as its Owner.
@@ -45,7 +45,7 @@ func editSlackSteps(t *testing.T, env *testhelper.TestEnv, steps ...any) {
 	// test writes: the Automation draft edit is the operation under test: every caller asserts the hosts the review lists or the publish confirms
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
 		Steps: testhelper.SitePathEdit(steps...),
-	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: testhelper.EID[siteapi.EntityId](id)})
+	}, siteapi.SiteAutomationsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), AutomationID: testhelper.EID[siteapi.EntityID](id)})
 	require.NoError(t, err)
 }
 
@@ -54,7 +54,7 @@ func editSlackSteps(t *testing.T, env *testhelper.TestEnv, steps ...any) {
 // to hooks.slack.com and no draft.
 func TestAnHTTPStepTheDraftAddsShowsOnlyItsHost(t *testing.T) {
 	env := testhelper.Setup(t)
-	editSlackSteps(t, env, slackStep, siteapi.HttpStepInput{
+	editSlackSteps(t, env, slackStep, siteapi.HTTPStepInput{
 		Name: "orders", Body: `{}`, URL: siteapi.NewOptString("https://API.shopfront.io:8443/v1/orders?key=s3cret"),
 	})
 
@@ -94,10 +94,10 @@ func editRuleActions(t *testing.T, env *testhelper.TestEnv, id int64, actions ..
 	t.Helper()
 	ctx := t.Context()
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	edit := ruleEdit(t, c, testhelper.EID[siteapi.EntityId](id))
+	edit := ruleEdit(t, c, testhelper.EID[siteapi.EntityID](id))
 	edit.Actions = lo.Map(actions, func(a siteapi.SiteRuleActionInput, _ int) siteapi.SiteRuleActionEdit { return actionEdit(a) })
 	// test writes: the Rule draft edit is the operation under test: both callers assert the host the review lists or the publish makes known
-	_, err := c.SiteRulesUpdate(ctx, &edit, siteapi.SiteRulesUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), RuleId: testhelper.EID[siteapi.EntityId](id)})
+	_, err := c.SiteRulesUpdate(ctx, &edit, siteapi.SiteRulesUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), RuleID: testhelper.EID[siteapi.EntityID](id)})
 	require.NoError(t, err)
 }
 
@@ -131,7 +131,7 @@ func editWelcomeSteps(t *testing.T, env *testhelper.TestEnv, steps ...any) {
 	// test writes: the Automation draft edit is the operation under test: the caller asserts the hosts the review lists for its SMS and Telegram steps
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
 		Steps: testhelper.SitePathEdit(steps...),
-	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: testhelper.EID[siteapi.EntityId](id)})
+	}, siteapi.SiteAutomationsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), AutomationID: testhelper.EID[siteapi.EntityID](id)})
 	require.NoError(t, err)
 }
 
@@ -156,13 +156,13 @@ func TestAnEmailStepsLinkToANewHostIsListedNew(t *testing.T) {
 func TestTheSMSAndTelegramStepsOfADraftListTheirHosts(t *testing.T) {
 	env := testhelper.Setup(t)
 	editWelcomeSteps(t, env,
-		siteapi.SmsStepInput{
+		siteapi.SMSStepInput{
 			Text:          "Sale: https://shop.shopfront.io/sale",
-			IntegrationId: siteapi.NewOptNilEntityId(testhelper.EID[siteapi.EntityId](fixtures.IntegrationAcmeSmsID)),
+			IntegrationID: siteapi.NewOptNilEntityID(testhelper.EID[siteapi.EntityID](fixtures.IntegrationAcmeSmsID)),
 		},
 		siteapi.TelegramStepInput{
 			Text:     `The <a href="https://learn.shopfront.io/sql">course</a>`,
-			ImageUrl: siteapi.NewOptString("https://cdn.shopfront.io/cover.png"),
+			ImageURL: siteapi.NewOptString("https://cdn.shopfront.io/cover.png"),
 			Buttons:  []siteapi.TelegramButtonInput{{Label: "Enroll", URL: "https://enroll.shopfront.io/sql"}},
 		})
 
@@ -192,7 +192,7 @@ func TestPublishInTheAppMakesTheDraftsHostsKnown(t *testing.T) {
 
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAutomationsPublish(ctx,
 		&siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, id))},
-		siteapi.SiteAutomationsPublishParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: testhelper.EID[siteapi.EntityId](id)})
+		siteapi.SiteAutomationsPublishParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), AutomationID: testhelper.EID[siteapi.EntityID](id)})
 	require.NoError(t, err)
 
 	known := knownToABroadcast(t, env, int64(fixtures.BroadcastReviewNewsApiID))
@@ -206,13 +206,13 @@ func TestPublishConfirmsOnlyTheHostsTheReviewListed(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	id := int64(fixtures.AutomationNotifySlackID)
-	editSlackSteps(t, env, slackStep, siteapi.HttpStepInput{
+	editSlackSteps(t, env, slackStep, siteapi.HTTPStepInput{
 		Name: "orders", Body: `{}`, URL: siteapi.NewOptString("https://api.shopfront.io/v1/orders?key=s3cret"),
 	})
 
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAutomationsPublish(ctx,
 		&siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, id))},
-		siteapi.SiteAutomationsPublishParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: testhelper.EID[siteapi.EntityId](id)})
+		siteapi.SiteAutomationsPublishParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), AutomationID: testhelper.EID[siteapi.EntityID](id)})
 	require.NoError(t, err)
 
 	known := knownToABroadcast(t, env, int64(fixtures.BroadcastReviewSlackApiID))
@@ -245,7 +245,7 @@ func TestPublishByATokenOrAnAgentConnectionMakesNoHostKnown(t *testing.T) {
 
 			// test writes: the external publish is the operation under test: which hosts it makes known
 			_, err := env.ExternalWithToken(t, tc.bearer(env)).AutomationsPublish(ctx,
-				externalapi.AutomationsPublishParams{AutomationId: testhelper.EID[externalapi.EntityId](id), IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, id))})
+				externalapi.AutomationsPublishParams{AutomationID: testhelper.EID[externalapi.EntityID](id), IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, id))})
 			require.NoError(t, err)
 
 			known := knownToABroadcast(t, env, int64(fixtures.BroadcastReviewNewsApiID))
@@ -265,7 +265,7 @@ func TestPublishOfARuleInTheAppMakesItsHTTPHostKnown(t *testing.T) {
 
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteRulesPublish(ctx,
 		&siteapi.RevisionInput{Revision: siteapi.Revision(env.RuleRevision(ctx, t, id))},
-		siteapi.SiteRulesPublishParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), RuleId: testhelper.EID[siteapi.EntityId](id)})
+		siteapi.SiteRulesPublishParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), RuleID: testhelper.EID[siteapi.EntityID](id)})
 	require.NoError(t, err)
 
 	known := knownToABroadcast(t, env, int64(fixtures.BroadcastReviewCrmShopID))

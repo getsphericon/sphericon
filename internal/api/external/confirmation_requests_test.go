@@ -44,7 +44,7 @@ func requesterOf(t *testing.T, env *testhelper.TestEnv, workspaceID int64) *exte
 func askConfirmation(t *testing.T, c *externalapi.Client, contactID int64) (*externalapi.ConfirmationRequestResult, error) {
 	t.Helper()
 	// test writes: the confirmation request through /api is the operation under test: every caller asserts its answer, its refusal or the mail it sends
-	return c.ConfirmationRequestsCreate(t.Context(), externalapi.ConfirmationRequestsCreateParams{ContactId: entityIDString(contactID)})
+	return c.ConfirmationRequestsCreate(t.Context(), externalapi.ConfirmationRequestsCreateParams{ContactID: entityIDString(contactID)})
 }
 
 // An unconfirmed Contact of a Workspace that requires confirmed opt-in gets one confirmation email

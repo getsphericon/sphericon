@@ -8,17 +8,17 @@ import (
 )
 
 func (h *Handlers) SiteEventSourcesEnable(ctx context.Context, params siteapi.SiteEventSourcesEnableParams) error {
-	return h.EventSources.SetEnabled(ctx, workspaceScope(ctx), resources.EntityKey(params.InputId), true)
+	return h.EventSources.SetEnabled(ctx, workspaceScope(ctx), resources.EntityKey(params.InputID), true)
 }
 
 func (h *Handlers) SiteEventSourcesDisable(ctx context.Context, params siteapi.SiteEventSourcesDisableParams) error {
-	return h.EventSources.SetEnabled(ctx, workspaceScope(ctx), resources.EntityKey(params.InputId), false)
+	return h.EventSources.SetEnabled(ctx, workspaceScope(ctx), resources.EntityKey(params.InputID), false)
 }
 
 func (h *Handlers) SiteEventSourcesArchive(ctx context.Context, params siteapi.SiteEventSourcesArchiveParams) error {
-	return h.EventSources.Archive(ctx, workspaceScope(ctx), resources.EntityKey(params.InputId))
+	return h.EventSources.Archive(ctx, workspaceScope(ctx), resources.EntityKey(params.InputID))
 }
 
 func (h *Handlers) SiteEventSourcesUnarchive(ctx context.Context, params siteapi.SiteEventSourcesUnarchiveParams) error {
-	return h.EventSources.Unarchive(ctx, workspaceScope(ctx), resources.EntityKey(params.InputId))
+	return h.EventSources.Unarchive(ctx, workspaceScope(ctx), resources.EntityKey(params.InputID))
 }

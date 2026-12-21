@@ -38,7 +38,7 @@ func TestExternalBroadcastRefusesAPropertyTheContractDoesNotDeclare(t *testing.T
 			env := testhelper.Setup(t)
 			ctx := t.Context()
 			c := env.ExternalScoped(t, authorScopes...)
-			edited := env.ExternalVia(t, env.ScopedBearer(t, authorScopes...), testhelper.EditBody(tc.edit))
+			edited := env.ExternalVia(t, env.ScopedBearer(t, authorScopes...), externalapi.WithRequestEditor(testhelper.EditBody(tc.edit)))
 			before, err := c.BroadcastsList(ctx, externalapi.BroadcastsListParams{})
 			require.NoError(t, err)
 
@@ -46,7 +46,7 @@ func TestExternalBroadcastRefusesAPropertyTheContractDoesNotDeclare(t *testing.T
 			_, err = testhelper.CreateEmailBroadcast(ctx, edited, &externalapi.CreateEmailBroadcastInput{
 				Name:      "Typo",
 				Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("Hello")}),
-				SegmentId: externalapi.NewOptEntityId(entityIDString(fixtures.SegmentAllContactsAcmeID)),
+				SegmentID: externalapi.NewOptEntityID(entityIDString(fixtures.SegmentAllContactsAcmeID)),
 			})
 
 			after, listErr := c.BroadcastsList(ctx, externalapi.BroadcastsListParams{})
@@ -66,9 +66,9 @@ func TestExternalSegmentRefusesAPropertyNestedInItsCondition(t *testing.T) {
 	ctx := t.Context()
 	scopes := []apitokens.Scope{apitokens.ScopeSegmentsRead, apitokens.ScopeSegmentsWrite}
 	c := env.ExternalScoped(t, scopes...)
-	edited := env.ExternalVia(t, env.ScopedBearer(t, scopes...), testhelper.EditBody(func(body map[string]any) {
+	edited := env.ExternalVia(t, env.ScopedBearer(t, scopes...), externalapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {
 		body["condition"].(map[string]any)["negate"] = true
-	}))
+	})))
 	before, err := c.SegmentsList(ctx, externalapi.SegmentsListParams{})
 	require.NoError(t, err)
 
@@ -96,15 +96,15 @@ func TestExternalOpenMapsTakeAnyKey(t *testing.T) {
 	upserted, upsertErr := contacts.ContactsBatchUpsert(ctx, &externalapi.UpsertContactsInput{
 		Contacts: []externalapi.UpsertContactInput{{
 			Email:        externalapi.NewOptNilEmailAddress("open-map@example.com"),
-			CustomFields: externalapi.NewOptNilJsonObject(externalapi.JsonObject{"favourite_colour": []byte(`"teal"`)}),
+			CustomFields: externalapi.NewOptNilJSONObject(externalapi.JSONObject{"favourite_colour": []byte(`"teal"`)}),
 		}},
 	}, externalapi.ContactsBatchUpsertParams{})
 	// test writes: the Event with an open key is accepted
 	eventErr := testhelper.RecordEvents(ctx, events, &externalapi.RecordEventsInput{
 		Events: []externalapi.EventInput{{
-			SubjectId:  "s-1",
+			SubjectID:  "s-1",
 			Action:     "order_paid",
-			Properties: externalapi.NewOptNilJsonObject(externalapi.JsonObject{"any_key_at_all": []byte(`1`)}),
+			Properties: externalapi.NewOptNilJSONObject(externalapi.JSONObject{"any_key_at_all": []byte(`1`)}),
 		}},
 	})
 
@@ -162,9 +162,9 @@ func TestExternalSegmentNamesTheItemOfAnArrayItFailsAt(t *testing.T) {
 			env := testhelper.Setup(t)
 			ctx := t.Context()
 			scopes := []apitokens.Scope{apitokens.ScopeSegmentsRead, apitokens.ScopeSegmentsWrite}
-			edited := env.ExternalVia(t, env.ScopedBearer(t, scopes...), testhelper.EditBody(func(body map[string]any) {
+			edited := env.ExternalVia(t, env.ScopedBearer(t, scopes...), externalapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {
 				body["condition"] = tc.condition
-			}))
+			})))
 
 			_, err := edited.SegmentsCreate(ctx, &externalapi.CreateSegmentInput{
 				Name:      "Pros",

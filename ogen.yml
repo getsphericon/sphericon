@@ -1,12 +1,27 @@
-# The server surfaces (site, external, collect, staff, staffee, service). Every operation answers a
-# refusal with the contract's `Problem` as its `default` response, so ogen reduces it to one error
-# type: a handler returns its success type and an error, the error goes through the Handler's
-# NewError, and a client returns the success type or that error. `on` fails the generation when an
-# operation lacks that response (`auto` would fall back to a sum type per operation in silence).
+# The server surfaces (site, collect, forms, staff, staffee, service; external is ogen.external.yml).
+# Every operation answers a refusal with the contract's `Problem` as its `default` response, so ogen
+# reduces it to one error type: a handler returns its success type and an error, the error goes
+# through the Handler's NewError, and a client returns the success type or that error. `on` fails the
+# generation when an operation lacks that response (`auto` would fall back to a sum type per
+# operation in silence).
+#
+# Features beyond ogen's defaults:
+# - schema/optional_pointers: Opt*, Nil* and OptNil* get Ptr() and their New*FromPtr constructors, so
+#   a converter moves between them and a pointer through ogen's methods.
+# - naming/camel_initialisms: a camelCase name takes Go's initialisms (`stepId` is `StepID`), as ent
+#   and the hand-written code name them.
+# - server/response/validation: a response is checked against the contract before it is written, so
+#   a handler cannot answer what the contract forbids.
+# - client/request/options, client/editors: a test's client edits a request or a response through
+#   ogen's options instead of a transport of its own.
+# client/request/validation stays off: the clients here are the tests', which send what the server
+# must refuse.
 generator:
   convenient_errors: 'on'
-  # Opt*, Nil* and OptNil* get Ptr() and their New*FromPtr constructors, so a converter moves
-  # between them and a pointer through ogen's methods.
   features:
     enable:
       - schema/optional_pointers
+      - naming/camel_initialisms
+      - server/response/validation
+      - client/request/options
+      - client/editors

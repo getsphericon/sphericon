@@ -46,7 +46,7 @@ func (h *Handlers) ConnectionsCreate(ctx context.Context, req *externalapi.Creat
 }
 
 func (h *Handlers) ConnectionsGet(ctx context.Context, params externalapi.ConnectionsGetParams) (*externalapi.ConnectionResource, error) {
-	row, err := h.Connections.Get(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionId))
+	row, err := h.Connections.Get(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID))
 	if err != nil {
 		return nil, err
 	}
@@ -55,7 +55,7 @@ func (h *Handlers) ConnectionsGet(ctx context.Context, params externalapi.Connec
 }
 
 func (h *Handlers) ConnectionsUpdate(ctx context.Context, req *externalapi.UpdateConnectionInput, params externalapi.ConnectionsUpdateParams) (*externalapi.ConnectionResource, error) {
-	row, err := h.Integrations.UpdateConnection(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionId), inputs.ConnectionUpdate(req))
+	row, err := h.Integrations.UpdateConnection(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID), inputs.ConnectionUpdate(req))
 	if err != nil {
 		return nil, err
 	}
@@ -64,14 +64,14 @@ func (h *Handlers) ConnectionsUpdate(ctx context.Context, req *externalapi.Updat
 }
 
 func (h *Handlers) ConnectionsPause(ctx context.Context, params externalapi.ConnectionsPauseParams) (*externalapi.ConnectionResource, error) {
-	return h.setPaused(ctx, params.ConnectionId, true)
+	return h.setPaused(ctx, params.ConnectionID, true)
 }
 
 func (h *Handlers) ConnectionsResume(ctx context.Context, params externalapi.ConnectionsResumeParams) (*externalapi.ConnectionResource, error) {
-	return h.setPaused(ctx, params.ConnectionId, false)
+	return h.setPaused(ctx, params.ConnectionID, false)
 }
 
-func (h *Handlers) setPaused(ctx context.Context, connectionID externalapi.EntityId, paused bool) (*externalapi.ConnectionResource, error) {
+func (h *Handlers) setPaused(ctx context.Context, connectionID externalapi.EntityID, paused bool) (*externalapi.ConnectionResource, error) {
 	row, err := h.Connections.SetPaused(ctx, auth.TokenScoped(ctx), resources.EntityKey(connectionID), paused)
 	if err != nil {
 		return nil, err
@@ -81,7 +81,7 @@ func (h *Handlers) setPaused(ctx context.Context, connectionID externalapi.Entit
 }
 
 func (h *Handlers) ConnectionsDependencies(ctx context.Context, params externalapi.ConnectionsDependenciesParams) (*externalapi.ConnectionDependencies, error) {
-	uses, err := h.Connections.Dependencies(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionId))
+	uses, err := h.Connections.Dependencies(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID))
 	if err != nil {
 		return nil, err
 	}
@@ -89,12 +89,12 @@ func (h *Handlers) ConnectionsDependencies(ctx context.Context, params externala
 }
 
 func (h *Handlers) ConnectionsDelete(ctx context.Context, params externalapi.ConnectionsDeleteParams) error {
-	return h.Connections.Delete(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionId))
+	return h.Connections.Delete(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID))
 }
 
 func (h *Handlers) ConnectionsSenderOptions(ctx context.Context, req *externalapi.ConnectionOptionsInput, params externalapi.ConnectionsSenderOptionsParams) (*externalapi.ConnectionOptionsPage, error) {
 	in := inputs.ConnectionOptions(req)
-	page, err := h.Connections.SenderOptions(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionId), in)
+	page, err := h.Connections.SenderOptions(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID), in)
 	if err != nil {
 		return nil, err
 	}
@@ -103,7 +103,7 @@ func (h *Handlers) ConnectionsSenderOptions(ctx context.Context, req *externalap
 }
 
 func (h *Handlers) ConnectionsCheck(ctx context.Context, params externalapi.ConnectionsCheckParams) (*externalapi.ConnectionCheck, error) {
-	report, err := h.Connections.Check(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionId))
+	report, err := h.Connections.Check(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID))
 	if err != nil {
 		return nil, err
 	}
@@ -111,11 +111,11 @@ func (h *Handlers) ConnectionsCheck(ctx context.Context, params externalapi.Conn
 }
 
 func (h *Handlers) ConnectionsDeleteAuthorization(ctx context.Context, params externalapi.ConnectionsDeleteAuthorizationParams) error {
-	return h.Connections.RevokeOAuth(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionId))
+	return h.Connections.RevokeOAuth(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID))
 }
 
 func (h *Handlers) ConnectionsGetOrderSubscription(ctx context.Context, params externalapi.ConnectionsGetOrderSubscriptionParams) (*externalapi.OrderSubscription, error) {
-	row, err := h.Connections.Get(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionId))
+	row, err := h.Connections.Get(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID))
 	if err != nil {
 		return nil, err
 	}
@@ -123,7 +123,7 @@ func (h *Handlers) ConnectionsGetOrderSubscription(ctx context.Context, params e
 }
 
 func (h *Handlers) ConnectionsPutOrderSubscription(ctx context.Context, params externalapi.ConnectionsPutOrderSubscriptionParams) (*externalapi.OrderSubscription, error) {
-	row, err := h.Connections.SubscribeOrders(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionId), h.AppURL)
+	row, err := h.Connections.SubscribeOrders(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID), h.AppURL)
 	if err != nil {
 		return nil, err
 	}
@@ -131,12 +131,12 @@ func (h *Handlers) ConnectionsPutOrderSubscription(ctx context.Context, params e
 }
 
 func (h *Handlers) ConnectionsDeleteOrderSubscription(ctx context.Context, params externalapi.ConnectionsDeleteOrderSubscriptionParams) error {
-	_, err := h.Connections.UnsubscribeOrders(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionId), h.AppURL)
+	_, err := h.Connections.UnsubscribeOrders(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID), h.AppURL)
 	return err
 }
 
 func (h *Handlers) ConnectionsCreateCustomerImportPreview(ctx context.Context, req *externalapi.CustomerImportPageInput, params externalapi.ConnectionsCreateCustomerImportPreviewParams) (*externalapi.CustomerImportPreview, error) {
-	preview, err := h.CustomerImport.Preview(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionId), req.PageToken.Or(""))
+	preview, err := h.CustomerImport.Preview(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID), req.PageToken.Or(""))
 	if err != nil {
 		return nil, err
 	}
@@ -144,7 +144,7 @@ func (h *Handlers) ConnectionsCreateCustomerImportPreview(ctx context.Context, r
 }
 
 func (h *Handlers) ConnectionsGetCustomerImport(ctx context.Context, params externalapi.ConnectionsGetCustomerImportParams) (*externalapi.CustomerImportSettings, error) {
-	settings, err := h.Connections.CustomerImportSettings(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionId))
+	settings, err := h.Connections.CustomerImportSettings(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID))
 	if err != nil {
 		return nil, err
 	}
@@ -152,7 +152,7 @@ func (h *Handlers) ConnectionsGetCustomerImport(ctx context.Context, params exte
 }
 
 func (h *Handlers) ConnectionsUpdateCustomerImport(ctx context.Context, req *externalapi.SetCustomerImportInput, params externalapi.ConnectionsUpdateCustomerImportParams) (*externalapi.CustomerImportSettings, error) {
-	settings, err := h.CustomerImport.Save(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionId), inputs.CustomerImportSettings(req))
+	settings, err := h.CustomerImport.Save(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID), inputs.CustomerImportSettings(req))
 	if err != nil {
 		return nil, err
 	}
@@ -160,7 +160,7 @@ func (h *Handlers) ConnectionsUpdateCustomerImport(ctx context.Context, req *ext
 }
 
 func (h *Handlers) ConnectionsRunCustomerImport(ctx context.Context, req *externalapi.CustomerImportPageInput, params externalapi.ConnectionsRunCustomerImportParams) (*externalapi.CustomerImportPage, error) {
-	page, err := h.CustomerImport.Run(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionId), req.PageToken.Or(""))
+	page, err := h.CustomerImport.Run(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID), req.PageToken.Or(""))
 	if err != nil {
 		return nil, err
 	}
@@ -168,7 +168,7 @@ func (h *Handlers) ConnectionsRunCustomerImport(ctx context.Context, req *extern
 }
 
 func (h *Handlers) ConnectionsGetOrderImport(ctx context.Context, params externalapi.ConnectionsGetOrderImportParams) (*externalapi.OrderImportProgress, error) {
-	progress, err := h.Connections.ReadOrderImportProgress(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionId))
+	progress, err := h.Connections.ReadOrderImportProgress(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID))
 	if err != nil {
 		return nil, err
 	}
@@ -176,7 +176,7 @@ func (h *Handlers) ConnectionsGetOrderImport(ctx context.Context, params externa
 }
 
 func (h *Handlers) ConnectionsRunOrderImport(ctx context.Context, params externalapi.ConnectionsRunOrderImportParams) (*externalapi.OrderImportProgress, error) {
-	progress, err := h.Connections.RunOrderImport(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionId))
+	progress, err := h.Connections.RunOrderImport(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID))
 	if err != nil {
 		return nil, err
 	}
@@ -188,7 +188,7 @@ func (h *Handlers) ConnectionsListStoreOrderEvents(ctx context.Context, params e
 	if id, ok := params.Before.Get(); ok {
 		before = resources.EntityKey(id)
 	}
-	page, err := h.OrderHooks.EventHistory(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionId), before)
+	page, err := h.OrderHooks.EventHistory(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID), before)
 	if err != nil {
 		return nil, err
 	}
@@ -196,5 +196,5 @@ func (h *Handlers) ConnectionsListStoreOrderEvents(ctx context.Context, params e
 }
 
 func (h *Handlers) ConnectionsRetryStoreOrderEvent(ctx context.Context, params externalapi.ConnectionsRetryStoreOrderEventParams) error {
-	return h.OrderHooks.RetryEvent(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.OrderEventId))
+	return h.OrderHooks.RetryEvent(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.OrderEventID))
 }

@@ -20,7 +20,7 @@ func TestExternalConnectionCreatesWithItsFirstSender(t *testing.T) {
 	ctx := t.Context()
 	input := func(sender externalapi.OptFirstSenderInput) *externalapi.CreateConnectionInput {
 		return &externalapi.CreateConnectionInput{
-			Name: "Fixture account", ProviderId: testhelper.FixtureSendingProviderID,
+			Name: "Fixture account", ProviderID: testhelper.FixtureSendingProviderID,
 			Authorization: externalapi.ConnectionSettings{"apiKey": "fixture-key"}, Sender: sender,
 		}
 	}

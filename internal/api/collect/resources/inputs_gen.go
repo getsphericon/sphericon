@@ -13,11 +13,11 @@ type InputsImpl struct{}
 
 func (c *InputsImpl) Event(source collect.CollectEventInput) visitors.CollectEventInput {
 	var visitorsCollectEventInput visitors.CollectEventInput
-	visitorsCollectEventInput.VisitorID = source.VisitorId
+	visitorsCollectEventInput.VisitorID = source.VisitorID
 	visitorsCollectEventInput.Action = source.Action
 	visitorsCollectEventInput.Properties = propertiesIn(source.Properties)
 	visitorsCollectEventInput.OccurredAt = timestampPtrIn(source.OccurredAt)
-	visitorsCollectEventInput.ClientEventID = clientEventIDIn(source.ClientEventId)
+	visitorsCollectEventInput.ClientEventID = clientEventIDIn(source.ClientEventID)
 	return visitorsCollectEventInput
 }
 func (c *InputsImpl) Events(source []collect.CollectEventInput) []visitors.CollectEventInput {
@@ -31,10 +31,10 @@ func (c *InputsImpl) Events(source []collect.CollectEventInput) []visitors.Colle
 func (c *InputsImpl) Identify(source *collect.CollectIdentifyInput) visitoridentification.Input {
 	var visitoridentificationInput visitoridentification.Input
 	if source != nil {
-		visitoridentificationInput.VisitorID = (*source).VisitorId
+		visitoridentificationInput.VisitorID = (*source).VisitorID
 		visitoridentificationInput.Email = nilEmailPtrIn((*source).Email)
 		visitoridentificationInput.Phone = nilPhonePtrIn((*source).Phone)
-		visitoridentificationInput.SubjectID = nilSubjectIDPtrIn((*source).SubjectId)
+		visitoridentificationInput.SubjectID = nilSubjectIDPtrIn((*source).SubjectID)
 		visitoridentificationInput.IdentityToken = identityTokenIn((*source).IdentityToken)
 		visitoridentificationInput.Traits = traitsIn((*source).Traits)
 		visitoridentificationInput.TimeZone = browserTimeZoneIn((*source).Context)
@@ -45,7 +45,7 @@ func (c *InputsImpl) Identify(source *collect.CollectIdentifyInput) visitorident
 func (c *InputsImpl) LinkIdentity(source *collect.CollectLinkIdentityInput) visitoridentification.LinkIdentityInput {
 	var visitoridentificationLinkIdentityInput visitoridentification.LinkIdentityInput
 	if source != nil {
-		visitoridentificationLinkIdentityInput.VisitorID = (*source).VisitorId
+		visitoridentificationLinkIdentityInput.VisitorID = (*source).VisitorID
 		visitoridentificationLinkIdentityInput.Token = (*source).Token
 		// visitoridentificationLinkIdentityInput.UserAgent: ignore
 	}
@@ -54,7 +54,7 @@ func (c *InputsImpl) LinkIdentity(source *collect.CollectLinkIdentityInput) visi
 func (c *InputsImpl) StartLink(source *collect.CollectTelegramStartLinkInput) visitoridentification.StartLinkInput {
 	var visitoridentificationStartLinkInput visitoridentification.StartLinkInput
 	if source != nil {
-		visitoridentificationStartLinkInput.VisitorID = (*source).VisitorId
+		visitoridentificationStartLinkInput.VisitorID = (*source).VisitorID
 		visitoridentificationStartLinkInput.IdentityToken = identityTokenIn((*source).IdentityToken)
 	}
 	return visitoridentificationStartLinkInput

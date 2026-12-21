@@ -43,20 +43,20 @@ type Inputs interface {
 	LinkIdentity(source *collectapi.CollectLinkIdentityInput) visitoridentification.LinkIdentityInput
 }
 
-func clientEventIDIn(o collectapi.OptNilClientEventId) string        { return string(o.Or("")) }
+func clientEventIDIn(o collectapi.OptNilClientEventID) string        { return string(o.Or("")) }
 func identityTokenIn(o collectapi.OptNilIdentityToken) string        { return string(o.Or("")) }
 func nilEmailPtrIn(o collectapi.OptNilEmailAddress) *string          { return (*string)(o.Ptr()) }
 func nilPhonePtrIn(o collectapi.OptNilIdentifyPhone) *string         { return (*string)(o.Ptr()) }
-func nilSubjectIDPtrIn(o collectapi.OptNilIdentifySubjectId) *string { return (*string)(o.Ptr()) }
+func nilSubjectIDPtrIn(o collectapi.OptNilIdentifySubjectID) *string { return (*string)(o.Ptr()) }
 func timestampPtrIn(o collectapi.OptNilTimestamp) *time.Time {
 	return convert.PtrVia(o, func(t collectapi.Timestamp) time.Time { return time.Time(t) })
 }
 
 // propertiesIn keeps each number of an Event's properties as the text that was sent, which the
 // amount of an Order Event is checked by.
-func propertiesIn(o collectapi.OptNilJsonObject) map[string]any { return convert.NumberMap(o.Or(nil)) }
+func propertiesIn(o collectapi.OptNilJSONObject) map[string]any { return convert.NumberMap(o.Or(nil)) }
 
-func traitsIn(o collectapi.OptNilJsonObject) map[string]any { return convert.RawMap(o.Or(nil)) }
+func traitsIn(o collectapi.OptNilJSONObject) map[string]any { return convert.RawMap(o.Or(nil)) }
 
 // browserTimeZoneIn and browserLocaleIn are what the browser tells of the visitor, nil when the
 // call carries no context.

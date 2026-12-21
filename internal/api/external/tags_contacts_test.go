@@ -19,12 +19,12 @@ func TestExternalTagsRemoveForAnUnknownOrForeignContactIsNotFound(t *testing.T) 
 	ctx := t.Context()
 	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite)
 
-	for name, id := range map[string]externalapi.EntityId{
+	for name, id := range map[string]externalapi.EntityID{
 		"unknown": entityIDString(999999),
 		"foreign": entityIDString(fixtures.ContactGlobexID),
 	} {
 		t.Run(name, func(t *testing.T) {
-			err := c.TagsRemove(ctx, externalapi.TagsRemoveParams{ContactId: id, TagId: tagIDNamed(ctx, t, c, "vip")})
+			err := c.TagsRemove(ctx, externalapi.TagsRemoveParams{ContactID: id, TagID: tagIDNamed(ctx, t, c, "vip")})
 			testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 		})
 	}
@@ -37,7 +37,7 @@ func TestExternalContactsCreatePersistsCustomFields(t *testing.T) {
 
 	created, err := c.ContactsCreate(ctx, &externalapi.CreateContactInput{
 		Email: externalapi.NewOptNilEmailAddress("fields@example.com"),
-		CustomFields: externalapi.NewOptNilJsonObject(externalapi.JsonObject{
+		CustomFields: externalapi.NewOptNilJSONObject(externalapi.JSONObject{
 			"plan": jx.Raw(`"pro"`),
 		}),
 	}, externalapi.ContactsCreateParams{})

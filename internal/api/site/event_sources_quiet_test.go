@@ -54,7 +54,7 @@ type quietItem struct {
 // quietSources is the items of Hushed's report about quiet inputs.
 func quietSources(t *testing.T, env *testhelper.TestEnv) []quietItem {
 	t.Helper()
-	report, err := env.SiteActor(t, fixtures.HushedOwnerEmail).SiteAttentionGet(t.Context(), siteapi.SiteAttentionGetParams{WorkspaceId: hushed()})
+	report, err := env.SiteActor(t, fixtures.HushedOwnerEmail).SiteAttentionGet(t.Context(), siteapi.SiteAttentionGetParams{WorkspaceID: hushed()})
 	require.NoError(t, err)
 	return lo.FilterMap(report.Items, func(i siteapi.SiteAttentionItem, _ int) (quietItem, bool) {
 		source, _ := i.Subject.Value.OneOf.GetSiteAttentionEventSourceSubject()
@@ -66,14 +66,14 @@ func quietSources(t *testing.T, env *testhelper.TestEnv) []quietItem {
 func quietSegment(since time.Time) quietItem {
 	return quietItem{
 		Source: siteapi.SiteAttentionEventSourceSubject{
-			Type: siteapi.SiteAttentionEventSourceSubjectTypeEventSource, ID: testhelper.EID[siteapi.EntityId](fixtures.EventSourceHushedSegmentID), Platform: "segment",
-			InputId: testhelper.EID[siteapi.EntityId](fixtures.EventSourceHushedSegmentDefaultID), InputName: fixtures.EventSourceHushedSegmentDefaultName,
+			Type: siteapi.SiteAttentionEventSourceSubjectTypeEventSource, ID: testhelper.EID[siteapi.EntityID](fixtures.EventSourceHushedSegmentID), Platform: "segment",
+			InputID: testhelper.EID[siteapi.EntityID](fixtures.EventSourceHushedSegmentDefaultID), InputName: fixtures.EventSourceHushedSegmentDefaultName,
 		},
 		Severity: siteapi.AttentionSeverityDegraded, Since: since,
 	}
 }
 
-func hushed() siteapi.EntityId { return testhelper.EID[siteapi.EntityId](fixtures.HushedID) }
+func hushed() siteapi.EntityID { return testhelper.EID[siteapi.EntityID](fixtures.HushedID) }
 
 // setupQuiet is the Instance on a clock that stands at the fixtures' present, three days after both
 // Event sources of Hushed last delivered, and that moment.
@@ -124,12 +124,12 @@ func TestTheEventSourcesListSaysWhenEachLastDelivered(t *testing.T) {
 	env, clock, last := setupQuiet(t)
 	postToSegment(t, env, trackCall, "m-1", http.StatusOK)
 
-	list, err := env.SiteActor(t, fixtures.HushedOwnerEmail).SiteEventSourcesList(t.Context(), siteapi.SiteEventSourcesListParams{WorkspaceId: hushed()})
+	list, err := env.SiteActor(t, fixtures.HushedOwnerEmail).SiteEventSourcesList(t.Context(), siteapi.SiteEventSourcesListParams{WorkspaceID: hushed()})
 
 	require.NoError(t, err)
-	delivered := lo.SliceToMap(list, func(it siteapi.SiteEventSourceResource) (siteapi.EntityId, time.Time) {
-		return it.InputId, time.Time(it.LastDeliveredAt.Value).UTC()
+	delivered := lo.SliceToMap(list, func(it siteapi.SiteEventSourceResource) (siteapi.EntityID, time.Time) {
+		return it.InputID, time.Time(it.LastDeliveredAt.Value).UTC()
 	})
-	assert.Equal(t, clock.Now(), delivered[testhelper.EID[siteapi.EntityId](fixtures.EventSourceHushedSegmentDefaultID)])
-	assert.Equal(t, last, delivered[testhelper.EID[siteapi.EntityId](fixtures.EventSourceHushedRudderStackDefaultID)])
+	assert.Equal(t, clock.Now(), delivered[testhelper.EID[siteapi.EntityID](fixtures.EventSourceHushedSegmentDefaultID)])
+	assert.Equal(t, last, delivered[testhelper.EID[siteapi.EntityID](fixtures.EventSourceHushedRudderStackDefaultID)])
 }

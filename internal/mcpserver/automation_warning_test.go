@@ -23,10 +23,10 @@ func TestStructuralWarningsAcrossSurfaces(t *testing.T) {
 			map[string]any{"code": "send_before_wait", "stepId": sendID.String()},
 		}, []siteapi.AutomationStructuralWarning{
 			{Code: "purchase_ending_missing", Setting: siteapi.NewOptAutomationWarningSetting("exitEvents")},
-			{Code: "send_before_wait", StepId: siteapi.NewOptStepId(siteapi.StepId(sendID))},
+			{Code: "send_before_wait", StepID: siteapi.NewOptStepID(siteapi.StepID(sendID))},
 		}, []externalapi.AutomationStructuralWarning{
 			{Code: "purchase_ending_missing", Setting: externalapi.NewOptAutomationWarningSetting("exitEvents")},
-			{Code: "send_before_wait", StepId: externalapi.NewOptStepId(externalapi.StepId(sendID))},
+			{Code: "send_before_wait", StepID: externalapi.NewOptStepID(externalapi.StepID(sendID))},
 		})
 	})
 	t.Run("order confirmation", func(t *testing.T) {
@@ -68,10 +68,10 @@ func checkStructuralWarningsAcrossSurfaces(t *testing.T, action string, sendID a
 	assert.Equal(t, expected, draftRead["structuralWarnings"])
 
 	siteRead, err := site.SiteAutomationsGet(t.Context(), siteapi.SiteAutomationsGetParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: testhelper.EID[siteapi.EntityId](id),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), AutomationID: testhelper.EID[siteapi.EntityID](id),
 	})
 	require.NoError(t, err)
-	read, err := api.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{AutomationId: testhelper.EID[externalapi.EntityId](id)})
+	read, err := api.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{AutomationID: testhelper.EID[externalapi.EntityID](id)})
 	require.NoError(t, err)
 	assert.Equal(t, siteWarnings, siteRead.Draft.Value.StructuralWarnings)
 	assert.Equal(t, apiWarnings, read.Response.Draft.Value.StructuralWarnings)
@@ -81,11 +81,11 @@ func checkStructuralWarningsAcrossSurfaces(t *testing.T, action string, sendID a
 	reviewRead := decode(t, review.Text)
 	assert.Equal(t, expected, reviewRead["structuralWarnings"])
 	siteReview, err := site.SiteAutomationsReview(t.Context(), siteapi.SiteAutomationsReviewParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: testhelper.EID[siteapi.EntityId](id),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), AutomationID: testhelper.EID[siteapi.EntityID](id),
 	})
 	require.NoError(t, err)
 	assert.Equal(t, siteWarnings, siteReview.StructuralWarnings)
-	apiReview, err := api.AutomationsReview(t.Context(), externalapi.AutomationsReviewParams{AutomationId: testhelper.EID[externalapi.EntityId](id)})
+	apiReview, err := api.AutomationsReview(t.Context(), externalapi.AutomationsReviewParams{AutomationID: testhelper.EID[externalapi.EntityID](id)})
 	require.NoError(t, err)
 	assert.Equal(t, apiWarnings, apiReview.StructuralWarnings)
 
@@ -102,12 +102,12 @@ func checkStructuralWarningsAcrossSurfaces(t *testing.T, action string, sendID a
 	// test writes: exercise site Publish with a warning-only definition.
 	sitePublished, err := site.SiteAutomationsPublish(t.Context(), &siteapi.RevisionInput{
 		Revision: siteapi.Revision(publishedRead["revision"].(float64)),
-	}, siteapi.SiteAutomationsPublishParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: testhelper.EID[siteapi.EntityId](id)})
+	}, siteapi.SiteAutomationsPublishParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), AutomationID: testhelper.EID[siteapi.EntityID](id)})
 	require.NoError(t, err)
 	assert.Equal(t, siteWarnings, sitePublished.Live.Value.StructuralWarnings)
 	// test writes: exercise external Publish with a warning-only definition.
 	apiPublished, err := env.ExternalWithToken(t, publisher).AutomationsPublish(t.Context(), externalapi.AutomationsPublishParams{
-		AutomationId: testhelper.EID[externalapi.EntityId](id), IfMatch: testhelper.ETag(int64(sitePublished.Revision)),
+		AutomationID: testhelper.EID[externalapi.EntityID](id), IfMatch: testhelper.ETag(int64(sitePublished.Revision)),
 	})
 	require.NoError(t, err)
 	assert.Equal(t, apiWarnings, apiPublished.Response.Live.Value.StructuralWarnings)

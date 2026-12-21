@@ -20,7 +20,7 @@ func TestPublishedRuleFiresOnceOnMatchingEmailReturn(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	client := env.SiteActor(t, fixtures.ReachOwnerEmail)
-	ws := testhelper.EID[siteapi.EntityId](fixtures.ReachID)
+	ws := testhelper.EID[siteapi.EntityID](fixtures.ReachID)
 	publish := func(name, filterJSON string) *siteapi.SiteRuleResource {
 		t.Helper()
 		triggers := testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, systemevent.EmailResubscribed)
@@ -30,11 +30,11 @@ func TestPublishedRuleFiresOnceOnMatchingEmailReturn(t *testing.T) {
 		draft, err := client.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
 			Name: siteapi.NewOptName(siteapi.Name(name)), TriggerEvents: triggers,
 			Actions: []siteapi.SiteRuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "returned")},
-		}, siteapi.SiteRulesCreateParams{WorkspaceId: ws})
+		}, siteapi.SiteRulesCreateParams{WorkspaceID: ws})
 		require.NoError(t, err)
 		// test writes: Publish arms the Rule under test before the recipient's return.
 		live, err := client.SiteRulesPublish(ctx, &siteapi.RevisionInput{Revision: draft.Revision}, siteapi.SiteRulesPublishParams{
-			WorkspaceId: ws, RuleId: draft.ID,
+			WorkspaceID: ws, RuleID: draft.ID,
 		})
 		require.NoError(t, err)
 		return live
@@ -62,18 +62,18 @@ func TestPublishedRuleFiresOnceOnMatchingEmailReturn(t *testing.T) {
 		require.NoError(t, anon.SitePublicConfirmationsPerform(ctx, params))
 		env.PerformEnqueuedJobs(t, jobs.EvaluateRulesArgs{}, rules.ActionsArgs{})
 	}
-	firings, err := client.SiteRuleFiringsList(ctx, siteapi.SiteRuleFiringsListParams{WorkspaceId: ws, RuleId: live.ID})
+	firings, err := client.SiteRuleFiringsList(ctx, siteapi.SiteRuleFiringsListParams{WorkspaceID: ws, RuleID: live.ID})
 	require.NoError(t, err)
 	type reaction struct {
 		action  string
-		contact siteapi.EntityId
+		contact siteapi.EntityID
 	}
 	seen := make([]reaction, 0, len(firings.Items))
 	for _, firing := range firings.Items {
-		seen = append(seen, reaction{action: firing.Action, contact: firing.ContactId})
+		seen = append(seen, reaction{action: firing.Action, contact: firing.ContactID})
 	}
-	assert.Equal(t, []reaction{{action: systemevent.EmailResubscribed, contact: testhelper.EID[siteapi.EntityId](fixtures.ContactReachLeftID)}}, seen)
-	others, err := client.SiteRuleFiringsList(ctx, siteapi.SiteRuleFiringsListParams{WorkspaceId: ws, RuleId: otherSource.ID})
+	assert.Equal(t, []reaction{{action: systemevent.EmailResubscribed, contact: testhelper.EID[siteapi.EntityID](fixtures.ContactReachLeftID)}}, seen)
+	others, err := client.SiteRuleFiringsList(ctx, siteapi.SiteRuleFiringsListParams{WorkspaceID: ws, RuleID: otherSource.ID})
 	require.NoError(t, err)
 	assert.Empty(t, others.Items)
 }
@@ -91,16 +91,16 @@ func TestRuleSelectionRefusesACustomerImpersonatingEmailDelivery(t *testing.T) {
 func ruleSelectionRefusal(t *testing.T, kind, action string) siteapi.ProblemDetails {
 	t.Helper()
 	env := testhelper.Setup(t)
-	client := env.SiteActorVia(t, fixtures.ReachOwnerEmail, testhelper.EditBody(func(body map[string]any) {
+	client := env.SiteActorVia(t, fixtures.ReachOwnerEmail, siteapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {
 		body["triggerEvents"] = []map[string]any{{
 			"selection": map[string]any{"kind": kind, "action": action},
 		}}
-	}))
+	})))
 	// test writes: submit the raw selection to exercise the Rule creation refusal.
 	_, err := client.SiteRulesCreate(t.Context(), &siteapi.SiteCreateRuleInput{
 		Name:          siteapi.NewOptName("Receipt Rule"),
 		TriggerEvents: testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, "purchased"),
 		Actions:       []siteapi.SiteRuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "received")},
-	}, siteapi.SiteRulesCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.ReachID)})
+	}, siteapi.SiteRulesCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.ReachID)})
 	return testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }

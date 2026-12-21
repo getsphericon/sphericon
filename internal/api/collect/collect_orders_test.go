@@ -15,9 +15,9 @@ import (
 
 func orderCompleted(total string) collectapi.CollectEventInput {
 	return collectapi.CollectEventInput{
-		VisitorId: "v-1",
+		VisitorID: "v-1",
 		Action:    "Order Completed",
-		Properties: collectapi.NewOptNilJsonObject(collectapi.JsonObject{
+		Properties: collectapi.NewOptNilJSONObject(collectapi.JSONObject{
 			"order_id": jx.Raw(`"T-1"`), "total": jx.Raw(total), "currency": jx.Raw(`"USD"`),
 		}),
 	}
@@ -82,9 +82,9 @@ func TestTheTrackerRefusesARepeatedOrderWithOtherProductsAndSaysSo(t *testing.T)
 	env := testhelper.Setup(t)
 	// fixture-order-lines is Acme's, accepted in USD for 10 with one product A.
 	in := collectapi.CollectEventInput{
-		VisitorId: "v-1",
+		VisitorID: "v-1",
 		Action:    "Order Completed",
-		Properties: collectapi.NewOptNilJsonObject(collectapi.JsonObject{
+		Properties: collectapi.NewOptNilJSONObject(collectapi.JSONObject{
 			"order_id": jx.Raw(`"fixture-order-lines"`), "total": jx.Raw(`10`), "currency": jx.Raw(`"USD"`),
 			"products": jx.Raw(`[{"sku":"B","quantity":1}]`),
 		}),

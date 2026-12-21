@@ -46,7 +46,7 @@ func (h *Handlers) EngagementTrackingList(ctx context.Context, params externalap
 
 // EngagementTrackingGet reads a recorded Engagement tracking consent by its id.
 func (h *Handlers) EngagementTrackingGet(ctx context.Context, params externalapi.EngagementTrackingGetParams) (*externalapi.EngagementTrackingConsentResource, error) {
-	row, err := h.Tracking.Read(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.EngagementTrackingConsentId))
+	row, err := h.Tracking.Read(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.EngagementTrackingConsentID))
 	if err != nil {
 		return nil, err
 	}

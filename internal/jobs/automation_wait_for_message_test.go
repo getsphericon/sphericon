@@ -301,7 +301,7 @@ func TestTheReportCountsTheUnknownPathOfAWaitForAnOpen(t *testing.T) {
 	paths := pathFigures(t, env, auto)
 
 	assert.Equal(t, []externalapi.AutomationPathFigures{
-		{StepId: externalapi.StepId(wait.step.ID), PathId: externalapi.StepId(wait.timedOut), Enrollments: 1},
-		{StepId: externalapi.StepId(wait.step.ID), PathId: externalapi.StepId(wait.unknown), Enrollments: 1},
+		{StepID: externalapi.StepID(wait.step.ID), PathID: externalapi.StepID(wait.timedOut), Enrollments: 1},
+		{StepID: externalapi.StepID(wait.step.ID), PathID: externalapi.StepID(wait.unknown), Enrollments: 1},
 	}, paths)
 }

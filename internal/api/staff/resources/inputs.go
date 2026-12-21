@@ -46,7 +46,7 @@ type Inputs interface {
 	// goverter:ignore ID
 	SignupItemPublish(source *staffapi.StaffLegalDocumentPublishInput) signupitems.PublishInput
 	// The new order of the Sign-up items, by id.
-	SignupItemOrder(source []staffapi.EntityId) []int64
+	SignupItemOrder(source []staffapi.EntityID) []int64
 
 	// Enums: goverter checks each member, matched by value (tools/goverter); a member with no
 	// counterpart is mapped with enum:map.

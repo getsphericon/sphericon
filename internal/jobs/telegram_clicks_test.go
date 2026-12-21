@@ -138,8 +138,8 @@ func TestAClickOfAnAutomationTelegramMessageNamesItsVersionAndStep(t *testing.T)
 
 	john := env.SiteActor(t, fixtures.JtTelegramOwnerEmail)
 	page, err := john.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.JtTelegramID), Action: siteapi.NewOptString(systemevent.MessageClicked),
-		ContactId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.ContactJtTelegramBobID)),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.JtTelegramID), Action: siteapi.NewOptString(systemevent.MessageClicked),
+		ContactID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.ContactJtTelegramBobID)),
 	})
 	require.NoError(t, err)
 

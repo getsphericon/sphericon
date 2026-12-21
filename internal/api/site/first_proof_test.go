@@ -60,7 +60,7 @@ func enrollFactor(t *testing.T, env *testhelper.TestEnv) {
 	require.NoError(t, err)
 	// test writes: enrolling a TOTP second factor through the API is the state both first-proof callers start from, and the callers assert that the first proof of the address drops it; a fixture factor on John would add a second login step to every other test that signs John in
 	_, err = john.SiteSecondFactorConfirmEnrollment(t.Context(), &siteapi.SiteSecondFactorConfirmInput{
-		EnrollmentId: started.EnrollmentId, CurrentPassword: password, Code: code,
+		EnrollmentID: started.EnrollmentID, CurrentPassword: password, Code: code,
 	})
 	require.NoError(t, err)
 }
@@ -109,7 +109,7 @@ func TestAProviderProofDropsTheSecondFactorEnrolledBeforeIt(t *testing.T) {
 
 func TestAProviderProofRevokesThePersonalTokensAndAgentConnectionsOfBeforeIt(t *testing.T) {
 	env, fake := signinEnv(t)
-	minted := mintedPersonal(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), siteapi.PersonalScopeContactsRead)
+	minted := mintedPersonal(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), siteapi.PersonalScopeContactsRead)
 	script := env.ExternalWithToken(t, minted.Token)
 	app := env.ExternalWithToken(t, env.AgentConnectionBearer(t, fixtures.OwnerJohnEmail, apitokens.ScopeContactsRead))
 	_, scriptBefore := script.ContactsList(t.Context(), externalapi.ContactsListParams{})
@@ -132,7 +132,7 @@ func TestAResetLinkProofDropsWhatWasSetUpBeforeIt(t *testing.T) {
 	squatter := squatterSession(t, env)
 	squatterLinksGoogle(t, env, fake, squatter)
 	enrollFactor(t, env)
-	minted := mintedPersonal(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), siteapi.PersonalScopeContactsRead)
+	minted := mintedPersonal(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), siteapi.PersonalScopeContactsRead)
 
 	resetPassword(t, env, fixtures.OwnerJohnEmail)
 

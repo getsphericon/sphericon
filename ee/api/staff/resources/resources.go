@@ -132,7 +132,6 @@ type StaffConverter interface {
 	AuditEntriesToResources(source []auditlog.View) []staffeeapi.StaffAuditEntryResource
 
 	// One User's Sign-up survey answers. The enums share the contract's values.
-	// goverter:map UserID UserId
 	// goverter:map CreatedAt AnsweredAt
 	SignupSurveyResponseToResource(source *ent.SignupSurveyResponse) staffeeapi.StaffSignupSurveyResponseResource
 	// The answers counted per question: each question's tally is its choices and its `other`
@@ -213,7 +212,7 @@ type ServiceConverter interface {
 	// A Workspace of the feed with all of its owners.
 	// goverter:autoMap Workspace
 	WorkspaceToResource(source workspaceoversight.FeedEntry) serviceapi.ServiceWorkspaceResource
-	// goverter:map ID UserId
+	// goverter:map ID UserID
 	OwnerToResource(source *ent.User) serviceapi.ServiceWorkspaceOwner
 	// goverter:useEmptyOnNil:slice
 	OwnersToResources(source []*ent.User) []serviceapi.ServiceWorkspaceOwner
@@ -235,11 +234,9 @@ type ServiceConverter interface {
 	TombstoneToResource(source *ent.UserTombstone) serviceapi.ServiceUserResource
 
 	// goverter:map CreatedAt ChangedAt
-	// goverter:map WorkspaceID WorkspaceId
 	TrackingHostChangeToResource(source *ent.TrackingHostChange) serviceapi.ServiceTrackingHostChange
 
 	UsageFigureToResource(source usages.Figure) serviceapi.UsageFigure
-	// goverter:map WorkspaceID WorkspaceId
 	// goverter:map Period Period | periodString
 	UsageToResource(source usages.WorkspaceUsage) serviceapi.WorkspaceUsageResource
 
@@ -417,8 +414,8 @@ func workspaceSuspension(c StaffConverter, w *ent.Workspace) staffeeapi.NilStaff
 	})
 }
 
-func staffAuditDiff(d map[string]jx.Raw) staffeeapi.NilJsonObject {
-	return convert.NilObject[staffeeapi.NilJsonObject](staffeeapi.JsonObject(d))
+func staffAuditDiff(d map[string]jx.Raw) staffeeapi.NilJSONObject {
+	return convert.NilObject[staffeeapi.NilJSONObject](staffeeapi.JSONObject(d))
 }
 
 // nilMaxPerDay renders a Send cap: null when the Workspace has none.
@@ -442,15 +439,15 @@ func staffAuditCredential(c StaffConverter, v *auditlog.Credential) staffeeapi.N
 
 // StaffeeEntityID and StaffeeEntityKey are the one place a primary key crosses the contract boundary: the
 // domain holds it as an int64 and the contract writes it as the EntityId string.
-func StaffeeEntityID(key int64) staffeeapi.EntityId { return convert.ID[staffeeapi.EntityId](key) }
+func StaffeeEntityID(key int64) staffeeapi.EntityID { return convert.ID[staffeeapi.EntityID](key) }
 
-func StaffeeEntityKey(id staffeeapi.EntityId) int64 { return convert.Key(id) }
+func StaffeeEntityKey(id staffeeapi.EntityID) int64 { return convert.Key(id) }
 
 // ServiceEntityID and ServiceEntityKey are the one place a primary key crosses the contract boundary: the
 // domain holds it as an int64 and the contract writes it as the EntityId string.
-func ServiceEntityID(key int64) serviceapi.EntityId { return convert.ID[serviceapi.EntityId](key) }
+func ServiceEntityID(key int64) serviceapi.EntityID { return convert.ID[serviceapi.EntityID](key) }
 
-func ServiceEntityKey(id serviceapi.EntityId) int64 { return convert.Key(id) }
+func ServiceEntityKey(id serviceapi.EntityID) int64 { return convert.Key(id) }
 
 // WorkspaceChange is whether a Staff action changed the Workspace.
 type WorkspaceChange struct{ Changed bool }

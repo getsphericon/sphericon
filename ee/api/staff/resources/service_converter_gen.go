@@ -35,7 +35,7 @@ func (c *ServiceConverterImpl) HoldToResource(source *ent.Hold) service.HoldReso
 		serviceapiHoldResource.Key = (*source).Key
 		serviceapiHoldResource.ReasonCode = (*source).ReasonCode
 		serviceapiHoldResource.Message = (*source).Message
-		serviceapiHoldResource.ActionUrl = service.NewNilStringFromPtr((*source).ActionURL)
+		serviceapiHoldResource.ActionURL = service.NewNilStringFromPtr((*source).ActionURL)
 		serviceapiHoldResource.ExpiresAt = serviceTimestamp((*source).ExpiresAt)
 		serviceapiHoldResource.SetBy = (*source).SetBy
 		serviceapiHoldResource.CreatedAt = serviceTimestamp((*source).CreatedAt)
@@ -71,7 +71,7 @@ func (c *ServiceConverterImpl) IdentityToResource(source *ent.ServiceCredential)
 func (c *ServiceConverterImpl) OwnerToResource(source *ent.User) service.ServiceWorkspaceOwner {
 	var serviceapiServiceWorkspaceOwner service.ServiceWorkspaceOwner
 	if source != nil {
-		serviceapiServiceWorkspaceOwner.UserId = ServiceEntityID((*source).ID)
+		serviceapiServiceWorkspaceOwner.UserID = ServiceEntityID((*source).ID)
 		serviceapiServiceWorkspaceOwner.Email = service.EmailAddress((*source).Email)
 		serviceapiServiceWorkspaceOwner.EmailVerifiedAt = serviceNilTimestamp((*source).EmailVerifiedAt)
 	}
@@ -103,7 +103,7 @@ func (c *ServiceConverterImpl) TrackingHostChangeToResource(source *ent.Tracking
 	var serviceapiServiceTrackingHostChange service.ServiceTrackingHostChange
 	if source != nil {
 		serviceapiServiceTrackingHostChange.Host = (*source).Host
-		serviceapiServiceTrackingHostChange.WorkspaceId = ServiceEntityID((*source).WorkspaceID)
+		serviceapiServiceTrackingHostChange.WorkspaceID = ServiceEntityID((*source).WorkspaceID)
 		serviceapiServiceTrackingHostChange.State = c.TrackingHostStateToResource((*source).State)
 		serviceapiServiceTrackingHostChange.ChangedAt = serviceTimestamp((*source).CreatedAt)
 	}
@@ -163,7 +163,7 @@ func (c *ServiceConverterImpl) UsageMetricToResource(source usages.Metric) servi
 }
 func (c *ServiceConverterImpl) UsageToResource(source usages.WorkspaceUsage) service.WorkspaceUsageResource {
 	var serviceapiWorkspaceUsageResource service.WorkspaceUsageResource
-	serviceapiWorkspaceUsageResource.WorkspaceId = ServiceEntityID(source.WorkspaceID)
+	serviceapiWorkspaceUsageResource.WorkspaceID = ServiceEntityID(source.WorkspaceID)
 	serviceapiWorkspaceUsageResource.Period = periodString(source.Period)
 	if source.Figures != nil {
 		serviceapiWorkspaceUsageResource.Figures = make([]service.UsageFigure, len(source.Figures))

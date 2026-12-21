@@ -154,7 +154,7 @@ func TestAnErasureBeforeTheReachBackDeletesTheKeptCopyOfTheAddressesClick(t *tes
 	require.Equal(t, clicks.arrived, keptPath)
 
 	// test writes: Bob's Erasure before the reach-back of the refusal of his address's tracking is the operation under test: the Erasure does the reach-back's work itself.
-	err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.JlWithdrawalID, apitokens.ScopeContactsErase)).ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ContactId: testhelper.EID[externalapi.EntityId](fixtures.ContactJlWithdrawalBobID)})
+	err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.JlWithdrawalID, apitokens.ScopeContactsErase)).ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ContactID: testhelper.EID[externalapi.EntityID](fixtures.ContactJlWithdrawalBobID)})
 	require.NoError(t, err)
 
 	aliceClick, alicePath := keptBy(t, env, alice, clicks.wait)

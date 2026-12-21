@@ -78,30 +78,30 @@ func TestTwilioConnectionClaimsSenderAndAppliesSTOP(t *testing.T) {
 			env := setupSMSExecutor(t, registry, mode == "grpc", false, twilio.ID)
 			ctx := t.Context()
 			// The account is saved with its first sender, the number route.
-			createConnection := func(actor *siteapi.Client, scope siteapi.EntityId) (siteapi.EntityId, error) {
+			createConnection := func(actor *siteapi.Client, scope siteapi.EntityID) (siteapi.EntityID, error) {
 				t.Helper()
 				// test writes: authorize the Twilio account used by both routes under test.
 				row, err := actor.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
-					Name: "Twilio fixture", ProviderId: twilio.ID,
+					Name: "Twilio fixture", ProviderID: twilio.ID,
 					Authorization: siteapi.ConnectionSettings{"accountSid": accountSID, "authToken": authToken},
 					Sender:        firstSenderOf(twilio.ID, siteapi.IntegrationChannelSMS, siteapi.SiteSenderValues{"from": sender, "senderKind": "number"}),
-				}, siteapi.SiteConnectionsCreateParams{WorkspaceId: scope})
+				}, siteapi.SiteConnectionsCreateParams{WorkspaceID: scope})
 				if err != nil {
 					return "", err
 				}
 				return row.ID, nil
 			}
-			createSender := func(actor *siteapi.Client, scope, account siteapi.EntityId, kind string, from string) (*siteapi.SiteIntegrationResource, error) {
+			createSender := func(actor *siteapi.Client, scope, account siteapi.EntityID, kind string, from string) (*siteapi.SiteIntegrationResource, error) {
 				t.Helper()
 				// test writes: assert which senders can claim this Twilio address across Workspaces.
 				return actor.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
 					Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(
 						smsSender("twilio", account, siteapi.SiteSenderValues{"from": from, "senderKind": kind}),
 					)},
-				}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: scope})
+				}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: scope})
 			}
 			actor := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
-			workspace := testhelper.EID[siteapi.EntityId](fixtures.LacunaID)
+			workspace := testhelper.EID[siteapi.EntityID](fixtures.LacunaID)
 			account, err := createConnection(actor, workspace)
 			require.NoError(t, err)
 			route := senderOfAccount(t.Context(), t, actor, workspace, account)
@@ -116,33 +116,33 @@ func TestTwilioConnectionClaimsSenderAndAppliesSTOP(t *testing.T) {
 			}
 			require.NotEqual(t, route.ID, serviceRoute.ID)
 			numberHook := testhelper.Receive(t, numberHooks, "Twilio registered the number callback")
-			require.Equal(t, route.HookUrl, numberHook)
+			require.Equal(t, route.HookURL, numberHook)
 			serviceHook := testhelper.Receive(t, serviceHooks, "Twilio registered the service callback")
-			require.Equal(t, serviceRoute.HookUrl, serviceHook)
+			require.Equal(t, serviceRoute.HookURL, serviceHook)
 
 			other := env.SiteActor(t, fixtures.OwnerJaneEmail)
-			otherWorkspace := testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
+			otherWorkspace := testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
 			_, err = createConnection(other, otherWorkspace)
 			testhelper.SiteRefusal(t, err, http.StatusConflict)
 			assert.NotContains(t, err.Error(), route.Name)
 
 			id := int64(fixtures.BroadcastLacunaSmsLinksID)
-			draft := testhelper.SiteSMSEdit(ctx, t, actor, fixtures.LacunaID, id, func(in *siteapi.SiteUpdateSmsBroadcastInput) {
-				in.IntegrationId = siteapi.NewNilEntityId(route.ID)
+			draft := testhelper.SiteSMSEdit(ctx, t, actor, fixtures.LacunaID, id, func(in *siteapi.SiteUpdateSMSBroadcastInput) {
+				in.IntegrationID = siteapi.NewNilEntityID(route.ID)
 			})
 			// test writes: select the route whose accepted SMS will match the delivery callback.
-			_, err = actor.SiteSmsBroadcastsUpdate(ctx, draft, siteapi.SiteSmsBroadcastsUpdateParams{
-				WorkspaceId: workspace, BroadcastId: testhelper.EID[siteapi.EntityId](id),
+			_, err = actor.SiteSMSBroadcastsUpdate(ctx, draft, siteapi.SiteSMSBroadcastsUpdateParams{
+				WorkspaceID: workspace, BroadcastID: testhelper.EID[siteapi.EntityID](id),
 			})
 			require.NoError(t, err)
 			// test writes: send through the selected route so the test can reconcile its delivery webhook.
 			err = env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
 			require.NoError(t, err)
 			hook := testhelper.Receive(t, sentCallback, "Twilio received the SMS")
-			require.Equal(t, route.HookUrl, hook)
+			require.Equal(t, route.HookURL, hook)
 			delivered := url.Values{"AccountSid": {accountSID}, "MessageSid": {messageID},
 				"To": {number}, "From": {sender}, "MessageStatus": {"delivered"}}
-			status := env.PostTwilioCallback(t, route.HookUrl, authToken, delivered)
+			status := env.PostTwilioCallback(t, route.HookURL, authToken, delivered)
 			require.Equal(t, http.StatusOK, status.Code, status.Body.String())
 			env.QueuedOne(t, systemevent.MessageDelivered, map[string]any{"integrationId": testhelper.Key(route.ID)})
 
@@ -157,25 +157,25 @@ func TestTwilioConnectionClaimsSenderAndAppliesSTOP(t *testing.T) {
 			require.True(t, canSend())
 			stop := url.Values{"AccountSid": {accountSID}, "MessageSid": {"SM" + strings.Repeat("76543210", 4)},
 				"From": {number}, "To": {sender}, "Body": {"STOP"}}
-			response := env.PostTwilioCallback(t, route.HookUrl, authToken, stop)
+			response := env.PostTwilioCallback(t, route.HookURL, authToken, stop)
 			require.Equal(t, http.StatusOK, response.Code, response.Body.String())
 			assert.False(t, canSend())
 			// test writes: assert that only the rotated callback URL can resume consent.
 			rotated, err := actor.SiteIntegrationsRegenerateKey(ctx, siteapi.SiteIntegrationsRegenerateKeyParams{
-				WorkspaceId: workspace, IntegrationId: route.ID,
+				WorkspaceID: workspace, IntegrationID: route.ID,
 			})
 			require.NoError(t, err)
 			cfg, ok := rotated.Config.OneOf.GetSiteGenericConfig()
 			require.True(t, ok)
 			assert.Equal(t, siteapi.CallbackSetupRegistered, cfg.CallbackSetup.Or(""))
 			rotatedHook := testhelper.Receive(t, numberHooks, "Twilio registered the rotated callback")
-			require.Equal(t, rotated.HookUrl, rotatedHook)
+			require.Equal(t, rotated.HookURL, rotatedHook)
 			start := url.Values{"AccountSid": {accountSID}, "MessageSid": {"SM" + strings.Repeat("abcdef01", 4)},
 				"From": {number}, "To": {sender}, "Body": {"START"}}
-			response = env.PostTwilioCallback(t, route.HookUrl, authToken, start)
+			response = env.PostTwilioCallback(t, route.HookURL, authToken, start)
 			require.Equal(t, http.StatusNotFound, response.Code)
 			assert.False(t, canSend())
-			response = env.PostTwilioCallback(t, rotated.HookUrl, authToken, start)
+			response = env.PostTwilioCallback(t, rotated.HookURL, authToken, start)
 			require.Equal(t, http.StatusOK, response.Code, response.Body.String())
 			assert.True(t, canSend())
 		})

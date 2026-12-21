@@ -50,9 +50,9 @@ func TestCollectIdentifyAndEvents(t *testing.T) {
 
 	// Identify with typed traits — exercises map[string]jx.Raw -> map[string]any.
 	_, err := c.CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
-		VisitorId: "v1",
+		VisitorID: "v1",
 		Email:     collectapi.NewOptNilEmailAddress("trav@example.com"),
-		Traits: collectapi.NewOptNilJsonObject(collectapi.JsonObject{
+		Traits: collectapi.NewOptNilJSONObject(collectapi.JSONObject{
 			"plan":              jx.Raw(`"pro"`),
 			"courses_completed": jx.Raw(`3`),
 			"visits":            jx.Raw(`3`),
@@ -79,9 +79,9 @@ func TestCollectIdentifyAndEvents(t *testing.T) {
 	// Events with properties — same conversion path.
 	err = c.CollectEventsCreate(ctx, &collectapi.CollectEventsInput{
 		Events: []collectapi.CollectEventInput{{
-			VisitorId: "v1",
+			VisitorID: "v1",
 			Action:    "page_view",
-			Properties: collectapi.NewOptNilJsonObject(collectapi.JsonObject{
+			Properties: collectapi.NewOptNilJSONObject(collectapi.JSONObject{
 				"url": jx.Raw(`"/pricing"`),
 				"n":   jx.Raw(`5`),
 			}),
@@ -123,7 +123,7 @@ func TestCollectIdentifyStitchesAnonymousEvents(t *testing.T) {
 
 	// Identify the device → binds it to a Contact and backfills its anonymous events.
 	_, err := c.CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
-		VisitorId: device,
+		VisitorID: device,
 		Email:     collectapi.NewOptNilEmailAddress("stitch@example.com"),
 	})
 	require.NoError(t, err)
@@ -151,13 +151,13 @@ func TestCollectIdentifyStitchesAnonymousEvents(t *testing.T) {
 // an event with a field this release does not know is recorded, the field skipped.
 func TestCollectSkipsAFieldItDoesNotKnow(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.CollectVia(t, testhelper.EditBody(func(body map[string]any) {
+	c := env.CollectVia(t, collectapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {
 		body["sentBy"] = "tracker-next"
 		body["events"].([]any)[0].(map[string]any)["futureField"] = true
-	}))
+	})))
 
 	err := c.CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{
-		Events: []collectapi.CollectEventInput{{VisitorId: "v1", Action: "page_view"}},
+		Events: []collectapi.CollectEventInput{{VisitorID: "v1", Action: "page_view"}},
 	})
 
 	require.NoError(t, err)

@@ -8,7 +8,7 @@ import (
 )
 
 func (h *Handlers) SiteConnectionsCreateCustomerImportPreview(ctx context.Context, req *siteapi.CustomerImportPageInput, params siteapi.SiteConnectionsCreateCustomerImportPreviewParams) (*siteapi.CustomerImportPreview, error) {
-	preview, err := h.CustomerImport.Preview(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionId), req.PageToken.Or(""))
+	preview, err := h.CustomerImport.Preview(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionID), req.PageToken.Or(""))
 	if err != nil {
 		return nil, err
 	}
@@ -16,7 +16,7 @@ func (h *Handlers) SiteConnectionsCreateCustomerImportPreview(ctx context.Contex
 }
 
 func (h *Handlers) SiteConnectionsGetCustomerImport(ctx context.Context, params siteapi.SiteConnectionsGetCustomerImportParams) (*siteapi.CustomerImportSettings, error) {
-	settings, err := h.Connections.CustomerImportSettings(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionId))
+	settings, err := h.Connections.CustomerImportSettings(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionID))
 	if err != nil {
 		return nil, err
 	}
@@ -24,7 +24,7 @@ func (h *Handlers) SiteConnectionsGetCustomerImport(ctx context.Context, params 
 }
 
 func (h *Handlers) SiteConnectionsUpdateCustomerImport(ctx context.Context, req *siteapi.SetCustomerImportInput, params siteapi.SiteConnectionsUpdateCustomerImportParams) (*siteapi.CustomerImportSettings, error) {
-	settings, err := h.CustomerImport.Save(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionId), inputs.CustomerImportSettings(req))
+	settings, err := h.CustomerImport.Save(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionID), inputs.CustomerImportSettings(req))
 	if err != nil {
 		return nil, err
 	}
@@ -32,7 +32,7 @@ func (h *Handlers) SiteConnectionsUpdateCustomerImport(ctx context.Context, req 
 }
 
 func (h *Handlers) SiteConnectionsRunCustomerImport(ctx context.Context, req *siteapi.CustomerImportPageInput, params siteapi.SiteConnectionsRunCustomerImportParams) (*siteapi.CustomerImportPage, error) {
-	page, err := h.CustomerImport.Run(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionId), req.PageToken.Or(""))
+	page, err := h.CustomerImport.Run(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionID), req.PageToken.Or(""))
 	if err != nil {
 		return nil, err
 	}

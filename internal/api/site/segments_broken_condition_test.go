@@ -18,7 +18,7 @@ func TestASegmentWhoseStoredConditionDoesNotDecodeFailsTheRead(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.CrackedOwnerEmail)
 
-	_, err := c.SiteSegmentsGet(t.Context(), siteapi.SiteSegmentsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.CrackedID), SegmentId: idStr(fixtures.SegmentCrackedUndecodableID)})
+	_, err := c.SiteSegmentsGet(t.Context(), siteapi.SiteSegmentsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.CrackedID), SegmentID: idStr(fixtures.SegmentCrackedUndecodableID)})
 
 	failed, ok := errors.AsType[*siteapi.ProblemDetailsStatusCodeWithHeaders](err)
 	require.True(t, ok, "a problem: %v", err)

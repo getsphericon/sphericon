@@ -15,7 +15,7 @@ import (
 // reference is a record an Event's row names, with its id while the Workspace has it.
 func reference(id int64, name string) siteapi.NilSiteEventReference {
 	return siteapi.NewNilSiteEventReference(siteapi.SiteEventReference{
-		ID: siteapi.NewNilEntityId(testhelper.EID[siteapi.EntityId](id)), Name: name,
+		ID: siteapi.NewNilEntityID(testhelper.EID[siteapi.EntityID](id)), Name: name,
 	})
 }
 
@@ -23,7 +23,7 @@ func reference(id int64, name string) siteapi.NilSiteEventReference {
 // has it.
 func gone(name string) siteapi.NilSiteEventReference {
 	return siteapi.NewNilSiteEventReference(siteapi.SiteEventReference{
-		ID: siteapi.NilEntityId{Null: true}, Name: name,
+		ID: siteapi.NilEntityID{Null: true}, Name: name,
 	})
 }
 
@@ -32,7 +32,7 @@ var none = siteapi.NilSiteEventReference{Null: true}
 // broadcastReference is the Broadcast an Event's row names, with the Channel whose pages open it.
 func broadcastReference(id int64, name string, channel siteapi.BroadcastChannel) siteapi.NilSiteEventBroadcastReference {
 	return siteapi.NewNilSiteEventBroadcastReference(siteapi.SiteEventBroadcastReference{
-		ID: testhelper.EID[siteapi.EntityId](id), Name: name, Channel: channel,
+		ID: testhelper.EID[siteapi.EntityID](id), Name: name, Channel: channel,
 	})
 }
 
@@ -47,19 +47,19 @@ func TestSiteEventsListNamesWhatAnEventIsAbout(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	res, err := c.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
 		Email:       siteapi.NewOptString("feed.names@example.com"),
 		PageSize:    siteapi.NewOptInt32(100),
 	})
 	require.NoError(t, err)
-	byID := lo.KeyBy(res.Items, func(e siteapi.SiteEventResource) siteapi.EntityId { return e.ID })
+	byID := lo.KeyBy(res.Items, func(e siteapi.SiteEventResource) siteapi.EntityID { return e.ID })
 
 	type named struct {
 		Tag, CustomField, Automation siteapi.NilSiteEventReference
 		Broadcast                    siteapi.NilSiteEventBroadcastReference
 	}
 	of := func(id int64) named {
-		e := byID[testhelper.EID[siteapi.EntityId](id)]
+		e := byID[testhelper.EID[siteapi.EntityID](id)]
 		return named{Tag: e.Tag, CustomField: e.CustomField, Automation: e.Automation, Broadcast: e.Broadcast}
 	}
 

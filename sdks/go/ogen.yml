@@ -1,8 +1,18 @@
+# The Go SDK: a client of the external API.
+# - convenient_errors: every refusal is the contract's `Problem`, one error type for every operation.
+# - naming/camel_initialisms: Go's initialisms (`contactId` is `ContactID`).
+# - client/request/validation: a request is checked against the contract before it is sent.
+# - client/request/options, client/editors: per-request options and request editors, which
+#   NewClient sets Sphericon-Version through.
 generator:
   convenient_errors: 'on'
   features:
     enable:
       - schema/optional_pointers
+      - naming/camel_initialisms
+      - client/request/validation
+      - client/request/options
+      - client/editors
     disable:
       - paths/server
       - webhooks/server

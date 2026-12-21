@@ -180,7 +180,7 @@ func decodeAttentionGetResponse(resp *http.Response) (res *AttentionListHeaders,
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -192,7 +192,7 @@ func decodeAttentionGetResponse(resp *http.Response) (res *AttentionListHeaders,
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -392,7 +392,7 @@ func decodeAttentionGetResponse(resp *http.Response) (res *AttentionListHeaders,
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -404,7 +404,7 @@ func decodeAttentionGetResponse(resp *http.Response) (res *AttentionListHeaders,
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -611,7 +611,7 @@ func decodeAuditEntriesListResponse(resp *http.Response) (res *AuditEntryListHea
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -623,7 +623,7 @@ func decodeAuditEntriesListResponse(resp *http.Response) (res *AuditEntryListHea
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -823,7 +823,7 @@ func decodeAuditEntriesListResponse(resp *http.Response) (res *AuditEntryListHea
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -835,7 +835,7 @@ func decodeAuditEntriesListResponse(resp *http.Response) (res *AuditEntryListHea
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -877,7 +877,7 @@ func decodeAuditEntriesListResponse(resp *http.Response) (res *AuditEntryListHea
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeAuthInitialTokensCreateResponse(resp *http.Response) (res *CreateApiTokenResponseHeaders, _ error) {
+func decodeAuthInitialTokensCreateResponse(resp *http.Response) (res *CreateAPITokenResponseHeaders, _ error) {
 	switch resp.StatusCode {
 	case 201:
 		// Code 201.
@@ -893,7 +893,7 @@ func decodeAuthInitialTokensCreateResponse(resp *http.Response) (res *CreateApiT
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response CreateApiTokenResponse
+			var response CreateAPITokenResponse
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -919,7 +919,7 @@ func decodeAuthInitialTokensCreateResponse(resp *http.Response) (res *CreateApiT
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper CreateApiTokenResponseHeaders
+			var wrapper CreateAPITokenResponseHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "Idempotent-Replayed" header.
@@ -1074,7 +1074,7 @@ func decodeAuthInitialTokensCreateResponse(resp *http.Response) (res *CreateApiT
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -1086,7 +1086,7 @@ func decodeAuthInitialTokensCreateResponse(resp *http.Response) (res *CreateApiT
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -1286,7 +1286,7 @@ func decodeAuthInitialTokensCreateResponse(resp *http.Response) (res *CreateApiT
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -1298,7 +1298,7 @@ func decodeAuthInitialTokensCreateResponse(resp *http.Response) (res *CreateApiT
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -1340,7 +1340,7 @@ func decodeAuthInitialTokensCreateResponse(resp *http.Response) (res *CreateApiT
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeAuthMeGetResponse(resp *http.Response) (res *ApiTokenInfoHeaders, _ error) {
+func decodeAuthMeGetResponse(resp *http.Response) (res *APITokenInfoHeaders, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -1356,7 +1356,7 @@ func decodeAuthMeGetResponse(resp *http.Response) (res *ApiTokenInfoHeaders, _ e
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ApiTokenInfo
+			var response APITokenInfo
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -1382,7 +1382,7 @@ func decodeAuthMeGetResponse(resp *http.Response) (res *ApiTokenInfoHeaders, _ e
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ApiTokenInfoHeaders
+			var wrapper APITokenInfoHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "Idempotent-Replayed" header.
@@ -1505,7 +1505,7 @@ func decodeAuthMeGetResponse(resp *http.Response) (res *ApiTokenInfoHeaders, _ e
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -1517,7 +1517,7 @@ func decodeAuthMeGetResponse(resp *http.Response) (res *ApiTokenInfoHeaders, _ e
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -1717,7 +1717,7 @@ func decodeAuthMeGetResponse(resp *http.Response) (res *ApiTokenInfoHeaders, _ e
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -1729,7 +1729,7 @@ func decodeAuthMeGetResponse(resp *http.Response) (res *ApiTokenInfoHeaders, _ e
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -1771,7 +1771,7 @@ func decodeAuthMeGetResponse(resp *http.Response) (res *ApiTokenInfoHeaders, _ e
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeAuthTokensCreateResponse(resp *http.Response) (res *CreateApiTokenResponseHeaders, _ error) {
+func decodeAuthTokensCreateResponse(resp *http.Response) (res *CreateAPITokenResponseHeaders, _ error) {
 	switch resp.StatusCode {
 	case 201:
 		// Code 201.
@@ -1787,7 +1787,7 @@ func decodeAuthTokensCreateResponse(resp *http.Response) (res *CreateApiTokenRes
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response CreateApiTokenResponse
+			var response CreateAPITokenResponse
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -1813,7 +1813,7 @@ func decodeAuthTokensCreateResponse(resp *http.Response) (res *CreateApiTokenRes
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper CreateApiTokenResponseHeaders
+			var wrapper CreateAPITokenResponseHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "Idempotent-Replayed" header.
@@ -1968,7 +1968,7 @@ func decodeAuthTokensCreateResponse(resp *http.Response) (res *CreateApiTokenRes
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -1980,7 +1980,7 @@ func decodeAuthTokensCreateResponse(resp *http.Response) (res *CreateApiTokenRes
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -2180,7 +2180,7 @@ func decodeAuthTokensCreateResponse(resp *http.Response) (res *CreateApiTokenRes
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -2192,7 +2192,7 @@ func decodeAuthTokensCreateResponse(resp *http.Response) (res *CreateApiTokenRes
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -2360,7 +2360,7 @@ func decodeAuthTokensDeleteResponse(resp *http.Response) (res *AuthTokensDeleteN
 			if err := func() error {
 				if err := h.HasParam(cfg); err == nil {
 					if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-						var wrapperDotSphericonVersionVal ApiVersion
+						var wrapperDotSphericonVersionVal APIVersion
 						if err := func() error {
 							val, err := d.DecodeValue()
 							if err != nil {
@@ -2372,7 +2372,7 @@ func decodeAuthTokensDeleteResponse(resp *http.Response) (res *AuthTokensDeleteN
 								return err
 							}
 
-							wrapperDotSphericonVersionVal = ApiVersion(c)
+							wrapperDotSphericonVersionVal = APIVersion(c)
 							return nil
 						}(); err != nil {
 							return err
@@ -2569,7 +2569,7 @@ func decodeAuthTokensDeleteResponse(resp *http.Response) (res *AuthTokensDeleteN
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -2581,7 +2581,7 @@ func decodeAuthTokensDeleteResponse(resp *http.Response) (res *AuthTokensDeleteN
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -2623,7 +2623,7 @@ func decodeAuthTokensDeleteResponse(resp *http.Response) (res *AuthTokensDeleteN
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeAuthTokensGetResponse(resp *http.Response) (res *ApiTokenInfoHeaders, _ error) {
+func decodeAuthTokensGetResponse(resp *http.Response) (res *APITokenInfoHeaders, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -2639,7 +2639,7 @@ func decodeAuthTokensGetResponse(resp *http.Response) (res *ApiTokenInfoHeaders,
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ApiTokenInfo
+			var response APITokenInfo
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -2665,7 +2665,7 @@ func decodeAuthTokensGetResponse(resp *http.Response) (res *ApiTokenInfoHeaders,
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ApiTokenInfoHeaders
+			var wrapper APITokenInfoHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "Idempotent-Replayed" header.
@@ -2788,7 +2788,7 @@ func decodeAuthTokensGetResponse(resp *http.Response) (res *ApiTokenInfoHeaders,
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -2800,7 +2800,7 @@ func decodeAuthTokensGetResponse(resp *http.Response) (res *ApiTokenInfoHeaders,
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -3000,7 +3000,7 @@ func decodeAuthTokensGetResponse(resp *http.Response) (res *ApiTokenInfoHeaders,
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -3012,7 +3012,7 @@ func decodeAuthTokensGetResponse(resp *http.Response) (res *ApiTokenInfoHeaders,
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -3054,7 +3054,7 @@ func decodeAuthTokensGetResponse(resp *http.Response) (res *ApiTokenInfoHeaders,
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeAuthTokensListResponse(resp *http.Response) (res *ApiTokenListHeaders, _ error) {
+func decodeAuthTokensListResponse(resp *http.Response) (res *APITokenListHeaders, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -3070,7 +3070,7 @@ func decodeAuthTokensListResponse(resp *http.Response) (res *ApiTokenListHeaders
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ApiTokenList
+			var response APITokenList
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -3096,7 +3096,7 @@ func decodeAuthTokensListResponse(resp *http.Response) (res *ApiTokenListHeaders
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ApiTokenListHeaders
+			var wrapper APITokenListHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "Idempotent-Replayed" header.
@@ -3219,7 +3219,7 @@ func decodeAuthTokensListResponse(resp *http.Response) (res *ApiTokenListHeaders
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -3231,7 +3231,7 @@ func decodeAuthTokensListResponse(resp *http.Response) (res *ApiTokenListHeaders
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -3431,7 +3431,7 @@ func decodeAuthTokensListResponse(resp *http.Response) (res *ApiTokenListHeaders
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -3443,7 +3443,7 @@ func decodeAuthTokensListResponse(resp *http.Response) (res *ApiTokenListHeaders
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -3650,7 +3650,7 @@ func decodeAutomationPathPreviewsPreviewResponse(resp *http.Response) (res *Path
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -3662,7 +3662,7 @@ func decodeAutomationPathPreviewsPreviewResponse(resp *http.Response) (res *Path
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -3862,7 +3862,7 @@ func decodeAutomationPathPreviewsPreviewResponse(resp *http.Response) (res *Path
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -3874,7 +3874,7 @@ func decodeAutomationPathPreviewsPreviewResponse(resp *http.Response) (res *Path
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -4113,7 +4113,7 @@ func decodeAutomationsArchiveResponse(resp *http.Response) (res *AutomationsGetO
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -4125,7 +4125,7 @@ func decodeAutomationsArchiveResponse(resp *http.Response) (res *AutomationsGetO
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -4325,7 +4325,7 @@ func decodeAutomationsArchiveResponse(resp *http.Response) (res *AutomationsGetO
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -4337,7 +4337,7 @@ func decodeAutomationsArchiveResponse(resp *http.Response) (res *AutomationsGetO
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -4608,7 +4608,7 @@ func decodeAutomationsCreateResponse(resp *http.Response) (res *AutomationResour
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -4620,7 +4620,7 @@ func decodeAutomationsCreateResponse(resp *http.Response) (res *AutomationResour
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -4820,7 +4820,7 @@ func decodeAutomationsCreateResponse(resp *http.Response) (res *AutomationResour
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -4832,7 +4832,7 @@ func decodeAutomationsCreateResponse(resp *http.Response) (res *AutomationResour
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -5071,7 +5071,7 @@ func decodeAutomationsDeactivateResponse(resp *http.Response) (res *AutomationsG
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -5083,7 +5083,7 @@ func decodeAutomationsDeactivateResponse(resp *http.Response) (res *AutomationsG
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -5283,7 +5283,7 @@ func decodeAutomationsDeactivateResponse(resp *http.Response) (res *AutomationsG
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -5295,7 +5295,7 @@ func decodeAutomationsDeactivateResponse(resp *http.Response) (res *AutomationsG
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -5534,7 +5534,7 @@ func decodeAutomationsGetResponse(resp *http.Response) (res *AutomationsGetOKHea
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -5546,7 +5546,7 @@ func decodeAutomationsGetResponse(resp *http.Response) (res *AutomationsGetOKHea
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -5746,7 +5746,7 @@ func decodeAutomationsGetResponse(resp *http.Response) (res *AutomationsGetOKHea
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -5758,7 +5758,7 @@ func decodeAutomationsGetResponse(resp *http.Response) (res *AutomationsGetOKHea
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -5965,7 +5965,7 @@ func decodeAutomationsListResponse(resp *http.Response) (res *AutomationListHead
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -5977,7 +5977,7 @@ func decodeAutomationsListResponse(resp *http.Response) (res *AutomationListHead
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -6177,7 +6177,7 @@ func decodeAutomationsListResponse(resp *http.Response) (res *AutomationListHead
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -6189,7 +6189,7 @@ func decodeAutomationsListResponse(resp *http.Response) (res *AutomationListHead
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -6231,7 +6231,7 @@ func decodeAutomationsListResponse(resp *http.Response) (res *AutomationListHead
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeAutomationsPreviewHttpStepResponse(resp *http.Response) (res *DryRunHttpStepResultHeaders, _ error) {
+func decodeAutomationsPreviewHTTPStepResponse(resp *http.Response) (res *DryRunHTTPStepResultHeaders, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -6247,7 +6247,7 @@ func decodeAutomationsPreviewHttpStepResponse(resp *http.Response) (res *DryRunH
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response DryRunHttpStepResult
+			var response DryRunHTTPStepResult
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -6273,7 +6273,7 @@ func decodeAutomationsPreviewHttpStepResponse(resp *http.Response) (res *DryRunH
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper DryRunHttpStepResultHeaders
+			var wrapper DryRunHTTPStepResultHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "Idempotent-Replayed" header.
@@ -6396,7 +6396,7 @@ func decodeAutomationsPreviewHttpStepResponse(resp *http.Response) (res *DryRunH
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -6408,7 +6408,7 @@ func decodeAutomationsPreviewHttpStepResponse(resp *http.Response) (res *DryRunH
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -6608,7 +6608,7 @@ func decodeAutomationsPreviewHttpStepResponse(resp *http.Response) (res *DryRunH
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -6620,7 +6620,7 @@ func decodeAutomationsPreviewHttpStepResponse(resp *http.Response) (res *DryRunH
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -6859,7 +6859,7 @@ func decodeAutomationsPublishResponse(resp *http.Response) (res *AutomationsGetO
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -6871,7 +6871,7 @@ func decodeAutomationsPublishResponse(resp *http.Response) (res *AutomationsGetO
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -7071,7 +7071,7 @@ func decodeAutomationsPublishResponse(resp *http.Response) (res *AutomationsGetO
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -7083,7 +7083,7 @@ func decodeAutomationsPublishResponse(resp *http.Response) (res *AutomationsGetO
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -7290,7 +7290,7 @@ func decodeAutomationsReportResponse(resp *http.Response) (res *AutomationReport
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -7302,7 +7302,7 @@ func decodeAutomationsReportResponse(resp *http.Response) (res *AutomationReport
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -7502,7 +7502,7 @@ func decodeAutomationsReportResponse(resp *http.Response) (res *AutomationReport
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -7514,7 +7514,7 @@ func decodeAutomationsReportResponse(resp *http.Response) (res *AutomationReport
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -7753,7 +7753,7 @@ func decodeAutomationsRevertResponse(resp *http.Response) (res *AutomationsGetOK
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -7765,7 +7765,7 @@ func decodeAutomationsRevertResponse(resp *http.Response) (res *AutomationsGetOK
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -7965,7 +7965,7 @@ func decodeAutomationsRevertResponse(resp *http.Response) (res *AutomationsGetOK
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -7977,7 +7977,7 @@ func decodeAutomationsRevertResponse(resp *http.Response) (res *AutomationsGetOK
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -8184,7 +8184,7 @@ func decodeAutomationsReviewResponse(resp *http.Response) (res *AutomationDraftR
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -8196,7 +8196,7 @@ func decodeAutomationsReviewResponse(resp *http.Response) (res *AutomationDraftR
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -8396,7 +8396,7 @@ func decodeAutomationsReviewResponse(resp *http.Response) (res *AutomationDraftR
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -8408,7 +8408,7 @@ func decodeAutomationsReviewResponse(resp *http.Response) (res *AutomationDraftR
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -8647,7 +8647,7 @@ func decodeAutomationsUnarchiveResponse(resp *http.Response) (res *AutomationsGe
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -8659,7 +8659,7 @@ func decodeAutomationsUnarchiveResponse(resp *http.Response) (res *AutomationsGe
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -8859,7 +8859,7 @@ func decodeAutomationsUnarchiveResponse(resp *http.Response) (res *AutomationsGe
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -8871,7 +8871,7 @@ func decodeAutomationsUnarchiveResponse(resp *http.Response) (res *AutomationsGe
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -9110,7 +9110,7 @@ func decodeAutomationsUpdateResponse(resp *http.Response) (res *AutomationsGetOK
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -9122,7 +9122,7 @@ func decodeAutomationsUpdateResponse(resp *http.Response) (res *AutomationsGetOK
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -9322,7 +9322,7 @@ func decodeAutomationsUpdateResponse(resp *http.Response) (res *AutomationsGetOK
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -9334,7 +9334,7 @@ func decodeAutomationsUpdateResponse(resp *http.Response) (res *AutomationsGetOK
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -9573,7 +9573,7 @@ func decodeBrandKitGetResponse(resp *http.Response) (res *BrandKitResourceHeader
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -9585,7 +9585,7 @@ func decodeBrandKitGetResponse(resp *http.Response) (res *BrandKitResourceHeader
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -9785,7 +9785,7 @@ func decodeBrandKitGetResponse(resp *http.Response) (res *BrandKitResourceHeader
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -9797,7 +9797,7 @@ func decodeBrandKitGetResponse(resp *http.Response) (res *BrandKitResourceHeader
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -10036,7 +10036,7 @@ func decodeBroadcastsArchiveResponse(resp *http.Response) (res *BroadcastSummary
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -10048,7 +10048,7 @@ func decodeBroadcastsArchiveResponse(resp *http.Response) (res *BroadcastSummary
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -10248,7 +10248,7 @@ func decodeBroadcastsArchiveResponse(resp *http.Response) (res *BroadcastSummary
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -10260,7 +10260,7 @@ func decodeBroadcastsArchiveResponse(resp *http.Response) (res *BroadcastSummary
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -10499,7 +10499,7 @@ func decodeBroadcastsCancelResponse(resp *http.Response) (res *BroadcastSummaryH
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -10511,7 +10511,7 @@ func decodeBroadcastsCancelResponse(resp *http.Response) (res *BroadcastSummaryH
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -10711,7 +10711,7 @@ func decodeBroadcastsCancelResponse(resp *http.Response) (res *BroadcastSummaryH
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -10723,7 +10723,7 @@ func decodeBroadcastsCancelResponse(resp *http.Response) (res *BroadcastSummaryH
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -10962,7 +10962,7 @@ func decodeBroadcastsGetResponse(resp *http.Response) (res *BroadcastSummaryHead
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -10974,7 +10974,7 @@ func decodeBroadcastsGetResponse(resp *http.Response) (res *BroadcastSummaryHead
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -11174,7 +11174,7 @@ func decodeBroadcastsGetResponse(resp *http.Response) (res *BroadcastSummaryHead
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -11186,7 +11186,7 @@ func decodeBroadcastsGetResponse(resp *http.Response) (res *BroadcastSummaryHead
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -11393,7 +11393,7 @@ func decodeBroadcastsListResponse(resp *http.Response) (res *BroadcastListHeader
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -11405,7 +11405,7 @@ func decodeBroadcastsListResponse(resp *http.Response) (res *BroadcastListHeader
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -11605,7 +11605,7 @@ func decodeBroadcastsListResponse(resp *http.Response) (res *BroadcastListHeader
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -11617,7 +11617,7 @@ func decodeBroadcastsListResponse(resp *http.Response) (res *BroadcastListHeader
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -11824,7 +11824,7 @@ func decodeBroadcastsReportResponse(resp *http.Response) (res *BroadcastReportHe
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -11836,7 +11836,7 @@ func decodeBroadcastsReportResponse(resp *http.Response) (res *BroadcastReportHe
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -12036,7 +12036,7 @@ func decodeBroadcastsReportResponse(resp *http.Response) (res *BroadcastReportHe
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -12048,7 +12048,7 @@ func decodeBroadcastsReportResponse(resp *http.Response) (res *BroadcastReportHe
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -12255,7 +12255,7 @@ func decodeBroadcastsReviewResponse(resp *http.Response) (res *BroadcastReviewHe
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -12267,7 +12267,7 @@ func decodeBroadcastsReviewResponse(resp *http.Response) (res *BroadcastReviewHe
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -12467,7 +12467,7 @@ func decodeBroadcastsReviewResponse(resp *http.Response) (res *BroadcastReviewHe
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -12479,7 +12479,7 @@ func decodeBroadcastsReviewResponse(resp *http.Response) (res *BroadcastReviewHe
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -12718,7 +12718,7 @@ func decodeBroadcastsScheduleResponse(resp *http.Response) (res *BroadcastSummar
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -12730,7 +12730,7 @@ func decodeBroadcastsScheduleResponse(resp *http.Response) (res *BroadcastSummar
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -12930,7 +12930,7 @@ func decodeBroadcastsScheduleResponse(resp *http.Response) (res *BroadcastSummar
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -12942,7 +12942,7 @@ func decodeBroadcastsScheduleResponse(resp *http.Response) (res *BroadcastSummar
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -13181,7 +13181,7 @@ func decodeBroadcastsSetSegmentResponse(resp *http.Response) (res *BroadcastSumm
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -13193,7 +13193,7 @@ func decodeBroadcastsSetSegmentResponse(resp *http.Response) (res *BroadcastSumm
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -13393,7 +13393,7 @@ func decodeBroadcastsSetSegmentResponse(resp *http.Response) (res *BroadcastSumm
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -13405,7 +13405,7 @@ func decodeBroadcastsSetSegmentResponse(resp *http.Response) (res *BroadcastSumm
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -13644,7 +13644,7 @@ func decodeBroadcastsUnarchiveResponse(resp *http.Response) (res *BroadcastSumma
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -13656,7 +13656,7 @@ func decodeBroadcastsUnarchiveResponse(resp *http.Response) (res *BroadcastSumma
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -13856,7 +13856,7 @@ func decodeBroadcastsUnarchiveResponse(resp *http.Response) (res *BroadcastSumma
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -13868,7 +13868,7 @@ func decodeBroadcastsUnarchiveResponse(resp *http.Response) (res *BroadcastSumma
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -14107,7 +14107,7 @@ func decodeBroadcastsUnscheduleResponse(resp *http.Response) (res *BroadcastSumm
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -14119,7 +14119,7 @@ func decodeBroadcastsUnscheduleResponse(resp *http.Response) (res *BroadcastSumm
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -14319,7 +14319,7 @@ func decodeBroadcastsUnscheduleResponse(resp *http.Response) (res *BroadcastSumm
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -14331,7 +14331,7 @@ func decodeBroadcastsUnscheduleResponse(resp *http.Response) (res *BroadcastSumm
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -14499,7 +14499,7 @@ func decodeCapturedMessagesDeleteResponse(resp *http.Response) (res *CapturedMes
 			if err := func() error {
 				if err := h.HasParam(cfg); err == nil {
 					if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-						var wrapperDotSphericonVersionVal ApiVersion
+						var wrapperDotSphericonVersionVal APIVersion
 						if err := func() error {
 							val, err := d.DecodeValue()
 							if err != nil {
@@ -14511,7 +14511,7 @@ func decodeCapturedMessagesDeleteResponse(resp *http.Response) (res *CapturedMes
 								return err
 							}
 
-							wrapperDotSphericonVersionVal = ApiVersion(c)
+							wrapperDotSphericonVersionVal = APIVersion(c)
 							return nil
 						}(); err != nil {
 							return err
@@ -14708,7 +14708,7 @@ func decodeCapturedMessagesDeleteResponse(resp *http.Response) (res *CapturedMes
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -14720,7 +14720,7 @@ func decodeCapturedMessagesDeleteResponse(resp *http.Response) (res *CapturedMes
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -14888,7 +14888,7 @@ func decodeCapturedMessagesDeleteAllResponse(resp *http.Response) (res *Captured
 			if err := func() error {
 				if err := h.HasParam(cfg); err == nil {
 					if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-						var wrapperDotSphericonVersionVal ApiVersion
+						var wrapperDotSphericonVersionVal APIVersion
 						if err := func() error {
 							val, err := d.DecodeValue()
 							if err != nil {
@@ -14900,7 +14900,7 @@ func decodeCapturedMessagesDeleteAllResponse(resp *http.Response) (res *Captured
 								return err
 							}
 
-							wrapperDotSphericonVersionVal = ApiVersion(c)
+							wrapperDotSphericonVersionVal = APIVersion(c)
 							return nil
 						}(); err != nil {
 							return err
@@ -15097,7 +15097,7 @@ func decodeCapturedMessagesDeleteAllResponse(resp *http.Response) (res *Captured
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -15109,7 +15109,7 @@ func decodeCapturedMessagesDeleteAllResponse(resp *http.Response) (res *Captured
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -15316,7 +15316,7 @@ func decodeCapturedMessagesGetResponse(resp *http.Response) (res *CapturedMessag
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -15328,7 +15328,7 @@ func decodeCapturedMessagesGetResponse(resp *http.Response) (res *CapturedMessag
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -15528,7 +15528,7 @@ func decodeCapturedMessagesGetResponse(resp *http.Response) (res *CapturedMessag
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -15540,7 +15540,7 @@ func decodeCapturedMessagesGetResponse(resp *http.Response) (res *CapturedMessag
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -15747,7 +15747,7 @@ func decodeCapturedMessagesListResponse(resp *http.Response) (res *CapturedMessa
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -15759,7 +15759,7 @@ func decodeCapturedMessagesListResponse(resp *http.Response) (res *CapturedMessa
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -15959,7 +15959,7 @@ func decodeCapturedMessagesListResponse(resp *http.Response) (res *CapturedMessa
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -15971,7 +15971,7 @@ func decodeCapturedMessagesListResponse(resp *http.Response) (res *CapturedMessa
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -16178,7 +16178,7 @@ func decodeConfirmationRequestsCreateResponse(resp *http.Response) (res *Confirm
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -16190,7 +16190,7 @@ func decodeConfirmationRequestsCreateResponse(resp *http.Response) (res *Confirm
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -16390,7 +16390,7 @@ func decodeConfirmationRequestsCreateResponse(resp *http.Response) (res *Confirm
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -16402,7 +16402,7 @@ func decodeConfirmationRequestsCreateResponse(resp *http.Response) (res *Confirm
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -16641,7 +16641,7 @@ func decodeConfirmationsCreateResponse(resp *http.Response) (res *ConfirmationRe
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -16653,7 +16653,7 @@ func decodeConfirmationsCreateResponse(resp *http.Response) (res *ConfirmationRe
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -16853,7 +16853,7 @@ func decodeConfirmationsCreateResponse(resp *http.Response) (res *ConfirmationRe
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -16865,7 +16865,7 @@ func decodeConfirmationsCreateResponse(resp *http.Response) (res *ConfirmationRe
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -17072,7 +17072,7 @@ func decodeConfirmationsGetResponse(resp *http.Response) (res *ConfirmationsGetO
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -17084,7 +17084,7 @@ func decodeConfirmationsGetResponse(resp *http.Response) (res *ConfirmationsGetO
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -17284,7 +17284,7 @@ func decodeConfirmationsGetResponse(resp *http.Response) (res *ConfirmationsGetO
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -17296,7 +17296,7 @@ func decodeConfirmationsGetResponse(resp *http.Response) (res *ConfirmationsGetO
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -17503,7 +17503,7 @@ func decodeConfirmationsListResponse(resp *http.Response) (res *ConfirmationList
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -17515,7 +17515,7 @@ func decodeConfirmationsListResponse(resp *http.Response) (res *ConfirmationList
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -17715,7 +17715,7 @@ func decodeConfirmationsListResponse(resp *http.Response) (res *ConfirmationList
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -17727,7 +17727,7 @@ func decodeConfirmationsListResponse(resp *http.Response) (res *ConfirmationList
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -17934,7 +17934,7 @@ func decodeConnectionsCatalogResponse(resp *http.Response) (res *ProviderCatalog
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -17946,7 +17946,7 @@ func decodeConnectionsCatalogResponse(resp *http.Response) (res *ProviderCatalog
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -18146,7 +18146,7 @@ func decodeConnectionsCatalogResponse(resp *http.Response) (res *ProviderCatalog
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -18158,7 +18158,7 @@ func decodeConnectionsCatalogResponse(resp *http.Response) (res *ProviderCatalog
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -18365,7 +18365,7 @@ func decodeConnectionsCheckResponse(resp *http.Response) (res *ConnectionCheckHe
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -18377,7 +18377,7 @@ func decodeConnectionsCheckResponse(resp *http.Response) (res *ConnectionCheckHe
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -18577,7 +18577,7 @@ func decodeConnectionsCheckResponse(resp *http.Response) (res *ConnectionCheckHe
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -18589,7 +18589,7 @@ func decodeConnectionsCheckResponse(resp *http.Response) (res *ConnectionCheckHe
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -18828,7 +18828,7 @@ func decodeConnectionsCreateResponse(resp *http.Response) (res *ConnectionResour
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -18840,7 +18840,7 @@ func decodeConnectionsCreateResponse(resp *http.Response) (res *ConnectionResour
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -19040,7 +19040,7 @@ func decodeConnectionsCreateResponse(resp *http.Response) (res *ConnectionResour
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -19052,7 +19052,7 @@ func decodeConnectionsCreateResponse(resp *http.Response) (res *ConnectionResour
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -19259,7 +19259,7 @@ func decodeConnectionsCreateCustomerImportPreviewResponse(resp *http.Response) (
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -19271,7 +19271,7 @@ func decodeConnectionsCreateCustomerImportPreviewResponse(resp *http.Response) (
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -19471,7 +19471,7 @@ func decodeConnectionsCreateCustomerImportPreviewResponse(resp *http.Response) (
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -19483,7 +19483,7 @@ func decodeConnectionsCreateCustomerImportPreviewResponse(resp *http.Response) (
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -19651,7 +19651,7 @@ func decodeConnectionsDeleteResponse(resp *http.Response) (res *ConnectionsDelet
 			if err := func() error {
 				if err := h.HasParam(cfg); err == nil {
 					if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-						var wrapperDotSphericonVersionVal ApiVersion
+						var wrapperDotSphericonVersionVal APIVersion
 						if err := func() error {
 							val, err := d.DecodeValue()
 							if err != nil {
@@ -19663,7 +19663,7 @@ func decodeConnectionsDeleteResponse(resp *http.Response) (res *ConnectionsDelet
 								return err
 							}
 
-							wrapperDotSphericonVersionVal = ApiVersion(c)
+							wrapperDotSphericonVersionVal = APIVersion(c)
 							return nil
 						}(); err != nil {
 							return err
@@ -19860,7 +19860,7 @@ func decodeConnectionsDeleteResponse(resp *http.Response) (res *ConnectionsDelet
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -19872,7 +19872,7 @@ func decodeConnectionsDeleteResponse(resp *http.Response) (res *ConnectionsDelet
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -20040,7 +20040,7 @@ func decodeConnectionsDeleteAuthorizationResponse(resp *http.Response) (res *Con
 			if err := func() error {
 				if err := h.HasParam(cfg); err == nil {
 					if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-						var wrapperDotSphericonVersionVal ApiVersion
+						var wrapperDotSphericonVersionVal APIVersion
 						if err := func() error {
 							val, err := d.DecodeValue()
 							if err != nil {
@@ -20052,7 +20052,7 @@ func decodeConnectionsDeleteAuthorizationResponse(resp *http.Response) (res *Con
 								return err
 							}
 
-							wrapperDotSphericonVersionVal = ApiVersion(c)
+							wrapperDotSphericonVersionVal = APIVersion(c)
 							return nil
 						}(); err != nil {
 							return err
@@ -20249,7 +20249,7 @@ func decodeConnectionsDeleteAuthorizationResponse(resp *http.Response) (res *Con
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -20261,7 +20261,7 @@ func decodeConnectionsDeleteAuthorizationResponse(resp *http.Response) (res *Con
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -20429,7 +20429,7 @@ func decodeConnectionsDeleteOrderSubscriptionResponse(resp *http.Response) (res 
 			if err := func() error {
 				if err := h.HasParam(cfg); err == nil {
 					if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-						var wrapperDotSphericonVersionVal ApiVersion
+						var wrapperDotSphericonVersionVal APIVersion
 						if err := func() error {
 							val, err := d.DecodeValue()
 							if err != nil {
@@ -20441,7 +20441,7 @@ func decodeConnectionsDeleteOrderSubscriptionResponse(resp *http.Response) (res 
 								return err
 							}
 
-							wrapperDotSphericonVersionVal = ApiVersion(c)
+							wrapperDotSphericonVersionVal = APIVersion(c)
 							return nil
 						}(); err != nil {
 							return err
@@ -20638,7 +20638,7 @@ func decodeConnectionsDeleteOrderSubscriptionResponse(resp *http.Response) (res 
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -20650,7 +20650,7 @@ func decodeConnectionsDeleteOrderSubscriptionResponse(resp *http.Response) (res 
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -20857,7 +20857,7 @@ func decodeConnectionsDependenciesResponse(resp *http.Response) (res *Connection
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -20869,7 +20869,7 @@ func decodeConnectionsDependenciesResponse(resp *http.Response) (res *Connection
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -21069,7 +21069,7 @@ func decodeConnectionsDependenciesResponse(resp *http.Response) (res *Connection
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -21081,7 +21081,7 @@ func decodeConnectionsDependenciesResponse(resp *http.Response) (res *Connection
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -21288,7 +21288,7 @@ func decodeConnectionsGetResponse(resp *http.Response) (res *ConnectionsGetOKHea
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -21300,7 +21300,7 @@ func decodeConnectionsGetResponse(resp *http.Response) (res *ConnectionsGetOKHea
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -21500,7 +21500,7 @@ func decodeConnectionsGetResponse(resp *http.Response) (res *ConnectionsGetOKHea
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -21512,7 +21512,7 @@ func decodeConnectionsGetResponse(resp *http.Response) (res *ConnectionsGetOKHea
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -21719,7 +21719,7 @@ func decodeConnectionsGetCustomerImportResponse(resp *http.Response) (res *Custo
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -21731,7 +21731,7 @@ func decodeConnectionsGetCustomerImportResponse(resp *http.Response) (res *Custo
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -21931,7 +21931,7 @@ func decodeConnectionsGetCustomerImportResponse(resp *http.Response) (res *Custo
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -21943,7 +21943,7 @@ func decodeConnectionsGetCustomerImportResponse(resp *http.Response) (res *Custo
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -22141,7 +22141,7 @@ func decodeConnectionsGetOrderImportResponse(resp *http.Response) (res *OrderImp
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -22153,7 +22153,7 @@ func decodeConnectionsGetOrderImportResponse(resp *http.Response) (res *OrderImp
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -22353,7 +22353,7 @@ func decodeConnectionsGetOrderImportResponse(resp *http.Response) (res *OrderImp
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -22365,7 +22365,7 @@ func decodeConnectionsGetOrderImportResponse(resp *http.Response) (res *OrderImp
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -22572,7 +22572,7 @@ func decodeConnectionsGetOrderSubscriptionResponse(resp *http.Response) (res *Or
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -22584,7 +22584,7 @@ func decodeConnectionsGetOrderSubscriptionResponse(resp *http.Response) (res *Or
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -22784,7 +22784,7 @@ func decodeConnectionsGetOrderSubscriptionResponse(resp *http.Response) (res *Or
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -22796,7 +22796,7 @@ func decodeConnectionsGetOrderSubscriptionResponse(resp *http.Response) (res *Or
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -23003,7 +23003,7 @@ func decodeConnectionsListResponse(resp *http.Response) (res *ConnectionListHead
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -23015,7 +23015,7 @@ func decodeConnectionsListResponse(resp *http.Response) (res *ConnectionListHead
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -23215,7 +23215,7 @@ func decodeConnectionsListResponse(resp *http.Response) (res *ConnectionListHead
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -23227,7 +23227,7 @@ func decodeConnectionsListResponse(resp *http.Response) (res *ConnectionListHead
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -23434,7 +23434,7 @@ func decodeConnectionsListStoreOrderEventsResponse(resp *http.Response) (res *St
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -23446,7 +23446,7 @@ func decodeConnectionsListStoreOrderEventsResponse(resp *http.Response) (res *St
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -23646,7 +23646,7 @@ func decodeConnectionsListStoreOrderEventsResponse(resp *http.Response) (res *St
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -23658,7 +23658,7 @@ func decodeConnectionsListStoreOrderEventsResponse(resp *http.Response) (res *St
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -23865,7 +23865,7 @@ func decodeConnectionsPauseResponse(resp *http.Response) (res *ConnectionsGetOKH
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -23877,7 +23877,7 @@ func decodeConnectionsPauseResponse(resp *http.Response) (res *ConnectionsGetOKH
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -24077,7 +24077,7 @@ func decodeConnectionsPauseResponse(resp *http.Response) (res *ConnectionsGetOKH
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -24089,7 +24089,7 @@ func decodeConnectionsPauseResponse(resp *http.Response) (res *ConnectionsGetOKH
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -24296,7 +24296,7 @@ func decodeConnectionsPutOrderSubscriptionResponse(resp *http.Response) (res *Or
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -24308,7 +24308,7 @@ func decodeConnectionsPutOrderSubscriptionResponse(resp *http.Response) (res *Or
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -24508,7 +24508,7 @@ func decodeConnectionsPutOrderSubscriptionResponse(resp *http.Response) (res *Or
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -24520,7 +24520,7 @@ func decodeConnectionsPutOrderSubscriptionResponse(resp *http.Response) (res *Or
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -24727,7 +24727,7 @@ func decodeConnectionsResumeResponse(resp *http.Response) (res *ConnectionsGetOK
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -24739,7 +24739,7 @@ func decodeConnectionsResumeResponse(resp *http.Response) (res *ConnectionsGetOK
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -24939,7 +24939,7 @@ func decodeConnectionsResumeResponse(resp *http.Response) (res *ConnectionsGetOK
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -24951,7 +24951,7 @@ func decodeConnectionsResumeResponse(resp *http.Response) (res *ConnectionsGetOK
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -25119,7 +25119,7 @@ func decodeConnectionsRetryStoreOrderEventResponse(resp *http.Response) (res *Co
 			if err := func() error {
 				if err := h.HasParam(cfg); err == nil {
 					if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-						var wrapperDotSphericonVersionVal ApiVersion
+						var wrapperDotSphericonVersionVal APIVersion
 						if err := func() error {
 							val, err := d.DecodeValue()
 							if err != nil {
@@ -25131,7 +25131,7 @@ func decodeConnectionsRetryStoreOrderEventResponse(resp *http.Response) (res *Co
 								return err
 							}
 
-							wrapperDotSphericonVersionVal = ApiVersion(c)
+							wrapperDotSphericonVersionVal = APIVersion(c)
 							return nil
 						}(); err != nil {
 							return err
@@ -25328,7 +25328,7 @@ func decodeConnectionsRetryStoreOrderEventResponse(resp *http.Response) (res *Co
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -25340,7 +25340,7 @@ func decodeConnectionsRetryStoreOrderEventResponse(resp *http.Response) (res *Co
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -25538,7 +25538,7 @@ func decodeConnectionsRunCustomerImportResponse(resp *http.Response) (res *Custo
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -25550,7 +25550,7 @@ func decodeConnectionsRunCustomerImportResponse(resp *http.Response) (res *Custo
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -25750,7 +25750,7 @@ func decodeConnectionsRunCustomerImportResponse(resp *http.Response) (res *Custo
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -25762,7 +25762,7 @@ func decodeConnectionsRunCustomerImportResponse(resp *http.Response) (res *Custo
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -25960,7 +25960,7 @@ func decodeConnectionsRunOrderImportResponse(resp *http.Response) (res *OrderImp
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -25972,7 +25972,7 @@ func decodeConnectionsRunOrderImportResponse(resp *http.Response) (res *OrderImp
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -26172,7 +26172,7 @@ func decodeConnectionsRunOrderImportResponse(resp *http.Response) (res *OrderImp
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -26184,7 +26184,7 @@ func decodeConnectionsRunOrderImportResponse(resp *http.Response) (res *OrderImp
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -26391,7 +26391,7 @@ func decodeConnectionsSenderOptionsResponse(resp *http.Response) (res *Connectio
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -26403,7 +26403,7 @@ func decodeConnectionsSenderOptionsResponse(resp *http.Response) (res *Connectio
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -26603,7 +26603,7 @@ func decodeConnectionsSenderOptionsResponse(resp *http.Response) (res *Connectio
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -26615,7 +26615,7 @@ func decodeConnectionsSenderOptionsResponse(resp *http.Response) (res *Connectio
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -26822,7 +26822,7 @@ func decodeConnectionsUpdateResponse(resp *http.Response) (res *ConnectionsGetOK
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -26834,7 +26834,7 @@ func decodeConnectionsUpdateResponse(resp *http.Response) (res *ConnectionsGetOK
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -27034,7 +27034,7 @@ func decodeConnectionsUpdateResponse(resp *http.Response) (res *ConnectionsGetOK
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -27046,7 +27046,7 @@ func decodeConnectionsUpdateResponse(resp *http.Response) (res *ConnectionsGetOK
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -27253,7 +27253,7 @@ func decodeConnectionsUpdateCustomerImportResponse(resp *http.Response) (res *Cu
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -27265,7 +27265,7 @@ func decodeConnectionsUpdateCustomerImportResponse(resp *http.Response) (res *Cu
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -27465,7 +27465,7 @@ func decodeConnectionsUpdateCustomerImportResponse(resp *http.Response) (res *Cu
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -27477,7 +27477,7 @@ func decodeConnectionsUpdateCustomerImportResponse(resp *http.Response) (res *Cu
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -27684,7 +27684,7 @@ func decodeContactConsentsGetResponse(resp *http.Response) (res *ContactConsentH
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -27696,7 +27696,7 @@ func decodeContactConsentsGetResponse(resp *http.Response) (res *ContactConsentH
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -27896,7 +27896,7 @@ func decodeContactConsentsGetResponse(resp *http.Response) (res *ContactConsentH
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -27908,7 +27908,7 @@ func decodeContactConsentsGetResponse(resp *http.Response) (res *ContactConsentH
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -28110,7 +28110,7 @@ func decodeContactDataExportsCreateResponse(resp *http.Response) (res *ContactEx
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -28122,7 +28122,7 @@ func decodeContactDataExportsCreateResponse(resp *http.Response) (res *ContactEx
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -28322,7 +28322,7 @@ func decodeContactDataExportsCreateResponse(resp *http.Response) (res *ContactEx
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -28334,7 +28334,7 @@ func decodeContactDataExportsCreateResponse(resp *http.Response) (res *ContactEx
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -28541,7 +28541,7 @@ func decodeContactsBatchUpsertResponse(resp *http.Response) (res *UpsertContacts
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -28553,7 +28553,7 @@ func decodeContactsBatchUpsertResponse(resp *http.Response) (res *UpsertContacts
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -28753,7 +28753,7 @@ func decodeContactsBatchUpsertResponse(resp *http.Response) (res *UpsertContacts
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -28765,7 +28765,7 @@ func decodeContactsBatchUpsertResponse(resp *http.Response) (res *UpsertContacts
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -29036,7 +29036,7 @@ func decodeContactsCreateResponse(resp *http.Response) (res *ContactResourceHead
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -29048,7 +29048,7 @@ func decodeContactsCreateResponse(resp *http.Response) (res *ContactResourceHead
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -29248,7 +29248,7 @@ func decodeContactsCreateResponse(resp *http.Response) (res *ContactResourceHead
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -29260,7 +29260,7 @@ func decodeContactsCreateResponse(resp *http.Response) (res *ContactResourceHead
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -29428,7 +29428,7 @@ func decodeContactsDeleteResponse(resp *http.Response) (res *ContactsDeleteNoCon
 			if err := func() error {
 				if err := h.HasParam(cfg); err == nil {
 					if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-						var wrapperDotSphericonVersionVal ApiVersion
+						var wrapperDotSphericonVersionVal APIVersion
 						if err := func() error {
 							val, err := d.DecodeValue()
 							if err != nil {
@@ -29440,7 +29440,7 @@ func decodeContactsDeleteResponse(resp *http.Response) (res *ContactsDeleteNoCon
 								return err
 							}
 
-							wrapperDotSphericonVersionVal = ApiVersion(c)
+							wrapperDotSphericonVersionVal = APIVersion(c)
 							return nil
 						}(); err != nil {
 							return err
@@ -29637,7 +29637,7 @@ func decodeContactsDeleteResponse(resp *http.Response) (res *ContactsDeleteNoCon
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -29649,7 +29649,7 @@ func decodeContactsDeleteResponse(resp *http.Response) (res *ContactsDeleteNoCon
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -29888,7 +29888,7 @@ func decodeContactsGetResponse(resp *http.Response) (res *ContactsGetOKHeaders, 
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -29900,7 +29900,7 @@ func decodeContactsGetResponse(resp *http.Response) (res *ContactsGetOKHeaders, 
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -30100,7 +30100,7 @@ func decodeContactsGetResponse(resp *http.Response) (res *ContactsGetOKHeaders, 
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -30112,7 +30112,7 @@ func decodeContactsGetResponse(resp *http.Response) (res *ContactsGetOKHeaders, 
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -30319,7 +30319,7 @@ func decodeContactsListResponse(resp *http.Response) (res *ContactListHeaders, _
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -30331,7 +30331,7 @@ func decodeContactsListResponse(resp *http.Response) (res *ContactListHeaders, _
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -30531,7 +30531,7 @@ func decodeContactsListResponse(resp *http.Response) (res *ContactListHeaders, _
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -30543,7 +30543,7 @@ func decodeContactsListResponse(resp *http.Response) (res *ContactListHeaders, _
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -30782,7 +30782,7 @@ func decodeContactsUpdateResponse(resp *http.Response) (res *ContactsGetOKHeader
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -30794,7 +30794,7 @@ func decodeContactsUpdateResponse(resp *http.Response) (res *ContactsGetOKHeader
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -30994,7 +30994,7 @@ func decodeContactsUpdateResponse(resp *http.Response) (res *ContactsGetOKHeader
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -31006,7 +31006,7 @@ func decodeContactsUpdateResponse(resp *http.Response) (res *ContactsGetOKHeader
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -31245,7 +31245,7 @@ func decodeCustomFieldsGetResponse(resp *http.Response) (res *CustomFieldResourc
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -31257,7 +31257,7 @@ func decodeCustomFieldsGetResponse(resp *http.Response) (res *CustomFieldResourc
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -31457,7 +31457,7 @@ func decodeCustomFieldsGetResponse(resp *http.Response) (res *CustomFieldResourc
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -31469,7 +31469,7 @@ func decodeCustomFieldsGetResponse(resp *http.Response) (res *CustomFieldResourc
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -31676,7 +31676,7 @@ func decodeCustomFieldsListResponse(resp *http.Response) (res *CustomFieldListHe
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -31688,7 +31688,7 @@ func decodeCustomFieldsListResponse(resp *http.Response) (res *CustomFieldListHe
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -31888,7 +31888,7 @@ func decodeCustomFieldsListResponse(resp *http.Response) (res *CustomFieldListHe
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -31900,7 +31900,7 @@ func decodeCustomFieldsListResponse(resp *http.Response) (res *CustomFieldListHe
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -32098,7 +32098,7 @@ func decodeCustomFieldsUnreadCountResponse(resp *http.Response) (res *CustomFiel
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -32110,7 +32110,7 @@ func decodeCustomFieldsUnreadCountResponse(resp *http.Response) (res *CustomFiel
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -32310,7 +32310,7 @@ func decodeCustomFieldsUnreadCountResponse(resp *http.Response) (res *CustomFiel
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -32322,7 +32322,7 @@ func decodeCustomFieldsUnreadCountResponse(resp *http.Response) (res *CustomFiel
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -32561,7 +32561,7 @@ func decodeCustomFieldsUpdateResponse(resp *http.Response) (res *CustomFieldReso
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -32573,7 +32573,7 @@ func decodeCustomFieldsUpdateResponse(resp *http.Response) (res *CustomFieldReso
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -32773,7 +32773,7 @@ func decodeCustomFieldsUpdateResponse(resp *http.Response) (res *CustomFieldReso
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -32785,7 +32785,7 @@ func decodeCustomFieldsUpdateResponse(resp *http.Response) (res *CustomFieldReso
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -32992,7 +32992,7 @@ func decodeDestinationLookupsCreateResponse(resp *http.Response) (res *Destinati
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -33004,7 +33004,7 @@ func decodeDestinationLookupsCreateResponse(resp *http.Response) (res *Destinati
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -33204,7 +33204,7 @@ func decodeDestinationLookupsCreateResponse(resp *http.Response) (res *Destinati
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -33216,7 +33216,7 @@ func decodeDestinationLookupsCreateResponse(resp *http.Response) (res *Destinati
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -33487,7 +33487,7 @@ func decodeEmailBroadcastsCreateResponse(resp *http.Response) (res *EmailBroadca
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -33499,7 +33499,7 @@ func decodeEmailBroadcastsCreateResponse(resp *http.Response) (res *EmailBroadca
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -33699,7 +33699,7 @@ func decodeEmailBroadcastsCreateResponse(resp *http.Response) (res *EmailBroadca
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -33711,7 +33711,7 @@ func decodeEmailBroadcastsCreateResponse(resp *http.Response) (res *EmailBroadca
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -33950,7 +33950,7 @@ func decodeEmailBroadcastsGetResponse(resp *http.Response) (res *EmailBroadcasts
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -33962,7 +33962,7 @@ func decodeEmailBroadcastsGetResponse(resp *http.Response) (res *EmailBroadcasts
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -34162,7 +34162,7 @@ func decodeEmailBroadcastsGetResponse(resp *http.Response) (res *EmailBroadcasts
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -34174,7 +34174,7 @@ func decodeEmailBroadcastsGetResponse(resp *http.Response) (res *EmailBroadcasts
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -34381,7 +34381,7 @@ func decodeEmailBroadcastsTestSendResponse(resp *http.Response) (res *TestSendEm
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -34393,7 +34393,7 @@ func decodeEmailBroadcastsTestSendResponse(resp *http.Response) (res *TestSendEm
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -34593,7 +34593,7 @@ func decodeEmailBroadcastsTestSendResponse(resp *http.Response) (res *TestSendEm
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -34605,7 +34605,7 @@ func decodeEmailBroadcastsTestSendResponse(resp *http.Response) (res *TestSendEm
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -34844,7 +34844,7 @@ func decodeEmailBroadcastsUpdateResponse(resp *http.Response) (res *EmailBroadca
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -34856,7 +34856,7 @@ func decodeEmailBroadcastsUpdateResponse(resp *http.Response) (res *EmailBroadca
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -35056,7 +35056,7 @@ func decodeEmailBroadcastsUpdateResponse(resp *http.Response) (res *EmailBroadca
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -35068,7 +35068,7 @@ func decodeEmailBroadcastsUpdateResponse(resp *http.Response) (res *EmailBroadca
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -35275,7 +35275,7 @@ func decodeEmailLintLintResponse(resp *http.Response) (res *LintEmailResultHeade
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -35287,7 +35287,7 @@ func decodeEmailLintLintResponse(resp *http.Response) (res *LintEmailResultHeade
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -35487,7 +35487,7 @@ func decodeEmailLintLintResponse(resp *http.Response) (res *LintEmailResultHeade
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -35499,7 +35499,7 @@ func decodeEmailLintLintResponse(resp *http.Response) (res *LintEmailResultHeade
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -35706,7 +35706,7 @@ func decodeEmailSchemaGetResponse(resp *http.Response) (res *EmailSchemaResultHe
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -35718,7 +35718,7 @@ func decodeEmailSchemaGetResponse(resp *http.Response) (res *EmailSchemaResultHe
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -35918,7 +35918,7 @@ func decodeEmailSchemaGetResponse(resp *http.Response) (res *EmailSchemaResultHe
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -35930,7 +35930,7 @@ func decodeEmailSchemaGetResponse(resp *http.Response) (res *EmailSchemaResultHe
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -36137,7 +36137,7 @@ func decodeEmailsSendResponse(resp *http.Response) (res *MessageResourceHeaders,
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -36149,7 +36149,7 @@ func decodeEmailsSendResponse(resp *http.Response) (res *MessageResourceHeaders,
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -36349,7 +36349,7 @@ func decodeEmailsSendResponse(resp *http.Response) (res *MessageResourceHeaders,
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -36361,7 +36361,7 @@ func decodeEmailsSendResponse(resp *http.Response) (res *MessageResourceHeaders,
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -36568,7 +36568,7 @@ func decodeEngagementTrackingGetResponse(resp *http.Response) (res *EngagementTr
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -36580,7 +36580,7 @@ func decodeEngagementTrackingGetResponse(resp *http.Response) (res *EngagementTr
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -36780,7 +36780,7 @@ func decodeEngagementTrackingGetResponse(resp *http.Response) (res *EngagementTr
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -36792,7 +36792,7 @@ func decodeEngagementTrackingGetResponse(resp *http.Response) (res *EngagementTr
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -37031,7 +37031,7 @@ func decodeEngagementTrackingGrantsCreateResponse(resp *http.Response) (res *Rec
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -37043,7 +37043,7 @@ func decodeEngagementTrackingGrantsCreateResponse(resp *http.Response) (res *Rec
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -37243,7 +37243,7 @@ func decodeEngagementTrackingGrantsCreateResponse(resp *http.Response) (res *Rec
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -37255,7 +37255,7 @@ func decodeEngagementTrackingGrantsCreateResponse(resp *http.Response) (res *Rec
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -37462,7 +37462,7 @@ func decodeEngagementTrackingListResponse(resp *http.Response) (res *EngagementT
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -37474,7 +37474,7 @@ func decodeEngagementTrackingListResponse(resp *http.Response) (res *EngagementT
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -37674,7 +37674,7 @@ func decodeEngagementTrackingListResponse(resp *http.Response) (res *EngagementT
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -37686,7 +37686,7 @@ func decodeEngagementTrackingListResponse(resp *http.Response) (res *EngagementT
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -37925,7 +37925,7 @@ func decodeEngagementTrackingRefusalsCreateResponse(resp *http.Response) (res *R
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -37937,7 +37937,7 @@ func decodeEngagementTrackingRefusalsCreateResponse(resp *http.Response) (res *R
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -38137,7 +38137,7 @@ func decodeEngagementTrackingRefusalsCreateResponse(resp *http.Response) (res *R
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -38149,7 +38149,7 @@ func decodeEngagementTrackingRefusalsCreateResponse(resp *http.Response) (res *R
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -38356,7 +38356,7 @@ func decodeEnrollmentsGetResponse(resp *http.Response) (res *EnrollmentResourceH
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -38368,7 +38368,7 @@ func decodeEnrollmentsGetResponse(resp *http.Response) (res *EnrollmentResourceH
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -38568,7 +38568,7 @@ func decodeEnrollmentsGetResponse(resp *http.Response) (res *EnrollmentResourceH
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -38580,7 +38580,7 @@ func decodeEnrollmentsGetResponse(resp *http.Response) (res *EnrollmentResourceH
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -38787,7 +38787,7 @@ func decodeEnrollmentsListResponse(resp *http.Response) (res *EnrollmentListHead
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -38799,7 +38799,7 @@ func decodeEnrollmentsListResponse(resp *http.Response) (res *EnrollmentListHead
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -38999,7 +38999,7 @@ func decodeEnrollmentsListResponse(resp *http.Response) (res *EnrollmentListHead
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -39011,7 +39011,7 @@ func decodeEnrollmentsListResponse(resp *http.Response) (res *EnrollmentListHead
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -39218,7 +39218,7 @@ func decodeEnrollmentsTimelineResponse(resp *http.Response) (res *EnrollmentTime
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -39230,7 +39230,7 @@ func decodeEnrollmentsTimelineResponse(resp *http.Response) (res *EnrollmentTime
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -39430,7 +39430,7 @@ func decodeEnrollmentsTimelineResponse(resp *http.Response) (res *EnrollmentTime
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -39442,7 +39442,7 @@ func decodeEnrollmentsTimelineResponse(resp *http.Response) (res *EnrollmentTime
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -39649,7 +39649,7 @@ func decodeEventActionsListResponse(resp *http.Response) (res *EventActionListHe
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -39661,7 +39661,7 @@ func decodeEventActionsListResponse(resp *http.Response) (res *EventActionListHe
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -39861,7 +39861,7 @@ func decodeEventActionsListResponse(resp *http.Response) (res *EventActionListHe
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -39873,7 +39873,7 @@ func decodeEventActionsListResponse(resp *http.Response) (res *EventActionListHe
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -40080,7 +40080,7 @@ func decodeEventsCreateResponse(resp *http.Response) (res *RecordEventsResultHea
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -40092,7 +40092,7 @@ func decodeEventsCreateResponse(resp *http.Response) (res *RecordEventsResultHea
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -40292,7 +40292,7 @@ func decodeEventsCreateResponse(resp *http.Response) (res *RecordEventsResultHea
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -40304,7 +40304,7 @@ func decodeEventsCreateResponse(resp *http.Response) (res *RecordEventsResultHea
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -40575,7 +40575,7 @@ func decodeIntegrationsCreateResponse(resp *http.Response) (res *IntegrationReso
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -40587,7 +40587,7 @@ func decodeIntegrationsCreateResponse(resp *http.Response) (res *IntegrationReso
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -40787,7 +40787,7 @@ func decodeIntegrationsCreateResponse(resp *http.Response) (res *IntegrationReso
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -40799,7 +40799,7 @@ func decodeIntegrationsCreateResponse(resp *http.Response) (res *IntegrationReso
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -40967,7 +40967,7 @@ func decodeIntegrationsDeleteResponse(resp *http.Response) (res *IntegrationsDel
 			if err := func() error {
 				if err := h.HasParam(cfg); err == nil {
 					if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-						var wrapperDotSphericonVersionVal ApiVersion
+						var wrapperDotSphericonVersionVal APIVersion
 						if err := func() error {
 							val, err := d.DecodeValue()
 							if err != nil {
@@ -40979,7 +40979,7 @@ func decodeIntegrationsDeleteResponse(resp *http.Response) (res *IntegrationsDel
 								return err
 							}
 
-							wrapperDotSphericonVersionVal = ApiVersion(c)
+							wrapperDotSphericonVersionVal = APIVersion(c)
 							return nil
 						}(); err != nil {
 							return err
@@ -41176,7 +41176,7 @@ func decodeIntegrationsDeleteResponse(resp *http.Response) (res *IntegrationsDel
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -41188,7 +41188,7 @@ func decodeIntegrationsDeleteResponse(resp *http.Response) (res *IntegrationsDel
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -41427,7 +41427,7 @@ func decodeIntegrationsGetResponse(resp *http.Response) (res *IntegrationsGetOKH
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -41439,7 +41439,7 @@ func decodeIntegrationsGetResponse(resp *http.Response) (res *IntegrationsGetOKH
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -41639,7 +41639,7 @@ func decodeIntegrationsGetResponse(resp *http.Response) (res *IntegrationsGetOKH
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -41651,7 +41651,7 @@ func decodeIntegrationsGetResponse(resp *http.Response) (res *IntegrationsGetOKH
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -41858,7 +41858,7 @@ func decodeIntegrationsListResponse(resp *http.Response) (res *IntegrationListHe
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -41870,7 +41870,7 @@ func decodeIntegrationsListResponse(resp *http.Response) (res *IntegrationListHe
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -42070,7 +42070,7 @@ func decodeIntegrationsListResponse(resp *http.Response) (res *IntegrationListHe
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -42082,7 +42082,7 @@ func decodeIntegrationsListResponse(resp *http.Response) (res *IntegrationListHe
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -42321,7 +42321,7 @@ func decodeIntegrationsRegenerateKeyResponse(resp *http.Response) (res *Integrat
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -42333,7 +42333,7 @@ func decodeIntegrationsRegenerateKeyResponse(resp *http.Response) (res *Integrat
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -42533,7 +42533,7 @@ func decodeIntegrationsRegenerateKeyResponse(resp *http.Response) (res *Integrat
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -42545,7 +42545,7 @@ func decodeIntegrationsRegenerateKeyResponse(resp *http.Response) (res *Integrat
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -42784,7 +42784,7 @@ func decodeIntegrationsUpdateResponse(resp *http.Response) (res *IntegrationsGet
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -42796,7 +42796,7 @@ func decodeIntegrationsUpdateResponse(resp *http.Response) (res *IntegrationsGet
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -42996,7 +42996,7 @@ func decodeIntegrationsUpdateResponse(resp *http.Response) (res *IntegrationsGet
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -43008,7 +43008,7 @@ func decodeIntegrationsUpdateResponse(resp *http.Response) (res *IntegrationsGet
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -43215,7 +43215,7 @@ func decodeMessagesGetResponse(resp *http.Response) (res *MessageResourceHeaders
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -43227,7 +43227,7 @@ func decodeMessagesGetResponse(resp *http.Response) (res *MessageResourceHeaders
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -43427,7 +43427,7 @@ func decodeMessagesGetResponse(resp *http.Response) (res *MessageResourceHeaders
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -43439,7 +43439,7 @@ func decodeMessagesGetResponse(resp *http.Response) (res *MessageResourceHeaders
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -43637,7 +43637,7 @@ func decodePreferenceLinksCreateResponse(resp *http.Response) (res *PreferenceLi
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -43649,7 +43649,7 @@ func decodePreferenceLinksCreateResponse(resp *http.Response) (res *PreferenceLi
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -43849,7 +43849,7 @@ func decodePreferenceLinksCreateResponse(resp *http.Response) (res *PreferenceLi
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -43861,7 +43861,7 @@ func decodePreferenceLinksCreateResponse(resp *http.Response) (res *PreferenceLi
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -44063,7 +44063,7 @@ func decodePrivacyDataExportsCreateResponse(resp *http.Response) (res *ContactEx
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -44075,7 +44075,7 @@ func decodePrivacyDataExportsCreateResponse(resp *http.Response) (res *ContactEx
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -44275,7 +44275,7 @@ func decodePrivacyDataExportsCreateResponse(resp *http.Response) (res *ContactEx
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -44287,7 +44287,7 @@ func decodePrivacyDataExportsCreateResponse(resp *http.Response) (res *ContactEx
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -44455,7 +44455,7 @@ func decodePrivacyErasuresCreateResponse(resp *http.Response) (res *PrivacyErasu
 			if err := func() error {
 				if err := h.HasParam(cfg); err == nil {
 					if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-						var wrapperDotSphericonVersionVal ApiVersion
+						var wrapperDotSphericonVersionVal APIVersion
 						if err := func() error {
 							val, err := d.DecodeValue()
 							if err != nil {
@@ -44467,7 +44467,7 @@ func decodePrivacyErasuresCreateResponse(resp *http.Response) (res *PrivacyErasu
 								return err
 							}
 
-							wrapperDotSphericonVersionVal = ApiVersion(c)
+							wrapperDotSphericonVersionVal = APIVersion(c)
 							return nil
 						}(); err != nil {
 							return err
@@ -44664,7 +44664,7 @@ func decodePrivacyErasuresCreateResponse(resp *http.Response) (res *PrivacyErasu
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -44676,7 +44676,7 @@ func decodePrivacyErasuresCreateResponse(resp *http.Response) (res *PrivacyErasu
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -44883,7 +44883,7 @@ func decodeRuleFiringsListResponse(resp *http.Response) (res *RuleFiringListHead
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -44895,7 +44895,7 @@ func decodeRuleFiringsListResponse(resp *http.Response) (res *RuleFiringListHead
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -45095,7 +45095,7 @@ func decodeRuleFiringsListResponse(resp *http.Response) (res *RuleFiringListHead
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -45107,7 +45107,7 @@ func decodeRuleFiringsListResponse(resp *http.Response) (res *RuleFiringListHead
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -45378,7 +45378,7 @@ func decodeRulesCreateResponse(resp *http.Response) (res *RuleResourceHeaders, _
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -45390,7 +45390,7 @@ func decodeRulesCreateResponse(resp *http.Response) (res *RuleResourceHeaders, _
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -45590,7 +45590,7 @@ func decodeRulesCreateResponse(resp *http.Response) (res *RuleResourceHeaders, _
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -45602,7 +45602,7 @@ func decodeRulesCreateResponse(resp *http.Response) (res *RuleResourceHeaders, _
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -45841,7 +45841,7 @@ func decodeRulesDeactivateResponse(resp *http.Response) (res *RulesGetOKHeaders,
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -45853,7 +45853,7 @@ func decodeRulesDeactivateResponse(resp *http.Response) (res *RulesGetOKHeaders,
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -46053,7 +46053,7 @@ func decodeRulesDeactivateResponse(resp *http.Response) (res *RulesGetOKHeaders,
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -46065,7 +46065,7 @@ func decodeRulesDeactivateResponse(resp *http.Response) (res *RulesGetOKHeaders,
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -46233,7 +46233,7 @@ func decodeRulesDeleteResponse(resp *http.Response) (res *RulesDeleteNoContent, 
 			if err := func() error {
 				if err := h.HasParam(cfg); err == nil {
 					if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-						var wrapperDotSphericonVersionVal ApiVersion
+						var wrapperDotSphericonVersionVal APIVersion
 						if err := func() error {
 							val, err := d.DecodeValue()
 							if err != nil {
@@ -46245,7 +46245,7 @@ func decodeRulesDeleteResponse(resp *http.Response) (res *RulesDeleteNoContent, 
 								return err
 							}
 
-							wrapperDotSphericonVersionVal = ApiVersion(c)
+							wrapperDotSphericonVersionVal = APIVersion(c)
 							return nil
 						}(); err != nil {
 							return err
@@ -46442,7 +46442,7 @@ func decodeRulesDeleteResponse(resp *http.Response) (res *RulesDeleteNoContent, 
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -46454,7 +46454,7 @@ func decodeRulesDeleteResponse(resp *http.Response) (res *RulesDeleteNoContent, 
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -46693,7 +46693,7 @@ func decodeRulesGetResponse(resp *http.Response) (res *RulesGetOKHeaders, _ erro
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -46705,7 +46705,7 @@ func decodeRulesGetResponse(resp *http.Response) (res *RulesGetOKHeaders, _ erro
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -46905,7 +46905,7 @@ func decodeRulesGetResponse(resp *http.Response) (res *RulesGetOKHeaders, _ erro
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -46917,7 +46917,7 @@ func decodeRulesGetResponse(resp *http.Response) (res *RulesGetOKHeaders, _ erro
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -47124,7 +47124,7 @@ func decodeRulesListResponse(resp *http.Response) (res *RuleListHeaders, _ error
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -47136,7 +47136,7 @@ func decodeRulesListResponse(resp *http.Response) (res *RuleListHeaders, _ error
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -47336,7 +47336,7 @@ func decodeRulesListResponse(resp *http.Response) (res *RuleListHeaders, _ error
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -47348,7 +47348,7 @@ func decodeRulesListResponse(resp *http.Response) (res *RuleListHeaders, _ error
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -47555,7 +47555,7 @@ func decodeRulesPreviewFiringResponse(resp *http.Response) (res *RuleDryRunResou
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -47567,7 +47567,7 @@ func decodeRulesPreviewFiringResponse(resp *http.Response) (res *RuleDryRunResou
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -47767,7 +47767,7 @@ func decodeRulesPreviewFiringResponse(resp *http.Response) (res *RuleDryRunResou
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -47779,7 +47779,7 @@ func decodeRulesPreviewFiringResponse(resp *http.Response) (res *RuleDryRunResou
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -48018,7 +48018,7 @@ func decodeRulesPublishResponse(resp *http.Response) (res *RulesGetOKHeaders, _ 
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -48030,7 +48030,7 @@ func decodeRulesPublishResponse(resp *http.Response) (res *RulesGetOKHeaders, _ 
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -48230,7 +48230,7 @@ func decodeRulesPublishResponse(resp *http.Response) (res *RulesGetOKHeaders, _ 
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -48242,7 +48242,7 @@ func decodeRulesPublishResponse(resp *http.Response) (res *RulesGetOKHeaders, _ 
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -48481,7 +48481,7 @@ func decodeRulesRevertResponse(resp *http.Response) (res *RulesGetOKHeaders, _ e
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -48493,7 +48493,7 @@ func decodeRulesRevertResponse(resp *http.Response) (res *RulesGetOKHeaders, _ e
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -48693,7 +48693,7 @@ func decodeRulesRevertResponse(resp *http.Response) (res *RulesGetOKHeaders, _ e
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -48705,7 +48705,7 @@ func decodeRulesRevertResponse(resp *http.Response) (res *RulesGetOKHeaders, _ e
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -48912,7 +48912,7 @@ func decodeRulesReviewResponse(resp *http.Response) (res *RuleDraftReviewHeaders
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -48924,7 +48924,7 @@ func decodeRulesReviewResponse(resp *http.Response) (res *RuleDraftReviewHeaders
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -49124,7 +49124,7 @@ func decodeRulesReviewResponse(resp *http.Response) (res *RuleDraftReviewHeaders
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -49136,7 +49136,7 @@ func decodeRulesReviewResponse(resp *http.Response) (res *RuleDraftReviewHeaders
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -49375,7 +49375,7 @@ func decodeRulesUpdateResponse(resp *http.Response) (res *RulesGetOKHeaders, _ e
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -49387,7 +49387,7 @@ func decodeRulesUpdateResponse(resp *http.Response) (res *RulesGetOKHeaders, _ e
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -49587,7 +49587,7 @@ func decodeRulesUpdateResponse(resp *http.Response) (res *RulesGetOKHeaders, _ e
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -49599,7 +49599,1817 @@ func decodeRulesUpdateResponse(resp *http.Response) (res *RulesGetOKHeaders, _ e
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
+								return nil
+							}(); err != nil {
+								return err
+							}
+							wrapper.SphericonVersion.SetTo(wrapperDotSphericonVersionVal)
+							return nil
+						}); err != nil {
+							return err
+						}
+						if err := func() error {
+							if value, ok := wrapper.SphericonVersion.Get(); ok {
+								if err := func() error {
+									if err := value.Validate(); err != nil {
+										return err
+									}
+									return nil
+								}(); err != nil {
+									return err
+								}
+							}
+							return nil
+						}(); err != nil {
+							return err
+						}
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse Sphericon-Version header")
+				}
+			}
+			return &wrapper, nil
+		default:
+			return res, validate.InvalidContentType(ct)
+		}
+	}()
+	if err != nil {
+		return res, errors.Wrapf(err, "default (code %d)", resp.StatusCode)
+	}
+	return res, errors.Wrap(defRes, "error")
+}
+
+func decodeSMSBroadcastsCreateResponse(resp *http.Response) (res *SMSBroadcastResourceHeaders, _ error) {
+	switch resp.StatusCode {
+	case 201:
+		// Code 201.
+		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
+		if err != nil {
+			return res, errors.Wrap(err, "parse media type")
+		}
+		switch {
+		case ct == "application/json":
+			buf, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return res, err
+			}
+			d := jx.DecodeBytes(buf)
+
+			var response SMSBroadcastResource
+			if err := func() error {
+				if err := response.Decode(d); err != nil {
+					return err
+				}
+				if err := d.Skip(); err != io.EOF {
+					return errors.New("unexpected trailing data")
+				}
+				return nil
+			}(); err != nil {
+				err = &ogenerrors.DecodeBodyError{
+					ContentType: ct,
+					Body:        buf,
+					Err:         err,
+				}
+				return res, err
+			}
+			// Validate response.
+			if err := func() error {
+				if err := response.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return res, errors.Wrap(err, "validate")
+			}
+			var wrapper SMSBroadcastResourceHeaders
+			wrapper.Response = response
+			h := uri.NewHeaderDecoder(resp.Header)
+			// Parse "ETag" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "ETag",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							val, err := d.DecodeValue()
+							if err != nil {
+								return err
+							}
+
+							c, err := conv.ToString(val)
+							if err != nil {
+								return err
+							}
+
+							wrapper.ETag = c
+							return nil
+						}); err != nil {
+							return err
+						}
+					} else {
+						return err
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse ETag header")
+				}
+			}
+			// Parse "Idempotent-Replayed" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "Idempotent-Replayed",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							var wrapperDotIdempotentReplayedVal bool
+							if err := func() error {
+								val, err := d.DecodeValue()
+								if err != nil {
+									return err
+								}
+
+								c, err := conv.ToBool(val)
+								if err != nil {
+									return err
+								}
+
+								wrapperDotIdempotentReplayedVal = c
+								return nil
+							}(); err != nil {
+								return err
+							}
+							wrapper.IdempotentReplayed.SetTo(wrapperDotIdempotentReplayedVal)
+							return nil
+						}); err != nil {
+							return err
+						}
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse Idempotent-Replayed header")
+				}
+			}
+			// Parse "Location" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "Location",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							val, err := d.DecodeValue()
+							if err != nil {
+								return err
+							}
+
+							c, err := conv.ToString(val)
+							if err != nil {
+								return err
+							}
+
+							wrapper.Location = c
+							return nil
+						}); err != nil {
+							return err
+						}
+					} else {
+						return err
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse Location header")
+				}
+			}
+			// Parse "RateLimit" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "RateLimit",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							var wrapperDotRateLimitVal string
+							if err := func() error {
+								val, err := d.DecodeValue()
+								if err != nil {
+									return err
+								}
+
+								c, err := conv.ToString(val)
+								if err != nil {
+									return err
+								}
+
+								wrapperDotRateLimitVal = c
+								return nil
+							}(); err != nil {
+								return err
+							}
+							wrapper.RateLimit.SetTo(wrapperDotRateLimitVal)
+							return nil
+						}); err != nil {
+							return err
+						}
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse RateLimit header")
+				}
+			}
+			// Parse "RateLimit-Policy" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "RateLimit-Policy",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							var wrapperDotRateLimitPolicyVal string
+							if err := func() error {
+								val, err := d.DecodeValue()
+								if err != nil {
+									return err
+								}
+
+								c, err := conv.ToString(val)
+								if err != nil {
+									return err
+								}
+
+								wrapperDotRateLimitPolicyVal = c
+								return nil
+							}(); err != nil {
+								return err
+							}
+							wrapper.RateLimitPolicy.SetTo(wrapperDotRateLimitPolicyVal)
+							return nil
+						}); err != nil {
+							return err
+						}
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse RateLimit-Policy header")
+				}
+			}
+			// Parse "Sphericon-Version" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "Sphericon-Version",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							var wrapperDotSphericonVersionVal APIVersion
+							if err := func() error {
+								val, err := d.DecodeValue()
+								if err != nil {
+									return err
+								}
+
+								c, err := conv.ToString(val)
+								if err != nil {
+									return err
+								}
+
+								wrapperDotSphericonVersionVal = APIVersion(c)
+								return nil
+							}(); err != nil {
+								return err
+							}
+							wrapper.SphericonVersion.SetTo(wrapperDotSphericonVersionVal)
+							return nil
+						}); err != nil {
+							return err
+						}
+						if err := func() error {
+							if value, ok := wrapper.SphericonVersion.Get(); ok {
+								if err := func() error {
+									if err := value.Validate(); err != nil {
+										return err
+									}
+									return nil
+								}(); err != nil {
+									return err
+								}
+							}
+							return nil
+						}(); err != nil {
+							return err
+						}
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse Sphericon-Version header")
+				}
+			}
+			return &wrapper, nil
+		default:
+			return res, validate.InvalidContentType(ct)
+		}
+	}
+	// Convenient error response.
+	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
+		if err != nil {
+			return res, errors.Wrap(err, "parse media type")
+		}
+		switch {
+		case ct == "application/problem+json":
+			buf, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return res, err
+			}
+			d := jx.DecodeBytes(buf)
+
+			var response ProblemDetails
+			if err := func() error {
+				if err := response.Decode(d); err != nil {
+					return err
+				}
+				if err := d.Skip(); err != io.EOF {
+					return errors.New("unexpected trailing data")
+				}
+				return nil
+			}(); err != nil {
+				err = &ogenerrors.DecodeBodyError{
+					ContentType: ct,
+					Body:        buf,
+					Err:         err,
+				}
+				return res, err
+			}
+			// Validate response.
+			if err := func() error {
+				if err := response.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return res, errors.Wrap(err, "validate")
+			}
+			var wrapper ProblemDetailsStatusCodeWithHeaders
+			wrapper.Response = response
+			wrapper.StatusCode = resp.StatusCode
+			h := uri.NewHeaderDecoder(resp.Header)
+			// Parse "RateLimit" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "RateLimit",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							var wrapperDotRateLimitVal string
+							if err := func() error {
+								val, err := d.DecodeValue()
+								if err != nil {
+									return err
+								}
+
+								c, err := conv.ToString(val)
+								if err != nil {
+									return err
+								}
+
+								wrapperDotRateLimitVal = c
+								return nil
+							}(); err != nil {
+								return err
+							}
+							wrapper.RateLimit.SetTo(wrapperDotRateLimitVal)
+							return nil
+						}); err != nil {
+							return err
+						}
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse RateLimit header")
+				}
+			}
+			// Parse "RateLimit-Policy" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "RateLimit-Policy",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							var wrapperDotRateLimitPolicyVal string
+							if err := func() error {
+								val, err := d.DecodeValue()
+								if err != nil {
+									return err
+								}
+
+								c, err := conv.ToString(val)
+								if err != nil {
+									return err
+								}
+
+								wrapperDotRateLimitPolicyVal = c
+								return nil
+							}(); err != nil {
+								return err
+							}
+							wrapper.RateLimitPolicy.SetTo(wrapperDotRateLimitPolicyVal)
+							return nil
+						}); err != nil {
+							return err
+						}
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse RateLimit-Policy header")
+				}
+			}
+			// Parse "Retry-After" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "Retry-After",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							var wrapperDotRetryAfterVal int32
+							if err := func() error {
+								val, err := d.DecodeValue()
+								if err != nil {
+									return err
+								}
+
+								c, err := conv.ToInt32(val)
+								if err != nil {
+									return err
+								}
+
+								wrapperDotRetryAfterVal = c
+								return nil
+							}(); err != nil {
+								return err
+							}
+							wrapper.RetryAfter.SetTo(wrapperDotRetryAfterVal)
+							return nil
+						}); err != nil {
+							return err
+						}
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse Retry-After header")
+				}
+			}
+			// Parse "Sphericon-Version" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "Sphericon-Version",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							var wrapperDotSphericonVersionVal APIVersion
+							if err := func() error {
+								val, err := d.DecodeValue()
+								if err != nil {
+									return err
+								}
+
+								c, err := conv.ToString(val)
+								if err != nil {
+									return err
+								}
+
+								wrapperDotSphericonVersionVal = APIVersion(c)
+								return nil
+							}(); err != nil {
+								return err
+							}
+							wrapper.SphericonVersion.SetTo(wrapperDotSphericonVersionVal)
+							return nil
+						}); err != nil {
+							return err
+						}
+						if err := func() error {
+							if value, ok := wrapper.SphericonVersion.Get(); ok {
+								if err := func() error {
+									if err := value.Validate(); err != nil {
+										return err
+									}
+									return nil
+								}(); err != nil {
+									return err
+								}
+							}
+							return nil
+						}(); err != nil {
+							return err
+						}
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse Sphericon-Version header")
+				}
+			}
+			return &wrapper, nil
+		default:
+			return res, validate.InvalidContentType(ct)
+		}
+	}()
+	if err != nil {
+		return res, errors.Wrapf(err, "default (code %d)", resp.StatusCode)
+	}
+	return res, errors.Wrap(defRes, "error")
+}
+
+func decodeSMSBroadcastsGetResponse(resp *http.Response) (res *SMSBroadcastsGetOKHeaders, _ error) {
+	switch resp.StatusCode {
+	case 200:
+		// Code 200.
+		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
+		if err != nil {
+			return res, errors.Wrap(err, "parse media type")
+		}
+		switch {
+		case ct == "application/json":
+			buf, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return res, err
+			}
+			d := jx.DecodeBytes(buf)
+
+			var response SMSBroadcastResource
+			if err := func() error {
+				if err := response.Decode(d); err != nil {
+					return err
+				}
+				if err := d.Skip(); err != io.EOF {
+					return errors.New("unexpected trailing data")
+				}
+				return nil
+			}(); err != nil {
+				err = &ogenerrors.DecodeBodyError{
+					ContentType: ct,
+					Body:        buf,
+					Err:         err,
+				}
+				return res, err
+			}
+			// Validate response.
+			if err := func() error {
+				if err := response.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return res, errors.Wrap(err, "validate")
+			}
+			var wrapper SMSBroadcastsGetOKHeaders
+			wrapper.Response = response
+			h := uri.NewHeaderDecoder(resp.Header)
+			// Parse "ETag" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "ETag",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							val, err := d.DecodeValue()
+							if err != nil {
+								return err
+							}
+
+							c, err := conv.ToString(val)
+							if err != nil {
+								return err
+							}
+
+							wrapper.ETag = c
+							return nil
+						}); err != nil {
+							return err
+						}
+					} else {
+						return err
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse ETag header")
+				}
+			}
+			// Parse "Idempotent-Replayed" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "Idempotent-Replayed",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							var wrapperDotIdempotentReplayedVal bool
+							if err := func() error {
+								val, err := d.DecodeValue()
+								if err != nil {
+									return err
+								}
+
+								c, err := conv.ToBool(val)
+								if err != nil {
+									return err
+								}
+
+								wrapperDotIdempotentReplayedVal = c
+								return nil
+							}(); err != nil {
+								return err
+							}
+							wrapper.IdempotentReplayed.SetTo(wrapperDotIdempotentReplayedVal)
+							return nil
+						}); err != nil {
+							return err
+						}
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse Idempotent-Replayed header")
+				}
+			}
+			// Parse "RateLimit" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "RateLimit",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							var wrapperDotRateLimitVal string
+							if err := func() error {
+								val, err := d.DecodeValue()
+								if err != nil {
+									return err
+								}
+
+								c, err := conv.ToString(val)
+								if err != nil {
+									return err
+								}
+
+								wrapperDotRateLimitVal = c
+								return nil
+							}(); err != nil {
+								return err
+							}
+							wrapper.RateLimit.SetTo(wrapperDotRateLimitVal)
+							return nil
+						}); err != nil {
+							return err
+						}
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse RateLimit header")
+				}
+			}
+			// Parse "RateLimit-Policy" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "RateLimit-Policy",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							var wrapperDotRateLimitPolicyVal string
+							if err := func() error {
+								val, err := d.DecodeValue()
+								if err != nil {
+									return err
+								}
+
+								c, err := conv.ToString(val)
+								if err != nil {
+									return err
+								}
+
+								wrapperDotRateLimitPolicyVal = c
+								return nil
+							}(); err != nil {
+								return err
+							}
+							wrapper.RateLimitPolicy.SetTo(wrapperDotRateLimitPolicyVal)
+							return nil
+						}); err != nil {
+							return err
+						}
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse RateLimit-Policy header")
+				}
+			}
+			// Parse "Sphericon-Version" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "Sphericon-Version",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							var wrapperDotSphericonVersionVal APIVersion
+							if err := func() error {
+								val, err := d.DecodeValue()
+								if err != nil {
+									return err
+								}
+
+								c, err := conv.ToString(val)
+								if err != nil {
+									return err
+								}
+
+								wrapperDotSphericonVersionVal = APIVersion(c)
+								return nil
+							}(); err != nil {
+								return err
+							}
+							wrapper.SphericonVersion.SetTo(wrapperDotSphericonVersionVal)
+							return nil
+						}); err != nil {
+							return err
+						}
+						if err := func() error {
+							if value, ok := wrapper.SphericonVersion.Get(); ok {
+								if err := func() error {
+									if err := value.Validate(); err != nil {
+										return err
+									}
+									return nil
+								}(); err != nil {
+									return err
+								}
+							}
+							return nil
+						}(); err != nil {
+							return err
+						}
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse Sphericon-Version header")
+				}
+			}
+			return &wrapper, nil
+		default:
+			return res, validate.InvalidContentType(ct)
+		}
+	}
+	// Convenient error response.
+	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
+		if err != nil {
+			return res, errors.Wrap(err, "parse media type")
+		}
+		switch {
+		case ct == "application/problem+json":
+			buf, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return res, err
+			}
+			d := jx.DecodeBytes(buf)
+
+			var response ProblemDetails
+			if err := func() error {
+				if err := response.Decode(d); err != nil {
+					return err
+				}
+				if err := d.Skip(); err != io.EOF {
+					return errors.New("unexpected trailing data")
+				}
+				return nil
+			}(); err != nil {
+				err = &ogenerrors.DecodeBodyError{
+					ContentType: ct,
+					Body:        buf,
+					Err:         err,
+				}
+				return res, err
+			}
+			// Validate response.
+			if err := func() error {
+				if err := response.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return res, errors.Wrap(err, "validate")
+			}
+			var wrapper ProblemDetailsStatusCodeWithHeaders
+			wrapper.Response = response
+			wrapper.StatusCode = resp.StatusCode
+			h := uri.NewHeaderDecoder(resp.Header)
+			// Parse "RateLimit" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "RateLimit",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							var wrapperDotRateLimitVal string
+							if err := func() error {
+								val, err := d.DecodeValue()
+								if err != nil {
+									return err
+								}
+
+								c, err := conv.ToString(val)
+								if err != nil {
+									return err
+								}
+
+								wrapperDotRateLimitVal = c
+								return nil
+							}(); err != nil {
+								return err
+							}
+							wrapper.RateLimit.SetTo(wrapperDotRateLimitVal)
+							return nil
+						}); err != nil {
+							return err
+						}
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse RateLimit header")
+				}
+			}
+			// Parse "RateLimit-Policy" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "RateLimit-Policy",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							var wrapperDotRateLimitPolicyVal string
+							if err := func() error {
+								val, err := d.DecodeValue()
+								if err != nil {
+									return err
+								}
+
+								c, err := conv.ToString(val)
+								if err != nil {
+									return err
+								}
+
+								wrapperDotRateLimitPolicyVal = c
+								return nil
+							}(); err != nil {
+								return err
+							}
+							wrapper.RateLimitPolicy.SetTo(wrapperDotRateLimitPolicyVal)
+							return nil
+						}); err != nil {
+							return err
+						}
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse RateLimit-Policy header")
+				}
+			}
+			// Parse "Retry-After" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "Retry-After",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							var wrapperDotRetryAfterVal int32
+							if err := func() error {
+								val, err := d.DecodeValue()
+								if err != nil {
+									return err
+								}
+
+								c, err := conv.ToInt32(val)
+								if err != nil {
+									return err
+								}
+
+								wrapperDotRetryAfterVal = c
+								return nil
+							}(); err != nil {
+								return err
+							}
+							wrapper.RetryAfter.SetTo(wrapperDotRetryAfterVal)
+							return nil
+						}); err != nil {
+							return err
+						}
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse Retry-After header")
+				}
+			}
+			// Parse "Sphericon-Version" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "Sphericon-Version",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							var wrapperDotSphericonVersionVal APIVersion
+							if err := func() error {
+								val, err := d.DecodeValue()
+								if err != nil {
+									return err
+								}
+
+								c, err := conv.ToString(val)
+								if err != nil {
+									return err
+								}
+
+								wrapperDotSphericonVersionVal = APIVersion(c)
+								return nil
+							}(); err != nil {
+								return err
+							}
+							wrapper.SphericonVersion.SetTo(wrapperDotSphericonVersionVal)
+							return nil
+						}); err != nil {
+							return err
+						}
+						if err := func() error {
+							if value, ok := wrapper.SphericonVersion.Get(); ok {
+								if err := func() error {
+									if err := value.Validate(); err != nil {
+										return err
+									}
+									return nil
+								}(); err != nil {
+									return err
+								}
+							}
+							return nil
+						}(); err != nil {
+							return err
+						}
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse Sphericon-Version header")
+				}
+			}
+			return &wrapper, nil
+		default:
+			return res, validate.InvalidContentType(ct)
+		}
+	}()
+	if err != nil {
+		return res, errors.Wrapf(err, "default (code %d)", resp.StatusCode)
+	}
+	return res, errors.Wrap(defRes, "error")
+}
+
+func decodeSMSBroadcastsTestSendResponse(resp *http.Response) (res *SMSBroadcastsTestSendNoContent, _ error) {
+	switch resp.StatusCode {
+	case 204:
+		// Code 204.
+		var wrapper SMSBroadcastsTestSendNoContent
+		h := uri.NewHeaderDecoder(resp.Header)
+		// Parse "Idempotent-Replayed" header.
+		{
+			cfg := uri.HeaderParameterDecodingConfig{
+				Name:    "Idempotent-Replayed",
+				Explode: false,
+			}
+			if err := func() error {
+				if err := h.HasParam(cfg); err == nil {
+					if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+						var wrapperDotIdempotentReplayedVal bool
+						if err := func() error {
+							val, err := d.DecodeValue()
+							if err != nil {
+								return err
+							}
+
+							c, err := conv.ToBool(val)
+							if err != nil {
+								return err
+							}
+
+							wrapperDotIdempotentReplayedVal = c
+							return nil
+						}(); err != nil {
+							return err
+						}
+						wrapper.IdempotentReplayed.SetTo(wrapperDotIdempotentReplayedVal)
+						return nil
+					}); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return res, errors.Wrap(err, "parse Idempotent-Replayed header")
+			}
+		}
+		// Parse "RateLimit" header.
+		{
+			cfg := uri.HeaderParameterDecodingConfig{
+				Name:    "RateLimit",
+				Explode: false,
+			}
+			if err := func() error {
+				if err := h.HasParam(cfg); err == nil {
+					if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+						var wrapperDotRateLimitVal string
+						if err := func() error {
+							val, err := d.DecodeValue()
+							if err != nil {
+								return err
+							}
+
+							c, err := conv.ToString(val)
+							if err != nil {
+								return err
+							}
+
+							wrapperDotRateLimitVal = c
+							return nil
+						}(); err != nil {
+							return err
+						}
+						wrapper.RateLimit.SetTo(wrapperDotRateLimitVal)
+						return nil
+					}); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return res, errors.Wrap(err, "parse RateLimit header")
+			}
+		}
+		// Parse "RateLimit-Policy" header.
+		{
+			cfg := uri.HeaderParameterDecodingConfig{
+				Name:    "RateLimit-Policy",
+				Explode: false,
+			}
+			if err := func() error {
+				if err := h.HasParam(cfg); err == nil {
+					if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+						var wrapperDotRateLimitPolicyVal string
+						if err := func() error {
+							val, err := d.DecodeValue()
+							if err != nil {
+								return err
+							}
+
+							c, err := conv.ToString(val)
+							if err != nil {
+								return err
+							}
+
+							wrapperDotRateLimitPolicyVal = c
+							return nil
+						}(); err != nil {
+							return err
+						}
+						wrapper.RateLimitPolicy.SetTo(wrapperDotRateLimitPolicyVal)
+						return nil
+					}); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return res, errors.Wrap(err, "parse RateLimit-Policy header")
+			}
+		}
+		// Parse "Sphericon-Version" header.
+		{
+			cfg := uri.HeaderParameterDecodingConfig{
+				Name:    "Sphericon-Version",
+				Explode: false,
+			}
+			if err := func() error {
+				if err := h.HasParam(cfg); err == nil {
+					if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+						var wrapperDotSphericonVersionVal APIVersion
+						if err := func() error {
+							val, err := d.DecodeValue()
+							if err != nil {
+								return err
+							}
+
+							c, err := conv.ToString(val)
+							if err != nil {
+								return err
+							}
+
+							wrapperDotSphericonVersionVal = APIVersion(c)
+							return nil
+						}(); err != nil {
+							return err
+						}
+						wrapper.SphericonVersion.SetTo(wrapperDotSphericonVersionVal)
+						return nil
+					}); err != nil {
+						return err
+					}
+					if err := func() error {
+						if value, ok := wrapper.SphericonVersion.Get(); ok {
+							if err := func() error {
+								if err := value.Validate(); err != nil {
+									return err
+								}
+								return nil
+							}(); err != nil {
+								return err
+							}
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return res, errors.Wrap(err, "parse Sphericon-Version header")
+			}
+		}
+		return &wrapper, nil
+	}
+	// Convenient error response.
+	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
+		if err != nil {
+			return res, errors.Wrap(err, "parse media type")
+		}
+		switch {
+		case ct == "application/problem+json":
+			buf, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return res, err
+			}
+			d := jx.DecodeBytes(buf)
+
+			var response ProblemDetails
+			if err := func() error {
+				if err := response.Decode(d); err != nil {
+					return err
+				}
+				if err := d.Skip(); err != io.EOF {
+					return errors.New("unexpected trailing data")
+				}
+				return nil
+			}(); err != nil {
+				err = &ogenerrors.DecodeBodyError{
+					ContentType: ct,
+					Body:        buf,
+					Err:         err,
+				}
+				return res, err
+			}
+			// Validate response.
+			if err := func() error {
+				if err := response.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return res, errors.Wrap(err, "validate")
+			}
+			var wrapper ProblemDetailsStatusCodeWithHeaders
+			wrapper.Response = response
+			wrapper.StatusCode = resp.StatusCode
+			h := uri.NewHeaderDecoder(resp.Header)
+			// Parse "RateLimit" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "RateLimit",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							var wrapperDotRateLimitVal string
+							if err := func() error {
+								val, err := d.DecodeValue()
+								if err != nil {
+									return err
+								}
+
+								c, err := conv.ToString(val)
+								if err != nil {
+									return err
+								}
+
+								wrapperDotRateLimitVal = c
+								return nil
+							}(); err != nil {
+								return err
+							}
+							wrapper.RateLimit.SetTo(wrapperDotRateLimitVal)
+							return nil
+						}); err != nil {
+							return err
+						}
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse RateLimit header")
+				}
+			}
+			// Parse "RateLimit-Policy" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "RateLimit-Policy",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							var wrapperDotRateLimitPolicyVal string
+							if err := func() error {
+								val, err := d.DecodeValue()
+								if err != nil {
+									return err
+								}
+
+								c, err := conv.ToString(val)
+								if err != nil {
+									return err
+								}
+
+								wrapperDotRateLimitPolicyVal = c
+								return nil
+							}(); err != nil {
+								return err
+							}
+							wrapper.RateLimitPolicy.SetTo(wrapperDotRateLimitPolicyVal)
+							return nil
+						}); err != nil {
+							return err
+						}
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse RateLimit-Policy header")
+				}
+			}
+			// Parse "Retry-After" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "Retry-After",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							var wrapperDotRetryAfterVal int32
+							if err := func() error {
+								val, err := d.DecodeValue()
+								if err != nil {
+									return err
+								}
+
+								c, err := conv.ToInt32(val)
+								if err != nil {
+									return err
+								}
+
+								wrapperDotRetryAfterVal = c
+								return nil
+							}(); err != nil {
+								return err
+							}
+							wrapper.RetryAfter.SetTo(wrapperDotRetryAfterVal)
+							return nil
+						}); err != nil {
+							return err
+						}
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse Retry-After header")
+				}
+			}
+			// Parse "Sphericon-Version" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "Sphericon-Version",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							var wrapperDotSphericonVersionVal APIVersion
+							if err := func() error {
+								val, err := d.DecodeValue()
+								if err != nil {
+									return err
+								}
+
+								c, err := conv.ToString(val)
+								if err != nil {
+									return err
+								}
+
+								wrapperDotSphericonVersionVal = APIVersion(c)
+								return nil
+							}(); err != nil {
+								return err
+							}
+							wrapper.SphericonVersion.SetTo(wrapperDotSphericonVersionVal)
+							return nil
+						}); err != nil {
+							return err
+						}
+						if err := func() error {
+							if value, ok := wrapper.SphericonVersion.Get(); ok {
+								if err := func() error {
+									if err := value.Validate(); err != nil {
+										return err
+									}
+									return nil
+								}(); err != nil {
+									return err
+								}
+							}
+							return nil
+						}(); err != nil {
+							return err
+						}
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse Sphericon-Version header")
+				}
+			}
+			return &wrapper, nil
+		default:
+			return res, validate.InvalidContentType(ct)
+		}
+	}()
+	if err != nil {
+		return res, errors.Wrapf(err, "default (code %d)", resp.StatusCode)
+	}
+	return res, errors.Wrap(defRes, "error")
+}
+
+func decodeSMSBroadcastsUpdateResponse(resp *http.Response) (res *SMSBroadcastsGetOKHeaders, _ error) {
+	switch resp.StatusCode {
+	case 200:
+		// Code 200.
+		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
+		if err != nil {
+			return res, errors.Wrap(err, "parse media type")
+		}
+		switch {
+		case ct == "application/json":
+			buf, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return res, err
+			}
+			d := jx.DecodeBytes(buf)
+
+			var response SMSBroadcastResource
+			if err := func() error {
+				if err := response.Decode(d); err != nil {
+					return err
+				}
+				if err := d.Skip(); err != io.EOF {
+					return errors.New("unexpected trailing data")
+				}
+				return nil
+			}(); err != nil {
+				err = &ogenerrors.DecodeBodyError{
+					ContentType: ct,
+					Body:        buf,
+					Err:         err,
+				}
+				return res, err
+			}
+			// Validate response.
+			if err := func() error {
+				if err := response.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return res, errors.Wrap(err, "validate")
+			}
+			var wrapper SMSBroadcastsGetOKHeaders
+			wrapper.Response = response
+			h := uri.NewHeaderDecoder(resp.Header)
+			// Parse "ETag" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "ETag",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							val, err := d.DecodeValue()
+							if err != nil {
+								return err
+							}
+
+							c, err := conv.ToString(val)
+							if err != nil {
+								return err
+							}
+
+							wrapper.ETag = c
+							return nil
+						}); err != nil {
+							return err
+						}
+					} else {
+						return err
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse ETag header")
+				}
+			}
+			// Parse "Idempotent-Replayed" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "Idempotent-Replayed",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							var wrapperDotIdempotentReplayedVal bool
+							if err := func() error {
+								val, err := d.DecodeValue()
+								if err != nil {
+									return err
+								}
+
+								c, err := conv.ToBool(val)
+								if err != nil {
+									return err
+								}
+
+								wrapperDotIdempotentReplayedVal = c
+								return nil
+							}(); err != nil {
+								return err
+							}
+							wrapper.IdempotentReplayed.SetTo(wrapperDotIdempotentReplayedVal)
+							return nil
+						}); err != nil {
+							return err
+						}
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse Idempotent-Replayed header")
+				}
+			}
+			// Parse "RateLimit" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "RateLimit",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							var wrapperDotRateLimitVal string
+							if err := func() error {
+								val, err := d.DecodeValue()
+								if err != nil {
+									return err
+								}
+
+								c, err := conv.ToString(val)
+								if err != nil {
+									return err
+								}
+
+								wrapperDotRateLimitVal = c
+								return nil
+							}(); err != nil {
+								return err
+							}
+							wrapper.RateLimit.SetTo(wrapperDotRateLimitVal)
+							return nil
+						}); err != nil {
+							return err
+						}
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse RateLimit header")
+				}
+			}
+			// Parse "RateLimit-Policy" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "RateLimit-Policy",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							var wrapperDotRateLimitPolicyVal string
+							if err := func() error {
+								val, err := d.DecodeValue()
+								if err != nil {
+									return err
+								}
+
+								c, err := conv.ToString(val)
+								if err != nil {
+									return err
+								}
+
+								wrapperDotRateLimitPolicyVal = c
+								return nil
+							}(); err != nil {
+								return err
+							}
+							wrapper.RateLimitPolicy.SetTo(wrapperDotRateLimitPolicyVal)
+							return nil
+						}); err != nil {
+							return err
+						}
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse RateLimit-Policy header")
+				}
+			}
+			// Parse "Sphericon-Version" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "Sphericon-Version",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							var wrapperDotSphericonVersionVal APIVersion
+							if err := func() error {
+								val, err := d.DecodeValue()
+								if err != nil {
+									return err
+								}
+
+								c, err := conv.ToString(val)
+								if err != nil {
+									return err
+								}
+
+								wrapperDotSphericonVersionVal = APIVersion(c)
+								return nil
+							}(); err != nil {
+								return err
+							}
+							wrapper.SphericonVersion.SetTo(wrapperDotSphericonVersionVal)
+							return nil
+						}); err != nil {
+							return err
+						}
+						if err := func() error {
+							if value, ok := wrapper.SphericonVersion.Get(); ok {
+								if err := func() error {
+									if err := value.Validate(); err != nil {
+										return err
+									}
+									return nil
+								}(); err != nil {
+									return err
+								}
+							}
+							return nil
+						}(); err != nil {
+							return err
+						}
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse Sphericon-Version header")
+				}
+			}
+			return &wrapper, nil
+		default:
+			return res, validate.InvalidContentType(ct)
+		}
+	}
+	// Convenient error response.
+	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
+		if err != nil {
+			return res, errors.Wrap(err, "parse media type")
+		}
+		switch {
+		case ct == "application/problem+json":
+			buf, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return res, err
+			}
+			d := jx.DecodeBytes(buf)
+
+			var response ProblemDetails
+			if err := func() error {
+				if err := response.Decode(d); err != nil {
+					return err
+				}
+				if err := d.Skip(); err != io.EOF {
+					return errors.New("unexpected trailing data")
+				}
+				return nil
+			}(); err != nil {
+				err = &ogenerrors.DecodeBodyError{
+					ContentType: ct,
+					Body:        buf,
+					Err:         err,
+				}
+				return res, err
+			}
+			// Validate response.
+			if err := func() error {
+				if err := response.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return res, errors.Wrap(err, "validate")
+			}
+			var wrapper ProblemDetailsStatusCodeWithHeaders
+			wrapper.Response = response
+			wrapper.StatusCode = resp.StatusCode
+			h := uri.NewHeaderDecoder(resp.Header)
+			// Parse "RateLimit" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "RateLimit",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							var wrapperDotRateLimitVal string
+							if err := func() error {
+								val, err := d.DecodeValue()
+								if err != nil {
+									return err
+								}
+
+								c, err := conv.ToString(val)
+								if err != nil {
+									return err
+								}
+
+								wrapperDotRateLimitVal = c
+								return nil
+							}(); err != nil {
+								return err
+							}
+							wrapper.RateLimit.SetTo(wrapperDotRateLimitVal)
+							return nil
+						}); err != nil {
+							return err
+						}
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse RateLimit header")
+				}
+			}
+			// Parse "RateLimit-Policy" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "RateLimit-Policy",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							var wrapperDotRateLimitPolicyVal string
+							if err := func() error {
+								val, err := d.DecodeValue()
+								if err != nil {
+									return err
+								}
+
+								c, err := conv.ToString(val)
+								if err != nil {
+									return err
+								}
+
+								wrapperDotRateLimitPolicyVal = c
+								return nil
+							}(); err != nil {
+								return err
+							}
+							wrapper.RateLimitPolicy.SetTo(wrapperDotRateLimitPolicyVal)
+							return nil
+						}); err != nil {
+							return err
+						}
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse RateLimit-Policy header")
+				}
+			}
+			// Parse "Retry-After" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "Retry-After",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							var wrapperDotRetryAfterVal int32
+							if err := func() error {
+								val, err := d.DecodeValue()
+								if err != nil {
+									return err
+								}
+
+								c, err := conv.ToInt32(val)
+								if err != nil {
+									return err
+								}
+
+								wrapperDotRetryAfterVal = c
+								return nil
+							}(); err != nil {
+								return err
+							}
+							wrapper.RetryAfter.SetTo(wrapperDotRetryAfterVal)
+							return nil
+						}); err != nil {
+							return err
+						}
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse Retry-After header")
+				}
+			}
+			// Parse "Sphericon-Version" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "Sphericon-Version",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							var wrapperDotSphericonVersionVal APIVersion
+							if err := func() error {
+								val, err := d.DecodeValue()
+								if err != nil {
+									return err
+								}
+
+								c, err := conv.ToString(val)
+								if err != nil {
+									return err
+								}
+
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -49806,7 +51616,7 @@ func decodeSegmentUsesListResponse(resp *http.Response) (res *SegmentUseListHead
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -49818,7 +51628,7 @@ func decodeSegmentUsesListResponse(resp *http.Response) (res *SegmentUseListHead
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -50018,7 +51828,7 @@ func decodeSegmentUsesListResponse(resp *http.Response) (res *SegmentUseListHead
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -50030,7 +51840,7 @@ func decodeSegmentUsesListResponse(resp *http.Response) (res *SegmentUseListHead
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -50237,7 +52047,7 @@ func decodeSegmentVersionsGetResponse(resp *http.Response) (res *SegmentVersionR
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -50249,7 +52059,7 @@ func decodeSegmentVersionsGetResponse(resp *http.Response) (res *SegmentVersionR
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -50449,7 +52259,7 @@ func decodeSegmentVersionsGetResponse(resp *http.Response) (res *SegmentVersionR
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -50461,7 +52271,7 @@ func decodeSegmentVersionsGetResponse(resp *http.Response) (res *SegmentVersionR
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -50668,7 +52478,7 @@ func decodeSegmentVersionsListResponse(resp *http.Response) (res *SegmentVersion
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -50680,7 +52490,7 @@ func decodeSegmentVersionsListResponse(resp *http.Response) (res *SegmentVersion
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -50880,7 +52690,7 @@ func decodeSegmentVersionsListResponse(resp *http.Response) (res *SegmentVersion
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -50892,7 +52702,7 @@ func decodeSegmentVersionsListResponse(resp *http.Response) (res *SegmentVersion
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -51131,7 +52941,7 @@ func decodeSegmentsArchiveResponse(resp *http.Response) (res *SegmentsGetOKHeade
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -51143,7 +52953,7 @@ func decodeSegmentsArchiveResponse(resp *http.Response) (res *SegmentsGetOKHeade
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -51343,7 +53153,7 @@ func decodeSegmentsArchiveResponse(resp *http.Response) (res *SegmentsGetOKHeade
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -51355,7 +53165,7 @@ func decodeSegmentsArchiveResponse(resp *http.Response) (res *SegmentsGetOKHeade
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -51626,7 +53436,7 @@ func decodeSegmentsCreateResponse(resp *http.Response) (res *SegmentResourceHead
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -51638,7 +53448,7 @@ func decodeSegmentsCreateResponse(resp *http.Response) (res *SegmentResourceHead
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -51838,7 +53648,7 @@ func decodeSegmentsCreateResponse(resp *http.Response) (res *SegmentResourceHead
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -51850,7 +53660,7 @@ func decodeSegmentsCreateResponse(resp *http.Response) (res *SegmentResourceHead
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -52089,7 +53899,7 @@ func decodeSegmentsGetResponse(resp *http.Response) (res *SegmentsGetOKHeaders, 
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -52101,7 +53911,7 @@ func decodeSegmentsGetResponse(resp *http.Response) (res *SegmentsGetOKHeaders, 
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -52301,7 +54111,7 @@ func decodeSegmentsGetResponse(resp *http.Response) (res *SegmentsGetOKHeaders, 
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -52313,7 +54123,7 @@ func decodeSegmentsGetResponse(resp *http.Response) (res *SegmentsGetOKHeaders, 
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -52520,7 +54330,7 @@ func decodeSegmentsListResponse(resp *http.Response) (res *SegmentListHeaders, _
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -52532,7 +54342,7 @@ func decodeSegmentsListResponse(resp *http.Response) (res *SegmentListHeaders, _
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -52732,7 +54542,7 @@ func decodeSegmentsListResponse(resp *http.Response) (res *SegmentListHeaders, _
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -52744,7 +54554,7 @@ func decodeSegmentsListResponse(resp *http.Response) (res *SegmentListHeaders, _
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -52942,7 +54752,7 @@ func decodeSegmentsPreviewResponse(resp *http.Response) (res *PreviewSegmentResu
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -52954,7 +54764,7 @@ func decodeSegmentsPreviewResponse(resp *http.Response) (res *PreviewSegmentResu
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -53154,7 +54964,7 @@ func decodeSegmentsPreviewResponse(resp *http.Response) (res *PreviewSegmentResu
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -53166,7 +54976,7 @@ func decodeSegmentsPreviewResponse(resp *http.Response) (res *PreviewSegmentResu
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -53405,7 +55215,7 @@ func decodeSegmentsUnarchiveResponse(resp *http.Response) (res *SegmentsGetOKHea
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -53417,7 +55227,7 @@ func decodeSegmentsUnarchiveResponse(resp *http.Response) (res *SegmentsGetOKHea
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -53617,7 +55427,7 @@ func decodeSegmentsUnarchiveResponse(resp *http.Response) (res *SegmentsGetOKHea
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -53629,7 +55439,7 @@ func decodeSegmentsUnarchiveResponse(resp *http.Response) (res *SegmentsGetOKHea
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -53868,7 +55678,7 @@ func decodeSegmentsUpdateResponse(resp *http.Response) (res *SegmentsGetOKHeader
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -53880,7 +55690,7 @@ func decodeSegmentsUpdateResponse(resp *http.Response) (res *SegmentsGetOKHeader
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -54080,7 +55890,7 @@ func decodeSegmentsUpdateResponse(resp *http.Response) (res *SegmentsGetOKHeader
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -54092,7 +55902,7 @@ func decodeSegmentsUpdateResponse(resp *http.Response) (res *SegmentsGetOKHeader
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -54299,7 +56109,7 @@ func decodeSendingDomainRatesListResponse(resp *http.Response) (res *SendingDoma
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -54311,7 +56121,7 @@ func decodeSendingDomainRatesListResponse(resp *http.Response) (res *SendingDoma
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -54511,7 +56321,7 @@ func decodeSendingDomainRatesListResponse(resp *http.Response) (res *SendingDoma
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -54523,7 +56333,7 @@ func decodeSendingDomainRatesListResponse(resp *http.Response) (res *SendingDoma
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -54762,7 +56572,7 @@ func decodeSendingDomainsCreateResponse(resp *http.Response) (res *SendingDomain
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -54774,7 +56584,7 @@ func decodeSendingDomainsCreateResponse(resp *http.Response) (res *SendingDomain
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -54974,7 +56784,7 @@ func decodeSendingDomainsCreateResponse(resp *http.Response) (res *SendingDomain
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -54986,7 +56796,7 @@ func decodeSendingDomainsCreateResponse(resp *http.Response) (res *SendingDomain
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -55154,7 +56964,7 @@ func decodeSendingDomainsDeleteResponse(resp *http.Response) (res *SendingDomain
 			if err := func() error {
 				if err := h.HasParam(cfg); err == nil {
 					if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-						var wrapperDotSphericonVersionVal ApiVersion
+						var wrapperDotSphericonVersionVal APIVersion
 						if err := func() error {
 							val, err := d.DecodeValue()
 							if err != nil {
@@ -55166,7 +56976,7 @@ func decodeSendingDomainsDeleteResponse(resp *http.Response) (res *SendingDomain
 								return err
 							}
 
-							wrapperDotSphericonVersionVal = ApiVersion(c)
+							wrapperDotSphericonVersionVal = APIVersion(c)
 							return nil
 						}(); err != nil {
 							return err
@@ -55363,7 +57173,7 @@ func decodeSendingDomainsDeleteResponse(resp *http.Response) (res *SendingDomain
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -55375,7 +57185,7 @@ func decodeSendingDomainsDeleteResponse(resp *http.Response) (res *SendingDomain
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -55582,7 +57392,7 @@ func decodeSendingDomainsGetResponse(resp *http.Response) (res *SendingDomainsGe
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -55594,7 +57404,7 @@ func decodeSendingDomainsGetResponse(resp *http.Response) (res *SendingDomainsGe
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -55794,7 +57604,7 @@ func decodeSendingDomainsGetResponse(resp *http.Response) (res *SendingDomainsGe
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -55806,7 +57616,7 @@ func decodeSendingDomainsGetResponse(resp *http.Response) (res *SendingDomainsGe
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -56013,7 +57823,7 @@ func decodeSendingDomainsListResponse(resp *http.Response) (res *SendingDomainLi
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -56025,7 +57835,7 @@ func decodeSendingDomainsListResponse(resp *http.Response) (res *SendingDomainLi
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -56225,7 +58035,7 @@ func decodeSendingDomainsListResponse(resp *http.Response) (res *SendingDomainLi
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -56237,7 +58047,7 @@ func decodeSendingDomainsListResponse(resp *http.Response) (res *SendingDomainLi
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -56444,7 +58254,7 @@ func decodeSendingDomainsUpdateResponse(resp *http.Response) (res *SendingDomain
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -56456,7 +58266,7 @@ func decodeSendingDomainsUpdateResponse(resp *http.Response) (res *SendingDomain
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -56656,7 +58466,7 @@ func decodeSendingDomainsUpdateResponse(resp *http.Response) (res *SendingDomain
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -56668,7 +58478,7 @@ func decodeSendingDomainsUpdateResponse(resp *http.Response) (res *SendingDomain
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -56875,7 +58685,7 @@ func decodeSendingDomainsVerifyResponse(resp *http.Response) (res *SendingDomain
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -56887,7 +58697,7 @@ func decodeSendingDomainsVerifyResponse(resp *http.Response) (res *SendingDomain
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -57087,7 +58897,7 @@ func decodeSendingDomainsVerifyResponse(resp *http.Response) (res *SendingDomain
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -57099,7 +58909,7 @@ func decodeSendingDomainsVerifyResponse(resp *http.Response) (res *SendingDomain
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -57306,7 +59116,7 @@ func decodeSkippedEntriesListResponse(resp *http.Response) (res *SkippedEntryLis
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -57318,7 +59128,7 @@ func decodeSkippedEntriesListResponse(resp *http.Response) (res *SkippedEntryLis
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -57518,7 +59328,7 @@ func decodeSkippedEntriesListResponse(resp *http.Response) (res *SkippedEntryLis
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -57530,1817 +59340,7 @@ func decodeSkippedEntriesListResponse(resp *http.Response) (res *SkippedEntryLis
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
-								return nil
-							}(); err != nil {
-								return err
-							}
-							wrapper.SphericonVersion.SetTo(wrapperDotSphericonVersionVal)
-							return nil
-						}); err != nil {
-							return err
-						}
-						if err := func() error {
-							if value, ok := wrapper.SphericonVersion.Get(); ok {
-								if err := func() error {
-									if err := value.Validate(); err != nil {
-										return err
-									}
-									return nil
-								}(); err != nil {
-									return err
-								}
-							}
-							return nil
-						}(); err != nil {
-							return err
-						}
-					}
-					return nil
-				}(); err != nil {
-					return res, errors.Wrap(err, "parse Sphericon-Version header")
-				}
-			}
-			return &wrapper, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
-	}()
-	if err != nil {
-		return res, errors.Wrapf(err, "default (code %d)", resp.StatusCode)
-	}
-	return res, errors.Wrap(defRes, "error")
-}
-
-func decodeSmsBroadcastsCreateResponse(resp *http.Response) (res *SmsBroadcastResourceHeaders, _ error) {
-	switch resp.StatusCode {
-	case 201:
-		// Code 201.
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response SmsBroadcastResource
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
-			}
-			// Validate response.
-			if err := func() error {
-				if err := response.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return res, errors.Wrap(err, "validate")
-			}
-			var wrapper SmsBroadcastResourceHeaders
-			wrapper.Response = response
-			h := uri.NewHeaderDecoder(resp.Header)
-			// Parse "ETag" header.
-			{
-				cfg := uri.HeaderParameterDecodingConfig{
-					Name:    "ETag",
-					Explode: false,
-				}
-				if err := func() error {
-					if err := h.HasParam(cfg); err == nil {
-						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							val, err := d.DecodeValue()
-							if err != nil {
-								return err
-							}
-
-							c, err := conv.ToString(val)
-							if err != nil {
-								return err
-							}
-
-							wrapper.ETag = c
-							return nil
-						}); err != nil {
-							return err
-						}
-					} else {
-						return err
-					}
-					return nil
-				}(); err != nil {
-					return res, errors.Wrap(err, "parse ETag header")
-				}
-			}
-			// Parse "Idempotent-Replayed" header.
-			{
-				cfg := uri.HeaderParameterDecodingConfig{
-					Name:    "Idempotent-Replayed",
-					Explode: false,
-				}
-				if err := func() error {
-					if err := h.HasParam(cfg); err == nil {
-						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotIdempotentReplayedVal bool
-							if err := func() error {
-								val, err := d.DecodeValue()
-								if err != nil {
-									return err
-								}
-
-								c, err := conv.ToBool(val)
-								if err != nil {
-									return err
-								}
-
-								wrapperDotIdempotentReplayedVal = c
-								return nil
-							}(); err != nil {
-								return err
-							}
-							wrapper.IdempotentReplayed.SetTo(wrapperDotIdempotentReplayedVal)
-							return nil
-						}); err != nil {
-							return err
-						}
-					}
-					return nil
-				}(); err != nil {
-					return res, errors.Wrap(err, "parse Idempotent-Replayed header")
-				}
-			}
-			// Parse "Location" header.
-			{
-				cfg := uri.HeaderParameterDecodingConfig{
-					Name:    "Location",
-					Explode: false,
-				}
-				if err := func() error {
-					if err := h.HasParam(cfg); err == nil {
-						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							val, err := d.DecodeValue()
-							if err != nil {
-								return err
-							}
-
-							c, err := conv.ToString(val)
-							if err != nil {
-								return err
-							}
-
-							wrapper.Location = c
-							return nil
-						}); err != nil {
-							return err
-						}
-					} else {
-						return err
-					}
-					return nil
-				}(); err != nil {
-					return res, errors.Wrap(err, "parse Location header")
-				}
-			}
-			// Parse "RateLimit" header.
-			{
-				cfg := uri.HeaderParameterDecodingConfig{
-					Name:    "RateLimit",
-					Explode: false,
-				}
-				if err := func() error {
-					if err := h.HasParam(cfg); err == nil {
-						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotRateLimitVal string
-							if err := func() error {
-								val, err := d.DecodeValue()
-								if err != nil {
-									return err
-								}
-
-								c, err := conv.ToString(val)
-								if err != nil {
-									return err
-								}
-
-								wrapperDotRateLimitVal = c
-								return nil
-							}(); err != nil {
-								return err
-							}
-							wrapper.RateLimit.SetTo(wrapperDotRateLimitVal)
-							return nil
-						}); err != nil {
-							return err
-						}
-					}
-					return nil
-				}(); err != nil {
-					return res, errors.Wrap(err, "parse RateLimit header")
-				}
-			}
-			// Parse "RateLimit-Policy" header.
-			{
-				cfg := uri.HeaderParameterDecodingConfig{
-					Name:    "RateLimit-Policy",
-					Explode: false,
-				}
-				if err := func() error {
-					if err := h.HasParam(cfg); err == nil {
-						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotRateLimitPolicyVal string
-							if err := func() error {
-								val, err := d.DecodeValue()
-								if err != nil {
-									return err
-								}
-
-								c, err := conv.ToString(val)
-								if err != nil {
-									return err
-								}
-
-								wrapperDotRateLimitPolicyVal = c
-								return nil
-							}(); err != nil {
-								return err
-							}
-							wrapper.RateLimitPolicy.SetTo(wrapperDotRateLimitPolicyVal)
-							return nil
-						}); err != nil {
-							return err
-						}
-					}
-					return nil
-				}(); err != nil {
-					return res, errors.Wrap(err, "parse RateLimit-Policy header")
-				}
-			}
-			// Parse "Sphericon-Version" header.
-			{
-				cfg := uri.HeaderParameterDecodingConfig{
-					Name:    "Sphericon-Version",
-					Explode: false,
-				}
-				if err := func() error {
-					if err := h.HasParam(cfg); err == nil {
-						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
-							if err := func() error {
-								val, err := d.DecodeValue()
-								if err != nil {
-									return err
-								}
-
-								c, err := conv.ToString(val)
-								if err != nil {
-									return err
-								}
-
-								wrapperDotSphericonVersionVal = ApiVersion(c)
-								return nil
-							}(); err != nil {
-								return err
-							}
-							wrapper.SphericonVersion.SetTo(wrapperDotSphericonVersionVal)
-							return nil
-						}); err != nil {
-							return err
-						}
-						if err := func() error {
-							if value, ok := wrapper.SphericonVersion.Get(); ok {
-								if err := func() error {
-									if err := value.Validate(); err != nil {
-										return err
-									}
-									return nil
-								}(); err != nil {
-									return err
-								}
-							}
-							return nil
-						}(); err != nil {
-							return err
-						}
-					}
-					return nil
-				}(); err != nil {
-					return res, errors.Wrap(err, "parse Sphericon-Version header")
-				}
-			}
-			return &wrapper, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
-	}
-	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/problem+json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response ProblemDetails
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
-			}
-			// Validate response.
-			if err := func() error {
-				if err := response.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return res, errors.Wrap(err, "validate")
-			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
-			wrapper.Response = response
-			wrapper.StatusCode = resp.StatusCode
-			h := uri.NewHeaderDecoder(resp.Header)
-			// Parse "RateLimit" header.
-			{
-				cfg := uri.HeaderParameterDecodingConfig{
-					Name:    "RateLimit",
-					Explode: false,
-				}
-				if err := func() error {
-					if err := h.HasParam(cfg); err == nil {
-						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotRateLimitVal string
-							if err := func() error {
-								val, err := d.DecodeValue()
-								if err != nil {
-									return err
-								}
-
-								c, err := conv.ToString(val)
-								if err != nil {
-									return err
-								}
-
-								wrapperDotRateLimitVal = c
-								return nil
-							}(); err != nil {
-								return err
-							}
-							wrapper.RateLimit.SetTo(wrapperDotRateLimitVal)
-							return nil
-						}); err != nil {
-							return err
-						}
-					}
-					return nil
-				}(); err != nil {
-					return res, errors.Wrap(err, "parse RateLimit header")
-				}
-			}
-			// Parse "RateLimit-Policy" header.
-			{
-				cfg := uri.HeaderParameterDecodingConfig{
-					Name:    "RateLimit-Policy",
-					Explode: false,
-				}
-				if err := func() error {
-					if err := h.HasParam(cfg); err == nil {
-						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotRateLimitPolicyVal string
-							if err := func() error {
-								val, err := d.DecodeValue()
-								if err != nil {
-									return err
-								}
-
-								c, err := conv.ToString(val)
-								if err != nil {
-									return err
-								}
-
-								wrapperDotRateLimitPolicyVal = c
-								return nil
-							}(); err != nil {
-								return err
-							}
-							wrapper.RateLimitPolicy.SetTo(wrapperDotRateLimitPolicyVal)
-							return nil
-						}); err != nil {
-							return err
-						}
-					}
-					return nil
-				}(); err != nil {
-					return res, errors.Wrap(err, "parse RateLimit-Policy header")
-				}
-			}
-			// Parse "Retry-After" header.
-			{
-				cfg := uri.HeaderParameterDecodingConfig{
-					Name:    "Retry-After",
-					Explode: false,
-				}
-				if err := func() error {
-					if err := h.HasParam(cfg); err == nil {
-						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotRetryAfterVal int32
-							if err := func() error {
-								val, err := d.DecodeValue()
-								if err != nil {
-									return err
-								}
-
-								c, err := conv.ToInt32(val)
-								if err != nil {
-									return err
-								}
-
-								wrapperDotRetryAfterVal = c
-								return nil
-							}(); err != nil {
-								return err
-							}
-							wrapper.RetryAfter.SetTo(wrapperDotRetryAfterVal)
-							return nil
-						}); err != nil {
-							return err
-						}
-					}
-					return nil
-				}(); err != nil {
-					return res, errors.Wrap(err, "parse Retry-After header")
-				}
-			}
-			// Parse "Sphericon-Version" header.
-			{
-				cfg := uri.HeaderParameterDecodingConfig{
-					Name:    "Sphericon-Version",
-					Explode: false,
-				}
-				if err := func() error {
-					if err := h.HasParam(cfg); err == nil {
-						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
-							if err := func() error {
-								val, err := d.DecodeValue()
-								if err != nil {
-									return err
-								}
-
-								c, err := conv.ToString(val)
-								if err != nil {
-									return err
-								}
-
-								wrapperDotSphericonVersionVal = ApiVersion(c)
-								return nil
-							}(); err != nil {
-								return err
-							}
-							wrapper.SphericonVersion.SetTo(wrapperDotSphericonVersionVal)
-							return nil
-						}); err != nil {
-							return err
-						}
-						if err := func() error {
-							if value, ok := wrapper.SphericonVersion.Get(); ok {
-								if err := func() error {
-									if err := value.Validate(); err != nil {
-										return err
-									}
-									return nil
-								}(); err != nil {
-									return err
-								}
-							}
-							return nil
-						}(); err != nil {
-							return err
-						}
-					}
-					return nil
-				}(); err != nil {
-					return res, errors.Wrap(err, "parse Sphericon-Version header")
-				}
-			}
-			return &wrapper, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
-	}()
-	if err != nil {
-		return res, errors.Wrapf(err, "default (code %d)", resp.StatusCode)
-	}
-	return res, errors.Wrap(defRes, "error")
-}
-
-func decodeSmsBroadcastsGetResponse(resp *http.Response) (res *SmsBroadcastsGetOKHeaders, _ error) {
-	switch resp.StatusCode {
-	case 200:
-		// Code 200.
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response SmsBroadcastResource
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
-			}
-			// Validate response.
-			if err := func() error {
-				if err := response.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return res, errors.Wrap(err, "validate")
-			}
-			var wrapper SmsBroadcastsGetOKHeaders
-			wrapper.Response = response
-			h := uri.NewHeaderDecoder(resp.Header)
-			// Parse "ETag" header.
-			{
-				cfg := uri.HeaderParameterDecodingConfig{
-					Name:    "ETag",
-					Explode: false,
-				}
-				if err := func() error {
-					if err := h.HasParam(cfg); err == nil {
-						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							val, err := d.DecodeValue()
-							if err != nil {
-								return err
-							}
-
-							c, err := conv.ToString(val)
-							if err != nil {
-								return err
-							}
-
-							wrapper.ETag = c
-							return nil
-						}); err != nil {
-							return err
-						}
-					} else {
-						return err
-					}
-					return nil
-				}(); err != nil {
-					return res, errors.Wrap(err, "parse ETag header")
-				}
-			}
-			// Parse "Idempotent-Replayed" header.
-			{
-				cfg := uri.HeaderParameterDecodingConfig{
-					Name:    "Idempotent-Replayed",
-					Explode: false,
-				}
-				if err := func() error {
-					if err := h.HasParam(cfg); err == nil {
-						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotIdempotentReplayedVal bool
-							if err := func() error {
-								val, err := d.DecodeValue()
-								if err != nil {
-									return err
-								}
-
-								c, err := conv.ToBool(val)
-								if err != nil {
-									return err
-								}
-
-								wrapperDotIdempotentReplayedVal = c
-								return nil
-							}(); err != nil {
-								return err
-							}
-							wrapper.IdempotentReplayed.SetTo(wrapperDotIdempotentReplayedVal)
-							return nil
-						}); err != nil {
-							return err
-						}
-					}
-					return nil
-				}(); err != nil {
-					return res, errors.Wrap(err, "parse Idempotent-Replayed header")
-				}
-			}
-			// Parse "RateLimit" header.
-			{
-				cfg := uri.HeaderParameterDecodingConfig{
-					Name:    "RateLimit",
-					Explode: false,
-				}
-				if err := func() error {
-					if err := h.HasParam(cfg); err == nil {
-						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotRateLimitVal string
-							if err := func() error {
-								val, err := d.DecodeValue()
-								if err != nil {
-									return err
-								}
-
-								c, err := conv.ToString(val)
-								if err != nil {
-									return err
-								}
-
-								wrapperDotRateLimitVal = c
-								return nil
-							}(); err != nil {
-								return err
-							}
-							wrapper.RateLimit.SetTo(wrapperDotRateLimitVal)
-							return nil
-						}); err != nil {
-							return err
-						}
-					}
-					return nil
-				}(); err != nil {
-					return res, errors.Wrap(err, "parse RateLimit header")
-				}
-			}
-			// Parse "RateLimit-Policy" header.
-			{
-				cfg := uri.HeaderParameterDecodingConfig{
-					Name:    "RateLimit-Policy",
-					Explode: false,
-				}
-				if err := func() error {
-					if err := h.HasParam(cfg); err == nil {
-						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotRateLimitPolicyVal string
-							if err := func() error {
-								val, err := d.DecodeValue()
-								if err != nil {
-									return err
-								}
-
-								c, err := conv.ToString(val)
-								if err != nil {
-									return err
-								}
-
-								wrapperDotRateLimitPolicyVal = c
-								return nil
-							}(); err != nil {
-								return err
-							}
-							wrapper.RateLimitPolicy.SetTo(wrapperDotRateLimitPolicyVal)
-							return nil
-						}); err != nil {
-							return err
-						}
-					}
-					return nil
-				}(); err != nil {
-					return res, errors.Wrap(err, "parse RateLimit-Policy header")
-				}
-			}
-			// Parse "Sphericon-Version" header.
-			{
-				cfg := uri.HeaderParameterDecodingConfig{
-					Name:    "Sphericon-Version",
-					Explode: false,
-				}
-				if err := func() error {
-					if err := h.HasParam(cfg); err == nil {
-						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
-							if err := func() error {
-								val, err := d.DecodeValue()
-								if err != nil {
-									return err
-								}
-
-								c, err := conv.ToString(val)
-								if err != nil {
-									return err
-								}
-
-								wrapperDotSphericonVersionVal = ApiVersion(c)
-								return nil
-							}(); err != nil {
-								return err
-							}
-							wrapper.SphericonVersion.SetTo(wrapperDotSphericonVersionVal)
-							return nil
-						}); err != nil {
-							return err
-						}
-						if err := func() error {
-							if value, ok := wrapper.SphericonVersion.Get(); ok {
-								if err := func() error {
-									if err := value.Validate(); err != nil {
-										return err
-									}
-									return nil
-								}(); err != nil {
-									return err
-								}
-							}
-							return nil
-						}(); err != nil {
-							return err
-						}
-					}
-					return nil
-				}(); err != nil {
-					return res, errors.Wrap(err, "parse Sphericon-Version header")
-				}
-			}
-			return &wrapper, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
-	}
-	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/problem+json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response ProblemDetails
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
-			}
-			// Validate response.
-			if err := func() error {
-				if err := response.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return res, errors.Wrap(err, "validate")
-			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
-			wrapper.Response = response
-			wrapper.StatusCode = resp.StatusCode
-			h := uri.NewHeaderDecoder(resp.Header)
-			// Parse "RateLimit" header.
-			{
-				cfg := uri.HeaderParameterDecodingConfig{
-					Name:    "RateLimit",
-					Explode: false,
-				}
-				if err := func() error {
-					if err := h.HasParam(cfg); err == nil {
-						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotRateLimitVal string
-							if err := func() error {
-								val, err := d.DecodeValue()
-								if err != nil {
-									return err
-								}
-
-								c, err := conv.ToString(val)
-								if err != nil {
-									return err
-								}
-
-								wrapperDotRateLimitVal = c
-								return nil
-							}(); err != nil {
-								return err
-							}
-							wrapper.RateLimit.SetTo(wrapperDotRateLimitVal)
-							return nil
-						}); err != nil {
-							return err
-						}
-					}
-					return nil
-				}(); err != nil {
-					return res, errors.Wrap(err, "parse RateLimit header")
-				}
-			}
-			// Parse "RateLimit-Policy" header.
-			{
-				cfg := uri.HeaderParameterDecodingConfig{
-					Name:    "RateLimit-Policy",
-					Explode: false,
-				}
-				if err := func() error {
-					if err := h.HasParam(cfg); err == nil {
-						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotRateLimitPolicyVal string
-							if err := func() error {
-								val, err := d.DecodeValue()
-								if err != nil {
-									return err
-								}
-
-								c, err := conv.ToString(val)
-								if err != nil {
-									return err
-								}
-
-								wrapperDotRateLimitPolicyVal = c
-								return nil
-							}(); err != nil {
-								return err
-							}
-							wrapper.RateLimitPolicy.SetTo(wrapperDotRateLimitPolicyVal)
-							return nil
-						}); err != nil {
-							return err
-						}
-					}
-					return nil
-				}(); err != nil {
-					return res, errors.Wrap(err, "parse RateLimit-Policy header")
-				}
-			}
-			// Parse "Retry-After" header.
-			{
-				cfg := uri.HeaderParameterDecodingConfig{
-					Name:    "Retry-After",
-					Explode: false,
-				}
-				if err := func() error {
-					if err := h.HasParam(cfg); err == nil {
-						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotRetryAfterVal int32
-							if err := func() error {
-								val, err := d.DecodeValue()
-								if err != nil {
-									return err
-								}
-
-								c, err := conv.ToInt32(val)
-								if err != nil {
-									return err
-								}
-
-								wrapperDotRetryAfterVal = c
-								return nil
-							}(); err != nil {
-								return err
-							}
-							wrapper.RetryAfter.SetTo(wrapperDotRetryAfterVal)
-							return nil
-						}); err != nil {
-							return err
-						}
-					}
-					return nil
-				}(); err != nil {
-					return res, errors.Wrap(err, "parse Retry-After header")
-				}
-			}
-			// Parse "Sphericon-Version" header.
-			{
-				cfg := uri.HeaderParameterDecodingConfig{
-					Name:    "Sphericon-Version",
-					Explode: false,
-				}
-				if err := func() error {
-					if err := h.HasParam(cfg); err == nil {
-						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
-							if err := func() error {
-								val, err := d.DecodeValue()
-								if err != nil {
-									return err
-								}
-
-								c, err := conv.ToString(val)
-								if err != nil {
-									return err
-								}
-
-								wrapperDotSphericonVersionVal = ApiVersion(c)
-								return nil
-							}(); err != nil {
-								return err
-							}
-							wrapper.SphericonVersion.SetTo(wrapperDotSphericonVersionVal)
-							return nil
-						}); err != nil {
-							return err
-						}
-						if err := func() error {
-							if value, ok := wrapper.SphericonVersion.Get(); ok {
-								if err := func() error {
-									if err := value.Validate(); err != nil {
-										return err
-									}
-									return nil
-								}(); err != nil {
-									return err
-								}
-							}
-							return nil
-						}(); err != nil {
-							return err
-						}
-					}
-					return nil
-				}(); err != nil {
-					return res, errors.Wrap(err, "parse Sphericon-Version header")
-				}
-			}
-			return &wrapper, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
-	}()
-	if err != nil {
-		return res, errors.Wrapf(err, "default (code %d)", resp.StatusCode)
-	}
-	return res, errors.Wrap(defRes, "error")
-}
-
-func decodeSmsBroadcastsTestSendResponse(resp *http.Response) (res *SmsBroadcastsTestSendNoContent, _ error) {
-	switch resp.StatusCode {
-	case 204:
-		// Code 204.
-		var wrapper SmsBroadcastsTestSendNoContent
-		h := uri.NewHeaderDecoder(resp.Header)
-		// Parse "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterDecodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := func() error {
-				if err := h.HasParam(cfg); err == nil {
-					if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-						var wrapperDotIdempotentReplayedVal bool
-						if err := func() error {
-							val, err := d.DecodeValue()
-							if err != nil {
-								return err
-							}
-
-							c, err := conv.ToBool(val)
-							if err != nil {
-								return err
-							}
-
-							wrapperDotIdempotentReplayedVal = c
-							return nil
-						}(); err != nil {
-							return err
-						}
-						wrapper.IdempotentReplayed.SetTo(wrapperDotIdempotentReplayedVal)
-						return nil
-					}); err != nil {
-						return err
-					}
-				}
-				return nil
-			}(); err != nil {
-				return res, errors.Wrap(err, "parse Idempotent-Replayed header")
-			}
-		}
-		// Parse "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterDecodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := func() error {
-				if err := h.HasParam(cfg); err == nil {
-					if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-						var wrapperDotRateLimitVal string
-						if err := func() error {
-							val, err := d.DecodeValue()
-							if err != nil {
-								return err
-							}
-
-							c, err := conv.ToString(val)
-							if err != nil {
-								return err
-							}
-
-							wrapperDotRateLimitVal = c
-							return nil
-						}(); err != nil {
-							return err
-						}
-						wrapper.RateLimit.SetTo(wrapperDotRateLimitVal)
-						return nil
-					}); err != nil {
-						return err
-					}
-				}
-				return nil
-			}(); err != nil {
-				return res, errors.Wrap(err, "parse RateLimit header")
-			}
-		}
-		// Parse "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterDecodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := func() error {
-				if err := h.HasParam(cfg); err == nil {
-					if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-						var wrapperDotRateLimitPolicyVal string
-						if err := func() error {
-							val, err := d.DecodeValue()
-							if err != nil {
-								return err
-							}
-
-							c, err := conv.ToString(val)
-							if err != nil {
-								return err
-							}
-
-							wrapperDotRateLimitPolicyVal = c
-							return nil
-						}(); err != nil {
-							return err
-						}
-						wrapper.RateLimitPolicy.SetTo(wrapperDotRateLimitPolicyVal)
-						return nil
-					}); err != nil {
-						return err
-					}
-				}
-				return nil
-			}(); err != nil {
-				return res, errors.Wrap(err, "parse RateLimit-Policy header")
-			}
-		}
-		// Parse "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterDecodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := func() error {
-				if err := h.HasParam(cfg); err == nil {
-					if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-						var wrapperDotSphericonVersionVal ApiVersion
-						if err := func() error {
-							val, err := d.DecodeValue()
-							if err != nil {
-								return err
-							}
-
-							c, err := conv.ToString(val)
-							if err != nil {
-								return err
-							}
-
-							wrapperDotSphericonVersionVal = ApiVersion(c)
-							return nil
-						}(); err != nil {
-							return err
-						}
-						wrapper.SphericonVersion.SetTo(wrapperDotSphericonVersionVal)
-						return nil
-					}); err != nil {
-						return err
-					}
-					if err := func() error {
-						if value, ok := wrapper.SphericonVersion.Get(); ok {
-							if err := func() error {
-								if err := value.Validate(); err != nil {
-									return err
-								}
-								return nil
-							}(); err != nil {
-								return err
-							}
-						}
-						return nil
-					}(); err != nil {
-						return err
-					}
-				}
-				return nil
-			}(); err != nil {
-				return res, errors.Wrap(err, "parse Sphericon-Version header")
-			}
-		}
-		return &wrapper, nil
-	}
-	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/problem+json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response ProblemDetails
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
-			}
-			// Validate response.
-			if err := func() error {
-				if err := response.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return res, errors.Wrap(err, "validate")
-			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
-			wrapper.Response = response
-			wrapper.StatusCode = resp.StatusCode
-			h := uri.NewHeaderDecoder(resp.Header)
-			// Parse "RateLimit" header.
-			{
-				cfg := uri.HeaderParameterDecodingConfig{
-					Name:    "RateLimit",
-					Explode: false,
-				}
-				if err := func() error {
-					if err := h.HasParam(cfg); err == nil {
-						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotRateLimitVal string
-							if err := func() error {
-								val, err := d.DecodeValue()
-								if err != nil {
-									return err
-								}
-
-								c, err := conv.ToString(val)
-								if err != nil {
-									return err
-								}
-
-								wrapperDotRateLimitVal = c
-								return nil
-							}(); err != nil {
-								return err
-							}
-							wrapper.RateLimit.SetTo(wrapperDotRateLimitVal)
-							return nil
-						}); err != nil {
-							return err
-						}
-					}
-					return nil
-				}(); err != nil {
-					return res, errors.Wrap(err, "parse RateLimit header")
-				}
-			}
-			// Parse "RateLimit-Policy" header.
-			{
-				cfg := uri.HeaderParameterDecodingConfig{
-					Name:    "RateLimit-Policy",
-					Explode: false,
-				}
-				if err := func() error {
-					if err := h.HasParam(cfg); err == nil {
-						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotRateLimitPolicyVal string
-							if err := func() error {
-								val, err := d.DecodeValue()
-								if err != nil {
-									return err
-								}
-
-								c, err := conv.ToString(val)
-								if err != nil {
-									return err
-								}
-
-								wrapperDotRateLimitPolicyVal = c
-								return nil
-							}(); err != nil {
-								return err
-							}
-							wrapper.RateLimitPolicy.SetTo(wrapperDotRateLimitPolicyVal)
-							return nil
-						}); err != nil {
-							return err
-						}
-					}
-					return nil
-				}(); err != nil {
-					return res, errors.Wrap(err, "parse RateLimit-Policy header")
-				}
-			}
-			// Parse "Retry-After" header.
-			{
-				cfg := uri.HeaderParameterDecodingConfig{
-					Name:    "Retry-After",
-					Explode: false,
-				}
-				if err := func() error {
-					if err := h.HasParam(cfg); err == nil {
-						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotRetryAfterVal int32
-							if err := func() error {
-								val, err := d.DecodeValue()
-								if err != nil {
-									return err
-								}
-
-								c, err := conv.ToInt32(val)
-								if err != nil {
-									return err
-								}
-
-								wrapperDotRetryAfterVal = c
-								return nil
-							}(); err != nil {
-								return err
-							}
-							wrapper.RetryAfter.SetTo(wrapperDotRetryAfterVal)
-							return nil
-						}); err != nil {
-							return err
-						}
-					}
-					return nil
-				}(); err != nil {
-					return res, errors.Wrap(err, "parse Retry-After header")
-				}
-			}
-			// Parse "Sphericon-Version" header.
-			{
-				cfg := uri.HeaderParameterDecodingConfig{
-					Name:    "Sphericon-Version",
-					Explode: false,
-				}
-				if err := func() error {
-					if err := h.HasParam(cfg); err == nil {
-						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
-							if err := func() error {
-								val, err := d.DecodeValue()
-								if err != nil {
-									return err
-								}
-
-								c, err := conv.ToString(val)
-								if err != nil {
-									return err
-								}
-
-								wrapperDotSphericonVersionVal = ApiVersion(c)
-								return nil
-							}(); err != nil {
-								return err
-							}
-							wrapper.SphericonVersion.SetTo(wrapperDotSphericonVersionVal)
-							return nil
-						}); err != nil {
-							return err
-						}
-						if err := func() error {
-							if value, ok := wrapper.SphericonVersion.Get(); ok {
-								if err := func() error {
-									if err := value.Validate(); err != nil {
-										return err
-									}
-									return nil
-								}(); err != nil {
-									return err
-								}
-							}
-							return nil
-						}(); err != nil {
-							return err
-						}
-					}
-					return nil
-				}(); err != nil {
-					return res, errors.Wrap(err, "parse Sphericon-Version header")
-				}
-			}
-			return &wrapper, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
-	}()
-	if err != nil {
-		return res, errors.Wrapf(err, "default (code %d)", resp.StatusCode)
-	}
-	return res, errors.Wrap(defRes, "error")
-}
-
-func decodeSmsBroadcastsUpdateResponse(resp *http.Response) (res *SmsBroadcastsGetOKHeaders, _ error) {
-	switch resp.StatusCode {
-	case 200:
-		// Code 200.
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response SmsBroadcastResource
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
-			}
-			// Validate response.
-			if err := func() error {
-				if err := response.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return res, errors.Wrap(err, "validate")
-			}
-			var wrapper SmsBroadcastsGetOKHeaders
-			wrapper.Response = response
-			h := uri.NewHeaderDecoder(resp.Header)
-			// Parse "ETag" header.
-			{
-				cfg := uri.HeaderParameterDecodingConfig{
-					Name:    "ETag",
-					Explode: false,
-				}
-				if err := func() error {
-					if err := h.HasParam(cfg); err == nil {
-						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							val, err := d.DecodeValue()
-							if err != nil {
-								return err
-							}
-
-							c, err := conv.ToString(val)
-							if err != nil {
-								return err
-							}
-
-							wrapper.ETag = c
-							return nil
-						}); err != nil {
-							return err
-						}
-					} else {
-						return err
-					}
-					return nil
-				}(); err != nil {
-					return res, errors.Wrap(err, "parse ETag header")
-				}
-			}
-			// Parse "Idempotent-Replayed" header.
-			{
-				cfg := uri.HeaderParameterDecodingConfig{
-					Name:    "Idempotent-Replayed",
-					Explode: false,
-				}
-				if err := func() error {
-					if err := h.HasParam(cfg); err == nil {
-						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotIdempotentReplayedVal bool
-							if err := func() error {
-								val, err := d.DecodeValue()
-								if err != nil {
-									return err
-								}
-
-								c, err := conv.ToBool(val)
-								if err != nil {
-									return err
-								}
-
-								wrapperDotIdempotentReplayedVal = c
-								return nil
-							}(); err != nil {
-								return err
-							}
-							wrapper.IdempotentReplayed.SetTo(wrapperDotIdempotentReplayedVal)
-							return nil
-						}); err != nil {
-							return err
-						}
-					}
-					return nil
-				}(); err != nil {
-					return res, errors.Wrap(err, "parse Idempotent-Replayed header")
-				}
-			}
-			// Parse "RateLimit" header.
-			{
-				cfg := uri.HeaderParameterDecodingConfig{
-					Name:    "RateLimit",
-					Explode: false,
-				}
-				if err := func() error {
-					if err := h.HasParam(cfg); err == nil {
-						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotRateLimitVal string
-							if err := func() error {
-								val, err := d.DecodeValue()
-								if err != nil {
-									return err
-								}
-
-								c, err := conv.ToString(val)
-								if err != nil {
-									return err
-								}
-
-								wrapperDotRateLimitVal = c
-								return nil
-							}(); err != nil {
-								return err
-							}
-							wrapper.RateLimit.SetTo(wrapperDotRateLimitVal)
-							return nil
-						}); err != nil {
-							return err
-						}
-					}
-					return nil
-				}(); err != nil {
-					return res, errors.Wrap(err, "parse RateLimit header")
-				}
-			}
-			// Parse "RateLimit-Policy" header.
-			{
-				cfg := uri.HeaderParameterDecodingConfig{
-					Name:    "RateLimit-Policy",
-					Explode: false,
-				}
-				if err := func() error {
-					if err := h.HasParam(cfg); err == nil {
-						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotRateLimitPolicyVal string
-							if err := func() error {
-								val, err := d.DecodeValue()
-								if err != nil {
-									return err
-								}
-
-								c, err := conv.ToString(val)
-								if err != nil {
-									return err
-								}
-
-								wrapperDotRateLimitPolicyVal = c
-								return nil
-							}(); err != nil {
-								return err
-							}
-							wrapper.RateLimitPolicy.SetTo(wrapperDotRateLimitPolicyVal)
-							return nil
-						}); err != nil {
-							return err
-						}
-					}
-					return nil
-				}(); err != nil {
-					return res, errors.Wrap(err, "parse RateLimit-Policy header")
-				}
-			}
-			// Parse "Sphericon-Version" header.
-			{
-				cfg := uri.HeaderParameterDecodingConfig{
-					Name:    "Sphericon-Version",
-					Explode: false,
-				}
-				if err := func() error {
-					if err := h.HasParam(cfg); err == nil {
-						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
-							if err := func() error {
-								val, err := d.DecodeValue()
-								if err != nil {
-									return err
-								}
-
-								c, err := conv.ToString(val)
-								if err != nil {
-									return err
-								}
-
-								wrapperDotSphericonVersionVal = ApiVersion(c)
-								return nil
-							}(); err != nil {
-								return err
-							}
-							wrapper.SphericonVersion.SetTo(wrapperDotSphericonVersionVal)
-							return nil
-						}); err != nil {
-							return err
-						}
-						if err := func() error {
-							if value, ok := wrapper.SphericonVersion.Get(); ok {
-								if err := func() error {
-									if err := value.Validate(); err != nil {
-										return err
-									}
-									return nil
-								}(); err != nil {
-									return err
-								}
-							}
-							return nil
-						}(); err != nil {
-							return err
-						}
-					}
-					return nil
-				}(); err != nil {
-					return res, errors.Wrap(err, "parse Sphericon-Version header")
-				}
-			}
-			return &wrapper, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
-	}
-	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/problem+json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response ProblemDetails
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
-			}
-			// Validate response.
-			if err := func() error {
-				if err := response.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return res, errors.Wrap(err, "validate")
-			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
-			wrapper.Response = response
-			wrapper.StatusCode = resp.StatusCode
-			h := uri.NewHeaderDecoder(resp.Header)
-			// Parse "RateLimit" header.
-			{
-				cfg := uri.HeaderParameterDecodingConfig{
-					Name:    "RateLimit",
-					Explode: false,
-				}
-				if err := func() error {
-					if err := h.HasParam(cfg); err == nil {
-						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotRateLimitVal string
-							if err := func() error {
-								val, err := d.DecodeValue()
-								if err != nil {
-									return err
-								}
-
-								c, err := conv.ToString(val)
-								if err != nil {
-									return err
-								}
-
-								wrapperDotRateLimitVal = c
-								return nil
-							}(); err != nil {
-								return err
-							}
-							wrapper.RateLimit.SetTo(wrapperDotRateLimitVal)
-							return nil
-						}); err != nil {
-							return err
-						}
-					}
-					return nil
-				}(); err != nil {
-					return res, errors.Wrap(err, "parse RateLimit header")
-				}
-			}
-			// Parse "RateLimit-Policy" header.
-			{
-				cfg := uri.HeaderParameterDecodingConfig{
-					Name:    "RateLimit-Policy",
-					Explode: false,
-				}
-				if err := func() error {
-					if err := h.HasParam(cfg); err == nil {
-						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotRateLimitPolicyVal string
-							if err := func() error {
-								val, err := d.DecodeValue()
-								if err != nil {
-									return err
-								}
-
-								c, err := conv.ToString(val)
-								if err != nil {
-									return err
-								}
-
-								wrapperDotRateLimitPolicyVal = c
-								return nil
-							}(); err != nil {
-								return err
-							}
-							wrapper.RateLimitPolicy.SetTo(wrapperDotRateLimitPolicyVal)
-							return nil
-						}); err != nil {
-							return err
-						}
-					}
-					return nil
-				}(); err != nil {
-					return res, errors.Wrap(err, "parse RateLimit-Policy header")
-				}
-			}
-			// Parse "Retry-After" header.
-			{
-				cfg := uri.HeaderParameterDecodingConfig{
-					Name:    "Retry-After",
-					Explode: false,
-				}
-				if err := func() error {
-					if err := h.HasParam(cfg); err == nil {
-						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotRetryAfterVal int32
-							if err := func() error {
-								val, err := d.DecodeValue()
-								if err != nil {
-									return err
-								}
-
-								c, err := conv.ToInt32(val)
-								if err != nil {
-									return err
-								}
-
-								wrapperDotRetryAfterVal = c
-								return nil
-							}(); err != nil {
-								return err
-							}
-							wrapper.RetryAfter.SetTo(wrapperDotRetryAfterVal)
-							return nil
-						}); err != nil {
-							return err
-						}
-					}
-					return nil
-				}(); err != nil {
-					return res, errors.Wrap(err, "parse Retry-After header")
-				}
-			}
-			// Parse "Sphericon-Version" header.
-			{
-				cfg := uri.HeaderParameterDecodingConfig{
-					Name:    "Sphericon-Version",
-					Explode: false,
-				}
-				if err := func() error {
-					if err := h.HasParam(cfg); err == nil {
-						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
-							if err := func() error {
-								val, err := d.DecodeValue()
-								if err != nil {
-									return err
-								}
-
-								c, err := conv.ToString(val)
-								if err != nil {
-									return err
-								}
-
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -59579,7 +59579,7 @@ func decodeSuppressionsCreateResponse(resp *http.Response) (res *SuppressionReso
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -59591,7 +59591,7 @@ func decodeSuppressionsCreateResponse(resp *http.Response) (res *SuppressionReso
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -59791,7 +59791,7 @@ func decodeSuppressionsCreateResponse(resp *http.Response) (res *SuppressionReso
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -59803,7 +59803,7 @@ func decodeSuppressionsCreateResponse(resp *http.Response) (res *SuppressionReso
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -60010,7 +60010,7 @@ func decodeSuppressionsGetResponse(resp *http.Response) (res *SuppressionsGetOKH
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -60022,7 +60022,7 @@ func decodeSuppressionsGetResponse(resp *http.Response) (res *SuppressionsGetOKH
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -60222,7 +60222,7 @@ func decodeSuppressionsGetResponse(resp *http.Response) (res *SuppressionsGetOKH
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -60234,7 +60234,7 @@ func decodeSuppressionsGetResponse(resp *http.Response) (res *SuppressionsGetOKH
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -60441,7 +60441,7 @@ func decodeSuppressionsListResponse(resp *http.Response) (res *SuppressionListHe
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -60453,7 +60453,7 @@ func decodeSuppressionsListResponse(resp *http.Response) (res *SuppressionListHe
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -60653,7 +60653,7 @@ func decodeSuppressionsListResponse(resp *http.Response) (res *SuppressionListHe
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -60665,7 +60665,7 @@ func decodeSuppressionsListResponse(resp *http.Response) (res *SuppressionListHe
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -60872,7 +60872,7 @@ func decodeTagsApplyResponse(resp *http.Response) (res *TagResourceHeaders, _ er
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -60884,7 +60884,7 @@ func decodeTagsApplyResponse(resp *http.Response) (res *TagResourceHeaders, _ er
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -61084,7 +61084,7 @@ func decodeTagsApplyResponse(resp *http.Response) (res *TagResourceHeaders, _ er
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -61096,7 +61096,7 @@ func decodeTagsApplyResponse(resp *http.Response) (res *TagResourceHeaders, _ er
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -61264,7 +61264,7 @@ func decodeTagsDeleteResponse(resp *http.Response) (res *TagsDeleteNoContent, _ 
 			if err := func() error {
 				if err := h.HasParam(cfg); err == nil {
 					if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-						var wrapperDotSphericonVersionVal ApiVersion
+						var wrapperDotSphericonVersionVal APIVersion
 						if err := func() error {
 							val, err := d.DecodeValue()
 							if err != nil {
@@ -61276,7 +61276,7 @@ func decodeTagsDeleteResponse(resp *http.Response) (res *TagsDeleteNoContent, _ 
 								return err
 							}
 
-							wrapperDotSphericonVersionVal = ApiVersion(c)
+							wrapperDotSphericonVersionVal = APIVersion(c)
 							return nil
 						}(); err != nil {
 							return err
@@ -61473,7 +61473,7 @@ func decodeTagsDeleteResponse(resp *http.Response) (res *TagsDeleteNoContent, _ 
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -61485,7 +61485,7 @@ func decodeTagsDeleteResponse(resp *http.Response) (res *TagsDeleteNoContent, _ 
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -61692,7 +61692,7 @@ func decodeTagsListResponse(resp *http.Response) (res *TagListHeaders, _ error) 
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -61704,7 +61704,7 @@ func decodeTagsListResponse(resp *http.Response) (res *TagListHeaders, _ error) 
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -61904,7 +61904,7 @@ func decodeTagsListResponse(resp *http.Response) (res *TagListHeaders, _ error) 
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -61916,7 +61916,7 @@ func decodeTagsListResponse(resp *http.Response) (res *TagListHeaders, _ error) 
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -62123,7 +62123,7 @@ func decodeTagsListForContactResponse(resp *http.Response) (res *TagListHeaders,
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -62135,7 +62135,7 @@ func decodeTagsListForContactResponse(resp *http.Response) (res *TagListHeaders,
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -62335,7 +62335,7 @@ func decodeTagsListForContactResponse(resp *http.Response) (res *TagListHeaders,
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -62347,7 +62347,7 @@ func decodeTagsListForContactResponse(resp *http.Response) (res *TagListHeaders,
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -62515,7 +62515,7 @@ func decodeTagsRemoveResponse(resp *http.Response) (res *TagsRemoveNoContent, _ 
 			if err := func() error {
 				if err := h.HasParam(cfg); err == nil {
 					if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-						var wrapperDotSphericonVersionVal ApiVersion
+						var wrapperDotSphericonVersionVal APIVersion
 						if err := func() error {
 							val, err := d.DecodeValue()
 							if err != nil {
@@ -62527,7 +62527,7 @@ func decodeTagsRemoveResponse(resp *http.Response) (res *TagsRemoveNoContent, _ 
 								return err
 							}
 
-							wrapperDotSphericonVersionVal = ApiVersion(c)
+							wrapperDotSphericonVersionVal = APIVersion(c)
 							return nil
 						}(); err != nil {
 							return err
@@ -62724,7 +62724,7 @@ func decodeTagsRemoveResponse(resp *http.Response) (res *TagsRemoveNoContent, _ 
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -62736,7 +62736,7 @@ func decodeTagsRemoveResponse(resp *http.Response) (res *TagsRemoveNoContent, _ 
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -63007,7 +63007,7 @@ func decodeTelegramBroadcastsCreateResponse(resp *http.Response) (res *TelegramB
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -63019,7 +63019,7 @@ func decodeTelegramBroadcastsCreateResponse(resp *http.Response) (res *TelegramB
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -63219,7 +63219,7 @@ func decodeTelegramBroadcastsCreateResponse(resp *http.Response) (res *TelegramB
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -63231,7 +63231,7 @@ func decodeTelegramBroadcastsCreateResponse(resp *http.Response) (res *TelegramB
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -63470,7 +63470,7 @@ func decodeTelegramBroadcastsGetResponse(resp *http.Response) (res *TelegramBroa
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -63482,7 +63482,7 @@ func decodeTelegramBroadcastsGetResponse(resp *http.Response) (res *TelegramBroa
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -63682,7 +63682,7 @@ func decodeTelegramBroadcastsGetResponse(resp *http.Response) (res *TelegramBroa
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -63694,7 +63694,7 @@ func decodeTelegramBroadcastsGetResponse(resp *http.Response) (res *TelegramBroa
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -63933,7 +63933,7 @@ func decodeTelegramBroadcastsUpdateResponse(resp *http.Response) (res *TelegramB
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -63945,7 +63945,7 @@ func decodeTelegramBroadcastsUpdateResponse(resp *http.Response) (res *TelegramB
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -64145,7 +64145,7 @@ func decodeTelegramBroadcastsUpdateResponse(resp *http.Response) (res *TelegramB
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -64157,7 +64157,7 @@ func decodeTelegramBroadcastsUpdateResponse(resp *http.Response) (res *TelegramB
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -64355,7 +64355,7 @@ func decodeTelegramStartLinksIssueResponse(resp *http.Response) (res *TelegramSt
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -64367,7 +64367,7 @@ func decodeTelegramStartLinksIssueResponse(resp *http.Response) (res *TelegramSt
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -64567,7 +64567,7 @@ func decodeTelegramStartLinksIssueResponse(resp *http.Response) (res *TelegramSt
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -64579,7 +64579,7 @@ func decodeTelegramStartLinksIssueResponse(resp *http.Response) (res *TelegramSt
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -64850,7 +64850,7 @@ func decodeTemplatesCreateResponse(resp *http.Response) (res *TemplateResourceHe
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -64862,7 +64862,7 @@ func decodeTemplatesCreateResponse(resp *http.Response) (res *TemplateResourceHe
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -65062,7 +65062,7 @@ func decodeTemplatesCreateResponse(resp *http.Response) (res *TemplateResourceHe
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -65074,7 +65074,7 @@ func decodeTemplatesCreateResponse(resp *http.Response) (res *TemplateResourceHe
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -65242,7 +65242,7 @@ func decodeTemplatesDeleteResponse(resp *http.Response) (res *TemplatesDeleteNoC
 			if err := func() error {
 				if err := h.HasParam(cfg); err == nil {
 					if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-						var wrapperDotSphericonVersionVal ApiVersion
+						var wrapperDotSphericonVersionVal APIVersion
 						if err := func() error {
 							val, err := d.DecodeValue()
 							if err != nil {
@@ -65254,7 +65254,7 @@ func decodeTemplatesDeleteResponse(resp *http.Response) (res *TemplatesDeleteNoC
 								return err
 							}
 
-							wrapperDotSphericonVersionVal = ApiVersion(c)
+							wrapperDotSphericonVersionVal = APIVersion(c)
 							return nil
 						}(); err != nil {
 							return err
@@ -65451,7 +65451,7 @@ func decodeTemplatesDeleteResponse(resp *http.Response) (res *TemplatesDeleteNoC
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -65463,7 +65463,7 @@ func decodeTemplatesDeleteResponse(resp *http.Response) (res *TemplatesDeleteNoC
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -65702,7 +65702,7 @@ func decodeTemplatesGetResponse(resp *http.Response) (res *TemplatesGetOKHeaders
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -65714,7 +65714,7 @@ func decodeTemplatesGetResponse(resp *http.Response) (res *TemplatesGetOKHeaders
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -65914,7 +65914,7 @@ func decodeTemplatesGetResponse(resp *http.Response) (res *TemplatesGetOKHeaders
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -65926,7 +65926,7 @@ func decodeTemplatesGetResponse(resp *http.Response) (res *TemplatesGetOKHeaders
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -66133,7 +66133,7 @@ func decodeTemplatesListResponse(resp *http.Response) (res *TemplateListHeaders,
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -66145,7 +66145,7 @@ func decodeTemplatesListResponse(resp *http.Response) (res *TemplateListHeaders,
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -66345,7 +66345,7 @@ func decodeTemplatesListResponse(resp *http.Response) (res *TemplateListHeaders,
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -66357,7 +66357,7 @@ func decodeTemplatesListResponse(resp *http.Response) (res *TemplateListHeaders,
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -66596,7 +66596,7 @@ func decodeTemplatesUpdateResponse(resp *http.Response) (res *TemplatesGetOKHead
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -66608,7 +66608,7 @@ func decodeTemplatesUpdateResponse(resp *http.Response) (res *TemplatesGetOKHead
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -66808,7 +66808,7 @@ func decodeTemplatesUpdateResponse(resp *http.Response) (res *TemplatesGetOKHead
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -66820,7 +66820,7 @@ func decodeTemplatesUpdateResponse(resp *http.Response) (res *TemplatesGetOKHead
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -67059,7 +67059,7 @@ func decodeTopicsArchiveResponse(resp *http.Response) (res *TopicsGetOKHeaders, 
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -67071,7 +67071,7 @@ func decodeTopicsArchiveResponse(resp *http.Response) (res *TopicsGetOKHeaders, 
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -67271,7 +67271,7 @@ func decodeTopicsArchiveResponse(resp *http.Response) (res *TopicsGetOKHeaders, 
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -67283,7 +67283,7 @@ func decodeTopicsArchiveResponse(resp *http.Response) (res *TopicsGetOKHeaders, 
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -67554,7 +67554,7 @@ func decodeTopicsCreateResponse(resp *http.Response) (res *TopicResourceHeaders,
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -67566,7 +67566,7 @@ func decodeTopicsCreateResponse(resp *http.Response) (res *TopicResourceHeaders,
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -67766,7 +67766,7 @@ func decodeTopicsCreateResponse(resp *http.Response) (res *TopicResourceHeaders,
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -67778,7 +67778,7 @@ func decodeTopicsCreateResponse(resp *http.Response) (res *TopicResourceHeaders,
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -68017,7 +68017,7 @@ func decodeTopicsGetResponse(resp *http.Response) (res *TopicsGetOKHeaders, _ er
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -68029,7 +68029,7 @@ func decodeTopicsGetResponse(resp *http.Response) (res *TopicsGetOKHeaders, _ er
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -68229,7 +68229,7 @@ func decodeTopicsGetResponse(resp *http.Response) (res *TopicsGetOKHeaders, _ er
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -68241,7 +68241,7 @@ func decodeTopicsGetResponse(resp *http.Response) (res *TopicsGetOKHeaders, _ er
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -68448,7 +68448,7 @@ func decodeTopicsListResponse(resp *http.Response) (res *TopicListHeaders, _ err
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -68460,7 +68460,7 @@ func decodeTopicsListResponse(resp *http.Response) (res *TopicListHeaders, _ err
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -68660,7 +68660,7 @@ func decodeTopicsListResponse(resp *http.Response) (res *TopicListHeaders, _ err
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -68672,7 +68672,7 @@ func decodeTopicsListResponse(resp *http.Response) (res *TopicListHeaders, _ err
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -68911,7 +68911,7 @@ func decodeTopicsUnarchiveResponse(resp *http.Response) (res *TopicsGetOKHeaders
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -68923,7 +68923,7 @@ func decodeTopicsUnarchiveResponse(resp *http.Response) (res *TopicsGetOKHeaders
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -69123,7 +69123,7 @@ func decodeTopicsUnarchiveResponse(resp *http.Response) (res *TopicsGetOKHeaders
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -69135,7 +69135,7 @@ func decodeTopicsUnarchiveResponse(resp *http.Response) (res *TopicsGetOKHeaders
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -69374,7 +69374,7 @@ func decodeTopicsUpdateResponse(resp *http.Response) (res *TopicsGetOKHeaders, _
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -69386,7 +69386,7 @@ func decodeTopicsUpdateResponse(resp *http.Response) (res *TopicsGetOKHeaders, _
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -69586,7 +69586,7 @@ func decodeTopicsUpdateResponse(resp *http.Response) (res *TopicsGetOKHeaders, _
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -69598,7 +69598,7 @@ func decodeTopicsUpdateResponse(resp *http.Response) (res *TopicsGetOKHeaders, _
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -69837,7 +69837,7 @@ func decodeTrackingDomainsCreateResponse(resp *http.Response) (res *TrackingDoma
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -69849,7 +69849,7 @@ func decodeTrackingDomainsCreateResponse(resp *http.Response) (res *TrackingDoma
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -70049,7 +70049,7 @@ func decodeTrackingDomainsCreateResponse(resp *http.Response) (res *TrackingDoma
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -70061,7 +70061,7 @@ func decodeTrackingDomainsCreateResponse(resp *http.Response) (res *TrackingDoma
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -70268,7 +70268,7 @@ func decodeTrackingDomainsGetResponse(resp *http.Response) (res *TrackingDomains
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -70280,7 +70280,7 @@ func decodeTrackingDomainsGetResponse(resp *http.Response) (res *TrackingDomains
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -70480,7 +70480,7 @@ func decodeTrackingDomainsGetResponse(resp *http.Response) (res *TrackingDomains
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -70492,7 +70492,7 @@ func decodeTrackingDomainsGetResponse(resp *http.Response) (res *TrackingDomains
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -70699,7 +70699,7 @@ func decodeTrackingDomainsListResponse(resp *http.Response) (res *TrackingDomain
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -70711,7 +70711,7 @@ func decodeTrackingDomainsListResponse(resp *http.Response) (res *TrackingDomain
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -70911,7 +70911,7 @@ func decodeTrackingDomainsListResponse(resp *http.Response) (res *TrackingDomain
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -70923,7 +70923,7 @@ func decodeTrackingDomainsListResponse(resp *http.Response) (res *TrackingDomain
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -71091,7 +71091,7 @@ func decodeTrackingDomainsRemoveResponse(resp *http.Response) (res *TrackingDoma
 			if err := func() error {
 				if err := h.HasParam(cfg); err == nil {
 					if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-						var wrapperDotSphericonVersionVal ApiVersion
+						var wrapperDotSphericonVersionVal APIVersion
 						if err := func() error {
 							val, err := d.DecodeValue()
 							if err != nil {
@@ -71103,7 +71103,7 @@ func decodeTrackingDomainsRemoveResponse(resp *http.Response) (res *TrackingDoma
 								return err
 							}
 
-							wrapperDotSphericonVersionVal = ApiVersion(c)
+							wrapperDotSphericonVersionVal = APIVersion(c)
 							return nil
 						}(); err != nil {
 							return err
@@ -71300,7 +71300,7 @@ func decodeTrackingDomainsRemoveResponse(resp *http.Response) (res *TrackingDoma
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -71312,7 +71312,7 @@ func decodeTrackingDomainsRemoveResponse(resp *http.Response) (res *TrackingDoma
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -71519,7 +71519,7 @@ func decodeTrackingDomainsVerifyResponse(resp *http.Response) (res *TrackingDoma
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -71531,7 +71531,7 @@ func decodeTrackingDomainsVerifyResponse(resp *http.Response) (res *TrackingDoma
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -71731,7 +71731,7 @@ func decodeTrackingDomainsVerifyResponse(resp *http.Response) (res *TrackingDoma
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -71743,7 +71743,7 @@ func decodeTrackingDomainsVerifyResponse(resp *http.Response) (res *TrackingDoma
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -71941,7 +71941,7 @@ func decodeUnsubscribeLiftsCreateResponse(resp *http.Response) (res *LiftUnsubsc
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -71953,7 +71953,7 @@ func decodeUnsubscribeLiftsCreateResponse(resp *http.Response) (res *LiftUnsubsc
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -72153,7 +72153,7 @@ func decodeUnsubscribeLiftsCreateResponse(resp *http.Response) (res *LiftUnsubsc
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -72165,7 +72165,7 @@ func decodeUnsubscribeLiftsCreateResponse(resp *http.Response) (res *LiftUnsubsc
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -72404,7 +72404,7 @@ func decodeUnsubscribesCreateResponse(resp *http.Response) (res *UnsubscribeReso
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -72416,7 +72416,7 @@ func decodeUnsubscribesCreateResponse(resp *http.Response) (res *UnsubscribeReso
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -72616,7 +72616,7 @@ func decodeUnsubscribesCreateResponse(resp *http.Response) (res *UnsubscribeReso
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -72628,7 +72628,7 @@ func decodeUnsubscribesCreateResponse(resp *http.Response) (res *UnsubscribeReso
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -72835,7 +72835,7 @@ func decodeUnsubscribesGetResponse(resp *http.Response) (res *UnsubscribesGetOKH
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -72847,7 +72847,7 @@ func decodeUnsubscribesGetResponse(resp *http.Response) (res *UnsubscribesGetOKH
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -73047,7 +73047,7 @@ func decodeUnsubscribesGetResponse(resp *http.Response) (res *UnsubscribesGetOKH
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -73059,7 +73059,7 @@ func decodeUnsubscribesGetResponse(resp *http.Response) (res *UnsubscribesGetOKH
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -73266,7 +73266,7 @@ func decodeUnsubscribesListResponse(resp *http.Response) (res *UnsubscribeListHe
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -73278,7 +73278,7 @@ func decodeUnsubscribesListResponse(resp *http.Response) (res *UnsubscribeListHe
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -73478,7 +73478,7 @@ func decodeUnsubscribesListResponse(resp *http.Response) (res *UnsubscribeListHe
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -73490,7 +73490,7 @@ func decodeUnsubscribesListResponse(resp *http.Response) (res *UnsubscribeListHe
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -73658,7 +73658,7 @@ func decodeVisitorsDeleteResponse(resp *http.Response) (res *VisitorsDeleteNoCon
 			if err := func() error {
 				if err := h.HasParam(cfg); err == nil {
 					if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-						var wrapperDotSphericonVersionVal ApiVersion
+						var wrapperDotSphericonVersionVal APIVersion
 						if err := func() error {
 							val, err := d.DecodeValue()
 							if err != nil {
@@ -73670,7 +73670,7 @@ func decodeVisitorsDeleteResponse(resp *http.Response) (res *VisitorsDeleteNoCon
 								return err
 							}
 
-							wrapperDotSphericonVersionVal = ApiVersion(c)
+							wrapperDotSphericonVersionVal = APIVersion(c)
 							return nil
 						}(); err != nil {
 							return err
@@ -73867,7 +73867,7 @@ func decodeVisitorsDeleteResponse(resp *http.Response) (res *VisitorsDeleteNoCon
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -73879,7 +73879,7 @@ func decodeVisitorsDeleteResponse(resp *http.Response) (res *VisitorsDeleteNoCon
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -74150,7 +74150,7 @@ func decodeWebhooksCreateResponse(resp *http.Response) (res *WebhookResourceHead
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -74162,7 +74162,7 @@ func decodeWebhooksCreateResponse(resp *http.Response) (res *WebhookResourceHead
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -74362,7 +74362,7 @@ func decodeWebhooksCreateResponse(resp *http.Response) (res *WebhookResourceHead
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -74374,7 +74374,7 @@ func decodeWebhooksCreateResponse(resp *http.Response) (res *WebhookResourceHead
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -74542,7 +74542,7 @@ func decodeWebhooksDeleteResponse(resp *http.Response) (res *WebhooksDeleteNoCon
 			if err := func() error {
 				if err := h.HasParam(cfg); err == nil {
 					if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-						var wrapperDotSphericonVersionVal ApiVersion
+						var wrapperDotSphericonVersionVal APIVersion
 						if err := func() error {
 							val, err := d.DecodeValue()
 							if err != nil {
@@ -74554,7 +74554,7 @@ func decodeWebhooksDeleteResponse(resp *http.Response) (res *WebhooksDeleteNoCon
 								return err
 							}
 
-							wrapperDotSphericonVersionVal = ApiVersion(c)
+							wrapperDotSphericonVersionVal = APIVersion(c)
 							return nil
 						}(); err != nil {
 							return err
@@ -74751,7 +74751,7 @@ func decodeWebhooksDeleteResponse(resp *http.Response) (res *WebhooksDeleteNoCon
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -74763,7 +74763,7 @@ func decodeWebhooksDeleteResponse(resp *http.Response) (res *WebhooksDeleteNoCon
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -75002,7 +75002,7 @@ func decodeWebhooksGetResponse(resp *http.Response) (res *WebhooksGetOKHeaders, 
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -75014,7 +75014,7 @@ func decodeWebhooksGetResponse(resp *http.Response) (res *WebhooksGetOKHeaders, 
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -75214,7 +75214,7 @@ func decodeWebhooksGetResponse(resp *http.Response) (res *WebhooksGetOKHeaders, 
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -75226,7 +75226,7 @@ func decodeWebhooksGetResponse(resp *http.Response) (res *WebhooksGetOKHeaders, 
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -75433,7 +75433,7 @@ func decodeWebhooksListResponse(resp *http.Response) (res *WebhookListHeaders, _
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -75445,7 +75445,7 @@ func decodeWebhooksListResponse(resp *http.Response) (res *WebhookListHeaders, _
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -75645,7 +75645,7 @@ func decodeWebhooksListResponse(resp *http.Response) (res *WebhookListHeaders, _
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -75657,7 +75657,7 @@ func decodeWebhooksListResponse(resp *http.Response) (res *WebhookListHeaders, _
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -75896,7 +75896,7 @@ func decodeWebhooksRegenerateSecretResponse(resp *http.Response) (res *WebhooksG
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -75908,7 +75908,7 @@ func decodeWebhooksRegenerateSecretResponse(resp *http.Response) (res *WebhooksG
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -76108,7 +76108,7 @@ func decodeWebhooksRegenerateSecretResponse(resp *http.Response) (res *WebhooksG
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -76120,7 +76120,7 @@ func decodeWebhooksRegenerateSecretResponse(resp *http.Response) (res *WebhooksG
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -76327,7 +76327,7 @@ func decodeWebhooksTestResponse(resp *http.Response) (res *WebhookTestResultHead
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -76339,7 +76339,7 @@ func decodeWebhooksTestResponse(resp *http.Response) (res *WebhookTestResultHead
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -76539,7 +76539,7 @@ func decodeWebhooksTestResponse(resp *http.Response) (res *WebhookTestResultHead
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -76551,7 +76551,7 @@ func decodeWebhooksTestResponse(resp *http.Response) (res *WebhookTestResultHead
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -76790,7 +76790,7 @@ func decodeWebhooksUpdateResponse(resp *http.Response) (res *WebhooksGetOKHeader
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -76802,7 +76802,7 @@ func decodeWebhooksUpdateResponse(resp *http.Response) (res *WebhooksGetOKHeader
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -77002,7 +77002,7 @@ func decodeWebhooksUpdateResponse(resp *http.Response) (res *WebhooksGetOKHeader
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -77014,7 +77014,7 @@ func decodeWebhooksUpdateResponse(resp *http.Response) (res *WebhooksGetOKHeader
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -77221,7 +77221,7 @@ func decodeWorkspaceControlGroupReportResponse(resp *http.Response) (res *Contro
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -77233,7 +77233,7 @@ func decodeWorkspaceControlGroupReportResponse(resp *http.Response) (res *Contro
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -77433,7 +77433,7 @@ func decodeWorkspaceControlGroupReportResponse(resp *http.Response) (res *Contro
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -77445,7 +77445,7 @@ func decodeWorkspaceControlGroupReportResponse(resp *http.Response) (res *Contro
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -77684,7 +77684,7 @@ func decodeWorkspaceGetResponse(resp *http.Response) (res *WorkspaceResourceHead
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -77696,7 +77696,7 @@ func decodeWorkspaceGetResponse(resp *http.Response) (res *WorkspaceResourceHead
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -77896,7 +77896,7 @@ func decodeWorkspaceGetResponse(resp *http.Response) (res *WorkspaceResourceHead
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -77908,7 +77908,7 @@ func decodeWorkspaceGetResponse(resp *http.Response) (res *WorkspaceResourceHead
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -78115,7 +78115,7 @@ func decodeWorkspaceSendingRulesResponse(resp *http.Response) (res *SendingRules
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -78127,7 +78127,7 @@ func decodeWorkspaceSendingRulesResponse(resp *http.Response) (res *SendingRules
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err
@@ -78327,7 +78327,7 @@ func decodeWorkspaceSendingRulesResponse(resp *http.Response) (res *SendingRules
 				if err := func() error {
 					if err := h.HasParam(cfg); err == nil {
 						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-							var wrapperDotSphericonVersionVal ApiVersion
+							var wrapperDotSphericonVersionVal APIVersion
 							if err := func() error {
 								val, err := d.DecodeValue()
 								if err != nil {
@@ -78339,7 +78339,7 @@ func decodeWorkspaceSendingRulesResponse(resp *http.Response) (res *SendingRules
 									return err
 								}
 
-								wrapperDotSphericonVersionVal = ApiVersion(c)
+								wrapperDotSphericonVersionVal = APIVersion(c)
 								return nil
 							}(); err != nil {
 								return err

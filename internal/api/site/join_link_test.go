@@ -26,15 +26,15 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/signinreason"
 )
 
-var acmeID = testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+var acmeID = testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 
 // makeJoinLink has c create the Join link of the Workspace, ticking "Tell me when someone joins" as
 // asked, and returns it with its raw token. A test that only needs a standing link uses a fixture's
 // (fixtures.JoinLinkAcmeToken); this is for the tests whose subject is making a link.
-func makeJoinLink(t *testing.T, c *siteapi.Client, workspace siteapi.EntityId, notifyMe bool) (link *siteapi.SiteJoinLinkResource, token string) {
+func makeJoinLink(t *testing.T, c *siteapi.Client, workspace siteapi.EntityID, notifyMe bool) (link *siteapi.SiteJoinLinkResource, token string) {
 	t.Helper()
 	// test writes: creating the link is the operation under test of every caller
-	link, err := c.SiteJoinLinkCreate(t.Context(), &siteapi.SiteCreateJoinLinkInput{NotifyMe: notifyMe}, siteapi.SiteJoinLinkCreateParams{WorkspaceId: workspace})
+	link, err := c.SiteJoinLinkCreate(t.Context(), &siteapi.SiteCreateJoinLinkInput{NotifyMe: notifyMe}, siteapi.SiteJoinLinkCreateParams{WorkspaceID: workspace})
 	require.NoError(t, err)
 	linkURL, ok := link.URL.Get()
 	require.True(t, ok, "the created link carries its URL")
@@ -69,7 +69,7 @@ func verifyJoiner(t *testing.T, env *testhelper.TestEnv) signedUp {
 	require.NoError(t, err)
 	cookie, err := http.ParseSetCookie(ok.SetCookie)
 	require.NoError(t, err)
-	return signedUp{client: env.SiteWithToken(t, cookie.Value), landing: ok.Response.LandingWorkspaceId}
+	return signedUp{client: env.SiteWithToken(t, cookie.Value), landing: ok.Response.LandingWorkspaceID}
 }
 
 func linkJoiner(email string) memberFacts {
@@ -80,14 +80,14 @@ func TestAWorkspaceHasNoJoinLinkUntilAManagerMakesOneAndANewOneEndsTheOld(t *tes
 	env := testhelper.Setup(t)
 	// Pied Piper is a fixture Workspace with no Join link.
 	dora := env.SiteActor(t, fixtures.SoleOwnerDoraEmail)
-	piperID := testhelper.EID[siteapi.EntityId](fixtures.PiedPiperID)
+	piperID := testhelper.EID[siteapi.EntityID](fixtures.PiedPiperID)
 
-	none, err := dora.SiteJoinLinkGet(t.Context(), siteapi.SiteJoinLinkGetParams{WorkspaceId: piperID})
+	none, err := dora.SiteJoinLinkGet(t.Context(), siteapi.SiteJoinLinkGetParams{WorkspaceID: piperID})
 	require.NoError(t, err)
 	assert.False(t, none.URL.IsSet())
 
 	first, firstToken := makeJoinLink(t, dora, piperID, true)
-	read, err := dora.SiteJoinLinkGet(t.Context(), siteapi.SiteJoinLinkGetParams{WorkspaceId: piperID})
+	read, err := dora.SiteJoinLinkGet(t.Context(), siteapi.SiteJoinLinkGetParams{WorkspaceID: piperID})
 	require.NoError(t, err)
 	assert.Equal(t, first.URL, read.URL, "the link is shown again to copy")
 	assert.True(t, read.NotifyMe.Value)
@@ -113,11 +113,11 @@ func TestRevokingTheJoinLinkEndsItAndIsAudited(t *testing.T) {
 	token := fixtures.JoinLinkAcmeToken
 
 	// test writes: revoking is the operation under test
-	require.NoError(t, owner.SiteJoinLinkRevoke(t.Context(), siteapi.SiteJoinLinkRevokeParams{WorkspaceId: acmeID}))
+	require.NoError(t, owner.SiteJoinLinkRevoke(t.Context(), siteapi.SiteJoinLinkRevokeParams{WorkspaceID: acmeID}))
 
 	_, err := env.SiteAnonymous(t).SitePublicJoinLinksLookup(t.Context(), siteapi.SitePublicJoinLinksLookupParams{Token: token})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	testhelper.SiteRefusal(t, owner.SiteJoinLinkRevoke(t.Context(), siteapi.SiteJoinLinkRevokeParams{WorkspaceId: acmeID}), http.StatusNotFound)
+	testhelper.SiteRefusal(t, owner.SiteJoinLinkRevoke(t.Context(), siteapi.SiteJoinLinkRevokeParams{WorkspaceID: acmeID}), http.StatusNotFound)
 	revokes := entriesNamed(t, env, fixtures.OwnerJohnEmail, acmeID, events.ActionJoinLinkRevoke)
 	assert.Equal(t, []string{events.ActionJoinLinkRevoke}, actionsOf(revokes), "only the revoke that ended a link is audited")
 }
@@ -126,11 +126,11 @@ func TestAMemberWithoutMembersManageCannotMakeReadOrRevokeTheJoinLink(t *testing
 	env := testhelper.Setup(t)
 	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
 
-	_, err := mary.SiteJoinLinkGet(t.Context(), siteapi.SiteJoinLinkGetParams{WorkspaceId: acmeID})
+	_, err := mary.SiteJoinLinkGet(t.Context(), siteapi.SiteJoinLinkGetParams{WorkspaceID: acmeID})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	_, err = mary.SiteJoinLinkCreate(t.Context(), &siteapi.SiteCreateJoinLinkInput{NotifyMe: true}, siteapi.SiteJoinLinkCreateParams{WorkspaceId: acmeID})
+	_, err = mary.SiteJoinLinkCreate(t.Context(), &siteapi.SiteCreateJoinLinkInput{NotifyMe: true}, siteapi.SiteJoinLinkCreateParams{WorkspaceID: acmeID})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	testhelper.SiteRefusal(t, mary.SiteJoinLinkRevoke(t.Context(), siteapi.SiteJoinLinkRevokeParams{WorkspaceId: acmeID}), http.StatusForbidden)
+	testhelper.SiteRefusal(t, mary.SiteJoinLinkRevoke(t.Context(), siteapi.SiteJoinLinkRevokeParams{WorkspaceID: acmeID}), http.StatusForbidden)
 }
 
 func TestASignedInVerifiedUserJoinsAtOnceAsAMemberAndAnExistingMemberJoinsNothing(t *testing.T) {
@@ -141,10 +141,10 @@ func TestASignedInVerifiedUserJoinsAtOnceAsAMemberAndAnExistingMemberJoinsNothin
 	// test writes: following the link while signed in is the operation under test
 	joined, err := newbie.client.SitePublicJoinLinksAccept(t.Context(), siteapi.SitePublicJoinLinksAcceptParams{Token: token})
 	require.NoError(t, err)
-	assert.Equal(t, acmeID, joined.WorkspaceId)
+	assert.Equal(t, acmeID, joined.WorkspaceID)
 	again, err := newbie.client.SitePublicJoinLinksAccept(t.Context(), siteapi.SitePublicJoinLinksAcceptParams{Token: token})
 	require.NoError(t, err)
-	assert.Equal(t, acmeID, again.WorkspaceId)
+	assert.Equal(t, acmeID, again.WorkspaceID)
 
 	members := membershipFacts(acmeMembersNamed(acmeMembers(t, ownerClient(t, env)), "newbie@example.com"))
 	assert.Equal(t, []memberFacts{linkJoiner("newbie@example.com")}, members)
@@ -237,7 +237,7 @@ func endingsOfALink() map[string]func(t *testing.T, env *testhelper.TestEnv) {
 		"revoked": func(t *testing.T, env *testhelper.TestEnv) {
 			t.Helper()
 			// test writes: the revocation is what ends the link, the operation whose effect on the pending verification every caller asserts
-			revokeErr := ownerClient(t, env).SiteJoinLinkRevoke(t.Context(), siteapi.SiteJoinLinkRevokeParams{WorkspaceId: acmeID})
+			revokeErr := ownerClient(t, env).SiteJoinLinkRevoke(t.Context(), siteapi.SiteJoinLinkRevokeParams{WorkspaceID: acmeID})
 			require.NoError(t, revokeErr)
 		},
 		"replaced": func(t *testing.T, env *testhelper.TestEnv) {
@@ -359,7 +359,7 @@ func TestADeactivatedMemberFollowingTheLinkIsNotAdmittedAndToldWhy(t *testing.T)
 	problem := testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	assert.Equal(t, "Your access to this Workspace was removed. Ask an Owner or Admin.", problem.Detail.Value)
 	ids := workspaceIDs(t, lou)
-	assert.NotContains(t, ids, testhelper.EID[siteapi.EntityId](fixtures.InitechID))
+	assert.NotContains(t, ids, testhelper.EID[siteapi.EntityID](fixtures.InitechID))
 }
 
 func TestAJoinByLinkSendsTheNoticeToTheCreatorWhoTickedItAndNobodyElse(t *testing.T) {
@@ -468,7 +468,7 @@ func TestAProviderSignInFromTheLinkOfADeactivatedMemberIsRefused(t *testing.T) {
 	joined := acmeMembersNamed(acmeMembers(t, owner), newcomer.Email)
 	require.Equal(t, []memberFacts{linkJoiner(newcomer.Email)}, membershipFacts(joined))
 	// test writes: the Deactivation is the state under test
-	_, err := owner.SiteMembershipsDeactivate(t.Context(), siteapi.SiteMembershipsDeactivateParams{WorkspaceId: acmeID, MembershipId: joined[0].ID})
+	_, err := owner.SiteMembershipsDeactivate(t.Context(), siteapi.SiteMembershipsDeactivateParams{WorkspaceID: acmeID, MembershipID: joined[0].ID})
 	require.NoError(t, err)
 
 	resp := signInFromJoinLink(t, fake, env.NewRedirectBrowser(t), newcomer, token)
@@ -507,14 +507,14 @@ func TestAMemberWhoLeftRejoinsByTheLinkThatIsStillValid(t *testing.T) {
 	env := testhelper.Setup(t)
 	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
 	// test writes: leaving and following the link are the operations under test
-	require.NoError(t, mary.SiteWorkspacesLeave(t.Context(), siteapi.SiteWorkspacesLeaveParams{WorkspaceId: acmeID}))
+	require.NoError(t, mary.SiteWorkspacesLeave(t.Context(), siteapi.SiteWorkspacesLeaveParams{WorkspaceID: acmeID}))
 	before := workspaceIDs(t, mary)
 	require.NotContains(t, before, acmeID)
 
 	joined, err := mary.SitePublicJoinLinksAccept(t.Context(), siteapi.SitePublicJoinLinksAcceptParams{Token: fixtures.JoinLinkAcmeToken})
 
 	require.NoError(t, err)
-	assert.Equal(t, acmeID, joined.WorkspaceId)
+	assert.Equal(t, acmeID, joined.WorkspaceID)
 	after := workspaceIDs(t, mary)
 	assert.Contains(t, after, acmeID)
 	members := membershipFacts(acmeMembersNamed(acmeMembers(t, ownerClient(t, env)), fixtures.MemberMaryEmail))
@@ -526,14 +526,14 @@ func TestADeactivatedMemberDeletedForGoodRejoinsByTheLink(t *testing.T) {
 	env := testhelper.Setup(t)
 	lou := env.SiteActor(t, fixtures.InitechLapsedLouEmail)
 	olga := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
-	initech := testhelper.EID[siteapi.EntityId](fixtures.InitechID)
+	initech := testhelper.EID[siteapi.EntityID](fixtures.InitechID)
 	// test writes: Delete for good and following the link are the operations under test
 	require.NoError(t, olga.SiteMembershipsDelete(t.Context(), siteapi.SiteMembershipsDeleteParams(deactivateParams(fixtures.InitechID, fixtures.InitechLapsedLouMembershipID))))
 
 	joined, err := lou.SitePublicJoinLinksAccept(t.Context(), siteapi.SitePublicJoinLinksAcceptParams{Token: fixtures.JoinLinkInitechToken})
 
 	require.NoError(t, err)
-	assert.Equal(t, initech, joined.WorkspaceId)
+	assert.Equal(t, initech, joined.WorkspaceID)
 	ids := workspaceIDs(t, lou)
 	assert.Contains(t, ids, initech)
 }

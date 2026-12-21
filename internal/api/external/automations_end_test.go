@@ -22,11 +22,11 @@ func TestExternalAutomationKeepsAnEndThatFinishesItsPath(t *testing.T) {
 		Name: "Ends", Trigger: testhelper.ExternalTrigger("signup"),
 		Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(
 			externalapi.WaitStepInput{Seconds: 60},
-			externalapi.EndStepInput{ID: externalapi.NewOptStepId(externalapi.StepId(keptStepID))},
+			externalapi.EndStepInput{ID: externalapi.NewOptStepID(externalapi.StepID(keptStepID))},
 		)),
 	}, externalapi.AutomationsCreateParams{})
 	require.NoError(t, err)
-	got, err := c.AutomationsGet(ctx, externalapi.AutomationsGetParams{AutomationId: created.Response.ID})
+	got, err := c.AutomationsGet(ctx, externalapi.AutomationsGetParams{AutomationID: created.Response.ID})
 	require.NoError(t, err)
 
 	steps := got.Response.Draft.Value.Steps.Steps
@@ -45,7 +45,7 @@ func TestExternalAutomationRefusesAStepAfterAnEnd(t *testing.T) {
 		Name: "After the end", Trigger: testhelper.ExternalTrigger("signup"),
 		Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(
 			externalapi.EndStepInput{},
-			externalapi.WaitStepInput{ID: externalapi.NewOptStepId(externalapi.StepId(keptStepID)), Seconds: 60},
+			externalapi.WaitStepInput{ID: externalapi.NewOptStepID(externalapi.StepID(keptStepID)), Seconds: 60},
 		)),
 	}, externalapi.AutomationsCreateParams{})
 

@@ -41,7 +41,7 @@ func TestQuietTriggerHistoryFollowsThePublishedMatcher(t *testing.T) {
 	c := env.SiteActor(t, fixtures.HushedOwnerEmail)
 	ctx := t.Context()
 	const kind = siteapi.AttentionKindAutomationTriggerQuiet
-	id := testhelper.EID[siteapi.EntityId](fixtures.AutomationHushedQuietID)
+	id := testhelper.EID[siteapi.EntityID](fixtures.AutomationHushedQuietID)
 	visible := func() bool {
 		t.Helper()
 		_, ok := testhelper.AttentionItemAbout(attentionOf(t, c, hushed()), kind, fixtures.AutomationHushedQuietID)
@@ -53,11 +53,11 @@ func TestQuietTriggerHistoryFollowsThePublishedMatcher(t *testing.T) {
 		_, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
 			Trigger: siteapi.NewOptAutomationTriggerInput(testhelper.SiteTrigger(action)),
 			Steps:   testhelper.SitePathEdit(siteapi.WaitStepInput{Seconds: 60}),
-		}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: hushed(), AutomationId: id})
+		}, siteapi.SiteAutomationsUpdateParams{WorkspaceID: hushed(), AutomationID: id})
 		require.NoError(t, err)
 		_, err = c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{
 			Revision: siteapi.Revision(env.AutomationRevision(ctx, t, testhelper.Key(id))),
-		}, siteapi.SiteAutomationsPublishParams{WorkspaceId: hushed(), AutomationId: id})
+		}, siteapi.SiteAutomationsPublishParams{WorkspaceID: hushed(), AutomationID: id})
 		require.NoError(t, err)
 	}
 
@@ -115,7 +115,7 @@ func assertQuietTriggerReports(t *testing.T, c *siteapi.Client, external *extern
 			assert.Equal(t, fixtures.AutomationHushedSegmentOnlyName, a.Name)
 			return string(a.ID)
 		})
-		return inputImpact{InputID: string(source.InputId), Automations: automations}
+		return inputImpact{InputID: string(source.InputID), Automations: automations}
 	})
 	siteSeparate := lo.FilterMap(siteItems, func(item siteapi.SiteAttentionItem, _ int) (string, bool) {
 		automation, ok := item.Subject.Value.OneOf.GetSiteAttentionAutomationSubject()
@@ -133,7 +133,7 @@ func assertQuietTriggerReports(t *testing.T, c *siteapi.Client, external *extern
 		automations := lo.Map(item.AffectedAutomations, func(a externalapi.AttentionAutomationObject, _ int) string {
 			return string(a.ID)
 		})
-		return inputImpact{InputID: string(source.InputId), Automations: automations}
+		return inputImpact{InputID: string(source.InputID), Automations: automations}
 	})
 	externalSeparate := lo.FilterMap(report.Items, func(item externalapi.AttentionItem, _ int) (string, bool) {
 		automation, ok := item.Object.Value.OneOf.GetAttentionAutomationObject()

@@ -17,18 +17,18 @@ func TestSiteWebhooksCRUD(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 
 	// Invalid URL is rejected.
 	_, err := c.SiteWebhooksCreate(ctx, &siteapi.CreateWebhookInput{URL: "not-a-url"},
-		siteapi.SiteWebhooksCreateParams{WorkspaceId: workspaceID})
+		siteapi.SiteWebhooksCreateParams{WorkspaceID: workspaceID})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 
 	// Create with an event filter.
 	created, err := c.SiteWebhooksCreate(ctx, &siteapi.CreateWebhookInput{
 		URL:        "https://example.com/hook",
 		EventTypes: []siteapi.WebhookEventSelectionInput{testhelper.SiteSystemWebhook(systemevent.ContactCreated)},
-	}, siteapi.SiteWebhooksCreateParams{WorkspaceId: workspaceID})
+	}, siteapi.SiteWebhooksCreateParams{WorkspaceID: workspaceID})
 	require.NoError(t, err)
 	res := created
 	assert.Equal(t, "https://example.com/hook", res.URL)
@@ -40,7 +40,7 @@ func TestSiteWebhooksCRUD(t *testing.T) {
 	assert.NotEmpty(t, res.Secret, "signing secret is returned for verification")
 
 	// Fetch it back by id (selection by key).
-	gotRes, err := c.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams{WorkspaceId: workspaceID, WebhookId: res.ID})
+	gotRes, err := c.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams{WorkspaceID: workspaceID, WebhookID: res.ID})
 	require.NoError(t, err)
 	assert.Equal(t, res.ID, gotRes.ID)
 
@@ -48,17 +48,17 @@ func TestSiteWebhooksCRUD(t *testing.T) {
 	updRes, err := c.SiteWebhooksUpdate(ctx, &siteapi.SiteUpdateWebhookInput{
 		Enabled:    siteapi.NewOptBool(false),
 		EventTypes: []siteapi.WebhookEventSelectionInput{},
-	}, siteapi.SiteWebhooksUpdateParams{WorkspaceId: workspaceID, WebhookId: res.ID})
+	}, siteapi.SiteWebhooksUpdateParams{WorkspaceID: workspaceID, WebhookID: res.ID})
 	require.NoError(t, err)
 	assert.False(t, updRes.Enabled)
 	assert.Empty(t, updRes.EventTypes)
 	assert.Equal(t, res.Secret, updRes.Secret, "secret is stable across updates")
 
 	// Delete; a fetch by id then resolves to 404.
-	err = c.SiteWebhooksDelete(ctx, siteapi.SiteWebhooksDeleteParams{WorkspaceId: workspaceID, WebhookId: res.ID})
+	err = c.SiteWebhooksDelete(ctx, siteapi.SiteWebhooksDeleteParams{WorkspaceID: workspaceID, WebhookID: res.ID})
 	require.NoError(t, err)
 
-	_, err = c.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams{WorkspaceId: workspaceID, WebhookId: res.ID})
+	_, err = c.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams{WorkspaceID: workspaceID, WebhookID: res.ID})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
@@ -68,15 +68,15 @@ func TestSiteWebhooksTakeTheURLAsTyped(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 
 	created, err := c.SiteWebhooksCreate(ctx, &siteapi.CreateWebhookInput{URL: "  https://example.com/hook  "},
-		siteapi.SiteWebhooksCreateParams{WorkspaceId: workspaceID})
+		siteapi.SiteWebhooksCreateParams{WorkspaceID: workspaceID})
 	require.NoError(t, err)
 	assert.Equal(t, "https://example.com/hook", created.URL)
 
 	updated, err := c.SiteWebhooksUpdate(ctx, &siteapi.SiteUpdateWebhookInput{URL: siteapi.NewOptString(" https://example.com/other\t")},
-		siteapi.SiteWebhooksUpdateParams{WorkspaceId: workspaceID, WebhookId: created.ID})
+		siteapi.SiteWebhooksUpdateParams{WorkspaceID: workspaceID, WebhookID: created.ID})
 	require.NoError(t, err)
 	assert.Equal(t, "https://example.com/other", updated.URL)
 }

@@ -61,7 +61,7 @@ func (c *StaffConverterImpl) AuditActorToResource(source auditlog.View) staffee.
 func (c *StaffConverterImpl) AuditCredentialToResource(source auditlog.Credential) staffee.AuditCredential {
 	var staffeeapiAuditCredential staffee.AuditCredential
 	staffeeapiAuditCredential.Kind = staffee.AuditCredentialKind(source.Kind)
-	staffeeapiAuditCredential.TokenId = staffee.NewNilStringFromPtr(source.TokenID)
+	staffeeapiAuditCredential.TokenID = staffee.NewNilStringFromPtr(source.TokenID)
 	staffeeapiAuditCredential.TokenName = staffee.NewNilStringFromPtr(source.TokenName)
 	staffeeapiAuditCredential.ClientName = staffee.NewNilStringFromPtr(source.ClientName)
 	staffeeapiAuditCredential.ClientHost = staffee.NewNilStringFromPtr(source.ClientHost)
@@ -90,7 +90,7 @@ func (c *StaffConverterImpl) AuditEntryToResource(source auditlog.View) staffee.
 	staffeeapiStaffAuditEntryResource.Action = staffee.AuditAction(source.Action)
 	staffeeapiStaffAuditEntryResource.Target = c.AuditTargetToResource(source)
 	staffeeapiStaffAuditEntryResource.Diff = staffAuditDiff(source.Diff)
-	staffeeapiStaffAuditEntryResource.RequestId = staffee.NewNilStringFromPtr(source.RequestID)
+	staffeeapiStaffAuditEntryResource.RequestID = staffee.NewNilStringFromPtr(source.RequestID)
 	staffeeapiStaffAuditEntryResource.IP = staffee.NewNilStringFromPtr(source.IP)
 	staffeeapiStaffAuditEntryResource.UserAgent = staffee.NewNilStringFromPtr(source.UserAgent)
 	return staffeeapiStaffAuditEntryResource
@@ -118,7 +118,7 @@ func (c *StaffConverterImpl) DeliverabilityToResource(source abusedetector.Deliv
 }
 func (c *StaffConverterImpl) DomainRatesToResource(source abusedetector.DomainRates) staffee.StaffDomainRates {
 	var staffeeapiStaffDomainRates staffee.StaffDomainRates
-	staffeeapiStaffDomainRates.SendingDomainId = StaffeeEntityID(source.SendingDomainID)
+	staffeeapiStaffDomainRates.SendingDomainID = StaffeeEntityID(source.SendingDomainID)
 	staffeeapiStaffDomainRates.Domain = source.Domain
 	staffeeapiStaffDomainRates.ComplaintRate = c.RateToResource(source.Complaint)
 	staffeeapiStaffDomainRates.ComplaintCoverage = c.RateToResource(source.ComplaintCoverage)
@@ -136,7 +136,7 @@ func (c *StaffConverterImpl) HoldToResource(source *ent.Hold, context int64) sta
 		staffeeapiStaffHold.ExpiresAt = staffTimestamp((*source).ExpiresAt)
 		staffeeapiStaffHold.SetBy = (*source).SetBy
 		staffeeapiStaffHold.SetByCurrentStaff = setByCurrentStaff(source, context)
-		staffeeapiStaffHold.ActionUrl = staffee.NewNilStringFromPtr((*source).ActionURL)
+		staffeeapiStaffHold.ActionURL = staffee.NewNilStringFromPtr((*source).ActionURL)
 	}
 	return staffeeapiStaffHold
 }
@@ -283,7 +283,7 @@ func (c *StaffConverterImpl) SignupSurveyCountsToResource(source signupsurveyres
 func (c *StaffConverterImpl) SignupSurveyResponseToResource(source *ent.SignupSurveyResponse) staffee.StaffSignupSurveyResponseResource {
 	var staffeeapiStaffSignupSurveyResponseResource staffee.StaffSignupSurveyResponseResource
 	if source != nil {
-		staffeeapiStaffSignupSurveyResponseResource.UserId = StaffeeEntityID((*source).UserID)
+		staffeeapiStaffSignupSurveyResponseResource.UserID = StaffeeEntityID((*source).UserID)
 		staffeeapiStaffSignupSurveyResponseResource.Role = c.SignupRoleToResource((*source).Role)
 		staffeeapiStaffSignupSurveyResponseResource.RoleOtherText = staffee.NewNilStringFromPtr((*source).RoleOtherText)
 		staffeeapiStaffSignupSurveyResponseResource.CompanySize = c.SignupCompanySizeToResource((*source).CompanySize)

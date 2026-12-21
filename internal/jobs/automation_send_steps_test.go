@@ -32,7 +32,7 @@ import (
 func automationReport(t *testing.T, env *testhelper.TestEnv, automationID int64) *externalapi.AutomationReport {
 	t.Helper()
 	ws := env.Unscoped.Automation.GetX(t.Context(), automationID).WorkspaceID
-	report, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, ws, apitokens.ScopeAutomationsRead)).AutomationsReport(t.Context(), externalapi.AutomationsReportParams{AutomationId: testhelper.EID[externalapi.EntityId](automationID)})
+	report, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, ws, apitokens.ScopeAutomationsRead)).AutomationsReport(t.Context(), externalapi.AutomationsReportParams{AutomationID: testhelper.EID[externalapi.EntityID](automationID)})
 	require.NoError(t, err)
 	return report
 }
@@ -63,10 +63,10 @@ func versionStepCounts(figures []externalapi.AutomationVersionStepFigures) []ext
 
 // sendStep is an email Step's figures as the report gives them: no delivery or engagement observed,
 // none waiting, and every Skipped reason at zero but the ones skipped names.
-func sendStep(stepID externalapi.StepId, sent int32, skipped map[externalapi.SkippedReason]int32) externalapi.AutomationStepFigures {
+func sendStep(stepID externalapi.StepID, sent int32, skipped map[externalapi.SkippedReason]int32) externalapi.AutomationStepFigures {
 	noOpens := externalapi.OpenCount{Confidence: externalapi.FigureConfidenceLow}
 	return externalapi.AutomationStepFigures{
-		StepId: stepID, Sent: sent, Skipped: lo.Sum(lo.Values(skipped)),
+		StepID: stepID, Sent: sent, Skipped: lo.Sum(lo.Values(skipped)),
 		Figures: externalapi.AutomationChannelFigures{OneOf: externalapi.NewAutomationEmailFiguresAutomationChannelFiguresSum(externalapi.AutomationEmailFigures{
 			Channel: externalapi.AutomationEmailFiguresChannelEmail, Opens: noOpens, MachineOpens: noOpens,
 		})},
@@ -80,10 +80,10 @@ func sendStep(stepID externalapi.StepId, sent int32, skipped map[externalapi.Ski
 }
 
 // versionSendStep is sendStep for one version's send Step.
-func versionSendStep(version int32, stepID externalapi.StepId, sent int32, skipped map[externalapi.SkippedReason]int32) externalapi.AutomationVersionStepFigures {
+func versionSendStep(version int32, stepID externalapi.StepID, sent int32, skipped map[externalapi.SkippedReason]int32) externalapi.AutomationVersionStepFigures {
 	f := sendStep(stepID, sent, skipped)
 	return externalapi.AutomationVersionStepFigures{
-		Version: version, StepId: f.StepId, Figures: f.Figures, Sent: f.Sent, Skipped: f.Skipped,
+		Version: version, StepID: f.StepID, Figures: f.Figures, Sent: f.Sent, Skipped: f.Skipped,
 		SkippedByReason: f.SkippedByReason, WaitingByCause: f.WaitingByCause,
 	}
 }
@@ -132,7 +132,7 @@ func TestASkippedEmailMovesTheEnrollmentOnToTheStepsAfterIt(t *testing.T) {
 			assert.Contains(t, tags, "walked-past", "the step after the emails ran")
 			skipped := map[externalapi.SkippedReason]int32{enrolled.reason: 1}
 			figures := stepFigures(t, env, fixtures.AutomationJobsEmailsThenTagID)
-			assert.Equal(t, []externalapi.AutomationStepFigures{sendStep(externalapi.StepId(firstEmailStepID), 0, skipped), sendStep(externalapi.StepId(secondEmailStepID), 0, skipped)}, figures)
+			assert.Equal(t, []externalapi.AutomationStepFigures{sendStep(externalapi.StepID(firstEmailStepID), 0, skipped), sendStep(externalapi.StepID(secondEmailStepID), 0, skipped)}, figures)
 		})
 	}
 }
@@ -208,7 +208,7 @@ func TestEachEmailStepSendsThroughItsOwnIntegration(t *testing.T) {
 	assert.Equal(t, []int64{fixtures.IntegrationAcmeDefaultID, fixtures.IntegrationAcmeMailgunID}, through)
 	assert.Equal(t, runstate.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState)
 	figures := stepFigures(t, env, fixtures.AutomationJobsEmailsThenTagID)
-	assert.Equal(t, []externalapi.AutomationStepFigures{sendStep(externalapi.StepId(firstEmailStepID), 1, nil), sendStep(externalapi.StepId(secondEmailStepID), 1, nil)}, figures)
+	assert.Equal(t, []externalapi.AutomationStepFigures{sendStep(externalapi.StepID(firstEmailStepID), 1, nil), sendStep(externalapi.StepID(secondEmailStepID), 1, nil)}, figures)
 }
 
 // A held Integration stops only the Enrollments at the steps that send through it: the step
@@ -284,10 +284,10 @@ func TestASendStepKeepsItsFiguresAndKeysWhenAStepIsInsertedAboveIt(t *testing.T)
 	env.RunQueuedSteps(t, stepper)
 
 	report := automationReport(t, env, fixtures.AutomationJobsEditableID)
-	assert.Equal(t, []externalapi.AutomationStepFigures{sendStep(externalapi.StepId(editableEmailStepID), 2, nil)}, stepCounts(report.Steps))
+	assert.Equal(t, []externalapi.AutomationStepFigures{sendStep(externalapi.StepID(editableEmailStepID), 2, nil)}, stepCounts(report.Steps))
 	assert.Equal(t, []externalapi.AutomationVersionStepFigures{
-		versionSendStep(1, externalapi.StepId(editableEmailStepID), 1, nil),
-		versionSendStep(2, externalapi.StepId(editableEmailStepID), 1, nil),
+		versionSendStep(1, externalapi.StepID(editableEmailStepID), 1, nil),
+		versionSendStep(2, externalapi.StepID(editableEmailStepID), 1, nil),
 	}, versionStepCounts(report.VersionSteps))
 	keys := env.Unscoped.OutboundMessage.Query().
 		Where(outboundmessage.AutomationRunIDIn(early, late)).

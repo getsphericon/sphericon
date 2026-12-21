@@ -72,7 +72,7 @@ type EmailSender interface {
 
 // Receipt is what a provider returns for a message it accepted.
 type Receipt struct {
-	// MessageID is the provider's id for the accepted message (SES MessageId, or the
+	// MessageID is the provider's id for the accepted message (SES MessageID, or the
 	// MIME Message-ID for SMTP). Recorded on the Outbound message for correlation.
 	MessageID string
 	// DeliveryConfirmed is set by a provider that confirmed delivery when it accepted the

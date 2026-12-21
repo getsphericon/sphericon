@@ -20,17 +20,17 @@ func TestSiteAutomationPublishIsAConflictWhileAStepsIntegrationCannotSend(t *tes
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	id := idStr(fixtures.AutomationHoldDemoID)
 	_, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
 		Steps: testhelper.SitePathEdit(
-			siteEmailStepVia(siteapi.OptNilEntityId{}),
-			siteEmailStepVia(siteapi.NewOptNilEntityId(idStr(fixtures.IntegrationAcmeSesID))),
+			siteEmailStepVia(siteapi.OptNilEntityID{}),
+			siteEmailStepVia(siteapi.NewOptNilEntityID(idStr(fixtures.IntegrationAcmeSesID))),
 		),
-	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, AutomationId: id})
+	}, siteapi.SiteAutomationsUpdateParams{WorkspaceID: workspaceID, AutomationID: id})
 	require.NoError(t, err)
 
-	_, err = c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, testhelper.Key(id)))}, siteapi.SiteAutomationsPublishParams{WorkspaceId: workspaceID, AutomationId: id})
+	_, err = c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, testhelper.Key(id)))}, siteapi.SiteAutomationsPublishParams{WorkspaceID: workspaceID, AutomationID: id})
 
 	conflict := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Contains(t, conflict.Detail.Or(""), "cannot send")
@@ -42,16 +42,16 @@ func TestSiteBroadcastScheduleIsAConflictWhileItsIntegrationCannotSend(t *testin
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	id := idStr(fixtures.BroadcastDraftID)
 	_, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(id), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
-		in.IntegrationId = siteapi.NewNilEntityId(idStr(fixtures.IntegrationAcmeSesID))
-	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: workspaceID, BroadcastId: id})
+		in.IntegrationID = siteapi.NewNilEntityID(idStr(fixtures.IntegrationAcmeSesID))
+	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: workspaceID, BroadcastID: id})
 	require.NoError(t, err)
 
 	_, err = c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(id))),
 		Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour)),
-	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: workspaceID, BroadcastId: id})
+	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceID: workspaceID, BroadcastID: id})
 
 	conflict := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Contains(t, conflict.Detail.Or(""), "cannot send")

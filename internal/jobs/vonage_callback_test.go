@@ -53,16 +53,16 @@ func TestVonageDeliveryCallback(t *testing.T) {
 			env := setupVonageBroadcast(t, executor, mode == "grpc", false)
 			ctx := t.Context()
 			actor := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
-			workspace := testhelper.EID[siteapi.EntityId](fixtures.LacunaID)
+			workspace := testhelper.EID[siteapi.EntityID](fixtures.LacunaID)
 			// test writes: configure and use the callback-enabled Connection and a second route
 			connection, err := actor.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
-				ProviderId: "vonage",
+				ProviderID: "vonage",
 				Name:       "Callback account",
 				Authorization: siteapi.ConnectionSettings{
 					"apiKey": "fixture-key", "apiSecret": "fixture-secret", "signatureSecret": signatureSecret,
 				},
 				Sender: smsFirstSender("vonage", "Lacuna"),
-			}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
+			}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
 			require.NoError(t, err)
 			routeFor := func(from string) *siteapi.SiteIntegrationResource {
 				t.Helper()
@@ -71,18 +71,18 @@ func TestVonageDeliveryCallback(t *testing.T) {
 					Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(
 						smsSender("vonage", connection.ID, siteapi.SiteSenderValues{"from": from}),
 					)},
-				}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
+				}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: workspace})
 				require.NoError(t, err)
 				return route
 			}
 			route := senderOfAccount(t.Context(), t, actor, workspace, connection.ID)
 			other := routeFor("Other")
 			id := int64(fixtures.BroadcastLacunaSmsLinksID)
-			draft := testhelper.SiteSMSEdit(ctx, t, actor, fixtures.LacunaID, id, func(in *siteapi.SiteUpdateSmsBroadcastInput) {
-				in.IntegrationId = siteapi.NewNilEntityId(route.ID)
+			draft := testhelper.SiteSMSEdit(ctx, t, actor, fixtures.LacunaID, id, func(in *siteapi.SiteUpdateSMSBroadcastInput) {
+				in.IntegrationID = siteapi.NewNilEntityID(route.ID)
 			})
 			// test writes: select the route whose provider message will receive the signed callback
-			_, err = actor.SiteSmsBroadcastsUpdate(ctx, draft, siteapi.SiteSmsBroadcastsUpdateParams{WorkspaceId: workspace, BroadcastId: testhelper.EID[siteapi.EntityId](id)})
+			_, err = actor.SiteSMSBroadcastsUpdate(ctx, draft, siteapi.SiteSMSBroadcastsUpdateParams{WorkspaceID: workspace, BroadcastID: testhelper.EID[siteapi.EntityID](id)})
 			require.NoError(t, err)
 			// test writes: send the fixture Broadcast so the delivery callback can match its message
 			err = env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
@@ -90,7 +90,7 @@ func TestVonageDeliveryCallback(t *testing.T) {
 			sentMu.Lock()
 			hooks := append([]string(nil), sentHooks...)
 			sentMu.Unlock()
-			require.Equal(t, []string{route.HookUrl}, hooks)
+			require.Equal(t, []string{route.HookURL}, hooks)
 
 			body := fmt.Sprintf(`{"channel":"sms","message_uuid":%q,"status":"delivered"}`, messageID)
 			hash := sha256.Sum256([]byte(body))
@@ -103,15 +103,15 @@ func TestVonageDeliveryCallback(t *testing.T) {
 				req.Header.Set("Authorization", "Bearer "+token)
 				return env.Serve(req).Code
 			}
-			forged := post(route.HookUrl, body+"\n")
+			forged := post(route.HookURL, body+"\n")
 			require.Equal(t, http.StatusForbidden, forged)
-			wrongRoute := post(other.HookUrl, body)
+			wrongRoute := post(other.HookURL, body)
 			require.Equal(t, http.StatusOK, wrongRoute)
 			before := env.QueuedMatching(t, systemevent.MessageDelivered, nil)
 			assert.Empty(t, before)
-			verified := post(route.HookUrl, body)
+			verified := post(route.HookURL, body)
 			require.Equal(t, http.StatusOK, verified)
-			repeated := post(route.HookUrl, body)
+			repeated := post(route.HookURL, body)
 			require.Equal(t, http.StatusOK, repeated)
 			env.QueuedOne(t, systemevent.MessageDelivered, map[string]any{"integrationId": testhelper.Key(route.ID)})
 		})

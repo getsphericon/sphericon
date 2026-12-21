@@ -113,7 +113,7 @@ func TestAnOrderIsCreditedToTheBroadcastTheContactClicked(t *testing.T) {
 
 // emporiumClicksStep is the Step of the Emporium clicks version that sent the clicked Automation
 // email (fixtures/outbound_messages.yml, OutboundEmporiumAutomationClick).
-var emporiumClicksStep = externalapi.StepId(uuid.MustParse("0245f8a8-d748-5892-a036-75c8761fefa4"))
+var emporiumClicksStep = externalapi.StepID(uuid.MustParse("0245f8a8-d748-5892-a036-75c8761fefa4"))
 
 // clicksStepRevenue is what the Emporium clicks Automation's report on /api shows its Step earned
 // (ADR 0191): the amount of its version 1's Step figure, and of the Step by its id over every
@@ -121,13 +121,13 @@ var emporiumClicksStep = externalapi.StepId(uuid.MustParse("0245f8a8-d748-5892-a
 func clicksStepRevenue(t *testing.T, env *testhelper.TestEnv) (version, step int64) {
 	t.Helper()
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.EmporiumID, apitokens.ScopeAutomationsRead))
-	report, err := c.AutomationsReport(t.Context(), externalapi.AutomationsReportParams{AutomationId: testhelper.EID[externalapi.EntityId](fixtures.AutomationEmporiumClicksID)})
+	report, err := c.AutomationsReport(t.Context(), externalapi.AutomationsReportParams{AutomationID: testhelper.EID[externalapi.EntityID](fixtures.AutomationEmporiumClicksID)})
 	require.NoError(t, err)
 	inVersion, found := lo.Find(report.VersionSteps, func(f externalapi.AutomationVersionStepFigures) bool {
-		return f.Version == 1 && f.StepId == emporiumClicksStep
+		return f.Version == 1 && f.StepID == emporiumClicksStep
 	})
 	require.True(t, found, "the report shows version 1's Step")
-	byID, found := lo.Find(report.Steps, func(f externalapi.AutomationStepFigures) bool { return f.StepId == emporiumClicksStep })
+	byID, found := lo.Find(report.Steps, func(f externalapi.AutomationStepFigures) bool { return f.StepID == emporiumClicksStep })
 	require.True(t, found, "the report shows the Step")
 	return inVersion.RevenuePerRecipient.Amount, byID.RevenuePerRecipient.Amount
 }

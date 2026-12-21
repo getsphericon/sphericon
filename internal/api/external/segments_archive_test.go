@@ -15,14 +15,14 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func listedSegmentIDs(t *testing.T, c *externalapi.Client, archived bool) []externalapi.EntityId {
+func listedSegmentIDs(t *testing.T, c *externalapi.Client, archived bool) []externalapi.EntityID {
 	t.Helper()
 	list, err := c.SegmentsList(t.Context(), externalapi.SegmentsListParams{
 		Limit:    externalapi.NewOptInt32(100),
 		Archived: externalapi.NewOptBool(archived),
 	})
 	require.NoError(t, err)
-	return lo.Map(list.Items, func(s externalapi.SegmentResource, _ int) externalapi.EntityId { return s.ID })
+	return lo.Map(list.Items, func(s externalapi.SegmentResource, _ int) externalapi.EntityID { return s.ID })
 }
 
 // /api archives, lists and restores a Segment.

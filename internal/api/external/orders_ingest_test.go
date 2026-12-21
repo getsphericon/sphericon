@@ -18,14 +18,14 @@ import (
 )
 
 func orderEvent(action string, props map[string]string) externalapi.EventInput {
-	raw := make(externalapi.JsonObject, len(props))
+	raw := make(externalapi.JSONObject, len(props))
 	for k, v := range props {
 		raw[k] = jx.Raw(v)
 	}
 	return externalapi.EventInput{
-		SubjectId:  "user:" + fixtures.ContactAliceEmail,
+		SubjectID:  "user:" + fixtures.ContactAliceEmail,
 		Action:     action,
-		Properties: externalapi.NewOptNilJsonObject(raw),
+		Properties: externalapi.NewOptNilJSONObject(raw),
 	}
 }
 
@@ -150,9 +150,9 @@ func TestRepeatedCompletionComparesTheExactInstantSentOnTheWire(t *testing.T) {
 	bearer := env.ScopedBearer(t, apitokens.ScopeEventsWrite)
 	at := time.Now().UTC().Add(-time.Minute).Truncate(time.Microsecond).Add(100 * time.Nanosecond)
 	submit := func(at time.Time) error {
-		c := env.ExternalVia(t, bearer, testhelper.EditBody(func(body map[string]any) {
+		c := env.ExternalVia(t, bearer, externalapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {
 			body["events"].([]any)[0].(map[string]any)["occurredAt"] = at.Format(time.RFC3339Nano)
-		}))
+		})))
 		// test writes: the same instant in another zone is accepted, a nanosecond later is refused
 		return testhelper.RecordEvents(t.Context(), c, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{
 			orderEvent("Order Completed", map[string]string{"order_id": `"instant"`, "total": "12", "currency": `"USD"`}),

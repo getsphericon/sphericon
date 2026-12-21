@@ -28,7 +28,7 @@ func TestExternalBroadcastsRefuseABlankName(t *testing.T) {
 			ctx := t.Context()
 			c := env.ExternalScoped(t, authorScopes...)
 			// test writes: the create over /api is the operation under test: the guards refuse the request
-			_, err := testhelper.CreateEmailBroadcast(ctx, c, &externalapi.CreateEmailBroadcastInput{Name: externalapi.Name(name), Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{}), SegmentId: externalapi.NewOptEntityId(entityIDString(fixtures.SegmentAllContactsAcmeID))})
+			_, err := testhelper.CreateEmailBroadcast(ctx, c, &externalapi.CreateEmailBroadcastInput{Name: externalapi.Name(name), Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{}), SegmentID: externalapi.NewOptEntityID(entityIDString(fixtures.SegmentAllContactsAcmeID))})
 			refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 			assert.Equal(t, "name must not be empty", refused.Detail.Value)
 

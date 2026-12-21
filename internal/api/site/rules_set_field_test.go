@@ -30,7 +30,7 @@ func TestSiteRuleSetFieldRoundTripsAndSentBackAsReadChangesNothing(t *testing.T)
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 
 	created, err := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
 		Name: siteapi.NewOptName("Set fields"), TriggerEvents: testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, "plan_chosen"),
@@ -39,7 +39,7 @@ func TestSiteRuleSetFieldRoundTripsAndSentBackAsReadChangesNothing(t *testing.T)
 			setFieldInput("plan", siteapi.SetFieldValueKindProperty, "", "plan"),
 			setFieldInput("is_trial", siteapi.SetFieldValueKindClear, "", ""),
 		},
-	}, siteapi.SiteRulesCreateParams{WorkspaceId: workspaceID})
+	}, siteapi.SiteRulesCreateParams{WorkspaceID: workspaceID})
 
 	require.NoError(t, err)
 	literal, copied, cleared := created.Actions[0], created.Actions[1], created.Actions[2]
@@ -52,7 +52,7 @@ func TestSiteRuleSetFieldRoundTripsAndSentBackAsReadChangesNothing(t *testing.T)
 	assert.Equal(t, siteapi.SetFieldValueKindClear, cleared.ValueKind)
 
 	edit := testhelper.Resend[siteapi.SiteUpdateRuleInput](t, created)
-	updated, err := c.SiteRulesUpdate(ctx, &edit, siteapi.SiteRulesUpdateParams{WorkspaceId: workspaceID, RuleId: created.ID})
+	updated, err := c.SiteRulesUpdate(ctx, &edit, siteapi.SiteRulesUpdateParams{WorkspaceID: workspaceID, RuleID: created.ID})
 	require.NoError(t, err)
 	assert.Equal(t, created.Actions, updated.Actions)
 }
@@ -60,7 +60,7 @@ func TestSiteRuleSetFieldRoundTripsAndSentBackAsReadChangesNothing(t *testing.T)
 func TestSiteRuleRefusesASetFieldThatDoesNotFit(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 
 	for name, action := range map[string]siteapi.SiteRuleActionInput{
 		"a field not in the catalogue": setFieldInput("no_such_field", siteapi.SetFieldValueKindClear, "", ""),
@@ -71,7 +71,7 @@ func TestSiteRuleRefusesASetFieldThatDoesNotFit(t *testing.T) {
 	} {
 		_, err := c.SiteRulesCreate(t.Context(), &siteapi.SiteCreateRuleInput{
 			Name: siteapi.NewOptName("Set fields"), TriggerEvents: testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, "plan_chosen"), Actions: []siteapi.SiteRuleActionInput{action},
-		}, siteapi.SiteRulesCreateParams{WorkspaceId: workspaceID})
+		}, siteapi.SiteRulesCreateParams{WorkspaceID: workspaceID})
 		testhelper.SiteRefusal(t, err, http.StatusBadRequest, name)
 	}
 }

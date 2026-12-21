@@ -40,19 +40,19 @@ func consentAs(t *testing.T, env *testhelper.TestEnv, email string, in siteapi.S
 	// test writes: the consent decision is the operation under test: the issued code or the refusal is asserted
 	decision, err := env.SiteActor(t, email).SiteOAuthDecide(t.Context(), &in)
 	require.NoError(t, err)
-	u, err := url.Parse(decision.RedirectUrl)
+	u, err := url.Parse(decision.RedirectURL)
 	require.NoError(t, err)
 	return u
 }
 
 func approval(scope string, allowSend bool) siteapi.SiteOAuthDecisionInput {
 	return siteapi.SiteOAuthDecisionInput{
-		ClientId:      fixtureClientID,
-		RedirectUri:   fixtureRedirectURI,
+		ClientID:      fixtureClientID,
+		RedirectURI:   fixtureRedirectURI,
 		State:         siteapi.NewOptString("xyz"),
 		CodeChallenge: oauth2.S256ChallengeFromVerifier(verifier),
 		Scope:         siteapi.NewOptString(scope),
-		WorkspaceId:   testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+		WorkspaceID:   testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
 		Approve:       true,
 		AllowSend:     siteapi.NewOptBool(allowSend),
 	}
@@ -79,8 +79,8 @@ func TestConsentScreenDescribesTheRequest(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	got, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteOAuthDescribe(t.Context(), siteapi.SiteOAuthDescribeParams{
-		ClientId:    fixtureClientID,
-		RedirectUri: fixtureRedirectURI,
+		ClientID:    fixtureClientID,
+		RedirectURI: fixtureRedirectURI,
 		Scope:       siteapi.NewOptString("contacts:read emails:send sending_domains:write bogus"),
 	})
 	require.NoError(t, err)
@@ -96,15 +96,15 @@ func TestConsentScreenRejectsMismatchedRedirect(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteOAuthDescribe(t.Context(), siteapi.SiteOAuthDescribeParams{
-		ClientId:    fixtureClientID,
-		RedirectUri: "https://evil.example/cb",
+		ClientID:    fixtureClientID,
+		RedirectURI: "https://evil.example/cb",
 	})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
 
 func TestConsentRequiresASession(t *testing.T) {
 	env := testhelper.Setup(t)
-	_, err := env.SiteAnonymous(t).SiteOAuthDescribe(t.Context(), siteapi.SiteOAuthDescribeParams{ClientId: fixtureClientID, RedirectUri: fixtureRedirectURI})
+	_, err := env.SiteAnonymous(t).SiteOAuthDescribe(t.Context(), siteapi.SiteOAuthDescribeParams{ClientID: fixtureClientID, RedirectURI: fixtureRedirectURI})
 	assert.Error(t, err)
 }
 
@@ -123,7 +123,7 @@ func TestDenyingConsentSendsAccessDeniedBack(t *testing.T) {
 func TestConsentToAWorkspaceTheUserDoesNotBelongToIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 	in := approval("", false)
-	in.WorkspaceId = testhelper.EID[siteapi.EntityId](999999)
+	in.WorkspaceID = testhelper.EID[siteapi.EntityID](999999)
 
 	// test writes: the consent decision is the operation under test: the issued code or the refusal is asserted
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteOAuthDecide(t.Context(), &in)
@@ -385,18 +385,18 @@ func TestStandardMCPClientConnectsThroughOAuth(t *testing.T) {
 
 			// test writes: the consent decision is the operation under test: the issued code or the refusal is asserted
 			decision, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteOAuthDecide(ctx, &siteapi.SiteOAuthDecisionInput{
-				ClientId:      q.Get("client_id"),
-				RedirectUri:   q.Get("redirect_uri"),
+				ClientID:      q.Get("client_id"),
+				RedirectURI:   q.Get("redirect_uri"),
 				State:         siteapi.NewOptString(q.Get("state")),
 				CodeChallenge: q.Get("code_challenge"),
 				Scope:         siteapi.NewOptString(q.Get("scope")),
-				WorkspaceId:   testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+				WorkspaceID:   testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
 				Approve:       true,
 			})
 			if err != nil {
 				return nil, err
 			}
-			back, err := url.Parse(decision.RedirectUrl)
+			back, err := url.Parse(decision.RedirectURL)
 			if err != nil {
 				return nil, err
 			}
@@ -433,8 +433,8 @@ func TestDefaultGrantCoversTheAuthoringScopes(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	got, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteOAuthDescribe(t.Context(), siteapi.SiteOAuthDescribeParams{
-		ClientId:    fixtureClientID,
-		RedirectUri: fixtureRedirectURI,
+		ClientID:    fixtureClientID,
+		RedirectURI: fixtureRedirectURI,
 	})
 	require.NoError(t, err)
 	// The authoring scopes the shipped prompts use, a chosen subset of the contract's list.

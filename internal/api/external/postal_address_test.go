@@ -31,7 +31,7 @@ func TestExternalSchedulingAnEmailBroadcastWithoutAPostalAddressIsRefused(t *tes
 
 	_, err := c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{
 		Schedule: testhelper.ExternalMoment(time.Now().Add(time.Hour)),
-	}, externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(t.Context(), t, int64(fixtures.BroadcastPostlessDraftID))))), BroadcastId: testhelper.EID[externalapi.EntityId](fixtures.BroadcastPostlessDraftID)})
+	}, externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(t.Context(), t, int64(fixtures.BroadcastPostlessDraftID))))), BroadcastID: testhelper.EID[externalapi.EntityID](fixtures.BroadcastPostlessDraftID)})
 
 	refused := testhelper.ExternalRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, externalapi.ProblemCodePostalAddressRequired, refused.Code)

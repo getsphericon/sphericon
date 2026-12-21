@@ -47,7 +47,7 @@ func TestExternalContactsEraseByVisitorOfAContactErasesTheContact(t *testing.T) 
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	err := initechClient(t, env, "contacts:erase").VisitorsDelete(ctx, externalapi.VisitorsDeleteParams{VisitorId: "vis-erasable-laptop"})
+	err := initechClient(t, env, "contacts:erase").VisitorsDelete(ctx, externalapi.VisitorsDeleteParams{VisitorID: "vis-erasable-laptop"})
 	require.NoError(t, err)
 	gone, err := env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactErasableID)).Exist(ctx)
 	require.NoError(t, err)
@@ -59,7 +59,7 @@ func TestExternalContactErasuresByIDErasesTheContact(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	err := initechClient(t, env, "contacts:erase").ContactsDelete(ctx, externalapi.ContactsDeleteParams{ContactId: entityIDString(fixtures.ContactErasableID)})
+	err := initechClient(t, env, "contacts:erase").ContactsDelete(ctx, externalapi.ContactsDeleteParams{ContactID: entityIDString(fixtures.ContactErasableID)})
 	require.NoError(t, err)
 	gone, err := env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactErasableID)).Exist(ctx)
 	require.NoError(t, err)

@@ -21,22 +21,22 @@ func TestSiteRulesListFiltersByNameAndStateAndSorts(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 
-	create := func(name string) siteapi.EntityId {
+	create := func(name string) siteapi.EntityID {
 		t.Helper()
 		r, err := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
 			Name:          siteapi.NewOptName(siteapi.Name(name)),
 			TriggerEvents: testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, "list_probe"),
 			Actions:       []siteapi.SiteRuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "probe")},
-		}, siteapi.SiteRulesCreateParams{WorkspaceId: workspaceID})
+		}, siteapi.SiteRulesCreateParams{WorkspaceID: workspaceID})
 		require.NoError(t, err)
 		return r.ID
 	}
-	publish := func(id siteapi.EntityId) {
+	publish := func(id siteapi.EntityID) {
 		t.Helper()
 		_, err := c.SiteRulesPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.RuleRevision(ctx, t, testhelper.Key(id)))},
-			siteapi.SiteRulesPublishParams{WorkspaceId: workspaceID, RuleId: id})
+			siteapi.SiteRulesPublishParams{WorkspaceID: workspaceID, RuleID: id})
 		require.NoError(t, err)
 	}
 	draft := create("List probe Alpha")
@@ -44,43 +44,43 @@ func TestSiteRulesListFiltersByNameAndStateAndSorts(t *testing.T) {
 	inactive := create("List probe Gamma")
 	publish(active)
 	publish(inactive)
-	_, err := c.SiteRulesDeactivate(ctx, siteapi.SiteRulesDeactivateParams{WorkspaceId: workspaceID, RuleId: inactive})
+	_, err := c.SiteRulesDeactivate(ctx, siteapi.SiteRulesDeactivateParams{WorkspaceID: workspaceID, RuleID: inactive})
 	require.NoError(t, err)
 
 	// list reads the page the filter keeps; total is how many Rules it keeps.
-	list := func(params siteapi.SiteRulesListParams, total int32) []siteapi.EntityId {
+	list := func(params siteapi.SiteRulesListParams, total int32) []siteapi.EntityID {
 		t.Helper()
-		params.WorkspaceId = workspaceID
+		params.WorkspaceID = workspaceID
 		params.Search = siteapi.NewOptString("LIST PROBE")
 		res, err := c.SiteRulesList(ctx, params)
 		require.NoError(t, err)
 		assert.Equal(t, total, res.TotalItems, "the total counts what the filter keeps")
-		return lo.Map(res.Items, func(r siteapi.SiteRuleResource, _ int) siteapi.EntityId { return r.ID })
+		return lo.Map(res.Items, func(r siteapi.SiteRuleResource, _ int) siteapi.EntityID { return r.ID })
 	}
 
-	assert.Equal(t, []siteapi.EntityId{inactive, active, draft}, list(siteapi.SiteRulesListParams{}, 3),
+	assert.Equal(t, []siteapi.EntityID{inactive, active, draft}, list(siteapi.SiteRulesListParams{}, 3),
 		"the name filter ignores case, and the last changed comes first")
-	assert.Equal(t, []siteapi.EntityId{draft, active, inactive}, list(siteapi.SiteRulesListParams{
+	assert.Equal(t, []siteapi.EntityID{draft, active, inactive}, list(siteapi.SiteRulesListParams{
 		Direction: siteapi.NewOptSortDirection(siteapi.SortDirectionAsc),
 	}, 3))
-	assert.Equal(t, []siteapi.EntityId{draft, active, inactive}, list(siteapi.SiteRulesListParams{
+	assert.Equal(t, []siteapi.EntityID{draft, active, inactive}, list(siteapi.SiteRulesListParams{
 		Sort: siteapi.NewOptSiteRulesSort(siteapi.SiteRulesSortName),
 	}, 3), "by name the default is A to Z")
-	assert.Equal(t, []siteapi.EntityId{inactive, active, draft}, list(siteapi.SiteRulesListParams{
+	assert.Equal(t, []siteapi.EntityID{inactive, active, draft}, list(siteapi.SiteRulesListParams{
 		Sort:      siteapi.NewOptSiteRulesSort(siteapi.SiteRulesSortName),
 		Direction: siteapi.NewOptSortDirection(siteapi.SortDirectionDesc),
 	}, 3))
 
-	for state, want := range map[siteapi.SiteRuleState]siteapi.EntityId{
+	for state, want := range map[siteapi.SiteRuleState]siteapi.EntityID{
 		siteapi.SiteRuleStateDraft:    draft,
 		siteapi.SiteRuleStateActive:   active,
 		siteapi.SiteRuleStateInactive: inactive,
 	} {
-		assert.Equal(t, []siteapi.EntityId{want}, list(siteapi.SiteRulesListParams{
+		assert.Equal(t, []siteapi.EntityID{want}, list(siteapi.SiteRulesListParams{
 			State: []siteapi.SiteRuleState{state},
 		}, 1), state)
 	}
-	assert.Equal(t, []siteapi.EntityId{inactive, draft}, list(siteapi.SiteRulesListParams{
+	assert.Equal(t, []siteapi.EntityID{inactive, draft}, list(siteapi.SiteRulesListParams{
 		State: []siteapi.SiteRuleState{siteapi.SiteRuleStateDraft, siteapi.SiteRuleStateInactive},
 	}, 2), "several states keep the Rules in any of them")
 }
@@ -91,10 +91,10 @@ func TestSiteRulesListSaysWhenEachRuleLastFired(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
-	fired := testhelper.EID[siteapi.EntityId](fixtures.RuleTagClickedID)
+	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	fired := testhelper.EID[siteapi.EntityID](fixtures.RuleTagClickedID)
 
-	firings, err := c.SiteRuleFiringsList(ctx, siteapi.SiteRuleFiringsListParams{WorkspaceId: workspaceID, RuleId: fired})
+	firings, err := c.SiteRuleFiringsList(ctx, siteapi.SiteRuleFiringsListParams{WorkspaceID: workspaceID, RuleID: fired})
 	require.NoError(t, err)
 	require.NotEmpty(t, firings.Items)
 	newest := time.Time(firings.Items[0].CreatedAt)
@@ -103,12 +103,12 @@ func TestSiteRulesListSaysWhenEachRuleLastFired(t *testing.T) {
 		Name:          siteapi.NewOptName("Never fired"),
 		TriggerEvents: testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, "never_sent"),
 		Actions:       []siteapi.SiteRuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "x")},
-	}, siteapi.SiteRulesCreateParams{WorkspaceId: workspaceID})
+	}, siteapi.SiteRulesCreateParams{WorkspaceID: workspaceID})
 	require.NoError(t, err)
 
-	res, err := c.SiteRulesList(ctx, siteapi.SiteRulesListParams{WorkspaceId: workspaceID, PageSize: siteapi.NewOptInt32(100)})
+	res, err := c.SiteRulesList(ctx, siteapi.SiteRulesListParams{WorkspaceID: workspaceID, PageSize: siteapi.NewOptInt32(100)})
 	require.NoError(t, err)
-	byID := lo.SliceToMap(res.Items, func(r siteapi.SiteRuleResource) (siteapi.EntityId, siteapi.SiteRuleResource) { return r.ID, r })
+	byID := lo.SliceToMap(res.Items, func(r siteapi.SiteRuleResource) (siteapi.EntityID, siteapi.SiteRuleResource) { return r.ID, r })
 
 	require.Contains(t, byID, fired)
 	at, ok := byID[fired].LastFiredAt.Get()
@@ -118,7 +118,7 @@ func TestSiteRulesListSaysWhenEachRuleLastFired(t *testing.T) {
 	require.Contains(t, byID, never.ID)
 	assert.True(t, byID[never.ID].LastFiredAt.Null, "a Rule that never fired has none")
 
-	got, err := c.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceId: workspaceID, RuleId: fired})
+	got, err := c.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceID: workspaceID, RuleID: fired})
 	require.NoError(t, err)
 	assert.True(t, got.LastFiredAt.Null, "only the list reads it")
 }

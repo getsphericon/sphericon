@@ -34,7 +34,7 @@ func (h *Handlers) SiteJoinDomainsAdd(ctx context.Context, req *siteapi.SiteAddJ
 func (h *Handlers) SiteJoinDomainsVerify(ctx context.Context, params siteapi.SiteJoinDomainsVerifyParams) (*siteapi.SiteJoinDomainResource, error) {
 	s := workspaceScope(ctx)
 
-	d, err := h.JoinDomains.Verify(ctx, s, resources.EntityKey(params.JoinDomainId))
+	d, err := h.JoinDomains.Verify(ctx, s, resources.EntityKey(params.JoinDomainID))
 	if err != nil {
 		return nil, err
 	}
@@ -45,7 +45,7 @@ func (h *Handlers) SiteJoinDomainsVerify(ctx context.Context, params siteapi.Sit
 func (h *Handlers) SiteJoinDomainsRemove(ctx context.Context, params siteapi.SiteJoinDomainsRemoveParams) error {
 	s := workspaceScope(ctx)
 
-	return h.JoinDomains.Remove(ctx, s, resources.EntityKey(params.JoinDomainId))
+	return h.JoinDomains.Remove(ctx, s, resources.EntityKey(params.JoinDomainID))
 }
 
 // SiteDomainJoinGet reads the Workspace's domain join switch. Permission join_domains:manage.

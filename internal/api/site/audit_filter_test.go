@@ -51,8 +51,8 @@ func TestAuditFiltersNarrowListAndExportAlike(t *testing.T) {
 			siteapi.SiteAuditExportParams{ActorKind: system},
 			[]string{"webhook_endpoint.create"}},
 		{"actor id",
-			siteapi.SiteAuditListParams{ActorId: str("77")},
-			siteapi.SiteAuditExportParams{ActorId: str("77")},
+			siteapi.SiteAuditListParams{ActorID: str("77")},
+			siteapi.SiteAuditExportParams{ActorID: str("77")},
 			[]string{"integration.update"}},
 		{"action",
 			siteapi.SiteAuditListParams{Action: siteapi.NewOptAuditAction(siteapi.AuditActionIntegrationDelete)},
@@ -63,16 +63,16 @@ func TestAuditFiltersNarrowListAndExportAlike(t *testing.T) {
 			siteapi.SiteAuditExportParams{TargetType: str("integration")},
 			[]string{"integration.delete", "integration.update"}},
 		{"target type and id",
-			siteapi.SiteAuditListParams{TargetType: str("integration"), TargetId: str("5")},
-			siteapi.SiteAuditExportParams{TargetType: str("integration"), TargetId: str("5")},
+			siteapi.SiteAuditListParams{TargetType: str("integration"), TargetID: str("5")},
+			siteapi.SiteAuditExportParams{TargetType: str("integration"), TargetID: str("5")},
 			[]string{"integration.update"}},
 		{"ip",
 			siteapi.SiteAuditListParams{IP: str("10.0.0.1")},
 			siteapi.SiteAuditExportParams{IP: str("10.0.0.1")},
 			[]string{"integration.delete", "integration.update"}},
 		{"request id",
-			siteapi.SiteAuditListParams{RequestId: str("req-b")},
-			siteapi.SiteAuditExportParams{RequestId: str("req-b")},
+			siteapi.SiteAuditListParams{RequestID: str("req-b")},
+			siteapi.SiteAuditExportParams{RequestID: str("req-b")},
 			[]string{"webhook_endpoint.create"}},
 		{"period",
 			siteapi.SiteAuditListParams{From: day(time.February), To: day(time.April)},
@@ -89,7 +89,7 @@ func TestAuditFiltersNarrowListAndExportAlike(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			tc.list.WorkspaceId, tc.export.WorkspaceId = testhelper.EID[siteapi.EntityId](fixtures.FilingID), testhelper.EID[siteapi.EntityId](fixtures.FilingID)
+			tc.list.WorkspaceID, tc.export.WorkspaceID = testhelper.EID[siteapi.EntityID](fixtures.FilingID), testhelper.EID[siteapi.EntityID](fixtures.FilingID)
 			res, err := owner.SiteAuditList(ctx, tc.list)
 			require.NoError(t, err)
 			page := res
@@ -107,7 +107,7 @@ func TestAuditFilteredCursorPaginates(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.FilingOwnerFranEmail)
 	ctx := t.Context()
 	params := siteapi.SiteAuditListParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.FilingID), TargetType: siteapi.NewOptString("integration"), Limit: siteapi.NewOptInt32(1),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.FilingID), TargetType: siteapi.NewOptString("integration"), Limit: siteapi.NewOptInt32(1),
 	}
 	res, err := owner.SiteAuditList(ctx, params)
 	require.NoError(t, err)

@@ -27,12 +27,12 @@ func TestTagChangesRecordSystemEvents(t *testing.T) {
 	vip := map[string]any{"contactId": fixtures.ContactBobID, "tag": "vip"}
 	apply := func() {
 		t.Helper()
-		_, err := c.TagsApply(ctx, &externalapi.ApplyTagInput{Name: "vip"}, externalapi.TagsApplyParams{ContactId: bob})
+		_, err := c.TagsApply(ctx, &externalapi.ApplyTagInput{Name: "vip"}, externalapi.TagsApplyParams{ContactID: bob})
 		require.NoError(t, err)
 	}
 	remove := func() {
 		t.Helper()
-		err := c.TagsRemove(ctx, externalapi.TagsRemoveParams{ContactId: bob, TagId: tagIDNamed(ctx, t, c, "vip")})
+		err := c.TagsRemove(ctx, externalapi.TagsRemoveParams{ContactID: bob, TagID: tagIDNamed(ctx, t, c, "vip")})
 		require.NoError(t, err)
 	}
 
@@ -61,17 +61,17 @@ func TestContactUpdateRecordsFieldChanges(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite)
 	ctx := t.Context()
 	bob := entityIDString(fixtures.ContactBobID)
-	update := func(fields externalapi.JsonObject) {
+	update := func(fields externalapi.JSONObject) {
 		t.Helper()
 		_, err := c.ContactsUpdate(ctx, &externalapi.UpdateContactInput{
-			CustomFields: externalapi.NewOptNilJsonObject(fields),
-		}, externalapi.ContactsUpdateParams{ContactId: bob, IfMatch: testhelper.ETag(env.ContactRevision(ctx, t, testhelper.Key(bob)))})
+			CustomFields: externalapi.NewOptNilJSONObject(fields),
+		}, externalapi.ContactsUpdateParams{ContactID: bob, IfMatch: testhelper.ETag(env.ContactRevision(ctx, t, testhelper.Key(bob)))})
 		require.NoError(t, err)
 	}
 
-	update(externalapi.JsonObject{"plan": jx.Raw(`"pro"`), "seats": jx.Raw(`4`)})
-	update(externalapi.JsonObject{"plan": jx.Raw(`"pro"`), "seats": jx.Raw(`4.0`)})
-	update(externalapi.JsonObject{"seats": jx.Raw(`5`)})
+	update(externalapi.JSONObject{"plan": jx.Raw(`"pro"`), "seats": jx.Raw(`4`)})
+	update(externalapi.JSONObject{"plan": jx.Raw(`"pro"`), "seats": jx.Raw(`4.0`)})
+	update(externalapi.JSONObject{"seats": jx.Raw(`5`)})
 	changes := env.FieldChanges(t)
 
 	assert.ElementsMatch(t, []map[string]any{
@@ -89,21 +89,21 @@ func TestContactProfileEventsShowSourceAndChangedFields(t *testing.T) {
 	created, err := c.ContactsCreate(ctx, &externalapi.CreateContactInput{
 		Email:        externalapi.NewOptNilEmailAddress("profile-events@example.com"),
 		FirstName:    externalapi.NewOptNilString("Taylor"),
-		CustomFields: externalapi.NewOptNilJsonObject(externalapi.JsonObject{"plan": jx.Raw(`"pro"`)}),
+		CustomFields: externalapi.NewOptNilJSONObject(externalapi.JSONObject{"plan": jx.Raw(`"pro"`)}),
 	}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
 	id := testhelper.Key(created.Response.ID)
 	update := func(in *externalapi.UpdateContactInput) {
 		t.Helper()
 		_, err := c.ContactsUpdate(ctx, in, externalapi.ContactsUpdateParams{
-			ContactId: created.Response.ID,
+			ContactID: created.Response.ID,
 			IfMatch:   testhelper.ETag(env.ContactRevision(ctx, t, id)),
 		})
 		require.NoError(t, err)
 	}
 	change := &externalapi.UpdateContactInput{
 		FirstName:    externalapi.NewOptNilString("Jordan"),
-		CustomFields: externalapi.NewOptNilJsonObject(externalapi.JsonObject{"plan": jx.Raw(`"team"`)}),
+		CustomFields: externalapi.NewOptNilJSONObject(externalapi.JSONObject{"plan": jx.Raw(`"team"`)}),
 	}
 	update(change)
 	update(change)
@@ -112,8 +112,8 @@ func TestContactProfileEventsShowSourceAndChangedFields(t *testing.T) {
 
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	page, err := owner.SiteEventsList(ctx, siteapi.SiteEventsListParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
-		ContactId:   siteapi.NewOptEntityId(siteapi.EntityId(created.Response.ID)),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
+		ContactID:   siteapi.NewOptEntityID(siteapi.EntityID(created.Response.ID)),
 	})
 	require.NoError(t, err)
 	history := lo.Map(page.Items, func(item siteapi.SiteEventResource, _ int) map[string]any {
@@ -134,14 +134,14 @@ func TestContactProfileEventsShowSourceAndChangedFields(t *testing.T) {
 		{"action": systemevent.ContactFieldChanged, "channel": nil, "properties": map[string]any{"fieldKind": "core", "coreField": "firstName", "operation": "cleared"}},
 	}, history)
 
-	require.NoError(t, c.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ContactId: created.Response.ID}))
+	require.NoError(t, c.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ContactID: created.Response.ID}))
 	activity, err := owner.SiteEventsList(ctx, siteapi.SiteEventsListParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
 		Action:      siteapi.NewOptString(systemevent.ContactFieldChanged),
 		PageSize:    siteapi.NewOptInt32(100),
 	})
 	require.NoError(t, err)
-	remaining := lo.Map(activity.Items, func(item siteapi.SiteEventResource, _ int) siteapi.EntityId { return item.ID })
+	remaining := lo.Map(activity.Items, func(item siteapi.SiteEventResource, _ int) siteapi.EntityID { return item.ID })
 	for _, item := range lo.Filter(page.Items, func(item siteapi.SiteEventResource, _ int) bool {
 		return item.Action == systemevent.ContactFieldChanged
 	}) {
@@ -158,11 +158,11 @@ func TestBatchImportRecordsNoFieldChanges(t *testing.T) {
 	_, err := c.ContactsBatchUpsert(t.Context(), &externalapi.UpsertContactsInput{Contacts: []externalapi.UpsertContactInput{
 		{
 			Email:        externalapi.NewOptNilEmailAddress("imported@example.org"),
-			CustomFields: externalapi.NewOptNilJsonObject(externalapi.JsonObject{"plan": jx.Raw(`"pro"`)}),
+			CustomFields: externalapi.NewOptNilJSONObject(externalapi.JSONObject{"plan": jx.Raw(`"pro"`)}),
 		},
 		{
 			Email:        externalapi.NewOptNilEmailAddress(fixtures.ContactBobEmail),
-			CustomFields: externalapi.NewOptNilJsonObject(externalapi.JsonObject{"plan": jx.Raw(`"team"`)}),
+			CustomFields: externalapi.NewOptNilJSONObject(externalapi.JSONObject{"plan": jx.Raw(`"team"`)}),
 		},
 	}}, externalapi.ContactsBatchUpsertParams{})
 	require.NoError(t, err)

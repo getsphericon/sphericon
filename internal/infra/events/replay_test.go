@@ -169,7 +169,7 @@ func TestReplayMeasurementsSurviveContactErasureAndNeverRestoreIdentity(t *testi
 			erase := func() {
 				client := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.InitechID, apitokens.ScopeContactsErase))
 				// test writes: the Contact erasure is the operation under test: the replay measurements must survive it
-				require.NoError(t, client.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ContactId: testhelper.EID[externalapi.EntityId](fixtures.ContactErasableID)}))
+				require.NoError(t, client.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ContactID: testhelper.EID[externalapi.EntityID](fixtures.ContactErasableID)}))
 			}
 			replay := func() {
 				for range 2 {

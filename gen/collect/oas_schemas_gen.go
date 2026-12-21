@@ -14,28 +14,28 @@ func (s *ProblemDetailsStatusCodeWithHeaders) Error() string {
 	return fmt.Sprintf("code %d: %+v", s.StatusCode, s.Response)
 }
 
-type ApiKeyAuth struct {
+type APIKeyAuth struct {
 	APIKey string
 	Roles  []string
 }
 
 // GetAPIKey returns the value of APIKey.
-func (s *ApiKeyAuth) GetAPIKey() string {
+func (s *APIKeyAuth) GetAPIKey() string {
 	return s.APIKey
 }
 
 // GetRoles returns the value of Roles.
-func (s *ApiKeyAuth) GetRoles() []string {
+func (s *APIKeyAuth) GetRoles() []string {
 	return s.Roles
 }
 
 // SetAPIKey sets the value of APIKey.
-func (s *ApiKeyAuth) SetAPIKey(val string) {
+func (s *APIKeyAuth) SetAPIKey(val string) {
 	s.APIKey = val
 }
 
 // SetRoles sets the value of Roles.
-func (s *ApiKeyAuth) SetRoles(val []string) {
+func (s *APIKeyAuth) SetRoles(val []string) {
 	s.Roles = val
 }
 
@@ -43,11 +43,11 @@ type BrowserLocale string
 
 type BrowserTimeZone string
 
-type ClientEventId string
+type ClientEventID string
 
 // Ref: #/components/schemas/CollectEventInput
 type CollectEventInput struct {
-	VisitorId string `json:"visitorId"`
+	VisitorID string `json:"visitorId"`
 	// The customer's own action; one in the namespace of a System event (`SystemEventAction`) is refused.
 	Action string `json:"action"`
 	// Generate one ID per Event and reuse it on retries to this intake in the same Workspace. A repeat of
@@ -57,14 +57,14 @@ type CollectEventInput struct {
 	// (a repeat without products agrees with any). An explicit occurredAt must match the accepted time.
 	// Omitting it on a retry reuses that time. Conflicting financial input is refused. Other Events
 	// without an ID are recorded individually.
-	ClientEventId OptNilClientEventId `json:"clientEventId"`
-	Properties    OptNilJsonObject    `json:"properties"`
+	ClientEventID OptNilClientEventID `json:"clientEventId"`
+	Properties    OptNilJSONObject    `json:"properties"`
 	OccurredAt    OptNilTimestamp     `json:"occurredAt"`
 }
 
-// GetVisitorId returns the value of VisitorId.
-func (s *CollectEventInput) GetVisitorId() string {
-	return s.VisitorId
+// GetVisitorID returns the value of VisitorID.
+func (s *CollectEventInput) GetVisitorID() string {
+	return s.VisitorID
 }
 
 // GetAction returns the value of Action.
@@ -72,13 +72,13 @@ func (s *CollectEventInput) GetAction() string {
 	return s.Action
 }
 
-// GetClientEventId returns the value of ClientEventId.
-func (s *CollectEventInput) GetClientEventId() OptNilClientEventId {
-	return s.ClientEventId
+// GetClientEventID returns the value of ClientEventID.
+func (s *CollectEventInput) GetClientEventID() OptNilClientEventID {
+	return s.ClientEventID
 }
 
 // GetProperties returns the value of Properties.
-func (s *CollectEventInput) GetProperties() OptNilJsonObject {
+func (s *CollectEventInput) GetProperties() OptNilJSONObject {
 	return s.Properties
 }
 
@@ -87,9 +87,9 @@ func (s *CollectEventInput) GetOccurredAt() OptNilTimestamp {
 	return s.OccurredAt
 }
 
-// SetVisitorId sets the value of VisitorId.
-func (s *CollectEventInput) SetVisitorId(val string) {
-	s.VisitorId = val
+// SetVisitorID sets the value of VisitorID.
+func (s *CollectEventInput) SetVisitorID(val string) {
+	s.VisitorID = val
 }
 
 // SetAction sets the value of Action.
@@ -97,13 +97,13 @@ func (s *CollectEventInput) SetAction(val string) {
 	s.Action = val
 }
 
-// SetClientEventId sets the value of ClientEventId.
-func (s *CollectEventInput) SetClientEventId(val OptNilClientEventId) {
-	s.ClientEventId = val
+// SetClientEventID sets the value of ClientEventID.
+func (s *CollectEventInput) SetClientEventID(val OptNilClientEventID) {
+	s.ClientEventID = val
 }
 
 // SetProperties sets the value of Properties.
-func (s *CollectEventInput) SetProperties(val OptNilJsonObject) {
+func (s *CollectEventInput) SetProperties(val OptNilJSONObject) {
 	s.Properties = val
 }
 
@@ -168,13 +168,13 @@ func (s *CollectIdentifyContext) SetLocale(val OptNilBrowserLocale) {
 // contact holds is left out, and the rest of the identify is written.
 // Ref: #/components/schemas/CollectIdentifyInput
 type CollectIdentifyInput struct {
-	VisitorId string             `json:"visitorId"`
+	VisitorID string             `json:"visitorId"`
 	Email     OptNilEmailAddress `json:"email"`
 	// Phone number — an alias key, stored in E.164. A number without a country code is read with the
 	// `country` trait or the country of the contact the other keys find; one that does not parse is
 	// refused.
 	Phone     OptNilIdentifyPhone     `json:"phone"`
-	SubjectId OptNilIdentifySubjectId `json:"subjectId"`
+	SubjectID OptNilIdentifySubjectID `json:"subjectId"`
 	// An identity token: a JWT the site's server signs with HS256 under the workspace's identity secret,
 	// naming the signed-in person's keys (`sub` for the subjectId, `email`, `phone`) and an `exp` at most
 	// a day ahead. A token that does not verify refuses the call with 400. A key sent beside it must be
@@ -188,14 +188,14 @@ type CollectIdentifyInput struct {
 	// without time as a `YYYY-MM-DD` string, not a JavaScript `Date`, which serializes as UTC and lands on
 	// the previous day east of UTC. The call proves nothing, so on a contact that exists it only fills
 	// what the contact has no value of.
-	Traits OptNilJsonObject `json:"traits"`
+	Traits OptNilJSONObject `json:"traits"`
 	// What the browser tells of the visitor: it fills only a time zone or locale the contact has none of.
 	Context OptNilCollectIdentifyContext `json:"context"`
 }
 
-// GetVisitorId returns the value of VisitorId.
-func (s *CollectIdentifyInput) GetVisitorId() string {
-	return s.VisitorId
+// GetVisitorID returns the value of VisitorID.
+func (s *CollectIdentifyInput) GetVisitorID() string {
+	return s.VisitorID
 }
 
 // GetEmail returns the value of Email.
@@ -208,9 +208,9 @@ func (s *CollectIdentifyInput) GetPhone() OptNilIdentifyPhone {
 	return s.Phone
 }
 
-// GetSubjectId returns the value of SubjectId.
-func (s *CollectIdentifyInput) GetSubjectId() OptNilIdentifySubjectId {
-	return s.SubjectId
+// GetSubjectID returns the value of SubjectID.
+func (s *CollectIdentifyInput) GetSubjectID() OptNilIdentifySubjectID {
+	return s.SubjectID
 }
 
 // GetIdentityToken returns the value of IdentityToken.
@@ -219,7 +219,7 @@ func (s *CollectIdentifyInput) GetIdentityToken() OptNilIdentityToken {
 }
 
 // GetTraits returns the value of Traits.
-func (s *CollectIdentifyInput) GetTraits() OptNilJsonObject {
+func (s *CollectIdentifyInput) GetTraits() OptNilJSONObject {
 	return s.Traits
 }
 
@@ -228,9 +228,9 @@ func (s *CollectIdentifyInput) GetContext() OptNilCollectIdentifyContext {
 	return s.Context
 }
 
-// SetVisitorId sets the value of VisitorId.
-func (s *CollectIdentifyInput) SetVisitorId(val string) {
-	s.VisitorId = val
+// SetVisitorID sets the value of VisitorID.
+func (s *CollectIdentifyInput) SetVisitorID(val string) {
+	s.VisitorID = val
 }
 
 // SetEmail sets the value of Email.
@@ -243,9 +243,9 @@ func (s *CollectIdentifyInput) SetPhone(val OptNilIdentifyPhone) {
 	s.Phone = val
 }
 
-// SetSubjectId sets the value of SubjectId.
-func (s *CollectIdentifyInput) SetSubjectId(val OptNilIdentifySubjectId) {
-	s.SubjectId = val
+// SetSubjectID sets the value of SubjectID.
+func (s *CollectIdentifyInput) SetSubjectID(val OptNilIdentifySubjectID) {
+	s.SubjectID = val
 }
 
 // SetIdentityToken sets the value of IdentityToken.
@@ -254,7 +254,7 @@ func (s *CollectIdentifyInput) SetIdentityToken(val OptNilIdentityToken) {
 }
 
 // SetTraits sets the value of Traits.
-func (s *CollectIdentifyInput) SetTraits(val OptNilJsonObject) {
+func (s *CollectIdentifyInput) SetTraits(val OptNilJSONObject) {
 	s.Traits = val
 }
 
@@ -271,14 +271,14 @@ type CollectLinkIdentitiesCreateNoContent struct{}
 // Ref: #/components/schemas/CollectLinkIdentityInput
 type CollectLinkIdentityInput struct {
 	// The tracker's id of the visitor, created when it has not been seen.
-	VisitorId string `json:"visitorId"`
+	VisitorID string `json:"visitorId"`
 	// The token of the `sph_lit` query parameter a tracked link's click added to the address.
 	Token string `json:"token"`
 }
 
-// GetVisitorId returns the value of VisitorId.
-func (s *CollectLinkIdentityInput) GetVisitorId() string {
-	return s.VisitorId
+// GetVisitorID returns the value of VisitorID.
+func (s *CollectLinkIdentityInput) GetVisitorID() string {
+	return s.VisitorID
 }
 
 // GetToken returns the value of Token.
@@ -286,9 +286,9 @@ func (s *CollectLinkIdentityInput) GetToken() string {
 	return s.Token
 }
 
-// SetVisitorId sets the value of VisitorId.
-func (s *CollectLinkIdentityInput) SetVisitorId(val string) {
-	s.VisitorId = val
+// SetVisitorID sets the value of VisitorID.
+func (s *CollectLinkIdentityInput) SetVisitorID(val string) {
+	s.VisitorID = val
 }
 
 // SetToken sets the value of Token.
@@ -361,7 +361,7 @@ func (s *CollectTelegramStartLink) SetExpiresAt(val Timestamp) {
 // Ref: #/components/schemas/CollectTelegramStartLinkInput
 type CollectTelegramStartLinkInput struct {
 	// The tracker's id of the visitor the link is for, created when it has not been seen.
-	VisitorId string `json:"visitorId"`
+	VisitorID string `json:"visitorId"`
 	// An identity token: a JWT the site's server signs with HS256 under the workspace's identity secret,
 	// naming the signed-in person's keys (`sub` for the subjectId, `email`, `phone`) and an `exp` at most
 	// a day ahead. A token that does not verify refuses the call with 400. With it the link is for the
@@ -369,9 +369,9 @@ type CollectTelegramStartLinkInput struct {
 	IdentityToken OptNilIdentityToken `json:"identityToken"`
 }
 
-// GetVisitorId returns the value of VisitorId.
-func (s *CollectTelegramStartLinkInput) GetVisitorId() string {
-	return s.VisitorId
+// GetVisitorID returns the value of VisitorID.
+func (s *CollectTelegramStartLinkInput) GetVisitorID() string {
+	return s.VisitorID
 }
 
 // GetIdentityToken returns the value of IdentityToken.
@@ -379,9 +379,9 @@ func (s *CollectTelegramStartLinkInput) GetIdentityToken() OptNilIdentityToken {
 	return s.IdentityToken
 }
 
-// SetVisitorId sets the value of VisitorId.
-func (s *CollectTelegramStartLinkInput) SetVisitorId(val string) {
-	s.VisitorId = val
+// SetVisitorID sets the value of VisitorID.
+func (s *CollectTelegramStartLinkInput) SetVisitorID(val string) {
+	s.VisitorID = val
 }
 
 // SetIdentityToken sets the value of IdentityToken.
@@ -391,7 +391,7 @@ func (s *CollectTelegramStartLinkInput) SetIdentityToken(val OptNilIdentityToken
 
 type EmailAddress string
 
-type EntityId string
+type EntityID string
 
 // One field of the request a problem is about (ADR 0222).
 // Ref: #/components/schemas/FieldProblem
@@ -534,7 +534,7 @@ func (s *FormResponseContext) SetEntryCampaign(val OptFormEntryCampaign) {
 
 type IdentifyPhone string
 
-type IdentifySubjectId string
+type IdentifySubjectID string
 
 type IdentityToken string
 
@@ -542,9 +542,9 @@ type IdentityToken string
 // integration params, an audit diff. One named model, so every surface's Go code has one type for it
 // rather than one per field.
 // Ref: #/components/schemas/JsonObject
-type JsonObject map[string]jx.Raw
+type JSONObject map[string]jx.Raw
 
-func (s *JsonObject) init() JsonObject {
+func (s *JSONObject) init() JSONObject {
 	m := *s
 	if m == nil {
 		m = map[string]jx.Raw{}
@@ -605,35 +605,35 @@ func (s *OnsiteFormObservationDevice) UnmarshalText(data []byte) error {
 // A live form interaction sent only with Tracker consent.
 // Ref: #/components/schemas/OnsiteFormObservationInput
 type OnsiteFormObservationInput struct {
-	FormId    EntityId `json:"formId"`
-	VersionId EntityId `json:"versionId"`
-	VisitorId string   `json:"visitorId"`
+	FormID    EntityID `json:"formId"`
+	VersionID EntityID `json:"versionId"`
+	VisitorID string   `json:"visitorId"`
 	// Generate one ID per observation and reuse it on retries.
-	ClientEventId ClientEventId               `json:"clientEventId"`
+	ClientEventID ClientEventID               `json:"clientEventId"`
 	Kind          OnsiteFormObservationKind   `json:"kind"`
 	Step          OnsiteFormObservationStep   `json:"step"`
 	Device        OnsiteFormObservationDevice `json:"device"`
 	Context       OptFormResponseContext      `json:"context"`
 }
 
-// GetFormId returns the value of FormId.
-func (s *OnsiteFormObservationInput) GetFormId() EntityId {
-	return s.FormId
+// GetFormID returns the value of FormID.
+func (s *OnsiteFormObservationInput) GetFormID() EntityID {
+	return s.FormID
 }
 
-// GetVersionId returns the value of VersionId.
-func (s *OnsiteFormObservationInput) GetVersionId() EntityId {
-	return s.VersionId
+// GetVersionID returns the value of VersionID.
+func (s *OnsiteFormObservationInput) GetVersionID() EntityID {
+	return s.VersionID
 }
 
-// GetVisitorId returns the value of VisitorId.
-func (s *OnsiteFormObservationInput) GetVisitorId() string {
-	return s.VisitorId
+// GetVisitorID returns the value of VisitorID.
+func (s *OnsiteFormObservationInput) GetVisitorID() string {
+	return s.VisitorID
 }
 
-// GetClientEventId returns the value of ClientEventId.
-func (s *OnsiteFormObservationInput) GetClientEventId() ClientEventId {
-	return s.ClientEventId
+// GetClientEventID returns the value of ClientEventID.
+func (s *OnsiteFormObservationInput) GetClientEventID() ClientEventID {
+	return s.ClientEventID
 }
 
 // GetKind returns the value of Kind.
@@ -656,24 +656,24 @@ func (s *OnsiteFormObservationInput) GetContext() OptFormResponseContext {
 	return s.Context
 }
 
-// SetFormId sets the value of FormId.
-func (s *OnsiteFormObservationInput) SetFormId(val EntityId) {
-	s.FormId = val
+// SetFormID sets the value of FormID.
+func (s *OnsiteFormObservationInput) SetFormID(val EntityID) {
+	s.FormID = val
 }
 
-// SetVersionId sets the value of VersionId.
-func (s *OnsiteFormObservationInput) SetVersionId(val EntityId) {
-	s.VersionId = val
+// SetVersionID sets the value of VersionID.
+func (s *OnsiteFormObservationInput) SetVersionID(val EntityID) {
+	s.VersionID = val
 }
 
-// SetVisitorId sets the value of VisitorId.
-func (s *OnsiteFormObservationInput) SetVisitorId(val string) {
-	s.VisitorId = val
+// SetVisitorID sets the value of VisitorID.
+func (s *OnsiteFormObservationInput) SetVisitorID(val string) {
+	s.VisitorID = val
 }
 
-// SetClientEventId sets the value of ClientEventId.
-func (s *OnsiteFormObservationInput) SetClientEventId(val ClientEventId) {
-	s.ClientEventId = val
+// SetClientEventID sets the value of ClientEventID.
+func (s *OnsiteFormObservationInput) SetClientEventID(val ClientEventID) {
+	s.ClientEventID = val
 }
 
 // SetKind sets the value of Kind.
@@ -1164,57 +1164,57 @@ func (o OptNilBrowserTimeZone) Ptr() *BrowserTimeZone {
 	return &v
 }
 
-// NewOptNilClientEventId returns new OptNilClientEventId with value set to v.
-func NewOptNilClientEventId(v ClientEventId) OptNilClientEventId {
-	return OptNilClientEventId{
+// NewOptNilClientEventID returns new OptNilClientEventID with value set to v.
+func NewOptNilClientEventID(v ClientEventID) OptNilClientEventID {
+	return OptNilClientEventID{
 		Value: v,
 		Set:   true,
 	}
 }
 
-// OptNilClientEventId is optional nullable ClientEventId.
-type OptNilClientEventId struct {
-	Value ClientEventId
+// OptNilClientEventID is optional nullable ClientEventID.
+type OptNilClientEventID struct {
+	Value ClientEventID
 	Set   bool
 	Null  bool
 }
 
-// IsSet returns true if OptNilClientEventId was set.
-func (o OptNilClientEventId) IsSet() bool { return o.Set }
+// IsSet returns true if OptNilClientEventID was set.
+func (o OptNilClientEventID) IsSet() bool { return o.Set }
 
 // Reset unsets value.
-func (o *OptNilClientEventId) Reset() {
-	var v ClientEventId
+func (o *OptNilClientEventID) Reset() {
+	var v ClientEventID
 	o.Value = v
 	o.Set = false
 	o.Null = false
 }
 
 // SetTo sets value to v.
-func (o *OptNilClientEventId) SetTo(v ClientEventId) {
+func (o *OptNilClientEventID) SetTo(v ClientEventID) {
 	o.Set = true
 	o.Null = false
 	o.Value = v
 }
 
 // IsNull returns true if value is Null.
-func (o OptNilClientEventId) IsNull() bool { return o.Null }
+func (o OptNilClientEventID) IsNull() bool { return o.Null }
 
 // SetToNull sets value to null.
-func (o *OptNilClientEventId) SetToNull() {
+func (o *OptNilClientEventID) SetToNull() {
 	o.Set = true
 	o.Null = true
-	var v ClientEventId
+	var v ClientEventID
 	o.Value = v
 }
 
 // IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
-func (o OptNilClientEventId) IsEmpty() bool {
+func (o OptNilClientEventID) IsEmpty() bool {
 	return !o.Set && !o.Null
 }
 
 // Get returns value and boolean that denotes whether value was set.
-func (o OptNilClientEventId) Get() (v ClientEventId, ok bool) {
+func (o OptNilClientEventID) Get() (v ClientEventID, ok bool) {
 	if o.Null {
 		return v, false
 	}
@@ -1225,29 +1225,29 @@ func (o OptNilClientEventId) Get() (v ClientEventId, ok bool) {
 }
 
 // Or returns value if set, or given parameter if does not.
-func (o OptNilClientEventId) Or(d ClientEventId) ClientEventId {
+func (o OptNilClientEventID) Or(d ClientEventID) ClientEventID {
 	if v, ok := o.Get(); ok {
 		return v
 	}
 	return d
 }
 
-// NewOptNilClientEventIdFromPtr returns new OptNilClientEventId with value set to *v.
+// NewOptNilClientEventIDFromPtr returns new OptNilClientEventID with value set to *v.
 //
 // A nil v is an explicit null: the result is set and null. Use the zero
-// OptNilClientEventId for a value omitted from the payload.
-func NewOptNilClientEventIdFromPtr(v *ClientEventId) OptNilClientEventId {
+// OptNilClientEventID for a value omitted from the payload.
+func NewOptNilClientEventIDFromPtr(v *ClientEventID) OptNilClientEventID {
 	if v == nil {
-		return OptNilClientEventId{
+		return OptNilClientEventID{
 			Set:  true,
 			Null: true,
 		}
 	}
-	return NewOptNilClientEventId(*v)
+	return NewOptNilClientEventID(*v)
 }
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
-func (o OptNilClientEventId) Ptr() *ClientEventId {
+func (o OptNilClientEventID) Ptr() *ClientEventID {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -1528,57 +1528,57 @@ func (o OptNilIdentifyPhone) Ptr() *IdentifyPhone {
 	return &v
 }
 
-// NewOptNilIdentifySubjectId returns new OptNilIdentifySubjectId with value set to v.
-func NewOptNilIdentifySubjectId(v IdentifySubjectId) OptNilIdentifySubjectId {
-	return OptNilIdentifySubjectId{
+// NewOptNilIdentifySubjectID returns new OptNilIdentifySubjectID with value set to v.
+func NewOptNilIdentifySubjectID(v IdentifySubjectID) OptNilIdentifySubjectID {
+	return OptNilIdentifySubjectID{
 		Value: v,
 		Set:   true,
 	}
 }
 
-// OptNilIdentifySubjectId is optional nullable IdentifySubjectId.
-type OptNilIdentifySubjectId struct {
-	Value IdentifySubjectId
+// OptNilIdentifySubjectID is optional nullable IdentifySubjectID.
+type OptNilIdentifySubjectID struct {
+	Value IdentifySubjectID
 	Set   bool
 	Null  bool
 }
 
-// IsSet returns true if OptNilIdentifySubjectId was set.
-func (o OptNilIdentifySubjectId) IsSet() bool { return o.Set }
+// IsSet returns true if OptNilIdentifySubjectID was set.
+func (o OptNilIdentifySubjectID) IsSet() bool { return o.Set }
 
 // Reset unsets value.
-func (o *OptNilIdentifySubjectId) Reset() {
-	var v IdentifySubjectId
+func (o *OptNilIdentifySubjectID) Reset() {
+	var v IdentifySubjectID
 	o.Value = v
 	o.Set = false
 	o.Null = false
 }
 
 // SetTo sets value to v.
-func (o *OptNilIdentifySubjectId) SetTo(v IdentifySubjectId) {
+func (o *OptNilIdentifySubjectID) SetTo(v IdentifySubjectID) {
 	o.Set = true
 	o.Null = false
 	o.Value = v
 }
 
 // IsNull returns true if value is Null.
-func (o OptNilIdentifySubjectId) IsNull() bool { return o.Null }
+func (o OptNilIdentifySubjectID) IsNull() bool { return o.Null }
 
 // SetToNull sets value to null.
-func (o *OptNilIdentifySubjectId) SetToNull() {
+func (o *OptNilIdentifySubjectID) SetToNull() {
 	o.Set = true
 	o.Null = true
-	var v IdentifySubjectId
+	var v IdentifySubjectID
 	o.Value = v
 }
 
 // IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
-func (o OptNilIdentifySubjectId) IsEmpty() bool {
+func (o OptNilIdentifySubjectID) IsEmpty() bool {
 	return !o.Set && !o.Null
 }
 
 // Get returns value and boolean that denotes whether value was set.
-func (o OptNilIdentifySubjectId) Get() (v IdentifySubjectId, ok bool) {
+func (o OptNilIdentifySubjectID) Get() (v IdentifySubjectID, ok bool) {
 	if o.Null {
 		return v, false
 	}
@@ -1589,29 +1589,29 @@ func (o OptNilIdentifySubjectId) Get() (v IdentifySubjectId, ok bool) {
 }
 
 // Or returns value if set, or given parameter if does not.
-func (o OptNilIdentifySubjectId) Or(d IdentifySubjectId) IdentifySubjectId {
+func (o OptNilIdentifySubjectID) Or(d IdentifySubjectID) IdentifySubjectID {
 	if v, ok := o.Get(); ok {
 		return v
 	}
 	return d
 }
 
-// NewOptNilIdentifySubjectIdFromPtr returns new OptNilIdentifySubjectId with value set to *v.
+// NewOptNilIdentifySubjectIDFromPtr returns new OptNilIdentifySubjectID with value set to *v.
 //
 // A nil v is an explicit null: the result is set and null. Use the zero
-// OptNilIdentifySubjectId for a value omitted from the payload.
-func NewOptNilIdentifySubjectIdFromPtr(v *IdentifySubjectId) OptNilIdentifySubjectId {
+// OptNilIdentifySubjectID for a value omitted from the payload.
+func NewOptNilIdentifySubjectIDFromPtr(v *IdentifySubjectID) OptNilIdentifySubjectID {
 	if v == nil {
-		return OptNilIdentifySubjectId{
+		return OptNilIdentifySubjectID{
 			Set:  true,
 			Null: true,
 		}
 	}
-	return NewOptNilIdentifySubjectId(*v)
+	return NewOptNilIdentifySubjectID(*v)
 }
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
-func (o OptNilIdentifySubjectId) Ptr() *IdentifySubjectId {
+func (o OptNilIdentifySubjectID) Ptr() *IdentifySubjectID {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -1710,57 +1710,57 @@ func (o OptNilIdentityToken) Ptr() *IdentityToken {
 	return &v
 }
 
-// NewOptNilJsonObject returns new OptNilJsonObject with value set to v.
-func NewOptNilJsonObject(v JsonObject) OptNilJsonObject {
-	return OptNilJsonObject{
+// NewOptNilJSONObject returns new OptNilJSONObject with value set to v.
+func NewOptNilJSONObject(v JSONObject) OptNilJSONObject {
+	return OptNilJSONObject{
 		Value: v,
 		Set:   true,
 	}
 }
 
-// OptNilJsonObject is optional nullable JsonObject.
-type OptNilJsonObject struct {
-	Value JsonObject
+// OptNilJSONObject is optional nullable JSONObject.
+type OptNilJSONObject struct {
+	Value JSONObject
 	Set   bool
 	Null  bool
 }
 
-// IsSet returns true if OptNilJsonObject was set.
-func (o OptNilJsonObject) IsSet() bool { return o.Set }
+// IsSet returns true if OptNilJSONObject was set.
+func (o OptNilJSONObject) IsSet() bool { return o.Set }
 
 // Reset unsets value.
-func (o *OptNilJsonObject) Reset() {
-	var v JsonObject
+func (o *OptNilJSONObject) Reset() {
+	var v JSONObject
 	o.Value = v
 	o.Set = false
 	o.Null = false
 }
 
 // SetTo sets value to v.
-func (o *OptNilJsonObject) SetTo(v JsonObject) {
+func (o *OptNilJSONObject) SetTo(v JSONObject) {
 	o.Set = true
 	o.Null = false
 	o.Value = v
 }
 
 // IsNull returns true if value is Null.
-func (o OptNilJsonObject) IsNull() bool { return o.Null }
+func (o OptNilJSONObject) IsNull() bool { return o.Null }
 
 // SetToNull sets value to null.
-func (o *OptNilJsonObject) SetToNull() {
+func (o *OptNilJSONObject) SetToNull() {
 	o.Set = true
 	o.Null = true
-	var v JsonObject
+	var v JSONObject
 	o.Value = v
 }
 
 // IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
-func (o OptNilJsonObject) IsEmpty() bool {
+func (o OptNilJSONObject) IsEmpty() bool {
 	return !o.Set && !o.Null
 }
 
 // Get returns value and boolean that denotes whether value was set.
-func (o OptNilJsonObject) Get() (v JsonObject, ok bool) {
+func (o OptNilJSONObject) Get() (v JSONObject, ok bool) {
 	if o.Null {
 		return v, false
 	}
@@ -1771,29 +1771,29 @@ func (o OptNilJsonObject) Get() (v JsonObject, ok bool) {
 }
 
 // Or returns value if set, or given parameter if does not.
-func (o OptNilJsonObject) Or(d JsonObject) JsonObject {
+func (o OptNilJSONObject) Or(d JSONObject) JSONObject {
 	if v, ok := o.Get(); ok {
 		return v
 	}
 	return d
 }
 
-// NewOptNilJsonObjectFromPtr returns new OptNilJsonObject with value set to *v.
+// NewOptNilJSONObjectFromPtr returns new OptNilJSONObject with value set to *v.
 //
 // A nil v is an explicit null: the result is set and null. Use the zero
-// OptNilJsonObject for a value omitted from the payload.
-func NewOptNilJsonObjectFromPtr(v *JsonObject) OptNilJsonObject {
+// OptNilJSONObject for a value omitted from the payload.
+func NewOptNilJSONObjectFromPtr(v *JSONObject) OptNilJSONObject {
 	if v == nil {
-		return OptNilJsonObject{
+		return OptNilJSONObject{
 			Set:  true,
 			Null: true,
 		}
 	}
-	return NewOptNilJsonObject(*v)
+	return NewOptNilJSONObject(*v)
 }
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
-func (o OptNilJsonObject) Ptr() *JsonObject {
+func (o OptNilJSONObject) Ptr() *JSONObject {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -2422,7 +2422,7 @@ type ProblemDebug struct {
 	// The goroutine stack of a panic; absent for an error a handler returned.
 	Stack OptString `json:"stack"`
 	// The request id the server log carries for this request.
-	RequestId OptString `json:"requestId"`
+	RequestID OptString `json:"requestId"`
 	// The HTTP method of the failed request.
 	Method string `json:"method"`
 	// The path of the failed request.
@@ -2439,9 +2439,9 @@ func (s *ProblemDebug) GetStack() OptString {
 	return s.Stack
 }
 
-// GetRequestId returns the value of RequestId.
-func (s *ProblemDebug) GetRequestId() OptString {
-	return s.RequestId
+// GetRequestID returns the value of RequestID.
+func (s *ProblemDebug) GetRequestID() OptString {
+	return s.RequestID
 }
 
 // GetMethod returns the value of Method.
@@ -2464,9 +2464,9 @@ func (s *ProblemDebug) SetStack(val OptString) {
 	s.Stack = val
 }
 
-// SetRequestId sets the value of RequestId.
-func (s *ProblemDebug) SetRequestId(val OptString) {
-	s.RequestId = val
+// SetRequestID sets the value of RequestID.
+func (s *ProblemDebug) SetRequestID(val OptString) {
+	s.RequestID = val
 }
 
 // SetMethod sets the value of Method.
@@ -2708,13 +2708,13 @@ func (s *ProblemDetailsStatusCodeWithHeaders) SetResponse(val ProblemDetails) {
 // Ref: #/components/schemas/SoleOwnedWorkspace
 type SoleOwnedWorkspace struct {
 	// The Workspace id.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// Display name.
 	Name string `json:"name"`
 }
 
 // GetID returns the value of ID.
-func (s *SoleOwnedWorkspace) GetID() EntityId {
+func (s *SoleOwnedWorkspace) GetID() EntityID {
 	return s.ID
 }
 
@@ -2724,7 +2724,7 @@ func (s *SoleOwnedWorkspace) GetName() string {
 }
 
 // SetID sets the value of ID.
-func (s *SoleOwnedWorkspace) SetID(val EntityId) {
+func (s *SoleOwnedWorkspace) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -2741,7 +2741,7 @@ type UsedBy struct {
 	// What kind of row it is.
 	Kind UsedByKind `json:"kind"`
 	// Its id.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// Its name.
 	Name string `json:"name"`
 	// How many rows the entry stands for; absent means one. An `enrollment` entry names the Automation
@@ -2755,7 +2755,7 @@ func (s *UsedBy) GetKind() UsedByKind {
 }
 
 // GetID returns the value of ID.
-func (s *UsedBy) GetID() EntityId {
+func (s *UsedBy) GetID() EntityID {
 	return s.ID
 }
 
@@ -2775,7 +2775,7 @@ func (s *UsedBy) SetKind(val UsedByKind) {
 }
 
 // SetID sets the value of ID.
-func (s *UsedBy) SetID(val EntityId) {
+func (s *UsedBy) SetID(val EntityID) {
 	s.ID = val
 }
 

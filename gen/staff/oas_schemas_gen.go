@@ -14,34 +14,34 @@ func (s *ProblemDetailsStatusCodeWithHeaders) Error() string {
 	return fmt.Sprintf("code %d: %+v", s.StatusCode, s.Response)
 }
 
-type ApiKeyAuth struct {
+type APIKeyAuth struct {
 	APIKey string
 	Roles  []string
 }
 
 // GetAPIKey returns the value of APIKey.
-func (s *ApiKeyAuth) GetAPIKey() string {
+func (s *APIKeyAuth) GetAPIKey() string {
 	return s.APIKey
 }
 
 // GetRoles returns the value of Roles.
-func (s *ApiKeyAuth) GetRoles() []string {
+func (s *APIKeyAuth) GetRoles() []string {
 	return s.Roles
 }
 
 // SetAPIKey sets the value of APIKey.
-func (s *ApiKeyAuth) SetAPIKey(val string) {
+func (s *APIKeyAuth) SetAPIKey(val string) {
 	s.APIKey = val
 }
 
 // SetRoles sets the value of Roles.
-func (s *ApiKeyAuth) SetRoles(val []string) {
+func (s *APIKeyAuth) SetRoles(val []string) {
 	s.Roles = val
 }
 
 type EmailAddress string
 
-type EntityId string
+type EntityID string
 
 // One field of the request a problem is about (ADR 0222).
 // Ref: #/components/schemas/FieldProblem
@@ -223,9 +223,9 @@ func (s *InstanceAuditAction) UnmarshalText(data []byte) error {
 // integration params, an audit diff. One named model, so every surface's Go code has one type for it
 // rather than one per field.
 // Ref: #/components/schemas/JsonObject
-type JsonObject map[string]jx.Raw
+type JSONObject map[string]jx.Raw
 
-func (s *JsonObject) init() JsonObject {
+func (s *JSONObject) init() JSONObject {
 	m := *s
 	if m == nil {
 		m = map[string]jx.Raw{}
@@ -1553,7 +1553,7 @@ type ProblemDebug struct {
 	// The goroutine stack of a panic; absent for an error a handler returned.
 	Stack OptString `json:"stack"`
 	// The request id the server log carries for this request.
-	RequestId OptString `json:"requestId"`
+	RequestID OptString `json:"requestId"`
 	// The HTTP method of the failed request.
 	Method string `json:"method"`
 	// The path of the failed request.
@@ -1570,9 +1570,9 @@ func (s *ProblemDebug) GetStack() OptString {
 	return s.Stack
 }
 
-// GetRequestId returns the value of RequestId.
-func (s *ProblemDebug) GetRequestId() OptString {
-	return s.RequestId
+// GetRequestID returns the value of RequestID.
+func (s *ProblemDebug) GetRequestID() OptString {
+	return s.RequestID
 }
 
 // GetMethod returns the value of Method.
@@ -1595,9 +1595,9 @@ func (s *ProblemDebug) SetStack(val OptString) {
 	s.Stack = val
 }
 
-// SetRequestId sets the value of RequestId.
-func (s *ProblemDebug) SetRequestId(val OptString) {
-	s.RequestId = val
+// SetRequestID sets the value of RequestID.
+func (s *ProblemDebug) SetRequestID(val OptString) {
+	s.RequestID = val
 }
 
 // SetMethod sets the value of Method.
@@ -1893,13 +1893,13 @@ type SignupItemTitle string
 // Ref: #/components/schemas/SoleOwnedWorkspace
 type SoleOwnedWorkspace struct {
 	// The Workspace id.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// Display name.
 	Name string `json:"name"`
 }
 
 // GetID returns the value of ID.
-func (s *SoleOwnedWorkspace) GetID() EntityId {
+func (s *SoleOwnedWorkspace) GetID() EntityID {
 	return s.ID
 }
 
@@ -1909,7 +1909,7 @@ func (s *SoleOwnedWorkspace) GetName() string {
 }
 
 // SetID sets the value of ID.
-func (s *SoleOwnedWorkspace) SetID(val EntityId) {
+func (s *SoleOwnedWorkspace) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -2017,28 +2017,28 @@ func (s *StaffActivityDestination) SetWorkspace(val OptStaffActivityWorkspace) {
 // A Staff member's choice of Workspace.
 // Ref: #/components/schemas/StaffActivityDestinationInput
 type StaffActivityDestinationInput struct {
-	WorkspaceId EntityId `json:"workspaceId"`
+	WorkspaceID EntityID `json:"workspaceId"`
 }
 
-// GetWorkspaceId returns the value of WorkspaceId.
-func (s *StaffActivityDestinationInput) GetWorkspaceId() EntityId {
-	return s.WorkspaceId
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *StaffActivityDestinationInput) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
 }
 
-// SetWorkspaceId sets the value of WorkspaceId.
-func (s *StaffActivityDestinationInput) SetWorkspaceId(val EntityId) {
-	s.WorkspaceId = val
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *StaffActivityDestinationInput) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
 }
 
 // A live Workspace that can receive Instance activity Events.
 // Ref: #/components/schemas/StaffActivityWorkspace
 type StaffActivityWorkspace struct {
-	ID   EntityId `json:"id"`
+	ID   EntityID `json:"id"`
 	Name string   `json:"name"`
 }
 
 // GetID returns the value of ID.
-func (s *StaffActivityWorkspace) GetID() EntityId {
+func (s *StaffActivityWorkspace) GetID() EntityID {
 	return s.ID
 }
 
@@ -2048,7 +2048,7 @@ func (s *StaffActivityWorkspace) GetName() string {
 }
 
 // SetID sets the value of ID.
-func (s *StaffActivityWorkspace) SetID(val EntityId) {
+func (s *StaffActivityWorkspace) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -2292,7 +2292,7 @@ func (s *StaffInstanceAuditEntryList) SetNextCursor(val NilString) {
 // Ref: #/components/schemas/StaffInstanceAuditEntryResource
 type StaffInstanceAuditEntryResource struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// When the change was made.
 	OccurredAt Timestamp `json:"occurredAt"`
 	// The Staff member who made it, absent for a change the Instance made itself.
@@ -2301,11 +2301,11 @@ type StaffInstanceAuditEntryResource struct {
 	Action InstanceAuditAction `json:"action"`
 	// The old (`from`) and the new (`to`) value of each changed field; `from` is absent where there was no
 	// value, `to` where it was cleared.
-	Diff JsonObject `json:"diff"`
+	Diff JSONObject `json:"diff"`
 }
 
 // GetID returns the value of ID.
-func (s *StaffInstanceAuditEntryResource) GetID() EntityId {
+func (s *StaffInstanceAuditEntryResource) GetID() EntityID {
 	return s.ID
 }
 
@@ -2325,12 +2325,12 @@ func (s *StaffInstanceAuditEntryResource) GetAction() InstanceAuditAction {
 }
 
 // GetDiff returns the value of Diff.
-func (s *StaffInstanceAuditEntryResource) GetDiff() JsonObject {
+func (s *StaffInstanceAuditEntryResource) GetDiff() JSONObject {
 	return s.Diff
 }
 
 // SetID sets the value of ID.
-func (s *StaffInstanceAuditEntryResource) SetID(val EntityId) {
+func (s *StaffInstanceAuditEntryResource) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -2350,7 +2350,7 @@ func (s *StaffInstanceAuditEntryResource) SetAction(val InstanceAuditAction) {
 }
 
 // SetDiff sets the value of Diff.
-func (s *StaffInstanceAuditEntryResource) SetDiff(val JsonObject) {
+func (s *StaffInstanceAuditEntryResource) SetDiff(val JSONObject) {
 	s.Diff = val
 }
 
@@ -2469,7 +2469,7 @@ type StaffInstanceState struct {
 	// release or in the saas Mode, which makes no Release check.
 	LatestRelease OptString `json:"latestRelease"`
 	// The page that documents the schema of the Telemetry report.
-	TelemetrySchemaUrl string `json:"telemetrySchemaUrl"`
+	TelemetrySchemaURL string `json:"telemetrySchemaUrl"`
 	// The Send cap every new Workspace starts with; absent on an Instance that has no Send caps.
 	DefaultSendCap OptStaffDefaultSendCap `json:"defaultSendCap"`
 	// Whether a person can sign up with a password (ADR 0237).
@@ -2491,9 +2491,9 @@ func (s *StaffInstanceState) GetLatestRelease() OptString {
 	return s.LatestRelease
 }
 
-// GetTelemetrySchemaUrl returns the value of TelemetrySchemaUrl.
-func (s *StaffInstanceState) GetTelemetrySchemaUrl() string {
-	return s.TelemetrySchemaUrl
+// GetTelemetrySchemaURL returns the value of TelemetrySchemaURL.
+func (s *StaffInstanceState) GetTelemetrySchemaURL() string {
+	return s.TelemetrySchemaURL
 }
 
 // GetDefaultSendCap returns the value of DefaultSendCap.
@@ -2521,9 +2521,9 @@ func (s *StaffInstanceState) SetLatestRelease(val OptString) {
 	s.LatestRelease = val
 }
 
-// SetTelemetrySchemaUrl sets the value of TelemetrySchemaUrl.
-func (s *StaffInstanceState) SetTelemetrySchemaUrl(val string) {
-	s.TelemetrySchemaUrl = val
+// SetTelemetrySchemaURL sets the value of TelemetrySchemaURL.
+func (s *StaffInstanceState) SetTelemetrySchemaURL(val string) {
+	s.TelemetrySchemaURL = val
 }
 
 // SetDefaultSendCap sets the value of DefaultSendCap.
@@ -2807,7 +2807,7 @@ type StaffInvitationIssued struct {
 	Invitation StaffInvitationResource `json:"invitation"`
 	Delivery   StaffInvitationDelivery `json:"delivery"`
 	// Available only in this response when Staff must deliver the link directly.
-	ActivationUrl OptString `json:"activationUrl"`
+	ActivationURL OptString `json:"activationUrl"`
 }
 
 // GetInvitation returns the value of Invitation.
@@ -2820,9 +2820,9 @@ func (s *StaffInvitationIssued) GetDelivery() StaffInvitationDelivery {
 	return s.Delivery
 }
 
-// GetActivationUrl returns the value of ActivationUrl.
-func (s *StaffInvitationIssued) GetActivationUrl() OptString {
-	return s.ActivationUrl
+// GetActivationURL returns the value of ActivationURL.
+func (s *StaffInvitationIssued) GetActivationURL() OptString {
+	return s.ActivationURL
 }
 
 // SetInvitation sets the value of Invitation.
@@ -2835,9 +2835,9 @@ func (s *StaffInvitationIssued) SetDelivery(val StaffInvitationDelivery) {
 	s.Delivery = val
 }
 
-// SetActivationUrl sets the value of ActivationUrl.
-func (s *StaffInvitationIssued) SetActivationUrl(val OptString) {
-	s.ActivationUrl = val
+// SetActivationURL sets the value of ActivationURL.
+func (s *StaffInvitationIssued) SetActivationURL(val OptString) {
+	s.ActivationURL = val
 }
 
 // Ref: #/components/schemas/StaffInvitationLinkInput
@@ -2888,7 +2888,7 @@ func (s *StaffInvitationRecipient) SetEmail(val EmailAddress) {
 // A pending Staff invitation, including invitations that expired before activation.
 // Ref: #/components/schemas/StaffInvitationResource
 type StaffInvitationResource struct {
-	ID            EntityId                     `json:"id"`
+	ID            EntityID                     `json:"id"`
 	Email         EmailAddress                 `json:"email"`
 	Permissions   []StaffPermission            `json:"permissions"`
 	ExpiresAt     Timestamp                    `json:"expiresAt"`
@@ -2896,7 +2896,7 @@ type StaffInvitationResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *StaffInvitationResource) GetID() EntityId {
+func (s *StaffInvitationResource) GetID() EntityID {
 	return s.ID
 }
 
@@ -2921,7 +2921,7 @@ func (s *StaffInvitationResource) GetDeliveryState() StaffInvitationDeliveryStat
 }
 
 // SetID sets the value of ID.
-func (s *StaffInvitationResource) SetID(val EntityId) {
+func (s *StaffInvitationResource) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -2951,7 +2951,7 @@ type StaffInvitationsCancelNoContent struct{}
 // A job in the Instance queue, without its payload or diagnostics.
 // Ref: #/components/schemas/StaffJob
 type StaffJob struct {
-	ID          EntityId      `json:"id"`
+	ID          EntityID      `json:"id"`
 	Kind        string        `json:"kind"`
 	Queue       string        `json:"queue"`
 	State       StaffJobState `json:"state"`
@@ -2961,7 +2961,7 @@ type StaffJob struct {
 }
 
 // GetID returns the value of ID.
-func (s *StaffJob) GetID() EntityId {
+func (s *StaffJob) GetID() EntityID {
 	return s.ID
 }
 
@@ -2996,7 +2996,7 @@ func (s *StaffJob) GetScheduledAt() Timestamp {
 }
 
 // SetID sets the value of ID.
-func (s *StaffJob) SetID(val EntityId) {
+func (s *StaffJob) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -3535,7 +3535,7 @@ func (s *StaffMeReplaceAuthenticatorNoContent) SetSetCookie(val string) {
 // Ref: #/components/schemas/StaffMeResource
 type StaffMeResource struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// Login email.
 	Email       EmailAddress      `json:"email"`
 	Permissions []StaffPermission `json:"permissions"`
@@ -3544,7 +3544,7 @@ type StaffMeResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *StaffMeResource) GetID() EntityId {
+func (s *StaffMeResource) GetID() EntityID {
 	return s.ID
 }
 
@@ -3564,7 +3564,7 @@ func (s *StaffMeResource) GetTotpConfirmedAt() OptTimestamp {
 }
 
 // SetID sets the value of ID.
-func (s *StaffMeResource) SetID(val EntityId) {
+func (s *StaffMeResource) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -3602,7 +3602,7 @@ func (s *StaffMemberList) SetItems(val []StaffMemberResource) {
 // Ref: #/components/schemas/StaffMemberResource
 type StaffMemberResource struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// Login email.
 	Email       EmailAddress      `json:"email"`
 	Permissions []StaffPermission `json:"permissions"`
@@ -3610,7 +3610,7 @@ type StaffMemberResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *StaffMemberResource) GetID() EntityId {
+func (s *StaffMemberResource) GetID() EntityID {
 	return s.ID
 }
 
@@ -3630,7 +3630,7 @@ func (s *StaffMemberResource) GetDisabledAt() OptTimestamp {
 }
 
 // SetID sets the value of ID.
-func (s *StaffMemberResource) SetID(val EntityId) {
+func (s *StaffMemberResource) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -3939,13 +3939,13 @@ func (s *StaffReplaceAuthenticatorInput) SetNewCode(val string) {
 // Ref: #/components/schemas/StaffResource
 type StaffResource struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// Login email.
 	Email EmailAddress `json:"email"`
 }
 
 // GetID returns the value of ID.
-func (s *StaffResource) GetID() EntityId {
+func (s *StaffResource) GetID() EntityID {
 	return s.ID
 }
 
@@ -3955,7 +3955,7 @@ func (s *StaffResource) GetEmail() EmailAddress {
 }
 
 // SetID sets the value of ID.
-func (s *StaffResource) SetID(val EntityId) {
+func (s *StaffResource) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -4120,16 +4120,16 @@ func (s *StaffSignupItemList) SetItems(val []StaffSignupItemResource) {
 // The new order of the sign-up form: the id of every Sign-up item that is not deleted, each once.
 // Ref: #/components/schemas/StaffSignupItemOrder
 type StaffSignupItemOrder struct {
-	Ids []EntityId `json:"ids"`
+	Ids []EntityID `json:"ids"`
 }
 
 // GetIds returns the value of Ids.
-func (s *StaffSignupItemOrder) GetIds() []EntityId {
+func (s *StaffSignupItemOrder) GetIds() []EntityID {
 	return s.Ids
 }
 
 // SetIds sets the value of Ids.
-func (s *StaffSignupItemOrder) SetIds(val []EntityId) {
+func (s *StaffSignupItemOrder) SetIds(val []EntityID) {
 	s.Ids = val
 }
 
@@ -4137,7 +4137,7 @@ func (s *StaffSignupItemOrder) SetIds(val []EntityId) {
 // Ref: #/components/schemas/StaffSignupItemResource
 type StaffSignupItemResource struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// The item's key: its Legal document's public page is served under it.
 	Key SignupItemKey `json:"key"`
 	// What the sign-up form shows.
@@ -4161,7 +4161,7 @@ type StaffSignupItemResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *StaffSignupItemResource) GetID() EntityId {
+func (s *StaffSignupItemResource) GetID() EntityID {
 	return s.ID
 }
 
@@ -4211,7 +4211,7 @@ func (s *StaffSignupItemResource) GetCreatedAt() Timestamp {
 }
 
 // SetID sets the value of ID.
-func (s *StaffSignupItemResource) SetID(val EntityId) {
+func (s *StaffSignupItemResource) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -4301,7 +4301,7 @@ type UsedBy struct {
 	// What kind of row it is.
 	Kind UsedByKind `json:"kind"`
 	// Its id.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// Its name.
 	Name string `json:"name"`
 	// How many rows the entry stands for; absent means one. An `enrollment` entry names the Automation
@@ -4315,7 +4315,7 @@ func (s *UsedBy) GetKind() UsedByKind {
 }
 
 // GetID returns the value of ID.
-func (s *UsedBy) GetID() EntityId {
+func (s *UsedBy) GetID() EntityID {
 	return s.ID
 }
 
@@ -4335,7 +4335,7 @@ func (s *UsedBy) SetKind(val UsedByKind) {
 }
 
 // SetID sets the value of ID.
-func (s *UsedBy) SetID(val EntityId) {
+func (s *UsedBy) SetID(val EntityID) {
 	s.ID = val
 }
 

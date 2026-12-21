@@ -29,7 +29,7 @@ import (
 
 // entriesNamed works the audit jobs and returns the entries of
 // one action as the Workspace's owner sees them, newest first.
-func entriesNamed(t *testing.T, env *testhelper.TestEnv, ownerEmail string, workspaceID siteapi.EntityId, action string) []siteapi.AuditEntryResource {
+func entriesNamed(t *testing.T, env *testhelper.TestEnv, ownerEmail string, workspaceID siteapi.EntityID, action string) []siteapi.AuditEntryResource {
 	t.Helper()
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 	var out []siteapi.AuditEntryResource
@@ -53,11 +53,11 @@ func TestAuditInvitationCreateAndRevokeAreRecorded(t *testing.T) {
 
 	res, err := owner.SiteInvitationsCreate(ctx,
 		&siteapi.SiteCreateInvitationInput{Emails: []siteapi.SiteInvitationAddress{"newbie@acme.test"}, Role: siteapi.SiteInvitableRoleAdmin},
-		siteapi.SiteInvitationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+		siteapi.SiteInvitationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 	created := res.Invitations[0]
 
-	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), events.ActionInvitationCreate)
+	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), events.ActionInvitationCreate)
 	gotTargets := auditTargetIDs(got)
 	require.Equal(t, []string{string(created.Resource.ID)}, gotTargets)
 	e := got[0]
@@ -69,12 +69,12 @@ func TestAuditInvitationCreateAndRevokeAreRecorded(t *testing.T) {
 	diff, err := json.Marshal(e.Diff.Value)
 	require.NoError(t, err)
 	assert.JSONEq(t, `{"role":{"to":"admin"}}`, string(diff))
-	assert.NotContains(t, string(diff), created.InviteUrl, "the link is a credential and never logged")
+	assert.NotContains(t, string(diff), created.InviteURL, "the link is a credential and never logged")
 
-	err = owner.SiteInvitationsDelete(ctx, siteapi.SiteInvitationsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), InvitationId: created.Resource.ID})
+	err = owner.SiteInvitationsDelete(ctx, siteapi.SiteInvitationsDeleteParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), InvitationID: created.Resource.ID})
 	require.NoError(t, err)
 
-	revoked := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), events.ActionInvitationRevoke)
+	revoked := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), events.ActionInvitationRevoke)
 	revokedTargets := auditTargetIDs(revoked)
 	require.Equal(t, []string{string(created.Resource.ID)}, revokedTargets)
 	assert.True(t, revoked[0].Target.Name.Null)
@@ -88,13 +88,13 @@ func TestAuditInvitationAcceptIsAttributedToTheNewMember(t *testing.T) {
 		siteapi.SitePublicInvitationsAcceptParams{Token: "inv_fixture_token_acme"})
 	require.NoError(t, err)
 
-	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), events.ActionInvitationAccept)
+	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), events.ActionInvitationAccept)
 	gotTargets := auditTargetIDs(got)
 	require.Equal(t, []string{testhelper.ID(fixtures.InvitationAcmePendingID)}, gotTargets)
 	assert.Equal(t, siteapi.AuditActorKindUser, got[0].Actor.Kind)
 	assert.Equal(t, "Ivy", got[0].Actor.Name.Value)
 	assert.Equal(t, "Ivy", got[0].Target.Name.Value, "named by the name the new member gave, not the address")
-	globex := entriesNamed(t, env, fixtures.OwnerJaneEmail, testhelper.EID[siteapi.EntityId](fixtures.GlobexID), events.ActionInvitationAccept)
+	globex := entriesNamed(t, env, fixtures.OwnerJaneEmail, testhelper.EID[siteapi.EntityID](fixtures.GlobexID), events.ActionInvitationAccept)
 	assert.Empty(t, globex, "only the inviting Workspace")
 }
 
@@ -107,8 +107,8 @@ func TestAuditLoginDuplicatesIntoEachOfTheUsersWorkspacesOnly(t *testing.T) {
 	failedLogin := loginStatus(t, env, fixtures.OwnerJohnEmail, "wrong")
 	require.Equal(t, 401, failedLogin, "a failed login is not recorded")
 
-	acme := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), events.ActionUserLogin)
-	globex := entriesNamed(t, env, fixtures.OwnerJaneEmail, testhelper.EID[siteapi.EntityId](fixtures.GlobexID), events.ActionUserLogin)
+	acme := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), events.ActionUserLogin)
+	globex := entriesNamed(t, env, fixtures.OwnerJaneEmail, testhelper.EID[siteapi.EntityID](fixtures.GlobexID), events.ActionUserLogin)
 	acmeTargets := auditTargetIDs(acme)
 	require.Equal(t, []string{testhelper.ID(fixtures.MemberMaryID)}, acmeTargets)
 	globexTargets := auditTargetIDs(globex)
@@ -122,10 +122,10 @@ func TestAuditLoginDuplicatesIntoEachOfTheUsersWorkspacesOnly(t *testing.T) {
 	signUpAndVerify(t, env, "Grace Hopper", "grace@example.com", "grace-password-1") // user.email_verify
 	johnLogin := loginStatus(t, env, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword)
 	require.Equal(t, 200, johnLogin)
-	acmeAfter := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), events.ActionUserLogin)
+	acmeAfter := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), events.ActionUserLogin)
 	acmeAfterTargets := auditTargetIDs(acmeAfter)
 	assert.ElementsMatch(t, []string{testhelper.ID(fixtures.OwnerJohnID), testhelper.ID(fixtures.MemberMaryID)}, acmeAfterTargets)
-	globexAfter := entriesNamed(t, env, fixtures.OwnerJaneEmail, testhelper.EID[siteapi.EntityId](fixtures.GlobexID), events.ActionUserLogin)
+	globexAfter := entriesNamed(t, env, fixtures.OwnerJaneEmail, testhelper.EID[siteapi.EntityID](fixtures.GlobexID), events.ActionUserLogin)
 	assert.Equal(t, globex, globexAfter)
 }
 
@@ -140,8 +140,8 @@ func TestAuditPasswordChangeDuplicatesIntoEachOfTheUsersWorkspaces(t *testing.T)
 	})
 	require.NoError(t, err)
 
-	acme := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), events.ActionUserPasswordChange)
-	globex := entriesNamed(t, env, fixtures.OwnerJaneEmail, testhelper.EID[siteapi.EntityId](fixtures.GlobexID), events.ActionUserPasswordChange)
+	acme := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), events.ActionUserPasswordChange)
+	globex := entriesNamed(t, env, fixtures.OwnerJaneEmail, testhelper.EID[siteapi.EntityID](fixtures.GlobexID), events.ActionUserPasswordChange)
 	acmeTargets := auditTargetIDs(acme)
 	require.Equal(t, []string{testhelper.ID(fixtures.MemberMaryID)}, acmeTargets)
 	globexTargets := auditTargetIDs(globex)
@@ -154,7 +154,7 @@ func TestAuditPasswordChangeDuplicatesIntoEachOfTheUsersWorkspaces(t *testing.T)
 	// A name-only edit is not a password change.
 	_, err = mary.SiteUserUpdateMe(ctx, &siteapi.SiteUpdateMeInput{Name: siteapi.NewOptUserName("Maria")})
 	require.NoError(t, err)
-	afterRename := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), events.ActionUserPasswordChange)
+	afterRename := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), events.ActionUserPasswordChange)
 	assert.Equal(t, acme, afterRename)
 }
 
@@ -168,7 +168,7 @@ func TestAuditPasswordResetIsRecorded(t *testing.T) {
 	err = c.SiteAuthPasswordUpdate(ctx, &siteapi.SiteResetPasswordInput{Token: tokenFromEmail(t, body), Password: "reset-pass-123"})
 	require.NoError(t, err)
 
-	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), events.ActionUserPasswordChange)
+	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), events.ActionUserPasswordChange)
 	gotTargets := auditTargetIDs(got)
 	require.Equal(t, []string{testhelper.ID(fixtures.MemberMaryID)}, gotTargets)
 	assert.Equal(t, "Mary", got[0].Actor.Name.Value)
@@ -186,7 +186,7 @@ func TestAuditStaffSuspensionShowsOnlySphericonStaff(t *testing.T) {
 	require.NoError(t, err)
 
 	for _, action := range []string{events.ActionWorkspaceSuspend, events.ActionWorkspaceUnsuspend} {
-		got := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), action)
+		got := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), action)
 		gotTargets := auditTargetIDs(got)
 		require.Equal(t, []string{testhelper.ID(fixtures.AcmeID)}, gotTargets)
 		assert.Equal(t, siteapi.AuditActorKindStaff, got[0].Actor.Kind)
@@ -207,7 +207,7 @@ func TestAuditAutomaticSuspensionIsAttributedToSystem(t *testing.T) {
 	_, err := testhelper.Module[*suspension.Suspender](env).Suspend(t.Context(), fixtures.AcmeID, suspension.SuspendInput{By: suspension.System, Reason: "complaint rate"})
 	require.NoError(t, err)
 
-	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), events.ActionWorkspaceSuspend)
+	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), events.ActionWorkspaceSuspend)
 	gotTargets := auditTargetIDs(got)
 	require.Equal(t, []string{testhelper.ID(fixtures.AcmeID)}, gotTargets)
 	assert.Equal(t, siteapi.AuditActorKindSystem, got[0].Actor.Kind)
@@ -219,7 +219,7 @@ func TestAuditCLISuspensionShowsSphericonStaff(t *testing.T) {
 	_, err := testhelper.Module[*suspension.Suspender](env).Suspend(t.Context(), fixtures.AcmeID, suspension.SuspendInput{By: suspension.CLI, Reason: "abuse"})
 	require.NoError(t, err)
 
-	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), events.ActionWorkspaceSuspend)
+	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), events.ActionWorkspaceSuspend)
 	gotTargets := auditTargetIDs(got)
 	require.Equal(t, []string{testhelper.ID(fixtures.AcmeID)}, gotTargets)
 	assert.Equal(t, siteapi.AuditActorKindStaff, got[0].Actor.Kind)
@@ -238,7 +238,7 @@ func TestAuditSuspensionNoOpRecordsNothing(t *testing.T) {
 	require.NoError(t, err)
 	require.False(t, changed)
 
-	entries := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), events.ActionWorkspaceSuspend)
+	entries := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), events.ActionWorkspaceSuspend)
 	targets := auditTargetIDs(entries)
 	require.Equal(t, []string{testhelper.ID(fixtures.AcmeID)}, targets)
 	assert.Equal(t, siteapi.AuditActorKindSystem, entries[0].Actor.Kind)
@@ -253,7 +253,7 @@ func walkJoinLink(t *testing.T, env *testhelper.TestEnv, owner *siteapi.Client) 
 	require.NoError(t, signUpErr)
 	verifyJoiner(t, env)
 	// test writes: the revocation is one of the explicit audit paths the test walks
-	err := owner.SiteJoinLinkRevoke(t.Context(), siteapi.SiteJoinLinkRevokeParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	err := owner.SiteJoinLinkRevoke(t.Context(), siteapi.SiteJoinLinkRevokeParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 }
 
@@ -262,7 +262,7 @@ func walkJoinLink(t *testing.T, env *testhelper.TestEnv, owner *siteapi.Client) 
 func deactivateReactivateAndDeleteAcmeAdmin(t *testing.T, owner *siteapi.Client) {
 	t.Helper()
 	ctx := t.Context()
-	admin := siteapi.SiteMembershipsDeactivateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), MembershipId: idStr(fixtures.AcmeAdminMembershipID)}
+	admin := siteapi.SiteMembershipsDeactivateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), MembershipID: idStr(fixtures.AcmeAdminMembershipID)}
 	// test writes: the Deactivation is one of the explicit audit paths the test walks
 	_, err := owner.SiteMembershipsDeactivate(ctx, admin)
 	require.NoError(t, err)
@@ -291,10 +291,10 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	deactivateReactivateAndDeleteAcmeAdmin(t, owner) // membership.deactivate, membership.reactivate, membership.delete
 	created, err := owner.SiteInvitationsCreate(ctx, // invitation.create
 		&siteapi.SiteCreateInvitationInput{Emails: []siteapi.SiteInvitationAddress{"x@acme.test"}, Role: siteapi.SiteInvitableRoleMember},
-		siteapi.SiteInvitationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+		siteapi.SiteInvitationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 	err = owner.SiteInvitationsDelete(ctx, siteapi.SiteInvitationsDeleteParams{ // invitation.revoke
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), InvitationId: created.Invitations[0].Resource.ID})
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), InvitationID: created.Invitations[0].Resource.ID})
 	require.NoError(t, err)
 	err = env.SiteAnonymous(t).SitePublicInvitationsAccept(ctx, // invitation.accept
 		&siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName("Ivy"), Password: siteapi.NewOptString("ivy-password-1"), SignupItems: testhelper.RequiredSignupAnswers()},
@@ -313,7 +313,7 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	require.NoError(t, err)
 	code, err := totp.GenerateCode(started.Secret, time.Now())
 	require.NoError(t, err)
-	_, err = owner.SiteSecondFactorConfirmEnrollment(ctx, &siteapi.SiteSecondFactorConfirmInput{EnrollmentId: started.EnrollmentId, CurrentPassword: siteapi.NewOptString("another-pass-1"), Code: code}) // user.second_factor_enroll
+	_, err = owner.SiteSecondFactorConfirmEnrollment(ctx, &siteapi.SiteSecondFactorConfirmInput{EnrollmentID: started.EnrollmentID, CurrentPassword: siteapi.NewOptString("another-pass-1"), Code: code}) // user.second_factor_enroll
 	require.NoError(t, err)
 	regenerated, err := owner.SiteSecondFactorRegenerateRecoveryCodes(ctx, // user.recovery_codes_regenerate
 		&siteapi.SiteRecoveryCodesInput{CurrentPassword: siteapi.NewOptString("another-pass-1")})
@@ -323,17 +323,17 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	require.NoError(t, err)
 
 	err = env.SiteActor(t, fixtures.ResetOwnerOlgaEmail).SiteMembershipsResetSecondFactor(ctx, // user.second_factor_reset
-		siteapi.SiteMembershipsResetSecondFactorParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.OllivandersID), MembershipId: idStr(fixtures.OllivandersReeseMembershipID)})
+		siteapi.SiteMembershipsResetSecondFactorParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.OllivandersID), MembershipID: idStr(fixtures.OllivandersReeseMembershipID)})
 	require.NoError(t, err)
 	_, err = owner.SiteWorkspacesCreate(ctx, &siteapi.SiteCreateWorkspaceInput{Name: "Acme Three"}) // workspace.create
 	require.NoError(t, err)
 	_, err = owner.SiteWorkspacesUpdate(ctx, &siteapi.SiteUpdateWorkspaceInput{Name: "Acme Two"}, // workspace.update
-		siteapi.SiteWorkspacesUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+		siteapi.SiteWorkspacesUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 	_, err = owner.SiteWorkspacesDelete(ctx, // workspace.delete
-		siteapi.SiteWorkspacesDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+		siteapi.SiteWorkspacesDeleteParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
-	_, err = owner.SiteWorkspaceDeletionsRestore(ctx, siteapi.SiteWorkspaceDeletionsRestoreParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}) // workspace.restore
+	_, err = owner.SiteWorkspaceDeletionsRestore(ctx, siteapi.SiteWorkspaceDeletionsRestoreParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}) // workspace.restore
 	require.NoError(t, err)
 	// test writes: the suspension is one of the explicit audit paths the test walks
 	_, err = testhelper.Module[*suspension.Suspender](env).Suspend(ctx, fixtures.AcmeID, suspension.SuspendInput{By: suspension.StaffMember(4242), Reason: "abuse"}) // workspace.suspend
@@ -353,12 +353,12 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 
 	_, err = owner.SiteWorkspacesReplaceSendingRules(ctx, &siteapi.SiteReplaceSendingRulesInput{ // workspace.sending_rules_change
 		FrequencyCaps:  []siteapi.FrequencyCapInput{},
-		SendingWindows: []siteapi.SendingWindowInput{}}, siteapi.SiteWorkspacesReplaceSendingRulesParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+		SendingWindows: []siteapi.SendingWindowInput{}}, siteapi.SiteWorkspacesReplaceSendingRulesParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 
 	_, err = owner.SiteWorkspacesUpdateControlGroup(ctx, &siteapi.SiteUpdateControlGroupInput{ // workspace.control_group_change
 		Enabled: siteapi.NewOptBool(true)},
-		siteapi.SiteWorkspacesUpdateControlGroupParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+		siteapi.SiteWorkspacesUpdateControlGroupParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 
 	// test writes: the contact import is one of the explicit audit paths the test walks
@@ -367,7 +367,7 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	require.NoError(t, err)
 
 	_, err = owner.SiteContactDataExportsCreate(ctx, siteapi.SiteContactDataExportsCreateParams{ // contact.export
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: testhelper.EID[siteapi.EntityId](fixtures.ContactExportSubjectID)})
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ContactID: testhelper.EID[siteapi.EntityID](fixtures.ContactExportSubjectID)})
 	require.NoError(t, err)
 
 	server := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
@@ -380,28 +380,28 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	_, err = server.UnsubscribeLiftsCreate(ctx, &externalapi.CreateUnsubscribeInput{Destination: fixtures.ContactAliceEmail}, externalapi.UnsubscribeLiftsCreateParams{}) // unsubscribe.lift
 	require.NoError(t, err)
 
-	connectionWorkspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
-	connectionID := testhelper.EID[siteapi.EntityId](fixtures.ConnectionAcmeVonageID)
-	_, err = owner.SiteConnectionsCheck(ctx, siteapi.SiteConnectionsCheckParams{WorkspaceId: connectionWorkspace, ConnectionId: connectionID})
+	connectionWorkspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	connectionID := testhelper.EID[siteapi.EntityID](fixtures.ConnectionAcmeVonageID)
+	_, err = owner.SiteConnectionsCheck(ctx, siteapi.SiteConnectionsCheckParams{WorkspaceID: connectionWorkspace, ConnectionID: connectionID})
 	require.NoError(t, err) // connection.setup_failed
 	// test writes: pausing a Connection records the changed setting.
-	_, err = owner.SiteConnectionsPause(ctx, siteapi.SiteConnectionsPauseParams{WorkspaceId: connectionWorkspace, ConnectionId: connectionID})
+	_, err = owner.SiteConnectionsPause(ctx, siteapi.SiteConnectionsPauseParams{WorkspaceID: connectionWorkspace, ConnectionID: connectionID})
 	require.NoError(t, err) // connection.configure
 
 	_, err = owner.SiteConnectionsUpdate(ctx, &siteapi.UpdateConnectionInput{
 		Name:          "Acme Vonage account",
 		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiSecret": "rotated-fixture-secret"}),
 	}, siteapi.SiteConnectionsUpdateParams{
-		WorkspaceId:  testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
-		ConnectionId: testhelper.EID[siteapi.EntityId](fixtures.ConnectionAcmeVonageID),
+		WorkspaceID:  testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
+		ConnectionID: testhelper.EID[siteapi.EntityID](fixtures.ConnectionAcmeVonageID),
 	})
 	require.NoError(t, err)
 
-	_, err = owner.SiteAuditExport(ctx, siteapi.SiteAuditExportParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}) // audit_log.export
+	_, err = owner.SiteAuditExport(ctx, siteapi.SiteAuditExportParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}) // audit_log.export
 	require.NoError(t, err)
 
 	_, err = owner.SiteWebhooksTest(ctx, &siteapi.TestWebhookInput{EventType: testhelper.SiteSystemWebhook(systemevent.ContactCreated)}, // webhook_endpoint.test
-		siteapi.SiteWebhooksTestParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), WebhookId: idStr(fixtures.WebhookCodebasicsID)})
+		siteapi.SiteWebhooksTestParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), WebhookID: idStr(fixtures.WebhookCodebasicsID)})
 	require.NoError(t, err)
 
 	b := signedIn(t, env, fake, mary)                         // user.login by a provider
@@ -481,21 +481,21 @@ func TestAuditStaffIdCannotBeProbed(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.AuditProbeOwnerPiaEmail)
 
 	list := func(p siteapi.SiteAuditListParams) int {
-		p.WorkspaceId = testhelper.EID[siteapi.EntityId](fixtures.AuditProbeID)
+		p.WorkspaceID = testhelper.EID[siteapi.EntityID](fixtures.AuditProbeID)
 		res, err := owner.SiteAuditList(ctx, p)
 		require.NoError(t, err)
 		return len(res.Items)
 	}
 	export := func(p siteapi.SiteAuditExportParams) int {
-		p.WorkspaceId = testhelper.EID[siteapi.EntityId](fixtures.AuditProbeID)
+		p.WorkspaceID = testhelper.EID[siteapi.EntityID](fixtures.AuditProbeID)
 		return len(auditCSV(t, mustExport(ctx, t, owner, p))) - 1
 	}
 	staff := siteapi.NewOptAuditActorKind(siteapi.AuditActorKindStaff)
 	probe, other := siteapi.NewOptString("4242"), siteapi.NewOptString("someone-else")
 
-	assert.Zero(t, list(siteapi.SiteAuditListParams{ActorId: probe}), "the real id matches nothing without a kind")
-	assert.Zero(t, export(siteapi.SiteAuditExportParams{ActorId: probe}))
-	assert.Equal(t, 1, list(siteapi.SiteAuditListParams{ActorKind: staff, ActorId: probe}))
-	assert.Equal(t, 1, list(siteapi.SiteAuditListParams{ActorKind: staff, ActorId: other}), "a wrong id changes nothing: the id is ignored")
-	assert.Equal(t, 1, export(siteapi.SiteAuditExportParams{ActorKind: staff, ActorId: other}))
+	assert.Zero(t, list(siteapi.SiteAuditListParams{ActorID: probe}), "the real id matches nothing without a kind")
+	assert.Zero(t, export(siteapi.SiteAuditExportParams{ActorID: probe}))
+	assert.Equal(t, 1, list(siteapi.SiteAuditListParams{ActorKind: staff, ActorID: probe}))
+	assert.Equal(t, 1, list(siteapi.SiteAuditListParams{ActorKind: staff, ActorID: other}), "a wrong id changes nothing: the id is ignored")
+	assert.Equal(t, 1, export(siteapi.SiteAuditExportParams{ActorKind: staff, ActorID: other}))
 }

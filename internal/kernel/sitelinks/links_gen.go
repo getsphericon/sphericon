@@ -57,8 +57,8 @@ func AnalyticsRevenue(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/analytics/revenue").Link(workspaceId)
 }
 
-// AnalyticsSmsReport is the link of GET /site/workspaces/{workspaceId}/analytics/sms (SiteAnalytics_smsReport).
-func AnalyticsSmsReport(workspaceId string) applink.Link {
+// AnalyticsSMSReport is the link of GET /site/workspaces/{workspaceId}/analytics/sms (SiteAnalytics_smsReport).
+func AnalyticsSMSReport(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/analytics/sms").Link(workspaceId)
 }
 
@@ -557,8 +557,8 @@ func SkippedEntriesList(workspaceId, automationId string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/automations/{automationId}/skipped-entries").Link(workspaceId, automationId)
 }
 
-// SmsBroadcastsGet is the link of GET /site/workspaces/{workspaceId}/sms-broadcasts/{broadcastId} (SiteSmsBroadcasts_get).
-func SmsBroadcastsGet(workspaceId, broadcastId string) applink.Link {
+// SMSBroadcastsGet is the link of GET /site/workspaces/{workspaceId}/sms-broadcasts/{broadcastId} (SiteSmsBroadcasts_get).
+func SMSBroadcastsGet(workspaceId, broadcastId string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/sms-broadcasts/{broadcastId}").Link(workspaceId, broadcastId)
 }
 

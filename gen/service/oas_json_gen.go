@@ -53,17 +53,17 @@ func (s *EmailAddress) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes EntityId as json.
-func (s EntityId) Encode(e *jx.Encoder) {
+// Encode encodes EntityID as json.
+func (s EntityID) Encode(e *jx.Encoder) {
 	unwrapped := string(s)
 
 	e.Str(unwrapped)
 }
 
-// Decode decodes EntityId from json.
-func (s *EntityId) Decode(d *jx.Decoder) error {
+// Decode decodes EntityID from json.
+func (s *EntityID) Decode(d *jx.Decoder) error {
 	if s == nil {
-		return errors.New("invalid: unable to decode EntityId to nil")
+		return errors.New("invalid: unable to decode EntityID to nil")
 	}
 	var unwrapped string
 	if err := func() error {
@@ -76,19 +76,19 @@ func (s *EntityId) Decode(d *jx.Decoder) error {
 	}(); err != nil {
 		return errors.Wrap(err, "alias")
 	}
-	*s = EntityId(unwrapped)
+	*s = EntityID(unwrapped)
 	return nil
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s EntityId) MarshalJSON() ([]byte, error) {
+func (s EntityID) MarshalJSON() ([]byte, error) {
 	e := jx.Encoder{}
 	s.Encode(&e)
 	return e.Bytes(), nil
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *EntityId) UnmarshalJSON(data []byte) error {
+func (s *EntityID) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -221,17 +221,17 @@ func (s *FieldProblem) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes HoldActionUrl as json.
-func (s HoldActionUrl) Encode(e *jx.Encoder) {
+// Encode encodes HoldActionURL as json.
+func (s HoldActionURL) Encode(e *jx.Encoder) {
 	unwrapped := string(s)
 
 	e.Str(unwrapped)
 }
 
-// Decode decodes HoldActionUrl from json.
-func (s *HoldActionUrl) Decode(d *jx.Decoder) error {
+// Decode decodes HoldActionURL from json.
+func (s *HoldActionURL) Decode(d *jx.Decoder) error {
 	if s == nil {
-		return errors.New("invalid: unable to decode HoldActionUrl to nil")
+		return errors.New("invalid: unable to decode HoldActionURL to nil")
 	}
 	var unwrapped string
 	if err := func() error {
@@ -244,19 +244,19 @@ func (s *HoldActionUrl) Decode(d *jx.Decoder) error {
 	}(); err != nil {
 		return errors.Wrap(err, "alias")
 	}
-	*s = HoldActionUrl(unwrapped)
+	*s = HoldActionURL(unwrapped)
 	return nil
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s HoldActionUrl) MarshalJSON() ([]byte, error) {
+func (s HoldActionURL) MarshalJSON() ([]byte, error) {
 	e := jx.Encoder{}
 	s.Encode(&e)
 	return e.Bytes(), nil
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *HoldActionUrl) UnmarshalJSON(data []byte) error {
+func (s *HoldActionURL) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -375,9 +375,9 @@ func (s *HoldInput) encodeFields(e *jx.Encoder) {
 		e.Str(s.Message)
 	}
 	{
-		if s.ActionUrl.Set {
+		if s.ActionURL.Set {
 			e.FieldStart("actionUrl")
-			s.ActionUrl.Encode(e)
+			s.ActionURL.Encode(e)
 		}
 	}
 	{
@@ -428,8 +428,8 @@ func (s *HoldInput) Decode(d *jx.Decoder) error {
 			}
 		case "actionUrl":
 			if err := func() error {
-				s.ActionUrl.Reset()
-				if err := s.ActionUrl.Decode(d); err != nil {
+				s.ActionURL.Reset()
+				if err := s.ActionURL.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -631,7 +631,7 @@ func (s *HoldResource) encodeFields(e *jx.Encoder) {
 	}
 	{
 		e.FieldStart("actionUrl")
-		s.ActionUrl.Encode(e)
+		s.ActionURL.Encode(e)
 	}
 	{
 		e.FieldStart("expiresAt")
@@ -710,7 +710,7 @@ func (s *HoldResource) Decode(d *jx.Decoder) error {
 		case "actionUrl":
 			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
-				if err := s.ActionUrl.Decode(d); err != nil {
+				if err := s.ActionURL.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -1098,8 +1098,8 @@ func (s *OptInt32) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes HoldActionUrl as json.
-func (o OptNilHoldActionUrl) Encode(e *jx.Encoder) {
+// Encode encodes HoldActionURL as json.
+func (o OptNilHoldActionURL) Encode(e *jx.Encoder) {
 	if !o.Set {
 		return
 	}
@@ -1110,17 +1110,17 @@ func (o OptNilHoldActionUrl) Encode(e *jx.Encoder) {
 	o.Value.Encode(e)
 }
 
-// Decode decodes HoldActionUrl from json.
-func (o *OptNilHoldActionUrl) Decode(d *jx.Decoder) error {
+// Decode decodes HoldActionURL from json.
+func (o *OptNilHoldActionURL) Decode(d *jx.Decoder) error {
 	if o == nil {
-		return errors.New("invalid: unable to decode OptNilHoldActionUrl to nil")
+		return errors.New("invalid: unable to decode OptNilHoldActionURL to nil")
 	}
 	if d.Next() == jx.Null {
 		if err := d.Null(); err != nil {
 			return err
 		}
 
-		var v HoldActionUrl
+		var v HoldActionURL
 		o.Value = v
 		o.Set = true
 		o.Null = true
@@ -1135,7 +1135,7 @@ func (o *OptNilHoldActionUrl) Decode(d *jx.Decoder) error {
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s OptNilHoldActionUrl) MarshalJSON() ([]byte, error) {
+func (s OptNilHoldActionURL) MarshalJSON() ([]byte, error) {
 	if !s.Set {
 		return []byte("null"), nil
 	}
@@ -1145,7 +1145,7 @@ func (s OptNilHoldActionUrl) MarshalJSON() ([]byte, error) {
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptNilHoldActionUrl) UnmarshalJSON(data []byte) error {
+func (s *OptNilHoldActionURL) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -1412,9 +1412,9 @@ func (s *ProblemDebug) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.RequestId.Set {
+		if s.RequestID.Set {
 			e.FieldStart("requestId")
-			s.RequestId.Encode(e)
+			s.RequestID.Encode(e)
 		}
 	}
 	{
@@ -1468,8 +1468,8 @@ func (s *ProblemDebug) Decode(d *jx.Decoder) error {
 			}
 		case "requestId":
 			if err := func() error {
-				s.RequestId.Reset()
-				if err := s.RequestId.Decode(d); err != nil {
+				s.RequestID.Reset()
+				if err := s.RequestID.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -2087,7 +2087,7 @@ func (s *ServiceTrackingHostChange) encodeFields(e *jx.Encoder) {
 	}
 	{
 		e.FieldStart("workspaceId")
-		s.WorkspaceId.Encode(e)
+		s.WorkspaceID.Encode(e)
 	}
 	{
 		e.FieldStart("state")
@@ -2130,7 +2130,7 @@ func (s *ServiceTrackingHostChange) Decode(d *jx.Decoder) error {
 		case "workspaceId":
 			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
-				if err := s.WorkspaceId.Decode(d); err != nil {
+				if err := s.WorkspaceID.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -3067,7 +3067,7 @@ func (s *ServiceWorkspaceOwner) Encode(e *jx.Encoder) {
 func (s *ServiceWorkspaceOwner) encodeFields(e *jx.Encoder) {
 	{
 		e.FieldStart("userId")
-		s.UserId.Encode(e)
+		s.UserID.Encode(e)
 	}
 	{
 		e.FieldStart("email")
@@ -3097,7 +3097,7 @@ func (s *ServiceWorkspaceOwner) Decode(d *jx.Decoder) error {
 		case "userId":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
-				if err := s.UserId.Decode(d); err != nil {
+				if err := s.UserID.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -3903,7 +3903,7 @@ func (s *WorkspaceUsageResource) Encode(e *jx.Encoder) {
 func (s *WorkspaceUsageResource) encodeFields(e *jx.Encoder) {
 	{
 		e.FieldStart("workspaceId")
-		s.WorkspaceId.Encode(e)
+		s.WorkspaceID.Encode(e)
 	}
 	{
 		e.FieldStart("period")
@@ -3937,7 +3937,7 @@ func (s *WorkspaceUsageResource) Decode(d *jx.Decoder) error {
 		case "workspaceId":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
-				if err := s.WorkspaceId.Decode(d); err != nil {
+				if err := s.WorkspaceID.Decode(d); err != nil {
 					return err
 				}
 				return nil

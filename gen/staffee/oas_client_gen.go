@@ -5,6 +5,7 @@ package staffeeapi
 import (
 	"context"
 	"io"
+	"net/http"
 	"net/url"
 	"strings"
 	"time"
@@ -22,6 +23,64 @@ import (
 	"go.opentelemetry.io/otel/trace"
 )
 
+type requestConfig struct {
+	Client       ht.Client
+	ServerURL    *url.URL
+	EditRequest  func(req *http.Request) error
+	EditResponse func(resp *http.Response) error
+}
+
+func (cfg *requestConfig) setDefaults(c baseClient) {
+	if cfg.Client == nil {
+		cfg.Client = c.cfg.Client
+	}
+}
+
+func (cfg *requestConfig) onRequest(req *http.Request) error {
+	if fn := cfg.EditRequest; fn != nil {
+		return fn(req)
+	}
+	return nil
+}
+
+func (cfg *requestConfig) onResponse(resp *http.Response) error {
+	if fn := cfg.EditResponse; fn != nil {
+		return fn(resp)
+	}
+	return nil
+}
+
+// RequestOption defines options for request.
+type RequestOption func(cfg *requestConfig)
+
+// WithRequestClient sets client for request.
+func WithRequestClient(client ht.Client) RequestOption {
+	return func(cfg *requestConfig) {
+		cfg.Client = client
+	}
+}
+
+// WithServerURL sets client for request.
+func WithServerURL(u *url.URL) RequestOption {
+	return func(cfg *requestConfig) {
+		cfg.ServerURL = u
+	}
+}
+
+// WithEditRequest sets function to edit request.
+func WithEditRequest(fn func(req *http.Request) error) RequestOption {
+	return func(cfg *requestConfig) {
+		cfg.EditRequest = fn
+	}
+}
+
+// WithEditResponse sets function to edit response.
+func WithEditResponse(fn func(resp *http.Response) error) RequestOption {
+	return func(cfg *requestConfig) {
+		cfg.EditResponse = fn
+	}
+}
+
 func trimTrailingSlashes(u *url.URL) {
 	u.Path = strings.TrimRight(u.Path, "/")
 	u.RawPath = strings.TrimRight(u.RawPath, "/")
@@ -34,33 +93,33 @@ type Invoker interface {
 	// The Sign-up survey answers, counted per question. Read only.
 	//
 	// GET /sign-up-survey
-	StaffSignupSurveyCounts(ctx context.Context) (*StaffSignupSurveyCounts, error)
+	StaffSignupSurveyCounts(ctx context.Context, options ...RequestOption) (*StaffSignupSurveyCounts, error)
 	// StaffSignupSurveyGet invokes StaffSignupSurvey_get operation.
 	//
 	// One User's answers. 404 when the User is unknown or has not answered the survey.
 	//
 	// GET /sign-up-survey/users/{userId}
-	StaffSignupSurveyGet(ctx context.Context, params StaffSignupSurveyGetParams) (*StaffSignupSurveyResponseResource, error)
+	StaffSignupSurveyGet(ctx context.Context, params StaffSignupSurveyGetParams, options ...RequestOption) (*StaffSignupSurveyResponseResource, error)
 	// StaffWorkspaceAuditList invokes StaffWorkspaceAudit_list operation.
 	//
 	// One Workspace's Audit log, newest first. Empty when the instance has no Audit license, since nothing
 	// is then recorded.
 	//
 	// GET /workspaces/{workspaceId}/audit-entries
-	StaffWorkspaceAuditList(ctx context.Context, params StaffWorkspaceAuditListParams) (*StaffAuditEntryList, error)
+	StaffWorkspaceAuditList(ctx context.Context, params StaffWorkspaceAuditListParams, options ...RequestOption) (*StaffAuditEntryList, error)
 	// StaffWorkspacesClearHold invokes StaffWorkspaces_clearHold operation.
 	//
 	// Clear a hold owned by the signed-in Staff member. A missing hold changes nothing.
 	//
 	// DELETE /workspaces/{workspaceId}/holds/{holdKey}
-	StaffWorkspacesClearHold(ctx context.Context, params StaffWorkspacesClearHoldParams) (*StaffWorkspaceChange, error)
+	StaffWorkspacesClearHold(ctx context.Context, params StaffWorkspacesClearHoldParams, options ...RequestOption) (*StaffWorkspaceChange, error)
 	// StaffWorkspacesClearSendCap invokes StaffWorkspaces_clearSendCap operation.
 	//
 	// Remove a Workspace's Send cap, so it is limited by its Provider limits only. Audited. Idempotent.
 	// Not found on an Instance that has no Send caps.
 	//
 	// DELETE /workspaces/{workspaceId}/send-cap
-	StaffWorkspacesClearSendCap(ctx context.Context, params StaffWorkspacesClearSendCapParams) (*StaffWorkspaceChange, error)
+	StaffWorkspacesClearSendCap(ctx context.Context, params StaffWorkspacesClearSendCapParams, options ...RequestOption) (*StaffWorkspaceChange, error)
 	// StaffWorkspacesExempt invokes StaffWorkspaces_exempt operation.
 	//
 	// Exempt a Workspace from the abuse detector (ADR 0026): it is neither warned nor frozen
@@ -68,25 +127,25 @@ type Invoker interface {
 	// Idempotent.
 	//
 	// POST /workspaces/{workspaceId}/exempt
-	StaffWorkspacesExempt(ctx context.Context, params StaffWorkspacesExemptParams) (*StaffWorkspaceChange, error)
+	StaffWorkspacesExempt(ctx context.Context, params StaffWorkspacesExemptParams, options ...RequestOption) (*StaffWorkspaceChange, error)
 	// StaffWorkspacesGet invokes StaffWorkspaces_get operation.
 	//
 	// One Workspace's metadata, suspension state, rates and send volume.
 	//
 	// GET /workspaces/{workspaceId}
-	StaffWorkspacesGet(ctx context.Context, params StaffWorkspacesGetParams) (*StaffWorkspaceDetailResource, error)
+	StaffWorkspacesGet(ctx context.Context, params StaffWorkspacesGetParams, options ...RequestOption) (*StaffWorkspaceDetailResource, error)
 	// StaffWorkspacesList invokes StaffWorkspaces_list operation.
 	//
 	// List all Workspaces, newest first, optionally narrowed by an id or name search.
 	//
 	// GET /workspaces
-	StaffWorkspacesList(ctx context.Context, params StaffWorkspacesListParams) (*StaffWorkspacesListOK, error)
+	StaffWorkspacesList(ctx context.Context, params StaffWorkspacesListParams, options ...RequestOption) (*StaffWorkspacesListOK, error)
 	// StaffWorkspacesSetHold invokes StaffWorkspaces_setHold operation.
 	//
 	// Set or renew a hold under a Workspace key owned by the signed-in Staff member.
 	//
 	// PUT /workspaces/{workspaceId}/holds/{holdKey}
-	StaffWorkspacesSetHold(ctx context.Context, request *HoldInput, params StaffWorkspacesSetHoldParams) (*StaffWorkspaceChange, error)
+	StaffWorkspacesSetHold(ctx context.Context, request *HoldInput, params StaffWorkspacesSetHoldParams, options ...RequestOption) (*StaffWorkspaceChange, error)
 	// StaffWorkspacesSetSendCap invokes StaffWorkspaces_setSendCap operation.
 	//
 	// Set a Workspace's Send cap (ADR 0067) as the signed-in Staff member: its sends beyond it in a
@@ -94,27 +153,27 @@ type Invoker interface {
 	// no Send caps.
 	//
 	// PUT /workspaces/{workspaceId}/send-cap
-	StaffWorkspacesSetSendCap(ctx context.Context, request *StaffSendCapInput, params StaffWorkspacesSetSendCapParams) (*StaffWorkspaceChange, error)
+	StaffWorkspacesSetSendCap(ctx context.Context, request *StaffSendCapInput, params StaffWorkspacesSetSendCapParams, options ...RequestOption) (*StaffWorkspaceChange, error)
 	// StaffWorkspacesSuspend invokes StaffWorkspaces_suspend operation.
 	//
 	// Suspend a Workspace's outbound sending (ADR 0007) with a required reason, as the signed-in Staff
 	// member. Idempotent: an already-suspended Workspace is left as it was.
 	//
 	// POST /workspaces/{workspaceId}/suspend
-	StaffWorkspacesSuspend(ctx context.Context, request *StaffSuspendInput, params StaffWorkspacesSuspendParams) (*StaffWorkspaceChange, error)
+	StaffWorkspacesSuspend(ctx context.Context, request *StaffSuspendInput, params StaffWorkspacesSuspendParams, options ...RequestOption) (*StaffWorkspaceChange, error)
 	// StaffWorkspacesUnexempt invokes StaffWorkspaces_unexempt operation.
 	//
 	// Police a Workspace by the abuse detector again. Audited. Idempotent.
 	//
 	// POST /workspaces/{workspaceId}/unexempt
-	StaffWorkspacesUnexempt(ctx context.Context, params StaffWorkspacesUnexemptParams) (*StaffWorkspaceChange, error)
+	StaffWorkspacesUnexempt(ctx context.Context, params StaffWorkspacesUnexemptParams, options ...RequestOption) (*StaffWorkspaceChange, error)
 	// StaffWorkspacesUnsuspend invokes StaffWorkspaces_unsuspend operation.
 	//
 	// Lift a Workspace's suspension; held sends resume. Idempotent: a Workspace that is not suspended is
 	// left as it was.
 	//
 	// POST /workspaces/{workspaceId}/unsuspend
-	StaffWorkspacesUnsuspend(ctx context.Context, params StaffWorkspacesUnsuspendParams) (*StaffWorkspaceChange, error)
+	StaffWorkspacesUnsuspend(ctx context.Context, params StaffWorkspacesUnsuspendParams, options ...RequestOption) (*StaffWorkspaceChange, error)
 }
 
 // Client implements OAS client.
@@ -142,20 +201,22 @@ func NewClient(serverURL string, sec SecuritySource, opts ...ClientOption) (*Cli
 		baseClient: c,
 	}, nil
 }
-
-type serverURLKey struct{}
-
-// WithServerURL sets context key to override server URL.
-func WithServerURL(ctx context.Context, u *url.URL) context.Context {
-	return context.WithValue(ctx, serverURLKey{}, u)
+func (c *Client) onRequest(ctx context.Context, req *http.Request) error {
+	for _, fn := range c.cfg.RequestEditors {
+		if err := fn(ctx, req); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
-func (c *Client) requestURL(ctx context.Context) *url.URL {
-	u, ok := ctx.Value(serverURLKey{}).(*url.URL)
-	if !ok {
-		return c.serverURL
+func (c *Client) onResponse(ctx context.Context, resp *http.Response) error {
+	for _, fn := range c.cfg.ResponseEditors {
+		if err := fn(ctx, resp); err != nil {
+			return err
+		}
 	}
-	return u
+	return nil
 }
 
 // StaffSignupSurveyCounts invokes StaffSignupSurvey_counts operation.
@@ -163,12 +224,12 @@ func (c *Client) requestURL(ctx context.Context) *url.URL {
 // The Sign-up survey answers, counted per question. Read only.
 //
 // GET /sign-up-survey
-func (c *Client) StaffSignupSurveyCounts(ctx context.Context) (*StaffSignupSurveyCounts, error) {
-	res, err := c.sendStaffSignupSurveyCounts(ctx)
+func (c *Client) StaffSignupSurveyCounts(ctx context.Context, options ...RequestOption) (*StaffSignupSurveyCounts, error) {
+	res, err := c.sendStaffSignupSurveyCounts(ctx, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffSignupSurveyCounts(ctx context.Context) (res *StaffSignupSurveyCounts, err error) {
+func (c *Client) sendStaffSignupSurveyCounts(ctx context.Context, requestOptions ...RequestOption) (res *StaffSignupSurveyCounts, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffSignupSurvey_counts"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -203,8 +264,18 @@ func (c *Client) sendStaffSignupSurveyCounts(ctx context.Context) (res *StaffSig
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/sign-up-survey"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -219,14 +290,14 @@ func (c *Client) sendStaffSignupSurveyCounts(ctx context.Context) (res *StaffSig
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffSignupSurveyCountsOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffSignupSurveyCountsOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -248,8 +319,16 @@ func (c *Client) sendStaffSignupSurveyCounts(ctx context.Context) (res *StaffSig
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -261,6 +340,14 @@ func (c *Client) sendStaffSignupSurveyCounts(ctx context.Context) (res *StaffSig
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffSignupSurveyCountsResponse(resp)
@@ -276,12 +363,12 @@ func (c *Client) sendStaffSignupSurveyCounts(ctx context.Context) (res *StaffSig
 // One User's answers. 404 when the User is unknown or has not answered the survey.
 //
 // GET /sign-up-survey/users/{userId}
-func (c *Client) StaffSignupSurveyGet(ctx context.Context, params StaffSignupSurveyGetParams) (*StaffSignupSurveyResponseResource, error) {
-	res, err := c.sendStaffSignupSurveyGet(ctx, params)
+func (c *Client) StaffSignupSurveyGet(ctx context.Context, params StaffSignupSurveyGetParams, options ...RequestOption) (*StaffSignupSurveyResponseResource, error) {
+	res, err := c.sendStaffSignupSurveyGet(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffSignupSurveyGet(ctx context.Context, params StaffSignupSurveyGetParams) (res *StaffSignupSurveyResponseResource, err error) {
+func (c *Client) sendStaffSignupSurveyGet(ctx context.Context, params StaffSignupSurveyGetParams, requestOptions ...RequestOption) (res *StaffSignupSurveyResponseResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffSignupSurvey_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -316,8 +403,18 @@ func (c *Client) sendStaffSignupSurveyGet(ctx context.Context, params StaffSignu
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/sign-up-survey/users/"
 	{
@@ -328,7 +425,7 @@ func (c *Client) sendStaffSignupSurveyGet(ctx context.Context, params StaffSignu
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.UserId); true {
+			if unwrapped := string(params.UserID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -353,14 +450,14 @@ func (c *Client) sendStaffSignupSurveyGet(ctx context.Context, params StaffSignu
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffSignupSurveyGetOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffSignupSurveyGetOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -382,8 +479,16 @@ func (c *Client) sendStaffSignupSurveyGet(ctx context.Context, params StaffSignu
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -395,6 +500,14 @@ func (c *Client) sendStaffSignupSurveyGet(ctx context.Context, params StaffSignu
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffSignupSurveyGetResponse(resp)
@@ -411,12 +524,12 @@ func (c *Client) sendStaffSignupSurveyGet(ctx context.Context, params StaffSignu
 // is then recorded.
 //
 // GET /workspaces/{workspaceId}/audit-entries
-func (c *Client) StaffWorkspaceAuditList(ctx context.Context, params StaffWorkspaceAuditListParams) (*StaffAuditEntryList, error) {
-	res, err := c.sendStaffWorkspaceAuditList(ctx, params)
+func (c *Client) StaffWorkspaceAuditList(ctx context.Context, params StaffWorkspaceAuditListParams, options ...RequestOption) (*StaffAuditEntryList, error) {
+	res, err := c.sendStaffWorkspaceAuditList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffWorkspaceAuditList(ctx context.Context, params StaffWorkspaceAuditListParams) (res *StaffAuditEntryList, err error) {
+func (c *Client) sendStaffWorkspaceAuditList(ctx context.Context, params StaffWorkspaceAuditListParams, requestOptions ...RequestOption) (res *StaffAuditEntryList, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffWorkspaceAudit_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -451,8 +564,18 @@ func (c *Client) sendStaffWorkspaceAuditList(ctx context.Context, params StaffWo
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/workspaces/"
 	{
@@ -463,7 +586,7 @@ func (c *Client) sendStaffWorkspaceAuditList(ctx context.Context, params StaffWo
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.WorkspaceId); true {
+			if unwrapped := string(params.WorkspaceID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -544,14 +667,14 @@ func (c *Client) sendStaffWorkspaceAuditList(ctx context.Context, params StaffWo
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffWorkspaceAuditListOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffWorkspaceAuditListOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -573,8 +696,16 @@ func (c *Client) sendStaffWorkspaceAuditList(ctx context.Context, params StaffWo
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -586,6 +717,14 @@ func (c *Client) sendStaffWorkspaceAuditList(ctx context.Context, params StaffWo
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffWorkspaceAuditListResponse(resp)
@@ -601,12 +740,12 @@ func (c *Client) sendStaffWorkspaceAuditList(ctx context.Context, params StaffWo
 // Clear a hold owned by the signed-in Staff member. A missing hold changes nothing.
 //
 // DELETE /workspaces/{workspaceId}/holds/{holdKey}
-func (c *Client) StaffWorkspacesClearHold(ctx context.Context, params StaffWorkspacesClearHoldParams) (*StaffWorkspaceChange, error) {
-	res, err := c.sendStaffWorkspacesClearHold(ctx, params)
+func (c *Client) StaffWorkspacesClearHold(ctx context.Context, params StaffWorkspacesClearHoldParams, options ...RequestOption) (*StaffWorkspaceChange, error) {
+	res, err := c.sendStaffWorkspacesClearHold(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffWorkspacesClearHold(ctx context.Context, params StaffWorkspacesClearHoldParams) (res *StaffWorkspaceChange, err error) {
+func (c *Client) sendStaffWorkspacesClearHold(ctx context.Context, params StaffWorkspacesClearHoldParams, requestOptions ...RequestOption) (res *StaffWorkspaceChange, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffWorkspaces_clearHold"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
@@ -641,8 +780,18 @@ func (c *Client) sendStaffWorkspacesClearHold(ctx context.Context, params StaffW
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [4]string
 	pathParts[0] = "/workspaces/"
 	{
@@ -653,7 +802,7 @@ func (c *Client) sendStaffWorkspacesClearHold(ctx context.Context, params StaffW
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.WorkspaceId); true {
+			if unwrapped := string(params.WorkspaceID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -697,14 +846,14 @@ func (c *Client) sendStaffWorkspacesClearHold(ctx context.Context, params StaffW
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffWorkspacesClearHoldOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffWorkspacesClearHoldOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -726,8 +875,16 @@ func (c *Client) sendStaffWorkspacesClearHold(ctx context.Context, params StaffW
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -739,6 +896,14 @@ func (c *Client) sendStaffWorkspacesClearHold(ctx context.Context, params StaffW
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffWorkspacesClearHoldResponse(resp)
@@ -755,12 +920,12 @@ func (c *Client) sendStaffWorkspacesClearHold(ctx context.Context, params StaffW
 // Not found on an Instance that has no Send caps.
 //
 // DELETE /workspaces/{workspaceId}/send-cap
-func (c *Client) StaffWorkspacesClearSendCap(ctx context.Context, params StaffWorkspacesClearSendCapParams) (*StaffWorkspaceChange, error) {
-	res, err := c.sendStaffWorkspacesClearSendCap(ctx, params)
+func (c *Client) StaffWorkspacesClearSendCap(ctx context.Context, params StaffWorkspacesClearSendCapParams, options ...RequestOption) (*StaffWorkspaceChange, error) {
+	res, err := c.sendStaffWorkspacesClearSendCap(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffWorkspacesClearSendCap(ctx context.Context, params StaffWorkspacesClearSendCapParams) (res *StaffWorkspaceChange, err error) {
+func (c *Client) sendStaffWorkspacesClearSendCap(ctx context.Context, params StaffWorkspacesClearSendCapParams, requestOptions ...RequestOption) (res *StaffWorkspaceChange, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffWorkspaces_clearSendCap"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
@@ -795,8 +960,18 @@ func (c *Client) sendStaffWorkspacesClearSendCap(ctx context.Context, params Sta
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/workspaces/"
 	{
@@ -807,7 +982,7 @@ func (c *Client) sendStaffWorkspacesClearSendCap(ctx context.Context, params Sta
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.WorkspaceId); true {
+			if unwrapped := string(params.WorkspaceID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -833,14 +1008,14 @@ func (c *Client) sendStaffWorkspacesClearSendCap(ctx context.Context, params Sta
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffWorkspacesClearSendCapOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffWorkspacesClearSendCapOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -862,8 +1037,16 @@ func (c *Client) sendStaffWorkspacesClearSendCap(ctx context.Context, params Sta
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -875,6 +1058,14 @@ func (c *Client) sendStaffWorkspacesClearSendCap(ctx context.Context, params Sta
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffWorkspacesClearSendCapResponse(resp)
@@ -892,12 +1083,12 @@ func (c *Client) sendStaffWorkspacesClearSendCap(ctx context.Context, params Sta
 // Idempotent.
 //
 // POST /workspaces/{workspaceId}/exempt
-func (c *Client) StaffWorkspacesExempt(ctx context.Context, params StaffWorkspacesExemptParams) (*StaffWorkspaceChange, error) {
-	res, err := c.sendStaffWorkspacesExempt(ctx, params)
+func (c *Client) StaffWorkspacesExempt(ctx context.Context, params StaffWorkspacesExemptParams, options ...RequestOption) (*StaffWorkspaceChange, error) {
+	res, err := c.sendStaffWorkspacesExempt(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffWorkspacesExempt(ctx context.Context, params StaffWorkspacesExemptParams) (res *StaffWorkspaceChange, err error) {
+func (c *Client) sendStaffWorkspacesExempt(ctx context.Context, params StaffWorkspacesExemptParams, requestOptions ...RequestOption) (res *StaffWorkspaceChange, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffWorkspaces_exempt"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -932,8 +1123,18 @@ func (c *Client) sendStaffWorkspacesExempt(ctx context.Context, params StaffWork
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/workspaces/"
 	{
@@ -944,7 +1145,7 @@ func (c *Client) sendStaffWorkspacesExempt(ctx context.Context, params StaffWork
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.WorkspaceId); true {
+			if unwrapped := string(params.WorkspaceID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -970,14 +1171,14 @@ func (c *Client) sendStaffWorkspacesExempt(ctx context.Context, params StaffWork
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffWorkspacesExemptOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffWorkspacesExemptOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -999,8 +1200,16 @@ func (c *Client) sendStaffWorkspacesExempt(ctx context.Context, params StaffWork
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -1012,6 +1221,14 @@ func (c *Client) sendStaffWorkspacesExempt(ctx context.Context, params StaffWork
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffWorkspacesExemptResponse(resp)
@@ -1027,12 +1244,12 @@ func (c *Client) sendStaffWorkspacesExempt(ctx context.Context, params StaffWork
 // One Workspace's metadata, suspension state, rates and send volume.
 //
 // GET /workspaces/{workspaceId}
-func (c *Client) StaffWorkspacesGet(ctx context.Context, params StaffWorkspacesGetParams) (*StaffWorkspaceDetailResource, error) {
-	res, err := c.sendStaffWorkspacesGet(ctx, params)
+func (c *Client) StaffWorkspacesGet(ctx context.Context, params StaffWorkspacesGetParams, options ...RequestOption) (*StaffWorkspaceDetailResource, error) {
+	res, err := c.sendStaffWorkspacesGet(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffWorkspacesGet(ctx context.Context, params StaffWorkspacesGetParams) (res *StaffWorkspaceDetailResource, err error) {
+func (c *Client) sendStaffWorkspacesGet(ctx context.Context, params StaffWorkspacesGetParams, requestOptions ...RequestOption) (res *StaffWorkspaceDetailResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffWorkspaces_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -1067,8 +1284,18 @@ func (c *Client) sendStaffWorkspacesGet(ctx context.Context, params StaffWorkspa
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/workspaces/"
 	{
@@ -1079,7 +1306,7 @@ func (c *Client) sendStaffWorkspacesGet(ctx context.Context, params StaffWorkspa
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.WorkspaceId); true {
+			if unwrapped := string(params.WorkspaceID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -1104,14 +1331,14 @@ func (c *Client) sendStaffWorkspacesGet(ctx context.Context, params StaffWorkspa
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffWorkspacesGetOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffWorkspacesGetOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -1133,8 +1360,16 @@ func (c *Client) sendStaffWorkspacesGet(ctx context.Context, params StaffWorkspa
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -1146,6 +1381,14 @@ func (c *Client) sendStaffWorkspacesGet(ctx context.Context, params StaffWorkspa
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffWorkspacesGetResponse(resp)
@@ -1161,12 +1404,12 @@ func (c *Client) sendStaffWorkspacesGet(ctx context.Context, params StaffWorkspa
 // List all Workspaces, newest first, optionally narrowed by an id or name search.
 //
 // GET /workspaces
-func (c *Client) StaffWorkspacesList(ctx context.Context, params StaffWorkspacesListParams) (*StaffWorkspacesListOK, error) {
-	res, err := c.sendStaffWorkspacesList(ctx, params)
+func (c *Client) StaffWorkspacesList(ctx context.Context, params StaffWorkspacesListParams, options ...RequestOption) (*StaffWorkspacesListOK, error) {
+	res, err := c.sendStaffWorkspacesList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffWorkspacesList(ctx context.Context, params StaffWorkspacesListParams) (res *StaffWorkspacesListOK, err error) {
+func (c *Client) sendStaffWorkspacesList(ctx context.Context, params StaffWorkspacesListParams, requestOptions ...RequestOption) (res *StaffWorkspacesListOK, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffWorkspaces_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -1201,8 +1444,18 @@ func (c *Client) sendStaffWorkspacesList(ctx context.Context, params StaffWorksp
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/workspaces"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -1298,14 +1551,14 @@ func (c *Client) sendStaffWorkspacesList(ctx context.Context, params StaffWorksp
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffWorkspacesListOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffWorkspacesListOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -1327,8 +1580,16 @@ func (c *Client) sendStaffWorkspacesList(ctx context.Context, params StaffWorksp
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -1340,6 +1601,14 @@ func (c *Client) sendStaffWorkspacesList(ctx context.Context, params StaffWorksp
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffWorkspacesListResponse(resp)
@@ -1355,12 +1624,12 @@ func (c *Client) sendStaffWorkspacesList(ctx context.Context, params StaffWorksp
 // Set or renew a hold under a Workspace key owned by the signed-in Staff member.
 //
 // PUT /workspaces/{workspaceId}/holds/{holdKey}
-func (c *Client) StaffWorkspacesSetHold(ctx context.Context, request *HoldInput, params StaffWorkspacesSetHoldParams) (*StaffWorkspaceChange, error) {
-	res, err := c.sendStaffWorkspacesSetHold(ctx, request, params)
+func (c *Client) StaffWorkspacesSetHold(ctx context.Context, request *HoldInput, params StaffWorkspacesSetHoldParams, options ...RequestOption) (*StaffWorkspaceChange, error) {
+	res, err := c.sendStaffWorkspacesSetHold(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffWorkspacesSetHold(ctx context.Context, request *HoldInput, params StaffWorkspacesSetHoldParams) (res *StaffWorkspaceChange, err error) {
+func (c *Client) sendStaffWorkspacesSetHold(ctx context.Context, request *HoldInput, params StaffWorkspacesSetHoldParams, requestOptions ...RequestOption) (res *StaffWorkspaceChange, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffWorkspaces_setHold"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
@@ -1395,8 +1664,18 @@ func (c *Client) sendStaffWorkspacesSetHold(ctx context.Context, request *HoldIn
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [4]string
 	pathParts[0] = "/workspaces/"
 	{
@@ -1407,7 +1686,7 @@ func (c *Client) sendStaffWorkspacesSetHold(ctx context.Context, request *HoldIn
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.WorkspaceId); true {
+			if unwrapped := string(params.WorkspaceID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -1454,14 +1733,14 @@ func (c *Client) sendStaffWorkspacesSetHold(ctx context.Context, request *HoldIn
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffWorkspacesSetHoldOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffWorkspacesSetHoldOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -1483,8 +1762,16 @@ func (c *Client) sendStaffWorkspacesSetHold(ctx context.Context, request *HoldIn
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -1496,6 +1783,14 @@ func (c *Client) sendStaffWorkspacesSetHold(ctx context.Context, request *HoldIn
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffWorkspacesSetHoldResponse(resp)
@@ -1513,12 +1808,12 @@ func (c *Client) sendStaffWorkspacesSetHold(ctx context.Context, request *HoldIn
 // no Send caps.
 //
 // PUT /workspaces/{workspaceId}/send-cap
-func (c *Client) StaffWorkspacesSetSendCap(ctx context.Context, request *StaffSendCapInput, params StaffWorkspacesSetSendCapParams) (*StaffWorkspaceChange, error) {
-	res, err := c.sendStaffWorkspacesSetSendCap(ctx, request, params)
+func (c *Client) StaffWorkspacesSetSendCap(ctx context.Context, request *StaffSendCapInput, params StaffWorkspacesSetSendCapParams, options ...RequestOption) (*StaffWorkspaceChange, error) {
+	res, err := c.sendStaffWorkspacesSetSendCap(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffWorkspacesSetSendCap(ctx context.Context, request *StaffSendCapInput, params StaffWorkspacesSetSendCapParams) (res *StaffWorkspaceChange, err error) {
+func (c *Client) sendStaffWorkspacesSetSendCap(ctx context.Context, request *StaffSendCapInput, params StaffWorkspacesSetSendCapParams, requestOptions ...RequestOption) (res *StaffWorkspaceChange, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffWorkspaces_setSendCap"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
@@ -1553,8 +1848,18 @@ func (c *Client) sendStaffWorkspacesSetSendCap(ctx context.Context, request *Sta
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/workspaces/"
 	{
@@ -1565,7 +1870,7 @@ func (c *Client) sendStaffWorkspacesSetSendCap(ctx context.Context, request *Sta
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.WorkspaceId); true {
+			if unwrapped := string(params.WorkspaceID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -1594,14 +1899,14 @@ func (c *Client) sendStaffWorkspacesSetSendCap(ctx context.Context, request *Sta
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffWorkspacesSetSendCapOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffWorkspacesSetSendCapOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -1623,8 +1928,16 @@ func (c *Client) sendStaffWorkspacesSetSendCap(ctx context.Context, request *Sta
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -1636,6 +1949,14 @@ func (c *Client) sendStaffWorkspacesSetSendCap(ctx context.Context, request *Sta
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffWorkspacesSetSendCapResponse(resp)
@@ -1652,12 +1973,12 @@ func (c *Client) sendStaffWorkspacesSetSendCap(ctx context.Context, request *Sta
 // member. Idempotent: an already-suspended Workspace is left as it was.
 //
 // POST /workspaces/{workspaceId}/suspend
-func (c *Client) StaffWorkspacesSuspend(ctx context.Context, request *StaffSuspendInput, params StaffWorkspacesSuspendParams) (*StaffWorkspaceChange, error) {
-	res, err := c.sendStaffWorkspacesSuspend(ctx, request, params)
+func (c *Client) StaffWorkspacesSuspend(ctx context.Context, request *StaffSuspendInput, params StaffWorkspacesSuspendParams, options ...RequestOption) (*StaffWorkspaceChange, error) {
+	res, err := c.sendStaffWorkspacesSuspend(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffWorkspacesSuspend(ctx context.Context, request *StaffSuspendInput, params StaffWorkspacesSuspendParams) (res *StaffWorkspaceChange, err error) {
+func (c *Client) sendStaffWorkspacesSuspend(ctx context.Context, request *StaffSuspendInput, params StaffWorkspacesSuspendParams, requestOptions ...RequestOption) (res *StaffWorkspaceChange, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffWorkspaces_suspend"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -1692,8 +2013,18 @@ func (c *Client) sendStaffWorkspacesSuspend(ctx context.Context, request *StaffS
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/workspaces/"
 	{
@@ -1704,7 +2035,7 @@ func (c *Client) sendStaffWorkspacesSuspend(ctx context.Context, request *StaffS
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.WorkspaceId); true {
+			if unwrapped := string(params.WorkspaceID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -1733,14 +2064,14 @@ func (c *Client) sendStaffWorkspacesSuspend(ctx context.Context, request *StaffS
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffWorkspacesSuspendOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffWorkspacesSuspendOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -1762,8 +2093,16 @@ func (c *Client) sendStaffWorkspacesSuspend(ctx context.Context, request *StaffS
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -1775,6 +2114,14 @@ func (c *Client) sendStaffWorkspacesSuspend(ctx context.Context, request *StaffS
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffWorkspacesSuspendResponse(resp)
@@ -1790,12 +2137,12 @@ func (c *Client) sendStaffWorkspacesSuspend(ctx context.Context, request *StaffS
 // Police a Workspace by the abuse detector again. Audited. Idempotent.
 //
 // POST /workspaces/{workspaceId}/unexempt
-func (c *Client) StaffWorkspacesUnexempt(ctx context.Context, params StaffWorkspacesUnexemptParams) (*StaffWorkspaceChange, error) {
-	res, err := c.sendStaffWorkspacesUnexempt(ctx, params)
+func (c *Client) StaffWorkspacesUnexempt(ctx context.Context, params StaffWorkspacesUnexemptParams, options ...RequestOption) (*StaffWorkspaceChange, error) {
+	res, err := c.sendStaffWorkspacesUnexempt(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffWorkspacesUnexempt(ctx context.Context, params StaffWorkspacesUnexemptParams) (res *StaffWorkspaceChange, err error) {
+func (c *Client) sendStaffWorkspacesUnexempt(ctx context.Context, params StaffWorkspacesUnexemptParams, requestOptions ...RequestOption) (res *StaffWorkspaceChange, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffWorkspaces_unexempt"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -1830,8 +2177,18 @@ func (c *Client) sendStaffWorkspacesUnexempt(ctx context.Context, params StaffWo
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/workspaces/"
 	{
@@ -1842,7 +2199,7 @@ func (c *Client) sendStaffWorkspacesUnexempt(ctx context.Context, params StaffWo
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.WorkspaceId); true {
+			if unwrapped := string(params.WorkspaceID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -1868,14 +2225,14 @@ func (c *Client) sendStaffWorkspacesUnexempt(ctx context.Context, params StaffWo
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffWorkspacesUnexemptOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffWorkspacesUnexemptOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -1897,8 +2254,16 @@ func (c *Client) sendStaffWorkspacesUnexempt(ctx context.Context, params StaffWo
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -1910,6 +2275,14 @@ func (c *Client) sendStaffWorkspacesUnexempt(ctx context.Context, params StaffWo
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffWorkspacesUnexemptResponse(resp)
@@ -1926,12 +2299,12 @@ func (c *Client) sendStaffWorkspacesUnexempt(ctx context.Context, params StaffWo
 // left as it was.
 //
 // POST /workspaces/{workspaceId}/unsuspend
-func (c *Client) StaffWorkspacesUnsuspend(ctx context.Context, params StaffWorkspacesUnsuspendParams) (*StaffWorkspaceChange, error) {
-	res, err := c.sendStaffWorkspacesUnsuspend(ctx, params)
+func (c *Client) StaffWorkspacesUnsuspend(ctx context.Context, params StaffWorkspacesUnsuspendParams, options ...RequestOption) (*StaffWorkspaceChange, error) {
+	res, err := c.sendStaffWorkspacesUnsuspend(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffWorkspacesUnsuspend(ctx context.Context, params StaffWorkspacesUnsuspendParams) (res *StaffWorkspaceChange, err error) {
+func (c *Client) sendStaffWorkspacesUnsuspend(ctx context.Context, params StaffWorkspacesUnsuspendParams, requestOptions ...RequestOption) (res *StaffWorkspaceChange, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffWorkspaces_unsuspend"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -1966,8 +2339,18 @@ func (c *Client) sendStaffWorkspacesUnsuspend(ctx context.Context, params StaffW
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/workspaces/"
 	{
@@ -1978,7 +2361,7 @@ func (c *Client) sendStaffWorkspacesUnsuspend(ctx context.Context, params StaffW
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.WorkspaceId); true {
+			if unwrapped := string(params.WorkspaceID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -2004,14 +2387,14 @@ func (c *Client) sendStaffWorkspacesUnsuspend(ctx context.Context, params StaffW
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffWorkspacesUnsuspendOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffWorkspacesUnsuspendOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -2033,8 +2416,16 @@ func (c *Client) sendStaffWorkspacesUnsuspend(ctx context.Context, params StaffW
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -2046,6 +2437,14 @@ func (c *Client) sendStaffWorkspacesUnsuspend(ctx context.Context, params StaffW
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffWorkspacesUnsuspendResponse(resp)

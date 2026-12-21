@@ -25,15 +25,15 @@ import (
 
 func (h *harness) setExempt(t *testing.T, c *staffeeapi.Client, id int64, exempt bool) *staffeeapi.StaffWorkspaceChange {
 	t.Helper()
-	wid := testhelper.EID[staffeeapi.EntityId](id)
+	wid := testhelper.EID[staffeeapi.EntityID](id)
 	var change *staffeeapi.StaffWorkspaceChange
 	var err error
 	if exempt {
 		// test writes: the staff console's exempt is the operation under test, audited and idempotent
-		change, err = c.StaffWorkspacesExempt(t.Context(), staffeeapi.StaffWorkspacesExemptParams{WorkspaceId: wid})
+		change, err = c.StaffWorkspacesExempt(t.Context(), staffeeapi.StaffWorkspacesExemptParams{WorkspaceID: wid})
 	} else {
 		// test writes: the staff console's unexempt is the operation under test, audited and idempotent
-		change, err = c.StaffWorkspacesUnexempt(t.Context(), staffeeapi.StaffWorkspacesUnexemptParams{WorkspaceId: wid})
+		change, err = c.StaffWorkspacesUnexempt(t.Context(), staffeeapi.StaffWorkspacesUnexemptParams{WorkspaceID: wid})
 	}
 	require.NoError(t, err)
 	return change
@@ -69,7 +69,7 @@ func TestExemptingAnUnknownWorkspaceIsNotFound(t *testing.T) {
 	c, _ := h.staffSession(t)
 
 	// test writes: the exempt of a missing Workspace is the operation under test, refused as not found
-	_, err := c.StaffWorkspacesExempt(t.Context(), staffeeapi.StaffWorkspacesExemptParams{WorkspaceId: testhelper.EID[staffeeapi.EntityId](999999)})
+	_, err := c.StaffWorkspacesExempt(t.Context(), staffeeapi.StaffWorkspacesExemptParams{WorkspaceID: testhelper.EID[staffeeapi.EntityID](999999)})
 
 	testhelper.StaffeeRefusal(t, err, http.StatusNotFound)
 }
@@ -82,7 +82,7 @@ func TestAnExemptWorkspaceStaysListedAndCanStillBeSuspendedByHand(t *testing.T) 
 	change := h.suspend(t, c, fixtures.KramericaID, "verified abuse")
 
 	kramerica, found := lo.Find(page.Items, func(w staffeeapi.StaffWorkspaceResource) bool {
-		return w.ID == testhelper.EID[staffeeapi.EntityId](fixtures.KramericaID)
+		return w.ID == testhelper.EID[staffeeapi.EntityID](fixtures.KramericaID)
 	})
 	require.True(t, found)
 	assert.True(t, kramerica.Exempt)
@@ -181,7 +181,7 @@ func TestAWorkspaceFrozenByTheDetectorRefusesSendsOnTheAPI(t *testing.T) {
 
 	// test writes: the send on the API is the operation under test: a frozen Workspace's send must be refused
 	_, err = vandelay.EmailsSend(t.Context(), &externalapi.SendTransactionalEmailInput{
-		TemplateId: testhelper.EID[externalapi.EntityId](int64(fixtures.TemplateVandelayID)), Destination: "held@example.com",
+		TemplateID: testhelper.EID[externalapi.EntityID](int64(fixtures.TemplateVandelayID)), Destination: "held@example.com",
 	}, externalapi.EmailsSendParams{})
 
 	held := testhelper.ExternalRefusal(t, err, http.StatusBadRequest, "a send is refused with a 4xx")

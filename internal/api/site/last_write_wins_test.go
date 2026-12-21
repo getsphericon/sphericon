@@ -31,7 +31,7 @@ func TestSiteWorkspaceSettingOnAnOldRevisionWritesOverANewerOne(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	acme := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	acme := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	read := acmeRevision(t, env)
 	// test writes: this write moves the Workspace past the revision already read: the stale write that follows is the test
 	_, err := testhelper.SetTimezone(t, c, acme, "Europe/Berlin")
@@ -40,7 +40,7 @@ func TestSiteWorkspaceSettingOnAnOldRevisionWritesOverANewerOne(t *testing.T) {
 	body := testhelper.WorkspaceAsRead(t, c, acme)
 	body.Revision = asRead(read)
 	body.Timezone = siteapi.NewOptTimeZoneName("Asia/Tokyo")
-	_, err = c.SiteWorkspacesUpdate(ctx, &body, siteapi.SiteWorkspacesUpdateParams{WorkspaceId: acme})
+	_, err = c.SiteWorkspacesUpdate(ctx, &body, siteapi.SiteWorkspacesUpdateParams{WorkspaceID: acme})
 
 	require.NoError(t, err)
 	stored := env.DB.Workspace.GetX(ctx, fixtures.AcmeID)
@@ -57,7 +57,7 @@ func TestSiteConfirmedOptInOnAnOldRevisionSwitchesOverANewerOne(t *testing.T) {
 	require.NoError(t, err)
 
 	_, err = owner.SiteWorkspacesSetConfirmedOptIn(t.Context(), &siteapi.SiteSetConfirmedOptInInput{Revision: asRead(read), Enabled: true},
-		siteapi.SiteWorkspacesSetConfirmedOptInParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+		siteapi.SiteWorkspacesSetConfirmedOptInParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 
 	require.NoError(t, err)
 	stored := env.DB.Workspace.GetX(t.Context(), fixtures.AcmeID)
@@ -69,11 +69,11 @@ func TestSiteConfirmedOptInOnAnOldRevisionSwitchesOverANewerOne(t *testing.T) {
 func TestSiteCustomFieldUpdateOnAnOldRevisionWritesOverANewerOne(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	field := fieldByKey(t, c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), "plan")
-	first, err := updateField(c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), field.ID, &siteapi.SiteUpdateCustomFieldInput{Name: siteapi.NewOptName("First")})
+	field := fieldByKey(t, c, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), "plan")
+	first, err := updateField(c, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), field.ID, &siteapi.SiteUpdateCustomFieldInput{Name: siteapi.NewOptName("First")})
 	require.NoError(t, err)
 
-	second, err := updateField(c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), field.ID, &siteapi.SiteUpdateCustomFieldInput{
+	second, err := updateField(c, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), field.ID, &siteapi.SiteUpdateCustomFieldInput{
 		Revision: asRead(field.Revision), Name: siteapi.NewOptName("Second"),
 	})
 
@@ -89,7 +89,7 @@ func TestSiteWebhookUpdateOnAnOldRevisionWritesOverANewerOne(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteWebhooksUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), WebhookId: idStr(fixtures.WebhookCodebasicsID)}
+	params := siteapi.SiteWebhooksUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), WebhookID: idStr(fixtures.WebhookCodebasicsID)}
 	read, err := c.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams(params))
 	require.NoError(t, err)
 	_, err = c.SiteWebhooksUpdate(ctx, &siteapi.SiteUpdateWebhookInput{URL: siteapi.NewOptString("https://hooks.example.com/first")}, params)
@@ -110,7 +110,7 @@ func TestSiteIntegrationUpdateOnAnOldRevisionWritesOverANewerOne(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), IntegrationId: idStr(fixtures.IntegrationAcmeSesID)}
+	params := siteapi.SiteIntegrationsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), IntegrationID: idStr(fixtures.IntegrationAcmeSesID)}
 	read, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams(params))
 	require.NoError(t, err)
 	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{Name: siteapi.NewOptName("First")}, params)
@@ -129,7 +129,7 @@ func TestSiteContactUpdateOnAnOldRevisionWritesOverANewerOne(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteContactsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: idStr(fixtures.ContactAliceID)}
+	params := siteapi.SiteContactsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ContactID: idStr(fixtures.ContactAliceID)}
 	stale := testhelper.SiteContactEdit(ctx, t, c, fixtures.AcmeID, fixtures.ContactAliceID, func(in *siteapi.SiteUpdateContactInput) {
 		in.City = "Second City"
 	})
@@ -151,7 +151,7 @@ func TestSiteBroadcastUpdateOnAnOldRevisionWritesOverANewerOne(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: idStr(fixtures.BroadcastDraftID)}
+	params := siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: idStr(fixtures.BroadcastDraftID)}
 	stale := testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.Name = "Second"
 	})
@@ -174,9 +174,9 @@ func TestSiteRuleEditOnAnOldRevisionWritesOverANewerOneAndRevertDropsTheDraft(t 
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	id := int64(fixtures.RuleTagClickedID)
-	params := siteapi.SiteRulesUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), RuleId: testhelper.EID[siteapi.EntityId](id)}
+	params := siteapi.SiteRulesUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), RuleID: testhelper.EID[siteapi.EntityID](id)}
 	read := env.RuleRevision(ctx, t, id)
-	first := ruleEdit(t, c, testhelper.EID[siteapi.EntityId](id))
+	first := ruleEdit(t, c, testhelper.EID[siteapi.EntityID](id))
 	second := first
 	first.Name = "First"
 	_, err := c.SiteRulesUpdate(ctx, &first, params)
@@ -201,7 +201,7 @@ func TestSiteAutomationUpdateOnAnOldRevisionWritesOverANewerOne(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	id := int64(fixtures.AutomationWelcomeSeriesID)
-	params := siteapi.SiteAutomationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: testhelper.EID[siteapi.EntityId](id)}
+	params := siteapi.SiteAutomationsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), AutomationID: testhelper.EID[siteapi.EntityID](id)}
 	read := env.AutomationRevision(ctx, t, id)
 	_, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{Name: siteapi.NewOptName("First")}, params)
 	require.NoError(t, err)
@@ -219,8 +219,8 @@ func TestSiteBrandKitSaveOnAnOldRevisionWritesOverANewerOne(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.VandelayOwnerArtEmail)
 	ctx := t.Context()
-	saveParams := siteapi.SiteBrandKitSaveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VandelayID)}
-	read := getBrandKit(t, c, testhelper.EID[siteapi.EntityId](fixtures.VandelayID))
+	saveParams := siteapi.SiteBrandKitSaveParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.VandelayID)}
+	read := getBrandKit(t, c, testhelper.EID[siteapi.EntityID](fixtures.VandelayID))
 	first, second := brandKitInput(), brandKitInput()
 	first.Revision, first.AccentColor = asRead(read.Revision), "#111111"
 	second.Revision, second.AccentColor = asRead(read.Revision), "#222222"
@@ -230,7 +230,7 @@ func TestSiteBrandKitSaveOnAnOldRevisionWritesOverANewerOne(t *testing.T) {
 
 	require.NoError(t, firstErr, "the first save")
 	require.NoError(t, secondErr, "the next one writes over it")
-	kit := getBrandKit(t, c, testhelper.EID[siteapi.EntityId](fixtures.VandelayID))
+	kit := getBrandKit(t, c, testhelper.EID[siteapi.EntityID](fixtures.VandelayID))
 	assert.True(t, kit.Saved)
 	assert.Equal(t, "#222222", kit.AccentColor)
 }
@@ -239,13 +239,13 @@ func TestSiteBrandKitSaveOnAnOldRevisionWritesOverANewerOne(t *testing.T) {
 // refused by the contract, and nothing goes live.
 func TestSiteRulePublishWithoutARevisionIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActorVia(t, fixtures.OwnerJohnEmail, testhelper.DropField("revision"))
+	c := env.SiteActorVia(t, fixtures.OwnerJohnEmail, siteapi.WithRequestEditor(testhelper.DropField("revision")))
 	ctx := t.Context()
 	id := int64(fixtures.RuleTagClickedID)
 	before := env.Unscoped.Rule.GetX(ctx, id)
 
 	_, err := c.SiteRulesPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(before.Revision)},
-		siteapi.SiteRulesPublishParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), RuleId: testhelper.EID[siteapi.EntityId](id)})
+		siteapi.SiteRulesPublishParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), RuleID: testhelper.EID[siteapi.EntityID](id)})
 
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	after := env.Unscoped.Rule.GetX(ctx, id)

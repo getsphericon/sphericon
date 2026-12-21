@@ -60,7 +60,7 @@ func TestAnExpiredLicenseKeyBootsAsTheCore(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithLicenseKey(l.pub, l.expired), testhelper.WithClock(lapseClock))
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	_, err := john.SiteAuditList(t.Context(), siteapi.SiteAuditListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	_, err := john.SiteAuditList(t.Context(), siteapi.SiteAuditListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	testhelper.SiteRefusal(t, err, http.StatusPaymentRequired, "the Audit log is dark without its feature")
 	// test writes: building the report reads the Instance's state row through Ensure, which inserts it when absent (the fixtures hold it, so nothing is written); the report is what the test reads
 	report, err := testhelper.Module[*instancestates.Module](env).TelemetryReport(t.Context())
@@ -83,7 +83,7 @@ func TestRenewingTheKeyRestoresTheAuditLogWithItsData(t *testing.T) {
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	stored := acme.AuditEntry().Query().Order(ent.Desc(auditentry.FieldID)).IDsX(t.Context())
 	require.NotEmpty(t, stored, "the fixtures carry an Audit entry")
-	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAuditList(t.Context(), siteapi.SiteAuditListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAuditList(t.Context(), siteapi.SiteAuditListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	testhelper.SiteRefusal(t, err, http.StatusPaymentRequired, "dark while the key is lapsed")
 
 	// Renewal: the same database read under the renewed key, as after a restart.

@@ -192,7 +192,7 @@ func TestOneClickUnsubscribeStillRecordsTheDestinationAfterErasure(t *testing.T)
 	})
 	client := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.InitechID, apitokens.ScopeContactsErase))
 	// test writes: erasing the Contact between minting the link and following it is the behavior under test.
-	err := client.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ContactId: testhelper.EID[externalapi.EntityId](fixtures.ContactErasableID)})
+	err := client.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ContactID: testhelper.EID[externalapi.EntityID](fixtures.ContactErasableID)})
 	require.NoError(t, err)
 
 	req := httptest.NewRequestWithContext(ctx, http.MethodPost, path, strings.NewReader("List-Unsubscribe=One-Click"))
@@ -389,7 +389,7 @@ func TestAOneClickUnsubscribeIsRecordedAsOneClick(t *testing.T) {
 	require.Equal(t, http.StatusNoContent, w.Code)
 
 	read, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteContactConsentsGet(ctx, siteapi.SiteContactConsentsGetParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: testhelper.EID[siteapi.EntityId](c.ID),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ContactID: testhelper.EID[siteapi.EntityID](c.ID),
 	})
 	require.NoError(t, err)
 	email, ok := lo.Find(read.Channels, func(e siteapi.ChannelConsent) bool { return e.Channel == siteapi.ChannelStateChannelEmail })

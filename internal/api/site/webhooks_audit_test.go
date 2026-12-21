@@ -18,7 +18,7 @@ func TestWebhookEndpointSelectsAuditEntryOnlyUnderLicense(t *testing.T) {
 	create := func(env *testhelper.TestEnv) error {
 		_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteWebhooksCreate(ctx,
 			&siteapi.CreateWebhookInput{URL: "https://x.test/audit", EventTypes: []siteapi.WebhookEventSelectionInput{testhelper.SiteOperationalWebhook("audit.entry")}},
-			siteapi.SiteWebhooksCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+			siteapi.SiteWebhooksCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 		return err
 	}
 
@@ -29,12 +29,12 @@ func TestWebhookEndpointSelectsAuditEntryOnlyUnderLicense(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithoutLicense())
 	_, err = env.SiteActor(t, fixtures.OwnerJohnEmail).SiteWebhooksUpdate(ctx,
 		&siteapi.SiteUpdateWebhookInput{EventTypes: []siteapi.WebhookEventSelectionInput{testhelper.SiteOperationalWebhook("audit.entry")}},
-		siteapi.SiteWebhooksUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), WebhookId: idStr(fixtures.WebhookCodebasicsID)})
+		siteapi.SiteWebhooksUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), WebhookID: idStr(fixtures.WebhookCodebasicsID)})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 
 	_, err = env.SiteActor(t, fixtures.OwnerJohnEmail).SiteWebhooksTest(ctx,
 		&siteapi.TestWebhookInput{EventType: testhelper.SiteOperationalWebhook("audit.entry")},
-		siteapi.SiteWebhooksTestParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), WebhookId: idStr(fixtures.WebhookCodebasicsID)})
+		siteapi.SiteWebhooksTestParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), WebhookID: idStr(fixtures.WebhookCodebasicsID)})
 	refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	fields := webhookRefusalFields(refusal.Errors)
 	require.Equal(t, []string{"/eventType"}, fields)

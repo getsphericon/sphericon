@@ -117,7 +117,7 @@ func (h *Handlers) ceremonyCookie(path, ceremony string) string {
 func (h *Handlers) SitePasskeysRename(ctx context.Context, req *siteapi.SitePasskeyRenameInput, params siteapi.SitePasskeysRenameParams) (*siteapi.SitePasskey, error) {
 	userID := auth.GetSiteAuth(ctx).User.ID
 	in := inputs.PasskeyRename(req)
-	in.ID = resources.EntityKey(params.PasskeyId)
+	in.ID = resources.EntityKey(params.PasskeyID)
 	row, err := h.Passkeys.Rename(ctx, userID, in)
 	if err != nil {
 		return nil, err

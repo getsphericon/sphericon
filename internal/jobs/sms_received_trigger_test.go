@@ -23,7 +23,7 @@ func TestAnAutomationTriggeredByATextEnrollsItsSender(t *testing.T) {
 	ctx := t.Context()
 	sms := env.AcmeTwilio(t)
 
-	env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken, url.Values{
+	env.PostTwilioCallback(t, sms.Integration.HookURL, sms.Account.AuthToken, url.Values{
 		"MessageSid": {"SM0100"}, "AccountSid": {sms.Account.SID}, "From": {fixtures.ContactSmsReceivedTexterPhone},
 		"To": {testhelper.TwilioNumber}, "Body": {"YES"},
 	})

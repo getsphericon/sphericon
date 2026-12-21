@@ -18,43 +18,43 @@ import (
 func TestSiteWebhooksNeedAnOwnerOrAdmin(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 
-	id := testhelper.EID[siteapi.EntityId](fixtures.WebhookCodebasicsID)
+	id := testhelper.EID[siteapi.EntityID](fixtures.WebhookCodebasicsID)
 
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
 
-	_, err := member.SiteWebhooksList(ctx, siteapi.SiteWebhooksListParams{WorkspaceId: workspaceID})
+	_, err := member.SiteWebhooksList(ctx, siteapi.SiteWebhooksListParams{WorkspaceID: workspaceID})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 
-	_, err = member.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams{WorkspaceId: workspaceID, WebhookId: id})
+	_, err = member.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams{WorkspaceID: workspaceID, WebhookID: id})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 
 	_, err = member.SiteWebhooksCreate(ctx, &siteapi.CreateWebhookInput{URL: "https://attacker.example/hook"},
-		siteapi.SiteWebhooksCreateParams{WorkspaceId: workspaceID})
+		siteapi.SiteWebhooksCreateParams{WorkspaceID: workspaceID})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 
 	_, err = member.SiteWebhooksUpdate(ctx, &siteapi.SiteUpdateWebhookInput{URL: siteapi.NewOptString("https://attacker.example/hook")},
-		siteapi.SiteWebhooksUpdateParams{WorkspaceId: workspaceID, WebhookId: id})
+		siteapi.SiteWebhooksUpdateParams{WorkspaceID: workspaceID, WebhookID: id})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 
-	_, err = member.SiteWebhooksRegenerateSecret(ctx, siteapi.SiteWebhooksRegenerateSecretParams{WorkspaceId: workspaceID, WebhookId: id})
+	_, err = member.SiteWebhooksRegenerateSecret(ctx, siteapi.SiteWebhooksRegenerateSecretParams{WorkspaceID: workspaceID, WebhookID: id})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 
 	_, err = member.SiteWebhooksTest(ctx, &siteapi.TestWebhookInput{EventType: testhelper.SiteSystemWebhook(systemevent.ContactCreated)},
-		siteapi.SiteWebhooksTestParams{WorkspaceId: workspaceID, WebhookId: id})
+		siteapi.SiteWebhooksTestParams{WorkspaceID: workspaceID, WebhookID: id})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 
-	err = member.SiteWebhooksDelete(ctx, siteapi.SiteWebhooksDeleteParams{WorkspaceId: workspaceID, WebhookId: id})
+	err = member.SiteWebhooksDelete(ctx, siteapi.SiteWebhooksDeleteParams{WorkspaceID: workspaceID, WebhookID: id})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 
 	// The refused calls changed nothing: the owner still sees the endpoint, unchanged.
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	endpoint, err := owner.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams{WorkspaceId: workspaceID, WebhookId: id})
+	endpoint, err := owner.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams{WorkspaceID: workspaceID, WebhookID: id})
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.WebhookCodebasicsURL, endpoint.URL)
 
 	// An admin manages them.
-	_, err = env.SiteActor(t, fixtures.AdminAliceEmail).SiteWebhooksList(ctx, siteapi.SiteWebhooksListParams{WorkspaceId: workspaceID})
+	_, err = env.SiteActor(t, fixtures.AdminAliceEmail).SiteWebhooksList(ctx, siteapi.SiteWebhooksListParams{WorkspaceID: workspaceID})
 	require.NoError(t, err)
 }

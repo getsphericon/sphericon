@@ -27,7 +27,7 @@ func TestExternalTrackingDomainLifecycle(t *testing.T) {
 	assert.Equal(t, externalapi.TrackingDomainServingStatePending, set.ServingState)
 	assert.Equal(t, externalapi.CnameRecordTypeCNAME, set.Record.Type)
 	assert.Equal(t, testhelper.TrackingCNAMETarget, set.Record.Target)
-	assert.Equal(t, externalapi.DnsRecordTypeTXT, set.OwnershipRecord.Type)
+	assert.Equal(t, externalapi.DNSRecordTypeTXT, set.OwnershipRecord.Type)
 	assert.Equal(t, "_sphericon-tracking.links.acme.com", set.OwnershipRecord.Host)
 	assert.Regexp(t, `^sphericon-tracking=[a-z2-7]{32}$`, set.OwnershipRecord.Value, "a token of its own, made with the row")
 
@@ -36,16 +36,16 @@ func TestExternalTrackingDomainLifecycle(t *testing.T) {
 	hosts := lo.Map(list.Items, func(d externalapi.TrackingDomainResource, _ int) string { return d.Host })
 	require.Equal(t, []string{"links.acme.com"}, hosts)
 
-	read, err := c.TrackingDomainsGet(ctx, externalapi.TrackingDomainsGetParams{TrackingDomainId: set.ID})
+	read, err := c.TrackingDomainsGet(ctx, externalapi.TrackingDomainsGetParams{TrackingDomainID: set.ID})
 	require.NoError(t, err)
 	assert.Equal(t, "links.acme.com", read.Host)
-	_, err = c.TrackingDomainsGet(ctx, externalapi.TrackingDomainsGetParams{TrackingDomainId: testhelper.EID[externalapi.EntityId](999999)})
+	_, err = c.TrackingDomainsGet(ctx, externalapi.TrackingDomainsGetParams{TrackingDomainID: testhelper.EID[externalapi.EntityID](999999)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
-	_, err = c.TrackingDomainsVerify(ctx, externalapi.TrackingDomainsVerifyParams{TrackingDomainId: set.ID})
+	_, err = c.TrackingDomainsVerify(ctx, externalapi.TrackingDomainsVerifyParams{TrackingDomainID: set.ID})
 	require.NoError(t, err)
 
-	err = c.TrackingDomainsRemove(ctx, externalapi.TrackingDomainsRemoveParams{TrackingDomainId: set.ID})
+	err = c.TrackingDomainsRemove(ctx, externalapi.TrackingDomainsRemoveParams{TrackingDomainID: set.ID})
 	require.NoError(t, err)
 }
 

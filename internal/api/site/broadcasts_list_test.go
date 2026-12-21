@@ -13,13 +13,13 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func listedBroadcastIDs(t *testing.T, c *siteapi.Client, params siteapi.SiteBroadcastsListParams) []siteapi.EntityId {
+func listedBroadcastIDs(t *testing.T, c *siteapi.Client, params siteapi.SiteBroadcastsListParams) []siteapi.EntityID {
 	t.Helper()
-	params.WorkspaceId = testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	params.WorkspaceID = testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	res, err := c.SiteBroadcastsList(t.Context(), params)
 	require.NoError(t, err)
 	list := res
-	return lo.Map(list.Items, func(b siteapi.SiteBroadcastSummary, _ int) siteapi.EntityId { return b.ID })
+	return lo.Map(list.Items, func(b siteapi.SiteBroadcastSummary, _ int) siteapi.EntityID { return b.ID })
 }
 
 // Fixtures: Acme's Broadcasts scheduled in 3, 4 and 5 days, and one sending with no schedule.
@@ -31,9 +31,9 @@ func TestTheListNarrowsToStatusesAndPutsTheSoonestScheduleFirst(t *testing.T) {
 		Order:     siteapi.NewOptSiteBroadcastsOrder(siteapi.SiteBroadcastsOrderScheduledSoonest),
 	})
 
-	assert.Equal(t, []siteapi.EntityId{
-		testhelper.EID[siteapi.EntityId](fixtures.BroadcastScheduledID), testhelper.EID[siteapi.EntityId](fixtures.BroadcastScheduledRenewalID),
-		testhelper.EID[siteapi.EntityId](fixtures.BroadcastScheduledFromLaunchDomainID), testhelper.EID[siteapi.EntityId](fixtures.BroadcastSendingID),
+	assert.Equal(t, []siteapi.EntityID{
+		testhelper.EID[siteapi.EntityID](fixtures.BroadcastScheduledID), testhelper.EID[siteapi.EntityID](fixtures.BroadcastScheduledRenewalID),
+		testhelper.EID[siteapi.EntityID](fixtures.BroadcastScheduledFromLaunchDomainID), testhelper.EID[siteapi.EntityID](fixtures.BroadcastSendingID),
 	}, ids)
 }
 
@@ -47,7 +47,7 @@ func TestTheListPutsTheLastSentFirst(t *testing.T) {
 		PageSize:  siteapi.NewOptInt32(3),
 	})
 
-	assert.Equal(t, []siteapi.EntityId{testhelper.EID[siteapi.EntityId](fixtures.BroadcastSentUntrackedID), testhelper.EID[siteapi.EntityId](fixtures.BroadcastSentID), testhelper.EID[siteapi.EntityId](fixtures.BroadcastSentNineDaysAgoID)}, ids)
+	assert.Equal(t, []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.BroadcastSentUntrackedID), testhelper.EID[siteapi.EntityID](fixtures.BroadcastSentID), testhelper.EID[siteapi.EntityID](fixtures.BroadcastSentNineDaysAgoID)}, ids)
 }
 
 // The name search keeps the Broadcasts whose name contains the text, ignoring case: "SPRING" finds
@@ -56,7 +56,7 @@ func TestTheListNarrowsToANameIgnoringCase(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	res, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteBroadcastsList(t.Context(), siteapi.SiteBroadcastsListParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
 		Search:      siteapi.NewOptString("SPRING"),
 	})
 	require.NoError(t, err)
@@ -74,9 +74,9 @@ func TestSiteBroadcastListNamesTheAudience(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ws := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	ws := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	segmentOf := func(id int64) siteapi.SiteBroadcastSummary {
-		list, err := c.SiteBroadcastsList(ctx, siteapi.SiteBroadcastsListParams{WorkspaceId: ws, PageSize: siteapi.NewOptInt32(100)})
+		list, err := c.SiteBroadcastsList(ctx, siteapi.SiteBroadcastsListParams{WorkspaceID: ws, PageSize: siteapi.NewOptInt32(100)})
 		require.NoError(t, err)
 		byID := lo.KeyBy(list.Items, func(b siteapi.SiteBroadcastSummary) int64 { return testhelper.Key(b.ID) })
 		listed, ok := byID[id]
@@ -86,17 +86,17 @@ func TestSiteBroadcastListNamesTheAudience(t *testing.T) {
 
 	named := segmentOf(fixtures.BroadcastProSegmentID).Segment
 	require.False(t, named.Null, "the broadcast has an audience")
-	assert.Equal(t, testhelper.EID[siteapi.EntityId](fixtures.SegmentProPlanID), named.Value.ID)
+	assert.Equal(t, testhelper.EID[siteapi.EntityID](fixtures.SegmentProPlanID), named.Value.ID)
 	assert.Equal(t, siteapi.Name(fixtures.SegmentProPlanName), named.Value.Name)
 	assert.True(t, named.Value.ArchivedAt.Null, "a live Segment is not archived")
 
 	_, err := c.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{Name: siteapi.NewOptName("Renamed audience")},
-		siteapi.SiteSegmentsUpdateParams{WorkspaceId: ws, SegmentId: idStr(fixtures.SegmentProPlanID)})
+		siteapi.SiteSegmentsUpdateParams{WorkspaceID: ws, SegmentID: idStr(fixtures.SegmentProPlanID)})
 	require.NoError(t, err)
 	renamed := segmentOf(fixtures.BroadcastProSegmentID).Segment
 	assert.Equal(t, siteapi.Name("Renamed audience"), renamed.Value.Name, "a rename shows at once")
 
-	_, err = c.SiteSegmentsArchive(ctx, siteapi.SiteSegmentsArchiveParams{WorkspaceId: ws, SegmentId: idStr(fixtures.SegmentProPlanID)})
+	_, err = c.SiteSegmentsArchive(ctx, siteapi.SiteSegmentsArchiveParams{WorkspaceID: ws, SegmentID: idStr(fixtures.SegmentProPlanID)})
 	require.NoError(t, err)
 	archived := segmentOf(fixtures.BroadcastProSegmentID).Segment
 	assert.False(t, archived.Value.ArchivedAt.Null, "an archived Segment is marked")
@@ -104,7 +104,7 @@ func TestSiteBroadcastListNamesTheAudience(t *testing.T) {
 	created, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
 		Name:    "No audience yet",
 		Content: testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{}),
-	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: ws})
+	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: ws})
 	require.NoError(t, err)
 	assert.True(t, segmentOf(testhelper.Key(created.ID)).Segment.Null, "a draft without an audience names none")
 }

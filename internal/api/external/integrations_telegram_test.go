@@ -20,7 +20,7 @@ func TestExternalTelegramConnectsABot(t *testing.T) {
 	// test writes: authorize the bot. The bot is the account's one sender, and its username is read from
 	// Telegram, so none is sent.
 	account, err := c.ConnectionsCreate(t.Context(), &externalapi.CreateConnectionInput{
-		Name: "Acme bot", ProviderId: "telegram",
+		Name: "Acme bot", ProviderID: "telegram",
 		Authorization: externalapi.ConnectionSettings{"token": token},
 		Sender:        firstSenderOf("telegram", externalapi.IntegrationChannelTelegram, externalapi.SenderValues{}),
 	}, externalapi.ConnectionsCreateParams{})
@@ -32,10 +32,10 @@ func TestExternalTelegramConnectsABot(t *testing.T) {
 	bot := bots[0]
 	cfg, ok := bot.Config.OneOf.GetGenericConfig()
 	require.True(t, ok)
-	assert.Equal(t, externalapi.NewOptEntityId(id), cfg.ConnectionId)
+	assert.Equal(t, externalapi.NewOptEntityID(id), cfg.ConnectionID)
 	assert.Equal(t, "acme_api_bot", cfg.Values["username"])
 	assert.Equal(t, externalapi.IntegrationChannelTelegram, bot.Channel)
 	hook, ok := env.Telegram.Last(telegramtest.SetWebhook)
 	require.True(t, ok)
-	assert.Equal(t, bot.HookUrl, hook.String("url"))
+	assert.Equal(t, bot.HookURL, hook.String("url"))
 }

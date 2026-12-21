@@ -30,19 +30,19 @@ func notifyStepIn(n externalapi.NotifyStepInput) automationstep.Step {
 // setFieldStepSum is the arm of a Set field step's view.
 func setFieldStepSum(v automations.SetFieldView) externalapi.AutomationStepSum {
 	return externalapi.NewSetFieldStepAutomationStepSum(externalapi.SetFieldStep{
-		ID: externalapi.StepId(v.ID), Type: externalapi.SetFieldStepTypeSetField, Field: v.Field, Value: stepSetFieldValue(v.Value)})
+		ID: externalapi.StepID(v.ID), Type: externalapi.SetFieldStepTypeSetField, Field: v.Field, Value: stepSetFieldValue(v.Value)})
 }
 
 // notifyStepSum is the arm of a Notify step's view.
 func notifyStepSum(v automations.NotifyView) externalapi.AutomationStepSum {
 	return externalapi.NewNotifyStepAutomationStepSum(externalapi.NotifyStep{
-		ID: externalapi.StepId(v.ID), Type: externalapi.NotifyStepTypeNotify, MembershipIds: convert.IDs[externalapi.EntityId](v.MembershipIDs), Text: v.Text})
+		ID: externalapi.StepID(v.ID), Type: externalapi.NotifyStepTypeNotify, MembershipIds: convert.IDs[externalapi.EntityID](v.MembershipIDs), Text: v.Text})
 }
 
 // optOutStepIn is a Record opt-out step (ADR 0277) as a request wrote it. A kind and an Automation that
 // do not go together name no source (the zero Source), which the save refuses, naming the Step.
 func optOutStepIn(c Inputs, o externalapi.RecordOptOutStepInput) automationstep.Step {
-	source, err := validation.SendingSourceOf(c.SendingSourceKindIn(o.SendingSource.Kind), entityIDPtrIn(o.SendingSource.AutomationId), entityIDPtrIn(o.SendingSource.TopicId))
+	source, err := validation.SendingSourceOf(c.SendingSourceKindIn(o.SendingSource.Kind), entityIDPtrIn(o.SendingSource.AutomationID), entityIDPtrIn(o.SendingSource.TopicID))
 	if err != nil {
 		source = sendingsource.Source{}
 	}
@@ -52,7 +52,7 @@ func optOutStepIn(c Inputs, o externalapi.RecordOptOutStepInput) automationstep.
 // optOutStepSum is the arm of a Record opt-out step's view.
 func optOutStepSum(c Converter, v automations.OptOutView) externalapi.AutomationStepSum {
 	return externalapi.NewRecordOptOutStepAutomationStepSum(externalapi.RecordOptOutStep{
-		ID: externalapi.StepId(v.ID), Type: externalapi.RecordOptOutStepTypeRecordOptOut, Channel: c.ChannelStateChannelToResource(v.Channel),
+		ID: externalapi.StepID(v.ID), Type: externalapi.RecordOptOutStepTypeRecordOptOut, Channel: c.ChannelStateChannelToResource(v.Channel),
 		SendingSource: sendingSource(c, v.SendingSource.Kind(), v.SendingSource.AutomationRef(), v.SendingSource.TopicRef())})
 }
 
@@ -70,8 +70,8 @@ func stepSetFieldValueIn(v externalapi.SetFieldStepValueInput) ruleaction.Value 
 			return ruleaction.Value{Kind: ruleaction.Property, Source: conditiontree.SourceTrigger, Key: p.Key}
 		case externalapi.AwaitedSourceInputStepPropertySourceInputSum:
 			return ruleaction.Value{Kind: ruleaction.Property, Source: conditiontree.SourceAwaited, Name: string(p.Subject.OneOf.AwaitedSourceInput.Name), Key: p.Key}
-		case externalapi.HttpSourceInputStepPropertySourceInputSum:
-			return ruleaction.Value{Kind: ruleaction.Property, Source: conditiontree.SourceHttp, Name: string(p.Subject.OneOf.HttpSourceInput.Name), Key: p.Key}
+		case externalapi.HTTPSourceInputStepPropertySourceInputSum:
+			return ruleaction.Value{Kind: ruleaction.Property, Source: conditiontree.SourceHttp, Name: string(p.Subject.OneOf.HTTPSourceInput.Name), Key: p.Key}
 		}
 		panic(fmt.Sprintf("unexpected set field subject: %v", p.Subject.OneOf.Type))
 	}
@@ -90,7 +90,7 @@ func stepSetFieldValue(v ruleaction.Value) externalapi.SetFieldStepValue {
 		case conditiontree.SourceAwaited:
 			subject = externalapi.StepPropertySource{OneOf: externalapi.NewAwaitedSourceStepPropertySourceSum(externalapi.AwaitedSource{Kind: externalapi.AwaitedSourceKindAwaited, Name: externalapi.StepName(v.Name)})}
 		case conditiontree.SourceHttp:
-			subject = externalapi.StepPropertySource{OneOf: externalapi.NewHttpSourceStepPropertySourceSum(externalapi.HttpSource{Kind: externalapi.HttpSourceKindHTTP, Name: externalapi.StepName(v.Name)})}
+			subject = externalapi.StepPropertySource{OneOf: externalapi.NewHTTPSourceStepPropertySourceSum(externalapi.HTTPSource{Kind: externalapi.HTTPSourceKindHTTP, Name: externalapi.StepName(v.Name)})}
 		case conditiontree.SourceTrigger:
 		}
 		return externalapi.SetFieldStepValue{OneOf: externalapi.NewSetFieldStepPropertySetFieldStepValueSum(externalapi.SetFieldStepProperty{

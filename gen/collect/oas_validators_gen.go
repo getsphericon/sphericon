@@ -49,7 +49,7 @@ func (s BrowserTimeZone) Validate() error {
 	return nil
 }
 
-func (s ClientEventId) Validate() error {
+func (s ClientEventID) Validate() error {
 	alias := (string)(s)
 	if err := (validate.String{
 		MinLength:     1,
@@ -88,7 +88,7 @@ func (s *CollectEventInput) Validate() error {
 			MinNumericSet: false,
 			MaxNumeric:    0,
 			MaxNumericSet: false,
-		}).Validate(string(s.VisitorId)); err != nil {
+		}).Validate(string(s.VisitorID)); err != nil {
 			return errors.Wrap(err, "string")
 		}
 		return nil
@@ -122,7 +122,7 @@ func (s *CollectEventInput) Validate() error {
 		})
 	}
 	if err := func() error {
-		if value, ok := s.ClientEventId.Get(); ok {
+		if value, ok := s.ClientEventID.Get(); ok {
 			if err := func() error {
 				if err := value.Validate(); err != nil {
 					return err
@@ -260,7 +260,7 @@ func (s *CollectIdentifyInput) Validate() error {
 			MinNumericSet: false,
 			MaxNumeric:    0,
 			MaxNumericSet: false,
-		}).Validate(string(s.VisitorId)); err != nil {
+		}).Validate(string(s.VisitorID)); err != nil {
 			return errors.Wrap(err, "string")
 		}
 		return nil
@@ -307,7 +307,7 @@ func (s *CollectIdentifyInput) Validate() error {
 		})
 	}
 	if err := func() error {
-		if value, ok := s.SubjectId.Get(); ok {
+		if value, ok := s.SubjectID.Get(); ok {
 			if err := func() error {
 				if err := value.Validate(); err != nil {
 					return err
@@ -385,7 +385,7 @@ func (s *CollectLinkIdentityInput) Validate() error {
 			MinNumericSet: false,
 			MaxNumeric:    0,
 			MaxNumericSet: false,
-		}).Validate(string(s.VisitorId)); err != nil {
+		}).Validate(string(s.VisitorID)); err != nil {
 			return errors.Wrap(err, "string")
 		}
 		return nil
@@ -475,7 +475,7 @@ func (s *CollectTelegramStartLinkInput) Validate() error {
 			MinNumericSet: false,
 			MaxNumeric:    0,
 			MaxNumericSet: false,
-		}).Validate(string(s.VisitorId)); err != nil {
+		}).Validate(string(s.VisitorID)); err != nil {
 			return errors.Wrap(err, "string")
 		}
 		return nil
@@ -529,7 +529,7 @@ func (s EmailAddress) Validate() error {
 	return nil
 }
 
-func (s EntityId) Validate() error {
+func (s EntityID) Validate() error {
 	alias := (string)(s)
 	if err := (validate.String{
 		MinLength:     0,
@@ -664,7 +664,7 @@ func (s IdentifyPhone) Validate() error {
 	return nil
 }
 
-func (s IdentifySubjectId) Validate() error {
+func (s IdentifySubjectID) Validate() error {
 	alias := (string)(s)
 	if err := (validate.String{
 		MinLength:     0,
@@ -724,7 +724,7 @@ func (s *OnsiteFormObservationInput) Validate() error {
 
 	var failures []validate.FieldError
 	if err := func() error {
-		if err := s.FormId.Validate(); err != nil {
+		if err := s.FormID.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -735,7 +735,7 @@ func (s *OnsiteFormObservationInput) Validate() error {
 		})
 	}
 	if err := func() error {
-		if err := s.VersionId.Validate(); err != nil {
+		if err := s.VersionID.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -758,7 +758,7 @@ func (s *OnsiteFormObservationInput) Validate() error {
 			MinNumericSet: false,
 			MaxNumeric:    0,
 			MaxNumericSet: false,
-		}).Validate(string(s.VisitorId)); err != nil {
+		}).Validate(string(s.VisitorID)); err != nil {
 			return errors.Wrap(err, "string")
 		}
 		return nil
@@ -769,7 +769,7 @@ func (s *OnsiteFormObservationInput) Validate() error {
 		})
 	}
 	if err := func() error {
-		if err := s.ClientEventId.Validate(); err != nil {
+		if err := s.ClientEventID.Validate(); err != nil {
 			return err
 		}
 		return nil

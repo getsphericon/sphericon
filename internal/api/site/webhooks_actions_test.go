@@ -26,22 +26,22 @@ func TestSiteWebhookRegenerateSecretReturnsTheNewSecretAndIsAudited(t *testing.T
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteWebhooksRegenerateSecretParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), WebhookId: idStr(fixtures.WebhookCodebasicsID)}
+	params := siteapi.SiteWebhooksRegenerateSecretParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), WebhookID: idStr(fixtures.WebhookCodebasicsID)}
 
 	hook, err := owner.SiteWebhooksRegenerateSecret(ctx, params)
 	require.NoError(t, err)
 	assert.NotEqual(t, "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw", hook.Secret)
 
-	got, err := owner.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), WebhookId: idStr(fixtures.WebhookCodebasicsID)})
+	got, err := owner.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), WebhookID: idStr(fixtures.WebhookCodebasicsID)})
 	require.NoError(t, err)
 	assert.Equal(t, hook.Secret, got.Secret)
 
-	entries := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), "webhook_endpoint.update")
+	entries := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), "webhook_endpoint.update")
 	targets := auditTargetIDs(entries)
 	require.Equal(t, []string{strconv.FormatInt(fixtures.WebhookCodebasicsID, 10)}, targets)
 	assert.Equal(t, siteapi.AuditActorKindUser, entries[0].Actor.Kind)
 
-	_, err = owner.SiteWebhooksRegenerateSecret(ctx, siteapi.SiteWebhooksRegenerateSecretParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), WebhookId: idStr(fixtures.WebhookGlobexID)})
+	_, err = owner.SiteWebhooksRegenerateSecret(ctx, siteapi.SiteWebhooksRegenerateSecretParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), WebhookID: idStr(fixtures.WebhookGlobexID)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
@@ -51,7 +51,7 @@ func TestSiteWebhookTestSendReportsTheAnswerAndIsAudited(t *testing.T) {
 	t.Cleanup(rcv.Close)
 	env := testhelper.Setup(t, testhelper.WithWebhookReceiver(rcv.URL))
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteWebhooksTestParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), WebhookId: idStr(fixtures.WebhookCodebasicsID)}
+	params := siteapi.SiteWebhooksTestParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), WebhookID: idStr(fixtures.WebhookCodebasicsID)}
 
 	got, err := owner.SiteWebhooksTest(ctx, &siteapi.TestWebhookInput{EventType: testhelper.SiteSystemWebhook(systemevent.EmailOpened)}, params)
 	require.NoError(t, err)
@@ -64,16 +64,16 @@ func TestSiteWebhookTestSendReportsTheAnswerAndIsAudited(t *testing.T) {
 	require.NotEmpty(t, detail.RecentAttempts)
 	attempt := detail.RecentAttempts[0]
 	assert.Equal(t, systemevent.EmailOpened, attempt.EventType)
-	assert.Equal(t, got.Status, attempt.HttpStatus)
+	assert.Equal(t, got.Status, attempt.HTTPStatus)
 	assert.Equal(t, got.Kind, attempt.ErrorKind)
-	assert.Contains(t, attempt.DeliveryId, "evt_test_")
+	assert.Contains(t, attempt.DeliveryID, "evt_test_")
 
 	row, err := env.Unscoped.WebhookEndpoint.Query().Where(webhookendpoint.ID(fixtures.WebhookCodebasicsID)).WithHealth().Only(ctx)
 	require.NoError(t, err)
 	assert.Nil(t, row.DisabledAt, "a 410 on a test does not disable the endpoint")
 	assert.Nil(t, row.Edges.Health.ConsecutiveFailures)
 
-	entries := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), events.ActionWebhookEndpointTest)
+	entries := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), events.ActionWebhookEndpointTest)
 	targets := auditTargetIDs(entries)
 	require.Equal(t, []string{strconv.FormatInt(fixtures.WebhookCodebasicsID, 10)}, targets)
 	assert.Equal(t, "webhook_endpoint", entries[0].Target.Type)
@@ -101,8 +101,8 @@ func TestSiteWebhookComplaintSampleIsSignedAndNeverPublished(t *testing.T) {
 
 	env := testhelper.Setup(t, testhelper.WithWebhookReceiver(receiver.URL))
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
-	complaints := siteapi.SiteEventsListParams{WorkspaceId: workspaceID, Action: siteapi.NewOptString(systemevent.EmailComplained)}
+	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	complaints := siteapi.SiteEventsListParams{WorkspaceID: workspaceID, Action: siteapi.NewOptString(systemevent.EmailComplained)}
 	before, err := owner.SiteEventsList(t.Context(), complaints)
 	require.NoError(t, err)
 
@@ -110,7 +110,7 @@ func TestSiteWebhookComplaintSampleIsSignedAndNeverPublished(t *testing.T) {
 	// test writes: an endpoint whose complaint-only subscription is used for a signed test delivery.
 	endpoint, err := owner.SiteWebhooksCreate(t.Context(), &siteapi.CreateWebhookInput{
 		URL: "https://example.com/complaints", EventTypes: []siteapi.WebhookEventSelectionInput{selection},
-	}, siteapi.SiteWebhooksCreateParams{WorkspaceId: workspaceID})
+	}, siteapi.SiteWebhooksCreateParams{WorkspaceID: workspaceID})
 	require.NoError(t, err)
 	require.NotEmpty(t, endpoint.EventTypes)
 	subscribed, ok := endpoint.EventTypes[0].OneOf.GetSystemEventSelection()
@@ -118,7 +118,7 @@ func TestSiteWebhookComplaintSampleIsSignedAndNeverPublished(t *testing.T) {
 	assert.Equal(t, siteapi.SystemEventActionEmailComplained, subscribed.Action)
 
 	got, err := owner.SiteWebhooksTest(t.Context(), &siteapi.TestWebhookInput{EventType: selection}, siteapi.SiteWebhooksTestParams{
-		WorkspaceId: workspaceID, WebhookId: endpoint.ID,
+		WorkspaceID: workspaceID, WebhookID: endpoint.ID,
 	})
 	require.NoError(t, err)
 	require.True(t, got.Delivered)
@@ -148,7 +148,7 @@ func TestSiteWebhookComplaintSampleIsSignedAndNeverPublished(t *testing.T) {
 func TestSiteWebhookRefusesReservedCustomerActionsAndInapplicableChannels(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	path := siteapi.SiteWebhooksCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}
+	path := siteapi.SiteWebhooksCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
 	for _, action := range []string{" AUDIT.ENTRY ", "email.future", "suppression.added", "instance_activity.signup_started"} {
 		_, err := owner.SiteWebhooksCreate(t.Context(), &siteapi.CreateWebhookInput{
 			URL: "https://example.com/invalid", EventTypes: []siteapi.WebhookEventSelectionInput{testhelper.SiteCustomerWebhook(action)},
@@ -173,7 +173,7 @@ func TestSiteWebhookRefusesReservedCustomerActionsAndInapplicableChannels(t *tes
 func TestInstanceActivityReachesAWebhookThatSelectsIt(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.ActivityDestinationOwnerEmail)
-	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.ActivityDestinationID)
+	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.ActivityDestinationID)
 	selection := siteapi.InstanceActivityWebhookSelectionInput{
 		Kind:   siteapi.InstanceActivityWebhookSelectionInputKindInstanceActivity,
 		Action: siteapi.InstanceActivityActionInstanceActivitySignupStarted,
@@ -184,7 +184,7 @@ func TestInstanceActivityReachesAWebhookThatSelectsIt(t *testing.T) {
 		EventTypes: []siteapi.WebhookEventSelectionInput{
 			{OneOf: siteapi.NewInstanceActivityWebhookSelectionInputWebhookEventSelectionInputSum(selection)},
 		},
-	}, siteapi.SiteWebhooksCreateParams{WorkspaceId: workspaceID})
+	}, siteapi.SiteWebhooksCreateParams{WorkspaceID: workspaceID})
 	require.NoError(t, err)
 
 	signUpLink(t, env, "New Subscriber", "webhook-subscriber@example.com")

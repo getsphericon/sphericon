@@ -20,10 +20,10 @@ func TestExternalSegmentUsesNameTheArmedUsesWithTheirPinnedVersion(t *testing.T)
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeSegmentsRead)
 
-	uses, err := c.SegmentUsesList(t.Context(), externalapi.SegmentUsesListParams{SegmentId: entityIDString(fixtures.SegmentRenewalAudienceID)})
+	uses, err := c.SegmentUsesList(t.Context(), externalapi.SegmentUsesListParams{SegmentID: entityIDString(fixtures.SegmentRenewalAudienceID)})
 	require.NoError(t, err)
 	type shown struct {
-		ID      externalapi.EntityId
+		ID      externalapi.EntityID
 		Kind    externalapi.UsedByKind
 		Name    string
 		Version int
@@ -34,10 +34,10 @@ func TestExternalSegmentUsesNameTheArmedUsesWithTheirPinnedVersion(t *testing.T)
 	}
 	assert.Equal(t, []shown{{entityIDString(fixtures.BroadcastScheduledRenewalID), externalapi.UsedByKindBroadcast, "Renewal reminder", 1}}, got)
 
-	none, err := c.SegmentUsesList(t.Context(), externalapi.SegmentUsesListParams{SegmentId: entityIDString(fixtures.SegmentActiveID)})
+	none, err := c.SegmentUsesList(t.Context(), externalapi.SegmentUsesListParams{SegmentID: entityIDString(fixtures.SegmentActiveID)})
 	require.NoError(t, err)
 	assert.Empty(t, none.Items)
 
-	_, err = c.SegmentUsesList(t.Context(), externalapi.SegmentUsesListParams{SegmentId: entityIDString(999999)})
+	_, err = c.SegmentUsesList(t.Context(), externalapi.SegmentUsesListParams{SegmentID: entityIDString(999999)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 }

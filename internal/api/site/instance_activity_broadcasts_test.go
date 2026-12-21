@@ -36,8 +36,8 @@ func TestInstanceActivityRecordsBroadcastDraftCreation(t *testing.T) {
 			Subject: siteapi.NewOptString("Newsletter subject"),
 			Doc:     testhelper.Blocks[[]siteapi.EmailBlock](t, testhelper.ParagraphBlocks("Newsletter text")),
 		}),
-		SegmentId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.SegmentAllContactsAcmeID)),
-	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+		SegmentID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.SegmentAllContactsAcmeID)),
+	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 	require.Equal(t, siteapi.BroadcastSendStateDraft, b.SendState)
 
@@ -63,9 +63,9 @@ func TestInstanceActivityRecordsBroadcastSendOnceForItsUser(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 	sender := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	reader := env.SiteActor(t, fixtures.ActivityDestinationOwnerEmail)
-	id := testhelper.EID[siteapi.EntityId](fixtures.BroadcastDraftID)
+	id := testhelper.EID[siteapi.EntityID](fixtures.BroadcastDraftID)
 	revision := siteapi.Revision(env.BroadcastRevision(t.Context(), t, testhelper.Key(id)))
-	params := siteapi.SiteBroadcastsSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: id}
+	params := siteapi.SiteBroadcastsSendParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: id}
 
 	sent, err := sender.SiteBroadcastsSend(t.Context(), &siteapi.RevisionInput{Revision: revision}, params)
 	require.NoError(t, err)
@@ -73,8 +73,8 @@ func TestInstanceActivityRecordsBroadcastSendOnceForItsUser(t *testing.T) {
 
 	started := soleActivityEvent(t, env, reader, fixtures.ActivityDestinationID, broadcastStartedAction)
 	assertBroadcastActivity(t, &started, testhelper.Key(id), clock.Now())
-	assert.Empty(t, started.SubjectId)
-	assert.False(t, started.ContactId.IsNull())
+	assert.Empty(t, started.SubjectID)
+	assert.False(t, started.ContactID.IsNull())
 
 	_, err = sender.SiteBroadcastsSend(t.Context(), &siteapi.RevisionInput{Revision: sent.Revision}, params)
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
@@ -125,14 +125,14 @@ func TestInstanceActivityRecordsOnlyTheCurrentScheduledBroadcastStart(t *testing
 
 	started := soleActivityEvent(t, env, reader, fixtures.ActivityDestinationID, broadcastStartedAction)
 	assertBroadcastActivity(t, &started, id, currentAt)
-	assert.Empty(t, started.SubjectId)
-	assert.True(t, started.ContactId.IsNull())
+	assert.Empty(t, started.SubjectID)
+	assert.True(t, started.ContactID.IsNull())
 }
 
 // unschedule clears the schedule of the Acme Broadcast id, as a person withdraws it.
 func unschedule(t *testing.T, env *testhelper.TestEnv, id int64) {
 	t.Helper()
 	// test writes: the withdrawal of the schedule is the operation under test: its start must record no Instance activity
-	_, err := env.ExternalScoped(t, apitokens.ScopeBroadcastsSend).BroadcastsUnschedule(t.Context(), externalapi.BroadcastsUnscheduleParams{BroadcastId: testhelper.EID[externalapi.EntityId](id)})
+	_, err := env.ExternalScoped(t, apitokens.ScopeBroadcastsSend).BroadcastsUnschedule(t.Context(), externalapi.BroadcastsUnscheduleParams{BroadcastID: testhelper.EID[externalapi.EntityID](id)})
 	require.NoError(t, err)
 }

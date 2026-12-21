@@ -43,7 +43,7 @@ func (h *ServiceHandlers) ServiceWorkspaceUsageGet(ctx context.Context, params s
 	if err != nil {
 		return nil, err
 	}
-	got, err := h.module.WorkspaceUsage(ctx, resources.ServiceEntityKey(params.WorkspaceId), period)
+	got, err := h.module.WorkspaceUsage(ctx, resources.ServiceEntityKey(params.WorkspaceID), period)
 	if err != nil {
 		return nil, err
 	}

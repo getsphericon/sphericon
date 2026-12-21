@@ -46,7 +46,7 @@ func TestAnSMSBroadcastTextsOnlyTheConfirmedNumbers(t *testing.T) {
 	texted := lo.Map(sent, func(m twiliotest.Message, _ int) string { return m.To })
 	require.Equal(t, []string{fixtures.ContactLacunaBeaPhone}, texted)
 	assert.Equal(t, "Hi Bea & co, <sale> today", sent[0].Body)
-	assert.Equal(t, account.Integration.HookUrl, sent[0].StatusCallback)
+	assert.Equal(t, account.Integration.HookURL, sent[0].StatusCallback)
 	b := env.Unscoped.Broadcast.GetX(ctx, id)
 	assert.Equal(t, sendstate.Sent, b.SendState)
 	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id)).OnlyX(ctx)

@@ -49,5 +49,5 @@ func TestExternalEmailBroadcastCreateWithoutContentTakesEmailsDefaults(t *testin
 		Style:    testhelper.ExternalKitStyle(&kit.Response),
 		FromName: externalapi.NilString{Null: true}, FromEmail: externalapi.NilEmailAddress{Null: true},
 	}, created.Response.Content)
-	assert.True(t, created.Response.SegmentId.Null, "the audience is chosen later (ADR 0202)")
+	assert.True(t, created.Response.SegmentID.Null, "the audience is chosen later (ADR 0202)")
 }

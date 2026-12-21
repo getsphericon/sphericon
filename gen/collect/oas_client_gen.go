@@ -5,6 +5,7 @@ package collectapi
 import (
 	"context"
 	"io"
+	"net/http"
 	"net/url"
 	"strings"
 	"time"
@@ -21,6 +22,64 @@ import (
 	"go.opentelemetry.io/otel/trace"
 )
 
+type requestConfig struct {
+	Client       ht.Client
+	ServerURL    *url.URL
+	EditRequest  func(req *http.Request) error
+	EditResponse func(resp *http.Response) error
+}
+
+func (cfg *requestConfig) setDefaults(c baseClient) {
+	if cfg.Client == nil {
+		cfg.Client = c.cfg.Client
+	}
+}
+
+func (cfg *requestConfig) onRequest(req *http.Request) error {
+	if fn := cfg.EditRequest; fn != nil {
+		return fn(req)
+	}
+	return nil
+}
+
+func (cfg *requestConfig) onResponse(resp *http.Response) error {
+	if fn := cfg.EditResponse; fn != nil {
+		return fn(resp)
+	}
+	return nil
+}
+
+// RequestOption defines options for request.
+type RequestOption func(cfg *requestConfig)
+
+// WithRequestClient sets client for request.
+func WithRequestClient(client ht.Client) RequestOption {
+	return func(cfg *requestConfig) {
+		cfg.Client = client
+	}
+}
+
+// WithServerURL sets client for request.
+func WithServerURL(u *url.URL) RequestOption {
+	return func(cfg *requestConfig) {
+		cfg.ServerURL = u
+	}
+}
+
+// WithEditRequest sets function to edit request.
+func WithEditRequest(fn func(req *http.Request) error) RequestOption {
+	return func(cfg *requestConfig) {
+		cfg.EditRequest = fn
+	}
+}
+
+// WithEditResponse sets function to edit response.
+func WithEditResponse(fn func(resp *http.Response) error) RequestOption {
+	return func(cfg *requestConfig) {
+		cfg.EditResponse = fn
+	}
+}
+
 func trimTrailingSlashes(u *url.URL) {
 	u.Path = strings.TrimRight(u.Path, "/")
 	u.RawPath = strings.TrimRight(u.RawPath, "/")
@@ -31,11 +90,11 @@ type Invoker interface {
 	// CollectEventsCreate invokes CollectEvents_create operation.
 	//
 	// POST /events
-	CollectEventsCreate(ctx context.Context, request *CollectEventsInput) error
+	CollectEventsCreate(ctx context.Context, request *CollectEventsInput, options ...RequestOption) error
 	// CollectIdentifyCreate invokes CollectIdentify_create operation.
 	//
 	// POST /identify
-	CollectIdentifyCreate(ctx context.Context, request *CollectIdentifyInput) (*CollectOkResponse, error)
+	CollectIdentifyCreate(ctx context.Context, request *CollectIdentifyInput, options ...RequestOption) (*CollectOkResponse, error)
 	// CollectLinkIdentitiesCreate invokes CollectLinkIdentities_create operation.
 	//
 	// Binds the visitor to the contact a Link identity token names, as a claim binds: only while the
@@ -45,18 +104,18 @@ type Invoker interface {
 	// User-Agent names a known crawler binds nothing and says so to no one.
 	//
 	// POST /link-identities
-	CollectLinkIdentitiesCreate(ctx context.Context, request *CollectLinkIdentityInput) error
+	CollectLinkIdentitiesCreate(ctx context.Context, request *CollectLinkIdentityInput, options ...RequestOption) error
 	// CollectOnsiteFormObservationsCreate invokes CollectOnsiteFormObservations_create operation.
 	//
 	// POST /onsite-form-observations
-	CollectOnsiteFormObservationsCreate(ctx context.Context, request *OnsiteFormObservationInput) error
+	CollectOnsiteFormObservationsCreate(ctx context.Context, request *OnsiteFormObservationInput, options ...RequestOption) error
 	// CollectTelegramStartLinksCreate invokes CollectTelegramStartLinks_create operation.
 	//
 	// Issues a start link on the workspace's default Telegram integration. It is refused with 400 when the
 	// workspace has no enabled default one.
 	//
 	// POST /telegram-start-links
-	CollectTelegramStartLinksCreate(ctx context.Context, request *CollectTelegramStartLinkInput) (*CollectTelegramStartLink, error)
+	CollectTelegramStartLinksCreate(ctx context.Context, request *CollectTelegramStartLinkInput, options ...RequestOption) (*CollectTelegramStartLink, error)
 }
 
 // Client implements OAS client.
@@ -84,31 +143,33 @@ func NewClient(serverURL string, sec SecuritySource, opts ...ClientOption) (*Cli
 		baseClient: c,
 	}, nil
 }
-
-type serverURLKey struct{}
-
-// WithServerURL sets context key to override server URL.
-func WithServerURL(ctx context.Context, u *url.URL) context.Context {
-	return context.WithValue(ctx, serverURLKey{}, u)
+func (c *Client) onRequest(ctx context.Context, req *http.Request) error {
+	for _, fn := range c.cfg.RequestEditors {
+		if err := fn(ctx, req); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
-func (c *Client) requestURL(ctx context.Context) *url.URL {
-	u, ok := ctx.Value(serverURLKey{}).(*url.URL)
-	if !ok {
-		return c.serverURL
+func (c *Client) onResponse(ctx context.Context, resp *http.Response) error {
+	for _, fn := range c.cfg.ResponseEditors {
+		if err := fn(ctx, resp); err != nil {
+			return err
+		}
 	}
-	return u
+	return nil
 }
 
 // CollectEventsCreate invokes CollectEvents_create operation.
 //
 // POST /events
-func (c *Client) CollectEventsCreate(ctx context.Context, request *CollectEventsInput) error {
-	_, err := c.sendCollectEventsCreate(ctx, request)
+func (c *Client) CollectEventsCreate(ctx context.Context, request *CollectEventsInput, options ...RequestOption) error {
+	_, err := c.sendCollectEventsCreate(ctx, request, options...)
 	return err
 }
 
-func (c *Client) sendCollectEventsCreate(ctx context.Context, request *CollectEventsInput) (res *CollectEventsCreateNoContent, err error) {
+func (c *Client) sendCollectEventsCreate(ctx context.Context, request *CollectEventsInput, requestOptions ...RequestOption) (res *CollectEventsCreateNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("CollectEvents_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -143,8 +204,18 @@ func (c *Client) sendCollectEventsCreate(ctx context.Context, request *CollectEv
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/events"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -162,14 +233,14 @@ func (c *Client) sendCollectEventsCreate(ctx context.Context, request *CollectEv
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, CollectEventsCreateOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, CollectEventsCreateOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -191,8 +262,16 @@ func (c *Client) sendCollectEventsCreate(ctx context.Context, request *CollectEv
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -204,6 +283,14 @@ func (c *Client) sendCollectEventsCreate(ctx context.Context, request *CollectEv
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeCollectEventsCreateResponse(resp)
@@ -217,12 +304,12 @@ func (c *Client) sendCollectEventsCreate(ctx context.Context, request *CollectEv
 // CollectIdentifyCreate invokes CollectIdentify_create operation.
 //
 // POST /identify
-func (c *Client) CollectIdentifyCreate(ctx context.Context, request *CollectIdentifyInput) (*CollectOkResponse, error) {
-	res, err := c.sendCollectIdentifyCreate(ctx, request)
+func (c *Client) CollectIdentifyCreate(ctx context.Context, request *CollectIdentifyInput, options ...RequestOption) (*CollectOkResponse, error) {
+	res, err := c.sendCollectIdentifyCreate(ctx, request, options...)
 	return res, err
 }
 
-func (c *Client) sendCollectIdentifyCreate(ctx context.Context, request *CollectIdentifyInput) (res *CollectOkResponse, err error) {
+func (c *Client) sendCollectIdentifyCreate(ctx context.Context, request *CollectIdentifyInput, requestOptions ...RequestOption) (res *CollectOkResponse, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("CollectIdentify_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -257,8 +344,18 @@ func (c *Client) sendCollectIdentifyCreate(ctx context.Context, request *Collect
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/identify"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -276,14 +373,14 @@ func (c *Client) sendCollectIdentifyCreate(ctx context.Context, request *Collect
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, CollectIdentifyCreateOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, CollectIdentifyCreateOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -305,8 +402,16 @@ func (c *Client) sendCollectIdentifyCreate(ctx context.Context, request *Collect
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -318,6 +423,14 @@ func (c *Client) sendCollectIdentifyCreate(ctx context.Context, request *Collect
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeCollectIdentifyCreateResponse(resp)
@@ -337,12 +450,12 @@ func (c *Client) sendCollectIdentifyCreate(ctx context.Context, request *Collect
 // User-Agent names a known crawler binds nothing and says so to no one.
 //
 // POST /link-identities
-func (c *Client) CollectLinkIdentitiesCreate(ctx context.Context, request *CollectLinkIdentityInput) error {
-	_, err := c.sendCollectLinkIdentitiesCreate(ctx, request)
+func (c *Client) CollectLinkIdentitiesCreate(ctx context.Context, request *CollectLinkIdentityInput, options ...RequestOption) error {
+	_, err := c.sendCollectLinkIdentitiesCreate(ctx, request, options...)
 	return err
 }
 
-func (c *Client) sendCollectLinkIdentitiesCreate(ctx context.Context, request *CollectLinkIdentityInput) (res *CollectLinkIdentitiesCreateNoContent, err error) {
+func (c *Client) sendCollectLinkIdentitiesCreate(ctx context.Context, request *CollectLinkIdentityInput, requestOptions ...RequestOption) (res *CollectLinkIdentitiesCreateNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("CollectLinkIdentities_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -377,8 +490,18 @@ func (c *Client) sendCollectLinkIdentitiesCreate(ctx context.Context, request *C
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/link-identities"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -396,14 +519,14 @@ func (c *Client) sendCollectLinkIdentitiesCreate(ctx context.Context, request *C
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, CollectLinkIdentitiesCreateOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, CollectLinkIdentitiesCreateOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -425,8 +548,16 @@ func (c *Client) sendCollectLinkIdentitiesCreate(ctx context.Context, request *C
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -438,6 +569,14 @@ func (c *Client) sendCollectLinkIdentitiesCreate(ctx context.Context, request *C
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeCollectLinkIdentitiesCreateResponse(resp)
@@ -451,12 +590,12 @@ func (c *Client) sendCollectLinkIdentitiesCreate(ctx context.Context, request *C
 // CollectOnsiteFormObservationsCreate invokes CollectOnsiteFormObservations_create operation.
 //
 // POST /onsite-form-observations
-func (c *Client) CollectOnsiteFormObservationsCreate(ctx context.Context, request *OnsiteFormObservationInput) error {
-	_, err := c.sendCollectOnsiteFormObservationsCreate(ctx, request)
+func (c *Client) CollectOnsiteFormObservationsCreate(ctx context.Context, request *OnsiteFormObservationInput, options ...RequestOption) error {
+	_, err := c.sendCollectOnsiteFormObservationsCreate(ctx, request, options...)
 	return err
 }
 
-func (c *Client) sendCollectOnsiteFormObservationsCreate(ctx context.Context, request *OnsiteFormObservationInput) (res *CollectOnsiteFormObservationsCreateNoContent, err error) {
+func (c *Client) sendCollectOnsiteFormObservationsCreate(ctx context.Context, request *OnsiteFormObservationInput, requestOptions ...RequestOption) (res *CollectOnsiteFormObservationsCreateNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("CollectOnsiteFormObservations_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -491,8 +630,18 @@ func (c *Client) sendCollectOnsiteFormObservationsCreate(ctx context.Context, re
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/onsite-form-observations"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -510,14 +659,14 @@ func (c *Client) sendCollectOnsiteFormObservationsCreate(ctx context.Context, re
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, CollectOnsiteFormObservationsCreateOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, CollectOnsiteFormObservationsCreateOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -539,8 +688,16 @@ func (c *Client) sendCollectOnsiteFormObservationsCreate(ctx context.Context, re
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -552,6 +709,14 @@ func (c *Client) sendCollectOnsiteFormObservationsCreate(ctx context.Context, re
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeCollectOnsiteFormObservationsCreateResponse(resp)
@@ -568,12 +733,12 @@ func (c *Client) sendCollectOnsiteFormObservationsCreate(ctx context.Context, re
 // workspace has no enabled default one.
 //
 // POST /telegram-start-links
-func (c *Client) CollectTelegramStartLinksCreate(ctx context.Context, request *CollectTelegramStartLinkInput) (*CollectTelegramStartLink, error) {
-	res, err := c.sendCollectTelegramStartLinksCreate(ctx, request)
+func (c *Client) CollectTelegramStartLinksCreate(ctx context.Context, request *CollectTelegramStartLinkInput, options ...RequestOption) (*CollectTelegramStartLink, error) {
+	res, err := c.sendCollectTelegramStartLinksCreate(ctx, request, options...)
 	return res, err
 }
 
-func (c *Client) sendCollectTelegramStartLinksCreate(ctx context.Context, request *CollectTelegramStartLinkInput) (res *CollectTelegramStartLink, err error) {
+func (c *Client) sendCollectTelegramStartLinksCreate(ctx context.Context, request *CollectTelegramStartLinkInput, requestOptions ...RequestOption) (res *CollectTelegramStartLink, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("CollectTelegramStartLinks_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -608,8 +773,18 @@ func (c *Client) sendCollectTelegramStartLinksCreate(ctx context.Context, reques
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/telegram-start-links"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -627,14 +802,14 @@ func (c *Client) sendCollectTelegramStartLinksCreate(ctx context.Context, reques
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, CollectTelegramStartLinksCreateOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, CollectTelegramStartLinksCreateOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -656,8 +831,16 @@ func (c *Client) sendCollectTelegramStartLinksCreate(ctx context.Context, reques
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -669,6 +852,14 @@ func (c *Client) sendCollectTelegramStartLinksCreate(ctx context.Context, reques
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeCollectTelegramStartLinksCreateResponse(resp)

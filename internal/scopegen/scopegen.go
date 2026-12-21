@@ -49,9 +49,64 @@ type Operation struct {
 	Tokenless bool
 }
 
-// Name is ogen's name of the operation: `ServiceHolds_set` is `ServiceHoldsSet`.
+// Name is ogen's name of the operation: `ServiceHolds_set` is `ServiceHoldsSet`, and
+// `Automations_dryRunHttpStep` is `AutomationsDryRunHTTPStep` (ogen.yml's naming/camel_initialisms).
 func (o Operation) Name() string {
-	return Pascal(o.ID, func(r rune) bool { return r == '_' })
+	return OgenName(o.ID)
+}
+
+// ogenInitialisms is ogen's list of initialisms (ogen's internal/naming, which no other module
+// may import), as of the ogen go.mod pins. A name it forms differently after an upgrade fails the
+// build: every table keys an operation by ogen's constant.
+var ogenInitialisms = func() map[string]string {
+	m := map[string]string{}
+	for _, v := range []string{
+		"ACL", "API", "ASCII", "AWS", "CPU", "CSS", "DNS", "EOF", "GB", "GUID",
+		"HTML", "HTTP", "HTTPS", "ID", "IP", "JSON", "KB", "LHS", "MAC", "MB",
+		"QPS", "RAM", "RHS", "RPC", "SLA", "SMTP", "SQL", "SSH", "SSO", "TLS",
+		"TTL", "UI", "UID", "URI", "URL", "UTF8", "UUID", "VM", "XML", "XMPP",
+		"XSRF", "XSS", "SMS", "CDN", "TCP", "UDP", "DC", "PFS", "P2P",
+		"SHA256", "SHA1", "MD5", "SRP", "2FA", "OAuth", "OAuth2",
+		"PNG", "JPG", "GIF", "MP4", "WEBP",
+	} {
+		m[strings.ToLower(v)] = v
+	}
+	return m
+}()
+
+// OgenName is the Go name ogen gives the identifier s with naming/camel_initialisms: s splits at
+// every rune that is not a letter or a digit and where a lower-case rune meets an upper-case one
+// (a run of upper-case runes stays one part); each part is upper-cased first, or written as its
+// initialism.
+func OgenName(s string) string {
+	var parts []string
+	var part []rune
+	push := func() {
+		if len(part) == 0 {
+			return
+		}
+		word := string(part)
+		if v, ok := ogenInitialisms[strings.ToLower(word)]; ok {
+			word = v
+		}
+		parts = append(parts, word)
+		part = nil
+	}
+	for _, r := range s {
+		if !unicode.IsLetter(r) && !unicode.IsDigit(r) {
+			push()
+			continue
+		}
+		if len(part) > 0 && unicode.IsUpper(r) && !unicode.IsUpper(part[len(part)-1]) {
+			push()
+		}
+		if len(part) == 0 {
+			r = unicode.ToUpper(r)
+		}
+		part = append(part, r)
+	}
+	push()
+	return strings.Join(parts, "")
 }
 
 // String names the operation in a generation error: its method, path and id.

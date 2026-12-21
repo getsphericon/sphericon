@@ -30,7 +30,7 @@ func TestExternalEnrollmentsReadAFailedEnrollment(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeEnrollmentsRead)
 
 	listed, err := c.EnrollmentsList(ctx, externalapi.EnrollmentsListParams{
-		AutomationId:  entityIDString(fixtures.AutomationNotifySlackID),
+		AutomationID:  entityIDString(fixtures.AutomationNotifySlackID),
 		ProgressState: externalapi.NewOptEnrollmentProgressState(externalapi.EnrollmentProgressStateFailed),
 	})
 	require.NoError(t, err)
@@ -46,7 +46,7 @@ func TestExternalEnrollmentsReadAFailedEnrollment(t *testing.T) {
 	assert.Equal(t, "upstream unavailable, try again later", f.Excerpt.Or(""))
 
 	one, err := c.EnrollmentsGet(ctx, externalapi.EnrollmentsGetParams{
-		EnrollmentId: entityIDString(fixtures.AutomationRunHTTPFailedID),
+		EnrollmentID: entityIDString(fixtures.AutomationRunHTTPFailedID),
 	})
 	require.NoError(t, err)
 	assert.Equal(t, failed.Failure, one.Failure)
@@ -58,7 +58,7 @@ func TestExternalEnrollmentsAreFilteredByStatusAndScoped(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeEnrollmentsRead)
 
 	completed, err := c.EnrollmentsList(ctx, externalapi.EnrollmentsListParams{
-		AutomationId:  entityIDString(fixtures.AutomationWelcomeSeriesID),
+		AutomationID:  entityIDString(fixtures.AutomationWelcomeSeriesID),
 		ProgressState: externalapi.NewOptEnrollmentProgressState(externalapi.EnrollmentProgressStateCompleted),
 	})
 	require.NoError(t, err)
@@ -66,14 +66,14 @@ func TestExternalEnrollmentsAreFilteredByStatusAndScoped(t *testing.T) {
 	require.NotEmpty(t, items)
 	for _, e := range items {
 		assert.Equal(t, externalapi.EnrollmentProgressStateCompleted, e.ProgressState)
-		assert.Equal(t, entityIDString(fixtures.AutomationWelcomeSeriesID), e.AutomationId)
+		assert.Equal(t, entityIDString(fixtures.AutomationWelcomeSeriesID), e.AutomationID)
 	}
 
 	// Another Workspace's Automation, and another Workspace's Enrollment, are not found.
-	_, err = c.EnrollmentsList(ctx, externalapi.EnrollmentsListParams{AutomationId: entityIDString(fixtures.AutomationGlobexID)})
+	_, err = c.EnrollmentsList(ctx, externalapi.EnrollmentsListParams{AutomationID: entityIDString(fixtures.AutomationGlobexID)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 	_, err = c.EnrollmentsGet(ctx, externalapi.EnrollmentsGetParams{
-		EnrollmentId: entityIDString(fixtures.AutomationRunErasableID),
+		EnrollmentID: entityIDString(fixtures.AutomationRunErasableID),
 	})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 }
@@ -83,10 +83,10 @@ func TestExternalEnrollmentsNeedTheirOwnScope(t *testing.T) {
 	ctx := t.Context()
 	denied := env.ExternalScoped(t, apitokens.ScopeAutomationsRead)
 
-	_, err := denied.EnrollmentsList(ctx, externalapi.EnrollmentsListParams{AutomationId: entityIDString(fixtures.AutomationNotifySlackID)})
+	_, err := denied.EnrollmentsList(ctx, externalapi.EnrollmentsListParams{AutomationID: entityIDString(fixtures.AutomationNotifySlackID)})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 	_, err = denied.EnrollmentsGet(ctx, externalapi.EnrollmentsGetParams{
-		EnrollmentId: entityIDString(fixtures.AutomationRunHTTPFailedID),
+		EnrollmentID: entityIDString(fixtures.AutomationRunHTTPFailedID),
 	})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 }
@@ -99,11 +99,11 @@ func TestExternalEnrollmentsShowTheAnniversaryYearOfADateTrigger(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeEnrollmentsRead)
 
 	dated, err := c.EnrollmentsGet(ctx, externalapi.EnrollmentsGetParams{
-		EnrollmentId: entityIDString(fixtures.AutomationRunBirthdayGreetingAliceID),
+		EnrollmentID: entityIDString(fixtures.AutomationRunBirthdayGreetingAliceID),
 	})
 	require.NoError(t, err)
 	evented, err := c.EnrollmentsGet(ctx, externalapi.EnrollmentsGetParams{
-		EnrollmentId: entityIDString(fixtures.AutomationRunWelcomeCompletedID),
+		EnrollmentID: entityIDString(fixtures.AutomationRunWelcomeCompletedID),
 	})
 	require.NoError(t, err)
 
@@ -120,11 +120,11 @@ func TestExternalEnrollmentsShowTheOnceOccurrence(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeEnrollmentsRead)
 
-	listed, err := c.EnrollmentsList(t.Context(), externalapi.EnrollmentsListParams{AutomationId: entityIDString(fixtures.AutomationRenewalNoticeID)})
+	listed, err := c.EnrollmentsList(t.Context(), externalapi.EnrollmentsListParams{AutomationID: entityIDString(fixtures.AutomationRenewalNoticeID)})
 	require.NoError(t, err)
 
-	listedIDs := lo.Map(listed.Items, func(e externalapi.EnrollmentResource, _ int) externalapi.EntityId { return e.ID })
-	require.Equal(t, []externalapi.EntityId{entityIDString(fixtures.AutomationRunRenewalNoticeAliceID)}, listedIDs)
+	listedIDs := lo.Map(listed.Items, func(e externalapi.EnrollmentResource, _ int) externalapi.EntityID { return e.ID })
+	require.Equal(t, []externalapi.EntityID{entityIDString(fixtures.AutomationRunRenewalNoticeAliceID)}, listedIDs)
 	occurrence, ok := listed.Items[0].Occurrence.Get()
 	require.True(t, ok)
 	occurrenceJSON := testhelper.JSONOf(t, &occurrence)
@@ -147,7 +147,7 @@ func TestExternalEnrollmentsReadTheWaitOfADeferredSend(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeEnrollmentsRead)
 	env.AcmeTwilio(t)
 	runID := int64(fixtures.AutomationRunJobsSMSHelloConfirmedID)
-	params := externalapi.EnrollmentsGetParams{EnrollmentId: entityIDString(runID)}
+	params := externalapi.EnrollmentsGetParams{EnrollmentID: entityIDString(runID)}
 	env.Twilio.RefuseNextSend(twiliotest.TooManyRequests)
 
 	deferredAt := time.Now()
@@ -179,11 +179,11 @@ func TestExternalEnrollmentTimelineShowsTheReachedStepAndItsDueMoment(t *testing
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeEnrollmentsRead)
 	one, err := c.EnrollmentsGet(t.Context(), externalapi.EnrollmentsGetParams{
-		EnrollmentId: entityIDString(fixtures.AutomationRunWelcomeWaitingID),
+		EnrollmentID: entityIDString(fixtures.AutomationRunWelcomeWaitingID),
 	})
 	require.NoError(t, err)
 	step, found := lo.Find(one.Timeline, func(step externalapi.EnrollmentTimelineStep) bool {
-		return step.StepId == one.CurrentStepId.Or(externalapi.StepId{})
+		return step.StepID == one.CurrentStepID.Or(externalapi.StepID{})
 	})
 	require.True(t, found)
 	assert.Equal(t, externalapi.AutomationStepKindWait, step.Kind)

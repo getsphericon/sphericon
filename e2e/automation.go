@@ -30,13 +30,13 @@ type Automation struct {
 	// PreviewText is the line an inbox shows after the subject; "" for none.
 	PreviewText string
 	// Topic is the Topic the Automation belongs to (ADR 0276); "" for none.
-	Topic externalapi.EntityId
+	Topic externalapi.EntityID
 }
 
 // PublishAutomation creates an Automation with a single email step (no wait steps, so
 // the email goes out as soon as a Contact is enrolled) and publishes it. It returns the
 // Automation's id.
-func (w *Workspace) PublishAutomation(a Automation) externalapi.EntityId {
+func (w *Workspace) PublishAutomation(a Automation) externalapi.EntityID {
 	w.t.Helper()
 	in := &externalapi.CreateAutomationInput{
 		Trigger: eventTrigger(a.TriggerEvent),
@@ -45,7 +45,7 @@ func (w *Workspace) PublishAutomation(a Automation) externalapi.EntityId {
 		)}),
 	}
 	if a.Topic != "" {
-		in.TopicId = externalapi.NewOptNilEntityId(a.Topic)
+		in.TopicID = externalapi.NewOptNilEntityID(a.Topic)
 	}
 	return w.publishAutomation("email", in)
 }
@@ -53,7 +53,7 @@ func (w *Workspace) PublishAutomation(a Automation) externalapi.EntityId {
 // publishAutomation creates the Automation, named after its kind, and publishes it: creation
 // always stores an inactive Automation, publishing is a separate step. It requires the Automation
 // active and returns its id.
-func (w *Workspace) publishAutomation(kind string, in *externalapi.CreateAutomationInput) externalapi.EntityId {
+func (w *Workspace) publishAutomation(kind string, in *externalapi.CreateAutomationInput) externalapi.EntityID {
 	w.t.Helper()
 	ctx := w.t.Context()
 	in.Name = externalapi.Name("e2e " + kind + " automation " + uniq())
@@ -94,14 +94,14 @@ type EffectsAutomation struct {
 	// Field is the Custom field's key and Property the Event property it copies.
 	Field, Property string
 	// Next is the Automation the Contact is enrolled in.
-	Next externalapi.EntityId
+	Next externalapi.EntityID
 	// NoticeText is the text of the owner's Notice.
 	NoticeText string
 }
 
 // PublishEffectsAutomation creates the Automation of a, with the Steps in the order of its fields, and
 // publishes it. It returns its id.
-func (w *Workspace) PublishEffectsAutomation(a EffectsAutomation) externalapi.EntityId {
+func (w *Workspace) PublishEffectsAutomation(a EffectsAutomation) externalapi.EntityID {
 	w.t.Helper()
 	copied := externalapi.NewSetFieldStepPropertyInputSetFieldStepValueInputSum(externalapi.SetFieldStepPropertyInput{
 		Kind: externalapi.SetFieldStepPropertyInputKindProperty, Key: a.Property,
@@ -115,21 +115,21 @@ func (w *Workspace) PublishEffectsAutomation(a EffectsAutomation) externalapi.En
 				Type: externalapi.SetFieldStepInputTypeSetField, Field: a.Field, Value: externalapi.SetFieldStepValueInput{OneOf: copied},
 			})},
 			externalapi.AutomationStepInput{OneOf: externalapi.NewEnrollStepInputAutomationStepInputSum(
-				externalapi.EnrollStepInput{Type: externalapi.EnrollStepInputTypeEnroll, AutomationId: a.Next})},
+				externalapi.EnrollStepInput{Type: externalapi.EnrollStepInputTypeEnroll, AutomationID: a.Next})},
 			externalapi.AutomationStepInput{OneOf: externalapi.NewNotifyStepInputAutomationStepInputSum(externalapi.NotifyStepInput{
-				Type: externalapi.NotifyStepInputTypeNotify, MembershipIds: []externalapi.EntityId{w.ownerMembershipID()}, Text: a.NoticeText})},
+				Type: externalapi.NotifyStepInputTypeNotify, MembershipIds: []externalapi.EntityID{w.ownerMembershipID()}, Text: a.NoticeText})},
 		),
 	})
 }
 
 // ownerMembershipID is the Membership of the User who created the Workspace.
-func (w *Workspace) ownerMembershipID() externalapi.EntityId {
+func (w *Workspace) ownerMembershipID() externalapi.EntityID {
 	w.t.Helper()
-	members, err := w.site.SiteMembershipsList(w.t.Context(), siteapi.SiteMembershipsListParams{WorkspaceId: w.workspaceID})
+	members, err := w.site.SiteMembershipsList(w.t.Context(), siteapi.SiteMembershipsListParams{WorkspaceID: w.workspaceID})
 	require.NoError(w.t, err)
 	for i := range members {
 		if string(members[i].Email) == w.OwnerEmail {
-			return externalapi.EntityId(members[i].ID)
+			return externalapi.EntityID(members[i].ID)
 		}
 	}
 	require.FailNow(w.t, "the owner is no member of the Workspace")
@@ -138,7 +138,7 @@ func (w *Workspace) ownerMembershipID() externalapi.EntityId {
 
 // NoticeSubject is the subject of the Notice a Notify step of the Automation sends the owner, as the
 // System sender words it.
-func (w *Workspace) NoticeSubject(automation externalapi.EntityId) string {
+func (w *Workspace) NoticeSubject(automation externalapi.EntityID) string {
 	w.t.Helper()
 	got, err := w.api.AutomationsGet(w.t.Context(), externalapi.AutomationsGetParams{AutomationId: automation})
 	require.NoError(w.t, err)
@@ -146,25 +146,25 @@ func (w *Workspace) NoticeSubject(automation externalapi.EntityId) string {
 }
 
 // ContactLink is the link a Notice gives to the Contact's page in the app.
-func (w *Workspace) ContactLink(contact externalapi.EntityId) string {
+func (w *Workspace) ContactLink(contact externalapi.EntityID) string {
 	return fmt.Sprintf("%s/workspaces/%s/contacts/%s", w.env.BaseURL, w.workspaceID, contact)
 }
 
 // ImportContactWithField upserts a Contact with a Custom field value: the first value of a new key
 // puts the field in the Workspace's catalogue. It returns the Contact's id.
-func (w *Workspace) ImportContactWithField(email, key, value string) externalapi.EntityId {
+func (w *Workspace) ImportContactWithField(email, key, value string) externalapi.EntityID {
 	w.t.Helper()
 	raw, err := json.Marshal(value)
 	require.NoError(w.t, err)
 	return w.upsertContacts(externalapi.UpsertContactInput{
 		Email:        externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)),
-		CustomFields: externalapi.NewOptNilJsonObject(externalapi.JsonObject{key: raw}),
-	})[0].ContactId.Value
+		CustomFields: externalapi.NewOptNilJSONObject(externalapi.JSONObject{key: raw}),
+	})[0].ContactID.Value
 }
 
 // ContactField is what the Contact's Custom field holds, read through the API as the JSON text of its
 // value; "" when it holds none.
-func (w *Workspace) ContactField(contact externalapi.EntityId, key string) string {
+func (w *Workspace) ContactField(contact externalapi.EntityID, key string) string {
 	w.t.Helper()
 	got, err := w.api.ContactsGet(w.t.Context(), externalapi.ContactsGetParams{ContactId: contact})
 	require.NoError(w.t, err)
@@ -187,7 +187,7 @@ type HTTPAutomation struct {
 // when the Hook has a secret) and whose second step is an email, and publishes it.
 func (w *Workspace) PublishHTTPAutomation(a HTTPAutomation) {
 	w.t.Helper()
-	httpStep := externalapi.HttpStepInput{
+	httpStep := externalapi.HTTPStepInput{
 		Name: "hook",
 		URL:  externalapi.NewOptString(a.Hook.URL),
 		Body: a.Body,
@@ -198,7 +198,7 @@ func (w *Workspace) PublishHTTPAutomation(a HTTPAutomation) {
 	w.publishAutomation("http", &externalapi.CreateAutomationInput{
 		Trigger: eventTrigger(a.TriggerEvent),
 		Steps: rootPath(
-			externalapi.AutomationStepInput{OneOf: externalapi.NewHttpStepInputAutomationStepInputSum(httpStep)},
+			externalapi.AutomationStepInput{OneOf: externalapi.NewHTTPStepInputAutomationStepInputSum(httpStep)},
 			w.emailStep(a.Subject, a.EmailText),
 		),
 	})
@@ -217,7 +217,7 @@ type KeyedAutomation struct {
 }
 
 // PublishKeyedAutomation creates the keyed Automation and publishes it. It returns its id.
-func (w *Workspace) PublishKeyedAutomation(a KeyedAutomation) externalapi.EntityId {
+func (w *Workspace) PublishKeyedAutomation(a KeyedAutomation) externalapi.EntityID {
 	w.t.Helper()
 	return w.publishAutomation("keyed", &externalapi.CreateAutomationInput{
 		Trigger: externalapi.AutomationTriggerInput{OneOf: externalapi.NewEventTriggerInputAutomationTriggerInputSum(externalapi.EventTriggerInput{
@@ -235,9 +235,9 @@ func (w *Workspace) PublishKeyedAutomation(a KeyedAutomation) externalapi.Entity
 
 // EnrollmentsByKey is the status of each Enrollment of the Automation, by its key value, read
 // through the public API.
-func (w *Workspace) EnrollmentsByKey(automationID externalapi.EntityId) map[string]externalapi.EnrollmentProgressState {
+func (w *Workspace) EnrollmentsByKey(automationID externalapi.EntityID) map[string]externalapi.EnrollmentProgressState {
 	w.t.Helper()
-	listed, err := w.api.EnrollmentsList(w.t.Context(), externalapi.EnrollmentsListParams{AutomationId: automationID})
+	listed, err := w.api.EnrollmentsList(w.t.Context(), externalapi.EnrollmentsListParams{AutomationID: automationID})
 	require.NoError(w.t, err, "list enrollments")
 	byKey := map[string]externalapi.EnrollmentProgressState{}
 	for i := range listed.Items {
@@ -285,7 +285,7 @@ func (w *Workspace) previewedStepInput(subject, previewText, text string) extern
 // public API. Ingest is accept-then-process: observe the effect with Inbox.Wait.
 func (w *Workspace) RecordEvent(email, action string) {
 	w.t.Helper()
-	w.recordEvent(email, action, externalapi.OptNilJsonObject{})
+	w.recordEvent(email, action, externalapi.OptNilJSONObject{})
 }
 
 // RecordEventWith records an event with the properties for the Contact with the given email
@@ -293,21 +293,21 @@ func (w *Workspace) RecordEvent(email, action string) {
 // with Inbox.Wait.
 func (w *Workspace) RecordEventWith(email, action string, properties map[string]string) {
 	w.t.Helper()
-	props := externalapi.JsonObject{}
+	props := externalapi.JSONObject{}
 	for key, value := range properties {
 		raw, err := json.Marshal(value)
 		require.NoError(w.t, err)
 		props[key] = raw
 	}
-	w.recordEvent(email, action, externalapi.NewOptNilJsonObject(props))
+	w.recordEvent(email, action, externalapi.NewOptNilJSONObject(props))
 }
 
 // recordEvent records the event, with its properties if any, for the Contact with the email.
-func (w *Workspace) recordEvent(email, action string, properties externalapi.OptNilJsonObject) {
+func (w *Workspace) recordEvent(email, action string, properties externalapi.OptNilJSONObject) {
 	w.t.Helper()
 	recorded, err := w.api.EventsCreate(w.t.Context(), &externalapi.RecordEventsInput{
 		Events: []externalapi.EventInput{{
-			SubjectId:  "subject-" + email,
+			SubjectID:  "subject-" + email,
 			Action:     action,
 			Email:      externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)),
 			Properties: properties,
@@ -390,7 +390,7 @@ type WaitForEventAutomation struct {
 
 // PublishWaitForEventAutomation creates the Automation with its Wait for event through the public
 // API and publishes it. It returns its id.
-func (w *Workspace) PublishWaitForEventAutomation(a WaitForEventAutomation) externalapi.EntityId {
+func (w *Workspace) PublishWaitForEventAutomation(a WaitForEventAutomation) externalapi.EntityID {
 	w.t.Helper()
 	wait := externalapi.WaitForEventStepInput{
 		Type:           externalapi.WaitForEventStepInputTypeWaitForEvent,
@@ -414,16 +414,16 @@ func (w *Workspace) PublishWaitForEventAutomation(a WaitForEventAutomation) exte
 // WaitingContacts are the Contacts whose active Enrollment in the Automation stands on a Step that
 // holds it until a moment (a wait, or a Wait for event until its timeout), read through the public
 // API in the order it lists them.
-func (w *Workspace) WaitingContacts(automationID externalapi.EntityId) []externalapi.EntityId {
+func (w *Workspace) WaitingContacts(automationID externalapi.EntityID) []externalapi.EntityID {
 	w.t.Helper()
 	listed, err := w.api.EnrollmentsList(w.t.Context(), externalapi.EnrollmentsListParams{
-		AutomationId: automationID, ProgressState: externalapi.NewOptEnrollmentProgressState(externalapi.EnrollmentProgressStateActive),
+		AutomationID: automationID, ProgressState: externalapi.NewOptEnrollmentProgressState(externalapi.EnrollmentProgressStateActive),
 	})
 	require.NoError(w.t, err, "list enrollments")
-	var waiting []externalapi.EntityId
+	var waiting []externalapi.EntityID
 	for i := range listed.Items {
 		if listed.Items[i].ResumeAt.Set {
-			waiting = append(waiting, listed.Items[i].ContactId)
+			waiting = append(waiting, listed.Items[i].ContactID)
 		}
 	}
 	return waiting

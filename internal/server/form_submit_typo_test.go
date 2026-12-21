@@ -20,7 +20,7 @@ import (
 
 func TestFormHostAcceptsOnlyAfterEmailTypoIsReviewed(t *testing.T) {
 	env := testhelper.Setup(t)
-	id := testhelper.EID[siteapi.EntityId](fixtures.OnsiteFormSqConfirmerSignupID)
+	id := testhelper.EID[siteapi.EntityID](fixtures.OnsiteFormSqConfirmerSignupID)
 	key := fixtures.SqConfirmerCollectKey
 	version := displayedFormVersion(t, env, key, id)
 	require.NotEmpty(t, version)
@@ -50,7 +50,7 @@ func TestFormHostAcceptsOnlyAfterEmailTypoIsReviewed(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.SqOwnerEmail)
 	for _, email := range []string{"choose@gmaii.com", "keep@gmaii.com", "keep@gmai.com"} {
 		contacts, err := owner.SiteContactsList(t.Context(), siteapi.SiteContactsListParams{
-			WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.SqConfirmerID),
+			WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.SqConfirmerID),
 			Search:      siteapi.NewOptString(email),
 		})
 		require.NoError(t, err)

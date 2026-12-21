@@ -13,7 +13,7 @@ import (
 
 // ServiceHoldsList lists a Workspace's active Service holds.
 func (h *ServiceHandlers) ServiceHoldsList(ctx context.Context, params serviceapi.ServiceHoldsListParams) (*serviceapi.HoldList, error) {
-	rows, err := h.module.ActiveServiceHolds(ctx, resources.ServiceEntityKey(params.WorkspaceId))
+	rows, err := h.module.ActiveServiceHolds(ctx, resources.ServiceEntityKey(params.WorkspaceID))
 	if err != nil {
 		return nil, err
 	}
@@ -24,7 +24,7 @@ func (h *ServiceHandlers) ServiceHoldsList(ctx context.Context, params serviceap
 func (h *ServiceHandlers) ServiceHoldsSet(ctx context.Context, req *serviceapi.HoldInput, params serviceapi.ServiceHoldsSetParams) (*serviceapi.HoldSetResult, error) {
 	in := serviceInputs.SetHold(req)
 	in.Credential, in.Key = CurrentService(ctx), params.HoldKey
-	change, err := h.module.SetHold(ctx, resources.ServiceEntityKey(params.WorkspaceId), in)
+	change, err := h.module.SetHold(ctx, resources.ServiceEntityKey(params.WorkspaceID), in)
 	if err != nil {
 		return nil, err
 	}
@@ -35,7 +35,7 @@ func (h *ServiceHandlers) ServiceHoldsSet(ctx context.Context, req *serviceapi.H
 func (h *ServiceHandlers) ServiceHoldsClear(ctx context.Context, params serviceapi.ServiceHoldsClearParams) (*serviceapi.HoldClearResult, error) {
 	in := serviceInputs.ClearHold(params)
 	in.Credential = CurrentService(ctx)
-	change, err := h.module.ClearHold(ctx, resources.ServiceEntityKey(params.WorkspaceId), in)
+	change, err := h.module.ClearHold(ctx, resources.ServiceEntityKey(params.WorkspaceID), in)
 	if err != nil {
 		return nil, err
 	}
@@ -46,7 +46,7 @@ func (h *ServiceHandlers) ServiceHoldsClear(ctx context.Context, params servicea
 func (h *Handlers) StaffWorkspacesSetHold(ctx context.Context, req *staffeeapi.HoldInput, params staffeeapi.StaffWorkspacesSetHoldParams) (*staffeeapi.StaffWorkspaceChange, error) {
 	in := staffInputs.SetHold(req)
 	in.By, in.Key = auth.StaffMember(ctx), params.HoldKey
-	changed, err := h.module.SetStaffHold(ctx, resources.StaffeeEntityKey(params.WorkspaceId), in)
+	changed, err := h.module.SetStaffHold(ctx, resources.StaffeeEntityKey(params.WorkspaceID), in)
 	if err != nil {
 		return nil, err
 	}
@@ -57,7 +57,7 @@ func (h *Handlers) StaffWorkspacesSetHold(ctx context.Context, req *staffeeapi.H
 func (h *Handlers) StaffWorkspacesClearHold(ctx context.Context, params staffeeapi.StaffWorkspacesClearHoldParams) (*staffeeapi.StaffWorkspaceChange, error) {
 	in := staffInputs.ClearHold(params)
 	in.By = auth.StaffMember(ctx)
-	changed, err := h.module.ClearStaffHold(ctx, resources.StaffeeEntityKey(params.WorkspaceId), in)
+	changed, err := h.module.ClearStaffHold(ctx, resources.StaffeeEntityKey(params.WorkspaceID), in)
 	if err != nil {
 		return nil, err
 	}

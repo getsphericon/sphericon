@@ -52,7 +52,7 @@ func TestTheTelemetryReportIsOnAndItsNoticeUnacknowledgedAtFirst(t *testing.T) {
 	assert.False(t, state.Telemetry.Locked)
 	assert.False(t, state.Telemetry.LockedBy.Set)
 	assert.False(t, state.NoticeAcknowledged)
-	assert.NotEmpty(t, state.TelemetrySchemaUrl)
+	assert.NotEmpty(t, state.TelemetrySchemaURL)
 	row, err := h.env.DB.InstanceState.Get(t.Context(), 1)
 	require.NoError(t, err)
 	assert.NotEmpty(t, row.InstanceID)

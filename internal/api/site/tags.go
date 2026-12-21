@@ -21,7 +21,7 @@ func (h *Handlers) SiteTagsList(ctx context.Context, params siteapi.SiteTagsList
 
 func (h *Handlers) SiteTagsListForContact(ctx context.Context, params siteapi.SiteTagsListForContactParams) (*siteapi.SiteTagsListForContactOK, error) {
 	scoped := workspaceScope(ctx)
-	id := resources.EntityKey(params.ContactId)
+	id := resources.EntityKey(params.ContactID)
 
 	page, err := h.Tags.ForContact(ctx, scoped, id, pagination.ParamsOf(params.Page, params.PageSize))
 	if err != nil {
@@ -32,7 +32,7 @@ func (h *Handlers) SiteTagsListForContact(ctx context.Context, params siteapi.Si
 
 func (h *Handlers) SiteTagsApply(ctx context.Context, req *siteapi.ApplyTagInput, params siteapi.SiteTagsApplyParams) (*siteapi.SiteTagResource, error) {
 	scoped := workspaceScope(ctx)
-	id := resources.EntityKey(params.ContactId)
+	id := resources.EntityKey(params.ContactID)
 
 	t, err := h.Contacts.ApplyTag(ctx, scoped, id, string(req.Name))
 	if err != nil {
@@ -45,7 +45,7 @@ func (h *Handlers) SiteTagsApply(ctx context.Context, req *siteapi.ApplyTagInput
 func (h *Handlers) SiteTagsRemove(ctx context.Context, params siteapi.SiteTagsRemoveParams) error {
 	scoped := workspaceScope(ctx)
 
-	return h.Contacts.RemoveTagByID(ctx, scoped, resources.EntityKey(params.ContactId), resources.EntityKey(params.TagId))
+	return h.Contacts.RemoveTagByID(ctx, scoped, resources.EntityKey(params.ContactID), resources.EntityKey(params.TagID))
 }
 
 // SiteTagsDelete deletes a Tag from the catalogue through the Tag deletion use case, which refuses
@@ -53,5 +53,5 @@ func (h *Handlers) SiteTagsRemove(ctx context.Context, params siteapi.SiteTagsRe
 func (h *Handlers) SiteTagsDelete(ctx context.Context, params siteapi.SiteTagsDeleteParams) error {
 	scoped := workspaceScope(ctx)
 
-	return h.TagDeletion.Delete(ctx, scoped, resources.EntityKey(params.TagId))
+	return h.TagDeletion.Delete(ctx, scoped, resources.EntityKey(params.TagID))
 }

@@ -19,7 +19,7 @@ func tryPreviewIn(t *testing.T, c *siteapi.Client, workspace int64, leaf string)
 	// test writes: the Segment preview is the operation under test: every caller asserts the count it reads or its refusal
 	return c.SiteSegmentsPreview(t.Context(), &siteapi.SitePreviewSegmentInput{
 		Condition: siteapi.NewOptSegmentConditionInput(oneLeaf(t, leaf)),
-	}, siteapi.SiteSegmentsPreviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](workspace)})
+	}, siteapi.SiteSegmentsPreviewParams{WorkspaceID: testhelper.EID[siteapi.EntityID](workspace)})
 }
 
 // previewCountIn is how many Contacts of a Workspace a Condition of one leaf matches.
@@ -106,9 +106,9 @@ func TestAChannelStateTestTakesSeveralStatesAndItsNegation(t *testing.T) {
 // generated client, and returns the refusal.
 func refusedVantage(t *testing.T, env *testhelper.TestEnv, leaf string) error {
 	t.Helper()
-	edited := env.SiteActorVia(t, fixtures.VantageOwnerVeraEmail, testhelper.EditBody(func(body map[string]any) {
+	edited := env.SiteActorVia(t, fixtures.VantageOwnerVeraEmail, siteapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {
 		body["condition"] = testhelper.NestedCondition(t, leaf)
-	}))
+	})))
 	_, err := tryPreviewIn(t, edited, fixtures.VantageID, `{"kind":"tag","name":"vip","operator":"has"}`)
 	return err
 }

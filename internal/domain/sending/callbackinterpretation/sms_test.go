@@ -32,9 +32,9 @@ func TestAReplyFromAKnownNumberIsRecordedAsSmsReceivedOnItsContact(t *testing.T)
 	env := testhelper.Setup(t)
 	sms := env.AcmeTwilio(t)
 
-	posted := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,
+	posted := env.PostTwilioCallback(t, sms.Integration.HookURL, sms.Account.AuthToken,
 		twilioInbound(sms, "SM0001", fixtures.ContactTexterPhone, "Is the sale still on?"))
-	redelivered := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,
+	redelivered := env.PostTwilioCallback(t, sms.Integration.HookURL, sms.Account.AuthToken,
 		twilioInbound(sms, "SM0001", fixtures.ContactTexterPhone, "Is the sale still on?"))
 
 	require.Equal(t, http.StatusOK, posted.Code, posted.Body.String())
@@ -56,7 +56,7 @@ func TestAReplyFromAKnownNumberInALocalFormatIsRecordedOnItsContact(t *testing.T
 	form := twilioInbound(sms, "SM0004", "(415) 555-0810", "See you at 5")
 	form.Set("FromCountry", "US")
 
-	posted := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken, form)
+	posted := env.PostTwilioCallback(t, sms.Integration.HookURL, sms.Account.AuthToken, form)
 
 	require.Equal(t, http.StatusOK, posted.Code, posted.Body.String())
 	env.QueuedOne(t, systemevent.SmsReceived, map[string]any{
@@ -70,9 +70,9 @@ func TestATextFromAnUnknownNumberCreatesNoContactAndNoEvent(t *testing.T) {
 	contacts := env.Unscoped.Contact.Query().IDsX(t.Context())
 	before := lo.Map(env.QueuedEnvelopes(t), func(e events.Envelope, _ int) string { return e.ID })
 
-	stranger := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,
+	stranger := env.PostTwilioCallback(t, sms.Integration.HookURL, sms.Account.AuthToken,
 		twilioInbound(sms, "SM0002", "+14155550199", "Who is this?"))
-	notANumber := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,
+	notANumber := env.PostTwilioCallback(t, sms.Integration.HookURL, sms.Account.AuthToken,
 		twilioInbound(sms, "SM0003", "ACMESHOP", "Hello"))
 
 	require.Equal(t, http.StatusOK, stranger.Code, stranger.Body.String())

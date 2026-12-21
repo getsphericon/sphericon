@@ -11,7 +11,7 @@ import (
 
 func (h *Handlers) SiteBroadcastLinksList(ctx context.Context, params siteapi.SiteBroadcastLinksListParams) (*siteapi.SiteBroadcastLinkClicksList, error) {
 	ws := workspaceScope(ctx)
-	links, err := h.Broadcasts.LinkClicksOf(ctx, ws, resources.EntityKey(params.BroadcastId))
+	links, err := h.Broadcasts.LinkClicksOf(ctx, ws, resources.EntityKey(params.BroadcastID))
 	if err != nil {
 		return nil, err
 	}

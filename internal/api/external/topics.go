@@ -27,7 +27,7 @@ func (h *Handlers) TopicsCreate(ctx context.Context, req *externalapi.CreateTopi
 }
 
 func (h *Handlers) TopicsGet(ctx context.Context, params externalapi.TopicsGetParams) (*externalapi.TopicsGetOKHeaders, error) {
-	t, err := h.Topics.Get(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.TopicId))
+	t, err := h.Topics.Get(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.TopicID))
 	if err != nil {
 		return nil, err
 	}
@@ -39,7 +39,7 @@ func (h *Handlers) TopicsUpdate(ctx context.Context, req *externalapi.UpdateTopi
 	if err != nil {
 		return nil, err
 	}
-	t, err := h.Topics.Update(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.TopicId), in)
+	t, err := h.Topics.Update(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.TopicID), in)
 	if err != nil {
 		return nil, err
 	}
@@ -48,7 +48,7 @@ func (h *Handlers) TopicsUpdate(ctx context.Context, req *externalapi.UpdateTopi
 
 // TopicsArchive archives a topic (ADR 0276).
 func (h *Handlers) TopicsArchive(ctx context.Context, params externalapi.TopicsArchiveParams) (*externalapi.TopicsGetOKHeaders, error) {
-	t, err := h.TopicArchiving.Archive(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.TopicId))
+	t, err := h.TopicArchiving.Archive(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.TopicID))
 	if err != nil {
 		return nil, err
 	}
@@ -57,7 +57,7 @@ func (h *Handlers) TopicsArchive(ctx context.Context, params externalapi.TopicsA
 
 // TopicsUnarchive restores an archived topic to the list; a name taken since refuses it with 409.
 func (h *Handlers) TopicsUnarchive(ctx context.Context, params externalapi.TopicsUnarchiveParams) (*externalapi.TopicsGetOKHeaders, error) {
-	t, err := h.Topics.Unarchive(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.TopicId))
+	t, err := h.Topics.Unarchive(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.TopicID))
 	if err != nil {
 		return nil, err
 	}

@@ -25,9 +25,9 @@ func TestIdentifyWritesCoreAttributesFromTraitsAndFillsFromTheBrowser(t *testing
 	ctx := t.Context()
 
 	_, err := c.CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
-		VisitorId: "v-core",
+		VisitorID: "v-core",
 		Email:     collectapi.NewOptNilEmailAddress("core.traits@example.com"),
-		Traits: collectapi.NewOptNilJsonObject(collectapi.JsonObject{
+		Traits: collectapi.NewOptNilJSONObject(collectapi.JSONObject{
 			fieldname.FirstName: jx.Raw(`"Ada"`),
 			fieldname.Country:   jx.Raw(`"gb"`),
 			fieldname.TimeZone:  jx.Raw(`"Mars/Olympus"`),
@@ -53,9 +53,9 @@ func TestIdentifyWritesCoreAttributesFromTraitsAndFillsFromTheBrowser(t *testing
 	assert.False(t, exists)
 
 	_, err = c.CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
-		VisitorId: "v-core",
+		VisitorID: "v-core",
 		Email:     collectapi.NewOptNilEmailAddress("core.traits@example.com"),
-		Traits:    collectapi.NewOptNilJsonObject(collectapi.JsonObject{"firstName": jx.Raw(`"Augusta"`), "country": jx.Raw(`null`)}),
+		Traits:    collectapi.NewOptNilJSONObject(collectapi.JSONObject{"firstName": jx.Raw(`"Augusta"`), "country": jx.Raw(`null`)}),
 		Context: collectapi.NewOptNilCollectIdentifyContext(collectapi.CollectIdentifyContext{
 			TimeZone: collectapi.NewOptNilBrowserTimeZone(collectapi.BrowserTimeZone("Asia/Tokyo")),
 		}),

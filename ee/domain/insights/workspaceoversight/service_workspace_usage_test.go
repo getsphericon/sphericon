@@ -19,7 +19,7 @@ import (
 func readWorkspaceUsage(t *testing.T, c *serviceapi.Client, id int64, period serviceapi.OptString) *serviceapi.WorkspaceUsageResource {
 	t.Helper()
 	got, err := c.ServiceWorkspaceUsageGet(t.Context(), serviceapi.ServiceWorkspaceUsageGetParams{
-		WorkspaceId: testhelper.EID[serviceapi.EntityId](id), Period: period,
+		WorkspaceID: testhelper.EID[serviceapi.EntityID](id), Period: period,
 	})
 	require.NoError(t, err)
 	return got
@@ -46,7 +46,7 @@ func TestAServiceReadsOneWorkspacesLiveUsageWithItsInFlightSends(t *testing.T) {
 	got := readWorkspaceUsage(t, h.env.ServiceClient(t, primary), fixtures.InflightID, serviceapi.OptString{})
 
 	assert.Equal(t, usages.PeriodOf(now).Format("2006-01"), got.Period)
-	assert.Equal(t, testhelper.EID[serviceapi.EntityId](fixtures.InflightID), got.WorkspaceId)
+	assert.Equal(t, testhelper.EID[serviceapi.EntityID](fixtures.InflightID), got.WorkspaceID)
 	sent := figureOf(t, got, serviceapi.UsageMetricEmailsSent)
 	assert.False(t, sent.Final)
 	assert.WithinDuration(t, now, time.Time(sent.ComputedAt), time.Second)
@@ -74,7 +74,7 @@ func TestAServiceReadsOneWorkspacesClosedPeriodAsFinalSnapshots(t *testing.T) {
 func TestReadingTheUsageOfAnUnknownWorkspaceIsNotFound(t *testing.T) {
 	h := newHarness(t)
 
-	_, err := h.env.ServiceClient(t, primary).ServiceWorkspaceUsageGet(t.Context(), serviceapi.ServiceWorkspaceUsageGetParams{WorkspaceId: testhelper.EID[serviceapi.EntityId](999999)})
+	_, err := h.env.ServiceClient(t, primary).ServiceWorkspaceUsageGet(t.Context(), serviceapi.ServiceWorkspaceUsageGetParams{WorkspaceID: testhelper.EID[serviceapi.EntityID](999999)})
 	testhelper.ServiceRefusal(t, err, http.StatusNotFound)
 }
 

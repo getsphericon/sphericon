@@ -219,7 +219,7 @@ func TestMCPWritesAndReadsBackAWaitForEvent(t *testing.T) {
 func TestMCPWritesAndReadsBackASetFieldAndANotifyStep(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite))
-	member := string(testhelper.EID[externalapi.EntityId](fixtures.AcmeOwnerMembershipID))
+	member := string(testhelper.EID[externalapi.EntityID](fixtures.AcmeOwnerMembershipID))
 	setField := map[string]any{"type": "set_field", "field": "plan", "value": map[string]any{"kind": "literal", "value": "pro"}}
 	notify := map[string]any{"type": "notify", "membershipIds": []any{member}, "text": "A lead asked for a demo"}
 	created := call(t, s, "automations_create", map[string]any{"name": "Agent's hand-off", "trigger": map[string]any{"kind": "event", "selection": map[string]any{"kind": "customer", "action": "demo.requested"}},

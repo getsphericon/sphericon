@@ -20,7 +20,7 @@ import (
 // created is what a create answered: the Location it named and the id of the resource it made.
 type created struct {
 	location string
-	id       externalapi.EntityId
+	id       externalapi.EntityID
 }
 
 // readAt follows location as an integrator does, a GET with the same token, and returns the
@@ -75,9 +75,9 @@ func TestExternalEveryCreateAnswersALocationAGetResolves(t *testing.T) {
 		"POST /sms-broadcasts": func(t *testing.T) created {
 			t.Helper()
 			// test writes: the create over /api is the operation under test: the Location header of the created Broadcast
-			res, err := testhelper.CreateSMSBroadcast(ctx, c, &externalapi.CreateSmsBroadcastInput{
+			res, err := testhelper.CreateSMSBroadcast(ctx, c, &externalapi.CreateSMSBroadcastInput{
 				Name: "Located", Content: testhelper.ExternalSMSContent("Hi"),
-				IntegrationId: externalapi.NewOptNilEntityId(entityIDString(testhelper.Key(twilio.Integration.ID))),
+				IntegrationID: externalapi.NewOptNilEntityID(entityIDString(testhelper.Key(twilio.Integration.ID))),
 			})
 			require.NoError(t, err)
 			return created{res.Location, res.Response.ID}
@@ -87,7 +87,7 @@ func TestExternalEveryCreateAnswersALocationAGetResolves(t *testing.T) {
 			// test writes: the create over /api is the operation under test: the Location header of the created Broadcast
 			res, err := testhelper.CreateTelegramBroadcast(ctx, c, &externalapi.CreateTelegramBroadcastInput{
 				Name: "Located", Content: testhelper.ExternalTelegramContent("Hi"),
-				IntegrationId: externalapi.NewOptNilEntityId(entityIDString(testhelper.Key(bot.Integration.ID))),
+				IntegrationID: externalapi.NewOptNilEntityID(entityIDString(testhelper.Key(bot.Integration.ID))),
 			})
 			require.NoError(t, err)
 			return created{res.Location, res.Response.ID}
@@ -143,7 +143,7 @@ func TestExternalEveryCreateAnswersALocationAGetResolves(t *testing.T) {
 		},
 		"POST /tokens": func(t *testing.T) created {
 			t.Helper()
-			res, err := c.AuthTokensCreate(ctx, &externalapi.CreateApiTokenInput{Name: "located"}, externalapi.AuthTokensCreateParams{})
+			res, err := c.AuthTokensCreate(ctx, &externalapi.CreateAPITokenInput{Name: "located"}, externalapi.AuthTokensCreateParams{})
 			require.NoError(t, err)
 			return created{res.Location, res.Response.TokenInfo.ID}
 		},
@@ -194,7 +194,7 @@ func TestExternalEveryCreateAnswersALocationAGetResolves(t *testing.T) {
 // with that token's own secret.
 func TestExternalBootstrapAnswersALocationTheNewTokenReads(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.BootstrapToken = "bootstrap-secret" }))
-	in := &externalapi.CreateApiTokenInput{Name: "first", Scopes: []externalapi.ApiTokenScope{externalapi.ApiTokenScopeTokensRead}}
+	in := &externalapi.CreateAPITokenInput{Name: "first", Scopes: []externalapi.APITokenScope{externalapi.APITokenScopeTokensRead}}
 
 	res, err := env.ExternalWithBootstrapToken(t, "bootstrap-secret").AuthInitialTokensCreate(t.Context(), in)
 	require.NoError(t, err)
@@ -223,7 +223,7 @@ func createLocatedConnection(t *testing.T, c *externalapi.Client) created {
 	// test writes: verify the Location returned by this create operation resolves to the created Connection.
 	res, err := c.ConnectionsCreate(t.Context(), &externalapi.CreateConnectionInput{
 		Name:          "Located",
-		ProviderId:    "vonage",
+		ProviderID:    "vonage",
 		Authorization: externalapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
 		Sender:        firstSenderOf("vonage", externalapi.IntegrationChannelSMS, externalapi.SenderValues{"from": "Acme"}),
 	}, externalapi.ConnectionsCreateParams{})

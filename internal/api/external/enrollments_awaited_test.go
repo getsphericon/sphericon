@@ -39,7 +39,7 @@ func TestExternalEnrollmentsReturnTheKeptEventWhileTheEnrollmentRuns(t *testing.
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.EnrollingID, apitokens.ScopeEnrollmentsRead))
 	// Eli's Enrollment in AutomationEnrollingPurchase stands on its Wait for event, for an hour (fixtures).
 	automationID, runID := int64(fixtures.AutomationEnrollingPurchaseID), int64(fixtures.AutomationRunEnrollingPurchaseWaitingID)
-	get := externalapi.EnrollmentsGetParams{EnrollmentId: entityIDString(runID)}
+	get := externalapi.EnrollmentsGetParams{EnrollmentID: entityIDString(runID)}
 
 	waiting, err := c.EnrollmentsGet(ctx, get)
 	require.NoError(t, err)
@@ -47,7 +47,7 @@ func TestExternalEnrollmentsReturnTheKeptEventWhileTheEnrollmentRuns(t *testing.
 	recordFor(t, env, "order.created", map[string]any{"product": "Lamp"})
 	running, err := c.EnrollmentsGet(ctx, get)
 	require.NoError(t, err)
-	listed, err := c.EnrollmentsList(ctx, externalapi.EnrollmentsListParams{AutomationId: entityIDString(automationID)})
+	listed, err := c.EnrollmentsList(ctx, externalapi.EnrollmentsListParams{AutomationID: entityIDString(automationID)})
 	require.NoError(t, err)
 	// test writes: the exit on subscription.cancelled is the operation under test.
 	recordFor(t, env, "subscription.cancelled", nil)

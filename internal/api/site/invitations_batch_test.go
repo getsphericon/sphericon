@@ -16,7 +16,7 @@ import (
 )
 
 func acmeInvitations() siteapi.SiteInvitationsCreateParams {
-	return siteapi.SiteInvitationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}
+	return siteapi.SiteInvitationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
 }
 
 func TestAnInviteOfSeveralAddressesAnswersEachLinkAndTheSkippedOnes(t *testing.T) {
@@ -34,8 +34,8 @@ func TestAnInviteOfSeveralAddressesAnswersEachLinkAndTheSkippedOnes(t *testing.T
 	for _, issued := range res.Invitations {
 		invited = append(invited, issued.Resource.Email)
 		assert.Equal(t, siteapi.SiteInvitableRoleAdmin, issued.Resource.Role)
-		assert.Contains(t, issued.InviteUrl, "/invitations/")
-		links = append(links, issued.InviteUrl)
+		assert.Contains(t, issued.InviteURL, "/invitations/")
+		links = append(links, issued.InviteURL)
 	}
 	assert.Equal(t, []siteapi.EmailAddress{"new1@acme.test", "new2@acme.test", fixtures.InvitationAcmePendingEmail}, invited, "a pending one is renewed, a repeat counts once")
 	assert.ElementsMatch(t, links, lo.Uniq(links), "each has a link of its own")
@@ -72,7 +72,7 @@ func TestABatchPastTheDailyLimitIsRefusedWholeAndSaysHowManyRemain(t *testing.T)
 func TestEveryIssueCountsAgainstTheDailyLimitWhateverBecameOfTheInvitation(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.InvitationsPerWorkspacePerDay = 4 }))
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	acme := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	acme := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	invite := func(emails ...siteapi.SiteInvitationAddress) (*siteapi.SiteCreateInvitationsResponse, error) {
 		// test writes: inviting is the operation under test: the daily limit counts what it issues
 		return owner.SiteInvitationsCreate(t.Context(), &siteapi.SiteCreateInvitationInput{Emails: emails, Role: siteapi.SiteInvitableRoleMember}, acmeInvitations())
@@ -82,11 +82,11 @@ func TestEveryIssueCountsAgainstTheDailyLimitWhateverBecameOfTheInvitation(t *te
 	id := first.Invitations[0].Resource.ID
 
 	// test writes: a resend, a renewal by a second invite of the address and a revocation each end or renew the Invitation, and none gives the issue back
-	_, err = owner.SiteInvitationsResend(t.Context(), siteapi.SiteInvitationsResendParams{WorkspaceId: acme, InvitationId: id})
+	_, err = owner.SiteInvitationsResend(t.Context(), siteapi.SiteInvitationsResendParams{WorkspaceID: acme, InvitationID: id})
 	require.NoError(t, err)
 	_, err = invite("limit-a@acme.test")
 	require.NoError(t, err)
-	require.NoError(t, owner.SiteInvitationsDelete(t.Context(), siteapi.SiteInvitationsDeleteParams{WorkspaceId: acme, InvitationId: id}))
+	require.NoError(t, owner.SiteInvitationsDelete(t.Context(), siteapi.SiteInvitationsDeleteParams{WorkspaceID: acme, InvitationID: id}))
 	_, err = invite("limit-a@acme.test")
 	require.NoError(t, err, "the fourth issue of the day fits")
 
@@ -105,23 +105,23 @@ func TestResendRenewsAPendingInvitationAndShowsItsNewLinkOnce(t *testing.T) {
 	first := created.Invitations[0]
 
 	renewed, err := owner.SiteInvitationsResend(t.Context(), siteapi.SiteInvitationsResendParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), InvitationId: first.Resource.ID,
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), InvitationID: first.Resource.ID,
 	})
 
 	require.NoError(t, err)
 	assert.Equal(t, first.Resource.ID, renewed.Resource.ID)
 	assert.Equal(t, siteapi.SiteInvitableRoleAdmin, renewed.Resource.Role)
-	assert.NotEqual(t, first.InviteUrl, renewed.InviteUrl, "a fresh link")
+	assert.NotEqual(t, first.InviteURL, renewed.InviteURL, "a fresh link")
 	mailedTo := lo.Map(env.SystemMail.Messages(), func(message messaging.EmailMessage, _ int) string { return message.To })
 	assert.Equal(t, []string{"again@acme.test", "again@acme.test"}, mailedTo, "it is mailed again")
 
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
 	_, err = member.SiteInvitationsResend(t.Context(), siteapi.SiteInvitationsResendParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), InvitationId: first.Resource.ID,
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), InvitationID: first.Resource.ID,
 	})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	_, err = owner.SiteInvitationsResend(t.Context(), siteapi.SiteInvitationsResendParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), InvitationId: idStr(99999),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), InvitationID: idStr(99999),
 	})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }

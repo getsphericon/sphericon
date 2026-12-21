@@ -68,7 +68,7 @@ func TestAnSMSStepSendsTheRenderedTextToTheConfirmedPhone(t *testing.T) {
 	assert.Equal(t, account.Account.SID, sent[0].Account)
 	assert.Equal(t, testhelper.TwilioNumber, sent[0].From)
 	assert.Equal(t, "Hi Tessa & co, your cart <is> waiting", sent[0].Body, "plain text: nothing is escaped")
-	assert.Equal(t, account.Integration.HookUrl, sent[0].StatusCallback, "every send asks for its delivery reports at the hook")
+	assert.Equal(t, account.Integration.HookURL, sent[0].StatusCallback, "every send asks for its delivery reports at the hook")
 	run := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
 	assert.Equal(t, runstate.ProgressStateCompleted, run.ProgressState)
 	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(t.Context())
@@ -98,7 +98,7 @@ func TestAnSMSStepThroughAMessagingServiceSendsFromTheService(t *testing.T) {
 	require.Equal(t, []string{fixtures.ContactJcSmsTessPhone}, textedTo)
 	assert.Equal(t, testhelper.JcSmsMessagingServiceSID, sent[0].MessagingServiceSID)
 	assert.Empty(t, sent[0].From)
-	assert.Equal(t, account.Integration.HookUrl, sent[0].StatusCallback)
+	assert.Equal(t, account.Integration.HookURL, sent[0].StatusCallback)
 }
 
 // An SMS step then a tag step (AutomationJobsSMSHiThenTag): a Contact with no phone (Bob), one whose
@@ -241,7 +241,7 @@ func TestASTOPBetweenTwoTextsOfAnEnrollmentSkipsTheSecond(t *testing.T) {
 	first := textBodies(env.Twilio.Messages())
 	require.Equal(t, []string{"First"}, first)
 
-	stopped := env.PostTwilioCallback(t, account.Integration.HookUrl, account.Account.AuthToken, url.Values{
+	stopped := env.PostTwilioCallback(t, account.Integration.HookURL, account.Account.AuthToken, url.Values{
 		"MessageSid": {"SM0201"}, "AccountSid": {account.Account.SID}, "From": {fixtures.ContactTexterConfirmedPhone},
 		"To": {testhelper.TwilioNumber}, "Body": {"STOP"}, "NumMedia": {"0"}, "SmsStatus": {"received"},
 	})

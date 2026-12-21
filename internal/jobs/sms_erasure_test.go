@@ -49,7 +49,7 @@ import (
 // textIn posts the text Twilio relays when number writes body to the account's number.
 func textIn(t *testing.T, env *testhelper.TestEnv, account testhelper.TwilioAccount, sid, number, body string) {
 	t.Helper()
-	res := env.PostTwilioCallback(t, account.Integration.HookUrl, account.Account.AuthToken, url.Values{
+	res := env.PostTwilioCallback(t, account.Integration.HookURL, account.Account.AuthToken, url.Values{
 		"MessageSid": {sid}, "AccountSid": {account.Account.SID}, "From": {number},
 		"To": {testhelper.TwilioNumber}, "Body": {body}, "NumMedia": {"0"}, "SmsStatus": {"received"},
 	})
@@ -311,7 +311,7 @@ func TestTheExportOfAContactWithAnErasedNumberListsTheRefusalsItsHashKeeps(t *te
 	id := int64(fixtures.ContactErasedReturnerExportID)
 
 	// test writes: the export of the reimported Contact is the operation under test: it must list the refusals its number's hash keeps
-	res, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.ErasedID, apitokens.ScopeContactsExport)).ContactDataExportsCreate(ctx, externalapi.ContactDataExportsCreateParams{ContactId: testhelper.EID[externalapi.EntityId](id)})
+	res, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.ErasedID, apitokens.ScopeContactsExport)).ContactDataExportsCreate(ctx, externalapi.ContactDataExportsCreateParams{ContactID: testhelper.EID[externalapi.EntityID](id)})
 	require.NoError(t, err)
 
 	exported, ok := res.(*externalapi.ContactDataExportsCreateOKApplicationOctetStreamHeaders)

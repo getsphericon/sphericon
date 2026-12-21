@@ -31,7 +31,7 @@ func opensOf(t *testing.T, env *testhelper.TestEnv, shop consentShop, address st
 	t.Helper()
 	owner := env.SiteActor(t, shop.owner)
 	res, err := owner.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](shop.workspace),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](shop.workspace),
 		Action:      siteapi.NewOptString(string(systemevent.EmailOpened)),
 		Email:       siteapi.NewOptString(address),
 	})

@@ -126,10 +126,10 @@ func (s *SiteRuleActionInput) setDefaults() {
 		s.Tag.SetTo(val)
 	}
 	{
-		s.AutomationId.Null = true
+		s.AutomationID.Null = true
 	}
 	{
-		var defaultVal0 []EntityId
+		var defaultVal0 []EntityID
 		s.MembershipIds = defaultVal0
 	}
 	{
@@ -157,10 +157,10 @@ func (s *SiteRuleActionInput) setDefaults() {
 		s.OptOutSourceKind.SetTo(val)
 	}
 	{
-		s.OptOutAutomationId.Null = true
+		s.OptOutAutomationID.Null = true
 	}
 	{
-		s.OptOutTopicId.Null = true
+		s.OptOutTopicID.Null = true
 	}
 	{
 		val := string("")
@@ -171,7 +171,7 @@ func (s *SiteRuleActionInput) setDefaults() {
 		s.URL.SetTo(val)
 	}
 	{
-		var defaultVal0 []SiteRuleHttpHeaderInput
+		var defaultVal0 []SiteRuleHTTPHeaderInput
 		s.Headers = defaultVal0
 	}
 	{

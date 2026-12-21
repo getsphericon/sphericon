@@ -232,7 +232,7 @@ type TelemetryReport struct {
 	// The version of this schema the report was built against.
 	SchemaVersion int32 `json:"schemaVersion"`
 	// A random value stored in the Instance's database, derived from nothing.
-	InstanceId string `json:"instanceId"`
+	InstanceID string `json:"instanceId"`
 	// The release version of the running binary, for example `1.4.2`.
 	AppVersion string           `json:"appVersion"`
 	Edition    TelemetryEdition `json:"edition"`
@@ -271,9 +271,9 @@ func (s *TelemetryReport) GetSchemaVersion() int32 {
 	return s.SchemaVersion
 }
 
-// GetInstanceId returns the value of InstanceId.
-func (s *TelemetryReport) GetInstanceId() string {
-	return s.InstanceId
+// GetInstanceID returns the value of InstanceID.
+func (s *TelemetryReport) GetInstanceID() string {
+	return s.InstanceID
 }
 
 // GetAppVersion returns the value of AppVersion.
@@ -366,9 +366,9 @@ func (s *TelemetryReport) SetSchemaVersion(val int32) {
 	s.SchemaVersion = val
 }
 
-// SetInstanceId sets the value of InstanceId.
-func (s *TelemetryReport) SetInstanceId(val string) {
-	s.InstanceId = val
+// SetInstanceID sets the value of InstanceID.
+func (s *TelemetryReport) SetInstanceID(val string) {
+	s.InstanceID = val
 }
 
 // SetAppVersion sets the value of AppVersion.

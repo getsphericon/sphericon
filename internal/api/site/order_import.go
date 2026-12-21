@@ -8,7 +8,7 @@ import (
 )
 
 func (h *Handlers) SiteConnectionsGetOrderImport(ctx context.Context, params siteapi.SiteConnectionsGetOrderImportParams) (*siteapi.OrderImportProgress, error) {
-	progress, err := h.Connections.ReadOrderImportProgress(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionId))
+	progress, err := h.Connections.ReadOrderImportProgress(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionID))
 	if err != nil {
 		return nil, err
 	}
@@ -16,7 +16,7 @@ func (h *Handlers) SiteConnectionsGetOrderImport(ctx context.Context, params sit
 }
 
 func (h *Handlers) SiteConnectionsRunOrderImport(ctx context.Context, params siteapi.SiteConnectionsRunOrderImportParams) (*siteapi.OrderImportProgress, error) {
-	progress, err := h.Connections.RunOrderImport(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionId))
+	progress, err := h.Connections.RunOrderImport(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionID))
 	if err != nil {
 		return nil, err
 	}
@@ -28,7 +28,7 @@ func (h *Handlers) SiteConnectionsListStoreOrderEvents(ctx context.Context, para
 	if id, ok := params.Before.Get(); ok {
 		before = resources.EntityKey(id)
 	}
-	page, err := h.OrderHooks.EventHistory(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionId), before)
+	page, err := h.OrderHooks.EventHistory(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionID), before)
 	if err != nil {
 		return nil, err
 	}
@@ -36,5 +36,5 @@ func (h *Handlers) SiteConnectionsListStoreOrderEvents(ctx context.Context, para
 }
 
 func (h *Handlers) SiteConnectionsRetryStoreOrderEvent(ctx context.Context, params siteapi.SiteConnectionsRetryStoreOrderEventParams) error {
-	return h.OrderHooks.RetryEvent(ctx, workspaceScope(ctx), resources.EntityKey(params.OrderEventId))
+	return h.OrderHooks.RetryEvent(ctx, workspaceScope(ctx), resources.EntityKey(params.OrderEventID))
 }

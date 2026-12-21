@@ -165,9 +165,9 @@ func TestTheReportCountsWhatEachEnrollStepDidAndSkipped(t *testing.T) {
 
 	sourceStep := env.StepIDAt(t, enrollmentOf(t, env, fixtures.AutomationEnrollSourceID, fixtures.ContactEnrollStepUmaID), 0)
 	secondStep := env.StepIDAt(t, enrollmentOf(t, env, fixtures.AutomationEnrollSourceSecondID, fixtures.ContactEnrollStepUmaID), 0)
-	assert.Equal(t, []externalapi.AutomationEnrollFigures{{StepId: externalapi.StepId(sourceStep), Done: 1}}, made.EnrollSteps)
+	assert.Equal(t, []externalapi.AutomationEnrollFigures{{StepID: externalapi.StepID(sourceStep), Done: 1}}, made.EnrollSteps)
 	assert.Equal(t, []externalapi.AutomationEnrollFigures{
-		{StepId: externalapi.StepId(secondStep), SkippedTotal: 1, Skipped: externalapi.AutomationEnrollSkippedCounts{ActiveEnrollment: 1}},
+		{StepID: externalapi.StepID(secondStep), SkippedTotal: 1, Skipped: externalapi.AutomationEnrollSkippedCounts{ActiveEnrollment: 1}},
 	}, skipped.EnrollSteps)
 }
 

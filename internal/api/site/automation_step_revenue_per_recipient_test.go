@@ -23,36 +23,36 @@ import (
 
 var (
 	// revisedCartStep is the Step both versions of the revised cart Automation text the cart from.
-	revisedCartStep = siteapi.StepId(uuid.MustParse("000f3308-a000-4000-8000-000000000001"))
+	revisedCartStep = siteapi.StepID(uuid.MustParse("000f3308-a000-4000-8000-000000000001"))
 	// revisedAgainStep is the second text of its version 2.
-	revisedAgainStep = siteapi.StepId(uuid.MustParse("000f3308-a000-4000-8000-000000000002"))
+	revisedAgainStep = siteapi.StepID(uuid.MustParse("000f3308-a000-4000-8000-000000000002"))
 )
 
 // stepPerRecipient is a Step figure's Revenue per recipient with the version (0 for the sum by
 // Step id) and the Step it is of, without the close of its credit, which follows the send times.
 type stepPerRecipient struct {
 	Version int32
-	StepID  siteapi.StepId
+	StepID  siteapi.StepID
 	Amount  int64
 	Tracked int32
 	Value   siteapi.NilFloat64
 }
 
-func stepFigure(version int32, stepID siteapi.StepId, r siteapi.RevenuePerRecipient) stepPerRecipient {
+func stepFigure(version int32, stepID siteapi.StepID, r siteapi.RevenuePerRecipient) stepPerRecipient {
 	return stepPerRecipient{Version: version, StepID: stepID, Amount: r.Amount, Tracked: r.TrackedMessages, Value: r.Value}
 }
 
 // stepsPerRecipient is the report's Step figures summed by Step id, as stepPerRecipient.
 func stepsPerRecipient(report *siteapi.AutomationReport) []stepPerRecipient {
 	return lo.Map(report.Steps, func(f siteapi.AutomationStepFigures, _ int) stepPerRecipient {
-		return stepFigure(0, f.StepId, f.RevenuePerRecipient)
+		return stepFigure(0, f.StepID, f.RevenuePerRecipient)
 	})
 }
 
 // versionStepsPerRecipient is the report's Step figures by version and Step id, as stepPerRecipient.
 func versionStepsPerRecipient(report *siteapi.AutomationReport) []stepPerRecipient {
 	return lo.Map(report.VersionSteps, func(f siteapi.AutomationVersionStepFigures, _ int) stepPerRecipient {
-		return stepFigure(f.Version, f.StepId, f.RevenuePerRecipient)
+		return stepFigure(f.Version, f.StepID, f.RevenuePerRecipient)
 	})
 }
 
@@ -60,7 +60,7 @@ func versionStepsPerRecipient(report *siteapi.AutomationReport) []stepPerRecipie
 func cartwheelReport(t *testing.T, env *testhelper.TestEnv, id int64) *siteapi.AutomationReport {
 	t.Helper()
 	cleo := env.SiteActor(t, fixtures.CartwheelOwnerCleoEmail)
-	report, err := cleo.SiteAutomationReportsGet(t.Context(), siteapi.SiteAutomationReportsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.CartwheelID), AutomationId: idStr(id)})
+	report, err := cleo.SiteAutomationReportsGet(t.Context(), siteapi.SiteAutomationReportsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.CartwheelID), AutomationID: idStr(id)})
 	require.NoError(t, err)
 	return report
 }

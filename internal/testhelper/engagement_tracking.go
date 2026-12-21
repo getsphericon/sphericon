@@ -20,11 +20,11 @@ func RecordTracking(ctx context.Context, c *externalapi.Client, state externalap
 
 // RecordSiteTracking records a member's Engagement tracking observation of a Contact's Destination
 // on /site through the operation its state names: a grant or a refusal.
-func RecordSiteTracking(ctx context.Context, c *siteapi.Client, state siteapi.EngagementTrackingState, in *siteapi.SiteRecordEngagementTrackingInput, workspaceID, contactID siteapi.EntityId) (*siteapi.EngagementTrackingObservationResult, error) {
+func RecordSiteTracking(ctx context.Context, c *siteapi.Client, state siteapi.EngagementTrackingState, in *siteapi.SiteRecordEngagementTrackingInput, workspaceID, contactID siteapi.EntityID) (*siteapi.EngagementTrackingObservationResult, error) {
 	if state == siteapi.EngagementTrackingStateGranted {
 		// test writes: the helper exists to record the observation; each caller names why that write is its subject
-		return c.SiteEngagementTrackingGrantsCreate(ctx, in, siteapi.SiteEngagementTrackingGrantsCreateParams{WorkspaceId: workspaceID, ContactId: contactID})
+		return c.SiteEngagementTrackingGrantsCreate(ctx, in, siteapi.SiteEngagementTrackingGrantsCreateParams{WorkspaceID: workspaceID, ContactID: contactID})
 	}
 	// test writes: the helper exists to record the observation; each caller names why that write is its subject
-	return c.SiteEngagementTrackingRefusalsCreate(ctx, in, siteapi.SiteEngagementTrackingRefusalsCreateParams{WorkspaceId: workspaceID, ContactId: contactID})
+	return c.SiteEngagementTrackingRefusalsCreate(ctx, in, siteapi.SiteEngagementTrackingRefusalsCreateParams{WorkspaceID: workspaceID, ContactID: contactID})
 }

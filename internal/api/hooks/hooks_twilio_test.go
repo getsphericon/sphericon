@@ -92,11 +92,11 @@ func TestATwilioCallbackOfAConnectedAccountIsTakenAndAForgedOneRefusedAndLogged(
 		"From": {testhelper.TwilioNumber}, "AccountSid": {sms.Account.SID},
 	}
 
-	signed := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken, status)
+	signed := env.PostTwilioCallback(t, sms.Integration.HookURL, sms.Account.AuthToken, status)
 	require.Equal(t, http.StatusOK, signed.Code, signed.Body.String())
 	assert.NotContains(t, logs.String(), "not authentic")
 
-	forged := env.PostTwilioCallback(t, sms.Integration.HookUrl, "notTheAuthToken", status)
+	forged := env.PostTwilioCallback(t, sms.Integration.HookURL, "notTheAuthToken", status)
 	assert.Equal(t, http.StatusForbidden, forged.Code)
 	assert.Contains(t, logs.String(), `"level":"WARN"`)
 	assert.Contains(t, logs.String(), "not authentic")

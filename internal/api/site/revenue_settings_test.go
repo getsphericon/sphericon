@@ -20,7 +20,7 @@ import (
 func revenueSettings(t *testing.T, c *siteapi.Client) *siteapi.SiteRevenueSettingsResource {
 	t.Helper()
 	got, err := c.SiteWorkspacesGetRevenueSettings(t.Context(),
-		siteapi.SiteWorkspacesGetRevenueSettingsParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+		siteapi.SiteWorkspacesGetRevenueSettingsParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 	return got
 }
@@ -29,7 +29,7 @@ func updateRevenueSettings(t *testing.T, c *siteapi.Client, in siteapi.SiteUpdat
 	t.Helper()
 	// test writes: the revenue settings update is the operation under test: every caller asserts what it sets, keeps, refuses or audits
 	return c.SiteWorkspacesUpdateRevenueSettings(t.Context(), &in,
-		siteapi.SiteWorkspacesUpdateRevenueSettingsParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+		siteapi.SiteWorkspacesUpdateRevenueSettingsParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 }
 
 func TestTheReportingCurrencyIsUnsetAndTheWindowIsFiveDaysUntilChosen(t *testing.T) {
@@ -110,7 +110,7 @@ func TestAWindowOutsideItsBoundsIsRefused(t *testing.T) {
 		t.Run(fmt.Sprintf("days=%d", days), func(t *testing.T) {
 			_, err := owner.SiteWorkspacesUpdateRevenueSettings(t.Context(),
 				&siteapi.SiteUpdateRevenueSettingsInput{AttributionWindowDays: siteapi.NewOptAttributionWindowDays(days)},
-				siteapi.SiteWorkspacesUpdateRevenueSettingsParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+				siteapi.SiteWorkspacesUpdateRevenueSettingsParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 		})
 	}
@@ -144,7 +144,7 @@ func TestEveryChangeOfTheRevenueSettingsIsAuditedAndARepeatIsNot(t *testing.T) {
 	require.NoError(t, err)
 	assert.JSONEq(t, `{"reporting_currency":{"from":null,"to":"EUR"},"attribution_window_days":{"from":5,"to":10}}`, string(diff))
 
-	recorded := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), events.ActionWorkspaceUpdate)
+	recorded := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), events.ActionWorkspaceUpdate)
 	actors := lo.Map(recorded, func(e siteapi.AuditEntryResource, _ int) string { return e.Actor.Name.Value })
 	assert.Equal(t, []string{fixtures.AdminAliceName}, actors)
 }

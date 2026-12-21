@@ -53,21 +53,21 @@ func TestVonageBroadcastKeepsManagedAttributionAfterDefaultChanges(t *testing.T)
 			env := testhelper.Setup(t, testhelper.WithProviderExecutor(executor))
 			ctx := t.Context()
 			actor := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
-			workspace := testhelper.EID[siteapi.EntityId](fixtures.LacunaID)
+			workspace := testhelper.EID[siteapi.EntityID](fixtures.LacunaID)
 			// test writes: provision a managed default and authorize a Workspace's explicit override.
 			primary, override := provisionVonageBroadcastSenders(t, env, actor, workspace)
 			route := lo.Ternary(tc.managed, primary, override)
-			selection := lo.Ternary(tc.managed, siteapi.NilEntityId{Null: true}, siteapi.NewNilEntityId(override.ID))
+			selection := lo.Ternary(tc.managed, siteapi.NilEntityID{Null: true}, siteapi.NewNilEntityID(override.ID))
 			broadcastID := int64(fixtures.BroadcastLacunaSmsLinksID)
-			draft := testhelper.SiteSMSEdit(ctx, t, actor, fixtures.LacunaID, broadcastID, func(in *siteapi.SiteUpdateSmsBroadcastInput) {
-				in.IntegrationId = selection
+			draft := testhelper.SiteSMSEdit(ctx, t, actor, fixtures.LacunaID, broadcastID, func(in *siteapi.SiteUpdateSMSBroadcastInput) {
+				in.IntegrationID = selection
 			})
 			// test writes: choose the Vonage route and send the fixture Broadcast through its workers.
-			saved, err := actor.SiteSmsBroadcastsUpdate(ctx, draft, siteapi.SiteSmsBroadcastsUpdateParams{WorkspaceId: workspace, BroadcastId: testhelper.EID[siteapi.EntityId](broadcastID)})
+			saved, err := actor.SiteSMSBroadcastsUpdate(ctx, draft, siteapi.SiteSMSBroadcastsUpdateParams{WorkspaceID: workspace, BroadcastID: testhelper.EID[siteapi.EntityID](broadcastID)})
 			require.NoError(t, err)
 			// test writes: exercise the selected managed or Workspace route in Broadcast delivery.
 			_, err = actor.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: saved.Revision},
-				siteapi.SiteBroadcastsSendParams{WorkspaceId: workspace, BroadcastId: saved.ID})
+				siteapi.SiteBroadcastsSendParams{WorkspaceID: workspace, BroadcastID: saved.ID})
 			require.NoError(t, err)
 			err = env.TryDeliverQueuedBroadcasts(t)
 			require.NoError(t, err)
@@ -75,20 +75,20 @@ func TestVonageBroadcastKeepsManagedAttributionAfterDefaultChanges(t *testing.T)
 			// test writes: promote the override before reading the accepted message's attribution.
 			promoted, err := actor.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
 				IsDefault: siteapi.NewOptBool(true),
-			}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: workspace, IntegrationId: override.ID})
+			}, siteapi.SiteIntegrationsUpdateParams{WorkspaceID: workspace, IntegrationID: override.ID})
 			require.NoError(t, err)
 			require.True(t, promoted.IsDefault)
 			scope := env.DB.Scoped(fixtures.LacunaID)
 			msg := scope.OutboundMessage().Query().Where(outboundmessage.BroadcastID(broadcastID)).OnlyX(ctx)
 			assert.Equal(t, deliverystate.Sent, msg.DeliveryState)
 			assert.Equal(t, new(providerMessageID), msg.ProviderMessageID)
-			assert.Equal(t, new(testhelper.Key(route.Config.OneOf.SiteGenericConfig.ConnectionId.Or(""))), msg.AcceptedConnectionID)
+			assert.Equal(t, new(testhelper.Key(route.Config.OneOf.SiteGenericConfig.ConnectionID.Or(""))), msg.AcceptedConnectionID)
 			assert.Equal(t, tc.managed, msg.AcceptedConnectionManaged)
 		})
 	}
 }
 
-func provisionVonageBroadcastSenders(t *testing.T, env *testhelper.TestEnv, actor *siteapi.Client, workspace siteapi.EntityId) (managed, override *siteapi.SiteIntegrationResource) {
+func provisionVonageBroadcastSenders(t *testing.T, env *testhelper.TestEnv, actor *siteapi.Client, workspace siteapi.EntityID) (managed, override *siteapi.SiteIntegrationResource) {
 	t.Helper()
 	ctx := t.Context()
 	// test writes: provision the default sender and a separate Connection for the explicit route.
@@ -105,21 +105,21 @@ func provisionVonageBroadcastSenders(t *testing.T, env *testhelper.TestEnv, acto
 		})
 	require.NoError(t, err)
 	managed, err = actor.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{
-		WorkspaceId: workspace, IntegrationId: testhelper.EID[siteapi.EntityId](primary.Row.ID),
+		WorkspaceID: workspace, IntegrationID: testhelper.EID[siteapi.EntityID](primary.Row.ID),
 	})
 	require.NoError(t, err)
 	// test writes: authorize the separate Workspace account whose attribution is asserted.
 	account, err := actor.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
-		ProviderId:    "vonage",
+		ProviderID:    "vonage",
 		Name:          "Workspace SMS account",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "workspace-key", "apiSecret": "fixture-secret"},
 		Sender:        smsFirstSender("vonage", "LacunaOps"),
-	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
+	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
 	require.NoError(t, err)
 	// The explicit route contrasted with the managed default is the account's first sender.
 	override = senderOfAccount(t.Context(), t, actor, workspace, account.ID)
 	assert.True(t, managed.IsDefault)
 	assert.False(t, override.IsDefault)
-	assert.NotEqual(t, managed.Config.OneOf.SiteGenericConfig.ConnectionId.Or(""), override.Config.OneOf.SiteGenericConfig.ConnectionId.Or(""))
+	assert.NotEqual(t, managed.Config.OneOf.SiteGenericConfig.ConnectionID.Or(""), override.Config.OneOf.SiteGenericConfig.ConnectionID.Or(""))
 	return managed, override
 }

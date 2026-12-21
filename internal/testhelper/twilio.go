@@ -279,7 +279,7 @@ func (env *TestEnv) SqTwilio(t *testing.T) TwilioAccount {
 	t.Helper()
 	account := env.Twilio.AddAccountOf(SqTwilioAccountSID, SqTwilioAuthToken)
 	row := env.fixtureIntegration(t, fixtures.SqOwnerEmail, fixtures.SqTwilioID, fixtures.IntegrationSqTwilioID)
-	number := env.Twilio.AddNumberWired(account, TwilioNumber, row.HookUrl)
+	number := env.Twilio.AddNumberWired(account, TwilioNumber, row.HookURL)
 	key := env.Twilio.AddAPIKeyOf(account, SqTwilioAPIKeySID, SqTwilioAPIKeySecret)
 	return TwilioAccount{Integration: row, Account: account, Key: key, NumberSID: number}
 }

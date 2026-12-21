@@ -79,7 +79,7 @@ func TestEachChangeOfTheSwitchIsInTheInstanceAuditLogWithItsStaffMember(t *testi
 		`instance.sign_up_change {"sign_up":{"from":"open","to":"closed"}}`,
 	}, recorded)
 	for _, e := range log.Items {
-		assert.Equal(t, testhelper.EID[staffapi.EntityId](fixtures.StaffEnrolledID), e.Actor.Value.ID)
+		assert.Equal(t, testhelper.EID[staffapi.EntityID](fixtures.StaffEnrolledID), e.Actor.Value.ID)
 	}
 }
 

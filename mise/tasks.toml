@@ -733,7 +733,8 @@ run = [
   "mkdir -p tmp/ogen && jq -f sdks/ogen-server.jq openapi/external.openapi.json | jq -f sdks/ogen-data-export.jq > tmp/ogen/external.openapi.json",
   # A Data export streams as `application/octet-stream` on both surfaces (sdks/ogen-data-export.jq).
   "jq -f sdks/ogen-data-export.jq openapi/site.openapi.json > tmp/ogen/site.openapi.json",
-  "for api in site external collect forms staff staffee service; do spec=openapi/$api.openapi.json; case $api in site|external) spec=tmp/ogen/$api.openapi.json;; esac; heavy -- go tool ogen --config ogen.yml --target gen/$api --package ${api}api --clean $spec || exit 1; done",
+  "for api in site collect forms staff staffee service; do spec=openapi/$api.openapi.json; [ $api = site ] && spec=tmp/ogen/site.openapi.json; heavy -- go tool ogen --config ogen.yml --target gen/$api --package ${api}api --clean $spec || exit 1; done",
+  "heavy -- go tool ogen --config ogen.external.yml --target gen/external --package externalapi --clean tmp/ogen/external.openapi.json",
   "heavy -- go tool ogen --config ogen.telemetry.yml --target gen/telemetry --package telemetryapi --clean openapi/telemetry.openapi.json",
 ]
 

@@ -16,7 +16,7 @@ import (
 func eventBatch(n int) *collectapi.CollectEventsInput {
 	batch := make([]collectapi.CollectEventInput, n)
 	for i := range batch {
-		batch[i] = collectapi.CollectEventInput{VisitorId: "dev-batch", Action: "view"}
+		batch[i] = collectapi.CollectEventInput{VisitorID: "dev-batch", Action: "view"}
 	}
 	return &collectapi.CollectEventsInput{Events: batch}
 }
@@ -40,7 +40,7 @@ func TestCollectEventFieldsAreBoundedInLength(t *testing.T) {
 
 	send := func(visitorID, action string) error {
 		return c.CollectEventsCreate(ctx, &collectapi.CollectEventsInput{
-			Events: []collectapi.CollectEventInput{{VisitorId: visitorID, Action: action}},
+			Events: []collectapi.CollectEventInput{{VisitorID: visitorID, Action: action}},
 		})
 	}
 	rejected := func(err error) { t.Helper(); testhelper.CollectRefusal(t, err, http.StatusBadRequest) }
@@ -63,24 +63,24 @@ func TestCollectIdentifyFieldsAreBoundedInLength(t *testing.T) {
 	}
 	rejected := func(err error) { t.Helper(); testhelper.CollectRefusal(t, err, http.StatusBadRequest) }
 	require.NoError(t, identify(collectapi.CollectIdentifyInput{
-		VisitorId: strings.Repeat("v", 255),
+		VisitorID: strings.Repeat("v", 255),
 		// 32 characters: a valid number, its digits spaced out.
 		Phone:     collectapi.NewOptNilIdentifyPhone(collectapi.IdentifyPhone("+1" + strings.Repeat(" ", 18) + "415 555 0118")),
-		SubjectId: collectapi.NewOptNilIdentifySubjectId(collectapi.IdentifySubjectId(strings.Repeat("s", 255))),
+		SubjectID: collectapi.NewOptNilIdentifySubjectID(collectapi.IdentifySubjectID(strings.Repeat("s", 255))),
 	}), "at the limit")
 
 	rejected(identify(collectapi.CollectIdentifyInput{
-		VisitorId: strings.Repeat("v", 256),
-		SubjectId: collectapi.NewOptNilIdentifySubjectId(collectapi.IdentifySubjectId("crm-1")),
+		VisitorID: strings.Repeat("v", 256),
+		SubjectID: collectapi.NewOptNilIdentifySubjectID(collectapi.IdentifySubjectID("crm-1")),
 	}))
 	rejected(identify(collectapi.CollectIdentifyInput{
-		VisitorId: "dev-id", Phone: collectapi.NewOptNilIdentifyPhone(collectapi.IdentifyPhone(strings.Repeat("1", 33))),
+		VisitorID: "dev-id", Phone: collectapi.NewOptNilIdentifyPhone(collectapi.IdentifyPhone(strings.Repeat("1", 33))),
 	}))
 	rejected(identify(collectapi.CollectIdentifyInput{
-		VisitorId: "dev-id", SubjectId: collectapi.NewOptNilIdentifySubjectId(collectapi.IdentifySubjectId(strings.Repeat("s", 256))),
+		VisitorID: "dev-id", SubjectID: collectapi.NewOptNilIdentifySubjectID(collectapi.IdentifySubjectID(strings.Repeat("s", 256))),
 	}))
 	rejected(identify(collectapi.CollectIdentifyInput{
-		VisitorId: "dev-id", Email: collectapi.NewOptNilEmailAddress(collectapi.EmailAddress(strings.Repeat("a", 321-len("@example.com")+1) + "@example.com")),
+		VisitorID: "dev-id", Email: collectapi.NewOptNilEmailAddress(collectapi.EmailAddress(strings.Repeat("a", 321-len("@example.com")+1) + "@example.com")),
 	}))
 
 	created, err := env.Unscoped.Contact.Query().Where(contact.Phone(strings.Repeat("1", 33))).IDs(ctx)

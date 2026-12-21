@@ -40,8 +40,8 @@ func siteStepIDs(p siteapi.AutomationPath) []string {
 			ids[i] = uuid.UUID(s.EmailStep.ID).String()
 		case siteapi.TelegramStepAutomationStepSum:
 			ids[i] = uuid.UUID(s.TelegramStep.ID).String()
-		case siteapi.SmsStepAutomationStepSum:
-			ids[i] = uuid.UUID(s.SmsStep.ID).String()
+		case siteapi.SMSStepAutomationStepSum:
+			ids[i] = uuid.UUID(s.SMSStep.ID).String()
 		case siteapi.EnrollStepAutomationStepSum:
 			ids[i] = uuid.UUID(s.EnrollStep.ID).String()
 		case siteapi.SetFieldStepAutomationStepSum:
@@ -58,8 +58,8 @@ func siteStepIDs(p siteapi.AutomationPath) []string {
 			ids[i] = uuid.UUID(s.ApplyTagStep.ID).String()
 		case siteapi.RemoveTagStepAutomationStepSum:
 			ids[i] = uuid.UUID(s.RemoveTagStep.ID).String()
-		case siteapi.HttpStepAutomationStepSum:
-			ids[i] = uuid.UUID(s.HttpStep.ID).String()
+		case siteapi.HTTPStepAutomationStepSum:
+			ids[i] = uuid.UUID(s.HTTPStep.ID).String()
 		case siteapi.EndStepAutomationStepSum:
 			ids[i] = uuid.UUID(s.EndStep.ID).String()
 		case siteapi.BranchStepAutomationStepSum:

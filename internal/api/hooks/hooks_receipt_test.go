@@ -20,7 +20,7 @@ func TestIntegrationDetailShowsTheLatestAcceptedNoticeReceipt(t *testing.T) {
 	receipt := func(id int64) siteapi.NilTimestamp {
 		t.Helper()
 		row, err := actor.SiteIntegrationsGet(t.Context(), siteapi.SiteIntegrationsGetParams{
-			WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), IntegrationId: testhelper.EID[siteapi.EntityId](id),
+			WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), IntegrationID: testhelper.EID[siteapi.EntityID](id),
 		})
 		require.NoError(t, err)
 		return row.LastDeliveryNoticeAt

@@ -56,14 +56,14 @@ func externalStepID(st *externalapi.AutomationStep) string {
 		return uuid.UUID(s.ApplyTagStep.ID).String()
 	case externalapi.RemoveTagStepAutomationStepSum:
 		return uuid.UUID(s.RemoveTagStep.ID).String()
-	case externalapi.HttpStepAutomationStepSum:
-		return uuid.UUID(s.HttpStep.ID).String()
+	case externalapi.HTTPStepAutomationStepSum:
+		return uuid.UUID(s.HTTPStep.ID).String()
 	case externalapi.TelegramStepAutomationStepSum:
 		return uuid.UUID(s.TelegramStep.ID).String()
 	case externalapi.EndStepAutomationStepSum:
 		return uuid.UUID(s.EndStep.ID).String()
 	default:
-		return uuid.UUID(s.SmsStep.ID).String()
+		return uuid.UUID(s.SMSStep.ID).String()
 	}
 }
 
@@ -97,10 +97,10 @@ func TestExternalAutomationVersionIsARootPathOfTypedStepsWithIDs(t *testing.T) {
 
 	resent := testhelper.ExternalPath(
 		externalapi.ApplyTagStepInput{Tag: "new"},
-		externalapi.EmailStepInput{ID: externalapi.NewOptStepId(externalapi.StepId(uuid.MustParse(ids[0]))), Subject: "Hi again", Doc: testhelper.ExternalBlocks(t, testhelper.ParagraphBlocks("Hi"))},
-		externalapi.WaitStepInput{ID: externalapi.NewOptStepId(externalapi.StepId(uuid.MustParse(ids[1]))), Seconds: 120},
+		externalapi.EmailStepInput{ID: externalapi.NewOptStepID(externalapi.StepID(uuid.MustParse(ids[0]))), Subject: "Hi again", Doc: testhelper.ExternalBlocks(t, testhelper.ParagraphBlocks("Hi"))},
+		externalapi.WaitStepInput{ID: externalapi.NewOptStepID(externalapi.StepID(uuid.MustParse(ids[1]))), Seconds: 120},
 	)
-	resent.ID = externalapi.NewOptStepId(first.ID)
+	resent.ID = externalapi.NewOptStepID(first.ID)
 	updated, err := c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{
 		Steps: externalapi.NewOptAutomationPathInput(resent),
 	}, externalapi.AutomationsUpdateParams{AutomationId: created.Response.ID, IfMatch: testhelper.ETag(int64(created.Response.Revision))})
@@ -123,8 +123,8 @@ func TestExternalAutomationKeepsTheIDsAClientMints(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := env.ExternalScoped(t, stepAuthorScopes...)
-	path := testhelper.ExternalPath(externalapi.WaitStepInput{ID: externalapi.NewOptStepId(externalapi.StepId(keptStepID)), Seconds: 60})
-	path.ID = externalapi.NewOptStepId(externalapi.StepId(keptPathID))
+	path := testhelper.ExternalPath(externalapi.WaitStepInput{ID: externalapi.NewOptStepID(externalapi.StepID(keptStepID)), Seconds: 60})
+	path.ID = externalapi.NewOptStepID(externalapi.StepID(keptPathID))
 
 	created, err := c.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{
 		Name: "Minted", Trigger: testhelper.ExternalTrigger("signup"), Steps: externalapi.NewOptAutomationPathInput(path),
@@ -136,17 +136,17 @@ func TestExternalAutomationKeepsTheIDsAClientMints(t *testing.T) {
 	assert.Equal(t, []string{keptStepID.String()}, stepIDs(steps))
 }
 
-// An id two Steps (or a Step and the path) share refuses the save. A malformed id is no StepId:
+// An id two Steps (or a Step and the path) share refuses the save. A malformed id is no StepID:
 // ogen refuses it before the save (format uuid).
 func TestExternalAutomationRefusesADuplicateStepID(t *testing.T) {
 	cases := map[string]externalapi.AutomationPathInput{
 		"duplicate": testhelper.ExternalPath(
-			externalapi.WaitStepInput{ID: externalapi.NewOptStepId(externalapi.StepId(keptStepID)), Seconds: 60},
-			externalapi.ApplyTagStepInput{ID: externalapi.NewOptStepId(externalapi.StepId(keptStepID)), Tag: "vip"},
+			externalapi.WaitStepInput{ID: externalapi.NewOptStepID(externalapi.StepID(keptStepID)), Seconds: 60},
+			externalapi.ApplyTagStepInput{ID: externalapi.NewOptStepID(externalapi.StepID(keptStepID)), Tag: "vip"},
 		),
 		"shared with the path": {
-			ID:    externalapi.NewOptStepId(externalapi.StepId(keptStepID)),
-			Steps: []externalapi.AutomationStepInput{testhelper.ExternalStep(externalapi.WaitStepInput{ID: externalapi.NewOptStepId(externalapi.StepId(keptStepID)), Seconds: 60})},
+			ID:    externalapi.NewOptStepID(externalapi.StepID(keptStepID)),
+			Steps: []externalapi.AutomationStepInput{testhelper.ExternalStep(externalapi.WaitStepInput{ID: externalapi.NewOptStepID(externalapi.StepID(keptStepID)), Seconds: 60})},
 		},
 	}
 	for name, path := range cases {
@@ -176,10 +176,10 @@ func TestExternalAutomationRefusesAFieldItsStepKindDoesNotHold(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			edited := env.ExternalVia(t, env.ScopedBearer(t, stepAuthorScopes...), testhelper.EditBody(func(body map[string]any) {
+			edited := env.ExternalVia(t, env.ScopedBearer(t, stepAuthorScopes...), externalapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {
 				steps := body["steps"].(map[string]any)["steps"].([]any)
 				steps[1].(map[string]any)[tc.field] = 5
-			}))
+			})))
 
 			_, err := edited.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
 				Name: "Closed", Trigger: testhelper.ExternalTrigger("signup"),

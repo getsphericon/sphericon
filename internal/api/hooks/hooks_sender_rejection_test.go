@@ -37,7 +37,7 @@ func feedbackBounce(id, destination, statusCode, reason string, hard bool) strin
 func bounceKindsOf(t *testing.T, env *testhelper.TestEnv, address string) []string {
 	t.Helper()
 	page, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), Email: siteapi.NewOptString(address), Action: siteapi.NewOptString(systemevent.EmailBounced),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), Email: siteapi.NewOptString(address), Action: siteapi.NewOptString(systemevent.EmailBounced),
 	})
 	require.NoError(t, err)
 	return lo.Map(page.Items, func(e siteapi.SiteEventResource, _ int) string {
@@ -50,7 +50,7 @@ func bounceKindsOf(t *testing.T, env *testhelper.TestEnv, address string) []stri
 // isListedSuppressed is whether the Suppressions list of /site names address.
 func isListedSuppressed(t *testing.T, env *testhelper.TestEnv, address string) bool {
 	t.Helper()
-	page, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteSuppressionsList(t.Context(), siteapi.SiteSuppressionsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	page, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteSuppressionsList(t.Context(), siteapi.SiteSuppressionsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 	return lo.ContainsBy(page.Items, func(s siteapi.SiteSuppressionResource) bool { return s.Destination == address })
 }
@@ -253,7 +253,7 @@ func TestATestSendsBounceMovesNoRate(t *testing.T) {
 			// test writes: the test send produces the mail whose metadata the Postmark hook is asserted to recognize
 			_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteEmailBroadcastsTestSend(t.Context(),
 				&siteapi.SiteTestSendEmailBroadcastInput{Email: "preview@example.com"},
-				siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: testhelper.EID[siteapi.EntityId](fixtures.BroadcastDraftOnPostmarkID)})
+				siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: testhelper.EID[siteapi.EntityID](fixtures.BroadcastDraftOnPostmarkID)})
 			require.NoError(t, err)
 			sent := env.CustomerMail.Messages()
 			recipients := lo.Map(sent, func(mail messaging.EmailMessage, _ int) string { return mail.To })

@@ -16,7 +16,7 @@ import (
 	"github.com/ogen-go/ogen/validate"
 )
 
-func decodeFormAudienceGrantCreateResponse(resp *http.Response) (res []EntityId, _ error) {
+func decodeFormAudienceGrantCreateResponse(resp *http.Response) (res []EntityID, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -32,11 +32,11 @@ func decodeFormAudienceGrantCreateResponse(resp *http.Response) (res []EntityId,
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response []EntityId
+			var response []EntityID
 			if err := func() error {
-				response = make([]EntityId, 0)
+				response = make([]EntityID, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem EntityId
+					var elem EntityID
 					if err := elem.Decode(d); err != nil {
 						return err
 					}
@@ -254,7 +254,7 @@ func decodeFormAudienceGrantCreateResponse(resp *http.Response) (res []EntityId,
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeFormAudienceRefusalCreateResponse(resp *http.Response) (res []EntityId, _ error) {
+func decodeFormAudienceRefusalCreateResponse(resp *http.Response) (res []EntityID, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -270,11 +270,11 @@ func decodeFormAudienceRefusalCreateResponse(resp *http.Response) (res []EntityI
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response []EntityId
+			var response []EntityID
 			if err := func() error {
-				response = make([]EntityId, 0)
+				response = make([]EntityID, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem EntityId
+					var elem EntityID
 					if err := elem.Decode(d); err != nil {
 						return err
 					}

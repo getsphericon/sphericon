@@ -260,7 +260,7 @@ func TestWebhookWorkerDeliversOnlyTheSelectedChannel(t *testing.T) {
 		EventTypes: []siteapi.WebhookEventSelectionInput{
 			{OneOf: siteapi.NewSystemWebhookSelectionInputWebhookEventSelectionInputSum(selection)},
 		},
-	}, siteapi.SiteWebhooksCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	}, siteapi.SiteWebhooksCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 
 	for channel, destination := range map[channels.Channel]string{
@@ -309,7 +309,7 @@ func TestFinalSendOutcomesUseTheSelectedChannelInSignedDelivery(t *testing.T) {
 	t.Cleanup(receiver.Close)
 	env := testhelper.Setup(t, testhelper.WithWebhookReceiver(receiver.URL))
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ws := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	ws := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	actions := []struct{ action, reason string }{
 		{"message.sent", ""}, {"message.skipped", "suppressed"},
 		{"message.failed", "invalid_content"}, {"message.unconfirmed", "lease_expired"},
@@ -328,7 +328,7 @@ func TestFinalSendOutcomesUseTheSelectedChannelInSignedDelivery(t *testing.T) {
 	// test writes: the endpoint selects final outcomes for SMS only.
 	endpoint, err := owner.SiteWebhooksCreate(t.Context(), &siteapi.CreateWebhookInput{
 		URL: "https://example.com/outcomes", EventTypes: selections,
-	}, siteapi.SiteWebhooksCreateParams{WorkspaceId: ws})
+	}, siteapi.SiteWebhooksCreateParams{WorkspaceID: ws})
 	require.NoError(t, err)
 	signer, err := standardwebhooks.NewWebhook(endpoint.Secret)
 	require.NoError(t, err)

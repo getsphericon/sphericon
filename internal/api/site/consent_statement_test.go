@@ -21,7 +21,7 @@ import (
 func stateConsent(t *testing.T, c *siteapi.Client, id int64) (*siteapi.SiteConsentStatement, error) {
 	t.Helper()
 	// test writes: the Consent statement is the operation under test: every caller asserts what it records, its refusal or its Audit entry
-	return c.SiteWorkspacesStateConsent(t.Context(), siteapi.SiteWorkspacesStateConsentParams{WorkspaceId: testhelper.EID[siteapi.EntityId](id)})
+	return c.SiteWorkspacesStateConsent(t.Context(), siteapi.SiteWorkspacesStateConsentParams{WorkspaceID: testhelper.EID[siteapi.EntityID](id)})
 }
 
 // An Owner states that the list consented (ADR 0268): the Workspace shows who and when, it stops
@@ -38,7 +38,7 @@ func TestAnOwnerStatesTheConsentStatement(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.PostlessOwnerEmail, string(statement.StatedBy.Value))
-	got, err := owner.SiteWorkspacesGet(t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.PostlessID)})
+	got, err := owner.SiteWorkspacesGet(t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.PostlessID)})
 	require.NoError(t, err)
 	assert.False(t, got.ConsentStatementRequired)
 	shown, ok := got.ConsentStatement.Get()
@@ -90,7 +90,7 @@ func TestAMemberCannotStateTheConsentStatement(t *testing.T) {
 func TestSiteSchedulingAnEmailBroadcastNeedsTheConsentStatement(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.UnstatedOwnerEmail)
-	params := siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.UnstatedID), BroadcastId: idStr(fixtures.BroadcastUnstatedDraftID)}
+	params := siteapi.SiteBroadcastsScheduleParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.UnstatedID), BroadcastID: idStr(fixtures.BroadcastUnstatedDraftID)}
 	schedule := func() error {
 		_, err := c.SiteBroadcastsSchedule(t.Context(), &siteapi.SiteScheduleBroadcastInput{
 			Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, int64(fixtures.BroadcastUnstatedDraftID))),
@@ -120,7 +120,7 @@ func TestDeletingTheUserWhoStatedTheConsentKeepsTheStatementAndItsDate(t *testin
 	})
 	require.NoError(t, err)
 
-	read, err := env.SiteActor(t, fixtures.UnstatedOwnerEmail).SiteWorkspacesGet(t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.UnstatedID)})
+	read, err := env.SiteActor(t, fixtures.UnstatedOwnerEmail).SiteWorkspacesGet(t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.UnstatedID)})
 
 	require.NoError(t, err)
 	kept, ok := read.ConsentStatement.Get()
@@ -135,7 +135,7 @@ func TestATestSendGoesOutWithoutTheConsentStatement(t *testing.T) {
 	c := env.SiteActor(t, fixtures.UnstatedOwnerEmail)
 
 	_, err := c.SiteEmailBroadcastsTestSend(t.Context(), &siteapi.SiteTestSendEmailBroadcastInput{Email: "anyone@example.com"},
-		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.UnstatedID), BroadcastId: idStr(fixtures.BroadcastUnstatedDraftID)})
+		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.UnstatedID), BroadcastID: idStr(fixtures.BroadcastUnstatedDraftID)})
 
 	require.NoError(t, err)
 	recipients := testhelper.MailRecipients(env.CustomerMail.Messages())

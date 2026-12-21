@@ -45,22 +45,22 @@ func TestProviderExecutorChecksEveryStoredUseBeforeActivating(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
 	ctx := t.Context()
 	owner := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	workspace := testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
 	account, err := owner.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
-		ProviderId:    "vonage",
+		ProviderID:    "vonage",
 		Name:          "Executor upgrade",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "example-key", "apiSecret": "example-secret"},
 		Sender:        smsFirstSender("vonage"),
-	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
+	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
 	require.NoError(t, err)
-	accountParams := siteapi.SiteConnectionsGetParams{WorkspaceId: workspace, ConnectionId: account.ID}
-	senderIDs := make(map[string]siteapi.EntityId)
+	accountParams := siteapi.SiteConnectionsGetParams{WorkspaceID: workspace, ConnectionID: account.ID}
+	senderIDs := make(map[string]siteapi.EntityID)
 	for _, from := range []string{"First", "Second"} {
 		sender, err := owner.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
 			Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(
 				smsSender("vonage", account.ID, siteapi.SiteSenderValues{"from": from}),
 			)},
-		}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
+		}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: workspace})
 		require.NoError(t, err)
 		senderIDs[from] = sender.ID
 	}
@@ -70,7 +70,7 @@ func TestProviderExecutorChecksEveryStoredUseBeforeActivating(t *testing.T) {
 		require.NoError(t, err)
 		assert.Equal(t, version, read.SettingsVersion)
 		for original, from := range sources {
-			sender, err := owner.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: workspace, IntegrationId: senderIDs[original]})
+			sender, err := owner.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceID: workspace, IntegrationID: senderIDs[original]})
 			require.NoError(t, err)
 			cfg, isVonage := sender.Config.OneOf.GetSiteGenericConfig()
 			require.True(t, isVonage)

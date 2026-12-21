@@ -88,7 +88,7 @@ func TestReportAgeCountsWholeDaysSinceTheInstanceFirstStarted(t *testing.T) {
 	report := buildReport(t, env, row.CreatedAt.Add(42*24*time.Hour+3*time.Hour))
 
 	assert.Equal(t, int32(42), report.InstanceAgeDays)
-	assert.Equal(t, row.InstanceID, report.InstanceId)
+	assert.Equal(t, row.InstanceID, report.InstanceID)
 }
 
 func TestReportEditionAndDeployShapeAreWhatTheCallerSays(t *testing.T) {

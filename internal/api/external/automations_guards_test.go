@@ -25,24 +25,24 @@ func TestExternalAutomationsAreWorkspaceScoped(t *testing.T) {
 
 	foreign := env.Unscoped.Automation.GetX(ctx, fixtures.AutomationGlobexID)
 
-	for name, id := range map[string]externalapi.EntityId{
+	for name, id := range map[string]externalapi.EntityID{
 		"missing": missingAutomation,
 		"foreign": entityIDString(foreign.ID),
 	} {
 		t.Run(name, func(t *testing.T) {
-			_, err := c.AutomationsGet(ctx, externalapi.AutomationsGetParams{AutomationId: id})
+			_, err := c.AutomationsGet(ctx, externalapi.AutomationsGetParams{AutomationID: id})
 			testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
-			_, err = c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{Name: externalapi.NewOptName("hijack")}, externalapi.AutomationsUpdateParams{AutomationId: id, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, testhelper.Key(id)))})
+			_, err = c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{Name: externalapi.NewOptName("hijack")}, externalapi.AutomationsUpdateParams{AutomationID: id, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, testhelper.Key(id)))})
 			testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
-			_, err = c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{AutomationId: id, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, testhelper.Key(id)))})
+			_, err = c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{AutomationID: id, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, testhelper.Key(id)))})
 			testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
-			_, err = c.AutomationsDeactivate(ctx, externalapi.AutomationsDeactivateParams{AutomationId: id})
+			_, err = c.AutomationsDeactivate(ctx, externalapi.AutomationsDeactivateParams{AutomationID: id})
 			testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
-			_, err = c.AutomationsArchive(ctx, externalapi.AutomationsArchiveParams{AutomationId: id})
+			_, err = c.AutomationsArchive(ctx, externalapi.AutomationsArchiveParams{AutomationID: id})
 			testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 		})
 	}

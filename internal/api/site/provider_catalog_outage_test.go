@@ -41,8 +41,8 @@ func TestSiteProviderCatalogRetainsMetadataAfterExecutorOutageAndRestart(t *test
 	require.NoError(t, err)
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(restarted))
 	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
-	catalog, err := actor.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceId: workspaceID})
+	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	catalog, err := actor.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceID: workspaceID})
 	require.NoError(t, err)
 	require.Equal(t, []string{"vonage"}, providerCatalogIDs(catalog))
 	assert.Equal(t, "Remote Vonage", catalog[0].DisplayName)
@@ -52,18 +52,18 @@ func TestSiteProviderCatalogRetainsMetadataAfterExecutorOutageAndRestart(t *test
 	assert.Equal(t, []siteapi.SiteProviderSetupSection{{Title: "Prepare the account", Body: "Choose a sender."}}, catalog[0].SetupSections)
 
 	connection, err := actor.SiteConnectionsGet(t.Context(), siteapi.SiteConnectionsGetParams{
-		WorkspaceId:  workspaceID,
-		ConnectionId: testhelper.EID[siteapi.EntityId](fixtures.ConnectionAcmeVonageID),
+		WorkspaceID:  workspaceID,
+		ConnectionID: testhelper.EID[siteapi.EntityID](fixtures.ConnectionAcmeVonageID),
 	})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.Name(fixtures.ConnectionAcmeVonageName), connection.Name)
 
 	_, err = actor.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
-		ProviderId:    "vonage",
+		ProviderID:    "vonage",
 		Name:          "Unavailable account",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
 		Sender:        smsFirstSender("vonage"),
-	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspaceID})
+	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspaceID})
 	testhelper.SiteRefusal(t, err, http.StatusServiceUnavailable)
 }
 
@@ -84,7 +84,7 @@ func TestSiteEventSourceKeyElevationWorksDuringAnAdapterOutage(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(restarted))
 	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	params := siteapi.SiteEventSourcesAddInputParams{WorkspaceId: acme(), Platform: "segment"}
+	params := siteapi.SiteEventSourcesAddInputParams{WorkspaceID: acme(), Platform: "segment"}
 	// test writes: a new connection needs an available adapter.
 	_, err = actor.SiteEventSourcesAddInput(ctx, &siteapi.SiteCreateEventSourceInput{Name: "Website"}, params)
 	testhelper.SiteRefusal(t, err, http.StatusServiceUnavailable)
@@ -95,8 +95,8 @@ func TestSiteEventSourceKeyElevationWorksDuringAnAdapterOutage(t *testing.T) {
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, siteapi.ProblemCodeInvalidReference, problem.Code)
 
-	globex := testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
-	summaries, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteDataSourcesList(ctx, siteapi.SiteDataSourcesListParams{WorkspaceId: globex})
+	globex := testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
+	summaries, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteDataSourcesList(ctx, siteapi.SiteDataSourcesListParams{WorkspaceID: globex})
 	require.NoError(t, err)
 	require.Equal(t, []string{"segment"}, lo.Map(summaries, dataSourceProviderID))
 	assert.EqualValues(t, 2, summaries[0].EnabledCount)
@@ -107,9 +107,9 @@ func TestSiteEventSourceKeyElevationWorksDuringAnAdapterOutage(t *testing.T) {
 	// test writes: replace the Key on elevation while the chosen adapter cannot answer.
 	rotated, err := env.SiteActor(t, fixtures.OwnerJaneEmail).SiteEventSourcesUpdate(ctx,
 		&siteapi.SiteUpdateEventSourceInput{Name: "Default", ServerOnly: true},
-		siteapi.SiteEventSourcesUpdateParams{WorkspaceId: globex, InputId: testhelper.EID[siteapi.EntityId](fixtures.EventSourceGlobexSegmentDefaultID)})
+		siteapi.SiteEventSourcesUpdateParams{WorkspaceID: globex, InputID: testhelper.EID[siteapi.EntityID](fixtures.EventSourceGlobexSegmentDefaultID)})
 	require.NoError(t, err)
-	assert.Equal(t, testhelper.EID[siteapi.EntityId](fixtures.EventSourceGlobexSegmentID), rotated.Resource.ID)
+	assert.Equal(t, testhelper.EID[siteapi.EntityID](fixtures.EventSourceGlobexSegmentID), rotated.Resource.ID)
 	assert.NotEqual(t, "globexsegmnt", rotated.Resource.KeyPrefix.Value)
 }
 

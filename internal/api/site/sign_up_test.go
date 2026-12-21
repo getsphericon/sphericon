@@ -726,7 +726,7 @@ func TestVerifyingAnEmailCreatesAWorkspaceNamedPersonalOwnedByTheUser(t *testing
 }
 
 // firstWorkspaceID is the id of the one Workspace the User has, as their own list shows it.
-func firstWorkspaceID(t *testing.T, env *testhelper.TestEnv, email string) siteapi.EntityId {
+func firstWorkspaceID(t *testing.T, env *testhelper.TestEnv, email string) siteapi.EntityID {
 	t.Helper()
 	spaces, err := env.SiteActor(t, email).SiteWorkspacesList(t.Context())
 	require.NoError(t, err)

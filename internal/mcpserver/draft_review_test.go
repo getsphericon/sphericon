@@ -36,15 +36,15 @@ func TestAnAgentConnectionReadsTheAutomationDraftReviewAsOverSiteAndAPI(t *testi
 	assert.Equal(t, "agent_connection", author["kind"])
 	clientInfo := object(t, author, "client")
 	assert.Equal(t, map[string]any{"name": wrapped("Example Agent"), "host": wrapped("agent.example")}, clientInfo)
-	api, err := env.ExternalWithToken(t, bearer).AutomationsReview(t.Context(), externalapi.AutomationsReviewParams{AutomationId: testhelper.EID[externalapi.EntityId](fixtures.AutomationWelcomeSeriesID)})
+	api, err := env.ExternalWithToken(t, bearer).AutomationsReview(t.Context(), externalapi.AutomationsReviewParams{AutomationID: testhelper.EID[externalapi.EntityID](fixtures.AutomationWelcomeSeriesID)})
 	require.NoError(t, err)
 	site, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAutomationsReview(t.Context(),
-		siteapi.SiteAutomationsReviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: testhelper.EID[siteapi.EntityId](fixtures.AutomationWelcomeSeriesID)})
+		siteapi.SiteAutomationsReviewParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), AutomationID: testhelper.EID[siteapi.EntityID](fixtures.AutomationWelcomeSeriesID)})
 	require.NoError(t, err)
 	assert.InDelta(t, float64(api.Revision), review["revision"], 0)
 	assert.Equal(t, int64(api.Revision), int64(site.Revision))
 	assert.Equal(t, api.Authors[0].Client.Value.Host.Value, site.Authors[0].Client.Value.Host.Value)
-	assert.Equal(t, api.Authors[0].User.Value.ID.Value, externalapi.EntityId(site.Authors[0].User.Value.ID.Value))
+	assert.Equal(t, api.Authors[0].User.Value.ID.Value, externalapi.EntityID(site.Authors[0].User.Value.ID.Value))
 }
 
 // The review of a Rule's draft reads the same over MCP, /site and /api. Fixture: Acme's "Tag a
@@ -69,15 +69,15 @@ func TestAnAgentConnectionReadsTheRuleDraftReviewAsOverSiteAndAPI(t *testing.T) 
 	assert.Equal(t, "agent_connection", author["kind"])
 	clientInfo := object(t, author, "client")
 	assert.Equal(t, map[string]any{"name": wrapped("Example Agent"), "host": wrapped("agent.example")}, clientInfo)
-	api, err := env.ExternalWithToken(t, bearer).RulesReview(t.Context(), externalapi.RulesReviewParams{RuleId: testhelper.EID[externalapi.EntityId](fixtures.RuleTagClickedID)})
+	api, err := env.ExternalWithToken(t, bearer).RulesReview(t.Context(), externalapi.RulesReviewParams{RuleID: testhelper.EID[externalapi.EntityID](fixtures.RuleTagClickedID)})
 	require.NoError(t, err)
 	site, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteRulesReview(t.Context(),
-		siteapi.SiteRulesReviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), RuleId: testhelper.EID[siteapi.EntityId](fixtures.RuleTagClickedID)})
+		siteapi.SiteRulesReviewParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), RuleID: testhelper.EID[siteapi.EntityID](fixtures.RuleTagClickedID)})
 	require.NoError(t, err)
 	assert.InDelta(t, float64(api.Revision), review["revision"], 0)
 	assert.Equal(t, int64(api.Revision), int64(site.Revision))
 	assert.Equal(t, api.Authors[0].Client.Value.Name, site.Authors[0].Client.Value.Name)
-	assert.Equal(t, api.Authors[0].User.Value.ID.Value, externalapi.EntityId(site.Authors[0].User.Value.ID.Value))
+	assert.Equal(t, api.Authors[0].User.Value.ID.Value, externalapi.EntityID(site.Authors[0].User.Value.ID.Value))
 }
 
 // The host of an http Action a Rule's draft adds reaches an agent wrapped as data, used by HTTP,

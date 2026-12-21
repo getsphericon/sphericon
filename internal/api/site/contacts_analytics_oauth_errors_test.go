@@ -23,23 +23,23 @@ func TestSiteContactsErrorBranches(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	acme, foreign := testhelper.EID[siteapi.EntityId](fixtures.AcmeID), testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
+	acme, foreign := testhelper.EID[siteapi.EntityID](fixtures.AcmeID), testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
 	alice := idStr(fixtures.ContactAliceID)
 	missing := idStr(99999)
 
 	// Create: foreign workspace, then a duplicate alias key is a field-level 409.
-	_, err := c.SiteContactsCreate(ctx, &siteapi.SiteCreateContactInput{Email: siteapi.NewOptString("new@example.com")}, siteapi.SiteContactsCreateParams{WorkspaceId: foreign})
+	_, err := c.SiteContactsCreate(ctx, &siteapi.SiteCreateContactInput{Email: siteapi.NewOptString("new@example.com")}, siteapi.SiteContactsCreateParams{WorkspaceID: foreign})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	_, err = c.SiteContactsCreate(ctx, &siteapi.SiteCreateContactInput{Email: siteapi.NewOptString(fixtures.ContactAliceEmail)}, siteapi.SiteContactsCreateParams{WorkspaceId: acme})
+	_, err = c.SiteContactsCreate(ctx, &siteapi.SiteCreateContactInput{Email: siteapi.NewOptString(fixtures.ContactAliceEmail)}, siteapi.SiteContactsCreateParams{WorkspaceID: acme})
 	conflict := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Contains(t, testhelper.FieldDetails(conflict.Errors), "/email")
 
 	// Get.
-	_, err = c.SiteContactsGet(ctx, siteapi.SiteContactsGetParams{WorkspaceId: foreign, ContactId: alice})
+	_, err = c.SiteContactsGet(ctx, siteapi.SiteContactsGetParams{WorkspaceID: foreign, ContactID: alice})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	_, err = c.SiteContactsGet(ctx, siteapi.SiteContactsGetParams{WorkspaceId: acme, ContactId: missing})
+	_, err = c.SiteContactsGet(ctx, siteapi.SiteContactsGetParams{WorkspaceID: acme, ContactID: missing})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	g4, err := c.SiteContactsGet(ctx, siteapi.SiteContactsGetParams{WorkspaceId: acme, ContactId: alice})
+	g4, err := c.SiteContactsGet(ctx, siteapi.SiteContactsGetParams{WorkspaceID: acme, ContactID: alice})
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.ContactAliceEmail, g4.Email)
 
@@ -48,23 +48,23 @@ func TestSiteContactsErrorBranches(t *testing.T) {
 	rename := testhelper.SiteContactEdit(ctx, t, c, fixtures.AcmeID, fixtures.ContactAliceID, func(in *siteapi.SiteUpdateContactInput) {
 		in.FirstName = "Renamed"
 	})
-	_, err = c.SiteContactsUpdate(ctx, rename, siteapi.SiteContactsUpdateParams{WorkspaceId: foreign, ContactId: alice})
+	_, err = c.SiteContactsUpdate(ctx, rename, siteapi.SiteContactsUpdateParams{WorkspaceID: foreign, ContactID: alice})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	_, err = c.SiteContactsUpdate(ctx, rename, siteapi.SiteContactsUpdateParams{WorkspaceId: acme, ContactId: missing})
+	_, err = c.SiteContactsUpdate(ctx, rename, siteapi.SiteContactsUpdateParams{WorkspaceID: acme, ContactID: missing})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	taken := testhelper.SiteContactEdit(ctx, t, c, fixtures.AcmeID, fixtures.ContactBobID, func(in *siteapi.SiteUpdateContactInput) {
 		in.Email = fixtures.ContactAliceEmail
 	})
-	_, err = c.SiteContactsUpdate(ctx, taken, siteapi.SiteContactsUpdateParams{WorkspaceId: acme, ContactId: idStr(fixtures.ContactBobID)})
+	_, err = c.SiteContactsUpdate(ctx, taken, siteapi.SiteContactsUpdateParams{WorkspaceID: acme, ContactID: idStr(fixtures.ContactBobID)})
 	testhelper.SiteRefusal(t, err, http.StatusConflict, "bob cannot take alice's email")
 	bob, err := env.Unscoped.Contact.Get(ctx, fixtures.ContactBobID)
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.ContactBobEmail, bob.Email.String())
 
 	// Delete.
-	err = c.SiteContactsDelete(ctx, siteapi.SiteContactsDeleteParams{WorkspaceId: foreign, ContactId: alice})
+	err = c.SiteContactsDelete(ctx, siteapi.SiteContactsDeleteParams{WorkspaceID: foreign, ContactID: alice})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	err = c.SiteContactsDelete(ctx, siteapi.SiteContactsDeleteParams{WorkspaceId: acme, ContactId: missing})
+	err = c.SiteContactsDelete(ctx, siteapi.SiteContactsDeleteParams{WorkspaceID: acme, ContactID: missing})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	stillThere, err := env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactAliceID)).Exist(ctx)
 	require.NoError(t, err)
@@ -92,7 +92,7 @@ func TestSiteAnalyticsRangesAndEmptyWorkspace(t *testing.T) {
 		{siteapi.SiteAnalyticsRange90d, 90},
 	} {
 		res, err := jane.SiteAnalyticsEmailReport(ctx, siteapi.SiteAnalyticsEmailReportParams{
-			WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), Range: siteapi.NewOptSiteAnalyticsRange(tc.r),
+			WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), Range: siteapi.NewOptSiteAnalyticsRange(tc.r),
 		})
 		require.NoError(t, err)
 		report := res
@@ -107,7 +107,7 @@ func TestSiteAnalyticsRangesAndEmptyWorkspace(t *testing.T) {
 	}
 
 	// No range given defaults to 7 days.
-	def, err := jane.SiteAnalyticsEmailReport(ctx, siteapi.SiteAnalyticsEmailReportParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID)})
+	def, err := jane.SiteAnalyticsEmailReport(ctx, siteapi.SiteAnalyticsEmailReportParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID)})
 	require.NoError(t, err)
 	defaultDates := lo.Map(def.Timeseries, func(p siteapi.SiteAnalyticsEmailPoint, _ int) string { return p.Date })
 	assert.Equal(t, testhelper.TrailingDays(env.FixturesNow().In(loc), 7), defaultDates)
@@ -121,14 +121,14 @@ func TestSiteOAuthConsentErrorBranches(t *testing.T) {
 	const verifier = "0123456789012345678901234567890123456789012"
 
 	// Describe: unknown client 404, unregistered redirect 400, no usable scope 400.
-	_, err := owner.SiteOAuthDescribe(ctx, siteapi.SiteOAuthDescribeParams{ClientId: "nope", RedirectUri: redirect})
+	_, err := owner.SiteOAuthDescribe(ctx, siteapi.SiteOAuthDescribeParams{ClientID: "nope", RedirectURI: redirect})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	_, err = owner.SiteOAuthDescribe(ctx, siteapi.SiteOAuthDescribeParams{ClientId: clientID, RedirectUri: "https://evil.example/cb"})
+	_, err = owner.SiteOAuthDescribe(ctx, siteapi.SiteOAuthDescribeParams{ClientID: clientID, RedirectURI: "https://evil.example/cb"})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	_, err = owner.SiteOAuthDescribe(ctx, siteapi.SiteOAuthDescribeParams{ClientId: clientID, RedirectUri: redirect, Scope: siteapi.NewOptString("bogus")})
+	_, err = owner.SiteOAuthDescribe(ctx, siteapi.SiteOAuthDescribeParams{ClientID: clientID, RedirectURI: redirect, Scope: siteapi.NewOptString("bogus")})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	// Without a scope every grantable scope is offered; the send scopes list stays empty, not null.
-	d4, err := owner.SiteOAuthDescribe(ctx, siteapi.SiteOAuthDescribeParams{ClientId: clientID, RedirectUri: redirect})
+	d4, err := owner.SiteOAuthDescribe(ctx, siteapi.SiteOAuthDescribeParams{ClientID: clientID, RedirectURI: redirect})
 	require.NoError(t, err)
 	req := d4
 	assert.NotEmpty(t, req.Scopes)
@@ -139,22 +139,22 @@ func TestSiteOAuthConsentErrorBranches(t *testing.T) {
 
 	in := func() *siteapi.SiteOAuthDecisionInput {
 		return &siteapi.SiteOAuthDecisionInput{
-			ClientId: clientID, RedirectUri: redirect, WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), Approve: true,
+			ClientID: clientID, RedirectURI: redirect, WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), Approve: true,
 			CodeChallenge: oauth2.S256ChallengeFromVerifier(verifier),
 		}
 	}
 
 	// Decide: foreign workspace, unknown client, bad redirect, bad PKCE, bad scope.
 	foreignIn := in()
-	foreignIn.WorkspaceId = testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
+	foreignIn.WorkspaceID = testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
 	_, err = owner.SiteOAuthDecide(ctx, foreignIn)
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	unknown := in()
-	unknown.ClientId = "nope"
+	unknown.ClientID = "nope"
 	_, err = owner.SiteOAuthDecide(ctx, unknown)
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	badRedirect := in()
-	badRedirect.RedirectUri = "https://evil.example/cb"
+	badRedirect.RedirectURI = "https://evil.example/cb"
 	_, err = owner.SiteOAuthDecide(ctx, badRedirect)
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	badPKCE := in()
@@ -176,7 +176,7 @@ func TestSiteOAuthConsentErrorBranches(t *testing.T) {
 	e6, err := owner.SiteOAuthDecide(ctx, deny)
 	require.NoError(t, err)
 	denied := e6
-	u, err := url.Parse(denied.RedirectUrl)
+	u, err := url.Parse(denied.RedirectURL)
 	require.NoError(t, err)
 	assert.Equal(t, "access_denied", u.Query().Get("error"))
 	assert.Equal(t, "st", u.Query().Get("state"))

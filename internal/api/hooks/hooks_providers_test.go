@@ -392,7 +392,7 @@ func TestPostmarkRecognizesTheMetadataOfATestSend(t *testing.T) {
 	// test writes: the test send produces the mail whose metadata the Postmark hook is asserted to recognize
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteEmailBroadcastsTestSend(t.Context(),
 		&siteapi.SiteTestSendEmailBroadcastInput{Email: "preview@example.com"},
-		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: testhelper.EID[siteapi.EntityId](fixtures.BroadcastDraftOnPostmarkID)})
+		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: testhelper.EID[siteapi.EntityID](fixtures.BroadcastDraftOnPostmarkID)})
 	require.NoError(t, err)
 	sent := env.CustomerMail.Messages()
 	recipients := lo.Map(sent, func(mail messaging.EmailMessage, _ int) string { return mail.To })

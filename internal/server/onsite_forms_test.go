@@ -23,7 +23,7 @@ import (
 
 func TestPublishedOnsiteFormRemainsStableAcrossDraftEdits(t *testing.T) {
 	env := testhelper.Setup(t)
-	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	root := env.AppURL + "/forms/"
 	acme := "?key=" + fixtures.AcmeCollectKey
 	request := func(path, etag string) *httptest.ResponseRecorder {
@@ -47,7 +47,7 @@ func TestPublishedOnsiteFormRemainsStableAcrossDraftEdits(t *testing.T) {
 		Definition: siteapi.SiteOnsiteFormDefinition{
 			Content:  saved,
 			Audience: siteapi.SiteOnsiteFormAudienceEveryone,
-			UrlInclude: siteapi.NewOptSiteOnsiteFormURLRule(siteapi.SiteOnsiteFormURLRule{
+			URLInclude: siteapi.NewOptSiteOnsiteFormURLRule(siteapi.SiteOnsiteFormURLRule{
 				Operator: siteapi.SiteOnsiteFormURLMatchContains, Value: "/offers",
 			}),
 			DelaySeconds:   siteapi.NewOptInt32(30),
@@ -59,25 +59,25 @@ func TestPublishedOnsiteFormRemainsStableAcrossDraftEdits(t *testing.T) {
 				EndsAt:   "2027-04-02T10:30:00+01:00",
 			}),
 		},
-	}, siteapi.SiteOnsiteFormsCreateParams{WorkspaceId: workspace})
+	}, siteapi.SiteOnsiteFormsCreateParams{WorkspaceID: workspace})
 	require.NoError(t, err)
 	assert.Equal(t, http.StatusNotModified, request("config"+acme, empty.Header().Get("ETag")).Code)
 
-	reviewPath := siteapi.SiteOnsiteFormsReviewParams{WorkspaceId: workspace, OnsiteFormId: created.ID}
+	reviewPath := siteapi.SiteOnsiteFormsReviewParams{WorkspaceID: workspace, OnsiteFormID: created.ID}
 	review, err := member.SiteOnsiteFormsReview(t.Context(), reviewPath)
 	require.NoError(t, err)
-	authors := lo.Map(review.Authors, func(author siteapi.Author, _ int) siteapi.EntityId { return author.User.Value.ID.Value })
-	assert.Equal(t, []siteapi.EntityId{testhelper.EID[siteapi.EntityId](fixtures.MemberMaryID)}, authors)
+	authors := lo.Map(review.Authors, func(author siteapi.Author, _ int) siteapi.EntityID { return author.User.Value.ID.Value })
+	assert.Equal(t, []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.MemberMaryID)}, authors)
 	assert.Equal(t, created.Revision, review.Revision)
 
 	// test writes: the Publish permission is part of the public delivery boundary under test
 	_, err = member.SiteOnsiteFormsPublish(t.Context(), &siteapi.RevisionInput{Revision: created.Revision},
-		siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, OnsiteFormId: created.ID})
+		siteapi.SiteOnsiteFormsPublishParams{WorkspaceID: workspace, OnsiteFormID: created.ID})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 
 	// test writes: the first publication is the transition under test
 	published, err := owner.SiteOnsiteFormsPublish(t.Context(), &siteapi.RevisionInput{Revision: review.Revision},
-		siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, OnsiteFormId: created.ID})
+		siteapi.SiteOnsiteFormsPublishParams{WorkspaceID: workspace, OnsiteFormID: created.ID})
 	require.NoError(t, err)
 
 	publishedConfig := request("config"+acme, empty.Header().Get("ETag"))
@@ -113,7 +113,7 @@ func TestPublishedOnsiteFormRemainsStableAcrossDraftEdits(t *testing.T) {
 	assert.Equal(t, http.StatusNotModified, request(contentPath, content.Header().Get("ETag")).Code)
 	assert.Equal(t, http.StatusNotFound, request(strings.Replace(contentPath, fixtures.AcmeCollectKey, fixtures.GlobexCollectKey, 1), "").Code)
 
-	formPath := siteapi.SiteOnsiteFormsGetParams{WorkspaceId: workspace, OnsiteFormId: created.ID}
+	formPath := siteapi.SiteOnsiteFormsGetParams{WorkspaceID: workspace, OnsiteFormID: created.ID}
 	editable, err := owner.SiteOnsiteFormsGet(t.Context(), formPath)
 	require.NoError(t, err)
 	require.True(t, editable.Definition.Set)
@@ -128,7 +128,7 @@ func TestPublishedOnsiteFormRemainsStableAcrossDraftEdits(t *testing.T) {
 			Content:  testFormDocument(`{"type":"Heading","props":{"id":"headline","text":"Unpublished headline"}}`, ""),
 			Audience: siteapi.SiteOnsiteFormAudienceEveryone,
 		},
-	}, siteapi.SiteOnsiteFormsUpdateParams{WorkspaceId: workspace, OnsiteFormId: published.ID})
+	}, siteapi.SiteOnsiteFormsUpdateParams{WorkspaceID: workspace, OnsiteFormID: published.ID})
 	require.NoError(t, err)
 	assert.Equal(t, http.StatusNotModified, request("config"+acme, publishedConfig.Header().Get("ETag")).Code)
 	assert.Equal(t, content.Body.String(), request(contentPath, "").Body.String())
@@ -141,7 +141,7 @@ func TestPublishedOnsiteFormRemainsStableAcrossDraftEdits(t *testing.T) {
 
 	// test writes: a Publish with a Revision from before the edit must not affect live visitors.
 	_, err = owner.SiteOnsiteFormsPublish(t.Context(), &siteapi.RevisionInput{Revision: published.Revision},
-		siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, OnsiteFormId: created.ID})
+		siteapi.SiteOnsiteFormsPublishParams{WorkspaceID: workspace, OnsiteFormID: created.ID})
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, siteapi.ProblemCodeRevisionChanged, refused.Code)
 	assert.Equal(t, http.StatusNotModified, request("config"+acme, publishedConfig.Header().Get("ETag")).Code)
@@ -152,7 +152,7 @@ func TestPublishedOnsiteFormRemainsStableAcrossDraftEdits(t *testing.T) {
 
 	// test writes: replacement must give the live version its own content and validator
 	_, err = owner.SiteOnsiteFormsPublish(t.Context(), &siteapi.RevisionInput{Revision: review.Revision},
-		siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, OnsiteFormId: created.ID})
+		siteapi.SiteOnsiteFormsPublishParams{WorkspaceID: workspace, OnsiteFormID: created.ID})
 	require.NoError(t, err)
 	replaced := request("config"+acme, publishedConfig.Header().Get("ETag"))
 	require.Equal(t, http.StatusOK, replaced.Code)
@@ -170,8 +170,8 @@ func TestOnsiteFormRevertAndReactivationKeepTheLiveVersion(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.SqOwnerEmail)
 	member := env.SiteActor(t, fixtures.SqMemberEmail)
-	workspace := testhelper.EID[siteapi.EntityId](fixtures.SqConfirmerID)
-	id := testhelper.EID[siteapi.EntityId](fixtures.OnsiteFormSqConfirmerSignupID)
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.SqConfirmerID)
+	id := testhelper.EID[siteapi.EntityID](fixtures.OnsiteFormSqConfirmerSignupID)
 	key := fixtures.SqConfirmerCollectKey
 	live := displayedFormVersion(t, env, key, id)
 	require.NotEmpty(t, live)
@@ -183,15 +183,15 @@ func TestOnsiteFormRevertAndReactivationKeepTheLiveVersion(t *testing.T) {
 			Content:  testFormDocument(`{"type":"Heading","props":{"id":"headline","text":"Discard this draft"}}`, ""),
 			Audience: siteapi.SiteOnsiteFormAudienceEveryone,
 		},
-	}, siteapi.SiteOnsiteFormsUpdateParams{WorkspaceId: workspace, OnsiteFormId: id})
+	}, siteapi.SiteOnsiteFormsUpdateParams{WorkspaceID: workspace, OnsiteFormID: id})
 	require.NoError(t, err)
 	// test writes: Revert by the author clears the draft and its pending approvals.
 	_, err = member.SiteOnsiteFormsRevert(t.Context(), &siteapi.RevisionInput{Revision: draft.Revision},
-		siteapi.SiteOnsiteFormsRevertParams{WorkspaceId: workspace, OnsiteFormId: id})
+		siteapi.SiteOnsiteFormsRevertParams{WorkspaceID: workspace, OnsiteFormID: id})
 	require.NoError(t, err)
 	stillLive := displayedFormVersion(t, env, key, id)
 	assert.Equal(t, live, stillLive)
-	reverted, err := member.SiteOnsiteFormsGet(t.Context(), siteapi.SiteOnsiteFormsGetParams{WorkspaceId: workspace, OnsiteFormId: id})
+	reverted, err := member.SiteOnsiteFormsGet(t.Context(), siteapi.SiteOnsiteFormsGetParams{WorkspaceID: workspace, OnsiteFormID: id})
 	require.NoError(t, err)
 	assert.True(t, reverted.DraftVersion.Null)
 	assert.EqualValues(t, 1, reverted.LiveVersion.Value)
@@ -199,16 +199,16 @@ func TestOnsiteFormRevertAndReactivationKeepTheLiveVersion(t *testing.T) {
 
 	// test writes: the existing live version can be restored to public configuration without a draft.
 	_, err = member.SiteOnsiteFormsDeactivate(t.Context(),
-		siteapi.SiteOnsiteFormsDeactivateParams{WorkspaceId: workspace, OnsiteFormId: id})
+		siteapi.SiteOnsiteFormsDeactivateParams{WorkspaceID: workspace, OnsiteFormID: id})
 	require.NoError(t, err)
 	inactive := displayedFormVersion(t, env, key, id)
 	assert.Empty(t, inactive)
-	review, err := owner.SiteOnsiteFormsReview(t.Context(), siteapi.SiteOnsiteFormsReviewParams{WorkspaceId: workspace, OnsiteFormId: id})
+	review, err := owner.SiteOnsiteFormsReview(t.Context(), siteapi.SiteOnsiteFormsReviewParams{WorkspaceID: workspace, OnsiteFormID: id})
 	require.NoError(t, err)
 	assert.Empty(t, review.Authors)
 	// test writes: Publish with no draft reactivates the same version.
 	_, err = owner.SiteOnsiteFormsPublish(t.Context(), &siteapi.RevisionInput{Revision: review.Revision},
-		siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, OnsiteFormId: id})
+		siteapi.SiteOnsiteFormsPublishParams{WorkspaceID: workspace, OnsiteFormID: id})
 	require.NoError(t, err)
 	reactivated := displayedFormVersion(t, env, key, id)
 	assert.Equal(t, live, reactivated)
@@ -235,7 +235,7 @@ func testFormDocument(capture, success string) jx.Raw {
 func TestOnsiteFormPublishRefusesInvalidBlocks(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	const email = `{"type":"Email","props":{"id":"email","label":"Email"}}`
 	const button = `{"type":"Button","props":{"id":"submit","label":"Join","action":"submit"}}`
 	const thanks = `{"type":"Text","props":{"id":"thanks","text":"Thank you."}}`
@@ -311,12 +311,12 @@ func TestOnsiteFormPublishRefusesInvalidBlocks(t *testing.T) {
 					Audience: siteapi.SiteOnsiteFormAudienceEveryone,
 					Content:  testFormDocument(tc.capture, tc.success),
 				},
-			}, siteapi.SiteOnsiteFormsCreateParams{WorkspaceId: workspace})
+			}, siteapi.SiteOnsiteFormsCreateParams{WorkspaceID: workspace})
 			require.NoError(t, err)
 
 			// test writes: Publish is the public validation boundary for a saved version.
 			_, err = owner.SiteOnsiteFormsPublish(t.Context(), &siteapi.RevisionInput{Revision: draft.Revision},
-				siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, OnsiteFormId: draft.ID})
+				siteapi.SiteOnsiteFormsPublishParams{WorkspaceID: workspace, OnsiteFormID: draft.ID})
 			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 			block, found := lo.Find(refused.Errors, func(field siteapi.FieldProblem) bool {
 				return field.Pointer == tc.field
@@ -333,7 +333,7 @@ func TestOnsiteFormReviewsMediaAndLinksFromBothSteps(t *testing.T) {
 		c.MediaURL = "https://media.example.test"
 	}))
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	capture := `{"type":"Email","props":{"id":"email","label":"Email"}},
 		{"type":"Button","props":{"id":"submit","label":"Join","action":"submit"}},
 		{"type":"Image","props":{"id":"logo","alt":"Offer","url":"https://media.example.test/logo.png"}},
@@ -349,11 +349,11 @@ func TestOnsiteFormReviewsMediaAndLinksFromBothSteps(t *testing.T) {
 	// test writes: save the document whose destinations must be reviewed before publication.
 	created, err := owner.SiteOnsiteFormsCreate(t.Context(), &siteapi.SiteOnsiteFormCreateInput{
 		Name: "Offer", Definition: definition,
-	}, siteapi.SiteOnsiteFormsCreateParams{WorkspaceId: workspace})
+	}, siteapi.SiteOnsiteFormsCreateParams{WorkspaceID: workspace})
 	require.NoError(t, err)
 
-	reviewPath := siteapi.SiteOnsiteFormsReviewParams{WorkspaceId: workspace, OnsiteFormId: created.ID}
-	publishPath := siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, OnsiteFormId: created.ID}
+	reviewPath := siteapi.SiteOnsiteFormsReviewParams{WorkspaceID: workspace, OnsiteFormID: created.ID}
+	publishPath := siteapi.SiteOnsiteFormsPublishParams{WorkspaceID: workspace, OnsiteFormID: created.ID}
 	review, err := owner.SiteOnsiteFormsReview(t.Context(), reviewPath)
 	require.NoError(t, err)
 	assert.Equal(t, created.Revision, review.Revision)
@@ -366,7 +366,7 @@ func TestOnsiteFormReviewsMediaAndLinksFromBothSteps(t *testing.T) {
 	// test writes: a saved destination change invalidates the revision previously reviewed.
 	edited, err := owner.SiteOnsiteFormsUpdate(t.Context(), &siteapi.SiteOnsiteFormInput{
 		Name: "Offer", Definition: definition,
-	}, siteapi.SiteOnsiteFormsUpdateParams{WorkspaceId: workspace, OnsiteFormId: created.ID})
+	}, siteapi.SiteOnsiteFormsUpdateParams{WorkspaceID: workspace, OnsiteFormID: created.ID})
 	require.NoError(t, err)
 	// test writes: publishing the stale review must reject the changed destination.
 	_, err = owner.SiteOnsiteFormsPublish(t.Context(), &siteapi.RevisionInput{Revision: review.Revision}, publishPath)
@@ -390,7 +390,7 @@ func TestOnsiteFormReviewsMediaAndLinksFromBothSteps(t *testing.T) {
 func TestOnsiteFormScheduleUsesWorkspaceTimeAndRefusesEmptyWindows(t *testing.T) {
 	clock := testhelper.NewClock(time.Date(2031, 5, 31, 14, 0, 0, 0, time.UTC))
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	workspace := testhelper.EID[siteapi.EntityId](fixtures.GothamID)
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.GothamID)
 	owner := env.SiteActor(t, fixtures.GothamOwnerGusEmail)
 	definition := siteapi.SiteOnsiteFormDefinition{
 		Audience: siteapi.SiteOnsiteFormAudienceAnonymous,
@@ -403,7 +403,7 @@ func TestOnsiteFormScheduleUsesWorkspaceTimeAndRefusesEmptyWindows(t *testing.T)
 	// test writes: creating a draft with equal start and end in different time zones must fail.
 	_, err := owner.SiteOnsiteFormsCreate(t.Context(), &siteapi.SiteOnsiteFormCreateInput{
 		Name: "Scheduled newsletter", Definition: definition,
-	}, siteapi.SiteOnsiteFormsCreateParams{WorkspaceId: workspace})
+	}, siteapi.SiteOnsiteFormsCreateParams{WorkspaceID: workspace})
 	refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, lo.Map(refusal.Errors, func(problem siteapi.FieldProblem, _ int) string {
 		return problem.Pointer
@@ -413,14 +413,14 @@ func TestOnsiteFormScheduleUsesWorkspaceTimeAndRefusesEmptyWindows(t *testing.T)
 	// test writes: the valid draft supplies the schedule whose public boundaries are checked.
 	draft, err := owner.SiteOnsiteFormsCreate(t.Context(), &siteapi.SiteOnsiteFormCreateInput{
 		Name: "Scheduled newsletter", Definition: definition,
-	}, siteapi.SiteOnsiteFormsCreateParams{WorkspaceId: workspace})
+	}, siteapi.SiteOnsiteFormsCreateParams{WorkspaceID: workspace})
 	require.NoError(t, err)
 	// test writes: a published form stays active outside its display window.
 	_, err = owner.SiteOnsiteFormsPublish(t.Context(), &siteapi.RevisionInput{Revision: draft.Revision},
-		siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, OnsiteFormId: draft.ID})
+		siteapi.SiteOnsiteFormsPublishParams{WorkspaceID: workspace, OnsiteFormID: draft.ID})
 	require.NoError(t, err)
 	editable, err := owner.SiteOnsiteFormsGet(t.Context(), siteapi.SiteOnsiteFormsGetParams{
-		WorkspaceId: workspace, OnsiteFormId: draft.ID,
+		WorkspaceID: workspace, OnsiteFormID: draft.ID,
 	})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.SiteOnsiteFormActivityStateActive, editable.ActivityState)

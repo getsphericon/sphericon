@@ -77,7 +77,7 @@ func siteCodebasicsRates(t *testing.T, env *testhelper.TestEnv) siteapi.SiteSend
 func siteRatesOf(t *testing.T, env *testhelper.TestEnv, domain string) siteapi.SiteSendingDomainRates {
 	t.Helper()
 	report, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAnalyticsDeliverability(t.Context(),
-		siteapi.SiteAnalyticsDeliverabilityParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+		siteapi.SiteAnalyticsDeliverabilityParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 	for i := range report.Domains {
 		if report.Domains[i].Domain == domain {

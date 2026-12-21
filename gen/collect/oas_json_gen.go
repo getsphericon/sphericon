@@ -93,17 +93,17 @@ func (s *BrowserTimeZone) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes ClientEventId as json.
-func (s ClientEventId) Encode(e *jx.Encoder) {
+// Encode encodes ClientEventID as json.
+func (s ClientEventID) Encode(e *jx.Encoder) {
 	unwrapped := string(s)
 
 	e.Str(unwrapped)
 }
 
-// Decode decodes ClientEventId from json.
-func (s *ClientEventId) Decode(d *jx.Decoder) error {
+// Decode decodes ClientEventID from json.
+func (s *ClientEventID) Decode(d *jx.Decoder) error {
 	if s == nil {
-		return errors.New("invalid: unable to decode ClientEventId to nil")
+		return errors.New("invalid: unable to decode ClientEventID to nil")
 	}
 	var unwrapped string
 	if err := func() error {
@@ -116,19 +116,19 @@ func (s *ClientEventId) Decode(d *jx.Decoder) error {
 	}(); err != nil {
 		return errors.Wrap(err, "alias")
 	}
-	*s = ClientEventId(unwrapped)
+	*s = ClientEventID(unwrapped)
 	return nil
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s ClientEventId) MarshalJSON() ([]byte, error) {
+func (s ClientEventID) MarshalJSON() ([]byte, error) {
 	e := jx.Encoder{}
 	s.Encode(&e)
 	return e.Bytes(), nil
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *ClientEventId) UnmarshalJSON(data []byte) error {
+func (s *ClientEventID) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -144,16 +144,16 @@ func (s *CollectEventInput) Encode(e *jx.Encoder) {
 func (s *CollectEventInput) encodeFields(e *jx.Encoder) {
 	{
 		e.FieldStart("visitorId")
-		e.Str(s.VisitorId)
+		e.Str(s.VisitorID)
 	}
 	{
 		e.FieldStart("action")
 		e.Str(s.Action)
 	}
 	{
-		if s.ClientEventId.Set {
+		if s.ClientEventID.Set {
 			e.FieldStart("clientEventId")
-			s.ClientEventId.Encode(e)
+			s.ClientEventID.Encode(e)
 		}
 	}
 	{
@@ -191,7 +191,7 @@ func (s *CollectEventInput) Decode(d *jx.Decoder) error {
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
 				v, err := d.Str()
-				s.VisitorId = string(v)
+				s.VisitorID = string(v)
 				if err != nil {
 					return err
 				}
@@ -213,8 +213,8 @@ func (s *CollectEventInput) Decode(d *jx.Decoder) error {
 			}
 		case "clientEventId":
 			if err := func() error {
-				s.ClientEventId.Reset()
-				if err := s.ClientEventId.Decode(d); err != nil {
+				s.ClientEventID.Reset()
+				if err := s.ClientEventID.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -494,7 +494,7 @@ func (s *CollectIdentifyInput) Encode(e *jx.Encoder) {
 func (s *CollectIdentifyInput) encodeFields(e *jx.Encoder) {
 	{
 		e.FieldStart("visitorId")
-		e.Str(s.VisitorId)
+		e.Str(s.VisitorID)
 	}
 	{
 		if s.Email.Set {
@@ -509,9 +509,9 @@ func (s *CollectIdentifyInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.SubjectId.Set {
+		if s.SubjectID.Set {
 			e.FieldStart("subjectId")
-			s.SubjectId.Encode(e)
+			s.SubjectID.Encode(e)
 		}
 	}
 	{
@@ -557,7 +557,7 @@ func (s *CollectIdentifyInput) Decode(d *jx.Decoder) error {
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
 				v, err := d.Str()
-				s.VisitorId = string(v)
+				s.VisitorID = string(v)
 				if err != nil {
 					return err
 				}
@@ -587,8 +587,8 @@ func (s *CollectIdentifyInput) Decode(d *jx.Decoder) error {
 			}
 		case "subjectId":
 			if err := func() error {
-				s.SubjectId.Reset()
-				if err := s.SubjectId.Decode(d); err != nil {
+				s.SubjectID.Reset()
+				if err := s.SubjectID.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -692,7 +692,7 @@ func (s *CollectLinkIdentityInput) Encode(e *jx.Encoder) {
 func (s *CollectLinkIdentityInput) encodeFields(e *jx.Encoder) {
 	{
 		e.FieldStart("visitorId")
-		e.Str(s.VisitorId)
+		e.Str(s.VisitorID)
 	}
 	{
 		e.FieldStart("token")
@@ -718,7 +718,7 @@ func (s *CollectLinkIdentityInput) Decode(d *jx.Decoder) error {
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
 				v, err := d.Str()
-				s.VisitorId = string(v)
+				s.VisitorID = string(v)
 				if err != nil {
 					return err
 				}
@@ -1042,7 +1042,7 @@ func (s *CollectTelegramStartLinkInput) Encode(e *jx.Encoder) {
 func (s *CollectTelegramStartLinkInput) encodeFields(e *jx.Encoder) {
 	{
 		e.FieldStart("visitorId")
-		e.Str(s.VisitorId)
+		e.Str(s.VisitorID)
 	}
 	{
 		if s.IdentityToken.Set {
@@ -1070,7 +1070,7 @@ func (s *CollectTelegramStartLinkInput) Decode(d *jx.Decoder) error {
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
 				v, err := d.Str()
-				s.VisitorId = string(v)
+				s.VisitorID = string(v)
 				if err != nil {
 					return err
 				}
@@ -1184,17 +1184,17 @@ func (s *EmailAddress) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes EntityId as json.
-func (s EntityId) Encode(e *jx.Encoder) {
+// Encode encodes EntityID as json.
+func (s EntityID) Encode(e *jx.Encoder) {
 	unwrapped := string(s)
 
 	e.Str(unwrapped)
 }
 
-// Decode decodes EntityId from json.
-func (s *EntityId) Decode(d *jx.Decoder) error {
+// Decode decodes EntityID from json.
+func (s *EntityID) Decode(d *jx.Decoder) error {
 	if s == nil {
-		return errors.New("invalid: unable to decode EntityId to nil")
+		return errors.New("invalid: unable to decode EntityID to nil")
 	}
 	var unwrapped string
 	if err := func() error {
@@ -1207,19 +1207,19 @@ func (s *EntityId) Decode(d *jx.Decoder) error {
 	}(); err != nil {
 		return errors.Wrap(err, "alias")
 	}
-	*s = EntityId(unwrapped)
+	*s = EntityID(unwrapped)
 	return nil
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s EntityId) MarshalJSON() ([]byte, error) {
+func (s EntityID) MarshalJSON() ([]byte, error) {
 	e := jx.Encoder{}
 	s.Encode(&e)
 	return e.Bytes(), nil
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *EntityId) UnmarshalJSON(data []byte) error {
+func (s *EntityID) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -1620,17 +1620,17 @@ func (s *IdentifyPhone) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes IdentifySubjectId as json.
-func (s IdentifySubjectId) Encode(e *jx.Encoder) {
+// Encode encodes IdentifySubjectID as json.
+func (s IdentifySubjectID) Encode(e *jx.Encoder) {
 	unwrapped := string(s)
 
 	e.Str(unwrapped)
 }
 
-// Decode decodes IdentifySubjectId from json.
-func (s *IdentifySubjectId) Decode(d *jx.Decoder) error {
+// Decode decodes IdentifySubjectID from json.
+func (s *IdentifySubjectID) Decode(d *jx.Decoder) error {
 	if s == nil {
-		return errors.New("invalid: unable to decode IdentifySubjectId to nil")
+		return errors.New("invalid: unable to decode IdentifySubjectID to nil")
 	}
 	var unwrapped string
 	if err := func() error {
@@ -1643,19 +1643,19 @@ func (s *IdentifySubjectId) Decode(d *jx.Decoder) error {
 	}(); err != nil {
 		return errors.Wrap(err, "alias")
 	}
-	*s = IdentifySubjectId(unwrapped)
+	*s = IdentifySubjectID(unwrapped)
 	return nil
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s IdentifySubjectId) MarshalJSON() ([]byte, error) {
+func (s IdentifySubjectID) MarshalJSON() ([]byte, error) {
 	e := jx.Encoder{}
 	s.Encode(&e)
 	return e.Bytes(), nil
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *IdentifySubjectId) UnmarshalJSON(data []byte) error {
+func (s *IdentifySubjectID) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -1701,14 +1701,14 @@ func (s *IdentityToken) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
-func (s JsonObject) Encode(e *jx.Encoder) {
+func (s JSONObject) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
 	e.ObjEnd()
 }
 
 // encodeFields implements json.Marshaler.
-func (s JsonObject) encodeFields(e *jx.Encoder) {
+func (s JSONObject) encodeFields(e *jx.Encoder) {
 	for k, elem := range s {
 		e.FieldStart(k)
 
@@ -1718,10 +1718,10 @@ func (s JsonObject) encodeFields(e *jx.Encoder) {
 	}
 }
 
-// Decode decodes JsonObject from json.
-func (s *JsonObject) Decode(d *jx.Decoder) error {
+// Decode decodes JSONObject from json.
+func (s *JSONObject) Decode(d *jx.Decoder) error {
 	if s == nil {
-		return errors.New("invalid: unable to decode JsonObject to nil")
+		return errors.New("invalid: unable to decode JSONObject to nil")
 	}
 	m := s.init()
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
@@ -1739,21 +1739,21 @@ func (s *JsonObject) Decode(d *jx.Decoder) error {
 		m[string(k)] = elem
 		return nil
 	}); err != nil {
-		return errors.Wrap(err, "decode JsonObject")
+		return errors.Wrap(err, "decode JSONObject")
 	}
 
 	return nil
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s JsonObject) MarshalJSON() ([]byte, error) {
+func (s JSONObject) MarshalJSON() ([]byte, error) {
 	e := jx.Encoder{}
 	s.Encode(&e)
 	return e.Bytes(), nil
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *JsonObject) UnmarshalJSON(data []byte) error {
+func (s *JSONObject) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -1811,19 +1811,19 @@ func (s *OnsiteFormObservationInput) Encode(e *jx.Encoder) {
 func (s *OnsiteFormObservationInput) encodeFields(e *jx.Encoder) {
 	{
 		e.FieldStart("formId")
-		s.FormId.Encode(e)
+		s.FormID.Encode(e)
 	}
 	{
 		e.FieldStart("versionId")
-		s.VersionId.Encode(e)
+		s.VersionID.Encode(e)
 	}
 	{
 		e.FieldStart("visitorId")
-		e.Str(s.VisitorId)
+		e.Str(s.VisitorID)
 	}
 	{
 		e.FieldStart("clientEventId")
-		s.ClientEventId.Encode(e)
+		s.ClientEventID.Encode(e)
 	}
 	{
 		e.FieldStart("kind")
@@ -1868,7 +1868,7 @@ func (s *OnsiteFormObservationInput) Decode(d *jx.Decoder) error {
 		case "formId":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
-				if err := s.FormId.Decode(d); err != nil {
+				if err := s.FormID.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -1878,7 +1878,7 @@ func (s *OnsiteFormObservationInput) Decode(d *jx.Decoder) error {
 		case "versionId":
 			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
-				if err := s.VersionId.Decode(d); err != nil {
+				if err := s.VersionID.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -1889,7 +1889,7 @@ func (s *OnsiteFormObservationInput) Decode(d *jx.Decoder) error {
 			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
 				v, err := d.Str()
-				s.VisitorId = string(v)
+				s.VisitorID = string(v)
 				if err != nil {
 					return err
 				}
@@ -1900,7 +1900,7 @@ func (s *OnsiteFormObservationInput) Decode(d *jx.Decoder) error {
 		case "clientEventId":
 			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
-				if err := s.ClientEventId.Decode(d); err != nil {
+				if err := s.ClientEventID.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -2311,8 +2311,8 @@ func (s *OptNilBrowserTimeZone) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes ClientEventId as json.
-func (o OptNilClientEventId) Encode(e *jx.Encoder) {
+// Encode encodes ClientEventID as json.
+func (o OptNilClientEventID) Encode(e *jx.Encoder) {
 	if !o.Set {
 		return
 	}
@@ -2323,17 +2323,17 @@ func (o OptNilClientEventId) Encode(e *jx.Encoder) {
 	o.Value.Encode(e)
 }
 
-// Decode decodes ClientEventId from json.
-func (o *OptNilClientEventId) Decode(d *jx.Decoder) error {
+// Decode decodes ClientEventID from json.
+func (o *OptNilClientEventID) Decode(d *jx.Decoder) error {
 	if o == nil {
-		return errors.New("invalid: unable to decode OptNilClientEventId to nil")
+		return errors.New("invalid: unable to decode OptNilClientEventID to nil")
 	}
 	if d.Next() == jx.Null {
 		if err := d.Null(); err != nil {
 			return err
 		}
 
-		var v ClientEventId
+		var v ClientEventID
 		o.Value = v
 		o.Set = true
 		o.Null = true
@@ -2348,7 +2348,7 @@ func (o *OptNilClientEventId) Decode(d *jx.Decoder) error {
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s OptNilClientEventId) MarshalJSON() ([]byte, error) {
+func (s OptNilClientEventID) MarshalJSON() ([]byte, error) {
 	if !s.Set {
 		return []byte("null"), nil
 	}
@@ -2358,7 +2358,7 @@ func (s OptNilClientEventId) MarshalJSON() ([]byte, error) {
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptNilClientEventId) UnmarshalJSON(data []byte) error {
+func (s *OptNilClientEventID) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -2519,8 +2519,8 @@ func (s *OptNilIdentifyPhone) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes IdentifySubjectId as json.
-func (o OptNilIdentifySubjectId) Encode(e *jx.Encoder) {
+// Encode encodes IdentifySubjectID as json.
+func (o OptNilIdentifySubjectID) Encode(e *jx.Encoder) {
 	if !o.Set {
 		return
 	}
@@ -2531,17 +2531,17 @@ func (o OptNilIdentifySubjectId) Encode(e *jx.Encoder) {
 	o.Value.Encode(e)
 }
 
-// Decode decodes IdentifySubjectId from json.
-func (o *OptNilIdentifySubjectId) Decode(d *jx.Decoder) error {
+// Decode decodes IdentifySubjectID from json.
+func (o *OptNilIdentifySubjectID) Decode(d *jx.Decoder) error {
 	if o == nil {
-		return errors.New("invalid: unable to decode OptNilIdentifySubjectId to nil")
+		return errors.New("invalid: unable to decode OptNilIdentifySubjectID to nil")
 	}
 	if d.Next() == jx.Null {
 		if err := d.Null(); err != nil {
 			return err
 		}
 
-		var v IdentifySubjectId
+		var v IdentifySubjectID
 		o.Value = v
 		o.Set = true
 		o.Null = true
@@ -2556,7 +2556,7 @@ func (o *OptNilIdentifySubjectId) Decode(d *jx.Decoder) error {
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s OptNilIdentifySubjectId) MarshalJSON() ([]byte, error) {
+func (s OptNilIdentifySubjectID) MarshalJSON() ([]byte, error) {
 	if !s.Set {
 		return []byte("null"), nil
 	}
@@ -2566,7 +2566,7 @@ func (s OptNilIdentifySubjectId) MarshalJSON() ([]byte, error) {
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptNilIdentifySubjectId) UnmarshalJSON(data []byte) error {
+func (s *OptNilIdentifySubjectID) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -2623,8 +2623,8 @@ func (s *OptNilIdentityToken) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes JsonObject as json.
-func (o OptNilJsonObject) Encode(e *jx.Encoder) {
+// Encode encodes JSONObject as json.
+func (o OptNilJSONObject) Encode(e *jx.Encoder) {
 	if !o.Set {
 		return
 	}
@@ -2635,17 +2635,17 @@ func (o OptNilJsonObject) Encode(e *jx.Encoder) {
 	o.Value.Encode(e)
 }
 
-// Decode decodes JsonObject from json.
-func (o *OptNilJsonObject) Decode(d *jx.Decoder) error {
+// Decode decodes JSONObject from json.
+func (o *OptNilJSONObject) Decode(d *jx.Decoder) error {
 	if o == nil {
-		return errors.New("invalid: unable to decode OptNilJsonObject to nil")
+		return errors.New("invalid: unable to decode OptNilJSONObject to nil")
 	}
 	if d.Next() == jx.Null {
 		if err := d.Null(); err != nil {
 			return err
 		}
 
-		var v JsonObject
+		var v JSONObject
 		o.Value = v
 		o.Set = true
 		o.Null = true
@@ -2653,7 +2653,7 @@ func (o *OptNilJsonObject) Decode(d *jx.Decoder) error {
 	}
 	o.Set = true
 	o.Null = false
-	o.Value = make(JsonObject)
+	o.Value = make(JSONObject)
 	if err := o.Value.Decode(d); err != nil {
 		return err
 	}
@@ -2661,7 +2661,7 @@ func (o *OptNilJsonObject) Decode(d *jx.Decoder) error {
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s OptNilJsonObject) MarshalJSON() ([]byte, error) {
+func (s OptNilJSONObject) MarshalJSON() ([]byte, error) {
 	if !s.Set {
 		return []byte("null"), nil
 	}
@@ -2671,7 +2671,7 @@ func (s OptNilJsonObject) MarshalJSON() ([]byte, error) {
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptNilJsonObject) UnmarshalJSON(data []byte) error {
+func (s *OptNilJSONObject) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -2990,9 +2990,9 @@ func (s *ProblemDebug) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.RequestId.Set {
+		if s.RequestID.Set {
 			e.FieldStart("requestId")
-			s.RequestId.Encode(e)
+			s.RequestID.Encode(e)
 		}
 	}
 	{
@@ -3046,8 +3046,8 @@ func (s *ProblemDebug) Decode(d *jx.Decoder) error {
 			}
 		case "requestId":
 			if err := func() error {
-				s.RequestId.Reset()
-				if err := s.RequestId.Decode(d); err != nil {
+				s.RequestID.Reset()
+				if err := s.RequestID.Decode(d); err != nil {
 					return err
 				}
 				return nil

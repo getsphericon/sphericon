@@ -25,20 +25,20 @@ func firstSenderOf(provider string, channel externalapi.IntegrationChannel, valu
 		Name: "First sender",
 		Config: externalapi.FirstSenderConfigInput{OneOf: externalapi.NewFirstSenderGenericConfigFirstSenderConfigInputSum(
 			externalapi.FirstSenderGenericConfig{
-				Kind: externalapi.FirstSenderGenericConfigKindGeneric, ProviderId: provider, Channel: channel, Values: values,
+				Kind: externalapi.FirstSenderGenericConfigKindGeneric, ProviderID: provider, Channel: channel, Values: values,
 			},
 		)},
 	})
 }
 
 // sendersOf lists the Integrations that send through the Connection.
-func sendersOf(ctx context.Context, t *testing.T, c *externalapi.Client, connection externalapi.EntityId) []externalapi.IntegrationResource {
+func sendersOf(ctx context.Context, t *testing.T, c *externalapi.Client, connection externalapi.EntityID) []externalapi.IntegrationResource {
 	t.Helper()
 	list, err := c.IntegrationsList(ctx, externalapi.IntegrationsListParams{})
 	require.NoError(t, err)
 	return lo.Filter(list.Items, func(row externalapi.IntegrationResource, _ int) bool {
 		cfg, ok := row.Config.OneOf.GetGenericConfig()
-		return ok && cfg.ConnectionId.Or("") == connection
+		return ok && cfg.ConnectionID.Or("") == connection
 	})
 }
 
@@ -48,18 +48,18 @@ func senderNames(rows []externalapi.IntegrationResource) []string {
 }
 
 // externalAccount saves an account of an email Provider with its first sender, as /api takes one.
-func externalAccount(t *testing.T, c *externalapi.Client, provider string, settings externalapi.ConnectionSettings) externalapi.EntityId {
+func externalAccount(t *testing.T, c *externalapi.Client, provider string, settings externalapi.ConnectionSettings) externalapi.EntityID {
 	t.Helper()
 	// test writes: create a Connection whose sender, dependency or identity is under test.
 	res, err := c.ConnectionsCreate(t.Context(), &externalapi.CreateConnectionInput{
-		Name: externalapi.Name(provider), ProviderId: provider, Authorization: settings,
+		Name: externalapi.Name(provider), ProviderID: provider, Authorization: settings,
 		Sender: firstSenderOf(provider, externalapi.IntegrationChannelEmail, externalapi.SenderValues{"from": "first-sender@acme.test"}),
 	}, externalapi.ConnectionsCreateParams{})
 	require.NoError(t, err)
 	return res.Response.ID
 }
 
-func smtpAccount(t *testing.T, c *externalapi.Client, provider string) externalapi.EntityId {
+func smtpAccount(t *testing.T, c *externalapi.Client, provider string) externalapi.EntityID {
 	t.Helper()
 	settings := externalapi.ConnectionSettings{"port": "587", "username": "mailer", "password": smtpSecret}
 	switch provider {
@@ -75,24 +75,24 @@ func smtpAccount(t *testing.T, c *externalapi.Client, provider string) externala
 
 // genericSender is a generic email sender of the Provider provider, sending through the Connection
 // id with the from address and the extra values (name, value, ...) of the use schema.
-func genericSender(provider string, id externalapi.EntityId, from string, extra ...string) externalapi.GenericConfigInput {
+func genericSender(provider string, id externalapi.EntityID, from string, extra ...string) externalapi.GenericConfigInput {
 	values := externalapi.SenderValues{"from": from}
 	for i := 0; i+1 < len(extra); i += 2 {
 		values[extra[i]] = extra[i+1]
 	}
 	return externalapi.GenericConfigInput{
-		Kind: externalapi.GenericConfigInputKindGeneric, ProviderId: provider, Channel: externalapi.IntegrationChannelEmail,
-		ConnectionId: externalapi.NewOptEntityId(id), Values: values,
+		Kind: externalapi.GenericConfigInputKindGeneric, ProviderID: provider, Channel: externalapi.IntegrationChannelEmail,
+		ConnectionID: externalapi.NewOptEntityID(id), Values: values,
 	}
 }
 
-func smtpInput(id externalapi.EntityId) externalapi.CreateIntegrationConfigInput {
+func smtpInput(id externalapi.EntityID) externalapi.CreateIntegrationConfigInput {
 	return externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewGenericConfigInputCreateIntegrationConfigInputSum(
 		genericSender("smtp", id, "sender@acme.test"),
 	)}
 }
 
-func sesAccount(t *testing.T, c *externalapi.Client, endpoint string) externalapi.EntityId {
+func sesAccount(t *testing.T, c *externalapi.Client, endpoint string) externalapi.EntityID {
 	t.Helper()
 	settings := externalapi.ConnectionSettings{"region": "eu-west-1", "accessKeyId": "fixture-access", "secretAccessKey": "fixture-secret"}
 	if endpoint != "" {
@@ -101,12 +101,12 @@ func sesAccount(t *testing.T, c *externalapi.Client, endpoint string) externalap
 	return externalAccount(t, c, "ses", settings)
 }
 
-func sesSender(id externalapi.EntityId, extra ...string) externalapi.GenericConfigInput {
+func sesSender(id externalapi.EntityID, extra ...string) externalapi.GenericConfigInput {
 	return genericSender("ses", id, "sender@acme.test", extra...)
 }
 
 // updateParams addresses Integration id with the revision it has now.
-func updateParams(ctx context.Context, t *testing.T, env *testhelper.TestEnv, id externalapi.EntityId) externalapi.IntegrationsUpdateParams {
+func updateParams(ctx context.Context, t *testing.T, env *testhelper.TestEnv, id externalapi.EntityID) externalapi.IntegrationsUpdateParams {
 	t.Helper()
 	return externalapi.IntegrationsUpdateParams{IntegrationId: id, IfMatch: testhelper.ETag(env.IntegrationRevision(ctx, t, testhelper.Key(id)))}
 }
@@ -157,7 +157,7 @@ func TestExternalIntegrationsCreateNeverReturnsSecrets(t *testing.T) {
 	assert.False(t, created.IsDefault)
 	smtp, ok := created.Config.OneOf.GetGenericConfig()
 	require.True(t, ok)
-	assert.NotEmpty(t, smtp.ConnectionId)
+	assert.NotEmpty(t, smtp.ConnectionID)
 	assert.Equal(t, "sender@acme.test", smtp.Address)
 
 	row, err := env.DB.Scoped(fixtures.AcmeID).Integration().Get(ctx, testhelper.Key(created.ID))
@@ -274,7 +274,7 @@ func TestExternalIntegrationsUseAnSESConnection(t *testing.T) {
 	require.NoError(t, err)
 	sender, ok := route.Response.Config.OneOf.GetGenericConfig()
 	require.True(t, ok)
-	assert.Equal(t, externalapi.NewOptEntityId(account), sender.ConnectionId)
+	assert.Equal(t, externalapi.NewOptEntityID(account), sender.ConnectionID)
 	assert.Equal(t, "newsletter", sender.Values["configurationSet"])
 	assert.Equal(t, "newsletter@example.com", sender.Address)
 }
@@ -314,12 +314,12 @@ func TestExternalSESConnectionRefusesAChangeOfEndpoint(t *testing.T) {
 
 func TestExternalConnectionCreateRequiresAProviderID(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalVia(t, env.ScopedBearer(t, apitokens.Scopes...), testhelper.EditBody(func(body map[string]any) {
+	c := env.ExternalVia(t, env.ScopedBearer(t, apitokens.Scopes...), externalapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {
 		delete(body, "providerId")
-	}))
+	})))
 
 	_, err := c.ConnectionsCreate(t.Context(), &externalapi.CreateConnectionInput{
-		Name: "No provider", ProviderId: "vonage",
+		Name: "No provider", ProviderID: "vonage",
 		Authorization: externalapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
 		Sender:        firstSenderOf("vonage", externalapi.IntegrationChannelSMS, externalapi.SenderValues{"from": "Acme"}),
 	}, externalapi.ConnectionsCreateParams{})

@@ -24,7 +24,7 @@ func heldForBounces(t *testing.T, env *testhelper.TestEnv) {
 }
 
 func continueParams(id int64) siteapi.SiteBroadcastsContinueParams {
-	return siteapi.SiteBroadcastsContinueParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: testhelper.EID[siteapi.EntityId](id)}
+	return siteapi.SiteBroadcastsContinueParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: testhelper.EID[siteapi.EntityID](id)}
 }
 
 // A member continues a Broadcast held for its bounces: the hold is lifted, the Broadcast keeps
@@ -33,7 +33,7 @@ func TestSiteContinueLiftsTheHoldForBouncesAndIsAudited(t *testing.T) {
 	env := testhelper.Setup(t)
 	heldForBounces(t, env)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	held, err := owner.SiteBroadcastsGet(t.Context(), siteapi.SiteBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: testhelper.EID[siteapi.EntityId](fixtures.BroadcastSendingID)})
+	held, err := owner.SiteBroadcastsGet(t.Context(), siteapi.SiteBroadcastsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: testhelper.EID[siteapi.EntityID](fixtures.BroadcastSendingID)})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.HoldReasonHighBounces, held.HoldReason.Value)
 
@@ -42,7 +42,7 @@ func TestSiteContinueLiftsTheHoldForBouncesAndIsAudited(t *testing.T) {
 	require.NoError(t, err)
 	assert.True(t, b.HoldReason.Null)
 	assert.Equal(t, siteapi.BroadcastSendStateSending, b.SendState)
-	entries := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), "broadcast.update")
+	entries := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), "broadcast.update")
 	require.NotEmpty(t, entries)
 	diff, err := json.Marshal(entries[0].Diff.Value)
 	require.NoError(t, err)
@@ -69,7 +69,7 @@ func TestAHoldForBouncesIsAnAttentionItemWithItsFigures(t *testing.T) {
 	env := testhelper.Setup(t)
 	heldForBounces(t, env)
 
-	items := attentionOf(t, env.SiteActor(t, fixtures.OwnerJohnEmail), testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
+	items := attentionOf(t, env.SiteActor(t, fixtures.OwnerJohnEmail), testhelper.EID[siteapi.EntityID](fixtures.AcmeID))
 
 	item, ok := testhelper.AttentionItemAbout(items, siteapi.AttentionKindBroadcastHeld, fixtures.BroadcastSendingID)
 	require.True(t, ok)

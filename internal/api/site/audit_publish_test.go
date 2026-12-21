@@ -39,9 +39,9 @@ func TestSiteAutomationPublishAndDeactivateAreAudited(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteAutomationsPublishParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: idStr(fixtures.AutomationWinBackID)}
+	params := siteapi.SiteAutomationsPublishParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), AutomationID: idStr(fixtures.AutomationWinBackID)}
 
-	_, err := c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, testhelper.Key(params.AutomationId)))}, params)
+	_, err := c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, testhelper.Key(params.AutomationID)))}, params)
 	require.NoError(t, err)
 	_, err = c.SiteAutomationsDeactivate(ctx, siteapi.SiteAutomationsDeactivateParams(params))
 	require.NoError(t, err)
@@ -60,7 +60,7 @@ func TestSiteAutomationPublishAndRevertAreAudited(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteAutomationsRevertParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: idStr(fixtures.AutomationWelcomeSeriesID)}
+	params := siteapi.SiteAutomationsRevertParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), AutomationID: idStr(fixtures.AutomationWelcomeSeriesID)}
 
 	_, err := c.SiteAutomationsRevert(ctx, params)
 	require.NoError(t, err)
@@ -68,7 +68,7 @@ func TestSiteAutomationPublishAndRevertAreAudited(t *testing.T) {
 		siteapi.SiteAutomationsUpdateParams(params))
 	require.NoError(t, err)
 	draft := edited.Draft.Value
-	_, err = c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, testhelper.Key(siteapi.SiteAutomationsPublishParams(params).AutomationId)))}, siteapi.SiteAutomationsPublishParams(params))
+	_, err = c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, testhelper.Key(siteapi.SiteAutomationsPublishParams(params).AutomationID)))}, siteapi.SiteAutomationsPublishParams(params))
 	require.NoError(t, err)
 
 	got := lo.Map(auditedEntries(t, env, "automation", fixtures.AutomationWelcomeSeriesID), func(e *events.AuditEntry, _ int) string { return e.Action })
@@ -85,7 +85,7 @@ func TestSiteAutomationDraftEditIsAudited(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteAutomationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: idStr(fixtures.AutomationWelcomeSeriesID)}
+	params := siteapi.SiteAutomationsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), AutomationID: idStr(fixtures.AutomationWelcomeSeriesID)}
 
 	_, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{Trigger: siteapi.NewOptAutomationTriggerInput(testhelper.SiteTrigger("signup_edited"))}, params)
 	require.NoError(t, err)
@@ -110,9 +110,9 @@ func TestSiteRulePublishAndDeactivateAreAudited(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteRulesPublishParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), RuleId: idStr(fixtures.RuleInactiveID)}
+	params := siteapi.SiteRulesPublishParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), RuleID: idStr(fixtures.RuleInactiveID)}
 
-	_, err := c.SiteRulesPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.RuleRevision(ctx, t, testhelper.Key(params.RuleId)))}, params)
+	_, err := c.SiteRulesPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.RuleRevision(ctx, t, testhelper.Key(params.RuleID)))}, params)
 	require.NoError(t, err)
 	_, err = c.SiteRulesDeactivate(ctx, siteapi.SiteRulesDeactivateParams(params))
 	require.NoError(t, err)

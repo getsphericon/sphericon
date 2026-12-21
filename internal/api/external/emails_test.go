@@ -27,7 +27,7 @@ func variablesTemplate(db *ent.Unscoped) *ent.EmailTemplate {
 	return db.EmailTemplate.GetX(context.Background(), fixtures.TemplateWithVariablesID)
 }
 
-func templateID(tmpl *ent.EmailTemplate) externalapi.EntityId {
+func templateID(tmpl *ent.EmailTemplate) externalapi.EntityID {
 	return entityIDString(tmpl.ID)
 }
 
@@ -40,10 +40,10 @@ func TestExternalEmailsSend(t *testing.T) {
 	tmpl := variablesTemplate(env.Unscoped)
 
 	res, err := c.EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
-		TemplateId:  templateID(tmpl),
+		TemplateID:  templateID(tmpl),
 		Destination: "Customer@Example.com",
-		Variables: externalapi.NewOptJsonObject(
-			externalapi.JsonObject{
+		Variables: externalapi.NewOptJSONObject(
+			externalapi.JSONObject{
 				"name": jx.Raw(`"Ada"`),
 				"code": jx.Raw(`123456`),
 			}),
@@ -80,8 +80,8 @@ func TestExternalEmailsSendATemplateWrittenInEmailBlocks(t *testing.T) {
 	require.NoError(t, err)
 
 	_, err = c.EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
-		TemplateId: tmpl.Response.ID, Destination: "customer@example.com",
-		Variables: externalapi.NewOptJsonObject(externalapi.JsonObject{"code": jx.Raw(`"482913"`)}),
+		TemplateID: tmpl.Response.ID, Destination: "customer@example.com",
+		Variables: externalapi.NewOptJSONObject(externalapi.JSONObject{"code": jx.Raw(`"482913"`)}),
 	}, externalapi.EmailsSendParams{})
 	require.NoError(t, err)
 
@@ -106,7 +106,7 @@ func TestExternalEmailsSendRejectsUnverifiedDomain(t *testing.T) {
 	tmpl := variablesTemplate(env.Unscoped)
 
 	_, err := c.EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
-		TemplateId:  templateID(tmpl),
+		TemplateID:  templateID(tmpl),
 		Destination: "customer@example.com",
 	}, externalapi.EmailsSendParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest, "want 400 refused")
@@ -126,7 +126,7 @@ func TestExternalEmailsSendSuppressed(t *testing.T) {
 	tmpl := variablesTemplate(env.Unscoped)
 
 	res, err := c.EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
-		TemplateId:  templateID(tmpl),
+		TemplateID:  templateID(tmpl),
 		Destination: fixtures.SuppressionGhostBounceDestination,
 	}, externalapi.EmailsSendParams{})
 	require.NoError(t, err)
@@ -143,7 +143,7 @@ func TestExternalEmailsSendIgnoresUnsubscribe(t *testing.T) {
 	tmpl := variablesTemplate(env.Unscoped)
 
 	res, err := c.EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
-		TemplateId:  templateID(tmpl),
+		TemplateID:  templateID(tmpl),
 		Destination: fixtures.UnsubscribeEverythingNoContactDestination,
 	}, externalapi.EmailsSendParams{})
 	require.NoError(t, err)
@@ -163,7 +163,7 @@ func TestExternalEmailsSendCrossWorkspaceTemplate(t *testing.T) {
 	// Token belongs to workspace 1; referencing ws2's template id must 404.
 	c := env.ExternalScoped(t, apitokens.ScopeEmailsSend)
 	_, err := c.EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
-		TemplateId:  templateID(otherTmpl),
+		TemplateID:  templateID(otherTmpl),
 		Destination: "x@example.com",
 	}, externalapi.EmailsSendParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
@@ -175,7 +175,7 @@ func TestExternalEmailsSendMissingTemplate(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeEmailsSend)
 
 	_, err := c.EmailsSend(t.Context(), &externalapi.SendTransactionalEmailInput{
-		TemplateId:  entityIDString(999999),
+		TemplateID:  entityIDString(999999),
 		Destination: "x@example.com",
 	}, externalapi.EmailsSendParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
@@ -188,7 +188,7 @@ func TestExternalEmailsSendScope(t *testing.T) {
 	tmpl := variablesTemplate(env.Unscoped)
 
 	_, err := c.EmailsSend(t.Context(), &externalapi.SendTransactionalEmailInput{
-		TemplateId:  templateID(tmpl),
+		TemplateID:  templateID(tmpl),
 		Destination: "x@example.com",
 	}, externalapi.EmailsSendParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
@@ -206,7 +206,7 @@ func TestExternalEmailsSendRecordsTrace(t *testing.T) {
 	contact := env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID)
 
 	sentMessage, err := c.EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
-		TemplateId:  templateID(tmpl),
+		TemplateID:  templateID(tmpl),
 		Destination: fixtures.ContactAliceEmail,
 	}, externalapi.EmailsSendParams{})
 	require.NoError(t, err)
@@ -234,7 +234,7 @@ func TestExternalEmailsSendIdempotentReplay(t *testing.T) {
 
 	send := func() *externalapi.MessageResource {
 		res, err := c.EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
-			TemplateId:  templateID(tmpl),
+			TemplateID:  templateID(tmpl),
 			Destination: "once@example.com",
 		}, externalapi.EmailsSendParams{IdempotencyKey: externalapi.NewOptString("key-1")})
 		require.NoError(t, err)
@@ -265,7 +265,7 @@ func TestExternalEmailsSendSuppressedRecordsNoEvent(t *testing.T) {
 	tmpl := variablesTemplate(env.Unscoped)
 
 	res, err := c.EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
-		TemplateId:  templateID(tmpl),
+		TemplateID:  templateID(tmpl),
 		Destination: fixtures.SuppressionGhostBounceDestination,
 	}, externalapi.EmailsSendParams{IdempotencyKey: externalapi.NewOptString("sup-1")})
 	require.NoError(t, err)
@@ -289,17 +289,17 @@ func TestExternalMessagesGetFollowsTheDeliveryOfASend(t *testing.T) {
 	tmpl := variablesTemplate(env.Unscoped)
 
 	sent, err := c.EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
-		TemplateId: templateID(tmpl), Destination: "follow@example.com",
+		TemplateID: templateID(tmpl), Destination: "follow@example.com",
 	}, externalapi.EmailsSendParams{})
 	require.NoError(t, err)
 	require.Equal(t, externalapi.MessageDeliveryStateSent, sent.DeliveryState)
 
-	read, err := c.MessagesGet(ctx, externalapi.MessagesGetParams{MessageId: sent.ID})
+	read, err := c.MessagesGet(ctx, externalapi.MessagesGetParams{MessageID: sent.ID})
 	require.NoError(t, err)
 	assert.Equal(t, sent.ID, read.ID)
 	assert.Equal(t, externalapi.MessageDeliveryStateSent, read.DeliveryState)
 	assert.Equal(t, "follow@example.com", read.Destination.Value)
-	assert.Equal(t, templateID(tmpl), read.TemplateId.Value)
+	assert.Equal(t, templateID(tmpl), read.TemplateID.Value)
 	assert.False(t, read.SentAt.Null, "the provider accepted it")
 	assert.True(t, read.DeliveredAt.Null)
 }
@@ -311,9 +311,9 @@ func TestExternalMessagesGetFollowsTheDeliveryAndTheBounce(t *testing.T) {
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.MailedID, apitokens.ScopeMessagesRead))
 	ctx := t.Context()
 
-	delivered, err := c.MessagesGet(ctx, externalapi.MessagesGetParams{MessageId: entityIDString(fixtures.OutboundMessageMailedDeliveredID)})
+	delivered, err := c.MessagesGet(ctx, externalapi.MessagesGetParams{MessageID: entityIDString(fixtures.OutboundMessageMailedDeliveredID)})
 	require.NoError(t, err)
-	bounced, err := c.MessagesGet(ctx, externalapi.MessagesGetParams{MessageId: entityIDString(fixtures.OutboundMessageMailedBouncedID)})
+	bounced, err := c.MessagesGet(ctx, externalapi.MessagesGetParams{MessageID: entityIDString(fixtures.OutboundMessageMailedBouncedID)})
 	require.NoError(t, err)
 
 	assert.Equal(t, externalapi.MessageDeliveryStateDelivered, delivered.DeliveryState, "its status moved with the delivery")
@@ -328,11 +328,11 @@ func TestExternalMessagesGetReadsASkippedSendWithItsReason(t *testing.T) {
 	ctx := t.Context()
 
 	sent, err := c.EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
-		TemplateId: templateID(variablesTemplate(env.Unscoped)), Destination: fixtures.SuppressionGhostBounceDestination,
+		TemplateID: templateID(variablesTemplate(env.Unscoped)), Destination: fixtures.SuppressionGhostBounceDestination,
 	}, externalapi.EmailsSendParams{})
 	require.NoError(t, err)
 
-	read, err := c.MessagesGet(ctx, externalapi.MessagesGetParams{MessageId: sent.ID})
+	read, err := c.MessagesGet(ctx, externalapi.MessagesGetParams{MessageID: sent.ID})
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.MessageDeliveryStateSkipped, read.DeliveryState)
 	assert.Equal(t, externalapi.SkippedReasonSuppressed, read.SkippedReason.Value)
@@ -344,16 +344,16 @@ func TestExternalMessagesGetOfAnotherWorkspaceIsNotFound(t *testing.T) {
 	ctx := t.Context()
 	acme := env.ExternalScoped(t, apitokens.ScopeEmailsSend, apitokens.ScopeMessagesRead)
 	sent, err := acme.EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
-		TemplateId: templateID(variablesTemplate(env.Unscoped)), Destination: "acme-only@example.com",
+		TemplateID: templateID(variablesTemplate(env.Unscoped)), Destination: "acme-only@example.com",
 	}, externalapi.EmailsSendParams{})
 	require.NoError(t, err)
 
 	globex := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeMessagesRead))
-	_, err = globex.MessagesGet(ctx, externalapi.MessagesGetParams{MessageId: sent.ID})
+	_, err = globex.MessagesGet(ctx, externalapi.MessagesGetParams{MessageID: sent.ID})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
 	sender := env.ExternalScoped(t, apitokens.ScopeEmailsSend)
-	_, err = sender.MessagesGet(ctx, externalapi.MessagesGetParams{MessageId: sent.ID})
+	_, err = sender.MessagesGet(ctx, externalapi.MessagesGetParams{MessageID: sent.ID})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 }
 
@@ -364,7 +364,7 @@ func TestExternalEmailsSendRefusesAMarketingTemplate(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeEmailsSend)
 
 	_, err := c.EmailsSend(t.Context(), &externalapi.SendTransactionalEmailInput{
-		TemplateId: entityIDString(fixtures.TemplateWelcomeID), Destination: "customer@example.com",
+		TemplateID: entityIDString(fixtures.TemplateWelcomeID), Destination: "customer@example.com",
 	}, externalapi.EmailsSendParams{})
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), testhelper.FieldPointer("templateId"))

@@ -14,9 +14,9 @@ import (
 // FormChallengeCreateParams is parameters of formChallengeCreate operation.
 type FormChallengeCreateParams struct {
 	Key          string
-	ID           EntityId
-	Version      EntityId
-	SubmissionId string
+	ID           EntityID
+	Version      EntityID
+	SubmissionID string
 }
 
 func unpackFormChallengeCreateParams(packed middleware.Parameters) (params FormChallengeCreateParams) {
@@ -32,21 +32,21 @@ func unpackFormChallengeCreateParams(packed middleware.Parameters) (params FormC
 			Name: "id",
 			In:   "query",
 		}
-		params.ID = packed[key].(EntityId)
+		params.ID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "version",
 			In:   "query",
 		}
-		params.Version = packed[key].(EntityId)
+		params.Version = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "submissionId",
 			In:   "query",
 		}
-		params.SubmissionId = packed[key].(string)
+		params.SubmissionID = packed[key].(string)
 	}
 	return params
 }
@@ -116,7 +116,7 @@ func decodeFormChallengeCreateParams(args [0]string, argsEscaped bool, r *http.R
 				}(); err != nil {
 					return err
 				}
-				params.ID = EntityId(paramsDotIDVal)
+				params.ID = EntityID(paramsDotIDVal)
 				return nil
 			}); err != nil {
 				return err
@@ -167,7 +167,7 @@ func decodeFormChallengeCreateParams(args [0]string, argsEscaped bool, r *http.R
 				}(); err != nil {
 					return err
 				}
-				params.Version = EntityId(paramsDotVersionVal)
+				params.Version = EntityID(paramsDotVersionVal)
 				return nil
 			}); err != nil {
 				return err
@@ -211,7 +211,7 @@ func decodeFormChallengeCreateParams(args [0]string, argsEscaped bool, r *http.R
 					return err
 				}
 
-				params.SubmissionId = c
+				params.SubmissionID = c
 				return nil
 			}); err != nil {
 				return err
@@ -340,8 +340,8 @@ func decodeFormConfigReadParams(args [0]string, argsEscaped bool, r *http.Reques
 // FormContentReadParams is parameters of formContentRead operation.
 type FormContentReadParams struct {
 	Key         string
-	ID          EntityId
-	Version     EntityId
+	ID          EntityID
+	Version     EntityID
 	IfNoneMatch OptString `json:",omitempty,omitzero"`
 }
 
@@ -358,14 +358,14 @@ func unpackFormContentReadParams(packed middleware.Parameters) (params FormConte
 			Name: "id",
 			In:   "query",
 		}
-		params.ID = packed[key].(EntityId)
+		params.ID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "version",
 			In:   "query",
 		}
-		params.Version = packed[key].(EntityId)
+		params.Version = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -445,7 +445,7 @@ func decodeFormContentReadParams(args [0]string, argsEscaped bool, r *http.Reque
 				}(); err != nil {
 					return err
 				}
-				params.ID = EntityId(paramsDotIDVal)
+				params.ID = EntityID(paramsDotIDVal)
 				return nil
 			}); err != nil {
 				return err
@@ -496,7 +496,7 @@ func decodeFormContentReadParams(args [0]string, argsEscaped bool, r *http.Reque
 				}(); err != nil {
 					return err
 				}
-				params.Version = EntityId(paramsDotVersionVal)
+				params.Version = EntityID(paramsDotVersionVal)
 				return nil
 			}); err != nil {
 				return err

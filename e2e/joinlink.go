@@ -18,7 +18,7 @@ import (
 func (w *Workspace) CreateJoinLink() string {
 	w.t.Helper()
 	res, err := w.site.SiteJoinLinkCreate(w.t.Context(), &siteapi.SiteCreateJoinLinkInput{NotifyMe: true},
-		siteapi.SiteJoinLinkCreateParams{WorkspaceId: w.workspaceID})
+		siteapi.SiteJoinLinkCreateParams{WorkspaceID: w.workspaceID})
 	link := ok[siteapi.SiteJoinLinkResource](w.t, "create the join link", res, err)
 	shown, present := link.URL.Get()
 	require.True(w.t, present, "the Access tab shows the link")
@@ -53,7 +53,7 @@ func (w *Workspace) SignUpFromJoinLink(token string) *Colleague {
 	landed := ok[siteapi.SiteVerifyEmailResultHeaders](w.t, "follow the verify link", verified, err)
 	cookie, err := http.ParseSetCookie(landed.SetCookie)
 	require.NoError(w.t, err)
-	return &Colleague{Email: email, Landing: landed.Response.LandingWorkspaceId, site: w.siteAs(cookie.Value)}
+	return &Colleague{Email: email, Landing: landed.Response.LandingWorkspaceID, site: w.siteAs(cookie.Value)}
 }
 
 // RequireJoinedByLink asserts that the person landed in this Workspace with no Workspace of their
@@ -66,10 +66,10 @@ func (w *Workspace) RequireJoinedByLink(c *Colleague) {
 
 	listed, err := c.site.SiteWorkspacesList(ctx)
 	require.NoError(w.t, err)
-	require.Equal(w.t, []siteapi.EntityId{w.workspaceID}, lo.Map(listed, func(ws siteapi.SiteWorkspaceResource, _ int) siteapi.EntityId { return ws.ID }),
+	require.Equal(w.t, []siteapi.EntityID{w.workspaceID}, lo.Map(listed, func(ws siteapi.SiteWorkspaceResource, _ int) siteapi.EntityID { return ws.ID }),
 		"a join by link makes no Workspace of the person's own")
 
-	members, err := w.site.SiteMembershipsList(ctx, siteapi.SiteMembershipsListParams{WorkspaceId: w.workspaceID})
+	members, err := w.site.SiteMembershipsList(ctx, siteapi.SiteMembershipsListParams{WorkspaceID: w.workspaceID})
 	require.NoError(w.t, err)
 	joined, found := lo.Find(members, func(m siteapi.SiteMembershipResource) bool { return string(m.Email) == c.Email })
 	require.True(w.t, found, "%s is a member", c.Email)

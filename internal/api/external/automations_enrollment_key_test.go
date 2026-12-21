@@ -24,10 +24,10 @@ func TestExternalEnrollmentKeyAndKeyValueRoundTrip(t *testing.T) {
 
 	created, err := c.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{Name: "Post-purchase", Trigger: trigger}, externalapi.AutomationsCreateParams{})
 	require.NoError(t, err)
-	read, err := c.AutomationsGet(ctx, externalapi.AutomationsGetParams{AutomationId: created.Response.ID})
+	read, err := c.AutomationsGet(ctx, externalapi.AutomationsGetParams{AutomationID: created.Response.ID})
 	require.NoError(t, err)
 	b, err := c.EnrollmentsGet(ctx, externalapi.EnrollmentsGetParams{
-		EnrollmentId: entityIDString(fixtures.AutomationRunOrderSeriesBID),
+		EnrollmentID: entityIDString(fixtures.AutomationRunOrderSeriesBID),
 	})
 	require.NoError(t, err)
 

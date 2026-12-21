@@ -21,7 +21,7 @@ func TestSiteTransactionalEmailsList(t *testing.T) {
 	// acme's own transactional sends come from the fixtures; Globex's is the cross-tenant negative case.
 
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	res, err := c.SiteTransactionalEmailsList(ctx, siteapi.SiteTransactionalEmailsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	res, err := c.SiteTransactionalEmailsList(ctx, siteapi.SiteTransactionalEmailsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 
 	page := res
@@ -35,14 +35,14 @@ func TestSiteTransactionalEmailsFilterByRecipientAndOutcome(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	params := siteapi.SiteTransactionalEmailsListParams{
-		WorkspaceId:   testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+		WorkspaceID:   testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
 		Search:        siteapi.NewOptString("ETHAN.DATA"),
 		DeliveryState: []siteapi.SiteTransactionalEmailDeliveryState{siteapi.SiteTransactionalEmailDeliveryStateSuppressed},
 	}
 	res, err := c.SiteTransactionalEmailsList(t.Context(), params)
 	require.NoError(t, err)
-	emailIDs := lo.Map(res.Items, func(item siteapi.SiteTransactionalEmailResource, _ int) siteapi.EntityId { return item.ID })
-	require.Equal(t, []siteapi.EntityId{testhelper.EID[siteapi.EntityId](fixtures.OutboundMessageSkippedID)}, emailIDs)
+	emailIDs := lo.Map(res.Items, func(item siteapi.SiteTransactionalEmailResource, _ int) siteapi.EntityID { return item.ID })
+	require.Equal(t, []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.OutboundMessageSkippedID)}, emailIDs)
 	assert.Equal(t, siteapi.SiteTransactionalEmailDeliveryStateSuppressed, res.Items[0].DeliveryState)
 	assert.Equal(t, fixtures.OutboundMessageSkippedDestination, res.Items[0].Destination)
 	params.DeliveryState = []siteapi.SiteTransactionalEmailDeliveryState{siteapi.SiteTransactionalEmailDeliveryStateSent}
@@ -56,6 +56,6 @@ func TestSiteTransactionalEmailsRequireAuth(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteAnonymous(t)
 
-	_, err := c.SiteTransactionalEmailsList(t.Context(), siteapi.SiteTransactionalEmailsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	_, err := c.SiteTransactionalEmailsList(t.Context(), siteapi.SiteTransactionalEmailsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.Error(t, err)
 }

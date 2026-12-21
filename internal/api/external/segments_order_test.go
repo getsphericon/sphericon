@@ -28,10 +28,10 @@ func TestASegmentOnTheNumberOfOrdersListsTheRepeatBuyers(t *testing.T) {
 
 	// test writes: the Order is what the repeat-buyer Segment is listed over: the before and after of the second Order
 	err := testhelper.RecordEvents(t.Context(), c, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{{
-		SubjectId: "alice",
+		SubjectID: "alice",
 		Email:     externalapi.NewOptNilEmailAddress(fixtures.ContactAliceEmail),
 		Action:    "Order Completed",
-		Properties: externalapi.NewOptNilJsonObject(externalapi.JsonObject{
+		Properties: externalapi.NewOptNilJSONObject(externalapi.JSONObject{
 			"order_id": jx.Raw(`"E-1"`), "total": jx.Raw(`10`), "currency": jx.Raw(`"USD"`),
 		}),
 	}}})
@@ -48,10 +48,10 @@ func bobOrders(t *testing.T, c *externalapi.Client, id string) {
 	t.Helper()
 	// test writes: callers assert the Firings of the Rule and the Tag it applies after the Order that fired it
 	err := testhelper.RecordEvents(t.Context(), c, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{{
-		SubjectId: "bob",
+		SubjectID: "bob",
 		Email:     externalapi.NewOptNilEmailAddress(fixtures.ContactBobEmail),
 		Action:    "Order Completed",
-		Properties: externalapi.NewOptNilJsonObject(externalapi.JsonObject{
+		Properties: externalapi.NewOptNilJSONObject(externalapi.JSONObject{
 			"order_id": jx.Raw(`"` + id + `"`), "total": jx.Raw(`10`), "currency": jx.Raw(`"USD"`),
 		}),
 	}}})
@@ -113,9 +113,9 @@ func TestARuleOnOrderCompletedFiresOnceForEachEventAndRecordsItsFiring(t *testin
 		return sent
 	}
 	firedOn := func() []string {
-		listed, err := author.RuleFiringsList(t.Context(), externalapi.RuleFiringsListParams{RuleId: rule.Response.ID})
+		listed, err := author.RuleFiringsList(t.Context(), externalapi.RuleFiringsListParams{RuleID: rule.Response.ID})
 		require.NoError(t, err)
-		return lo.Map(listed.Items, func(f externalapi.RuleFiringResource, _ int) string { return f.EventSourceId })
+		return lo.Map(listed.Items, func(f externalapi.RuleFiringResource, _ int) string { return f.EventSourceID })
 	}
 
 	bobOrders(t, shop, "F-1")

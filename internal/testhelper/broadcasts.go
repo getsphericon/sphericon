@@ -11,8 +11,8 @@ import (
 )
 
 // SiteSMSContent is the SMS content of a Broadcast create on the site API with the text given.
-func SiteSMSContent(text string) siteapi.OptSmsBroadcastContentInput {
-	return siteapi.NewOptSmsBroadcastContentInput(siteapi.SmsBroadcastContentInput{Channel: siteapi.SmsBroadcastContentInputChannelSMS, Text: siteapi.NewOptString(text)})
+func SiteSMSContent(text string) siteapi.OptSMSBroadcastContentInput {
+	return siteapi.NewOptSMSBroadcastContentInput(siteapi.SMSBroadcastContentInput{Channel: siteapi.SMSBroadcastContentInputChannelSMS, Text: siteapi.NewOptString(text)})
 }
 
 // SiteEmailContent is the email content of a Broadcast create on the site API's email endpoint
@@ -28,7 +28,7 @@ func SiteEmailContent(c siteapi.EmailBroadcastContentInput) siteapi.OptEmailBroa
 // 0205, ADR 0206); a test changes only the fields it is about.
 func SiteEmailEdit(ctx context.Context, tb testing.TB, c *siteapi.Client, workspaceID, id int64, edit func(*siteapi.SiteUpdateEmailBroadcastInput)) *siteapi.SiteUpdateEmailBroadcastInput {
 	tb.Helper()
-	b, err := c.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: EID[siteapi.EntityId](workspaceID), BroadcastId: EID[siteapi.EntityId](id)})
+	b, err := c.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceID: EID[siteapi.EntityID](workspaceID), BroadcastID: EID[siteapi.EntityID](id)})
 	if err != nil {
 		tb.Fatalf("read email broadcast %d: %v", id, err)
 	}
@@ -41,13 +41,13 @@ func SiteEmailEdit(ctx context.Context, tb testing.TB, c *siteapi.Client, worksp
 
 // SiteSMSEdit is the update body of an SMS Broadcast on the site API's SMS endpoint (ADR 0210), as
 // its editor writes it: the Broadcast as that endpoint reads it, changed by edit, as SiteEmailEdit.
-func SiteSMSEdit(ctx context.Context, tb testing.TB, c *siteapi.Client, workspaceID, id int64, edit func(*siteapi.SiteUpdateSmsBroadcastInput)) *siteapi.SiteUpdateSmsBroadcastInput {
+func SiteSMSEdit(ctx context.Context, tb testing.TB, c *siteapi.Client, workspaceID, id int64, edit func(*siteapi.SiteUpdateSMSBroadcastInput)) *siteapi.SiteUpdateSMSBroadcastInput {
 	tb.Helper()
-	b, err := c.SiteSmsBroadcastsGet(ctx, siteapi.SiteSmsBroadcastsGetParams{WorkspaceId: EID[siteapi.EntityId](workspaceID), BroadcastId: EID[siteapi.EntityId](id)})
+	b, err := c.SiteSMSBroadcastsGet(ctx, siteapi.SiteSMSBroadcastsGetParams{WorkspaceID: EID[siteapi.EntityID](workspaceID), BroadcastID: EID[siteapi.EntityID](id)})
 	if err != nil {
 		tb.Fatalf("read SMS broadcast %d: %v", id, err)
 	}
-	in := Resend[siteapi.SiteUpdateSmsBroadcastInput](tb, b)
+	in := Resend[siteapi.SiteUpdateSMSBroadcastInput](tb, b)
 	if edit != nil {
 		edit(&in)
 	}
@@ -57,7 +57,7 @@ func SiteSMSEdit(ctx context.Context, tb testing.TB, c *siteapi.Client, workspac
 // SiteTelegramEdit is SiteSMSEdit for Telegram's endpoint.
 func SiteTelegramEdit(ctx context.Context, tb testing.TB, c *siteapi.Client, workspaceID, id int64, edit func(*siteapi.SiteUpdateTelegramBroadcastInput)) *siteapi.SiteUpdateTelegramBroadcastInput {
 	tb.Helper()
-	b, err := c.SiteTelegramBroadcastsGet(ctx, siteapi.SiteTelegramBroadcastsGetParams{WorkspaceId: EID[siteapi.EntityId](workspaceID), BroadcastId: EID[siteapi.EntityId](id)})
+	b, err := c.SiteTelegramBroadcastsGet(ctx, siteapi.SiteTelegramBroadcastsGetParams{WorkspaceID: EID[siteapi.EntityID](workspaceID), BroadcastID: EID[siteapi.EntityID](id)})
 	if err != nil {
 		tb.Fatalf("read Telegram broadcast %d: %v", id, err)
 	}
@@ -119,8 +119,8 @@ func ExternalEmailContent(c externalapi.EmailBroadcastContentInput) externalapi.
 
 // ExternalSMSContent is the SMS content of a Broadcast write on the external API's SMS endpoints
 // (ADR 0210) with the text given.
-func ExternalSMSContent(text string) externalapi.OptSmsBroadcastContentInput {
-	return externalapi.NewOptSmsBroadcastContentInput(externalapi.SmsBroadcastContentInput{Channel: externalapi.SmsBroadcastContentInputChannelSMS, Text: externalapi.NewOptString(text)})
+func ExternalSMSContent(text string) externalapi.OptSMSBroadcastContentInput {
+	return externalapi.NewOptSMSBroadcastContentInput(externalapi.SMSBroadcastContentInput{Channel: externalapi.SMSBroadcastContentInputChannelSMS, Text: externalapi.NewOptString(text)})
 }
 
 // ExternalTelegramContent is the Telegram content of a Broadcast write on the external API's

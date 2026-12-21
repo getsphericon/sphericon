@@ -17,7 +17,7 @@ func TestFirstSendCompletesSetupForAnEventSuppliedRecipient(t *testing.T) {
 
 	w.CreateMailpitIntegration()
 	pending := w.setupSender("mailpit")
-	require.Equal(t, siteapi.SiteSetupSenderStatusPendingDns, pending.Status)
+	require.Equal(t, siteapi.SiteSetupSenderStatusPendingDNS, pending.Status)
 	require.True(t, w.readSetupChecklist().CompletedAt.Null)
 
 	w.AddVerifiedSendingDomain()

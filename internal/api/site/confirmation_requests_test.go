@@ -40,7 +40,7 @@ func TestAMemberSendsAConfirmationRequestFromTheConsole(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	res, err := env.SiteActor(t, fixtures.SqMemberEmail).SiteConfirmationRequestsCreate(t.Context(),
-		siteapi.SiteConfirmationRequestsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.SqConfirmerID), ContactId: testhelper.EID[siteapi.EntityId](fixtures.ContactSqConfirmerAliceID)})
+		siteapi.SiteConfirmationRequestsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.SqConfirmerID), ContactID: testhelper.EID[siteapi.EntityID](fixtures.ContactSqConfirmerAliceID)})
 	require.NoError(t, err)
 	assert.Equal(t, &siteapi.ConfirmationRequestResult{Outcome: siteapi.ConfirmationRequestOutcomeSent}, res)
 	env.PerformEnqueuedJobs(t, confirmationrequests.SendArgs{})
@@ -55,12 +55,12 @@ func TestAQueuedConfirmationRenewalDoesNotFollowTheContactToANewAddress(t *testi
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 	ctx := t.Context()
 	member := env.SiteActor(t, fixtures.SqMemberEmail)
-	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.SqConfirmerID)
-	contactID := testhelper.EID[siteapi.EntityId](fixtures.ContactSqConfirmerAliceID)
+	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.SqConfirmerID)
+	contactID := testhelper.EID[siteapi.EntityID](fixtures.ContactSqConfirmerAliceID)
 
 	// test writes: send a real confirmation email and renew its link after expiry.
 	_, err := member.SiteConfirmationRequestsCreate(ctx, siteapi.SiteConfirmationRequestsCreateParams{
-		WorkspaceId: workspaceID, ContactId: contactID,
+		WorkspaceID: workspaceID, ContactID: contactID,
 	})
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, confirmationrequests.SendArgs{})
@@ -78,7 +78,7 @@ func TestAQueuedConfirmationRenewalDoesNotFollowTheContactToANewAddress(t *testi
 	body := testhelper.SiteContactEdit(ctx, t, member, fixtures.SqConfirmerID, fixtures.ContactSqConfirmerAliceID, func(in *siteapi.SiteUpdateContactInput) {
 		in.Email = "changed@example.com"
 	})
-	_, err = member.SiteContactsUpdate(ctx, body, siteapi.SiteContactsUpdateParams{WorkspaceId: workspaceID, ContactId: contactID})
+	_, err = member.SiteContactsUpdate(ctx, body, siteapi.SiteContactsUpdateParams{WorkspaceID: workspaceID, ContactID: contactID})
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, confirmationrequests.SendArgs{})
 	assert.Equal(t, []string{fixtures.ContactSqConfirmerAliceEmail}, testhelper.MailRecipients(env.CustomerMail.Messages()))

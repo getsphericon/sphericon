@@ -19,23 +19,23 @@ func TestSiteSendingDomainsCRUD(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 
 	// Invalid domain is rejected.
 	_, err := c.SiteSendingDomainsCreate(ctx, &siteapi.CreateSendingDomainInput{Domain: "not a domain"},
-		siteapi.SiteSendingDomainsCreateParams{WorkspaceId: workspaceID})
+		siteapi.SiteSendingDomainsCreateParams{WorkspaceID: workspaceID})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 
 	// Create mints a keypair and returns the DNS records to publish.
 	res, err := c.SiteSendingDomainsCreate(ctx, &siteapi.CreateSendingDomainInput{Domain: "Marketing.Example.COM"},
-		siteapi.SiteSendingDomainsCreateParams{WorkspaceId: workspaceID})
+		siteapi.SiteSendingDomainsCreateParams{WorkspaceID: workspaceID})
 	require.NoError(t, err)
 	assert.Equal(t, "marketing.example.com", res.Domain, "domain is normalized")
 	assert.Equal(t, "sphericon", res.DkimSelector, "selector defaults to sphericon")
 	assert.False(t, res.Verified, "a new domain starts unverified")
 	assert.Equal(t, "sphericon._domainkey.marketing.example.com", res.DkimRecord.Host)
 	assert.Contains(t, res.DkimRecord.Value, "v=DKIM1; k=rsa; p=")
-	assert.Equal(t, siteapi.DnsRecordTypeTXT, res.DkimRecord.Type)
+	assert.Equal(t, siteapi.DNSRecordTypeTXT, res.DkimRecord.Type)
 	assert.Equal(t, "_dmarc.marketing.example.com", res.DmarcRecord.Host)
 
 	// The private key is never exposed in any JSON field of the resource.
@@ -52,28 +52,28 @@ func TestSiteSendingDomainsCRUD(t *testing.T) {
 
 	// Adding the same domain again conflicts.
 	_, err = c.SiteSendingDomainsCreate(ctx, &siteapi.CreateSendingDomainInput{Domain: "marketing.example.com"},
-		siteapi.SiteSendingDomainsCreateParams{WorkspaceId: workspaceID})
+		siteapi.SiteSendingDomainsCreateParams{WorkspaceID: workspaceID})
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 
 	// Fetch it back by id.
-	gotRes, err := c.SiteSendingDomainsGet(ctx, siteapi.SiteSendingDomainsGetParams{WorkspaceId: workspaceID, SendingDomainId: res.ID})
+	gotRes, err := c.SiteSendingDomainsGet(ctx, siteapi.SiteSendingDomainsGetParams{WorkspaceID: workspaceID, SendingDomainID: res.ID})
 	require.NoError(t, err)
 	assert.Equal(t, res.ID, gotRes.ID)
 
 	// Verify answers once the DKIM check is done (NXDOMAIN stub → stays unverified).
-	verRes, err := c.SiteSendingDomainsVerify(ctx, siteapi.SiteSendingDomainsVerifyParams{WorkspaceId: workspaceID, SendingDomainId: res.ID})
+	verRes, err := c.SiteSendingDomainsVerify(ctx, siteapi.SiteSendingDomainsVerifyParams{WorkspaceID: workspaceID, SendingDomainID: res.ID})
 	require.NoError(t, err)
 	assert.False(t, verRes.Verified)
 	assert.False(t, verRes.LastCheckedAt.IsNull())
 
 	// Delete; a fetch by id still opens it, an unknown id is a 404.
-	err = c.SiteSendingDomainsDelete(ctx, siteapi.SiteSendingDomainsDeleteParams{WorkspaceId: workspaceID, SendingDomainId: res.ID})
+	err = c.SiteSendingDomainsDelete(ctx, siteapi.SiteSendingDomainsDeleteParams{WorkspaceID: workspaceID, SendingDomainID: res.ID})
 	require.NoError(t, err)
 
-	_, err = c.SiteSendingDomainsGet(ctx, siteapi.SiteSendingDomainsGetParams{WorkspaceId: workspaceID, SendingDomainId: res.ID})
+	_, err = c.SiteSendingDomainsGet(ctx, siteapi.SiteSendingDomainsGetParams{WorkspaceID: workspaceID, SendingDomainID: res.ID})
 	require.NoError(t, err)
 
-	_, err = c.SiteSendingDomainsGet(ctx, siteapi.SiteSendingDomainsGetParams{WorkspaceId: workspaceID, SendingDomainId: testhelper.EID[siteapi.EntityId](999999)})
+	_, err = c.SiteSendingDomainsGet(ctx, siteapi.SiteSendingDomainsGetParams{WorkspaceID: workspaceID, SendingDomainID: testhelper.EID[siteapi.EntityID](999999)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
@@ -82,7 +82,7 @@ func TestSiteSendingDomainsShowALostVerification(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	res, err := c.SiteSendingDomainsGet(t.Context(), siteapi.SiteSendingDomainsGetParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), SendingDomainId: testhelper.EID[siteapi.EntityId](fixtures.SendingDomainLostID),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), SendingDomainID: testhelper.EID[siteapi.EntityID](fixtures.SendingDomainLostID),
 	})
 
 	require.NoError(t, err)
@@ -96,7 +96,7 @@ func TestSiteSendingDomainsListScopedToWorkspace(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 
-	page, err := c.SiteSendingDomainsList(ctx, siteapi.SiteSendingDomainsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	page, err := c.SiteSendingDomainsList(ctx, siteapi.SiteSendingDomainsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 
 	// The list holds Acme's fixture rows, read dynamically (don't hardcode the dataset).
@@ -113,7 +113,7 @@ func TestSiteSendingDomainsListScopedToWorkspace(t *testing.T) {
 func TestSiteSendingDomainsExactMatch(t *testing.T) {
 	c := testhelper.Setup(t).SiteActor(t, fixtures.OwnerJohnEmail)
 	params := siteapi.SiteSendingDomainsListParams{
-		WorkspaceId: acme(),
+		WorkspaceID: acme(),
 		Domain:      siteapi.NewOptString("MAIL.ACME.COM"),
 	}
 	exact, err := c.SiteSendingDomainsList(t.Context(), params)
@@ -129,7 +129,7 @@ func TestSiteSendingDomainsExactMatch(t *testing.T) {
 func TestSiteSendingDomainsFilterVerificationBeforePaging(t *testing.T) {
 	c := testhelper.Setup(t).SiteActor(t, fixtures.OwnerJohnEmail)
 	params := siteapi.SiteSendingDomainsListParams{
-		WorkspaceId: acme(),
+		WorkspaceID: acme(),
 		Search:      siteapi.NewOptString(".ACME.COM"),
 		Verified:    siteapi.NewOptBool(true),
 		PageSize:    siteapi.NewOptInt32(1),
@@ -155,6 +155,6 @@ func TestSiteSendingDomainsRequireMembership(t *testing.T) {
 	// A real, authenticated user with no membership on acme must get 404 — never
 	// another tenant's sending domains.
 	c := env.SiteActor(t, fixtures.OutsiderOscarEmail)
-	_, err := c.SiteSendingDomainsList(ctx, siteapi.SiteSendingDomainsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	_, err := c.SiteSendingDomainsList(ctx, siteapi.SiteSendingDomainsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }

@@ -102,3 +102,15 @@ func TestGenerateRefusesAMalformedMark(t *testing.T) {
 		})
 	}
 }
+
+func TestOgenNameAppliesInitialismsToCamelCaseParts(t *testing.T) {
+	for id, want := range map[string]string{
+		"ServiceHolds_set":           "ServiceHoldsSet",
+		"Automations_dryRunHttpStep": "AutomationsDryRunHTTPStep",
+		"SiteContacts_getById":       "SiteContactsGetByID",
+		"Site_oauthCallback":         "SiteOAuthCallback",
+		"Site_exportURLs":            "SiteExportURLs",
+	} {
+		require.Equal(t, want, scopegen.OgenName(id), id)
+	}
+}

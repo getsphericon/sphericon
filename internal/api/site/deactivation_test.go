@@ -15,7 +15,7 @@ import (
 )
 
 func deactivateParams(workspace, membership int64) siteapi.SiteMembershipsDeactivateParams {
-	return siteapi.SiteMembershipsDeactivateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](workspace), MembershipId: idStr(membership)}
+	return siteapi.SiteMembershipsDeactivateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](workspace), MembershipID: idStr(membership)}
 }
 
 // Deactivating a member (ADR 0318) keeps their Membership, lists it after the active ones and takes
@@ -24,7 +24,7 @@ func TestDeactivatingAMemberTakesTheirAccessAndReactivationReturnsIt(t *testing.
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
-	acme := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	acme := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	before := workspaceIDs(t, mary)
 	require.Contains(t, before, acme)
 
@@ -35,7 +35,7 @@ func TestDeactivatingAMemberTakesTheirAccessAndReactivationReturnsIt(t *testing.
 
 	during := workspaceIDs(t, mary)
 	assert.NotContains(t, during, acme, "the Workspace left their list")
-	_, err = mary.SiteMembershipsList(t.Context(), siteapi.SiteMembershipsListParams{WorkspaceId: acme})
+	_, err = mary.SiteMembershipsList(t.Context(), siteapi.SiteMembershipsListParams{WorkspaceID: acme})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
 	members := acmeMembers(t, owner)
@@ -48,7 +48,7 @@ func TestDeactivatingAMemberTakesTheirAccessAndReactivationReturnsIt(t *testing.
 
 	// A Deactivated member's Role cannot be changed.
 	_, err = owner.SiteMembershipsUpdate(t.Context(), &siteapi.SiteUpdateMembershipInput{Role: siteapi.SiteMembershipRoleAdmin},
-		siteapi.SiteMembershipsUpdateParams{WorkspaceId: acme, MembershipId: idStr(fixtures.AcmeMemberMembershipID)})
+		siteapi.SiteMembershipsUpdateParams{WorkspaceID: acme, MembershipID: idStr(fixtures.AcmeMemberMembershipID)})
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 
 	reactivated, err := owner.SiteMembershipsReactivate(t.Context(), siteapi.SiteMembershipsReactivateParams(deactivateParams(fixtures.AcmeID, fixtures.AcmeMemberMembershipID)))
@@ -66,7 +66,7 @@ func TestDeactivatingAMemberTakesTheirAccessAndReactivationReturnsIt(t *testing.
 func TestDeleteForGoodDeletesADeactivatedMember(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	acme := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	acme := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 
 	// test writes: the Deactivation and Delete for good are the operations under test
 	_, err := owner.SiteMembershipsDeactivate(t.Context(), deactivateParams(fixtures.AcmeID, fixtures.AcmeMemberMembershipID))
@@ -106,11 +106,11 @@ func TestADeactivatedOwnerCountsAsNoOwner(t *testing.T) {
 func TestInvitingADeactivatedMembersAddressIsSkipped(t *testing.T) {
 	env := testhelper.Setup(t)
 	olga := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
-	initech := testhelper.EID[siteapi.EntityId](fixtures.InitechID)
+	initech := testhelper.EID[siteapi.EntityID](fixtures.InitechID)
 
 	res, err := olga.SiteInvitationsCreate(t.Context(),
 		&siteapi.SiteCreateInvitationInput{Emails: []siteapi.SiteInvitationAddress{fixtures.InitechLapsedLouEmail}, Role: siteapi.SiteInvitableRoleMember},
-		siteapi.SiteInvitationsCreateParams{WorkspaceId: initech})
+		siteapi.SiteInvitationsCreateParams{WorkspaceID: initech})
 	require.NoError(t, err)
 	assert.Empty(t, res.Invitations)
 	assert.Equal(t, []siteapi.SiteSkippedInvitation{{Email: fixtures.InitechLapsedLouEmail, Reason: siteapi.SiteInvitationSkipReasonDeactivatedMember}}, res.Skipped)
@@ -127,7 +127,7 @@ func TestUserDeletionDeletesADeactivatedMembership(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	list, err := olga.SiteMembershipsList(t.Context(), siteapi.SiteMembershipsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.InitechID)})
+	list, err := olga.SiteMembershipsList(t.Context(), siteapi.SiteMembershipsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.InitechID)})
 	require.NoError(t, err)
 	emails := lo.Map(list, func(m siteapi.SiteMembershipResource, _ int) siteapi.EmailAddress { return m.Email })
 	assert.NotContains(t, emails, siteapi.EmailAddress(fixtures.InitechLapsedLouEmail))
@@ -137,12 +137,12 @@ func TestUserDeletionDeletesADeactivatedMembership(t *testing.T) {
 func TestAnInvitationSentByADeactivatedMemberStaysValid(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	acme := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	acme := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	// test writes: the Deactivation of the sender is the operation under test
 	_, err := owner.SiteMembershipsDeactivate(t.Context(), deactivateParams(fixtures.AcmeID, fixtures.AcmeAdminMembershipID))
 	require.NoError(t, err)
 
-	items, err := owner.SiteInvitationsList(t.Context(), siteapi.SiteInvitationsListParams{WorkspaceId: acme})
+	items, err := owner.SiteInvitationsList(t.Context(), siteapi.SiteInvitationsListParams{WorkspaceID: acme})
 	require.NoError(t, err)
 	assert.Contains(t, lo.Map(items, func(i siteapi.SiteInvitationResource, _ int) string { return string(i.Email) }), fixtures.InvitationSentByAliceEmail)
 	acceptAnonymously(t, env, fixtures.InvitationSentByAliceToken)

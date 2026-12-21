@@ -39,7 +39,7 @@ func (h *Handlers) SuppressionsList(ctx context.Context, params externalapi.Supp
 
 // SuppressionsGet reads a Suppression that stands by its id.
 func (h *Handlers) SuppressionsGet(ctx context.Context, params externalapi.SuppressionsGetParams) (*externalapi.SuppressionResource, error) {
-	row, err := h.Suppressions.Get(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.SuppressionId))
+	row, err := h.Suppressions.Get(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.SuppressionID))
 	if err != nil {
 		return nil, err
 	}
@@ -83,7 +83,7 @@ func (h *Handlers) UnsubscribesList(ctx context.Context, params externalapi.Unsu
 
 // UnsubscribesGet reads an Unsubscribe by its id.
 func (h *Handlers) UnsubscribesGet(ctx context.Context, params externalapi.UnsubscribesGetParams) (*externalapi.UnsubscribeResource, error) {
-	row, err := h.Unsubscribes.Read(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.UnsubscribeId))
+	row, err := h.Unsubscribes.Read(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.UnsubscribeID))
 	if err != nil {
 		return nil, err
 	}
@@ -111,7 +111,7 @@ func (h *Handlers) ConfirmationsList(ctx context.Context, params externalapi.Con
 
 // ConfirmationsGet reads a Confirmation by its id.
 func (h *Handlers) ConfirmationsGet(ctx context.Context, params externalapi.ConfirmationsGetParams) (*externalapi.ConfirmationResource, error) {
-	row, err := h.Confirmations.Read(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConfirmationId))
+	row, err := h.Confirmations.Read(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConfirmationID))
 	if err != nil {
 		return nil, err
 	}

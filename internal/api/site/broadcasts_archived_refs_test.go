@@ -18,20 +18,20 @@ func TestSiteBroadcastsCreateRefusesAnArchivedSegmentOrIntegration(t *testing.T)
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}
+	workspaceID := siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
 
 	_, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
 		Name:      "retired",
 		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{}),
-		SegmentId: siteapi.NewOptEntityId(idStr(fixtures.SegmentArchivedID)),
+		SegmentID: siteapi.NewOptEntityID(idStr(fixtures.SegmentArchivedID)),
 	}, workspaceID)
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 
 	_, err = c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
 		Name:          "retired",
 		Content:       testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{}),
-		IntegrationId: siteapi.NewOptNilEntityId(idStr(fixtures.IntegrationAcmeArchivedID)),
-		SegmentId:     siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.SegmentAllContactsAcmeID)),
+		IntegrationID: siteapi.NewOptNilEntityID(idStr(fixtures.IntegrationAcmeArchivedID)),
+		SegmentID:     siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.SegmentAllContactsAcmeID)),
 	}, workspaceID)
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 
@@ -45,17 +45,17 @@ func TestSiteBroadcastsUpdateRefusesAnArchivedSegmentOrIntegration(t *testing.T)
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: idStr(fixtures.BroadcastDraftID)}
+	params := siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: idStr(fixtures.BroadcastDraftID)}
 	before := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
 
-	_, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(params.BroadcastId), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
-		in.SegmentId = siteapi.NewNilEntityId(idStr(fixtures.SegmentArchivedID))
+	_, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(params.BroadcastID), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
+		in.SegmentID = siteapi.NewNilEntityID(idStr(fixtures.SegmentArchivedID))
 	}), params)
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/segmentId", "the refusal is placed on segmentId")
 
-	_, err = c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(params.BroadcastId), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
-		in.IntegrationId = siteapi.NewNilEntityId(idStr(fixtures.IntegrationAcmeArchivedID))
+	_, err = c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(params.BroadcastID), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
+		in.IntegrationID = siteapi.NewNilEntityID(idStr(fixtures.IntegrationAcmeArchivedID))
 	}), params)
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 
@@ -64,15 +64,15 @@ func TestSiteBroadcastsUpdateRefusesAnArchivedSegmentOrIntegration(t *testing.T)
 	assert.Equal(t, before.IntegrationID, after.IntegrationID)
 
 	// The draft's Segment is archived after it was chosen: a rename writes it back unchanged.
-	_, err = c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(params.BroadcastId), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
-		in.SegmentId = siteapi.NewNilEntityId(idStr(fixtures.SegmentProPlanID))
+	_, err = c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(params.BroadcastID), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
+		in.SegmentID = siteapi.NewNilEntityID(idStr(fixtures.SegmentProPlanID))
 	}), params)
 	require.NoError(t, err)
-	_, err = c.SiteSegmentsArchive(ctx, siteapi.SiteSegmentsArchiveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), SegmentId: idStr(fixtures.SegmentProPlanID)})
+	_, err = c.SiteSegmentsArchive(ctx, siteapi.SiteSegmentsArchiveParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), SegmentID: idStr(fixtures.SegmentProPlanID)})
 	require.NoError(t, err)
-	renamed, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(params.BroadcastId), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
+	renamed, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(params.BroadcastID), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.Name = "Renamed"
 	}), params)
 	require.NoError(t, err)
-	assert.Equal(t, testhelper.EID[siteapi.EntityId](fixtures.SegmentProPlanID), renamed.SegmentId.Or(testhelper.EID[siteapi.EntityId](0)))
+	assert.Equal(t, testhelper.EID[siteapi.EntityID](fixtures.SegmentProPlanID), renamed.SegmentID.Or(testhelper.EID[siteapi.EntityID](0)))
 }

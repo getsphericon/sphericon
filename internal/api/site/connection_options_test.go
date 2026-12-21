@@ -46,20 +46,20 @@ func TestSiteSenderOptionsRejectsSelectionAfterDependencyChange(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
 	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
-	catalog, err := actor.SiteConnectionsCatalog(ctx, siteapi.SiteConnectionsCatalogParams{WorkspaceId: workspace})
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	catalog, err := actor.SiteConnectionsCatalog(ctx, siteapi.SiteConnectionsCatalogParams{WorkspaceID: workspace})
 	require.NoError(t, err)
 	require.Equal(t, []string{"vonage"}, providerCatalogIDs(catalog))
 	assert.Contains(t, catalog[0].UseSchemas["smsSend"], `"dependsOn": ["region"]`)
 	// test writes: configure an account for the dependent sender setup.
 	account, err := actor.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
-		ProviderId:    "vonage",
+		ProviderID:    "vonage",
 		Name:          "Options fixture",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
 		Sender:        firstSenderOf("vonage", siteapi.IntegrationChannelSMS, siteapi.SiteSenderValues{"region": "east", "from": "EastShop"}),
-	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
+	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
 	require.NoError(t, err)
-	params := siteapi.SiteConnectionsSenderOptionsParams{WorkspaceId: workspace, ConnectionId: account.ID}
+	params := siteapi.SiteConnectionsSenderOptionsParams{WorkspaceID: workspace, ConnectionID: account.ID}
 	east := siteapi.NewOptIntegrationOptionDependencies(siteapi.IntegrationOptionDependencies{"region": "east"})
 	west := siteapi.NewOptIntegrationOptionDependencies(siteapi.IntegrationOptionDependencies{"region": "west"})
 	page, err := actor.SiteConnectionsSenderOptions(ctx, &siteapi.ConnectionOptionsInput{Dependencies: east}, params)
@@ -74,7 +74,7 @@ func TestSiteSenderOptionsRejectsSelectionAfterDependencyChange(t *testing.T) {
 			Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(
 				smsSender("vonage", account.ID, settings),
 			)},
-		}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
+		}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: workspace})
 	}
 	_, err = create(siteapi.SiteSenderValues{"region": "west", "from": "EastShop"})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
@@ -90,15 +90,15 @@ func TestSiteSenderOptionsLookupChecksItsDependencies(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
 	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	// test writes: configure an account for the dependent sender setup.
 	account, err := actor.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
-		ProviderId: "vonage", Name: "Options fixture",
+		ProviderID: "vonage", Name: "Options fixture",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
 		Sender:        firstSenderOf("vonage", siteapi.IntegrationChannelSMS, siteapi.SiteSenderValues{"region": "east", "from": "EastShop"}),
-	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
+	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
 	require.NoError(t, err)
-	params := siteapi.SiteConnectionsSenderOptionsParams{WorkspaceId: workspace, ConnectionId: account.ID}
+	params := siteapi.SiteConnectionsSenderOptionsParams{WorkspaceID: workspace, ConnectionID: account.ID}
 	lookup := func(dependencies siteapi.IntegrationOptionDependencies) error {
 		_, err := actor.SiteConnectionsSenderOptions(ctx, &siteapi.ConnectionOptionsInput{
 			Dependencies: siteapi.NewOptIntegrationOptionDependencies(dependencies),
@@ -117,20 +117,20 @@ func TestSiteSenderIsRefusedByItsUseSchemaNamingTheField(t *testing.T) {
 	env := testhelper.Setup(t)
 	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	// test writes: configure a Vonage account for its sender.
 	account, err := actor.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
-		ProviderId: "vonage", Name: "Sender fixture",
+		ProviderID: "vonage", Name: "Sender fixture",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
 		Sender:        smsFirstSender("vonage"),
-	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
+	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
 	require.NoError(t, err)
 	create := func(settings siteapi.SiteSenderValues) (*siteapi.SiteIntegrationResource, error) {
 		return actor.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
 			Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(
 				smsSender("vonage", account.ID, settings),
 			)},
-		}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
+		}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: workspace})
 	}
 	// test writes: a sender the schema refuses, then one it takes.
 	_, err = create(siteapi.SiteSenderValues{"from": "has!"})

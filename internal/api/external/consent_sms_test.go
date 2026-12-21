@@ -185,9 +185,9 @@ func TestABatchUpsertRecordsSMSConsentFromItsItems(t *testing.T) {
 	})
 
 	out, err := c.ContactsBatchUpsert(t.Context(), &externalapi.UpsertContactsInput{Contacts: []externalapi.UpsertContactInput{
-		{Email: externalapi.NewOptNilEmailAddress("sms-yes@example.com"), Phone: externalapi.NewOptNilString("+14155550830"), SmsConsent: evidence},
+		{Email: externalapi.NewOptNilEmailAddress("sms-yes@example.com"), Phone: externalapi.NewOptNilString("+14155550830"), SMSConsent: evidence},
 		{Email: externalapi.NewOptNilEmailAddress("sms-none@example.com"), Phone: externalapi.NewOptNilString("+14155550831")},
-		{Email: externalapi.NewOptNilEmailAddress("sms-nophone@example.com"), SmsConsent: evidence},
+		{Email: externalapi.NewOptNilEmailAddress("sms-nophone@example.com"), SMSConsent: evidence},
 	}}, externalapi.ContactsBatchUpsertParams{})
 
 	require.NoError(t, err)

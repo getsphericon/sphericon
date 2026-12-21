@@ -19,7 +19,7 @@ func TestSiteDataSourcesReportsQuietInputsAlongsideRecentDelivery(t *testing.T) 
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 	ctx := t.Context()
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteEventSourcesAddInputParams{WorkspaceId: acme(), Platform: "segment"}
+	params := siteapi.SiteEventSourcesAddInputParams{WorkspaceID: acme(), Platform: "segment"}
 	// test writes: the summary must follow live deliveries, pausing and archiving as they happen.
 	const body = `{"type":"track","anonymousId":"a","event":"Viewed pricing","messageId":"summary"}`
 	quiet, err := owner.SiteEventSourcesAddInput(ctx, &siteapi.SiteCreateEventSourceInput{Name: "Quiet"}, params)
@@ -32,7 +32,7 @@ func TestSiteDataSourcesReportsQuietInputsAlongsideRecentDelivery(t *testing.T) 
 	paused, err := owner.SiteEventSourcesAddInput(ctx, &siteapi.SiteCreateEventSourceInput{Name: "Paused"}, params)
 	require.NoError(t, err)
 	require.NoError(t, owner.SiteEventSourcesDisable(ctx, siteapi.SiteEventSourcesDisableParams{
-		WorkspaceId: acme(), InputId: paused.Resource.InputId,
+		WorkspaceID: acme(), InputID: paused.Resource.InputID,
 	}))
 
 	latest := clock.Now()
@@ -42,14 +42,14 @@ func TestSiteDataSourcesReportsQuietInputsAlongsideRecentDelivery(t *testing.T) 
 	require.NoError(t, err)
 	postEventSourceInput(t, env, archived.Key, body, http.StatusOK)
 	require.NoError(t, owner.SiteEventSourcesArchive(ctx, siteapi.SiteEventSourcesArchiveParams{
-		WorkspaceId: acme(), InputId: archived.Resource.InputId,
+		WorkspaceID: acme(), InputID: archived.Resource.InputID,
 	}))
 
 	read := func() siteapi.SiteDataSourceSummary {
 		t.Helper()
-		rows, err := owner.SiteDataSourcesList(ctx, siteapi.SiteDataSourcesListParams{WorkspaceId: acme()})
+		rows, err := owner.SiteDataSourcesList(ctx, siteapi.SiteDataSourcesListParams{WorkspaceID: acme()})
 		require.NoError(t, err)
-		result := lo.Filter(rows, func(s siteapi.SiteDataSourceSummary, _ int) bool { return s.ProviderId == "segment" })
+		result := lo.Filter(rows, func(s siteapi.SiteDataSourceSummary, _ int) bool { return s.ProviderID == "segment" })
 		require.Equal(t, []string{"segment"}, lo.Map(result, dataSourceProviderID))
 		return result[0]
 	}
@@ -60,9 +60,9 @@ func TestSiteDataSourcesReportsQuietInputsAlongsideRecentDelivery(t *testing.T) 
 	assert.False(t, summary.Disabled)
 	assert.WithinDuration(t, latest, time.Time(summary.LastActivityAt.Value), 0)
 
-	for _, inputID := range []siteapi.EntityId{healthy.Resource.InputId, quiet.Resource.InputId} {
+	for _, inputID := range []siteapi.EntityID{healthy.Resource.InputID, quiet.Resource.InputID} {
 		require.NoError(t, owner.SiteEventSourcesDisable(ctx, siteapi.SiteEventSourcesDisableParams{
-			WorkspaceId: acme(), InputId: inputID,
+			WorkspaceID: acme(), InputID: inputID,
 		}))
 	}
 	summary = read()
@@ -75,12 +75,12 @@ func TestSiteDataSourcesReportsQuietInputsAlongsideRecentDelivery(t *testing.T) 
 func TestSiteDataSourcesCountsStalledInputsAfterTheQuietNoticeExpires(t *testing.T) {
 	env := testhelper.SetupAtFixturesNow(t)
 	owner := env.SiteActor(t, fixtures.HushedOwnerEmail)
-	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.HushedID)
+	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.HushedID)
 
-	rows, err := owner.SiteDataSourcesList(t.Context(), siteapi.SiteDataSourcesListParams{WorkspaceId: workspaceID})
+	rows, err := owner.SiteDataSourcesList(t.Context(), siteapi.SiteDataSourcesListParams{WorkspaceID: workspaceID})
 
 	require.NoError(t, err)
-	segment, found := lo.Find(rows, func(s siteapi.SiteDataSourceSummary) bool { return s.ProviderId == "segment" })
+	segment, found := lo.Find(rows, func(s siteapi.SiteDataSourceSummary) bool { return s.ProviderID == "segment" })
 	require.True(t, found)
 	assert.EqualValues(t, 3, segment.ConnectionCount)
 	assert.EqualValues(t, 3, segment.EnabledCount)
@@ -89,5 +89,5 @@ func TestSiteDataSourcesCountsStalledInputsAfterTheQuietNoticeExpires(t *testing
 }
 
 func dataSourceProviderID(summary siteapi.SiteDataSourceSummary, _ int) string {
-	return summary.ProviderId
+	return summary.ProviderID
 }

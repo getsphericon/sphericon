@@ -67,7 +67,7 @@ func trackingOn(t *testing.T, c *externalapi.Client, contactID int64, channel ex
 func activity(t *testing.T, env *testhelper.TestEnv, contactID int64, action string) []siteapi.SiteEventResource {
 	t.Helper()
 	list, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](contactID)), Action: siteapi.NewOptString(action),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ContactID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](contactID)), Action: siteapi.NewOptString(action),
 	})
 	require.NoError(t, err)
 	return list.Items
@@ -212,7 +212,7 @@ func TestABatchUpsertRecordsTheTrackingConsentOfItsItems(t *testing.T) {
 	statuses := lo.Map(out.Results, func(r externalapi.ContactBatchItemResult, _ int) externalapi.ContactBatchStatus { return r.Status })
 	assert.Equal(t, []externalapi.ContactBatchStatus{externalapi.ContactBatchStatusCreated, externalapi.ContactBatchStatusFailed}, statuses)
 	assert.Equal(t, "the contact has no email", out.Results[1].Error.Value.Detail.Or(""))
-	read := emailTracking(t, c, testhelper.Key(out.Results[0].ContactId.Value))
+	read := emailTracking(t, c, testhelper.Key(out.Results[0].ContactID.Value))
 	assert.Equal(t, externalapi.EngagementTrackingReadingDenied, read.State)
 	assert.Equal(t, externalapi.EngagementTrackingProvenanceImported, read.Provenance.Value)
 }
@@ -320,7 +320,7 @@ func TestAnOlderObservationOfTheStandingStateOnlyJoinsTheHistory(t *testing.T) {
 func eventsOfAddress(t *testing.T, env *testhelper.TestEnv, address string) []siteapi.SiteEventResource {
 	t.Helper()
 	list, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), Email: siteapi.NewOptString(address),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), Email: siteapi.NewOptString(address),
 	})
 	require.NoError(t, err)
 	return list.Items

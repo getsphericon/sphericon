@@ -17,7 +17,7 @@ import (
 )
 
 // uploadedTo is the Image an upload of file to the Workspace ws's image library answers with.
-func uploadedTo(t *testing.T, client *siteapi.Client, ws siteapi.EntityId, file []byte) *siteapi.SiteImage {
+func uploadedTo(t *testing.T, client *siteapi.Client, ws siteapi.EntityID, file []byte) *siteapi.SiteImage {
 	t.Helper()
 	img, err := uploadImageTo(t, client, ws, file)
 	require.NoError(t, err)
@@ -43,8 +43,8 @@ func TestAnUploadIsAddressedOnTheWorkspacesTrackingDomain(t *testing.T) {
 	env := testhelper.Setup(t)
 	file := pngFile(t, 2, 2)
 
-	umbrella := uploadedTo(t, uploader(t, env, fixtures.SecondFactorSamEmail), testhelper.EID[siteapi.EntityId](fixtures.UmbrellaID), file)
-	acme := uploadedTo(t, uploader(t, env, fixtures.OwnerJohnEmail), testhelper.EID[siteapi.EntityId](fixtures.AcmeID), file)
+	umbrella := uploadedTo(t, uploader(t, env, fixtures.SecondFactorSamEmail), testhelper.EID[siteapi.EntityID](fixtures.UmbrellaID), file)
+	acme := uploadedTo(t, uploader(t, env, fixtures.OwnerJohnEmail), testhelper.EID[siteapi.EntityID](fixtures.AcmeID), file)
 	onTrackingDomain := fetch(t, env, umbrella.URL)
 
 	assert.Regexp(t, `^https://`+regexp.QuoteMeta(fixtures.TrackingDomainServingHost)+`/media/[0-9a-f]{32}\.png$`, umbrella.URL)
@@ -64,7 +64,7 @@ func TestAnUploadIsAddressedOnTheMediaOrigin(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.MediaURL = mediaOrigin }))
 	file := pngFile(t, 2, 2)
 
-	img := uploadedTo(t, uploader(t, env, fixtures.SecondFactorSamEmail), testhelper.EID[siteapi.EntityId](fixtures.UmbrellaID), file)
+	img := uploadedTo(t, uploader(t, env, fixtures.SecondFactorSamEmail), testhelper.EID[siteapi.EntityID](fixtures.UmbrellaID), file)
 	key := keyOf(t, img.URL)
 	onApp := fetch(t, env, onAppRoute(env, key))
 
@@ -82,12 +82,12 @@ func TestAnAddressIssuedBeforeTheBaseChangesKeepsServing(t *testing.T) {
 	env := testhelper.Setup(t)
 	sam := uploader(t, env, fixtures.SecondFactorSamEmail)
 	file := pngFile(t, 2, 2)
-	before := uploadedTo(t, sam, testhelper.EID[siteapi.EntityId](fixtures.UmbrellaID), file)
+	before := uploadedTo(t, sam, testhelper.EID[siteapi.EntityID](fixtures.UmbrellaID), file)
 
 	err := sam.SiteTrackingDomainsRemove(t.Context(), siteapi.SiteTrackingDomainsRemoveParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.UmbrellaID), TrackingDomainId: testhelper.EID[siteapi.EntityId](fixtures.TrackingDomainServingID)})
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.UmbrellaID), TrackingDomainID: testhelper.EID[siteapi.EntityID](fixtures.TrackingDomainServingID)})
 	require.NoError(t, err)
-	after := uploadedTo(t, sam, testhelper.EID[siteapi.EntityId](fixtures.UmbrellaID), pngFile(t, 2, 2))
+	after := uploadedTo(t, sam, testhelper.EID[siteapi.EntityID](fixtures.UmbrellaID), pngFile(t, 2, 2))
 	onItsHost := fetch(t, env, before.URL)
 	onApp := fetch(t, env, onAppRoute(env, keyOf(t, before.URL)))
 

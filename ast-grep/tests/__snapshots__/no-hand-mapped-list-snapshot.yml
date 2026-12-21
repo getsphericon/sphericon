@@ -30,7 +30,7 @@ snapshots:
         style: secondary
         start: 202
         end: 274
-  "func list(tokens []*ent.ApiToken) []siteapi.SiteApiTokenResource {\n\titems := make([]siteapi.SiteApiTokenResource, len(tokens))\n\tfor i, t := range tokens {\n\t\titems[i] = mapper.TokenToResource(t)\n\t}\n\treturn items\n}\n":
+  "func list(tokens []*ent.ApiToken) []siteapi.SiteAPITokenResource {\n\titems := make([]siteapi.SiteAPITokenResource, len(tokens))\n\tfor i, t := range tokens {\n\t\titems[i] = mapper.TokenToResource(t)\n\t}\n\treturn items\n}\n":
     labels:
       - source: items[i] = mapper.TokenToResource(t)
         style: primary
@@ -43,7 +43,7 @@ snapshots:
         style: secondary
         start: 128
         end: 196
-  "func list(tokens []*ent.ApiToken) []siteapi.SiteApiTokenResource {\n\tvar items []siteapi.SiteApiTokenResource\n\tfor _, t := range tokens {\n\t\titems = append(items, mapper.TokenToResource(t))\n\t}\n\treturn items\n}\n":
+  "func list(tokens []*ent.ApiToken) []siteapi.SiteAPITokenResource {\n\tvar items []siteapi.SiteAPITokenResource\n\tfor _, t := range tokens {\n\t\titems = append(items, mapper.TokenToResource(t))\n\t}\n\treturn items\n}\n":
     labels:
       - source: items = append(items, mapper.TokenToResource(t))
         style: primary

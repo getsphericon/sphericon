@@ -378,12 +378,12 @@ type Converter interface {
 	// A Topic with the Automations and Broadcasts that belong to it; a write's answer lists none.
 	// goverter:autoMap Topic
 	TopicToResource(source topicreading.Listed) siteapi.SiteTopicResource
-	TokenToResource(source *ent.ApiToken) siteapi.SiteApiTokenResource
+	TokenToResource(source *ent.ApiToken) siteapi.SiteAPITokenResource
 	// goverter:useEmptyOnNil:slice
-	TokensToResources(source []*ent.ApiToken) []siteapi.SiteApiTokenResource
+	TokensToResources(source []*ent.ApiToken) []siteapi.SiteAPITokenResource
 	// An Agent connection is an API token read with its Membership and that Membership's User loaded
 	// (apitokens.Module.AgentConnections); the User is who it belongs to.
-	// goverter:map Edges.Membership.UserID UserId
+	// goverter:map Edges.Membership.UserID UserID
 	// goverter:map Edges.Membership.Edges.User.Name UserName
 	// goverter:map Edges.Membership.Edges.User.Email UserEmail
 	AgentConnectionToResource(source *ent.ApiToken) siteapi.SiteAgentConnectionResource
@@ -391,7 +391,7 @@ type Converter interface {
 	AgentConnectionsToResources(source []*ent.ApiToken) []siteapi.SiteAgentConnectionResource
 	// A Personal token is an API token read with its Membership and that Membership's User loaded
 	// (apitokens.Module.PersonalTokens, MintPersonal); the User is who it belongs to.
-	// goverter:map Edges.Membership.UserID UserId
+	// goverter:map Edges.Membership.UserID UserID
 	// goverter:map Edges.Membership.Edges.User.Name UserName
 	// goverter:map Edges.Membership.Edges.User.Email UserEmail
 	PersonalTokenToResource(source *ent.ApiToken) siteapi.SitePersonalTokenResource
@@ -420,9 +420,9 @@ type Converter interface {
 	// goverter:map Membership Permissions | membershipPermissions
 	// goverter:map Membership AccountLinkAvailable | accountLinkAvailable
 	// goverter:map Summary.Workspace SupportEmail | supportEmail
-	// goverter:map McpUrl | mcpURL
-	// goverter:map TrackerUrl | trackerURL
-	// goverter:map FormUrl | formURL
+	// goverter:map McpURL | mcpURL
+	// goverter:map TrackerURL | trackerURL
+	// goverter:map FormURL | formURL
 	// goverter:map ImageUploadAvailable | imageUploadAvailable
 	// goverter:map Summary.TrackingTarget TrackingTarget | optNonZeroString
 	// goverter:map Summary.ShortLinkLength ShortLinkLength | github.com/getsphericon/sphericon/internal/kernel/narrow:Int32
@@ -516,7 +516,7 @@ type Converter interface {
 	AnalyticsEmailReportToResource(source *analyticsreport.EmailReport) *siteapi.SiteAnalyticsEmailReport
 	// goverter:useEmptyOnNil:slice
 	// goverter:map Series Timeseries
-	AnalyticsSMSToResource(source *analyticsreport.SMSReport) *siteapi.SiteAnalyticsSmsReport
+	AnalyticsSMSToResource(source *analyticsreport.SMSReport) *siteapi.SiteAnalyticsSMSReport
 	// goverter:useEmptyOnNil:slice
 	// goverter:map Series Timeseries
 	AnalyticsTelegramToResource(source *analyticsreport.TelegramReport) *siteapi.SiteAnalyticsTelegramReport
@@ -525,14 +525,13 @@ type Converter interface {
 	AnalyticsEmailPeriodToResource(source analyticsreport.EmailPeriod) siteapi.SiteAnalyticsEmailPeriod
 	// goverter:autoMap ChannelPeriod
 	// goverter:useEmptyOnNil:slice
-	AnalyticsSMSPeriodToResource(source analyticsreport.SMSPeriod) siteapi.SiteAnalyticsSmsPeriod
+	AnalyticsSMSPeriodToResource(source analyticsreport.SMSPeriod) siteapi.SiteAnalyticsSMSPeriod
 	// goverter:autoMap ChannelPeriod
 	AnalyticsTelegramPeriodToResource(source analyticsreport.TelegramPeriod) siteapi.SiteAnalyticsTelegramPeriod
 	// goverter:map Deliverability.Window WindowHours | windowHours
 	// goverter:map Deliverability.Domains Domains
 	// goverter:useEmptyOnNil:slice
 	AnalyticsDeliverabilityReportToResource(source analyticsreport.DeliverabilityReport) siteapi.SiteAnalyticsDeliverabilityReport
-	// goverter:map SendingDomainID SendingDomainId
 	// goverter:map Complaint ComplaintRate
 	// goverter:map Bounce BounceRate
 	// goverter:map SenderRejection SenderRejectionRate
@@ -558,7 +557,7 @@ type Converter interface {
 	TrackingCallToResource(source trackingcall.Call) siteapi.SiteTrackingCall
 	// goverter:map CreatedAt ReceivedAt
 	// goverter:map Payload Payload | jsonObject
-	// goverter:map EventSourceInputID InputId | optEntityID
+	// goverter:map EventSourceInputID InputID | optEntityID
 	TrackingAttempt(source *ent.TrackingAttempt) siteapi.SiteTrackingAttempt
 	// goverter:useEmptyOnNil:slice
 	LiveEventsListPage(source pagination.Page[*ent.TrackingAttempt]) *siteapi.SiteLiveEventsListOK
@@ -610,7 +609,7 @@ type Converter interface {
 	// An entry of the Event log: the Event's own fields, and what its row names as the Event log
 	// resolved it.
 	// goverter:autoMap Event
-	// goverter:map Event.ContactID ContactId | nilEntityID
+	// goverter:map Event.ContactID ContactID | nilEntityID
 	// goverter:map Event Properties | eventProperties
 	// goverter:map Event Channel | eventChannel
 	// goverter:map Event System | eventSystem
@@ -630,7 +629,7 @@ type Converter interface {
 	// goverter:map Channel | automationEmailFiguresChannel
 	AutomationEmailFiguresToResource(source automations.ChannelFigures) siteapi.AutomationEmailFigures
 	// goverter:map Channel | automationSmsFiguresChannel
-	AutomationSmsFiguresToResource(source automations.ChannelFigures) siteapi.AutomationSmsFigures
+	AutomationSmsFiguresToResource(source automations.ChannelFigures) siteapi.AutomationSMSFigures
 	// goverter:map Channel | automationTelegramFiguresChannel
 	AutomationTelegramFiguresToResource(source automations.ChannelFigures) siteapi.AutomationTelegramFigures
 	// goverter:autoMap StepFigures
@@ -674,7 +673,7 @@ type Converter interface {
 	// The Telegram content of a Telegram Broadcast, which its resource carries.
 	TelegramBroadcastContentToResource(source *ent.Broadcast) siteapi.SiteTelegramBroadcastContent
 	// The SMS content of an SMS Broadcast, which its resource carries.
-	SmsBroadcastContentToResource(source *ent.Broadcast) siteapi.SiteSmsBroadcastContent
+	SmsBroadcastContentToResource(source *ent.Broadcast) siteapi.SiteSMSBroadcastContent
 
 	// The delivery figures every Channel reports of a Broadcast. The rates are ratios in [0,1].
 	// goverter:map Recipients RecipientsTotal
@@ -711,7 +710,7 @@ type Converter interface {
 	// goverter:map Broadcast Schedule | nilSchedule
 	// goverter:map . Stats | smsBroadcastStats
 	// goverter:map Progress | nilBroadcastProgress
-	SmsBroadcastToResource(source broadcasts.View) siteapi.SiteSmsBroadcastResource
+	SmsBroadcastToResource(source broadcasts.View) siteapi.SiteSMSBroadcastResource
 	// An SMS Broadcast's figures: those every Channel reports, the deliveries with their rate and the
 	// sends a Sending window judged by a single zone, which SMS always reports, and what it earned.
 	// goverter:autoMap Figures
@@ -733,7 +732,7 @@ type Converter interface {
 	// goverter:autoMap Due
 	// goverter:map Earned.Revenue Revenue
 	// goverter:map Earned.RevenuePerRecipient RevenuePerRecipient
-	SmsBroadcastFiguresToResource(source broadcasts.DetailFigures) siteapi.SiteSmsBroadcastFigures
+	SmsBroadcastFiguresToResource(source broadcasts.DetailFigures) siteapi.SiteSMSBroadcastFigures
 	// A Telegram Broadcast as Telegram's own endpoints answer it (ADR 0210), as SMS's.
 	// goverter:autoMap Broadcast
 	// goverter:map Broadcast Content
@@ -850,7 +849,7 @@ type Converter interface {
 	// goverter:map HoldReason | noHold
 	// goverter:map Automation PublicationDecision | automationPublicationDecision
 	AutomationDeactivatedToResource(source automations.Deactivated) (siteapi.SiteAutomationResource, error)
-	// goverter:map Step StepId
+	// goverter:map Step StepID
 	AutomationStepWarningsToResource(source automations.StepWarnings) siteapi.AutomationStepWarnings
 	// goverter:useEmptyOnNil:slice
 	AutomationStepsWarningsToResource(source []automations.StepWarnings) []siteapi.AutomationStepWarnings
@@ -887,21 +886,18 @@ type Converter interface {
 	// goverter:enum:transform value
 	AutomationWarningSetting(source automations.WarningSetting) siteapi.AutomationWarningSetting
 	// goverter:map Setting | structuralWarningSetting
-	// goverter:map StepID StepId | optStepID
+	// goverter:map StepID StepID | optStepID
 	AutomationStructuralWarningToResource(source automations.StructuralWarning) siteapi.AutomationStructuralWarning
 	// goverter:useEmptyOnNil:slice
 	AutomationStructuralWarningsToResources(source []automations.StructuralWarning) []siteapi.AutomationStructuralWarning
 	// goverter:map Steps | automationStepViews
 	AutomationPathToResource(source automations.PathView) (siteapi.AutomationPath, error)
 	// The arms of a Step, the module's masked view of each kind, which automationStepViews wraps.
-	// goverter:map IntegrationID IntegrationId
 	EmailStepToResource(source automations.EmailView) siteapi.EmailStep
-	// goverter:map IntegrationID IntegrationId
 	// An unsubscribe button or an image the Step has none of reads empty (ADR 0206).
 	// goverter:useZeroValueOnPointerInconsistency
 	TelegramStepToResource(source automations.TelegramView) siteapi.TelegramStep
-	// goverter:map IntegrationID IntegrationId
-	SmsStepToResource(source automations.SMSView) siteapi.SmsStep
+	SmsStepToResource(source automations.SMSView) siteapi.SMSStep
 	WaitStepToResource(source automations.WaitView) siteapi.WaitStep
 	WaitUntilStepToResource(source automations.WaitUntilView) (siteapi.WaitUntilStep, error)
 	// goverter:map . Form | waitUntilTimeOfDayForm
@@ -914,7 +910,7 @@ type Converter interface {
 	// The URL and the signing secret are never read back: they read blank (ADR 0206).
 	// goverter:map URL | blank
 	// goverter:map Secret | blank
-	HttpStepToResource(source automations.HTTPView) siteapi.HttpStep
+	HttpStepToResource(source automations.HTTPView) siteapi.HTTPStep
 	EndStepToResource(source automations.EndView) siteapi.EndStep
 	EnrollStepToResource(source automations.EnrollView) siteapi.EnrollStep
 	BranchStepToResource(source automations.BranchView) (siteapi.BranchStep, error)
@@ -935,17 +931,16 @@ type Converter interface {
 	SplitPathToResource(source automations.SplitPathView) (siteapi.SplitPath, error)
 	// A header's value is never read back: it reads blank (ADR 0206).
 	// goverter:map Value | blank
-	AutomationHttpHeaderToResource(source automations.HeaderName) siteapi.AutomationHttpHeader
+	AutomationHttpHeaderToResource(source automations.HeaderName) siteapi.AutomationHTTPHeader
 	TelegramButtonToResource(source telegram.Button) siteapi.TelegramButton
 
-	// goverter:map ProviderID ProviderId
 	// goverter:map LastOrderConflictAt | optTimestamp
 	ConnectionToResource(source *ent.Connection) siteapi.ConnectionResource
 
 	// goverter:autoMap Connection
-	// goverter:map Connection.ProviderID ProviderId
+	// goverter:map Connection.ProviderID ProviderID
 	// goverter:map Connection.LastOrderConflictAt LastOrderConflictAt | optTimestamp
-	// goverter:map OAuthMetadata OauthMetadata | optConnectionOAuthMetadata
+	// goverter:map OAuthMetadata OAuthMetadata | optConnectionOAuthMetadata
 	ConnectionDetailsToResource(source connections.Details) siteapi.ConnectionDetails
 	// goverter:useEmptyOnNil:slice
 	ConnectionOAuthMetadataToResource(source *connections.OAuthMetadata) siteapi.ConnectionOAuthMetadata
@@ -1010,7 +1005,7 @@ type Converter interface {
 	// goverter:map Maturity | optProviderMaturity
 	// goverter:map Unsupported | optProviderUnsupported
 	// goverter:map . EventSourcePaths | eventSourcePaths
-	// goverter:map IconURL IconUrl | optNonZeroString
+	// goverter:map IconURL IconURL | optNonZeroString
 	// goverter:map SetupInstructions SetupInstructions | optNonZeroString
 	// goverter:map EventSourceSetup | optEventSourceSetup
 	// goverter:map CanAddEventSourceInput CanAddEventSourceInput | optTrue
@@ -1022,14 +1017,14 @@ type Converter interface {
 	ProviderCatalogToResources(source []providercatalog.Entry) []siteapi.SiteProviderCatalogEntry
 
 	// goverter:useEmptyOnNil:slice
-	// goverter:map ProviderID ProviderId | providerIDOut
+	// goverter:map ProviderID ProviderID | providerIDOut
 	// goverter:map Totals.ConnectionCount ConnectionCount
 	// goverter:map Totals.EnabledCount EnabledCount
 	// goverter:map Totals.AttentionCount AttentionCount
 	// goverter:map Totals.Disabled Disabled
 	// goverter:map Totals.LastActivityAt LastActivityAt
 	DataSourceToResource(source datasources.Summary) siteapi.SiteDataSourceSummary
-	// goverter:map ConnectionID ConnectionId | EntityID
+	// goverter:map ConnectionID ConnectionID | EntityID
 	StoreActivityToResource(source connections.StoreActivity) siteapi.SiteStoreActivity
 	// goverter:useEmptyOnNil:slice
 	DataSourcesToResources(source []datasources.Summary) []siteapi.SiteDataSourceSummary
@@ -1075,7 +1070,7 @@ type Converter interface {
 	IdentityToResource(source *ent.UserIdentity) siteapi.SiteLinkedIdentity
 	// goverter:useEmptyOnNil:slice
 	IdentitiesToResources(source []*ent.UserIdentity) []siteapi.SiteLinkedIdentity
-	// goverter:map ContactID ContactId | nilEntityID
+	// goverter:map ContactID ContactID | nilEntityID
 	SuppressionToResource(source *ent.Suppression) siteapi.SiteSuppressionResource
 	// goverter:useEmptyOnNil:slice
 	SuppressionsToResources(source []*ent.Suppression) []siteapi.SiteSuppressionResource
@@ -1168,7 +1163,7 @@ type Converter interface {
 	BindingToResource(source integrations.Chat) siteapi.SiteBindingResource
 	// goverter:useEmptyOnNil:slice
 	BindingsToResources(source []integrations.Chat) []siteapi.SiteBindingResource
-	SmsConsentToResource(source confirmations.ContactSMS) siteapi.SmsConsent
+	SmsConsentToResource(source confirmations.ContactSMS) siteapi.SMSConsent
 	// The Engagement tracking consent of a Destination (ADR 0120), and what an observation did.
 	EngagementTrackingConsentToResource(source engagementtracking.Consent) siteapi.EngagementTrackingConsent
 	EngagementTrackingRecordedToResource(source engagementtracking.Recorded) siteapi.EngagementTrackingObservationResult
@@ -1209,12 +1204,12 @@ type Converter interface {
 	// goverter:enum:transform value
 	EngagementTrackingOutcomeToResource(source engagementtracking.Outcome) siteapi.EngagementTrackingOutcome
 	OutsideWindowToResource(source broadcasts.OutsideWindow) siteapi.SiteSendingWindowForecast
-	SmsLengthLimitToResource(source sms.Limit) siteapi.SiteSmsLengthLimit
-	SmsOptOutToResource(source *confirmations.SMSOptOut) siteapi.SmsOptOut
+	SmsLengthLimitToResource(source sms.Limit) siteapi.SiteSMSLengthLimit
+	SmsOptOutToResource(source *confirmations.SMSOptOut) siteapi.SMSOptOut
 	// goverter:enum:transform value
 	OptOutViaToResource(source unsubscribevia.Via) siteapi.OptOutVia
 	// goverter:map CreatedAt ConfirmedAt
-	SmsConfirmationToResource(source *ent.Confirmation) siteapi.SmsConfirmation
+	SmsConfirmationToResource(source *ent.Confirmation) siteapi.SMSConfirmation
 	// goverter:enum:transform value
 	ConfirmationProvenanceToResource(source provenance.Confirmation) siteapi.ConfirmationProvenance
 	TagToResource(source *ent.Tag) siteapi.SiteTagResource
@@ -1227,22 +1222,20 @@ type Converter interface {
 	// text only for a failed send.
 	// goverter:map . DeliveryState | transactionalDeliveryState
 	// goverter:map . Error | transactionalError
-	// goverter:map TemplateID TemplateId | nilEntityID
+	// goverter:map TemplateID TemplateID | nilEntityID
 	TransactionalMessageToResource(source *ent.OutboundMessage) siteapi.SiteTransactionalEmailResource
 	// goverter:useEmptyOnNil:slice
 	TransactionalMessagesToResources(source []*ent.OutboundMessage) []siteapi.SiteTransactionalEmailResource
 
 	// A Captured message names its From as the contract does, and the nullable parts as null.
 	// goverter:map FromEmail From
-	// goverter:map IntegrationID IntegrationId
-	// goverter:map OutboundMessageID OutboundMessageId | nilEntityID
+	// goverter:map OutboundMessageID OutboundMessageID | nilEntityID
 	// goverter:map FromName FromName | github.com/getsphericon/sphericon/gen/site:NewNilStringFromPtr
 	// goverter:map . SendingSource | capturedMessageSendingSource
 	CapturedMessageToResource(source *ent.CapturedMessage) siteapi.SiteCapturedMessageResource
 	// The list leaves the content out.
 	// goverter:map FromEmail From
-	// goverter:map IntegrationID IntegrationId
-	// goverter:map OutboundMessageID OutboundMessageId | nilEntityID
+	// goverter:map OutboundMessageID OutboundMessageID | nilEntityID
 	// goverter:map FromName FromName | github.com/getsphericon/sphericon/gen/site:NewNilStringFromPtr
 	// goverter:map . SendingSource | capturedMessageSendingSource
 	CapturedMessageToSummary(source *ent.CapturedMessage) siteapi.SiteCapturedMessageSummary
@@ -1299,7 +1292,7 @@ type Converter interface {
 	RuleVersionToResource(source *ent.RuleVersion) (siteapi.SiteRuleVersion, error)
 
 	// The store names the Event's source id; the contract says whose it is.
-	// goverter:map SourceID EventSourceId
+	// goverter:map SourceID EventSourceID
 	RuleFiringToResource(source *ent.RuleFiring) siteapi.RuleFiringResource
 	// goverter:useEmptyOnNil:slice
 	RuleFiringsToResources(source []*ent.RuleFiring) []siteapi.RuleFiringResource
@@ -1313,17 +1306,14 @@ type Converter interface {
 	// goverter:map . HTTP | enrollmentHTTP
 	// goverter:map . Timeline | enrollmentTimeline
 	EnrollmentToResource(source *ent.AutomationRun) siteapi.EnrollmentResource
-	// goverter:map StepID StepId
-	// goverter:map PathID PathId
-	// goverter:map HTTPStatus HttpStatus | timelineHTTPStatus
+	// goverter:map HTTPStatus HTTPStatus | timelineHTTPStatus
 	// goverter:map BranchOutcomes | timelineBranchOutcomes
 	// goverter:map WentOn | optWentOn
 	// goverter:map Outcome | optStepOutcome
 	// goverter:map MessageState | optStepMessageState
 	// goverter:map SkipReason | optStepSkipReason
-	// goverter:map HTTPFailure HttpFailure | optHTTPFailure
+	// goverter:map HTTPFailure HTTPFailure | optHTTPFailure
 	// goverter:map EntryVerdict | optEntryVerdict
-	// goverter:map TargetAutomationID TargetAutomationId
 	// goverter:map RecipientIDs RecipientIds
 	// goverter:map FieldValue | keptBody
 	TimelineStepToResource(source automations.TimelineStep) siteapi.EnrollmentTimelineStep
@@ -1332,10 +1322,6 @@ type Converter interface {
 	PathPreviewToResource(source automations.PathPreviewResult) siteapi.PathPreviewResult
 	// goverter:useEmptyOnNil:slice
 	PreviewStepsToResources(source []automations.PathPreviewStep) []siteapi.PathPreviewStep
-	// goverter:map StepID StepId
-	// goverter:map PathID PathId
-	// goverter:map HTTPHost HttpHost
-	// goverter:map TargetAutomationID TargetAutomationId
 	// goverter:map RecipientIDs RecipientIds
 	// goverter:map FieldValue | keptBody
 	// goverter:map BranchOutcomes | previewBranchOutcomes
@@ -1360,7 +1346,6 @@ type Converter interface {
 	StepOutcomeToResource(source automationstep.Outcome) siteapi.StepOutcome
 	// goverter:enum:transform value
 	StepMessageStateToResource(source deliverystate.State) siteapi.StepMessageState
-	// goverter:map ImageURL ImageUrl
 	// goverter:map SkippedReason | optSkippedReason
 	// goverter:map HoldReason | optHoldReason
 	// goverter:map DeferralCause | optDeferralCause
@@ -1378,9 +1363,9 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	KeptResponsesToResources(source []automations.KeptResponse) []siteapi.KeptResponse
 	// goverter:enum:transform value
-	BodyDroppedToResource(source automationstep.BodyDropped) siteapi.HttpBodyDropped
+	BodyDroppedToResource(source automationstep.BodyDropped) siteapi.HTTPBodyDropped
 	// The store names the triggering Event's source id; the contract says whose it is.
-	// goverter:map SourceID EventSourceId
+	// goverter:map SourceID EventSourceID
 	SkippedEntryToResource(source *ent.AutomationSkippedEntry) siteapi.SkippedEntryResource
 	// goverter:useEmptyOnNil:slice
 	EnrollmentsToResources(source []*ent.AutomationRun) []siteapi.EnrollmentResource
@@ -1396,7 +1381,7 @@ type Converter interface {
 	// goverter:map DomainJoinNotify NotifyMe
 	DomainJoinToResource(source *ent.Workspace) *siteapi.SiteDomainJoinResource
 	// The Workspace a User who just proved the address lands in.
-	// goverter:map ID LandingWorkspaceId
+	// goverter:map ID LandingWorkspaceID
 	VerifyEmailResultToResource(source *ent.Workspace) siteapi.SiteVerifyEmailResult
 
 	// goverter:map CreatedAt Since
@@ -1440,7 +1425,7 @@ type Converter interface {
 	// goverter:map OnMXFailure OnMxFailure
 	SendingDomainMailFromToResource(source messaging.MailFrom) siteapi.SendingDomainMailFrom
 	// goverter:map . Type | dnsRecordType
-	DnsRecordToResource(source sendingdomains.Record) siteapi.DnsRecord
+	DnsRecordToResource(source sendingdomains.Record) siteapi.DNSRecord
 
 	// goverter:map PreviousKey | optEventSourcePreviousKey
 	EventSourceToResource(source eventsources.InputView) siteapi.SiteEventSourceResource
@@ -1461,7 +1446,7 @@ type Converter interface {
 	// goverter:map . Type | cnameRecordType
 	CnameRecordToResource(source trackingdomains.Record) siteapi.CnameRecord
 	// goverter:map . Type | ownershipRecordType
-	OwnershipRecordToResource(source trackingdomains.OwnershipRecord) siteapi.DnsRecord
+	OwnershipRecordToResource(source trackingdomains.OwnershipRecord) siteapi.DNSRecord
 
 	// A Workspace that has not saved a Brand kit has no row to convert, so the mapper
 	// takes the module's Kit.
@@ -1584,8 +1569,6 @@ type Converter interface {
 	// The signing secret is decrypted by the webhooks module, which the mapper cannot see:
 	// the handler attaches it. The failure state is derived from the failure columns, and an
 	// endpoint with no event filter shows an empty list, never null.
-	// goverter:map DeliveryID DeliveryId
-	// goverter:map HTTPStatus HttpStatus
 	// goverter:map ErrorKind ErrorKind | optWebhookErrorKind
 	WebhookAttemptToResource(source *ent.WebhookAttempt) siteapi.SiteWebhookAttempt
 
@@ -1781,7 +1764,7 @@ type Converter interface {
 	// goverter:enum:map SkipRenderFailed @panic
 	SkippedEntryReasonToResource(source automationstep.SkipReason) siteapi.SkippedEntryReason
 	// goverter:map . Kind | genericConfigKind
-	// goverter:map ConnectionID ConnectionId | optEntityID
+	// goverter:map ConnectionID ConnectionID | optEntityID
 	// goverter:map CallbackSetup CallbackSetup | optCallbackSetup
 	GenericConfigToResource(source integrations.RedactedGeneric) siteapi.SiteGenericConfig
 	// goverter:enum:transform value
@@ -1859,9 +1842,9 @@ type Converter interface {
 	// goverter:map Body | optNonEmpty
 	// goverter:map ErrorKind | optDryRunErrorKind
 	// goverter:map Detail | optNonEmpty
-	DryRunHttpStepToResult(source automations.DryRunResult) siteapi.DryRunHttpStepResult
+	DryRunHttpStepToResult(source automations.DryRunResult) siteapi.DryRunHTTPStepResult
 	// goverter:enum:transform value
-	DryRunErrorKindToResource(source httpcall.ErrorKind) siteapi.AutomationHttpErrorKind
+	DryRunErrorKindToResource(source httpcall.ErrorKind) siteapi.AutomationHTTPErrorKind
 	// A page of the Contacts a Segment matches right now.
 	// goverter:map Contacts Items
 	// goverter:map Next NextCursor | omitEmpty
@@ -1884,7 +1867,7 @@ type Converter interface {
 	// goverter:map Edges.Workspace.Name WorkspaceName
 	JoinLinkToLookupResult(source *ent.JoinLink) *siteapi.SiteJoinLinkLookupResult
 	// The Workspace a followed Join link put the person in.
-	// goverter:map ID WorkspaceId
+	// goverter:map ID WorkspaceID
 	WorkspaceToJoined(source *ent.Workspace) *siteapi.SiteJoinedWorkspace
 	// The Join link as its managers read it; every field is absent while the Workspace has none.
 	// goverter:map URL | optNonEmpty
@@ -1899,7 +1882,7 @@ type Converter interface {
 	SigninProvidersListToResource(source SigninProviders) siteapi.SiteSigninProviders
 	// An Invitation with the one-time accept link.
 	// goverter:map Invitation Resource
-	// goverter:map URL InviteUrl
+	// goverter:map URL InviteURL
 	InvitationIssuedToResource(source InvitationIssued) siteapi.SiteIssuedInvitation
 	// What an invite came to: each Invitation with its link, and the addresses skipped.
 	// goverter:map Issued Invitations
@@ -1925,13 +1908,13 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	RecentActivityToResource(source *analyticsreport.RecentActivity) siteapi.SiteRecentActivity
 	// What an SMS's unsaved text renders to, and its part count.
-	SmsPreviewToResult(source outboundmessages.SMSPreview) siteapi.SitePreviewSmsResult
+	SmsPreviewToResult(source outboundmessages.SMSPreview) siteapi.SitePreviewSMSResult
 	// The state of a User's Second factor beside the standing of their password.
 	// goverter:autoMap Status
 	// goverter:autoMap Standing
 	SecondFactorStatusToResource(source SecondFactorState) siteapi.SiteSecondFactorStatus
-	// goverter:map ID EnrollmentId
-	// goverter:map URI OtpauthUri
+	// goverter:map ID EnrollmentID
+	// goverter:map URI OtpauthURI
 	SecondFactorEnrollmentToResource(source *secondfactors.Enrollment) siteapi.SiteSecondFactorEnrollment
 	// A token a mint answers: the value shown once, and the token's resource.
 	// goverter:map Value Token
@@ -2018,8 +2001,8 @@ func textOf(v *string) string { return lo.FromPtr(v) }
 func addressText(v *emailaddress.Address) string { return lo.FromPtr(v).String() }
 
 // nilEntityID renders an optional reference: null when there is none.
-func nilEntityID(v *int64) siteapi.NilEntityId {
-	return siteapi.NewNilEntityIdFromPtr(convert.IDPtr[siteapi.EntityId](v))
+func nilEntityID(v *int64) siteapi.NilEntityID {
+	return siteapi.NewNilEntityIDFromPtr(convert.IDPtr[siteapi.EntityID](v))
 }
 
 const openFigureConfidence = siteapi.FigureConfidenceLow
@@ -2106,19 +2089,19 @@ func nilSendCap(c Converter, v *providerlimit.SendCapStatus) siteapi.NilSendCap 
 }
 
 // nilSmsConfirmation is absent exactly when the phone has no SMS Confirmation.
-func nilSmsConfirmation(c Converter, v *ent.Confirmation) siteapi.NilSmsConfirmation {
+func nilSmsConfirmation(c Converter, v *ent.Confirmation) siteapi.NilSMSConfirmation {
 	if v == nil {
-		return siteapi.NilSmsConfirmation{Null: true}
+		return siteapi.NilSMSConfirmation{Null: true}
 	}
-	return siteapi.NewNilSmsConfirmation(c.SmsConfirmationToResource(v))
+	return siteapi.NewNilSMSConfirmation(c.SmsConfirmationToResource(v))
 }
 
 // nilSmsOptOut is absent exactly when the phone has no SMS opt-out.
-func nilSmsOptOut(c Converter, v *confirmations.SMSOptOut) siteapi.NilSmsOptOut {
+func nilSmsOptOut(c Converter, v *confirmations.SMSOptOut) siteapi.NilSMSOptOut {
 	if v == nil {
-		return siteapi.NilSmsOptOut{Null: true}
+		return siteapi.NilSMSOptOut{Null: true}
 	}
-	return siteapi.NewNilSmsOptOut(c.SmsOptOutToResource(v))
+	return siteapi.NewNilSMSOptOut(c.SmsOptOutToResource(v))
 }
 
 // broadcastLimit is null exactly when nothing limits the Broadcast (its limit is empty).
@@ -2130,8 +2113,8 @@ func broadcastLimit(c Converter, v broadcasts.Limit) siteapi.NilSiteBroadcastLim
 }
 
 // smsContentChannel is the Channel SMS's content names.
-func smsContentChannel(channels.Channel) siteapi.SiteSmsBroadcastContentChannel {
-	return siteapi.SiteSmsBroadcastContentChannelSMS
+func smsContentChannel(channels.Channel) siteapi.SiteSMSBroadcastContentChannel {
+	return siteapi.SiteSMSBroadcastContentChannelSMS
 }
 
 // telegramContentChannel is the Channel Telegram's content names.
@@ -2179,13 +2162,13 @@ func eventSystem(e *ent.Event) siteapi.OptSystemHistoryEvent {
 }
 
 // eventProperties is an Event's properties as a client sees them.
-func eventProperties(e *ent.Event) siteapi.NilJsonObject {
+func eventProperties(e *ent.Event) siteapi.NilJSONObject {
 	return jsonObject(e.Properties)
 }
 
 // jsonObject renders a stored JSON object, null when it has no keys.
-func jsonObject(m map[string]any) siteapi.NilJsonObject {
-	return convert.NilObject[siteapi.NilJsonObject](convert.RawObject[siteapi.JsonObject](m))
+func jsonObject(m map[string]any) siteapi.NilJSONObject {
+	return convert.NilObject[siteapi.NilJSONObject](convert.RawObject[siteapi.JSONObject](m))
 }
 
 // brandKitFooter is the footer a message starts with: the kit's, or the default while it has none.
@@ -2249,23 +2232,23 @@ func transactionalError(m *ent.OutboundMessage) siteapi.NilString {
 }
 
 // optStepID is a Step id absent when there is none.
-func optStepID(v *automationstep.ID) siteapi.OptStepId {
-	return siteapi.NewOptStepIdFromPtr((*siteapi.StepId)(v))
+func optStepID(v *automationstep.ID) siteapi.OptStepID {
+	return siteapi.NewOptStepIDFromPtr((*siteapi.StepID)(v))
 }
 
 // nilStepID is the Step id an Automation message names, null for another kind of message.
-func nilStepID(v *automationstep.ID) siteapi.NilStepId {
-	return siteapi.NewNilStepIdFromPtr((*siteapi.StepId)(v))
+func nilStepID(v *automationstep.ID) siteapi.NilStepID {
+	return siteapi.NewNilStepIDFromPtr((*siteapi.StepID)(v))
 }
 
 // nextBefore is the id to read the next page before, absent on the last page.
-func nextBefore(key int64) siteapi.OptEntityId {
-	return convert.OptID[siteapi.OptEntityId, siteapi.EntityId](key)
+func nextBefore(key int64) siteapi.OptEntityID {
+	return convert.OptID[siteapi.OptEntityID, siteapi.EntityID](key)
 }
 
 // optEntityID is an id absent when there is none.
-func optEntityID(v *int64) siteapi.OptEntityId {
-	return siteapi.NewOptEntityIdFromPtr(convert.IDPtr[siteapi.EntityId](v))
+func optEntityID(v *int64) siteapi.OptEntityID {
+	return siteapi.NewOptEntityIDFromPtr(convert.IDPtr[siteapi.EntityID](v))
 }
 
 // durationSeconds is a duration in whole seconds, null when there was nothing to measure.
@@ -2445,7 +2428,7 @@ func stepSum(c Converter, v automations.StepView) (siteapi.AutomationStepSum, er
 	case automations.TelegramView:
 		return siteapi.NewTelegramStepAutomationStepSum(c.TelegramStepToResource(v)), nil
 	case automations.SMSView:
-		return siteapi.NewSmsStepAutomationStepSum(c.SmsStepToResource(v)), nil
+		return siteapi.NewSMSStepAutomationStepSum(c.SmsStepToResource(v)), nil
 	case automations.WaitView:
 		return siteapi.NewWaitStepAutomationStepSum(c.WaitStepToResource(v)), nil
 	case automations.WaitUntilView:
@@ -2465,7 +2448,7 @@ func stepSum(c Converter, v automations.StepView) (siteapi.AutomationStepSum, er
 			return siteapi.AutomationStepSum{}, fmt.Errorf("a tag step view of kind %q has no arm", v.Type)
 		}
 	case automations.HTTPView:
-		return siteapi.NewHttpStepAutomationStepSum(c.HttpStepToResource(v)), nil
+		return siteapi.NewHTTPStepAutomationStepSum(c.HttpStepToResource(v)), nil
 	case automations.EndView:
 		return siteapi.NewEndStepAutomationStepSum(c.EndStepToResource(v)), nil
 	case automations.EnrollView:
@@ -2521,7 +2504,7 @@ func emailStepType(automationstep.Kind) siteapi.EmailStepType { return siteapi.E
 func telegramStepType(automationstep.Kind) siteapi.TelegramStepType {
 	return siteapi.TelegramStepTypeTelegram
 }
-func smsStepType(automationstep.Kind) siteapi.SmsStepType   { return siteapi.SmsStepTypeSMS }
+func smsStepType(automationstep.Kind) siteapi.SMSStepType   { return siteapi.SMSStepTypeSMS }
 func waitStepType(automationstep.Kind) siteapi.WaitStepType { return siteapi.WaitStepTypeWait }
 func waitUntilStepType(automationstep.Kind) siteapi.WaitUntilStepType {
 	return siteapi.WaitUntilStepTypeWaitUntil
@@ -2550,7 +2533,7 @@ func applyTagStepType(automationstep.Kind) siteapi.ApplyTagStepType {
 func removeTagStepType(automationstep.Kind) siteapi.RemoveTagStepType {
 	return siteapi.RemoveTagStepTypeRemoveTag
 }
-func httpStepType(automationstep.Kind) siteapi.HttpStepType { return siteapi.HttpStepTypeHTTP }
+func httpStepType(automationstep.Kind) siteapi.HTTPStepType { return siteapi.HTTPStepTypeHTTP }
 func enrollStepType(automationstep.Kind) siteapi.EnrollStepType {
 	return siteapi.EnrollStepTypeEnroll
 }
@@ -2577,7 +2560,7 @@ func waitForEventAwaits(c Converter, a automationstep.Awaits) (siteapi.WaitForEv
 		}
 		return siteapi.WaitForEventAwaits{OneOf: siteapi.NewAwaitedEventWaitForEventAwaitsSum(ev)}, nil
 	case automationstep.AwaitedMessage:
-		m := siteapi.AwaitedMessage{Kind: siteapi.AwaitedMessageKindMessage, Step: siteapi.StepId(a.Step), Engagement: c.MessageEngagementToResource(a.Engagement)}
+		m := siteapi.AwaitedMessage{Kind: siteapi.AwaitedMessageKindMessage, Step: siteapi.StepID(a.Step), Engagement: c.MessageEngagementToResource(a.Engagement)}
 		return siteapi.WaitForEventAwaits{OneOf: siteapi.NewAwaitedMessageWaitForEventAwaitsSum(m)}, nil
 	case nil:
 	}
@@ -2839,8 +2822,8 @@ func enrollmentAwaited(c Converter, r ent.AutomationRun) []siteapi.KeptEvent {
 }
 
 // awaitedProperties is a kept Event's properties, an empty object when it kept none.
-func awaitedProperties(m map[string]any) siteapi.JsonObject {
-	return convert.RawObject[siteapi.JsonObject](m)
+func awaitedProperties(m map[string]any) siteapi.JSONObject {
+	return convert.RawObject[siteapi.JSONObject](m)
 }
 
 // enrollmentHTTP is what the enrollment keeps of the responses its HTTP steps received (ADR 0161),
@@ -2851,20 +2834,20 @@ func enrollmentHTTP(c Converter, r ent.AutomationRun) []siteapi.KeptResponse {
 
 // keptBody is the JSON object a kept response carried, absent when its body was dropped; a kept
 // empty object is present and empty.
-func keptBody(m map[string]any) siteapi.OptJsonObject {
+func keptBody(m map[string]any) siteapi.OptJSONObject {
 	if m == nil {
-		return siteapi.OptJsonObject{}
+		return siteapi.OptJSONObject{}
 	}
-	body := convert.RawObject[siteapi.JsonObject](m)
+	body := convert.RawObject[siteapi.JSONObject](m)
 	if body == nil {
-		body = siteapi.JsonObject{}
+		body = siteapi.JSONObject{}
 	}
-	return siteapi.NewOptJsonObject(body)
+	return siteapi.NewOptJSONObject(body)
 }
 
 // keptDropped is why a kept response's body was dropped, absent when it was kept.
-func keptDropped(c Converter, d *automationstep.BodyDropped) siteapi.OptHttpBodyDropped {
-	return convert.OptVia[siteapi.OptHttpBodyDropped](d, c.BodyDroppedToResource)
+func keptDropped(c Converter, d *automationstep.BodyDropped) siteapi.OptHTTPBodyDropped {
+	return convert.OptVia[siteapi.OptHTTPBodyDropped](d, c.BodyDroppedToResource)
 }
 
 // enrollmentFailure is the enrollment's failure detail; absent unless it failed.
@@ -2880,15 +2863,15 @@ func enrollmentFailure(c Converter, r ent.AutomationRun) siteapi.OptEnrollmentFa
 }
 
 // joinDomainRecord is the TXT record the Owner publishes to prove the domain.
-func joinDomainRecord(d ent.JoinDomain) siteapi.DnsRecord {
+func joinDomainRecord(d ent.JoinDomain) siteapi.DNSRecord {
 	rec := joindomains.RecordOf(&d)
-	return siteapi.DnsRecord{Type: siteapi.DnsRecordTypeTXT, Host: rec.Host, Value: rec.Value}
+	return siteapi.DNSRecord{Type: siteapi.DNSRecordTypeTXT, Host: rec.Host, Value: rec.Value}
 }
 
 func joinDomainVerified(d ent.JoinDomain) bool { return joindomains.Verified(&d) }
 
-func dnsRecordType(sendingdomains.Record) siteapi.DnsRecordType {
-	return siteapi.DnsRecordTypeTXT
+func dnsRecordType(sendingdomains.Record) siteapi.DNSRecordType {
+	return siteapi.DNSRecordTypeTXT
 }
 
 func cnameRecordType(trackingdomains.Record) siteapi.CnameRecordType {
@@ -2903,8 +2886,8 @@ func brandKitUpdatedAt(k brandkits.Kit) siteapi.NilTimestamp {
 	return siteapi.NewNilTimestamp(siteapi.Timestamp(k.UpdatedAt))
 }
 
-func auditDiff(d map[string]jx.Raw) siteapi.NilJsonObject {
-	return convert.NilObject[siteapi.NilJsonObject](siteapi.JsonObject(d))
+func auditDiff(d map[string]jx.Raw) siteapi.NilJSONObject {
+	return convert.NilObject[siteapi.NilJSONObject](siteapi.JSONObject(d))
 }
 
 // webhookFailure is the endpoint's failure state; it is absent while the endpoint is healthy.
@@ -3001,40 +2984,40 @@ func ruleActions(c Converter, actions []ruleaction.Action) []siteapi.SiteRuleAct
 		out := siteapi.SiteRuleAction{
 			Type:         c.RuleActionTypeToResource(a.Type),
 			Tag:          a.Tag,
-			AutomationId: siteapi.NilEntityId{Null: true},
-			Headers:      []siteapi.SiteRuleHttpHeader{},
+			AutomationID: siteapi.NilEntityID{Null: true},
+			Headers:      []siteapi.SiteRuleHTTPHeader{},
 			// A Member who left is still listed: the console shows them as a Member who left.
-			MembershipIds: []siteapi.EntityId{},
+			MembershipIds: []siteapi.EntityID{},
 			ValueKind:     siteapi.SetFieldValueKindLiteral,
 			// A new Action's defaults, which a record_opt_out Action replaces below.
 			OptOutChannel:      siteapi.ChannelStateChannelEmail,
 			OptOutSourceKind:   siteapi.SendingSourceKindEverything,
-			OptOutAutomationId: siteapi.NilEntityId{Null: true},
-			OptOutTopicId:      siteapi.NilEntityId{Null: true},
+			OptOutAutomationID: siteapi.NilEntityID{Null: true},
+			OptOutTopicID:      siteapi.NilEntityID{Null: true},
 		}
 		if a.Type == ruleaction.RecordOptOut {
 			out.OptOutChannel = c.ChannelStateChannelToResource(a.Channel)
 			out.OptOutSourceKind = c.SendingSourceKindToResource(a.SendingSource.Kind())
 			if id, isAutomation := a.SendingSource.AutomationID(); isAutomation {
-				out.OptOutAutomationId = siteapi.NewNilEntityId(convert.ID[siteapi.EntityId](id))
+				out.OptOutAutomationID = siteapi.NewNilEntityID(convert.ID[siteapi.EntityID](id))
 			}
 			if id, isTopic := a.SendingSource.TopicID(); isTopic {
-				out.OptOutTopicId = siteapi.NewNilEntityId(convert.ID[siteapi.EntityId](id))
+				out.OptOutTopicID = siteapi.NewNilEntityID(convert.ID[siteapi.EntityID](id))
 			}
 		}
 		if a.Type == ruleaction.SetField {
 			out.Field, out.ValueKind, out.Literal, out.PropertyKey = a.Field, siteSetValueKind(a.Value.Kind), convert.RawOf(a.Value.Literal), a.Value.Key
 		}
 		if a.Type == ruleaction.Notify {
-			out.MembershipIds, out.Text = convert.IDs[siteapi.EntityId](a.MembershipIDs), a.Text
+			out.MembershipIds, out.Text = convert.IDs[siteapi.EntityID](a.MembershipIDs), a.Text
 		}
 		if a.Type == ruleaction.Enroll {
-			out.AutomationId = siteapi.NewNilEntityId(convert.ID[siteapi.EntityId](a.AutomationID))
+			out.AutomationID = siteapi.NewNilEntityID(convert.ID[siteapi.EntityID](a.AutomationID))
 		}
 		if a.Type == ruleaction.HTTP {
 			out.ID, out.Body, out.HasSecret = a.ID, a.Body, a.Secret != ""
-			out.Headers = lo.Map(a.Headers, func(h httpspec.Header, _ int) siteapi.SiteRuleHttpHeader {
-				return siteapi.SiteRuleHttpHeader{Name: h.Name}
+			out.Headers = lo.Map(a.Headers, func(h httpspec.Header, _ int) siteapi.SiteRuleHTTPHeader {
+				return siteapi.SiteRuleHTTPHeader{Name: h.Name}
 			})
 		}
 		return out
@@ -3186,8 +3169,8 @@ func revision(v int64) siteapi.Revision {
 }
 
 // ownershipRecordType is the type of a Tracking domain's ownership record (ADR 0173).
-func ownershipRecordType(trackingdomains.OwnershipRecord) siteapi.DnsRecordType {
-	return siteapi.DnsRecordTypeTXT
+func ownershipRecordType(trackingdomains.OwnershipRecord) siteapi.DNSRecordType {
+	return siteapi.DNSRecordTypeTXT
 }
 
 // contactCsvExportURL is the path the browser follows to download a CSV export of Contacts: the
@@ -3310,7 +3293,7 @@ func consentStatement(_ Converter, sum workspaceview.Summary) siteapi.NilSiteCon
 // sendingSource is a Sending source as the contract shows it: its kind, the Automation of an
 // `automation` source and the Topic of a `topic` one.
 func sendingSource(c Converter, kind sendingsource.Kind, automationID, topicID *int64) siteapi.SendingSource {
-	return siteapi.SendingSource{Kind: c.SendingSourceKindToResource(kind), AutomationId: optEntityID(automationID), TopicId: optEntityID(topicID)}
+	return siteapi.SendingSource{Kind: c.SendingSourceKindToResource(kind), AutomationID: optEntityID(automationID), TopicID: optEntityID(topicID)}
 }
 
 // nilSendingSource is the Sending source of a message, null for one that carries none.
@@ -3399,9 +3382,9 @@ func nilSourceToResource(c Converter, v *sendingsource.Source) siteapi.NilSendin
 
 // EntityID and EntityKey are the one place a primary key crosses the contract boundary: the
 // domain holds it as an int64 and the contract writes it as the EntityId string.
-func EntityID(key int64) siteapi.EntityId { return convert.ID[siteapi.EntityId](key) }
+func EntityID(key int64) siteapi.EntityID { return convert.ID[siteapi.EntityID](key) }
 
-func EntityKey(id siteapi.EntityId) int64 { return convert.Key(id) }
+func EntityKey(id siteapi.EntityID) int64 { return convert.Key(id) }
 
 // broadcastFigures are the figures every Channel reports of a Broadcast.
 func broadcastFigures(c Converter, st broadcasts.Stats) siteapi.BroadcastFigures {
@@ -3412,7 +3395,7 @@ func emailBroadcastStats(c Converter, v broadcasts.View) siteapi.SiteEmailBroadc
 	return c.EmailBroadcastFiguresToResource(v.DetailFigures())
 }
 
-func smsBroadcastStats(c Converter, v broadcasts.View) siteapi.SiteSmsBroadcastFigures {
+func smsBroadcastStats(c Converter, v broadcasts.View) siteapi.SiteSMSBroadcastFigures {
 	return c.SmsBroadcastFiguresToResource(v.DetailFigures())
 }
 
@@ -3561,11 +3544,11 @@ func imageUploadAvailable(instance Instance) bool { return instance.ImageUpload 
 func optNonZeroString(v string) siteapi.OptString { return convert.OptNonZero[siteapi.OptString](v) }
 
 // optDryRunErrorKind is the kind an HTTP step's body failed with, absent when it rendered.
-func optDryRunErrorKind(c Converter, kind httpcall.ErrorKind) siteapi.OptAutomationHttpErrorKind {
+func optDryRunErrorKind(c Converter, kind httpcall.ErrorKind) siteapi.OptAutomationHTTPErrorKind {
 	if kind == "" {
-		return siteapi.OptAutomationHttpErrorKind{}
+		return siteapi.OptAutomationHTTPErrorKind{}
 	}
-	return siteapi.NewOptAutomationHttpErrorKind(c.DryRunErrorKindToResource(kind))
+	return siteapi.NewOptAutomationHTTPErrorKind(c.DryRunErrorKindToResource(kind))
 }
 
 // Standing is how a User stands with their password: whether one is set and whether the session

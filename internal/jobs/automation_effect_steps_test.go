@@ -412,8 +412,8 @@ func TestTheReportCountsWhatEachSetFieldAndNotifyStepDidAndSkipped(t *testing.T)
 	run := enrollmentOf(t, env, auto, given)
 	setStep, notifyStepID := env.StepIDAt(t, run, 0), env.StepIDAt(t, run, 1)
 	assert.Equal(t, []externalapi.AutomationSetFieldFigures{{
-		StepId: externalapi.StepId(setStep), Done: 1, SkippedTotal: 1, Skipped: externalapi.AutomationSetFieldSkippedCounts{NoProperty: 1}}}, report.SetFieldSteps)
-	assert.Equal(t, []externalapi.AutomationNotifyFigures{{StepId: externalapi.StepId(notifyStepID), Done: 2}}, report.NotifySteps)
+		StepID: externalapi.StepID(setStep), Done: 1, SkippedTotal: 1, Skipped: externalapi.AutomationSetFieldSkippedCounts{NoProperty: 1}}}, report.SetFieldSteps)
+	assert.Equal(t, []externalapi.AutomationNotifyFigures{{StepID: externalapi.StepID(notifyStepID), Done: 2}}, report.NotifySteps)
 }
 
 // A Set field on a datetime field gives the Contact the date a date Trigger reads: the Automation

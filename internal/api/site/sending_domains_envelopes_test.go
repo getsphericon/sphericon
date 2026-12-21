@@ -28,7 +28,7 @@ func verifyNews(t *testing.T, env *testhelper.TestEnv) *siteapi.SendingDomainRes
 	t.Helper()
 	// test writes: the Sending domain verification is the operation under test: every caller asserts the records and envelope it shows
 	res, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteSendingDomainsVerify(t.Context(), siteapi.SiteSendingDomainsVerifyParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), SendingDomainId: testhelper.EID[siteapi.EntityId](fixtures.SendingDomainUnverifiedID),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), SendingDomainID: testhelper.EID[siteapi.EntityID](fixtures.SendingDomainUnverifiedID),
 	})
 	require.NoError(t, err)
 	return res
@@ -38,7 +38,7 @@ func verifyNews(t *testing.T, env *testhelper.TestEnv) *siteapi.SendingDomainRes
 func envelopeOf(t *testing.T, res *siteapi.SendingDomainResource, id int64) siteapi.SendingDomainEnvelope {
 	t.Helper()
 	e, ok := lo.Find(res.Envelopes, func(e siteapi.SendingDomainEnvelope) bool {
-		return e.IntegrationId == testhelper.EID[siteapi.EntityId](id)
+		return e.IntegrationID == testhelper.EID[siteapi.EntityID](id)
 	})
 	require.Truef(t, ok, "integration %d has an envelope", id)
 	return e
@@ -112,7 +112,7 @@ func TestSiteSendingDomainShowsAnSMTPRelayAsSetAtItsProviderAndNoTestInbox(t *te
 	require.NoError(t, err)
 	require.NotEmpty(t, builtIn, "Acme keeps a Test inbox, archived")
 	for _, e := range res.Envelopes {
-		assert.NotContains(t, builtIn, testhelper.Key(e.IntegrationId), "the Test inbox has no envelope")
+		assert.NotContains(t, builtIn, testhelper.Key(e.IntegrationID), "the Test inbox has no envelope")
 	}
 }
 
@@ -122,15 +122,15 @@ func TestSiteSendingDomainShowsOneEnvelopePerEmailIntegration(t *testing.T) {
 	res := verifyNews(t, env)
 
 	require.NotEmpty(t, res.Envelopes)
-	ids := map[siteapi.EntityId]bool{}
+	ids := map[siteapi.EntityID]bool{}
 	for i := range res.Envelopes {
-		id := res.Envelopes[i].IntegrationId
+		id := res.Envelopes[i].IntegrationID
 		assert.Falsef(t, ids[id], "integration %d has one envelope", id)
 		ids[id] = true
 	}
-	assert.True(t, ids[testhelper.EID[siteapi.EntityId](fixtures.IntegrationAcmeSesID)])
-	assert.True(t, ids[testhelper.EID[siteapi.EntityId](fixtures.IntegrationAcmeDefaultID)])
-	assert.False(t, ids[testhelper.EID[siteapi.EntityId](fixtures.IntegrationAcmeArchivedID)], "a deleted Integration has none")
+	assert.True(t, ids[testhelper.EID[siteapi.EntityID](fixtures.IntegrationAcmeSesID)])
+	assert.True(t, ids[testhelper.EID[siteapi.EntityID](fixtures.IntegrationAcmeDefaultID)])
+	assert.False(t, ids[testhelper.EID[siteapi.EntityID](fixtures.IntegrationAcmeArchivedID)], "a deleted Integration has none")
 }
 
 func TestSiteCustomEnvelopeChecksEachDNSRecord(t *testing.T) {

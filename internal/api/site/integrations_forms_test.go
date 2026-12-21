@@ -30,9 +30,9 @@ func readInto(t *testing.T, row *siteapi.SiteIntegrationResource, in json.Unmars
 	require.NoError(t, in.UnmarshalJSON(data))
 }
 
-func getIntegration(t *testing.T, c *siteapi.Client, workspace, id siteapi.EntityId) *siteapi.SiteIntegrationResource {
+func getIntegration(t *testing.T, c *siteapi.Client, workspace, id siteapi.EntityID) *siteapi.SiteIntegrationResource {
 	t.Helper()
-	row, err := c.SiteIntegrationsGet(t.Context(), siteapi.SiteIntegrationsGetParams{WorkspaceId: workspace, IntegrationId: id})
+	row, err := c.SiteIntegrationsGet(t.Context(), siteapi.SiteIntegrationsGetParams{WorkspaceID: workspace, IntegrationID: id})
 	require.NoError(t, err)
 	return row
 }
@@ -43,14 +43,14 @@ func getIntegration(t *testing.T, c *siteapi.Client, workspace, id siteapi.Entit
 func TestSiteIntegrationsUpdateTakesTheIntegrationAsRead(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	read := getIntegration(t, c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), testhelper.EID[siteapi.EntityId](fixtures.IntegrationAcmeSmtpLoginID))
+	read := getIntegration(t, c, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), testhelper.EID[siteapi.EntityID](fixtures.IntegrationAcmeSmtpLoginID))
 
 	var in siteapi.SiteUpdateIntegrationInput
 	readInto(t, read, &in)
 	in.Name = siteapi.NewOptName("Renamed relay")
 	in.MaxPerSecond = siteapi.NewOptNilMaxPerSecond(5)
 	updated, err := c.SiteIntegrationsUpdate(t.Context(), &in,
-		siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), IntegrationId: read.ID})
+		siteapi.SiteIntegrationsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), IntegrationID: read.ID})
 	require.NoError(t, err)
 
 	assert.Equal(t, "Renamed relay", updated.Name)
@@ -61,14 +61,14 @@ func TestSiteIntegrationsUpdateTakesTheIntegrationAsRead(t *testing.T) {
 func TestSiteIntegrationsKeepsHistoricalReadsRedacted(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 
-	relay := getIntegration(t, c, workspace, testhelper.EID[siteapi.EntityId](fixtures.IntegrationAcmeSmtpLoginID))
+	relay := getIntegration(t, c, workspace, testhelper.EID[siteapi.EntityID](fixtures.IntegrationAcmeSmtpLoginID))
 	smtp, ok := relay.Config.OneOf.GetSiteGenericConfig()
 	require.True(t, ok)
 	assert.NotContains(t, smtp.Values, "password", "the credentials stay with the Connection")
 
-	account := getIntegration(t, c, workspace, testhelper.EID[siteapi.EntityId](fixtures.IntegrationAcmeSesID))
+	account := getIntegration(t, c, workspace, testhelper.EID[siteapi.EntityID](fixtures.IntegrationAcmeSesID))
 	ses, ok := account.Config.OneOf.GetSiteGenericConfig()
 	require.True(t, ok)
 	assert.Equal(t, siteapi.SiteSenderValues{"from": "hello@codebasics.dev"}, ses.Values)
@@ -83,7 +83,7 @@ func TestSiteIntegrationsCreateFillsInTheNameAndTheDefault(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	relay, err := c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
 		Config: smtpInput(t, c, "smtp.example.com", "pw"),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 	assert.Equal(t, "noreply@acme.test", relay.Name, "a sender without a name is named by the address it is shown by")
 	assert.False(t, relay.IsDefault, "Acme's email already has its default")
@@ -92,7 +92,7 @@ func TestSiteIntegrationsCreateFillsInTheNameAndTheDefault(t *testing.T) {
 	account := env.Twilio.AddAccount()
 	env.Twilio.AddNumber(account, connectedTwilioNumber)
 	owner := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	workspace := testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
 	connection, err := siteTwilioAccount(t, owner, workspace, account, twiliotest.APIKey{}, "number", connectedTwilioNumber)
 	require.NoError(t, err)
 	sms := senderOfAccount(t.Context(), t, owner, workspace, connection)
@@ -104,7 +104,7 @@ func TestSiteIntegrationsCreateFillsInTheNameAndTheDefault(t *testing.T) {
 			"MessageSid": {"SM0123"}, "MessageStatus": {"delivered"}, "To": {"+14155552671"},
 			"From": {connectedTwilioNumber}, "AccountSid": {account.SID},
 		}
-		signed := env.PostTwilioCallback(t, sms.HookUrl, account.AuthToken, status)
+		signed := env.PostTwilioCallback(t, sms.HookURL, account.AuthToken, status)
 		assert.Equal(t, http.StatusOK, signed.Code, signed.Body.String())
 	})
 }

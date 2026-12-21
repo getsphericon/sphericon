@@ -40,7 +40,7 @@ func TestExternalEmailsSendFailedRenderKeepsItsAnswerUnderTheIdempotencyKey(t *t
 
 	send := func() error {
 		_, err := c.EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
-			TemplateId: entityIDString(fixtures.TemplateBrokenSubjectID), Destination: "render@example.com",
+			TemplateID: entityIDString(fixtures.TemplateBrokenSubjectID), Destination: "render@example.com",
 		}, externalapi.EmailsSendParams{IdempotencyKey: externalapi.NewOptString("render-1")})
 		return err
 	}
@@ -66,7 +66,7 @@ func TestExternalEmailsSendIsHeldWhileTheWorkspaceIsSuspended(t *testing.T) {
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.FrozenID, apitokens.ScopeEmailsSend))
 
 	_, err := c.EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
-		TemplateId: entityIDString(fixtures.TemplateFrozenReceiptID), Destination: "held@example.com",
+		TemplateID: entityIDString(fixtures.TemplateFrozenReceiptID), Destination: "held@example.com",
 	}, externalapi.EmailsSendParams{})
 	held := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, "the message was not sent: sending is suspended for this workspace", held.Detail.Value)
@@ -83,7 +83,7 @@ func TestAHeldSendsAnswerIsNotKeptUnderItsIdempotencyKey(t *testing.T) {
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.FrozenID, apitokens.ScopeEmailsSend))
 	params := externalapi.EmailsSendParams{IdempotencyKey: externalapi.NewOptString("held-key-1")}
 	input := &externalapi.SendTransactionalEmailInput{
-		TemplateId: entityIDString(fixtures.TemplateFrozenReceiptID), Destination: "held-key@example.com",
+		TemplateID: entityIDString(fixtures.TemplateFrozenReceiptID), Destination: "held-key@example.com",
 	}
 
 	_, err := c.EmailsSend(ctx, input, params)
@@ -103,7 +103,7 @@ func TestARetryAfterALostAnswerReturnsTheSameMessageWithOneProviderCall(t *testi
 	ctx := t.Context()
 	c := env.ExternalScoped(t, apitokens.ScopeEmailsSend)
 	params := externalapi.EmailsSendParams{IdempotencyKey: externalapi.NewOptString("lost-secret-key")}
-	input := &externalapi.SendTransactionalEmailInput{TemplateId: templateID(variablesTemplate(env.Unscoped)), Destination: "lost@example.com"}
+	input := &externalapi.SendTransactionalEmailInput{TemplateID: templateID(variablesTemplate(env.Unscoped)), Destination: "lost@example.com"}
 	// The answer is lost: the key's completion fails after the send.
 	var losing atomic.Bool
 	losing.Store(true)
@@ -165,7 +165,7 @@ func TestARetryWhileTheFirstSendHoldsTheKeyAnswers409(t *testing.T) {
 func TestAnEmailsSendWithoutAKeySendsEachTime(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeEmailsSend)
-	input := &externalapi.SendTransactionalEmailInput{TemplateId: templateID(variablesTemplate(env.Unscoped)), Destination: "twice@example.com"}
+	input := &externalapi.SendTransactionalEmailInput{TemplateID: templateID(variablesTemplate(env.Unscoped)), Destination: "twice@example.com"}
 
 	first, err := c.EmailsSend(t.Context(), input, externalapi.EmailsSendParams{})
 	require.NoError(t, err)
@@ -184,7 +184,7 @@ func TestAProviderThatDidNotTakeTheSendIsA503TheKeyRetries(t *testing.T) {
 	ctx := t.Context()
 	c := env.ExternalScoped(t, apitokens.ScopeEmailsSend)
 	params := externalapi.EmailsSendParams{IdempotencyKey: externalapi.NewOptString("relay-4xx-1")}
-	input := &externalapi.SendTransactionalEmailInput{TemplateId: templateID(variablesTemplate(env.Unscoped)), Destination: "relay@example.com"}
+	input := &externalapi.SendTransactionalEmailInput{TemplateID: templateID(variablesTemplate(env.Unscoped)), Destination: "relay@example.com"}
 
 	env.CustomerMail.SetErr(errors.New("smtp: relay transaction failed"))
 	_, err := c.EmailsSend(ctx, input, params)
@@ -212,7 +212,7 @@ func TestExternalEmailsSendReturnsUnconfirmedWhenTheProviderNeverAnswered(t *tes
 	env.CustomerMail.SetErr(fmt.Errorf("%w: i/o timeout", messaging.ErrAmbiguous))
 
 	res, err := c.EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
-		TemplateId: entityIDString(fixtures.TemplateWithLinkID), Destination: "unanswered@example.com",
+		TemplateID: entityIDString(fixtures.TemplateWithLinkID), Destination: "unanswered@example.com",
 	}, externalapi.EmailsSendParams{})
 
 	require.NoError(t, err)
@@ -231,7 +231,7 @@ func TestExternalEmailsSendRetryOfAnUnconfirmedSendMakesNoSecondProviderCall(t *
 	c := env.ExternalScoped(t, apitokens.ScopeEmailsSend)
 	env.CustomerMail.SetErr(fmt.Errorf("%w: i/o timeout", messaging.ErrAmbiguous))
 	input := &externalapi.SendTransactionalEmailInput{
-		TemplateId: entityIDString(fixtures.TemplateWithLinkID), Destination: "retried@example.com",
+		TemplateID: entityIDString(fixtures.TemplateWithLinkID), Destination: "retried@example.com",
 	}
 	params := externalapi.EmailsSendParams{IdempotencyKey: externalapi.NewOptString("unanswered-1")}
 
@@ -260,7 +260,7 @@ func TestExternalEmailsSendGoesOutWithoutTheConsentStatement(t *testing.T) {
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.UnstatedID, apitokens.ScopeEmailsSend))
 
 	_, err := c.EmailsSend(t.Context(), &externalapi.SendTransactionalEmailInput{
-		TemplateId: entityIDString(fixtures.TemplateUnstatedReceiptID), Destination: "receipt@example.com",
+		TemplateID: entityIDString(fixtures.TemplateUnstatedReceiptID), Destination: "receipt@example.com",
 	}, externalapi.EmailsSendParams{})
 
 	require.NoError(t, err)

@@ -318,7 +318,7 @@ func TestEnrollRegenerateAndDisableAreAuditedWithoutSecrets(t *testing.T) {
 		events.ActionUserRecoveryCodeUse,
 		events.ActionUserSecondFactorDisable,
 	} {
-		got := entriesNamed(t, s.env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), action)
+		got := entriesNamed(t, s.env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), action)
 		targets := auditTargetIDs(got)
 		require.Equal(t, []string{testhelper.ID(fixtures.OwnerJohnID)}, targets, action)
 		assert.Equal(t, "John", got[0].Actor.Name.Value)
@@ -342,7 +342,7 @@ func TestSecondFactorConfirmRefusesAnEarlierEnrollmentEvenWithTheCurrentCode(t *
 	require.NoError(t, err)
 	code := s.code(t, current.Secret)
 
-	_, err = actor.SiteSecondFactorConfirmEnrollment(t.Context(), &siteapi.SiteSecondFactorConfirmInput{CurrentPassword: password, EnrollmentId: first.EnrollmentId, Code: code})
+	_, err = actor.SiteSecondFactorConfirmEnrollment(t.Context(), &siteapi.SiteSecondFactorConfirmInput{CurrentPassword: password, EnrollmentID: first.EnrollmentID, Code: code})
 
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 	status, err := actor.SiteSecondFactorGetStatus(t.Context())
@@ -350,7 +350,7 @@ func TestSecondFactorConfirmRefusesAnEarlierEnrollmentEvenWithTheCurrentCode(t *
 	assert.True(t, status.Pending)
 	assert.False(t, status.Enabled)
 	assert.Zero(t, status.RecoveryCodesRemaining)
-	issued, err := actor.SiteSecondFactorConfirmEnrollment(t.Context(), &siteapi.SiteSecondFactorConfirmInput{CurrentPassword: password, EnrollmentId: current.EnrollmentId, Code: code})
+	issued, err := actor.SiteSecondFactorConfirmEnrollment(t.Context(), &siteapi.SiteSecondFactorConfirmInput{CurrentPassword: password, EnrollmentID: current.EnrollmentID, Code: code})
 	require.NoError(t, err)
 	assert.NotEmpty(t, issued.Response.Codes)
 	assert.NotEmpty(t, issued.SetCookie)

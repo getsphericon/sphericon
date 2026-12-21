@@ -146,7 +146,6 @@ type Inputs interface {
 	CustomerImportMode(source externalapi.CustomerImportMode) customerimportmode.Mode
 	CustomerImportSettings(source *externalapi.SetCustomerImportInput) connections.CustomerImportSettings
 
-	// goverter:map ProviderId ProviderID
 	ConnectionCreate(input *externalapi.CreateConnectionInput) connections.CreateInput
 
 	// The first sender's Inbound adapter is set after the account exists, with `PUT /integrations/{id}`.
@@ -201,28 +200,28 @@ type Inputs interface {
 	EmailBroadcastContentPatch(source externalapi.EmailBroadcastContentInput) broadcasts.EmailContentPatch
 	TelegramBroadcastContentIn(source externalapi.TelegramBroadcastContentInput) broadcasts.TelegramContentInput
 	TelegramBroadcastContentPatch(source externalapi.TelegramBroadcastContentInput) broadcasts.TelegramContentPatch
-	SmsBroadcastContentIn(source externalapi.SmsBroadcastContentInput) broadcasts.SMSContentInput
-	SmsBroadcastContentPatch(source externalapi.SmsBroadcastContentInput) broadcasts.SMSContentPatch
+	SmsBroadcastContentIn(source externalapi.SMSBroadcastContentInput) broadcasts.SMSContentInput
+	SmsBroadcastContentPatch(source externalapi.SMSBroadcastContentInput) broadcasts.SMSContentPatch
 	// A Broadcast of each Channel: its content is that Channel's, an omitted one the Channel's
 	// defaults on create and the stored content on update (ADR 0119). The Revision of an update is
 	// the request's If-Match (ifMatch), as problem.RevisionOf reads it.
 	// goverter:map Content | emailCreateContent
 	EmailBroadcastCreate(source externalapi.CreateEmailBroadcastInput) broadcasts.CreateInput
-	// goverter:map SegmentId SegmentID | entityIDPatch
+	// goverter:map SegmentID SegmentID | entityIDPatch
 	// goverter:map Content | emailContentPatch
 	// goverter:map Revision | ifMatchRevisionPtr
 	// goverter:context ifMatch
 	EmailBroadcastUpdate(source externalapi.UpdateEmailBroadcastInput, ifMatch string) (broadcasts.UpdateInput, error)
 	// goverter:map Content | smsCreateContent
-	SmsBroadcastCreate(source externalapi.CreateSmsBroadcastInput) broadcasts.CreateInput
-	// goverter:map SegmentId SegmentID | entityIDPatch
+	SmsBroadcastCreate(source externalapi.CreateSMSBroadcastInput) broadcasts.CreateInput
+	// goverter:map SegmentID SegmentID | entityIDPatch
 	// goverter:map Content | smsContentPatch
 	// goverter:map Revision | ifMatchRevisionPtr
 	// goverter:context ifMatch
-	SmsBroadcastUpdate(source externalapi.UpdateSmsBroadcastInput, ifMatch string) (broadcasts.UpdateInput, error)
+	SmsBroadcastUpdate(source externalapi.UpdateSMSBroadcastInput, ifMatch string) (broadcasts.UpdateInput, error)
 	// goverter:map Content | telegramCreateContent
 	TelegramBroadcastCreate(source externalapi.CreateTelegramBroadcastInput) broadcasts.CreateInput
-	// goverter:map SegmentId SegmentID | entityIDPatch
+	// goverter:map SegmentID SegmentID | entityIDPatch
 	// goverter:map Content | telegramContentPatch
 	// goverter:map Revision | ifMatchRevisionPtr
 	// goverter:context ifMatch
@@ -250,14 +249,13 @@ type Inputs interface {
 	// goverter:map To | optTimestampIn
 	AuditFilter(source externalapi.AuditEntriesListParams) events.AuditFilter
 	// The Contact a Data export names by its id.
-	// goverter:map ContactId ID | entityKeyPtrIn
+	// goverter:map ContactID ID | entityKeyPtrIn
 	// goverter:ignore Email
 	ContactDataExport(source externalapi.ContactDataExportsCreateParams) dataexport.OpenInput
 	// The Contact a Data export names by the email address it holds.
 	// goverter:map Email | emailAddressPtrIn
 	// goverter:ignore ID
 	PrivacyDataExport(source *externalapi.PrivacyRequestInput) dataexport.OpenInput
-	// goverter:map TemplateId TemplateID
 	// goverter:map Variables | transactionalVariablesIn
 	TransactionalRequest(source *externalapi.SendTransactionalEmailInput) outboundmessages.TransactionalRequest
 	// goverter:map Revision | ifMatchRevision
@@ -267,14 +265,11 @@ type Inputs interface {
 	// goverter:map Revision | ifMatchRevision
 	// goverter:context ifMatch
 	BroadcastSetSegment(source *externalapi.SetBroadcastSegmentInput, ifMatch string) (broadcasts.SetSegmentInput, error)
-	// goverter:map AutomationId AutomationID
 	// goverter:ignore Search WithFailure
 	EnrollmentsFilter(source externalapi.EnrollmentsListParams) automations.EnrollmentsFilter
-	// goverter:map RuleId RuleID
 	// goverter:ignore Event Search
 	FiringsFilter(source externalapi.RuleFiringsListParams) rules.FiringsFilter
-	// goverter:map AutomationId AutomationID
-	// goverter:map ContactId ContactID | entityIDIn
+	// goverter:map ContactID ContactID | entityIDIn
 	SkippedEntriesFilter(source externalapi.SkippedEntriesListParams) automations.SkippedEntriesFilter
 	// A page of the Contact list, read newest first after its cursor (ADR 0222).
 	ContactsPage(source externalapi.ContactsListParams) contacts.PageInput
@@ -373,7 +368,7 @@ type Inputs interface {
 	// goverter:map PreviewText | previewTextIn
 	EmailStepIn(source externalapi.EmailStepInput) automationstep.Email
 	TelegramStepIn(source externalapi.TelegramStepInput) automationstep.Telegram
-	SmsStepIn(source externalapi.SmsStepInput) automationstep.SMS
+	SmsStepIn(source externalapi.SMSStepInput) automationstep.SMS
 	WaitStepIn(source externalapi.WaitStepInput) automationstep.Wait
 	// goverter:map Until | waitUntilMomentIn
 	WaitUntilStepIn(source externalapi.WaitUntilStepInput) (automationstep.WaitUntil, error)
@@ -386,7 +381,7 @@ type Inputs interface {
 	RemoveTagStepIn(source externalapi.RemoveTagStepInput) automationstep.RemoveTag
 	EnrollStepIn(source externalapi.EnrollStepInput) automationstep.Enroll
 	// goverter:map . Call
-	HttpStepIn(source externalapi.HttpStepInput) automationstep.HTTP
+	HttpStepIn(source externalapi.HTTPStepInput) automationstep.HTTP
 	TelegramButton(source externalapi.TelegramButtonInput) telegram.Button
 	// goverter:map Trigger | automationTriggerIn
 	// goverter:map Trigger Entry | automationEntryIn
@@ -399,12 +394,12 @@ type Inputs interface {
 	// goverter:map GoalEvent | automationGoalPatch
 	// goverter:map PublicName | nilNamePatch
 	// goverter:map Revision | ifMatchRevisionPtr
-	// goverter:map TopicId Topic
+	// goverter:map TopicID Topic
 	// goverter:context ifMatch
 	AutomationUpdate(source *externalapi.UpdateAutomationInput, ifMatch string) (automations.UpdateInput, error)
 
 	// The call of an http Action: its URL, headers, body and signing secret.
-	HttpActionCall(source externalapi.HttpActionInput) httpspec.Call
+	HttpActionCall(source externalapi.HTTPActionInput) httpspec.Call
 	// goverter:map Condition | ruleConditionIn
 	// goverter:map TriggerEvents | ruleTriggersIn
 	RuleCreate(source *externalapi.CreateRuleInput) (rules.CreateInput, error)
@@ -414,7 +409,7 @@ type Inputs interface {
 	// goverter:map TriggerEvents | ruleTriggersSetIn
 	RuleUpdate(source *externalapi.UpdateRuleInput, ifMatch string) (rules.UpdateInput, error)
 
-	ApiTokenCreate(source *externalapi.CreateApiTokenInput) apitokens.Input
+	ApiTokenCreate(source *externalapi.CreateAPITokenInput) apitokens.Input
 
 	// Backfill is the batch's flag, not an Event's: it is passed along and holds for each Event.
 	// goverter:context backfill
@@ -474,7 +469,7 @@ type Inputs interface {
 	EmailTestAddress(source *externalapi.TestSendEmailBroadcastInput) outboundmessages.EmailTestAddress
 	// Where an SMS Broadcast's Test send goes. EmailOnly is the handler's to set (ADR 0132).
 	// goverter:ignore EmailOnly
-	SMSTestAddress(source *externalapi.TestSendSmsBroadcastInput) outboundmessages.SMSTestAddress
+	SMSTestAddress(source *externalapi.TestSendSMSBroadcastInput) outboundmessages.SMSTestAddress
 }
 
 // consentIn is the email or SMS consent a batch item carries, nil when it carries none.
@@ -490,7 +485,7 @@ func sendingSourceIn(c Inputs, o externalapi.OptSendingSourceInput) (sendingsour
 	if !ok {
 		return sendingsource.Source{}, nil
 	}
-	return validation.SendingSourceOf(c.SendingSourceKindIn(v.Kind), entityIDPtrIn(v.AutomationId), entityIDPtrIn(v.TopicId))
+	return validation.SendingSourceOf(c.SendingSourceKindIn(v.Kind), entityIDPtrIn(v.AutomationID), entityIDPtrIn(v.TopicID))
 }
 
 // engagementTrackingIn is the Engagement tracking consent a batch item carries, none when it
@@ -558,12 +553,12 @@ func nilLocalePatch(o externalapi.OptNilLocaleTag) patch.Field[string] {
 func nilContactCityPatch(o externalapi.OptNilContactCity) patch.Field[string] {
 	return convert.StringPatch(o)
 }
-func nilImageURLPatch(o externalapi.OptNilImageUrl) patch.Field[string] {
+func nilImageURLPatch(o externalapi.OptNilImageURL) patch.Field[string] {
 	return convert.StringPatch(o)
 }
 func nilDatePatch(o externalapi.OptNilDate) patch.Field[time.Time]        { return convert.Patch(o) }
-func nilEntityIDPatch(o externalapi.OptNilEntityId) patch.Field[int64]    { return convert.KeyPatch(o) }
-func entityIDPatch(o externalapi.OptEntityId) patch.Field[int64]          { return convert.KeyPatch(o) }
+func nilEntityIDPatch(o externalapi.OptNilEntityID) patch.Field[int64]    { return convert.KeyPatch(o) }
+func entityIDPatch(o externalapi.OptEntityID) patch.Field[int64]          { return convert.KeyPatch(o) }
 func boolPatch(o externalapi.OptBool) patch.Field[bool]                   { return convert.Patch(o) }
 func maxPerSecondPatch(o externalapi.OptNilMaxPerSecond) patch.Field[int] { return convert.IntPatch(o) }
 func maxPerDayPatch(o externalapi.OptNilMaxPerDay) patch.Field[int]       { return convert.IntPatch(o) }
@@ -575,7 +570,7 @@ func limitIn(o externalapi.OptInt32) int                    { return int(o.Or(0)
 func emailIn(o externalapi.OptEmailAddress) string          { return string(o.Or("")) }
 func signingSecretIn(o externalapi.OptSigningSecret) string { return string(o.Or("")) }
 func stringPtrIn(o externalapi.OptString) *string           { return o.Ptr() }
-func entityKeyPtrIn(id externalapi.EntityId) *int64 {
+func entityKeyPtrIn(id externalapi.EntityID) *int64 {
 	key := convert.Key(id)
 	return &key
 }
@@ -583,18 +578,18 @@ func emailAddressPtrIn(e externalapi.EmailAddress) *string {
 	address := string(e)
 	return &address
 }
-func entityIDPtrIn(o externalapi.OptEntityId) *int64              { return convert.KeyPtr[externalapi.EntityId](o) }
+func entityIDPtrIn(o externalapi.OptEntityID) *int64              { return convert.KeyPtr[externalapi.EntityID](o) }
 func nilStringPtrIn(o externalapi.OptNilString) *string           { return o.Ptr() }
 func nilEmailPtrIn(o externalapi.OptNilEmailAddress) *string      { return (*string)(o.Ptr()) }
 func nilTimeZonePtrIn(o externalapi.OptNilTimeZoneName) *string   { return (*string)(o.Ptr()) }
 func nilCountryPtrIn(o externalapi.OptNilCountryCode) *string     { return (*string)(o.Ptr()) }
 func nilLocalePtrIn(o externalapi.OptNilLocaleTag) *string        { return (*string)(o.Ptr()) }
-func nilImageURLPtrIn(o externalapi.OptNilImageUrl) *string       { return (*string)(o.Ptr()) }
+func nilImageURLPtrIn(o externalapi.OptNilImageURL) *string       { return (*string)(o.Ptr()) }
 func nilContactCityPtrIn(o externalapi.OptNilContactCity) *string { return (*string)(o.Ptr()) }
-func nilClientEventIDIn(o externalapi.OptNilClientEventId) string { return string(o.Or("")) }
+func nilClientEventIDIn(o externalapi.OptNilClientEventID) string { return string(o.Or("")) }
 func nilDatePtrIn(o externalapi.OptNilDate) *time.Time            { return o.Ptr() }
-func nilEntityIDPtrIn(o externalapi.OptNilEntityId) *int64 {
-	return convert.KeyPtr[externalapi.EntityId](o)
+func nilEntityIDPtrIn(o externalapi.OptNilEntityID) *int64 {
+	return convert.KeyPtr[externalapi.EntityID](o)
 }
 
 // enrollmentProgressStateIn is the progress state the Enrollment list is narrowed to: empty for every one.
@@ -609,7 +604,7 @@ func enrollmentProgressStateIn(c Inputs, o externalapi.OptEnrollmentProgressStat
 func boolIn(o externalapi.OptBool) bool                       { return o.Or(false) }
 func boolPtrIn(o externalapi.OptBool) *bool                   { return o.Ptr() }
 func int32ToInt(v int32) int                                  { return int(v) }
-func entityIDIn(o externalapi.OptEntityId) int64              { return convert.OptKey[externalapi.EntityId](o) }
+func entityIDIn(o externalapi.OptEntityID) int64              { return convert.OptKey[externalapi.EntityID](o) }
 func maxPerSecondPtrIn(o externalapi.OptNilMaxPerSecond) *int { return intPtr(o) }
 func maxPerDayPtrIn(o externalapi.OptNilMaxPerDay) *int       { return intPtr(o) }
 
@@ -626,7 +621,7 @@ func auditActorKindIn(o externalapi.OptAuditActorKind) string { return string(o.
 func auditActionIn(o externalapi.OptAuditAction) string { return string(o.Or("")) }
 
 // transactionalVariablesIn is the per-call variables of a Transactional send, as the module decodes them.
-func transactionalVariablesIn(o externalapi.OptJsonObject) map[string]json.RawMessage {
+func transactionalVariablesIn(o externalapi.OptJSONObject) map[string]json.RawMessage {
 	return lo.MapValues(o.Or(nil), func(v jx.Raw, _ string) json.RawMessage { return json.RawMessage(v) })
 }
 
@@ -673,8 +668,8 @@ func automationPathPtrIn(c Inputs, o externalapi.OptAutomationPathInput) (*autom
 
 // stepIDIn is the id a Step or a path is written with, the zero id when the request leaves it to
 // the server.
-func stepIDIn(o externalapi.OptStepId) automationstep.ID {
-	return automationstep.ID(o.Or(externalapi.StepId{}))
+func stepIDIn(o externalapi.OptStepID) automationstep.ID {
+	return automationstep.ID(o.Or(externalapi.StepID{}))
 }
 
 // stepsIn maps a path's Steps onto the module's, each by automationStepIn, and arm reads the union
@@ -721,8 +716,8 @@ func automationStepIn(c Inputs, s *externalapi.AutomationStepInputSum) (automati
 		return automationstep.Step{ID: stepIDIn(s.EmailStepInput.ID), Payload: c.EmailStepIn(s.EmailStepInput)}, nil
 	case externalapi.TelegramStepInputAutomationStepInputSum:
 		return automationstep.Step{ID: stepIDIn(s.TelegramStepInput.ID), Payload: c.TelegramStepIn(s.TelegramStepInput)}, nil
-	case externalapi.SmsStepInputAutomationStepInputSum:
-		return automationstep.Step{ID: stepIDIn(s.SmsStepInput.ID), Payload: c.SmsStepIn(s.SmsStepInput)}, nil
+	case externalapi.SMSStepInputAutomationStepInputSum:
+		return automationstep.Step{ID: stepIDIn(s.SMSStepInput.ID), Payload: c.SmsStepIn(s.SMSStepInput)}, nil
 	case externalapi.WaitStepInputAutomationStepInputSum:
 		return automationstep.Step{ID: stepIDIn(s.WaitStepInput.ID), Payload: c.WaitStepIn(s.WaitStepInput)}, nil
 	case externalapi.WaitUntilStepInputAutomationStepInputSum:
@@ -732,8 +727,8 @@ func automationStepIn(c Inputs, s *externalapi.AutomationStepInputSum) (automati
 		return automationstep.Step{ID: stepIDIn(s.ApplyTagStepInput.ID), Payload: c.ApplyTagStepIn(s.ApplyTagStepInput)}, nil
 	case externalapi.RemoveTagStepInputAutomationStepInputSum:
 		return automationstep.Step{ID: stepIDIn(s.RemoveTagStepInput.ID), Payload: c.RemoveTagStepIn(s.RemoveTagStepInput)}, nil
-	case externalapi.HttpStepInputAutomationStepInputSum:
-		return automationstep.Step{ID: stepIDIn(s.HttpStepInput.ID), Payload: c.HttpStepIn(s.HttpStepInput)}, nil
+	case externalapi.HTTPStepInputAutomationStepInputSum:
+		return automationstep.Step{ID: stepIDIn(s.HTTPStepInput.ID), Payload: c.HttpStepIn(s.HTTPStepInput)}, nil
 	case externalapi.EnrollStepInputAutomationStepInputSum:
 		return automationstep.Step{ID: stepIDIn(s.EnrollStepInput.ID), Payload: c.EnrollStepIn(s.EnrollStepInput)}, nil
 	case externalapi.SetFieldStepInputAutomationStepInputSum:
@@ -905,9 +900,9 @@ func ruleActionIn(c Inputs, a *externalapi.RuleActionInputSum) ruleaction.Action
 	case externalapi.RemoveTagActionInputRuleActionInputSum:
 		return ruleaction.Action{Type: ruleaction.RemoveTag, Tag: a.RemoveTagActionInput.Tag}
 	case externalapi.EnrollActionInputRuleActionInputSum:
-		return ruleaction.Action{Type: ruleaction.Enroll, AutomationID: convert.Key(a.EnrollActionInput.AutomationId)}
-	case externalapi.HttpActionInputRuleActionInputSum:
-		h := a.HttpActionInput
+		return ruleaction.Action{Type: ruleaction.Enroll, AutomationID: convert.Key(a.EnrollActionInput.AutomationID)}
+	case externalapi.HTTPActionInputRuleActionInputSum:
+		h := a.HTTPActionInput
 		return ruleaction.Action{Type: ruleaction.HTTP, ID: stringIn(h.ID), Call: c.HttpActionCall(h)}
 	case externalapi.NotifyActionInputRuleActionInputSum:
 		n := a.NotifyActionInput
@@ -919,7 +914,7 @@ func ruleActionIn(c Inputs, a *externalapi.RuleActionInputSum) ruleaction.Action
 		o := a.RecordOptOutActionInput
 		// A kind and an Automation or a Topic that do not go together name no source (the zero Source),
 		// which the rules module refuses, naming the field.
-		source, err := validation.SendingSourceOf(c.SendingSourceKindIn(o.SendingSource.Kind), entityIDPtrIn(o.SendingSource.AutomationId), entityIDPtrIn(o.SendingSource.TopicId))
+		source, err := validation.SendingSourceOf(c.SendingSourceKindIn(o.SendingSource.Kind), entityIDPtrIn(o.SendingSource.AutomationID), entityIDPtrIn(o.SendingSource.TopicID))
 		if err != nil {
 			source = sendingsource.Source{}
 		}
@@ -984,7 +979,7 @@ func automationTriggerIn(c Inputs, t externalapi.AutomationTriggerInput) (automa
 		return automations.EventTrigger{Matcher: matcher}, nil
 	case externalapi.SegmentTriggerInputAutomationTriggerInputSum:
 		seg := t.OneOf.SegmentTriggerInput
-		return automations.SegmentTrigger{SegmentID: EntityKey(seg.SegmentId)}, nil
+		return automations.SegmentTrigger{SegmentID: EntityKey(seg.SegmentID)}, nil
 	case externalapi.DateTriggerInputAutomationTriggerInputSum:
 		return automations.DateTrigger{Date: c.DateTriggerIn(t.OneOf.DateTriggerInput)}, nil
 	}
@@ -1134,7 +1129,7 @@ func ruleConditionIn(o externalapi.OptRuleConditionInput) (*conditiontree.Rule, 
 }
 
 // eventPropertiesIn is an Event's properties with their numbers as sent (convert.NumberMap).
-func eventPropertiesIn(o externalapi.OptNilJsonObject) map[string]any {
+func eventPropertiesIn(o externalapi.OptNilJSONObject) map[string]any {
 	return convert.NumberMap(o.Or(nil))
 }
 
@@ -1176,11 +1171,11 @@ func messageStyleIn(c Inputs, o externalapi.OptMessageStyleInput) *emailblocks.S
 }
 
 // nilObjectIn is an opaque object of a write as plain values; nil when absent or null.
-func nilObjectIn(o externalapi.OptNilJsonObject) map[string]any { return convert.RawMap(o.Or(nil)) }
+func nilObjectIn(o externalapi.OptNilJSONObject) map[string]any { return convert.RawMap(o.Or(nil)) }
 
 // nilObjectPatch is an opaque object of an update: an absent key keeps, an
 // explicit null clears.
-func nilObjectPatch(o externalapi.OptNilJsonObject) patch.Field[map[string]any] {
+func nilObjectPatch(o externalapi.OptNilJSONObject) patch.Field[map[string]any] {
 	return convert.MapPatch(o)
 }
 
@@ -1205,12 +1200,12 @@ func emailContentPatch(c Inputs, o externalapi.OptEmailBroadcastContentInput) br
 
 // smsCreateContent is the content of a new SMS Broadcast (ADR 0210): an omitted one takes SMS's
 // defaults.
-func smsCreateContent(c Inputs, o externalapi.OptSmsBroadcastContentInput) broadcasts.ContentInput {
-	return c.SmsBroadcastContentIn(o.Or(externalapi.SmsBroadcastContentInput{}))
+func smsCreateContent(c Inputs, o externalapi.OptSMSBroadcastContentInput) broadcasts.ContentInput {
+	return c.SmsBroadcastContentIn(o.Or(externalapi.SMSBroadcastContentInput{}))
 }
 
 // smsContentPatch is the content of an SMS Broadcast's update: absent keeps the content.
-func smsContentPatch(c Inputs, o externalapi.OptSmsBroadcastContentInput) broadcasts.ContentPatch {
+func smsContentPatch(c Inputs, o externalapi.OptSMSBroadcastContentInput) broadcasts.ContentPatch {
 	in, ok := o.Get()
 	if !ok {
 		return nil
@@ -1271,7 +1266,7 @@ func firstSenderConfigIn(c Inputs, in externalapi.FirstSenderConfigInput) (integ
 	if in.OneOf.Type == externalapi.FirstSenderGenericConfigFirstSenderConfigInputSum {
 		cfg := in.OneOf.FirstSenderGenericConfig
 		return integrations.ConfigInput{Generic: &integrations.GenericConfig{
-			ProviderID: providers.ID(cfg.ProviderId), Channel: c.IntegrationChannelIn(cfg.Channel), Values: cfg.Values,
+			ProviderID: providers.ID(cfg.ProviderID), Channel: c.IntegrationChannelIn(cfg.Channel), Values: cfg.Values,
 		}}, nil
 	}
 	return integrations.ConfigInput{}, errUnknownProvider
@@ -1289,11 +1284,11 @@ func integrationCreateConfigIn(c Inputs, in externalapi.CreateIntegrationConfigI
 // values the Provider's use schema checks.
 func genericConfigIn(c Inputs, cfg externalapi.GenericConfigInput) integrations.ConfigInput {
 	var connection *int64
-	if id, ok := cfg.ConnectionId.Get(); ok {
+	if id, ok := cfg.ConnectionID.Get(); ok {
 		connection = new(convert.Key(id))
 	}
 	return integrations.ConfigInput{Generic: &integrations.GenericConfig{
-		ProviderID: providers.ID(cfg.ProviderId), ConnectionID: connection,
+		ProviderID: providers.ID(cfg.ProviderID), ConnectionID: connection,
 		Channel: c.IntegrationChannelIn(cfg.Channel), Values: cfg.Values,
 	}}
 }
@@ -1342,12 +1337,12 @@ func theAPIVouches(externalapi.UpsertContactInput) bool { return true }
 // PreviewAutomation translates the scoped Contact and the author's sample data.
 func PreviewAutomation(c Inputs, req *externalapi.PathPreviewInput) automations.PathPreviewInput {
 	return automations.PathPreviewInput{
-		ContactID: EntityKey(req.ContactId),
+		ContactID: EntityKey(req.ContactID),
 		Draft:     req.Version == externalapi.PathPreviewVersionDraft,
 		WaitOutcomes: lo.MapValues(req.WaitOutcomes.Or(nil), func(v externalapi.PreviewWaitOutcome, _ string) automations.WaitOutcome {
 			return c.PreviewWaitOutcome(v)
 		}),
-		HTTPSamples:     lo.MapValues(req.HttpSamples.Or(nil), func(v externalapi.JsonObject, _ string) map[string]any { return convert.NumberMap(v) }),
+		HTTPSamples:     lo.MapValues(req.HTTPSamples.Or(nil), func(v externalapi.JSONObject, _ string) map[string]any { return convert.NumberMap(v) }),
 		EventProperties: convert.NumberMap(req.EventProperties.Or(nil)),
 	}
 }

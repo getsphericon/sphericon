@@ -8,7 +8,7 @@ import (
 )
 
 func (h *Handlers) SiteEventSourcesRotateKey(ctx context.Context, params siteapi.SiteEventSourcesRotateKeyParams) (*siteapi.SiteEventSourceKeyResponse, error) {
-	issued, err := h.EventSources.RotateKey(ctx, workspaceScope(ctx), resources.EntityKey(params.InputId))
+	issued, err := h.EventSources.RotateKey(ctx, workspaceScope(ctx), resources.EntityKey(params.InputID))
 	if err != nil {
 		return nil, err
 	}

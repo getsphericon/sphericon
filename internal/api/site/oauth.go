@@ -14,7 +14,7 @@ import (
 // screen (the client is untrusted: only its registered redirect URIs are honored).
 func (h *Handlers) SiteOAuthDescribe(ctx context.Context, params siteapi.SiteOAuthDescribeParams) (*siteapi.SiteOAuthAuthorizationRequest, error) {
 	req, err := h.OAuth.Describe(ctx, oauthclients.Authorization{
-		ClientID: params.ClientId, RedirectURI: params.RedirectUri, Scope: params.Scope.Or(""),
+		ClientID: params.ClientID, RedirectURI: params.RedirectURI, Scope: params.Scope.Or(""),
 	})
 	if err != nil {
 		return nil, err
@@ -30,10 +30,10 @@ func (h *Handlers) SiteOAuthDescribe(ctx context.Context, params siteapi.SiteOAu
 // operation of a Workspace.
 func (h *Handlers) SiteOAuthDecide(ctx context.Context, req *siteapi.SiteOAuthDecisionInput) (*siteapi.SiteOAuthDecisionResult, error) {
 	admit := h.admissionOf(ctx, auth.GetSiteAuth(ctx))
-	admit.WorkspaceID = resources.EntityKey(req.WorkspaceId)
+	admit.WorkspaceID = resources.EntityKey(req.WorkspaceID)
 	target, err := h.OAuth.Decide(ctx, oauthclients.Decision{
-		ClientID:      req.ClientId,
-		RedirectURI:   req.RedirectUri,
+		ClientID:      req.ClientID,
+		RedirectURI:   req.RedirectURI,
 		State:         req.State.Or(""),
 		CodeChallenge: req.CodeChallenge,
 		Scope:         req.Scope.Or(""),
@@ -45,5 +45,5 @@ func (h *Handlers) SiteOAuthDecide(ctx context.Context, req *siteapi.SiteOAuthDe
 	if err != nil {
 		return nil, err
 	}
-	return &siteapi.SiteOAuthDecisionResult{RedirectUrl: target}, nil
+	return &siteapi.SiteOAuthDecisionResult{RedirectURL: target}, nil
 }

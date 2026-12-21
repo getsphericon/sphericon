@@ -16,7 +16,7 @@ import (
 var apiDoor = map[string]string{"channel": "api", "platform": "none"}
 
 func apiEvent(action string) externalapi.EventInput {
-	return externalapi.EventInput{SubjectId: "metrics-person", Action: action}
+	return externalapi.EventInput{SubjectID: "metrics-person", Action: action}
 }
 
 // Each Event of a batch is counted where it is read and stored: the batch is received as many
@@ -28,7 +28,7 @@ func TestEventsOfTheExternalAPIAreCountedReceivedWrittenAndRefused(t *testing.T)
 	c := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
 
 	repeated := apiEvent("Plan Viewed")
-	repeated.ClientEventId = externalapi.NewOptNilClientEventId("evt-1")
+	repeated.ClientEventID = externalapi.NewOptNilClientEventID("evt-1")
 	_, err := c.EventsCreate(t.Context(), &externalapi.RecordEventsInput{Events: []externalapi.EventInput{
 		apiEvent("Plan Viewed"), repeated, repeated, apiEvent("message.sent"), apiEvent(" "),
 	}}, externalapi.EventsCreateParams{})

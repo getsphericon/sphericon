@@ -41,7 +41,7 @@ func (h *Handlers) SiteRulesCreate(ctx context.Context, req *siteapi.SiteCreateR
 func (h *Handlers) SiteRulesGet(ctx context.Context, params siteapi.SiteRulesGetParams) (*siteapi.SiteRuleResource, error) {
 	ws := workspaceScope(ctx)
 
-	r, err := h.Rules.Get(ctx, ws, resources.EntityKey(params.RuleId))
+	r, err := h.Rules.Get(ctx, ws, resources.EntityKey(params.RuleID))
 	if err != nil {
 		return nil, err
 	}
@@ -59,7 +59,7 @@ func (h *Handlers) SiteRulesUpdate(ctx context.Context, req *siteapi.SiteUpdateR
 	if err != nil {
 		return nil, err
 	}
-	r, err := h.Rules.Update(ctx, ws, resources.EntityKey(params.RuleId), in)
+	r, err := h.Rules.Update(ctx, ws, resources.EntityKey(params.RuleID), in)
 	if err != nil {
 		return nil, err
 	}
@@ -74,14 +74,14 @@ func (h *Handlers) SiteRulesUpdate(ctx context.Context, req *siteapi.SiteUpdateR
 func (h *Handlers) SiteRulesDelete(ctx context.Context, params siteapi.SiteRulesDeleteParams) error {
 	ws := workspaceScope(ctx)
 
-	return h.Rules.Delete(ctx, ws, resources.EntityKey(params.RuleId))
+	return h.Rules.Delete(ctx, ws, resources.EntityKey(params.RuleID))
 }
 
 // SiteRulesPublish makes the Rule active: it reacts to the Events recorded from now on.
 func (h *Handlers) SiteRulesPublish(ctx context.Context, req *siteapi.RevisionInput, params siteapi.SiteRulesPublishParams) (*siteapi.SiteRuleResource, error) {
 	ws := workspaceScope(ctx)
 
-	r, err := h.Rules.Publish(ctx, ws, resources.EntityKey(params.RuleId), int64(req.Revision))
+	r, err := h.Rules.Publish(ctx, ws, resources.EntityKey(params.RuleID), int64(req.Revision))
 	if err != nil {
 		return nil, err
 	}
@@ -96,7 +96,7 @@ func (h *Handlers) SiteRulesPublish(ctx context.Context, req *siteapi.RevisionIn
 func (h *Handlers) SiteRulesRevert(ctx context.Context, params siteapi.SiteRulesRevertParams) (*siteapi.SiteRuleResource, error) {
 	ws := workspaceScope(ctx)
 
-	r, err := h.Rules.Revert(ctx, ws, resources.EntityKey(params.RuleId), nil)
+	r, err := h.Rules.Revert(ctx, ws, resources.EntityKey(params.RuleID), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -111,7 +111,7 @@ func (h *Handlers) SiteRulesRevert(ctx context.Context, params siteapi.SiteRules
 func (h *Handlers) SiteRulesDeactivate(ctx context.Context, params siteapi.SiteRulesDeactivateParams) (*siteapi.SiteRuleResource, error) {
 	ws := workspaceScope(ctx)
 
-	r, err := h.Rules.Deactivate(ctx, ws, resources.EntityKey(params.RuleId))
+	r, err := h.Rules.Deactivate(ctx, ws, resources.EntityKey(params.RuleID))
 	if err != nil {
 		return nil, err
 	}
@@ -126,7 +126,7 @@ func (h *Handlers) SiteRulesDeactivate(ctx context.Context, params siteapi.SiteR
 func (h *Handlers) SiteRulesPreviewFiring(ctx context.Context, req *siteapi.DryRunRuleInput, params siteapi.SiteRulesPreviewFiringParams) (*siteapi.RuleDryRunResource, error) {
 	ws := workspaceScope(ctx)
 
-	dry, err := h.Rules.DryRun(ctx, ws, resources.EntityKey(params.RuleId), resources.EntityKey(req.EventId))
+	dry, err := h.Rules.DryRun(ctx, ws, resources.EntityKey(params.RuleID), resources.EntityKey(req.EventID))
 	if err != nil {
 		return nil, err
 	}
@@ -148,7 +148,7 @@ func (h *Handlers) SiteRuleFiringsList(ctx context.Context, params siteapi.SiteR
 // since it was last published and the hosts of the HTTP Actions it adds.
 // It is refused as Publish would refuse the draft, at the same field (ADR 0203).
 func (h *Handlers) SiteRulesReview(ctx context.Context, params siteapi.SiteRulesReviewParams) (*siteapi.SiteRuleDraftReview, error) {
-	r, err := h.Rules.Review(ctx, workspaceScope(ctx), resources.EntityKey(params.RuleId))
+	r, err := h.Rules.Review(ctx, workspaceScope(ctx), resources.EntityKey(params.RuleID))
 	if err != nil {
 		return nil, err
 	}

@@ -122,7 +122,7 @@ func TestABatchItemRecordsEmailConsentAsAnImportedConfirmation(t *testing.T) {
 	})
 	unconfirmed := upsertOne(t, c, &externalapi.UpsertContactInput{Email: externalapi.NewOptNilEmailAddress("silent@example.com")})
 	noEmail := upsertOne(t, c, &externalapi.UpsertContactInput{
-		SubjectId: externalapi.NewOptNilString("no-email"), EmailConsent: emailConsentAt(time.Time{}),
+		SubjectID: externalapi.NewOptNilString("no-email"), EmailConsent: emailConsentAt(time.Time{}),
 	})
 	exported := exportWith(t, reader, "consented@example.com").Confirmations
 
@@ -213,8 +213,8 @@ func TestAConsentTimeInTheFutureIsStampedNowWithAWarning(t *testing.T) {
 func TestABatchItemWithAWronglyTypedCustomFieldFailsNamingTheField(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
-	fields := func(key, raw string) externalapi.OptNilJsonObject {
-		return externalapi.NewOptNilJsonObject(externalapi.JsonObject{key: jx.Raw(raw)})
+	fields := func(key, raw string) externalapi.OptNilJSONObject {
+		return externalapi.NewOptNilJSONObject(externalapi.JSONObject{key: jx.Raw(raw)})
 	}
 
 	out, err := c.ContactsBatchUpsert(t.Context(), &externalapi.UpsertContactsInput{Contacts: []externalapi.UpsertContactInput{

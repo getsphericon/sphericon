@@ -12,7 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
-func (h *Handlers) AuthMeGet(ctx context.Context) (*externalapi.ApiTokenInfo, error) {
+func (h *Handlers) AuthMeGet(ctx context.Context) (*externalapi.APITokenInfo, error) {
 	// The security handler admitted the token, so the request carries it.
 	token, err := h.Tokens.Get(ctx, auth.TokenScoped(ctx), auth.GetTokenAuth(ctx).TokenID)
 	if err != nil {
@@ -23,15 +23,15 @@ func (h *Handlers) AuthMeGet(ctx context.Context) (*externalapi.ApiTokenInfo, er
 	return &info, nil
 }
 
-func (h *Handlers) AuthTokensList(ctx context.Context, params externalapi.AuthTokensListParams) (*externalapi.ApiTokenList, error) {
+func (h *Handlers) AuthTokensList(ctx context.Context, params externalapi.AuthTokensListParams) (*externalapi.APITokenList, error) {
 	page, err := h.Tokens.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit))
 	if err != nil {
 		return nil, err
 	}
-	return mapper.ApiTokenList(page), nil
+	return mapper.APITokenList(page), nil
 }
 
-func (h *Handlers) AuthTokensCreate(ctx context.Context, req *externalapi.CreateApiTokenInput, _ externalapi.AuthTokensCreateParams) (*externalapi.CreateApiTokenResponseHeaders, error) {
+func (h *Handlers) AuthTokensCreate(ctx context.Context, req *externalapi.CreateAPITokenInput, _ externalapi.AuthTokensCreateParams) (*externalapi.CreateAPITokenResponseHeaders, error) {
 	// A token can only mint scopes it holds itself (tokens:write is not a way to
 	// gain send or any other power).
 	minted, err := h.Tokens.MintWithin(ctx, auth.TokenScoped(ctx), auth.GetTokenAuth(ctx).Scopes, inputs.ApiTokenCreate(req))
@@ -43,7 +43,7 @@ func (h *Handlers) AuthTokensCreate(ctx context.Context, req *externalapi.Create
 
 // AuthInitialTokensCreate mints the Instance's first token, which no caller token can mint yet: the
 // request presents the bootstrap token instead (apitokens.Module.Bootstrap).
-func (h *Handlers) AuthInitialTokensCreate(ctx context.Context, req *externalapi.CreateApiTokenInput) (*externalapi.CreateApiTokenResponseHeaders, error) {
+func (h *Handlers) AuthInitialTokensCreate(ctx context.Context, req *externalapi.CreateAPITokenInput) (*externalapi.CreateAPITokenResponseHeaders, error) {
 	minted, err := h.Tokens.Bootstrap(ctx, auth.BootstrapToken(ctx), inputs.ApiTokenCreate(req))
 	if err != nil {
 		return nil, err
@@ -52,8 +52,8 @@ func (h *Handlers) AuthInitialTokensCreate(ctx context.Context, req *externalapi
 }
 
 // AuthTokensGet reads one API token of the Workspace, never its secret.
-func (h *Handlers) AuthTokensGet(ctx context.Context, params externalapi.AuthTokensGetParams) (*externalapi.ApiTokenInfo, error) {
-	token, err := h.Tokens.Read(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.TokenId))
+func (h *Handlers) AuthTokensGet(ctx context.Context, params externalapi.AuthTokensGetParams) (*externalapi.APITokenInfo, error) {
+	token, err := h.Tokens.Read(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.TokenID))
 	if err != nil {
 		return nil, err
 	}
@@ -62,7 +62,7 @@ func (h *Handlers) AuthTokensGet(ctx context.Context, params externalapi.AuthTok
 }
 
 func (h *Handlers) AuthTokensDelete(ctx context.Context, params externalapi.AuthTokensDeleteParams) error {
-	id := resources.EntityKey(params.TokenId)
+	id := resources.EntityKey(params.TokenID)
 
 	err := h.Tokens.Revoke(ctx, auth.TokenScoped(ctx), id)
 	if err != nil {
@@ -72,7 +72,7 @@ func (h *Handlers) AuthTokensDelete(ctx context.Context, params externalapi.Auth
 }
 
 // mintedResponse answers a minted token with its secret, once, and the Location of its read.
-func mintedResponse(m apitokens.Minted) *externalapi.CreateApiTokenResponseHeaders {
+func mintedResponse(m apitokens.Minted) *externalapi.CreateAPITokenResponseHeaders {
 	minted := mapper.TokenMinted(m)
 	return &minted
 }

@@ -19,24 +19,24 @@ func TestSiteConnectionsAccountSetup(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	other := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	ctx := t.Context()
-	acme := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
-	globex := testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
+	acme := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	globex := testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
 
 	names := []siteapi.Name{"Production account", "Testing account"}
-	createdIDs := make([]siteapi.EntityId, 0, len(names))
+	createdIDs := make([]siteapi.EntityID, 0, len(names))
 	for _, name := range names {
 		created, err := owner.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
-			ProviderId:    "vonage",
+			ProviderID:    "vonage",
 			Name:          name,
 			Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
 			Sender:        smsFirstSender("vonage"),
-		}, siteapi.SiteConnectionsCreateParams{WorkspaceId: acme})
+		}, siteapi.SiteConnectionsCreateParams{WorkspaceID: acme})
 		require.NoError(t, err)
 		createdIDs = append(createdIDs, created.ID)
-		assert.Equal(t, "vonage", created.ProviderId)
+		assert.Equal(t, "vonage", created.ProviderID)
 		assert.EqualValues(t, 1, created.SettingsVersion)
 
-		read, err := owner.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams{WorkspaceId: acme, ConnectionId: created.ID})
+		read, err := owner.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams{WorkspaceID: acme, ConnectionID: created.ID})
 		require.NoError(t, err)
 		assert.Equal(t, name, read.Name)
 		assert.False(t, read.Managed)
@@ -48,37 +48,37 @@ func TestSiteConnectionsAccountSetup(t *testing.T) {
 		assert.NotContains(t, string(encoded), "fixture-key")
 		assert.NotContains(t, string(encoded), "fixture-secret")
 
-		_, err = other.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams{WorkspaceId: globex, ConnectionId: created.ID})
+		_, err = other.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams{WorkspaceID: globex, ConnectionID: created.ID})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
 		_, err = other.SiteConnectionsUpdate(ctx, &siteapi.UpdateConnectionInput{Name: "Another Workspace"},
-			siteapi.SiteConnectionsUpdateParams{WorkspaceId: globex, ConnectionId: created.ID})
+			siteapi.SiteConnectionsUpdateParams{WorkspaceID: globex, ConnectionID: created.ID})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	}
 
-	connections, err := owner.SiteConnectionsList(ctx, siteapi.SiteConnectionsListParams{WorkspaceId: acme})
+	connections, err := owner.SiteConnectionsList(ctx, siteapi.SiteConnectionsListParams{WorkspaceID: acme})
 	require.NoError(t, err)
 	for _, id := range createdIDs {
 		assert.Contains(t, connectionIDs(connections), id)
 	}
-	foreign, err := other.SiteConnectionsList(ctx, siteapi.SiteConnectionsListParams{WorkspaceId: globex})
+	foreign, err := other.SiteConnectionsList(ctx, siteapi.SiteConnectionsListParams{WorkspaceID: globex})
 	require.NoError(t, err)
 	for _, id := range createdIDs {
 		assert.NotContains(t, connectionIDs(foreign), id)
 	}
-	_, err = other.SiteConnectionsList(ctx, siteapi.SiteConnectionsListParams{WorkspaceId: acme})
+	_, err = other.SiteConnectionsList(ctx, siteapi.SiteConnectionsListParams{WorkspaceID: acme})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
-	after, err := owner.SiteIntegrationsList(ctx, siteapi.SiteIntegrationsListParams{WorkspaceId: acme})
+	after, err := owner.SiteIntegrationsList(ctx, siteapi.SiteIntegrationsListParams{WorkspaceID: acme})
 	require.NoError(t, err)
-	accountsOfSenders := lo.Map(after, func(row siteapi.SiteIntegrationResource, _ int) siteapi.EntityId {
-		return row.Config.OneOf.SiteGenericConfig.ConnectionId.Or("")
+	accountsOfSenders := lo.Map(after, func(row siteapi.SiteIntegrationResource, _ int) siteapi.EntityID {
+		return row.Config.OneOf.SiteGenericConfig.ConnectionID.Or("")
 	})
 	sendingAccounts := lo.Intersect(accountsOfSenders, createdIDs)
 	assert.ElementsMatch(t, createdIDs, sendingAccounts, "each account is saved with its first sender")
 }
 
-func connectionIDs(rows []siteapi.ConnectionResource) []siteapi.EntityId {
-	ids := make([]siteapi.EntityId, 0, len(rows))
+func connectionIDs(rows []siteapi.ConnectionResource) []siteapi.EntityID {
+	ids := make([]siteapi.EntityID, 0, len(rows))
 	for _, row := range rows {
 		ids = append(ids, row.ID)
 	}
@@ -89,17 +89,17 @@ func TestSiteConnectionRemovalRequiresMovingItsSenders(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	ctx := t.Context()
-	workspace := testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
 	account, err := owner.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
-		ProviderId:    "vonage",
+		ProviderID:    "vonage",
 		Name:          "SMS account",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
 		Sender:        smsFirstSenderFrom("vonage", "Globex"),
-	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
+	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
 	require.NoError(t, err)
 	sender := senderOfAccount(t.Context(), t, owner, workspace, account.ID)
 
-	dependencyParams := siteapi.SiteConnectionsDependenciesParams{WorkspaceId: workspace, ConnectionId: account.ID}
+	dependencyParams := siteapi.SiteConnectionsDependenciesParams{WorkspaceID: workspace, ConnectionID: account.ID}
 	remove := siteapi.SiteConnectionsDeleteParams(dependencyParams)
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
 	testhelper.SiteRefusal(t, member.SiteConnectionsDelete(ctx, remove), http.StatusForbidden)
@@ -112,11 +112,11 @@ func TestSiteConnectionRemovalRequiresMovingItsSenders(t *testing.T) {
 	assert.Equal(t, siteapi.NewNilConnectionDeleteBlocker(siteapi.ConnectionDeleteBlockerSenders), deps.DeleteBlockedBy)
 	_, err = owner.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams(dependencyParams))
 	require.NoError(t, err)
-	_, err = owner.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: workspace, IntegrationId: sender.ID})
+	_, err = owner.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceID: workspace, IntegrationID: sender.ID})
 	require.NoError(t, err)
-	require.NoError(t, owner.SiteIntegrationsDelete(ctx, siteapi.SiteIntegrationsDeleteParams{WorkspaceId: workspace, IntegrationId: sender.ID}))
+	require.NoError(t, owner.SiteIntegrationsDelete(ctx, siteapi.SiteIntegrationsDeleteParams{WorkspaceID: workspace, IntegrationID: sender.ID}))
 	require.NoError(t, owner.SiteConnectionsDelete(ctx, remove))
-	_, err = owner.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams{WorkspaceId: workspace, ConnectionId: account.ID})
+	_, err = owner.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams{WorkspaceID: workspace, ConnectionID: account.ID})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
@@ -125,10 +125,10 @@ func TestSiteManagedConnectionEnforcesMemberControls(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	other := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspace := testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
-	id := testhelper.EID[siteapi.EntityId](fixtures.ConnectionGlobexVonageID)
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
+	id := testhelper.EID[siteapi.EntityID](fixtures.ConnectionGlobexVonageID)
 
-	account, err := owner.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams{WorkspaceId: workspace, ConnectionId: id})
+	account, err := owner.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams{WorkspaceID: workspace, ConnectionID: id})
 	require.NoError(t, err)
 	assert.True(t, account.Managed)
 	assert.False(t, account.CanChangeAuthorization)
@@ -139,24 +139,24 @@ func TestSiteManagedConnectionEnforcesMemberControls(t *testing.T) {
 		Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(
 			smsSender("vonage", id, siteapi.SiteSenderValues{"from": "Globex"}),
 		)},
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: workspace})
 	require.NoError(t, err)
-	deps, err := owner.SiteConnectionsDependencies(ctx, siteapi.SiteConnectionsDependenciesParams{WorkspaceId: workspace, ConnectionId: id})
+	deps, err := owner.SiteConnectionsDependencies(ctx, siteapi.SiteConnectionsDependenciesParams{WorkspaceID: workspace, ConnectionID: id})
 	require.NoError(t, err)
 	assert.Equal(t, []siteapi.ConnectionSender{{ID: sender.ID, Name: siteapi.Name(sender.Name)}}, deps.Senders)
 	assert.Equal(t, siteapi.NewNilConnectionDeleteBlocker(siteapi.ConnectionDeleteBlockerManaged), deps.DeleteBlockedBy)
 
-	update := siteapi.SiteConnectionsUpdateParams{WorkspaceId: workspace, ConnectionId: id}
+	update := siteapi.SiteConnectionsUpdateParams{WorkspaceID: workspace, ConnectionID: id}
 	_, err = owner.SiteConnectionsUpdate(ctx, &siteapi.UpdateConnectionInput{
 		Name: account.Name, Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiSecret": "replacement"}),
 	}, update)
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	_, err = owner.SiteConnectionsPause(ctx, siteapi.SiteConnectionsPauseParams{WorkspaceId: workspace, ConnectionId: id})
+	_, err = owner.SiteConnectionsPause(ctx, siteapi.SiteConnectionsPauseParams{WorkspaceID: workspace, ConnectionID: id})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	testhelper.SiteRefusal(t, owner.SiteConnectionsDelete(ctx,
-		siteapi.SiteConnectionsDeleteParams{WorkspaceId: workspace, ConnectionId: id}), http.StatusForbidden)
+		siteapi.SiteConnectionsDeleteParams{WorkspaceID: workspace, ConnectionID: id}), http.StatusForbidden)
 	_, err = other.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ConnectionId: id,
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ConnectionID: id,
 	})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }

@@ -177,7 +177,7 @@ func TestErasingTheContactDuringAWaitUntilRemovesTheQueuedJob(t *testing.T) {
 	require.Equal(t, []map[string]any{waitJob}, queued)
 
 	// test writes: the Erasure during the wait is the operation under test: it removes the Wait until's queued job with the Contact.
-	err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.JlWaitUntilID, apitokens.ScopeContactsErase)).ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ContactId: testhelper.EID[externalapi.EntityId](fixtures.ContactJlWaitUntilLiamID)})
+	err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.JlWaitUntilID, apitokens.ScopeContactsErase)).ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ContactID: testhelper.EID[externalapi.EntityID](fixtures.ContactJlWaitUntilLiamID)})
 	require.NoError(t, err)
 
 	left := queuedSteps(t, env)

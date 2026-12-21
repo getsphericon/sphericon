@@ -40,7 +40,7 @@ func (s *BearerAuth) SetRoles(val []string) {
 
 type EmailAddress string
 
-type EntityId string
+type EntityID string
 
 // One field of the request a problem is about (ADR 0222).
 // Ref: #/components/schemas/FieldProblem
@@ -84,7 +84,7 @@ func (s *FieldProblem) SetDetail(val string) {
 	s.Detail = val
 }
 
-type HoldActionUrl string
+type HoldActionURL string
 
 // The outcome of clearing a hold.
 // Ref: #/components/schemas/HoldClearResult
@@ -112,7 +112,7 @@ type HoldInput struct {
 	Message string `json:"message"`
 	// Where the Workspace's Owners and Admins can resolve the hold, shown as a link next to the message:
 	// an absolute https URL. Omit it to give none; setting the hold again without it removes a stored one.
-	ActionUrl OptNilHoldActionUrl `json:"actionUrl"`
+	ActionURL OptNilHoldActionURL `json:"actionUrl"`
 	// Required; in the future and no further than the configured maximum from now.
 	ExpiresAt Timestamp `json:"expiresAt"`
 }
@@ -127,9 +127,9 @@ func (s *HoldInput) GetMessage() string {
 	return s.Message
 }
 
-// GetActionUrl returns the value of ActionUrl.
-func (s *HoldInput) GetActionUrl() OptNilHoldActionUrl {
-	return s.ActionUrl
+// GetActionURL returns the value of ActionURL.
+func (s *HoldInput) GetActionURL() OptNilHoldActionURL {
+	return s.ActionURL
 }
 
 // GetExpiresAt returns the value of ExpiresAt.
@@ -147,9 +147,9 @@ func (s *HoldInput) SetMessage(val string) {
 	s.Message = val
 }
 
-// SetActionUrl sets the value of ActionUrl.
-func (s *HoldInput) SetActionUrl(val OptNilHoldActionUrl) {
-	s.ActionUrl = val
+// SetActionURL sets the value of ActionURL.
+func (s *HoldInput) SetActionURL(val OptNilHoldActionURL) {
+	s.ActionURL = val
 }
 
 // SetExpiresAt sets the value of ExpiresAt.
@@ -183,7 +183,7 @@ type HoldResource struct {
 	// The message shown to the Workspace Owner, as given.
 	Message string `json:"message"`
 	// Where the Workspace's Owners and Admins can resolve the hold; null when none was given.
-	ActionUrl NilString `json:"actionUrl"`
+	ActionURL NilString `json:"actionUrl"`
 	// When the hold stops freezing sending unless its setter renews it.
 	ExpiresAt Timestamp `json:"expiresAt"`
 	// The name of the Service credential that last set it.
@@ -209,9 +209,9 @@ func (s *HoldResource) GetMessage() string {
 	return s.Message
 }
 
-// GetActionUrl returns the value of ActionUrl.
-func (s *HoldResource) GetActionUrl() NilString {
-	return s.ActionUrl
+// GetActionURL returns the value of ActionURL.
+func (s *HoldResource) GetActionURL() NilString {
+	return s.ActionURL
 }
 
 // GetExpiresAt returns the value of ExpiresAt.
@@ -249,9 +249,9 @@ func (s *HoldResource) SetMessage(val string) {
 	s.Message = val
 }
 
-// SetActionUrl sets the value of ActionUrl.
-func (s *HoldResource) SetActionUrl(val NilString) {
-	s.ActionUrl = val
+// SetActionURL sets the value of ActionURL.
+func (s *HoldResource) SetActionURL(val NilString) {
+	s.ActionURL = val
 }
 
 // SetExpiresAt sets the value of ExpiresAt.
@@ -565,57 +565,57 @@ func (o OptInt32) Ptr() *int32 {
 	return &v
 }
 
-// NewOptNilHoldActionUrl returns new OptNilHoldActionUrl with value set to v.
-func NewOptNilHoldActionUrl(v HoldActionUrl) OptNilHoldActionUrl {
-	return OptNilHoldActionUrl{
+// NewOptNilHoldActionURL returns new OptNilHoldActionURL with value set to v.
+func NewOptNilHoldActionURL(v HoldActionURL) OptNilHoldActionURL {
+	return OptNilHoldActionURL{
 		Value: v,
 		Set:   true,
 	}
 }
 
-// OptNilHoldActionUrl is optional nullable HoldActionUrl.
-type OptNilHoldActionUrl struct {
-	Value HoldActionUrl
+// OptNilHoldActionURL is optional nullable HoldActionURL.
+type OptNilHoldActionURL struct {
+	Value HoldActionURL
 	Set   bool
 	Null  bool
 }
 
-// IsSet returns true if OptNilHoldActionUrl was set.
-func (o OptNilHoldActionUrl) IsSet() bool { return o.Set }
+// IsSet returns true if OptNilHoldActionURL was set.
+func (o OptNilHoldActionURL) IsSet() bool { return o.Set }
 
 // Reset unsets value.
-func (o *OptNilHoldActionUrl) Reset() {
-	var v HoldActionUrl
+func (o *OptNilHoldActionURL) Reset() {
+	var v HoldActionURL
 	o.Value = v
 	o.Set = false
 	o.Null = false
 }
 
 // SetTo sets value to v.
-func (o *OptNilHoldActionUrl) SetTo(v HoldActionUrl) {
+func (o *OptNilHoldActionURL) SetTo(v HoldActionURL) {
 	o.Set = true
 	o.Null = false
 	o.Value = v
 }
 
 // IsNull returns true if value is Null.
-func (o OptNilHoldActionUrl) IsNull() bool { return o.Null }
+func (o OptNilHoldActionURL) IsNull() bool { return o.Null }
 
 // SetToNull sets value to null.
-func (o *OptNilHoldActionUrl) SetToNull() {
+func (o *OptNilHoldActionURL) SetToNull() {
 	o.Set = true
 	o.Null = true
-	var v HoldActionUrl
+	var v HoldActionURL
 	o.Value = v
 }
 
 // IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
-func (o OptNilHoldActionUrl) IsEmpty() bool {
+func (o OptNilHoldActionURL) IsEmpty() bool {
 	return !o.Set && !o.Null
 }
 
 // Get returns value and boolean that denotes whether value was set.
-func (o OptNilHoldActionUrl) Get() (v HoldActionUrl, ok bool) {
+func (o OptNilHoldActionURL) Get() (v HoldActionURL, ok bool) {
 	if o.Null {
 		return v, false
 	}
@@ -626,29 +626,29 @@ func (o OptNilHoldActionUrl) Get() (v HoldActionUrl, ok bool) {
 }
 
 // Or returns value if set, or given parameter if does not.
-func (o OptNilHoldActionUrl) Or(d HoldActionUrl) HoldActionUrl {
+func (o OptNilHoldActionURL) Or(d HoldActionURL) HoldActionURL {
 	if v, ok := o.Get(); ok {
 		return v
 	}
 	return d
 }
 
-// NewOptNilHoldActionUrlFromPtr returns new OptNilHoldActionUrl with value set to *v.
+// NewOptNilHoldActionURLFromPtr returns new OptNilHoldActionURL with value set to *v.
 //
 // A nil v is an explicit null: the result is set and null. Use the zero
-// OptNilHoldActionUrl for a value omitted from the payload.
-func NewOptNilHoldActionUrlFromPtr(v *HoldActionUrl) OptNilHoldActionUrl {
+// OptNilHoldActionURL for a value omitted from the payload.
+func NewOptNilHoldActionURLFromPtr(v *HoldActionURL) OptNilHoldActionURL {
 	if v == nil {
-		return OptNilHoldActionUrl{
+		return OptNilHoldActionURL{
 			Set:  true,
 			Null: true,
 		}
 	}
-	return NewOptNilHoldActionUrl(*v)
+	return NewOptNilHoldActionURL(*v)
 }
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
-func (o OptNilHoldActionUrl) Ptr() *HoldActionUrl {
+func (o OptNilHoldActionURL) Ptr() *HoldActionURL {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -1186,7 +1186,7 @@ type ProblemDebug struct {
 	// The goroutine stack of a panic; absent for an error a handler returned.
 	Stack OptString `json:"stack"`
 	// The request id the server log carries for this request.
-	RequestId OptString `json:"requestId"`
+	RequestID OptString `json:"requestId"`
 	// The HTTP method of the failed request.
 	Method string `json:"method"`
 	// The path of the failed request.
@@ -1203,9 +1203,9 @@ func (s *ProblemDebug) GetStack() OptString {
 	return s.Stack
 }
 
-// GetRequestId returns the value of RequestId.
-func (s *ProblemDebug) GetRequestId() OptString {
-	return s.RequestId
+// GetRequestID returns the value of RequestID.
+func (s *ProblemDebug) GetRequestID() OptString {
+	return s.RequestID
 }
 
 // GetMethod returns the value of Method.
@@ -1228,9 +1228,9 @@ func (s *ProblemDebug) SetStack(val OptString) {
 	s.Stack = val
 }
 
-// SetRequestId sets the value of RequestId.
-func (s *ProblemDebug) SetRequestId(val OptString) {
-	s.RequestId = val
+// SetRequestID sets the value of RequestID.
+func (s *ProblemDebug) SetRequestID(val OptString) {
+	s.RequestID = val
 }
 
 // SetMethod sets the value of Method.
@@ -1579,7 +1579,7 @@ type ServiceTrackingHostChange struct {
 	// The Tracking domain's host.
 	Host string `json:"host"`
 	// The Workspace that held the host at this change.
-	WorkspaceId EntityId `json:"workspaceId"`
+	WorkspaceID EntityID `json:"workspaceId"`
 	// What the host became; `removed` is the explicit report that it left the verified states. Entries of
 	// one host arrive in the order they happened, so the last one read is its current state.
 	State ServiceTrackingHostState `json:"state"`
@@ -1592,9 +1592,9 @@ func (s *ServiceTrackingHostChange) GetHost() string {
 	return s.Host
 }
 
-// GetWorkspaceId returns the value of WorkspaceId.
-func (s *ServiceTrackingHostChange) GetWorkspaceId() EntityId {
-	return s.WorkspaceId
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *ServiceTrackingHostChange) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
 }
 
 // GetState returns the value of State.
@@ -1612,9 +1612,9 @@ func (s *ServiceTrackingHostChange) SetHost(val string) {
 	s.Host = val
 }
 
-// SetWorkspaceId sets the value of WorkspaceId.
-func (s *ServiceTrackingHostChange) SetWorkspaceId(val EntityId) {
-	s.WorkspaceId = val
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *ServiceTrackingHostChange) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
 }
 
 // SetState sets the value of State.
@@ -1830,7 +1830,7 @@ func (s *ServiceUserFeedPage) SetHasMore(val bool) {
 // Ref: #/components/schemas/ServiceUserResource
 type ServiceUserResource struct {
 	// The User id.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// The User's current name; absent on a tombstone.
 	Name OptString `json:"name"`
 	// The User's current email; absent on a tombstone.
@@ -1851,7 +1851,7 @@ type ServiceUserResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *ServiceUserResource) GetID() EntityId {
+func (s *ServiceUserResource) GetID() EntityID {
 	return s.ID
 }
 
@@ -1891,7 +1891,7 @@ func (s *ServiceUserResource) GetMailingsConsentChangedAt() NilTimestamp {
 }
 
 // SetID sets the value of ID.
-func (s *ServiceUserResource) SetID(val EntityId) {
+func (s *ServiceUserResource) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -1976,16 +1976,16 @@ func (s *ServiceWorkspaceFeedPage) SetHasMore(val bool) {
 // Ref: #/components/schemas/ServiceWorkspaceOwner
 type ServiceWorkspaceOwner struct {
 	// The owner's User id.
-	UserId EntityId `json:"userId"`
+	UserID EntityID `json:"userId"`
 	// The owner's current email.
 	Email EmailAddress `json:"email"`
 	// When the owner confirmed their email; null while it is unverified.
 	EmailVerifiedAt NilTimestamp `json:"emailVerifiedAt"`
 }
 
-// GetUserId returns the value of UserId.
-func (s *ServiceWorkspaceOwner) GetUserId() EntityId {
-	return s.UserId
+// GetUserID returns the value of UserID.
+func (s *ServiceWorkspaceOwner) GetUserID() EntityID {
+	return s.UserID
 }
 
 // GetEmail returns the value of Email.
@@ -1998,9 +1998,9 @@ func (s *ServiceWorkspaceOwner) GetEmailVerifiedAt() NilTimestamp {
 	return s.EmailVerifiedAt
 }
 
-// SetUserId sets the value of UserId.
-func (s *ServiceWorkspaceOwner) SetUserId(val EntityId) {
-	s.UserId = val
+// SetUserID sets the value of UserID.
+func (s *ServiceWorkspaceOwner) SetUserID(val EntityID) {
+	s.UserID = val
 }
 
 // SetEmail sets the value of Email.
@@ -2017,7 +2017,7 @@ func (s *ServiceWorkspaceOwner) SetEmailVerifiedAt(val NilTimestamp) {
 // Ref: #/components/schemas/ServiceWorkspaceResource
 type ServiceWorkspaceResource struct {
 	// The Workspace id: its short opaque public address (ADR 0043).
-	ID   EntityId `json:"id"`
+	ID   EntityID `json:"id"`
 	Name string   `json:"name"`
 	// When the Workspace was created.
 	CreatedAt Timestamp `json:"createdAt"`
@@ -2032,7 +2032,7 @@ type ServiceWorkspaceResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *ServiceWorkspaceResource) GetID() EntityId {
+func (s *ServiceWorkspaceResource) GetID() EntityID {
 	return s.ID
 }
 
@@ -2062,7 +2062,7 @@ func (s *ServiceWorkspaceResource) GetOwners() []ServiceWorkspaceOwner {
 }
 
 // SetID sets the value of ID.
-func (s *ServiceWorkspaceResource) SetID(val EntityId) {
+func (s *ServiceWorkspaceResource) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -2095,13 +2095,13 @@ func (s *ServiceWorkspaceResource) SetOwners(val []ServiceWorkspaceOwner) {
 // Ref: #/components/schemas/SoleOwnedWorkspace
 type SoleOwnedWorkspace struct {
 	// The Workspace id.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// Display name.
 	Name string `json:"name"`
 }
 
 // GetID returns the value of ID.
-func (s *SoleOwnedWorkspace) GetID() EntityId {
+func (s *SoleOwnedWorkspace) GetID() EntityID {
 	return s.ID
 }
 
@@ -2111,7 +2111,7 @@ func (s *SoleOwnedWorkspace) GetName() string {
 }
 
 // SetID sets the value of ID.
-func (s *SoleOwnedWorkspace) SetID(val EntityId) {
+func (s *SoleOwnedWorkspace) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -2231,7 +2231,7 @@ type UsedBy struct {
 	// What kind of row it is.
 	Kind UsedByKind `json:"kind"`
 	// Its id.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// Its name.
 	Name string `json:"name"`
 	// How many rows the entry stands for; absent means one. An `enrollment` entry names the Automation
@@ -2245,7 +2245,7 @@ func (s *UsedBy) GetKind() UsedByKind {
 }
 
 // GetID returns the value of ID.
-func (s *UsedBy) GetID() EntityId {
+func (s *UsedBy) GetID() EntityID {
 	return s.ID
 }
 
@@ -2265,7 +2265,7 @@ func (s *UsedBy) SetKind(val UsedByKind) {
 }
 
 // SetID sets the value of ID.
-func (s *UsedBy) SetID(val EntityId) {
+func (s *UsedBy) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -2362,16 +2362,16 @@ func (s *UsedByKind) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/WorkspaceUsageResource
 type WorkspaceUsageResource struct {
 	// The Workspace.
-	WorkspaceId EntityId `json:"workspaceId"`
+	WorkspaceID EntityID `json:"workspaceId"`
 	// The Usage period: the calendar month in UTC, as YYYY-MM.
 	Period string `json:"period"`
 	// One figure per metric.
 	Figures []UsageFigure `json:"figures"`
 }
 
-// GetWorkspaceId returns the value of WorkspaceId.
-func (s *WorkspaceUsageResource) GetWorkspaceId() EntityId {
-	return s.WorkspaceId
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *WorkspaceUsageResource) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
 }
 
 // GetPeriod returns the value of Period.
@@ -2384,9 +2384,9 @@ func (s *WorkspaceUsageResource) GetFigures() []UsageFigure {
 	return s.Figures
 }
 
-// SetWorkspaceId sets the value of WorkspaceId.
-func (s *WorkspaceUsageResource) SetWorkspaceId(val EntityId) {
-	s.WorkspaceId = val
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *WorkspaceUsageResource) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
 }
 
 // SetPeriod sets the value of Period.

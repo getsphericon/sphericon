@@ -19,7 +19,7 @@ func TestTheReviewServesTheSameWarningsOnBothSurfaces(t *testing.T) {
 	id := int64(fixtures.BroadcastDraftID)
 
 	site := reviewOf(t, env, id)
-	api, err := env.ExternalScoped(t, apitokens.ScopeBroadcastsRead).BroadcastsReview(t.Context(), externalapi.BroadcastsReviewParams{BroadcastId: testhelper.EID[externalapi.EntityId](id)})
+	api, err := env.ExternalScoped(t, apitokens.ScopeBroadcastsRead).BroadcastsReview(t.Context(), externalapi.BroadcastsReviewParams{BroadcastID: testhelper.EID[externalapi.EntityID](id)})
 	require.NoError(t, err)
 
 	require.NotEmpty(t, site.Warnings, "the draft's message has a Content check to warn of")

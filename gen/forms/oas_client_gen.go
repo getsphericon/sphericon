@@ -5,6 +5,7 @@ package formsapi
 import (
 	"context"
 	"io"
+	"net/http"
 	"net/url"
 	"strings"
 	"time"
@@ -21,6 +22,64 @@ import (
 	"go.opentelemetry.io/otel/trace"
 )
 
+type requestConfig struct {
+	Client       ht.Client
+	ServerURL    *url.URL
+	EditRequest  func(req *http.Request) error
+	EditResponse func(resp *http.Response) error
+}
+
+func (cfg *requestConfig) setDefaults(c baseClient) {
+	if cfg.Client == nil {
+		cfg.Client = c.cfg.Client
+	}
+}
+
+func (cfg *requestConfig) onRequest(req *http.Request) error {
+	if fn := cfg.EditRequest; fn != nil {
+		return fn(req)
+	}
+	return nil
+}
+
+func (cfg *requestConfig) onResponse(resp *http.Response) error {
+	if fn := cfg.EditResponse; fn != nil {
+		return fn(resp)
+	}
+	return nil
+}
+
+// RequestOption defines options for request.
+type RequestOption func(cfg *requestConfig)
+
+// WithRequestClient sets client for request.
+func WithRequestClient(client ht.Client) RequestOption {
+	return func(cfg *requestConfig) {
+		cfg.Client = client
+	}
+}
+
+// WithServerURL sets client for request.
+func WithServerURL(u *url.URL) RequestOption {
+	return func(cfg *requestConfig) {
+		cfg.ServerURL = u
+	}
+}
+
+// WithEditRequest sets function to edit request.
+func WithEditRequest(fn func(req *http.Request) error) RequestOption {
+	return func(cfg *requestConfig) {
+		cfg.EditRequest = fn
+	}
+}
+
+// WithEditResponse sets function to edit response.
+func WithEditResponse(fn func(resp *http.Response) error) RequestOption {
+	return func(cfg *requestConfig) {
+		cfg.EditResponse = fn
+	}
+}
+
 func trimTrailingSlashes(u *url.URL) {
 	u.Path = strings.TrimRight(u.Path, "/")
 	u.RawPath = strings.TrimRight(u.RawPath, "/")
@@ -33,37 +92,37 @@ type Invoker interface {
 	// Resolve eligible forms for this Visitor and the versions the browser received.
 	//
 	// POST /audience-grants
-	FormAudienceGrantCreate(ctx context.Context, request *FormAudienceGrantInput) ([]EntityId, error)
+	FormAudienceGrantCreate(ctx context.Context, request *FormAudienceGrantInput, options ...RequestOption) ([]EntityID, error)
 	// FormAudienceRefusalCreate invokes formAudienceRefusalCreate operation.
 	//
 	// Record that the Visitor refused Tracker consent; the answer holds no personal audience.
 	//
 	// POST /audience-refusals
-	FormAudienceRefusalCreate(ctx context.Context, request *FormAudienceRefusalInput) ([]EntityId, error)
+	FormAudienceRefusalCreate(ctx context.Context, request *FormAudienceRefusalInput, options ...RequestOption) ([]EntityID, error)
 	// FormChallengeCreate invokes formChallengeCreate operation.
 	//
 	// Issue a signed ALTCHA challenge for a filling of one version of a form.
 	//
 	// GET /challenge
-	FormChallengeCreate(ctx context.Context, params FormChallengeCreateParams) (*FormChallenge, error)
+	FormChallengeCreate(ctx context.Context, params FormChallengeCreateParams, options ...RequestOption) (*FormChallenge, error)
 	// FormConfigRead invokes formConfigRead operation.
 	//
 	// The current Tracker policy and published display rules.
 	//
 	// GET /config
-	FormConfigRead(ctx context.Context, params FormConfigReadParams) (FormConfigReadRes, error)
+	FormConfigRead(ctx context.Context, params FormConfigReadParams, options ...RequestOption) (FormConfigReadRes, error)
 	// FormContentRead invokes formContentRead operation.
 	//
 	// The content of a live On-site form version.
 	//
 	// GET /content
-	FormContentRead(ctx context.Context, params FormContentReadParams) (FormContentReadRes, error)
+	FormContentRead(ctx context.Context, params FormContentReadParams, options ...RequestOption) (FormContentReadRes, error)
 	// FormPreviewRead invokes formPreviewRead operation.
 	//
 	// Read a saved draft with a valid preview reference, without caching.
 	//
 	// POST /preview
-	FormPreviewRead(ctx context.Context, request *FormPreviewInput) (*FormPreviewContent, error)
+	FormPreviewRead(ctx context.Context, request *FormPreviewInput, options ...RequestOption) (*FormPreviewContent, error)
 	// FormSubmissionCreate invokes formSubmissionCreate operation.
 	//
 	// Accept answers against the displayed version once per filling, or offer an email suggestion (the
@@ -71,7 +130,7 @@ type Invoker interface {
 	// Workspace at a domain that cannot receive mail).
 	//
 	// POST /submissions
-	FormSubmissionCreate(ctx context.Context, request *FormSubmitInput) (*FormSubmission, error)
+	FormSubmissionCreate(ctx context.Context, request *FormSubmitInput, options ...RequestOption) (*FormSubmission, error)
 }
 
 // Client implements OAS client.
@@ -97,20 +156,22 @@ func NewClient(serverURL string, opts ...ClientOption) (*Client, error) {
 		baseClient: c,
 	}, nil
 }
-
-type serverURLKey struct{}
-
-// WithServerURL sets context key to override server URL.
-func WithServerURL(ctx context.Context, u *url.URL) context.Context {
-	return context.WithValue(ctx, serverURLKey{}, u)
+func (c *Client) onRequest(ctx context.Context, req *http.Request) error {
+	for _, fn := range c.cfg.RequestEditors {
+		if err := fn(ctx, req); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
-func (c *Client) requestURL(ctx context.Context) *url.URL {
-	u, ok := ctx.Value(serverURLKey{}).(*url.URL)
-	if !ok {
-		return c.serverURL
+func (c *Client) onResponse(ctx context.Context, resp *http.Response) error {
+	for _, fn := range c.cfg.ResponseEditors {
+		if err := fn(ctx, resp); err != nil {
+			return err
+		}
 	}
-	return u
+	return nil
 }
 
 // FormAudienceGrantCreate invokes formAudienceGrantCreate operation.
@@ -118,12 +179,12 @@ func (c *Client) requestURL(ctx context.Context) *url.URL {
 // Resolve eligible forms for this Visitor and the versions the browser received.
 //
 // POST /audience-grants
-func (c *Client) FormAudienceGrantCreate(ctx context.Context, request *FormAudienceGrantInput) ([]EntityId, error) {
-	res, err := c.sendFormAudienceGrantCreate(ctx, request)
+func (c *Client) FormAudienceGrantCreate(ctx context.Context, request *FormAudienceGrantInput, options ...RequestOption) ([]EntityID, error) {
+	res, err := c.sendFormAudienceGrantCreate(ctx, request, options...)
 	return res, err
 }
 
-func (c *Client) sendFormAudienceGrantCreate(ctx context.Context, request *FormAudienceGrantInput) (res []EntityId, err error) {
+func (c *Client) sendFormAudienceGrantCreate(ctx context.Context, request *FormAudienceGrantInput, requestOptions ...RequestOption) (res []EntityID, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("formAudienceGrantCreate"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -158,8 +219,18 @@ func (c *Client) sendFormAudienceGrantCreate(ctx context.Context, request *FormA
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/audience-grants"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -173,8 +244,16 @@ func (c *Client) sendFormAudienceGrantCreate(ctx context.Context, request *FormA
 		return res, errors.Wrap(err, "encode request")
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -186,6 +265,14 @@ func (c *Client) sendFormAudienceGrantCreate(ctx context.Context, request *FormA
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeFormAudienceGrantCreateResponse(resp)
@@ -201,12 +288,12 @@ func (c *Client) sendFormAudienceGrantCreate(ctx context.Context, request *FormA
 // Record that the Visitor refused Tracker consent; the answer holds no personal audience.
 //
 // POST /audience-refusals
-func (c *Client) FormAudienceRefusalCreate(ctx context.Context, request *FormAudienceRefusalInput) ([]EntityId, error) {
-	res, err := c.sendFormAudienceRefusalCreate(ctx, request)
+func (c *Client) FormAudienceRefusalCreate(ctx context.Context, request *FormAudienceRefusalInput, options ...RequestOption) ([]EntityID, error) {
+	res, err := c.sendFormAudienceRefusalCreate(ctx, request, options...)
 	return res, err
 }
 
-func (c *Client) sendFormAudienceRefusalCreate(ctx context.Context, request *FormAudienceRefusalInput) (res []EntityId, err error) {
+func (c *Client) sendFormAudienceRefusalCreate(ctx context.Context, request *FormAudienceRefusalInput, requestOptions ...RequestOption) (res []EntityID, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("formAudienceRefusalCreate"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -241,8 +328,18 @@ func (c *Client) sendFormAudienceRefusalCreate(ctx context.Context, request *For
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/audience-refusals"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -256,8 +353,16 @@ func (c *Client) sendFormAudienceRefusalCreate(ctx context.Context, request *For
 		return res, errors.Wrap(err, "encode request")
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -269,6 +374,14 @@ func (c *Client) sendFormAudienceRefusalCreate(ctx context.Context, request *For
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeFormAudienceRefusalCreateResponse(resp)
@@ -284,12 +397,12 @@ func (c *Client) sendFormAudienceRefusalCreate(ctx context.Context, request *For
 // Issue a signed ALTCHA challenge for a filling of one version of a form.
 //
 // GET /challenge
-func (c *Client) FormChallengeCreate(ctx context.Context, params FormChallengeCreateParams) (*FormChallenge, error) {
-	res, err := c.sendFormChallengeCreate(ctx, params)
+func (c *Client) FormChallengeCreate(ctx context.Context, params FormChallengeCreateParams, options ...RequestOption) (*FormChallenge, error) {
+	res, err := c.sendFormChallengeCreate(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendFormChallengeCreate(ctx context.Context, params FormChallengeCreateParams) (res *FormChallenge, err error) {
+func (c *Client) sendFormChallengeCreate(ctx context.Context, params FormChallengeCreateParams, requestOptions ...RequestOption) (res *FormChallenge, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("formChallengeCreate"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -324,8 +437,18 @@ func (c *Client) sendFormChallengeCreate(ctx context.Context, params FormChallen
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/challenge"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -389,7 +512,7 @@ func (c *Client) sendFormChallengeCreate(ctx context.Context, params FormChallen
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			return e.EncodeValue(conv.StringToString(params.SubmissionId))
+			return e.EncodeValue(conv.StringToString(params.SubmissionID))
 		}); err != nil {
 			return res, errors.Wrap(err, "encode query")
 		}
@@ -402,8 +525,16 @@ func (c *Client) sendFormChallengeCreate(ctx context.Context, params FormChallen
 		return res, errors.Wrap(err, "create request")
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -415,6 +546,14 @@ func (c *Client) sendFormChallengeCreate(ctx context.Context, params FormChallen
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeFormChallengeCreateResponse(resp)
@@ -430,12 +569,12 @@ func (c *Client) sendFormChallengeCreate(ctx context.Context, params FormChallen
 // The current Tracker policy and published display rules.
 //
 // GET /config
-func (c *Client) FormConfigRead(ctx context.Context, params FormConfigReadParams) (FormConfigReadRes, error) {
-	res, err := c.sendFormConfigRead(ctx, params)
+func (c *Client) FormConfigRead(ctx context.Context, params FormConfigReadParams, options ...RequestOption) (FormConfigReadRes, error) {
+	res, err := c.sendFormConfigRead(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendFormConfigRead(ctx context.Context, params FormConfigReadParams) (res FormConfigReadRes, err error) {
+func (c *Client) sendFormConfigRead(ctx context.Context, params FormConfigReadParams, requestOptions ...RequestOption) (res FormConfigReadRes, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("formConfigRead"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -470,8 +609,18 @@ func (c *Client) sendFormConfigRead(ctx context.Context, params FormConfigReadPa
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/config"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -517,8 +666,16 @@ func (c *Client) sendFormConfigRead(ctx context.Context, params FormConfigReadPa
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -530,6 +687,14 @@ func (c *Client) sendFormConfigRead(ctx context.Context, params FormConfigReadPa
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeFormConfigReadResponse(resp)
@@ -545,12 +710,12 @@ func (c *Client) sendFormConfigRead(ctx context.Context, params FormConfigReadPa
 // The content of a live On-site form version.
 //
 // GET /content
-func (c *Client) FormContentRead(ctx context.Context, params FormContentReadParams) (FormContentReadRes, error) {
-	res, err := c.sendFormContentRead(ctx, params)
+func (c *Client) FormContentRead(ctx context.Context, params FormContentReadParams, options ...RequestOption) (FormContentReadRes, error) {
+	res, err := c.sendFormContentRead(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendFormContentRead(ctx context.Context, params FormContentReadParams) (res FormContentReadRes, err error) {
+func (c *Client) sendFormContentRead(ctx context.Context, params FormContentReadParams, requestOptions ...RequestOption) (res FormContentReadRes, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("formContentRead"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -585,8 +750,18 @@ func (c *Client) sendFormContentRead(ctx context.Context, params FormContentRead
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/content"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -666,8 +841,16 @@ func (c *Client) sendFormContentRead(ctx context.Context, params FormContentRead
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -679,6 +862,14 @@ func (c *Client) sendFormContentRead(ctx context.Context, params FormContentRead
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeFormContentReadResponse(resp)
@@ -694,12 +885,12 @@ func (c *Client) sendFormContentRead(ctx context.Context, params FormContentRead
 // Read a saved draft with a valid preview reference, without caching.
 //
 // POST /preview
-func (c *Client) FormPreviewRead(ctx context.Context, request *FormPreviewInput) (*FormPreviewContent, error) {
-	res, err := c.sendFormPreviewRead(ctx, request)
+func (c *Client) FormPreviewRead(ctx context.Context, request *FormPreviewInput, options ...RequestOption) (*FormPreviewContent, error) {
+	res, err := c.sendFormPreviewRead(ctx, request, options...)
 	return res, err
 }
 
-func (c *Client) sendFormPreviewRead(ctx context.Context, request *FormPreviewInput) (res *FormPreviewContent, err error) {
+func (c *Client) sendFormPreviewRead(ctx context.Context, request *FormPreviewInput, requestOptions ...RequestOption) (res *FormPreviewContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("formPreviewRead"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -734,8 +925,18 @@ func (c *Client) sendFormPreviewRead(ctx context.Context, request *FormPreviewIn
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/preview"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -749,8 +950,16 @@ func (c *Client) sendFormPreviewRead(ctx context.Context, request *FormPreviewIn
 		return res, errors.Wrap(err, "encode request")
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -762,6 +971,14 @@ func (c *Client) sendFormPreviewRead(ctx context.Context, request *FormPreviewIn
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeFormPreviewReadResponse(resp)
@@ -779,12 +996,12 @@ func (c *Client) sendFormPreviewRead(ctx context.Context, request *FormPreviewIn
 // Workspace at a domain that cannot receive mail).
 //
 // POST /submissions
-func (c *Client) FormSubmissionCreate(ctx context.Context, request *FormSubmitInput) (*FormSubmission, error) {
-	res, err := c.sendFormSubmissionCreate(ctx, request)
+func (c *Client) FormSubmissionCreate(ctx context.Context, request *FormSubmitInput, options ...RequestOption) (*FormSubmission, error) {
+	res, err := c.sendFormSubmissionCreate(ctx, request, options...)
 	return res, err
 }
 
-func (c *Client) sendFormSubmissionCreate(ctx context.Context, request *FormSubmitInput) (res *FormSubmission, err error) {
+func (c *Client) sendFormSubmissionCreate(ctx context.Context, request *FormSubmitInput, requestOptions ...RequestOption) (res *FormSubmission, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("formSubmissionCreate"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -819,8 +1036,18 @@ func (c *Client) sendFormSubmissionCreate(ctx context.Context, request *FormSubm
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/submissions"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -834,8 +1061,16 @@ func (c *Client) sendFormSubmissionCreate(ctx context.Context, request *FormSubm
 		return res, errors.Wrap(err, "encode request")
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -847,6 +1082,14 @@ func (c *Client) sendFormSubmissionCreate(ctx context.Context, request *FormSubm
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeFormSubmissionCreateResponse(resp)

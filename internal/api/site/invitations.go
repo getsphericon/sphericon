@@ -51,7 +51,7 @@ func (h *Handlers) SiteInvitationsCreate(ctx context.Context, req *siteapi.SiteC
 func (h *Handlers) SiteInvitationsResend(ctx context.Context, params siteapi.SiteInvitationsResendParams) (*siteapi.SiteIssuedInvitation, error) {
 	s := workspaceScope(ctx)
 	a := auth.GetSiteAuth(ctx)
-	issued, err := h.Invitations.Resend(ctx, s, h.actor(ctx), resources.EntityKey(params.InvitationId))
+	issued, err := h.Invitations.Resend(ctx, s, h.actor(ctx), resources.EntityKey(params.InvitationID))
 	if err != nil {
 		return nil, err
 	}
@@ -71,7 +71,7 @@ func (h *Handlers) invitationIssued(issued invitations.Issued, inviter *ent.User
 func (h *Handlers) SiteInvitationsDelete(ctx context.Context, params siteapi.SiteInvitationsDeleteParams) error {
 	s := workspaceScope(ctx)
 
-	id := resources.EntityKey(params.InvitationId)
+	id := resources.EntityKey(params.InvitationID)
 
 	return h.Invitations.RevokeInvitation(ctx, s, h.actor(ctx), id)
 }

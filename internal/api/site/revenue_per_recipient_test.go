@@ -25,11 +25,11 @@ import (
 const attributionWindow = 5 * 24 * time.Hour
 
 // pennantFigures reads one of Pennant's or PennantBare's SMS Broadcasts' figures on SMS's own read.
-func pennantFigures(t *testing.T, env *testhelper.TestEnv, workspaceID, id int64) siteapi.SiteSmsBroadcastFigures {
+func pennantFigures(t *testing.T, env *testhelper.TestEnv, workspaceID, id int64) siteapi.SiteSMSBroadcastFigures {
 	t.Helper()
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 	pia := env.SiteActor(t, fixtures.PennantOwnerPiaEmail)
-	report, err := pia.SiteSmsBroadcastsGet(t.Context(), siteapi.SiteSmsBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](workspaceID), BroadcastId: testhelper.EID[siteapi.EntityId](id)})
+	report, err := pia.SiteSMSBroadcastsGet(t.Context(), siteapi.SiteSMSBroadcastsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](workspaceID), BroadcastID: testhelper.EID[siteapi.EntityID](id)})
 	require.NoError(t, err)
 	return report.Stats
 }
@@ -113,8 +113,8 @@ func TestWithoutAReportingCurrencyARevenuePerRecipientHasNoValue(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	pia := env.SiteActor(t, fixtures.PennantOwnerPiaEmail)
-	report, err := pia.SiteSmsBroadcastsGet(t.Context(), siteapi.SiteSmsBroadcastsGetParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.PennantBareID), BroadcastId: testhelper.EID[siteapi.EntityId](fixtures.BroadcastPennantBareOfferID)})
+	report, err := pia.SiteSMSBroadcastsGet(t.Context(), siteapi.SiteSMSBroadcastsGetParams{
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.PennantBareID), BroadcastID: testhelper.EID[siteapi.EntityID](fixtures.BroadcastPennantBareOfferID)})
 	require.NoError(t, err)
 	got := report.Stats.RevenuePerRecipient
 

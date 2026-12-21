@@ -40,7 +40,7 @@ func TestExternalContactsBatchUpsertMixedItems(t *testing.T) {
 			{Email: externalapi.NewOptNilEmailAddress("batch-new@example.com"), FirstName: externalapi.NewOptNilString("New")},
 			{Email: externalapi.NewOptNilEmailAddress(fixtures.ContactAliceEmail)},
 			{FirstName: externalapi.NewOptNilString("Nobody")}, // no alias key
-			{SubjectId: externalapi.NewOptNilString("batch-subject-1")},
+			{SubjectID: externalapi.NewOptNilString("batch-subject-1")},
 		},
 	}, externalapi.ContactsBatchUpsertParams{})
 	require.NoError(t, err)
@@ -48,17 +48,17 @@ func TestExternalContactsBatchUpsertMixedItems(t *testing.T) {
 	require.Equal(t, []int32{0, 1, 2, 3}, indexes)
 
 	assert.Equal(t, externalapi.ContactBatchStatusCreated, ok.Results[0].Status)
-	assert.True(t, ok.Results[0].ContactId.IsSet())
+	assert.True(t, ok.Results[0].ContactID.IsSet())
 	assert.Equal(t, externalapi.ContactBatchStatusUpdated, ok.Results[1].Status)
-	id, _ := ok.Results[1].ContactId.Get()
+	id, _ := ok.Results[1].ContactID.Get()
 	assert.Equal(t, entityIDString(fixtures.ContactAliceID), id)
 	assert.Equal(t, externalapi.ContactBatchStatusFailed, ok.Results[2].Status)
 	assert.NotEmpty(t, ok.Results[2].Error.Value.Detail.Or(""))
-	assert.False(t, ok.Results[2].ContactId.IsSet())
+	assert.False(t, ok.Results[2].ContactID.IsSet())
 	assert.Equal(t, externalapi.ContactBatchStatusCreated, ok.Results[3].Status)
 
 	created := env.QueuedOne(t, systemevent.ContactCreated, map[string]any{"email": "batch-new@example.com"})
-	newID, _ := ok.Results[0].ContactId.Get()
+	newID, _ := ok.Results[0].ContactID.Get()
 	assert.Equal(t, strconv.FormatInt(testhelper.Key(newID), 10), fmt.Sprint(created.Data["contactId"]))
 	aliceCreated := env.QueuedMatching(t, systemevent.ContactCreated, map[string]any{"email": fixtures.ContactAliceEmail})
 	assert.Empty(t, aliceCreated)
@@ -103,14 +103,14 @@ func TestExternalContactsBatchUpsertLimitAndScope(t *testing.T) {
 	writer := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
 	tooMany := make([]externalapi.UpsertContactInput, 1001)
 	for i := range tooMany {
-		tooMany[i] = externalapi.UpsertContactInput{SubjectId: externalapi.NewOptNilString("limit")}
+		tooMany[i] = externalapi.UpsertContactInput{SubjectID: externalapi.NewOptNilString("limit")}
 	}
 	_, err := writer.ContactsBatchUpsert(ctx, &externalapi.UpsertContactsInput{Contacts: tooMany}, externalapi.ContactsBatchUpsertParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest, "more than 1000 items is rejected as a whole")
 
 	reader := env.ExternalScoped(t, apitokens.ScopeContactsRead)
 	_, err = reader.ContactsBatchUpsert(ctx, &externalapi.UpsertContactsInput{
-		Contacts: []externalapi.UpsertContactInput{{SubjectId: externalapi.NewOptNilString("x")}},
+		Contacts: []externalapi.UpsertContactInput{{SubjectID: externalapi.NewOptNilString("x")}},
 	}, externalapi.ContactsBatchUpsertParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 }
@@ -121,10 +121,10 @@ func TestExternalEventsCreateMixedItems(t *testing.T) {
 
 	ok, err := c.EventsCreate(t.Context(), &externalapi.RecordEventsInput{
 		Events: []externalapi.EventInput{
-			{SubjectId: "user:" + fixtures.ContactAliceEmail, Action: "batch_a"},
-			{SubjectId: "user:" + fixtures.ContactAliceEmail, Action: "  "}, // blank action
-			{SubjectId: "", Action: "batch_c"},                              // blank subject
-			{SubjectId: "user:" + fixtures.ContactBobEmail, Action: "batch_d"},
+			{SubjectID: "user:" + fixtures.ContactAliceEmail, Action: "batch_a"},
+			{SubjectID: "user:" + fixtures.ContactAliceEmail, Action: "  "}, // blank action
+			{SubjectID: "", Action: "batch_c"},                              // blank subject
+			{SubjectID: "user:" + fixtures.ContactBobEmail, Action: "batch_d"},
 		},
 	}, externalapi.EventsCreateParams{})
 	require.NoError(t, err)
@@ -162,7 +162,7 @@ func TestExternalEventsCreateScope(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(eventsClock))
 	c := env.ExternalScoped(t, apitokens.ScopeEventsRead)
 	_, err := c.EventsCreate(t.Context(), &externalapi.RecordEventsInput{
-		Events: []externalapi.EventInput{{SubjectId: "u", Action: "a"}},
+		Events: []externalapi.EventInput{{SubjectID: "u", Action: "a"}},
 	}, externalapi.EventsCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 }
@@ -177,7 +177,7 @@ func TestExternalEventsBackfill(t *testing.T) {
 		Backfill: externalapi.NewOptBool(true),
 		Events: []externalapi.EventInput{
 			{
-				SubjectId: "s-1", Action: "order_paid", ClientEventId: externalapi.NewOptNilClientEventId("order-1"),
+				SubjectID: "s-1", Action: "order_paid", ClientEventID: externalapi.NewOptNilClientEventID("order-1"),
 				OccurredAt: externalapi.NewOptNilTimestamp(externalapi.Timestamp(eventsNow.AddDate(-2, 0, 0))),
 			},
 		},
@@ -204,7 +204,7 @@ func TestExternalEventsRefuseHistoryAndReservedActionsOnTheLivePath(t *testing.T
 
 	// test writes: recording the Event is the operation under test: its refusal is asserted
 	err := testhelper.RecordEvents(t.Context(), c, &externalapi.RecordEventsInput{
-		Events: []externalapi.EventInput{{SubjectId: "s-1", Action: "order_paid", OccurredAt: old}},
+		Events: []externalapi.EventInput{{SubjectID: "s-1", Action: "order_paid", OccurredAt: old}},
 	})
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	detail := refused.Detail.Or("")
@@ -212,9 +212,9 @@ func TestExternalEventsRefuseHistoryAndReservedActionsOnTheLivePath(t *testing.T
 
 	ok, err := c.EventsCreate(t.Context(), &externalapi.RecordEventsInput{
 		Events: []externalapi.EventInput{
-			{SubjectId: "s-1", Action: "order_paid", OccurredAt: old},
-			{SubjectId: "s-1", Action: systemevent.EmailOpened},
-			{SubjectId: "s-1", Action: "order_paid"},
+			{SubjectID: "s-1", Action: "order_paid", OccurredAt: old},
+			{SubjectID: "s-1", Action: systemevent.EmailOpened},
+			{SubjectID: "s-1", Action: "order_paid"},
 		},
 	}, externalapi.EventsCreateParams{})
 	require.NoError(t, err)
@@ -237,11 +237,11 @@ func TestExternalEventsRejectReservedNamespacesInLiveAndHistoricalIntake(t *test
 		result, err := c.EventsCreate(t.Context(), &externalapi.RecordEventsInput{
 			Backfill: externalapi.NewOptBool(backfill),
 			Events: []externalapi.EventInput{
-				{SubjectId: "s-1", Action: "  MeSSage.unknown  ", OccurredAt: occurredAt},
-				{SubjectId: "s-1", Action: "AuDiT.entry", OccurredAt: occurredAt},
-				{SubjectId: "s-1", Action: " Suppression.future ", OccurredAt: occurredAt},
-				{SubjectId: "s-1", Action: "unseen.customer_action", OccurredAt: occurredAt},
-				{SubjectId: "s-1", Action: "page_view", OccurredAt: occurredAt},
+				{SubjectID: "s-1", Action: "  MeSSage.unknown  ", OccurredAt: occurredAt},
+				{SubjectID: "s-1", Action: "AuDiT.entry", OccurredAt: occurredAt},
+				{SubjectID: "s-1", Action: " Suppression.future ", OccurredAt: occurredAt},
+				{SubjectID: "s-1", Action: "unseen.customer_action", OccurredAt: occurredAt},
+				{SubjectID: "s-1", Action: "page_view", OccurredAt: occurredAt},
 			},
 		}, externalapi.EventsCreateParams{})
 		require.NoError(t, err)
@@ -264,7 +264,7 @@ func TestExternalEventsRefuseSMSActions(t *testing.T) {
 
 	// test writes: recording the Event is the operation under test: its refusal is asserted
 	err := testhelper.RecordEvents(t.Context(), env.ExternalScoped(t, apitokens.ScopeEventsWrite), &externalapi.RecordEventsInput{
-		Events: []externalapi.EventInput{{SubjectId: "s-1", Action: systemevent.MessageDelivered}},
+		Events: []externalapi.EventInput{{SubjectID: "s-1", Action: systemevent.MessageDelivered}},
 	})
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Or(""), "reserved")
@@ -277,7 +277,7 @@ func TestAFailedContactItemCarriesAProblemPointingIntoTheRequest(t *testing.T) {
 	env := testhelper.Setup(t)
 	out, err := env.ExternalScoped(t, apitokens.ScopeContactsWrite).ContactsBatchUpsert(t.Context(), &externalapi.UpsertContactsInput{
 		Contacts: []externalapi.UpsertContactInput{
-			{SubjectId: externalapi.NewOptNilString("problem-shaped-ok")},
+			{SubjectID: externalapi.NewOptNilString("problem-shaped-ok")},
 			{FirstName: externalapi.NewOptNilString("Nobody")}, // no alias key
 		},
 	}, externalapi.ContactsBatchUpsertParams{})

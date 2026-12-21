@@ -16,7 +16,7 @@ import (
 // externalEnvelope is the envelope of the Integration id among envs; the test fails when there is none.
 func externalEnvelope(t *testing.T, envs []externalapi.SendingDomainEnvelope, id int64) externalapi.SendingDomainEnvelope {
 	t.Helper()
-	e, ok := lo.Find(envs, func(e externalapi.SendingDomainEnvelope) bool { return e.IntegrationId == entityIDString(id) })
+	e, ok := lo.Find(envs, func(e externalapi.SendingDomainEnvelope) bool { return e.IntegrationID == entityIDString(id) })
 	require.Truef(t, ok, "integration %d has an envelope", id)
 	return e
 }

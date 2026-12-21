@@ -19,15 +19,15 @@ import (
 func TestExternalRefusedInputIs400WithPointersAndCodes(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	edited := env.ExternalVia(t, env.ScopedBearer(t, authorScopes...), testhelper.EditBody(func(body map[string]any) {
+	edited := env.ExternalVia(t, env.ScopedBearer(t, authorScopes...), externalapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {
 		body["content"].(map[string]any)["subjct"] = "Hello"
-	}))
+	})))
 
 	// test writes: the create over /api is the operation under test: the problem code of the refusal
 	_, err := testhelper.CreateEmailBroadcast(ctx, edited, &externalapi.CreateEmailBroadcastInput{
 		Name:      "Typo",
 		Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("Hello")}),
-		SegmentId: externalapi.NewOptEntityId(entityIDString(fixtures.SegmentAllContactsAcmeID)),
+		SegmentID: externalapi.NewOptEntityID(entityIDString(fixtures.SegmentAllContactsAcmeID)),
 	})
 
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)

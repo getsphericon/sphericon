@@ -16,7 +16,7 @@ func (w *Workspace) CreateMailpitIntegration() {
 	w.t.Helper()
 	ctx := w.t.Context()
 	account, err := w.api.ConnectionsCreate(ctx, &externalapi.CreateConnectionInput{
-		Name: "Mailpit relay", ProviderId: "smtp",
+		Name: "Mailpit relay", ProviderID: "smtp",
 		Authorization: externalapi.ConnectionSettings{
 			"host": w.env.mailpit.SMTPHost, "port": strconv.Itoa(w.env.mailpit.SMTPPort),
 		},
@@ -25,7 +25,7 @@ func (w *Workspace) CreateMailpitIntegration() {
 			IsDefault: externalapi.NewOptBool(true),
 			Config: externalapi.FirstSenderConfigInput{OneOf: externalapi.NewFirstSenderGenericConfigFirstSenderConfigInputSum(
 				externalapi.FirstSenderGenericConfig{
-					Kind: externalapi.FirstSenderGenericConfigKindGeneric, ProviderId: "smtp", Channel: externalapi.IntegrationChannelEmail,
+					Kind: externalapi.FirstSenderGenericConfigKindGeneric, ProviderID: "smtp", Channel: externalapi.IntegrationChannelEmail,
 					Values: externalapi.SenderValues{"from": w.FromEmail, "fromName": w.FromName},
 				},
 			)},
@@ -42,7 +42,7 @@ func (w *Workspace) AddVerifiedSendingDomain() {
 	ctx := w.t.Context()
 	res, err := w.api.SendingDomainsCreate(ctx, &externalapi.CreateSendingDomainInput{Domain: w.Domain}, externalapi.SendingDomainsCreateParams{})
 	sd := ok[externalapi.SendingDomainResourceHeaders](w.t, "create sending domain", res, err).Response
-	for _, record := range []externalapi.DnsRecord{sd.DkimRecord, sd.DmarcRecord} {
+	for _, record := range []externalapi.DNSRecord{sd.DkimRecord, sd.DmarcRecord} {
 		require.NoError(w.t, w.env.dns.PublishTXT(record.Host, record.Value))
 	}
 

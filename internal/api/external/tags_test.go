@@ -30,11 +30,11 @@ func TestExternalTagsListAndPerContact(t *testing.T) {
 	require.NoError(t, err)
 	assert.ElementsMatch(t, []string{"newsletter", "renewal-due", "unused", "vip"}, tagNames(listed.Items))
 
-	contactTags, err := c.TagsListForContact(ctx, externalapi.TagsListForContactParams{ContactId: entityIDString(fixtures.ContactAliceID)})
+	contactTags, err := c.TagsListForContact(ctx, externalapi.TagsListForContactParams{ContactID: entityIDString(fixtures.ContactAliceID)})
 	require.NoError(t, err)
 	assert.ElementsMatch(t, []string{"newsletter", "vip"}, tagNames(contactTags.Items))
 
-	_, err = c.TagsListForContact(ctx, externalapi.TagsListForContactParams{ContactId: entityIDString(999999)})
+	_, err = c.TagsListForContact(ctx, externalapi.TagsListForContactParams{ContactID: entityIDString(999999)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 }
 
@@ -44,11 +44,11 @@ func TestExternalTagsApplyAndRemove(t *testing.T) {
 	ctx := t.Context()
 
 	// First use creates the Tag and applies it.
-	tag, err := c.TagsApply(ctx, &externalapi.ApplyTagInput{Name: "churn-risk"}, externalapi.TagsApplyParams{ContactId: entityIDString(fixtures.ContactBobID)})
+	tag, err := c.TagsApply(ctx, &externalapi.ApplyTagInput{Name: "churn-risk"}, externalapi.TagsApplyParams{ContactID: entityIDString(fixtures.ContactBobID)})
 	require.NoError(t, err)
 	assert.Equal(t, "churn-risk", tag.Name)
 
-	mine, err := c.TagsListForContact(ctx, externalapi.TagsListForContactParams{ContactId: entityIDString(fixtures.ContactBobID)})
+	mine, err := c.TagsListForContact(ctx, externalapi.TagsListForContactParams{ContactID: entityIDString(fixtures.ContactBobID)})
 	require.NoError(t, err)
 	assert.Equal(t, []string{"churn-risk"}, tagNames(mine.Items))
 
@@ -58,10 +58,10 @@ func TestExternalTagsApplyAndRemove(t *testing.T) {
 	assert.Contains(t, tagNames(all.Items), "churn-risk")
 
 	// Removed by the Tag's id, the Tag leaves the Contact and stays in the catalogue.
-	err = c.TagsRemove(ctx, externalapi.TagsRemoveParams{ContactId: entityIDString(fixtures.ContactBobID), TagId: tag.ID})
+	err = c.TagsRemove(ctx, externalapi.TagsRemoveParams{ContactID: entityIDString(fixtures.ContactBobID), TagID: tag.ID})
 	require.NoError(t, err)
 
-	mine, err = c.TagsListForContact(ctx, externalapi.TagsListForContactParams{ContactId: entityIDString(fixtures.ContactBobID)})
+	mine, err = c.TagsListForContact(ctx, externalapi.TagsListForContactParams{ContactID: entityIDString(fixtures.ContactBobID)})
 	require.NoError(t, err)
 	assert.Empty(t, mine.Items)
 	all, err = c.TagsList(ctx, externalapi.TagsListParams{})
@@ -69,22 +69,22 @@ func TestExternalTagsApplyAndRemove(t *testing.T) {
 	assert.Contains(t, tagNames(all.Items), "churn-risk", "removing a Tag from a Contact keeps it in the Workspace")
 
 	// A name no path could carry is still removed by its id.
-	odd, err := c.TagsApply(ctx, &externalapi.ApplyTagInput{Name: "plan / pro?"}, externalapi.TagsApplyParams{ContactId: entityIDString(fixtures.ContactBobID)})
+	odd, err := c.TagsApply(ctx, &externalapi.ApplyTagInput{Name: "plan / pro?"}, externalapi.TagsApplyParams{ContactID: entityIDString(fixtures.ContactBobID)})
 	require.NoError(t, err)
-	err = c.TagsRemove(ctx, externalapi.TagsRemoveParams{ContactId: entityIDString(fixtures.ContactBobID), TagId: odd.ID})
+	err = c.TagsRemove(ctx, externalapi.TagsRemoveParams{ContactID: entityIDString(fixtures.ContactBobID), TagID: odd.ID})
 	require.NoError(t, err)
-	mine, err = c.TagsListForContact(ctx, externalapi.TagsListForContactParams{ContactId: entityIDString(fixtures.ContactBobID)})
+	mine, err = c.TagsListForContact(ctx, externalapi.TagsListForContactParams{ContactID: entityIDString(fixtures.ContactBobID)})
 	require.NoError(t, err)
 	assert.Empty(t, mine.Items)
 
 	// Removing a Tag the Contact does not have changes nothing.
-	err = c.TagsRemove(ctx, externalapi.TagsRemoveParams{ContactId: entityIDString(fixtures.ContactBobID), TagId: tag.ID})
+	err = c.TagsRemove(ctx, externalapi.TagsRemoveParams{ContactID: entityIDString(fixtures.ContactBobID), TagID: tag.ID})
 	require.NoError(t, err)
 
 	// Unknown contact and blank name.
-	_, err = c.TagsApply(ctx, &externalapi.ApplyTagInput{Name: "x"}, externalapi.TagsApplyParams{ContactId: entityIDString(999999)})
+	_, err = c.TagsApply(ctx, &externalapi.ApplyTagInput{Name: "x"}, externalapi.TagsApplyParams{ContactID: entityIDString(999999)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-	_, err = c.TagsApply(ctx, &externalapi.ApplyTagInput{Name: "  "}, externalapi.TagsApplyParams{ContactId: entityIDString(fixtures.ContactBobID)})
+	_, err = c.TagsApply(ctx, &externalapi.ApplyTagInput{Name: "  "}, externalapi.TagsApplyParams{ContactID: entityIDString(fixtures.ContactBobID)})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 }
 
@@ -93,9 +93,9 @@ func TestExternalTagsRequireScopes(t *testing.T) {
 	ctx := t.Context()
 
 	readOnly := env.ExternalScoped(t, apitokens.ScopeContactsRead)
-	_, err := readOnly.TagsApply(ctx, &externalapi.ApplyTagInput{Name: "x"}, externalapi.TagsApplyParams{ContactId: entityIDString(fixtures.ContactAliceID)})
+	_, err := readOnly.TagsApply(ctx, &externalapi.ApplyTagInput{Name: "x"}, externalapi.TagsApplyParams{ContactID: entityIDString(fixtures.ContactAliceID)})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	err = readOnly.TagsRemove(ctx, externalapi.TagsRemoveParams{ContactId: entityIDString(fixtures.ContactAliceID), TagId: tagIDNamed(ctx, t, readOnly, "vip")})
+	err = readOnly.TagsRemove(ctx, externalapi.TagsRemoveParams{ContactID: entityIDString(fixtures.ContactAliceID), TagID: tagIDNamed(ctx, t, readOnly, "vip")})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 
 	writeOnly := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
@@ -108,7 +108,7 @@ func TestExternalTagsApplyRefusesAForeignContact(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite)
 	ctx := t.Context()
 
-	_, err := c.TagsApply(ctx, &externalapi.ApplyTagInput{Name: "brand-new"}, externalapi.TagsApplyParams{ContactId: entityIDString(fixtures.ContactGlobexID)})
+	_, err := c.TagsApply(ctx, &externalapi.ApplyTagInput{Name: "brand-new"}, externalapi.TagsApplyParams{ContactID: entityIDString(fixtures.ContactGlobexID)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
 	all, err := c.TagsList(ctx, externalapi.TagsListParams{})
@@ -117,7 +117,7 @@ func TestExternalTagsApplyRefusesAForeignContact(t *testing.T) {
 }
 
 // tagIDNamed is the id of the Workspace's Tag with the name, read through the API.
-func tagIDNamed(ctx context.Context, t *testing.T, c *externalapi.Client, name string) externalapi.EntityId {
+func tagIDNamed(ctx context.Context, t *testing.T, c *externalapi.Client, name string) externalapi.EntityID {
 	t.Helper()
 	all, err := c.TagsList(ctx, externalapi.TagsListParams{})
 	require.NoError(t, err)
@@ -133,12 +133,12 @@ func TestExternalTagsRemoveOfATagOutsideTheWorkspaceIsNotFound(t *testing.T) {
 	ctx := t.Context()
 	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite)
 	foreign := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite))
-	globexTag, err := foreign.TagsApply(ctx, &externalapi.ApplyTagInput{Name: "globex-only"}, externalapi.TagsApplyParams{ContactId: entityIDString(fixtures.ContactGlobexID)})
+	globexTag, err := foreign.TagsApply(ctx, &externalapi.ApplyTagInput{Name: "globex-only"}, externalapi.TagsApplyParams{ContactID: entityIDString(fixtures.ContactGlobexID)})
 	require.NoError(t, err)
 
-	for name, id := range map[string]externalapi.EntityId{"unknown": testhelper.EID[externalapi.EntityId](999999), "foreign": globexTag.ID} {
+	for name, id := range map[string]externalapi.EntityID{"unknown": testhelper.EID[externalapi.EntityID](999999), "foreign": globexTag.ID} {
 		t.Run(name, func(t *testing.T) {
-			err := c.TagsRemove(ctx, externalapi.TagsRemoveParams{ContactId: entityIDString(fixtures.ContactAliceID), TagId: id})
+			err := c.TagsRemove(ctx, externalapi.TagsRemoveParams{ContactID: entityIDString(fixtures.ContactAliceID), TagID: id})
 			testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 		})
 	}

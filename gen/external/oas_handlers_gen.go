@@ -386,7 +386,7 @@ func (s *Server) handleAuditEntriesListRequest(args [0]string, argsEscaped bool,
 				{
 					Name: "actorId",
 					In:   "query",
-				}: params.ActorId,
+				}: params.ActorID,
 				{
 					Name: "action",
 					In:   "query",
@@ -398,7 +398,7 @@ func (s *Server) handleAuditEntriesListRequest(args [0]string, argsEscaped bool,
 				{
 					Name: "targetId",
 					In:   "query",
-				}: params.TargetId,
+				}: params.TargetID,
 				{
 					Name: "ip",
 					In:   "query",
@@ -406,7 +406,7 @@ func (s *Server) handleAuditEntriesListRequest(args [0]string, argsEscaped bool,
 				{
 					Name: "requestId",
 					In:   "query",
-				}: params.RequestId,
+				}: params.RequestID,
 				{
 					Name: "cursor",
 					In:   "query",
@@ -613,7 +613,7 @@ func (s *Server) handleAuthInitialTokensCreateRequest(args [0]string, argsEscape
 		}
 	}()
 
-	var response *CreateApiTokenResponseHeaders
+	var response *CreateAPITokenResponseHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -628,9 +628,9 @@ func (s *Server) handleAuthInitialTokensCreateRequest(args [0]string, argsEscape
 		}
 
 		type (
-			Request  = *CreateApiTokenInput
+			Request  = *CreateAPITokenInput
 			Params   = struct{}
-			Response = *CreateApiTokenResponseHeaders
+			Response = *CreateAPITokenResponseHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -802,7 +802,7 @@ func (s *Server) handleAuthMeGetRequest(args [0]string, argsEscaped bool, w http
 
 	var rawBody []byte
 
-	var response *ApiTokenInfo
+	var response *APITokenInfo
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -819,7 +819,7 @@ func (s *Server) handleAuthMeGetRequest(args [0]string, argsEscaped bool, w http
 		type (
 			Request  = struct{}
 			Params   = struct{}
-			Response = *ApiTokenInfo
+			Response = *APITokenInfo
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -1018,7 +1018,7 @@ func (s *Server) handleAuthTokensCreateRequest(args [0]string, argsEscaped bool,
 		}
 	}()
 
-	var response *CreateApiTokenResponseHeaders
+	var response *CreateAPITokenResponseHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -1038,9 +1038,9 @@ func (s *Server) handleAuthTokensCreateRequest(args [0]string, argsEscaped bool,
 		}
 
 		type (
-			Request  = *CreateApiTokenInput
+			Request  = *CreateAPITokenInput
 			Params   = AuthTokensCreateParams
-			Response = *CreateApiTokenResponseHeaders
+			Response = *CreateAPITokenResponseHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -1236,7 +1236,7 @@ func (s *Server) handleAuthTokensDeleteRequest(args [1]string, argsEscaped bool,
 				{
 					Name: "tokenId",
 					In:   "path",
-				}: params.TokenId,
+				}: params.TokenID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -1429,7 +1429,7 @@ func (s *Server) handleAuthTokensGetRequest(args [1]string, argsEscaped bool, w 
 
 	var rawBody []byte
 
-	var response *ApiTokenInfo
+	var response *APITokenInfo
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -1442,7 +1442,7 @@ func (s *Server) handleAuthTokensGetRequest(args [1]string, argsEscaped bool, w 
 				{
 					Name: "tokenId",
 					In:   "path",
-				}: params.TokenId,
+				}: params.TokenID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -1451,7 +1451,7 @@ func (s *Server) handleAuthTokensGetRequest(args [1]string, argsEscaped bool, w 
 		type (
 			Request  = struct{}
 			Params   = AuthTokensGetParams
-			Response = *ApiTokenInfo
+			Response = *APITokenInfo
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -1634,7 +1634,7 @@ func (s *Server) handleAuthTokensListRequest(args [0]string, argsEscaped bool, w
 
 	var rawBody []byte
 
-	var response *ApiTokenList
+	var response *APITokenList
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -1660,7 +1660,7 @@ func (s *Server) handleAuthTokensListRequest(args [0]string, argsEscaped bool, w
 		type (
 			Request  = struct{}
 			Params   = AuthTokensListParams
-			Response = *ApiTokenList
+			Response = *APITokenList
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -1872,7 +1872,7 @@ func (s *Server) handleAutomationPathPreviewsPreviewRequest(args [1]string, args
 				{
 					Name: "automationId",
 					In:   "path",
-				}: params.AutomationId,
+				}: params.AutomationID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -2083,7 +2083,7 @@ func (s *Server) handleAutomationsArchiveRequest(args [1]string, argsEscaped boo
 				{
 					Name: "automationId",
 					In:   "path",
-				}: params.AutomationId,
+				}: params.AutomationID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -2516,7 +2516,7 @@ func (s *Server) handleAutomationsDeactivateRequest(args [1]string, argsEscaped 
 				{
 					Name: "automationId",
 					In:   "path",
-				}: params.AutomationId,
+				}: params.AutomationID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -2721,7 +2721,7 @@ func (s *Server) handleAutomationsGetRequest(args [1]string, argsEscaped bool, w
 				{
 					Name: "automationId",
 					In:   "path",
-				}: params.AutomationId,
+				}: params.AutomationID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -2987,12 +2987,12 @@ func (s *Server) handleAutomationsListRequest(args [0]string, argsEscaped bool, 
 	}
 }
 
-// handleAutomationsPreviewHttpStepRequest handles Automations_previewHttpStep operation.
+// handleAutomationsPreviewHTTPStepRequest handles Automations_previewHttpStep operation.
 //
 // Render an HTTP step's body for a Contact and validate it, calling nothing.
 //
 // POST /http-step-previews
-func (s *Server) handleAutomationsPreviewHttpStepRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+func (s *Server) handleAutomationsPreviewHTTPStepRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
 	r.Pattern = "/http-step-previews"
@@ -3007,7 +3007,7 @@ func (s *Server) handleAutomationsPreviewHttpStepRequest(args [0]string, argsEsc
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), AutomationsPreviewHttpStepOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), AutomationsPreviewHTTPStepOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -3062,7 +3062,7 @@ func (s *Server) handleAutomationsPreviewHttpStepRequest(args [0]string, argsEsc
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: AutomationsPreviewHttpStepOperation,
+			Name: AutomationsPreviewHTTPStepOperation,
 			ID:   "Automations_previewHttpStep",
 		}
 	)
@@ -3070,7 +3070,7 @@ func (s *Server) handleAutomationsPreviewHttpStepRequest(args [0]string, argsEsc
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityBearerAuth(ctx, AutomationsPreviewHttpStepOperation, r)
+			sctx, ok, err := s.securityBearerAuth(ctx, AutomationsPreviewHTTPStepOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -3114,7 +3114,7 @@ func (s *Server) handleAutomationsPreviewHttpStepRequest(args [0]string, argsEsc
 	}
 
 	var rawBody []byte
-	request, rawBody, close, err := s.decodeAutomationsPreviewHttpStepRequest(r)
+	request, rawBody, close, err := s.decodeAutomationsPreviewHTTPStepRequest(r)
 	if err != nil {
 		err = &ogenerrors.DecodeRequestError{
 			OperationContext: opErrContext,
@@ -3131,11 +3131,11 @@ func (s *Server) handleAutomationsPreviewHttpStepRequest(args [0]string, argsEsc
 		}
 	}()
 
-	var response *DryRunHttpStepResult
+	var response *DryRunHTTPStepResult
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    AutomationsPreviewHttpStepOperation,
+			OperationName:    AutomationsPreviewHTTPStepOperation,
 			OperationSummary: "",
 			OperationID:      "Automations_previewHttpStep",
 			Body:             request,
@@ -3146,9 +3146,9 @@ func (s *Server) handleAutomationsPreviewHttpStepRequest(args [0]string, argsEsc
 		}
 
 		type (
-			Request  = *DryRunHttpStepInput
+			Request  = *DryRunHTTPStepInput
 			Params   = struct{}
-			Response = *DryRunHttpStepResult
+			Response = *DryRunHTTPStepResult
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -3159,12 +3159,12 @@ func (s *Server) handleAutomationsPreviewHttpStepRequest(args [0]string, argsEsc
 			mreq,
 			nil,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.AutomationsPreviewHttpStep(ctx, request)
+				response, err = s.h.AutomationsPreviewHTTPStep(ctx, request)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.AutomationsPreviewHttpStep(ctx, request)
+		response, err = s.h.AutomationsPreviewHTTPStep(ctx, request)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
@@ -3183,7 +3183,7 @@ func (s *Server) handleAutomationsPreviewHttpStepRequest(args [0]string, argsEsc
 		return
 	}
 
-	if err := encodeAutomationsPreviewHttpStepResponse(response, w, span); err != nil {
+	if err := encodeAutomationsPreviewHTTPStepResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -3359,7 +3359,7 @@ func (s *Server) handleAutomationsPublishRequest(args [1]string, argsEscaped boo
 				{
 					Name: "automationId",
 					In:   "path",
-				}: params.AutomationId,
+				}: params.AutomationID,
 				{
 					Name: "If-Match",
 					In:   "header",
@@ -3573,7 +3573,7 @@ func (s *Server) handleAutomationsReportRequest(args [1]string, argsEscaped bool
 				{
 					Name: "automationId",
 					In:   "path",
-				}: params.AutomationId,
+				}: params.AutomationID,
 				{
 					Name: "period",
 					In:   "query",
@@ -3791,7 +3791,7 @@ func (s *Server) handleAutomationsRevertRequest(args [1]string, argsEscaped bool
 				{
 					Name: "automationId",
 					In:   "path",
-				}: params.AutomationId,
+				}: params.AutomationID,
 				{
 					Name: "If-Match",
 					In:   "header",
@@ -4004,7 +4004,7 @@ func (s *Server) handleAutomationsReviewRequest(args [1]string, argsEscaped bool
 				{
 					Name: "automationId",
 					In:   "path",
-				}: params.AutomationId,
+				}: params.AutomationID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -4214,7 +4214,7 @@ func (s *Server) handleAutomationsUnarchiveRequest(args [1]string, argsEscaped b
 				{
 					Name: "automationId",
 					In:   "path",
-				}: params.AutomationId,
+				}: params.AutomationID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -4435,7 +4435,7 @@ func (s *Server) handleAutomationsUpdateRequest(args [1]string, argsEscaped bool
 				{
 					Name: "automationId",
 					In:   "path",
-				}: params.AutomationId,
+				}: params.AutomationID,
 				{
 					Name: "If-Match",
 					In:   "header",
@@ -4842,7 +4842,7 @@ func (s *Server) handleBroadcastsArchiveRequest(args [1]string, argsEscaped bool
 				{
 					Name: "broadcastId",
 					In:   "path",
-				}: params.BroadcastId,
+				}: params.BroadcastID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -5055,7 +5055,7 @@ func (s *Server) handleBroadcastsCancelRequest(args [1]string, argsEscaped bool,
 				{
 					Name: "broadcastId",
 					In:   "path",
-				}: params.BroadcastId,
+				}: params.BroadcastID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -5261,7 +5261,7 @@ func (s *Server) handleBroadcastsGetRequest(args [1]string, argsEscaped bool, w 
 				{
 					Name: "broadcastId",
 					In:   "path",
-				}: params.BroadcastId,
+				}: params.BroadcastID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -5685,7 +5685,7 @@ func (s *Server) handleBroadcastsReportRequest(args [1]string, argsEscaped bool,
 				{
 					Name: "broadcastId",
 					In:   "path",
-				}: params.BroadcastId,
+				}: params.BroadcastID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -5895,7 +5895,7 @@ func (s *Server) handleBroadcastsReviewRequest(args [1]string, argsEscaped bool,
 				{
 					Name: "broadcastId",
 					In:   "path",
-				}: params.BroadcastId,
+				}: params.BroadcastID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -6137,7 +6137,7 @@ func (s *Server) handleBroadcastsScheduleRequest(args [1]string, argsEscaped boo
 				{
 					Name: "broadcastId",
 					In:   "path",
-				}: params.BroadcastId,
+				}: params.BroadcastID,
 				{
 					Name: "If-Match",
 					In:   "header",
@@ -6363,7 +6363,7 @@ func (s *Server) handleBroadcastsSetSegmentRequest(args [1]string, argsEscaped b
 				{
 					Name: "broadcastId",
 					In:   "path",
-				}: params.BroadcastId,
+				}: params.BroadcastID,
 				{
 					Name: "If-Match",
 					In:   "header",
@@ -6576,7 +6576,7 @@ func (s *Server) handleBroadcastsUnarchiveRequest(args [1]string, argsEscaped bo
 				{
 					Name: "broadcastId",
 					In:   "path",
-				}: params.BroadcastId,
+				}: params.BroadcastID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -6787,7 +6787,7 @@ func (s *Server) handleBroadcastsUnscheduleRequest(args [1]string, argsEscaped b
 				{
 					Name: "broadcastId",
 					In:   "path",
-				}: params.BroadcastId,
+				}: params.BroadcastID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -6992,7 +6992,7 @@ func (s *Server) handleCapturedMessagesDeleteRequest(args [1]string, argsEscaped
 				{
 					Name: "capturedMessageId",
 					In:   "path",
-				}: params.CapturedMessageId,
+				}: params.CapturedMessageID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -7386,7 +7386,7 @@ func (s *Server) handleCapturedMessagesGetRequest(args [1]string, argsEscaped bo
 				{
 					Name: "capturedMessageId",
 					In:   "path",
-				}: params.CapturedMessageId,
+				}: params.CapturedMessageID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -7814,7 +7814,7 @@ func (s *Server) handleConfirmationRequestsCreateRequest(args [1]string, argsEsc
 				{
 					Name: "contactId",
 					In:   "path",
-				}: params.ContactId,
+				}: params.ContactID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -8246,7 +8246,7 @@ func (s *Server) handleConfirmationsGetRequest(args [1]string, argsEscaped bool,
 				{
 					Name: "confirmationId",
 					In:   "path",
-				}: params.ConfirmationId,
+				}: params.ConfirmationID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -8851,7 +8851,7 @@ func (s *Server) handleConnectionsCheckRequest(args [1]string, argsEscaped bool,
 				{
 					Name: "connectionId",
 					In:   "path",
-				}: params.ConnectionId,
+				}: params.ConnectionID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -9298,7 +9298,7 @@ func (s *Server) handleConnectionsCreateCustomerImportPreviewRequest(args [1]str
 				{
 					Name: "connectionId",
 					In:   "path",
-				}: params.ConnectionId,
+				}: params.ConnectionID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -9503,7 +9503,7 @@ func (s *Server) handleConnectionsDeleteRequest(args [1]string, argsEscaped bool
 				{
 					Name: "connectionId",
 					In:   "path",
-				}: params.ConnectionId,
+				}: params.ConnectionID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -9708,7 +9708,7 @@ func (s *Server) handleConnectionsDeleteAuthorizationRequest(args [1]string, arg
 				{
 					Name: "connectionId",
 					In:   "path",
-				}: params.ConnectionId,
+				}: params.ConnectionID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -9914,7 +9914,7 @@ func (s *Server) handleConnectionsDeleteOrderSubscriptionRequest(args [1]string,
 				{
 					Name: "connectionId",
 					In:   "path",
-				}: params.ConnectionId,
+				}: params.ConnectionID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -10119,7 +10119,7 @@ func (s *Server) handleConnectionsDependenciesRequest(args [1]string, argsEscape
 				{
 					Name: "connectionId",
 					In:   "path",
-				}: params.ConnectionId,
+				}: params.ConnectionID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -10324,7 +10324,7 @@ func (s *Server) handleConnectionsGetRequest(args [1]string, argsEscaped bool, w
 				{
 					Name: "connectionId",
 					In:   "path",
-				}: params.ConnectionId,
+				}: params.ConnectionID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -10529,7 +10529,7 @@ func (s *Server) handleConnectionsGetCustomerImportRequest(args [1]string, argsE
 				{
 					Name: "connectionId",
 					In:   "path",
-				}: params.ConnectionId,
+				}: params.ConnectionID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -10734,7 +10734,7 @@ func (s *Server) handleConnectionsGetOrderImportRequest(args [1]string, argsEsca
 				{
 					Name: "connectionId",
 					In:   "path",
-				}: params.ConnectionId,
+				}: params.ConnectionID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -10939,7 +10939,7 @@ func (s *Server) handleConnectionsGetOrderSubscriptionRequest(args [1]string, ar
 				{
 					Name: "connectionId",
 					In:   "path",
-				}: params.ConnectionId,
+				}: params.ConnectionID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -11353,7 +11353,7 @@ func (s *Server) handleConnectionsListStoreOrderEventsRequest(args [1]string, ar
 				{
 					Name: "connectionId",
 					In:   "path",
-				}: params.ConnectionId,
+				}: params.ConnectionID,
 				{
 					Name: "before",
 					In:   "query",
@@ -11566,7 +11566,7 @@ func (s *Server) handleConnectionsPauseRequest(args [1]string, argsEscaped bool,
 				{
 					Name: "connectionId",
 					In:   "path",
-				}: params.ConnectionId,
+				}: params.ConnectionID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -11772,7 +11772,7 @@ func (s *Server) handleConnectionsPutOrderSubscriptionRequest(args [1]string, ar
 				{
 					Name: "connectionId",
 					In:   "path",
-				}: params.ConnectionId,
+				}: params.ConnectionID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -11982,7 +11982,7 @@ func (s *Server) handleConnectionsResumeRequest(args [1]string, argsEscaped bool
 				{
 					Name: "connectionId",
 					In:   "path",
-				}: params.ConnectionId,
+				}: params.ConnectionID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -12191,7 +12191,7 @@ func (s *Server) handleConnectionsRetryStoreOrderEventRequest(args [1]string, ar
 				{
 					Name: "orderEventId",
 					In:   "path",
-				}: params.OrderEventId,
+				}: params.OrderEventID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -12416,7 +12416,7 @@ func (s *Server) handleConnectionsRunCustomerImportRequest(args [1]string, argsE
 				{
 					Name: "connectionId",
 					In:   "path",
-				}: params.ConnectionId,
+				}: params.ConnectionID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -12625,7 +12625,7 @@ func (s *Server) handleConnectionsRunOrderImportRequest(args [1]string, argsEsca
 				{
 					Name: "connectionId",
 					In:   "path",
-				}: params.ConnectionId,
+				}: params.ConnectionID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -12846,7 +12846,7 @@ func (s *Server) handleConnectionsSenderOptionsRequest(args [1]string, argsEscap
 				{
 					Name: "connectionId",
 					In:   "path",
-				}: params.ConnectionId,
+				}: params.ConnectionID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -13068,7 +13068,7 @@ func (s *Server) handleConnectionsUpdateRequest(args [1]string, argsEscaped bool
 				{
 					Name: "connectionId",
 					In:   "path",
-				}: params.ConnectionId,
+				}: params.ConnectionID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -13290,7 +13290,7 @@ func (s *Server) handleConnectionsUpdateCustomerImportRequest(args [1]string, ar
 				{
 					Name: "connectionId",
 					In:   "path",
-				}: params.ConnectionId,
+				}: params.ConnectionID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -13505,7 +13505,7 @@ func (s *Server) handleContactConsentsGetRequest(args [1]string, argsEscaped boo
 				{
 					Name: "contactId",
 					In:   "path",
-				}: params.ContactId,
+				}: params.ContactID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -13713,7 +13713,7 @@ func (s *Server) handleContactDataExportsCreateRequest(args [1]string, argsEscap
 				{
 					Name: "contactId",
 					In:   "path",
-				}: params.ContactId,
+				}: params.ContactID,
 				{
 					Name: "Accept",
 					In:   "header",
@@ -14368,7 +14368,7 @@ func (s *Server) handleContactsDeleteRequest(args [1]string, argsEscaped bool, w
 				{
 					Name: "contactId",
 					In:   "path",
-				}: params.ContactId,
+				}: params.ContactID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -14573,7 +14573,7 @@ func (s *Server) handleContactsGetRequest(args [1]string, argsEscaped bool, w ht
 				{
 					Name: "contactId",
 					In:   "path",
-				}: params.ContactId,
+				}: params.ContactID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -15004,7 +15004,7 @@ func (s *Server) handleContactsUpdateRequest(args [1]string, argsEscaped bool, w
 				{
 					Name: "contactId",
 					In:   "path",
-				}: params.ContactId,
+				}: params.ContactID,
 				{
 					Name: "If-Match",
 					In:   "header",
@@ -15213,7 +15213,7 @@ func (s *Server) handleCustomFieldsGetRequest(args [1]string, argsEscaped bool, 
 				{
 					Name: "customFieldId",
 					In:   "path",
-				}: params.CustomFieldId,
+				}: params.CustomFieldID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -15628,7 +15628,7 @@ func (s *Server) handleCustomFieldsUnreadCountRequest(args [1]string, argsEscape
 				{
 					Name: "customFieldId",
 					In:   "path",
-				}: params.CustomFieldId,
+				}: params.CustomFieldID,
 				{
 					Name: "type",
 					In:   "query",
@@ -15856,7 +15856,7 @@ func (s *Server) handleCustomFieldsUpdateRequest(args [1]string, argsEscaped boo
 				{
 					Name: "customFieldId",
 					In:   "path",
-				}: params.CustomFieldId,
+				}: params.CustomFieldID,
 				{
 					Name: "If-Match",
 					In:   "header",
@@ -16495,7 +16495,7 @@ func (s *Server) handleEmailBroadcastsGetRequest(args [1]string, argsEscaped boo
 				{
 					Name: "broadcastId",
 					In:   "path",
-				}: params.BroadcastId,
+				}: params.BroadcastID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -16726,7 +16726,7 @@ func (s *Server) handleEmailBroadcastsTestSendRequest(args [1]string, argsEscape
 				{
 					Name: "broadcastId",
 					In:   "path",
-				}: params.BroadcastId,
+				}: params.BroadcastID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -16949,7 +16949,7 @@ func (s *Server) handleEmailBroadcastsUpdateRequest(args [1]string, argsEscaped 
 				{
 					Name: "broadcastId",
 					In:   "path",
-				}: params.BroadcastId,
+				}: params.BroadcastID,
 				{
 					Name: "If-Match",
 					In:   "header",
@@ -17794,7 +17794,7 @@ func (s *Server) handleEngagementTrackingGetRequest(args [1]string, argsEscaped 
 				{
 					Name: "engagementTrackingConsentId",
 					In:   "path",
-				}: params.EngagementTrackingConsentId,
+				}: params.EngagementTrackingConsentID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -18659,7 +18659,7 @@ func (s *Server) handleEnrollmentsGetRequest(args [1]string, argsEscaped bool, w
 				{
 					Name: "enrollmentId",
 					In:   "path",
-				}: params.EnrollmentId,
+				}: params.EnrollmentID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -18864,7 +18864,7 @@ func (s *Server) handleEnrollmentsListRequest(args [1]string, argsEscaped bool, 
 				{
 					Name: "automationId",
 					In:   "path",
-				}: params.AutomationId,
+				}: params.AutomationID,
 				{
 					Name: "cursor",
 					In:   "query",
@@ -19081,7 +19081,7 @@ func (s *Server) handleEnrollmentsTimelineRequest(args [1]string, argsEscaped bo
 				{
 					Name: "enrollmentId",
 					In:   "path",
-				}: params.EnrollmentId,
+				}: params.EnrollmentID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -19943,7 +19943,7 @@ func (s *Server) handleIntegrationsDeleteRequest(args [1]string, argsEscaped boo
 				{
 					Name: "integrationId",
 					In:   "path",
-				}: params.IntegrationId,
+				}: params.IntegrationID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -20148,7 +20148,7 @@ func (s *Server) handleIntegrationsGetRequest(args [1]string, argsEscaped bool, 
 				{
 					Name: "integrationId",
 					In:   "path",
-				}: params.IntegrationId,
+				}: params.IntegrationID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -20568,7 +20568,7 @@ func (s *Server) handleIntegrationsRegenerateKeyRequest(args [1]string, argsEsca
 				{
 					Name: "integrationId",
 					In:   "path",
-				}: params.IntegrationId,
+				}: params.IntegrationID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -20789,7 +20789,7 @@ func (s *Server) handleIntegrationsUpdateRequest(args [1]string, argsEscaped boo
 				{
 					Name: "integrationId",
 					In:   "path",
-				}: params.IntegrationId,
+				}: params.IntegrationID,
 				{
 					Name: "If-Match",
 					In:   "header",
@@ -20998,7 +20998,7 @@ func (s *Server) handleMessagesGetRequest(args [1]string, argsEscaped bool, w ht
 				{
 					Name: "messageId",
 					In:   "path",
-				}: params.MessageId,
+				}: params.MessageID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -21877,7 +21877,7 @@ func (s *Server) handleRuleFiringsListRequest(args [1]string, argsEscaped bool, 
 				{
 					Name: "ruleId",
 					In:   "path",
-				}: params.RuleId,
+				}: params.RuleID,
 				{
 					Name: "cursor",
 					In:   "query",
@@ -22315,7 +22315,7 @@ func (s *Server) handleRulesDeactivateRequest(args [1]string, argsEscaped bool, 
 				{
 					Name: "ruleId",
 					In:   "path",
-				}: params.RuleId,
+				}: params.RuleID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -22520,7 +22520,7 @@ func (s *Server) handleRulesDeleteRequest(args [1]string, argsEscaped bool, w ht
 				{
 					Name: "ruleId",
 					In:   "path",
-				}: params.RuleId,
+				}: params.RuleID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -22725,7 +22725,7 @@ func (s *Server) handleRulesGetRequest(args [1]string, argsEscaped bool, w http.
 				{
 					Name: "ruleId",
 					In:   "path",
-				}: params.RuleId,
+				}: params.RuleID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -23156,7 +23156,7 @@ func (s *Server) handleRulesPreviewFiringRequest(args [1]string, argsEscaped boo
 				{
 					Name: "ruleId",
 					In:   "path",
-				}: params.RuleId,
+				}: params.RuleID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -23368,7 +23368,7 @@ func (s *Server) handleRulesPublishRequest(args [1]string, argsEscaped bool, w h
 				{
 					Name: "ruleId",
 					In:   "path",
-				}: params.RuleId,
+				}: params.RuleID,
 				{
 					Name: "If-Match",
 					In:   "header",
@@ -23582,7 +23582,7 @@ func (s *Server) handleRulesRevertRequest(args [1]string, argsEscaped bool, w ht
 				{
 					Name: "ruleId",
 					In:   "path",
-				}: params.RuleId,
+				}: params.RuleID,
 				{
 					Name: "If-Match",
 					In:   "header",
@@ -23795,7 +23795,7 @@ func (s *Server) handleRulesReviewRequest(args [1]string, argsEscaped bool, w ht
 				{
 					Name: "ruleId",
 					In:   "path",
-				}: params.RuleId,
+				}: params.RuleID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -24017,7 +24017,7 @@ func (s *Server) handleRulesUpdateRequest(args [1]string, argsEscaped bool, w ht
 				{
 					Name: "ruleId",
 					In:   "path",
-				}: params.RuleId,
+				}: params.RuleID,
 				{
 					Name: "If-Match",
 					In:   "header",
@@ -24066,6 +24066,887 @@ func (s *Server) handleRulesUpdateRequest(args [1]string, argsEscaped bool, w ht
 	}
 
 	if err := encodeRulesUpdateResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
+// handleSMSBroadcastsCreateRequest handles SmsBroadcasts_create operation.
+//
+// Create a draft SMS broadcast.
+//
+// POST /sms-broadcasts
+func (s *Server) handleSMSBroadcastsCreateRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/sms-broadcasts"
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SmsBroadcasts_create"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.HTTPRouteKey.String("/sms-broadcasts"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SMSBroadcastsCreateOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: SMSBroadcastsCreateOperation,
+			ID:   "SmsBroadcasts_create",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityBearerAuth(ctx, SMSBroadcastsCreateOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "BearerAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodeSMSBroadcastsCreateParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
+		return
+	}
+
+	var rawBody []byte
+	request, rawBody, close, err := s.decodeSMSBroadcastsCreateRequest(r)
+	if err != nil {
+		err = &ogenerrors.DecodeRequestError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
+		return
+	}
+	defer func() {
+		if err := close(); err != nil {
+			recordError("CloseRequest", err)
+		}
+	}()
+
+	var response *SMSBroadcastResourceHeaders
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    SMSBroadcastsCreateOperation,
+			OperationSummary: "",
+			OperationID:      "SmsBroadcasts_create",
+			Body:             request,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "Idempotency-Key",
+					In:   "header",
+				}: params.IdempotencyKey,
+			},
+			ParamsStruct: params,
+			Raw:          r,
+		}
+
+		type (
+			Request  = *CreateSMSBroadcastInput
+			Params   = SMSBroadcastsCreateParams
+			Response = *SMSBroadcastResourceHeaders
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackSMSBroadcastsCreateParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.SMSBroadcastsCreate(ctx, request, params)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.SMSBroadcastsCreate(ctx, request, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeSMSBroadcastsCreateResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
+// handleSMSBroadcastsGetRequest handles SmsBroadcasts_get operation.
+//
+// Read an SMS broadcast with its content. The answer's `ETag` is its Revision.
+//
+// GET /sms-broadcasts/{broadcastId}
+func (s *Server) handleSMSBroadcastsGetRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/sms-broadcasts/{broadcastId}"
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SmsBroadcasts_get"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.HTTPRouteKey.String("/sms-broadcasts/{broadcastId}"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SMSBroadcastsGetOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: SMSBroadcastsGetOperation,
+			ID:   "SmsBroadcasts_get",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityBearerAuth(ctx, SMSBroadcastsGetOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "BearerAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodeSMSBroadcastsGetParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
+		return
+	}
+
+	var rawBody []byte
+
+	var response *SMSBroadcastsGetOKHeaders
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    SMSBroadcastsGetOperation,
+			OperationSummary: "",
+			OperationID:      "SmsBroadcasts_get",
+			Body:             nil,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "broadcastId",
+					In:   "path",
+				}: params.BroadcastID,
+			},
+			ParamsStruct: params,
+			Raw:          r,
+		}
+
+		type (
+			Request  = struct{}
+			Params   = SMSBroadcastsGetParams
+			Response = *SMSBroadcastsGetOKHeaders
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackSMSBroadcastsGetParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.SMSBroadcastsGet(ctx, params)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.SMSBroadcastsGet(ctx, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeSMSBroadcastsGetResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
+// handleSMSBroadcastsTestSendRequest handles SmsBroadcasts_testSend operation.
+//
+// Send the rendered text of an SMS broadcast with sample merge data to the phone number given, through
+// the broadcast's Integration. Never sends to the audience, and leaves no message and no figure.
+// Answers 204. Through an Agent connection without mcp:send, any phone number is refused with 400 (ADR
+// 0132).
+//
+// POST /sms-broadcasts/{broadcastId}/test-send
+func (s *Server) handleSMSBroadcastsTestSendRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/sms-broadcasts/{broadcastId}/test-send"
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SmsBroadcasts_testSend"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.HTTPRouteKey.String("/sms-broadcasts/{broadcastId}/test-send"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SMSBroadcastsTestSendOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: SMSBroadcastsTestSendOperation,
+			ID:   "SmsBroadcasts_testSend",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityBearerAuth(ctx, SMSBroadcastsTestSendOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "BearerAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodeSMSBroadcastsTestSendParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
+		return
+	}
+
+	var rawBody []byte
+	request, rawBody, close, err := s.decodeSMSBroadcastsTestSendRequest(r)
+	if err != nil {
+		err = &ogenerrors.DecodeRequestError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
+		return
+	}
+	defer func() {
+		if err := close(); err != nil {
+			recordError("CloseRequest", err)
+		}
+	}()
+
+	var response *SMSBroadcastsTestSendNoContent
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    SMSBroadcastsTestSendOperation,
+			OperationSummary: "",
+			OperationID:      "SmsBroadcasts_testSend",
+			Body:             request,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "Idempotency-Key",
+					In:   "header",
+				}: params.IdempotencyKey,
+				{
+					Name: "broadcastId",
+					In:   "path",
+				}: params.BroadcastID,
+			},
+			ParamsStruct: params,
+			Raw:          r,
+		}
+
+		type (
+			Request  = *TestSendSMSBroadcastInput
+			Params   = SMSBroadcastsTestSendParams
+			Response = *SMSBroadcastsTestSendNoContent
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackSMSBroadcastsTestSendParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				err = s.h.SMSBroadcastsTestSend(ctx, request, params)
+				return response, err
+			},
+		)
+	} else {
+		err = s.h.SMSBroadcastsTestSend(ctx, request, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeSMSBroadcastsTestSendResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
+// handleSMSBroadcastsUpdateRequest handles SmsBroadcasts_update operation.
+//
+// Update a draft SMS broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its
+// value and `null` clears it. Requires `If-Match`. An archived broadcast is a 409, and so is one past
+// draft. The answer's `ETag` is the new Revision.
+//
+// PATCH /sms-broadcasts/{broadcastId}
+func (s *Server) handleSMSBroadcastsUpdateRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/sms-broadcasts/{broadcastId}"
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SmsBroadcasts_update"),
+		semconv.HTTPRequestMethodKey.String("PATCH"),
+		semconv.HTTPRouteKey.String("/sms-broadcasts/{broadcastId}"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SMSBroadcastsUpdateOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: SMSBroadcastsUpdateOperation,
+			ID:   "SmsBroadcasts_update",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityBearerAuth(ctx, SMSBroadcastsUpdateOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "BearerAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:BearerAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodeSMSBroadcastsUpdateParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
+		return
+	}
+
+	var rawBody []byte
+	request, rawBody, close, err := s.decodeSMSBroadcastsUpdateRequest(r)
+	if err != nil {
+		err = &ogenerrors.DecodeRequestError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
+		return
+	}
+	defer func() {
+		if err := close(); err != nil {
+			recordError("CloseRequest", err)
+		}
+	}()
+
+	var response *SMSBroadcastsGetOKHeaders
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    SMSBroadcastsUpdateOperation,
+			OperationSummary: "",
+			OperationID:      "SmsBroadcasts_update",
+			Body:             request,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "broadcastId",
+					In:   "path",
+				}: params.BroadcastID,
+				{
+					Name: "If-Match",
+					In:   "header",
+				}: params.IfMatch,
+			},
+			ParamsStruct: params,
+			Raw:          r,
+		}
+
+		type (
+			Request  = *UpdateSMSBroadcastInput
+			Params   = SMSBroadcastsUpdateParams
+			Response = *SMSBroadcastsGetOKHeaders
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackSMSBroadcastsUpdateParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.SMSBroadcastsUpdate(ctx, request, params)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.SMSBroadcastsUpdate(ctx, request, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeSMSBroadcastsUpdateResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -24228,7 +25109,7 @@ func (s *Server) handleSegmentUsesListRequest(args [1]string, argsEscaped bool, 
 				{
 					Name: "segmentId",
 					In:   "path",
-				}: params.SegmentId,
+				}: params.SegmentID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -24434,7 +25315,7 @@ func (s *Server) handleSegmentVersionsGetRequest(args [2]string, argsEscaped boo
 				{
 					Name: "segmentId",
 					In:   "path",
-				}: params.SegmentId,
+				}: params.SegmentID,
 				{
 					Name: "number",
 					In:   "path",
@@ -24644,7 +25525,7 @@ func (s *Server) handleSegmentVersionsListRequest(args [1]string, argsEscaped bo
 				{
 					Name: "segmentId",
 					In:   "path",
-				}: params.SegmentId,
+				}: params.SegmentID,
 				{
 					Name: "cursor",
 					In:   "query",
@@ -24862,7 +25743,7 @@ func (s *Server) handleSegmentsArchiveRequest(args [1]string, argsEscaped bool, 
 				{
 					Name: "segmentId",
 					In:   "path",
-				}: params.SegmentId,
+				}: params.SegmentID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -25288,7 +26169,7 @@ func (s *Server) handleSegmentsGetRequest(args [1]string, argsEscaped bool, w ht
 				{
 					Name: "segmentId",
 					In:   "path",
-				}: params.SegmentId,
+				}: params.SegmentID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -25917,7 +26798,7 @@ func (s *Server) handleSegmentsUnarchiveRequest(args [1]string, argsEscaped bool
 				{
 					Name: "segmentId",
 					In:   "path",
-				}: params.SegmentId,
+				}: params.SegmentID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -26139,7 +27020,7 @@ func (s *Server) handleSegmentsUpdateRequest(args [1]string, argsEscaped bool, w
 				{
 					Name: "segmentId",
 					In:   "path",
-				}: params.SegmentId,
+				}: params.SegmentID,
 				{
 					Name: "If-Match",
 					In:   "header",
@@ -26776,7 +27657,7 @@ func (s *Server) handleSendingDomainsDeleteRequest(args [1]string, argsEscaped b
 				{
 					Name: "sendingDomainId",
 					In:   "path",
-				}: params.SendingDomainId,
+				}: params.SendingDomainID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -26981,7 +27862,7 @@ func (s *Server) handleSendingDomainsGetRequest(args [1]string, argsEscaped bool
 				{
 					Name: "sendingDomainId",
 					In:   "path",
-				}: params.SendingDomainId,
+				}: params.SendingDomainID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -27413,7 +28294,7 @@ func (s *Server) handleSendingDomainsUpdateRequest(args [1]string, argsEscaped b
 				{
 					Name: "sendingDomainId",
 					In:   "path",
-				}: params.SendingDomainId,
+				}: params.SendingDomainID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -27624,7 +28505,7 @@ func (s *Server) handleSendingDomainsVerifyRequest(args [1]string, argsEscaped b
 				{
 					Name: "sendingDomainId",
 					In:   "path",
-				}: params.SendingDomainId,
+				}: params.SendingDomainID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -27830,7 +28711,7 @@ func (s *Server) handleSkippedEntriesListRequest(args [1]string, argsEscaped boo
 				{
 					Name: "automationId",
 					In:   "path",
-				}: params.AutomationId,
+				}: params.AutomationID,
 				{
 					Name: "cursor",
 					In:   "query",
@@ -27842,7 +28723,7 @@ func (s *Server) handleSkippedEntriesListRequest(args [1]string, argsEscaped boo
 				{
 					Name: "contactId",
 					In:   "query",
-				}: params.ContactId,
+				}: params.ContactID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -27887,887 +28768,6 @@ func (s *Server) handleSkippedEntriesListRequest(args [1]string, argsEscaped boo
 	}
 
 	if err := encodeSkippedEntriesListResponse(response, w, span); err != nil {
-		defer recordError("EncodeResponse", err)
-		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-		}
-		return
-	}
-}
-
-// handleSmsBroadcastsCreateRequest handles SmsBroadcasts_create operation.
-//
-// Create a draft SMS broadcast.
-//
-// POST /sms-broadcasts
-func (s *Server) handleSmsBroadcastsCreateRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
-	// Set the matched route, so that instrumentation like otelhttp can use it
-	// as http.route.
-	r.Pattern = "/sms-broadcasts"
-	statusWriter := &codeRecorder{ResponseWriter: w}
-	w = statusWriter
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SmsBroadcasts_create"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/sms-broadcasts"),
-	}
-	// Add attributes from config.
-	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
-
-	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SmsBroadcastsCreateOperation,
-		trace.WithAttributes(otelAttrs...),
-		serverSpanKind,
-	)
-	defer span.End()
-
-	// Add Labeler to context.
-	labeler := &Labeler{attrs: otelAttrs}
-	ctx = contextWithLabeler(ctx, labeler)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		elapsedDuration := time.Since(startTime)
-
-		attrSet := labeler.AttributeSet()
-		attrs := attrSet.ToSlice()
-		code := statusWriter.status
-		if code != 0 {
-			codeAttr := semconv.HTTPResponseStatusCode(code)
-			attrs = append(attrs, codeAttr)
-			span.SetAttributes(attrs...)
-		}
-		attrOpt := metric.WithAttributes(attrs...)
-
-		// Increment request counter.
-		s.requests.Add(ctx, 1, attrOpt)
-
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
-	}()
-
-	var (
-		recordError = func(stage string, err error) {
-			span.RecordError(err)
-
-			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
-			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
-			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
-			// max redirects exceeded), in which case status MUST be set to Error.
-			code := statusWriter.status
-			if code < 100 || code >= 500 {
-				span.SetStatus(codes.Error, stage)
-			}
-
-			attrSet := labeler.AttributeSet()
-			attrs := attrSet.ToSlice()
-			if code != 0 {
-				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
-			}
-
-			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
-		}
-		err          error
-		opErrContext = ogenerrors.OperationContext{
-			Name: SmsBroadcastsCreateOperation,
-			ID:   "SmsBroadcasts_create",
-		}
-	)
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			sctx, ok, err := s.securityBearerAuth(ctx, SmsBroadcastsCreateOperation, r)
-			if err != nil {
-				err = &ogenerrors.SecurityError{
-					OperationContext: opErrContext,
-					Security:         "BearerAuth",
-					Err:              err,
-				}
-				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:BearerAuth", err)
-				}
-				return
-			}
-			if ok {
-				satisfied[0] |= 1 << 0
-				ctx = sctx
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			err = &ogenerrors.SecurityError{
-				OperationContext: opErrContext,
-				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
-			}
-			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-				defer recordError("Security", err)
-			}
-			return
-		}
-	}
-	params, err := decodeSmsBroadcastsCreateParams(args, argsEscaped, r)
-	if err != nil {
-		err = &ogenerrors.DecodeParamsError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-			defer recordError("DecodeParams", err)
-		}
-		return
-	}
-
-	var rawBody []byte
-	request, rawBody, close, err := s.decodeSmsBroadcastsCreateRequest(r)
-	if err != nil {
-		err = &ogenerrors.DecodeRequestError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-			defer recordError("DecodeRequest", err)
-		}
-		return
-	}
-	defer func() {
-		if err := close(); err != nil {
-			recordError("CloseRequest", err)
-		}
-	}()
-
-	var response *SmsBroadcastResourceHeaders
-	if m := s.cfg.Middleware; m != nil {
-		mreq := middleware.Request{
-			Context:          ctx,
-			OperationName:    SmsBroadcastsCreateOperation,
-			OperationSummary: "",
-			OperationID:      "SmsBroadcasts_create",
-			Body:             request,
-			RawBody:          rawBody,
-			Params: middleware.Parameters{
-				{
-					Name: "Idempotency-Key",
-					In:   "header",
-				}: params.IdempotencyKey,
-			},
-			ParamsStruct: params,
-			Raw:          r,
-		}
-
-		type (
-			Request  = *CreateSmsBroadcastInput
-			Params   = SmsBroadcastsCreateParams
-			Response = *SmsBroadcastResourceHeaders
-		)
-		response, err = middleware.HookMiddleware[
-			Request,
-			Params,
-			Response,
-		](
-			m,
-			mreq,
-			unpackSmsBroadcastsCreateParams,
-			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SmsBroadcastsCreate(ctx, request, params)
-				return response, err
-			},
-		)
-	} else {
-		response, err = s.h.SmsBroadcastsCreate(ctx, request, params)
-	}
-	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
-			if err := encodeErrorResponse(errRes, w, span); err != nil {
-				defer recordError("Internal", err)
-			}
-			return
-		}
-		if errors.Is(err, ht.ErrNotImplemented) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-			return
-		}
-		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
-			defer recordError("Internal", err)
-		}
-		return
-	}
-
-	if err := encodeSmsBroadcastsCreateResponse(response, w, span); err != nil {
-		defer recordError("EncodeResponse", err)
-		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-		}
-		return
-	}
-}
-
-// handleSmsBroadcastsGetRequest handles SmsBroadcasts_get operation.
-//
-// Read an SMS broadcast with its content. The answer's `ETag` is its Revision.
-//
-// GET /sms-broadcasts/{broadcastId}
-func (s *Server) handleSmsBroadcastsGetRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
-	// Set the matched route, so that instrumentation like otelhttp can use it
-	// as http.route.
-	r.Pattern = "/sms-broadcasts/{broadcastId}"
-	statusWriter := &codeRecorder{ResponseWriter: w}
-	w = statusWriter
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SmsBroadcasts_get"),
-		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/sms-broadcasts/{broadcastId}"),
-	}
-	// Add attributes from config.
-	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
-
-	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SmsBroadcastsGetOperation,
-		trace.WithAttributes(otelAttrs...),
-		serverSpanKind,
-	)
-	defer span.End()
-
-	// Add Labeler to context.
-	labeler := &Labeler{attrs: otelAttrs}
-	ctx = contextWithLabeler(ctx, labeler)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		elapsedDuration := time.Since(startTime)
-
-		attrSet := labeler.AttributeSet()
-		attrs := attrSet.ToSlice()
-		code := statusWriter.status
-		if code != 0 {
-			codeAttr := semconv.HTTPResponseStatusCode(code)
-			attrs = append(attrs, codeAttr)
-			span.SetAttributes(attrs...)
-		}
-		attrOpt := metric.WithAttributes(attrs...)
-
-		// Increment request counter.
-		s.requests.Add(ctx, 1, attrOpt)
-
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
-	}()
-
-	var (
-		recordError = func(stage string, err error) {
-			span.RecordError(err)
-
-			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
-			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
-			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
-			// max redirects exceeded), in which case status MUST be set to Error.
-			code := statusWriter.status
-			if code < 100 || code >= 500 {
-				span.SetStatus(codes.Error, stage)
-			}
-
-			attrSet := labeler.AttributeSet()
-			attrs := attrSet.ToSlice()
-			if code != 0 {
-				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
-			}
-
-			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
-		}
-		err          error
-		opErrContext = ogenerrors.OperationContext{
-			Name: SmsBroadcastsGetOperation,
-			ID:   "SmsBroadcasts_get",
-		}
-	)
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			sctx, ok, err := s.securityBearerAuth(ctx, SmsBroadcastsGetOperation, r)
-			if err != nil {
-				err = &ogenerrors.SecurityError{
-					OperationContext: opErrContext,
-					Security:         "BearerAuth",
-					Err:              err,
-				}
-				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:BearerAuth", err)
-				}
-				return
-			}
-			if ok {
-				satisfied[0] |= 1 << 0
-				ctx = sctx
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			err = &ogenerrors.SecurityError{
-				OperationContext: opErrContext,
-				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
-			}
-			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-				defer recordError("Security", err)
-			}
-			return
-		}
-	}
-	params, err := decodeSmsBroadcastsGetParams(args, argsEscaped, r)
-	if err != nil {
-		err = &ogenerrors.DecodeParamsError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-			defer recordError("DecodeParams", err)
-		}
-		return
-	}
-
-	var rawBody []byte
-
-	var response *SmsBroadcastsGetOKHeaders
-	if m := s.cfg.Middleware; m != nil {
-		mreq := middleware.Request{
-			Context:          ctx,
-			OperationName:    SmsBroadcastsGetOperation,
-			OperationSummary: "",
-			OperationID:      "SmsBroadcasts_get",
-			Body:             nil,
-			RawBody:          rawBody,
-			Params: middleware.Parameters{
-				{
-					Name: "broadcastId",
-					In:   "path",
-				}: params.BroadcastId,
-			},
-			ParamsStruct: params,
-			Raw:          r,
-		}
-
-		type (
-			Request  = struct{}
-			Params   = SmsBroadcastsGetParams
-			Response = *SmsBroadcastsGetOKHeaders
-		)
-		response, err = middleware.HookMiddleware[
-			Request,
-			Params,
-			Response,
-		](
-			m,
-			mreq,
-			unpackSmsBroadcastsGetParams,
-			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SmsBroadcastsGet(ctx, params)
-				return response, err
-			},
-		)
-	} else {
-		response, err = s.h.SmsBroadcastsGet(ctx, params)
-	}
-	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
-			if err := encodeErrorResponse(errRes, w, span); err != nil {
-				defer recordError("Internal", err)
-			}
-			return
-		}
-		if errors.Is(err, ht.ErrNotImplemented) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-			return
-		}
-		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
-			defer recordError("Internal", err)
-		}
-		return
-	}
-
-	if err := encodeSmsBroadcastsGetResponse(response, w, span); err != nil {
-		defer recordError("EncodeResponse", err)
-		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-		}
-		return
-	}
-}
-
-// handleSmsBroadcastsTestSendRequest handles SmsBroadcasts_testSend operation.
-//
-// Send the rendered text of an SMS broadcast with sample merge data to the phone number given, through
-// the broadcast's Integration. Never sends to the audience, and leaves no message and no figure.
-// Answers 204. Through an Agent connection without mcp:send, any phone number is refused with 400 (ADR
-// 0132).
-//
-// POST /sms-broadcasts/{broadcastId}/test-send
-func (s *Server) handleSmsBroadcastsTestSendRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
-	// Set the matched route, so that instrumentation like otelhttp can use it
-	// as http.route.
-	r.Pattern = "/sms-broadcasts/{broadcastId}/test-send"
-	statusWriter := &codeRecorder{ResponseWriter: w}
-	w = statusWriter
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SmsBroadcasts_testSend"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/sms-broadcasts/{broadcastId}/test-send"),
-	}
-	// Add attributes from config.
-	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
-
-	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SmsBroadcastsTestSendOperation,
-		trace.WithAttributes(otelAttrs...),
-		serverSpanKind,
-	)
-	defer span.End()
-
-	// Add Labeler to context.
-	labeler := &Labeler{attrs: otelAttrs}
-	ctx = contextWithLabeler(ctx, labeler)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		elapsedDuration := time.Since(startTime)
-
-		attrSet := labeler.AttributeSet()
-		attrs := attrSet.ToSlice()
-		code := statusWriter.status
-		if code != 0 {
-			codeAttr := semconv.HTTPResponseStatusCode(code)
-			attrs = append(attrs, codeAttr)
-			span.SetAttributes(attrs...)
-		}
-		attrOpt := metric.WithAttributes(attrs...)
-
-		// Increment request counter.
-		s.requests.Add(ctx, 1, attrOpt)
-
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
-	}()
-
-	var (
-		recordError = func(stage string, err error) {
-			span.RecordError(err)
-
-			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
-			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
-			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
-			// max redirects exceeded), in which case status MUST be set to Error.
-			code := statusWriter.status
-			if code < 100 || code >= 500 {
-				span.SetStatus(codes.Error, stage)
-			}
-
-			attrSet := labeler.AttributeSet()
-			attrs := attrSet.ToSlice()
-			if code != 0 {
-				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
-			}
-
-			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
-		}
-		err          error
-		opErrContext = ogenerrors.OperationContext{
-			Name: SmsBroadcastsTestSendOperation,
-			ID:   "SmsBroadcasts_testSend",
-		}
-	)
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			sctx, ok, err := s.securityBearerAuth(ctx, SmsBroadcastsTestSendOperation, r)
-			if err != nil {
-				err = &ogenerrors.SecurityError{
-					OperationContext: opErrContext,
-					Security:         "BearerAuth",
-					Err:              err,
-				}
-				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:BearerAuth", err)
-				}
-				return
-			}
-			if ok {
-				satisfied[0] |= 1 << 0
-				ctx = sctx
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			err = &ogenerrors.SecurityError{
-				OperationContext: opErrContext,
-				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
-			}
-			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-				defer recordError("Security", err)
-			}
-			return
-		}
-	}
-	params, err := decodeSmsBroadcastsTestSendParams(args, argsEscaped, r)
-	if err != nil {
-		err = &ogenerrors.DecodeParamsError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-			defer recordError("DecodeParams", err)
-		}
-		return
-	}
-
-	var rawBody []byte
-	request, rawBody, close, err := s.decodeSmsBroadcastsTestSendRequest(r)
-	if err != nil {
-		err = &ogenerrors.DecodeRequestError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-			defer recordError("DecodeRequest", err)
-		}
-		return
-	}
-	defer func() {
-		if err := close(); err != nil {
-			recordError("CloseRequest", err)
-		}
-	}()
-
-	var response *SmsBroadcastsTestSendNoContent
-	if m := s.cfg.Middleware; m != nil {
-		mreq := middleware.Request{
-			Context:          ctx,
-			OperationName:    SmsBroadcastsTestSendOperation,
-			OperationSummary: "",
-			OperationID:      "SmsBroadcasts_testSend",
-			Body:             request,
-			RawBody:          rawBody,
-			Params: middleware.Parameters{
-				{
-					Name: "Idempotency-Key",
-					In:   "header",
-				}: params.IdempotencyKey,
-				{
-					Name: "broadcastId",
-					In:   "path",
-				}: params.BroadcastId,
-			},
-			ParamsStruct: params,
-			Raw:          r,
-		}
-
-		type (
-			Request  = *TestSendSmsBroadcastInput
-			Params   = SmsBroadcastsTestSendParams
-			Response = *SmsBroadcastsTestSendNoContent
-		)
-		response, err = middleware.HookMiddleware[
-			Request,
-			Params,
-			Response,
-		](
-			m,
-			mreq,
-			unpackSmsBroadcastsTestSendParams,
-			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				err = s.h.SmsBroadcastsTestSend(ctx, request, params)
-				return response, err
-			},
-		)
-	} else {
-		err = s.h.SmsBroadcastsTestSend(ctx, request, params)
-	}
-	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
-			if err := encodeErrorResponse(errRes, w, span); err != nil {
-				defer recordError("Internal", err)
-			}
-			return
-		}
-		if errors.Is(err, ht.ErrNotImplemented) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-			return
-		}
-		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
-			defer recordError("Internal", err)
-		}
-		return
-	}
-
-	if err := encodeSmsBroadcastsTestSendResponse(response, w, span); err != nil {
-		defer recordError("EncodeResponse", err)
-		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-		}
-		return
-	}
-}
-
-// handleSmsBroadcastsUpdateRequest handles SmsBroadcasts_update operation.
-//
-// Update a draft SMS broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its
-// value and `null` clears it. Requires `If-Match`. An archived broadcast is a 409, and so is one past
-// draft. The answer's `ETag` is the new Revision.
-//
-// PATCH /sms-broadcasts/{broadcastId}
-func (s *Server) handleSmsBroadcastsUpdateRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
-	// Set the matched route, so that instrumentation like otelhttp can use it
-	// as http.route.
-	r.Pattern = "/sms-broadcasts/{broadcastId}"
-	statusWriter := &codeRecorder{ResponseWriter: w}
-	w = statusWriter
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SmsBroadcasts_update"),
-		semconv.HTTPRequestMethodKey.String("PATCH"),
-		semconv.HTTPRouteKey.String("/sms-broadcasts/{broadcastId}"),
-	}
-	// Add attributes from config.
-	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
-
-	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SmsBroadcastsUpdateOperation,
-		trace.WithAttributes(otelAttrs...),
-		serverSpanKind,
-	)
-	defer span.End()
-
-	// Add Labeler to context.
-	labeler := &Labeler{attrs: otelAttrs}
-	ctx = contextWithLabeler(ctx, labeler)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		elapsedDuration := time.Since(startTime)
-
-		attrSet := labeler.AttributeSet()
-		attrs := attrSet.ToSlice()
-		code := statusWriter.status
-		if code != 0 {
-			codeAttr := semconv.HTTPResponseStatusCode(code)
-			attrs = append(attrs, codeAttr)
-			span.SetAttributes(attrs...)
-		}
-		attrOpt := metric.WithAttributes(attrs...)
-
-		// Increment request counter.
-		s.requests.Add(ctx, 1, attrOpt)
-
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
-	}()
-
-	var (
-		recordError = func(stage string, err error) {
-			span.RecordError(err)
-
-			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
-			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
-			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
-			// max redirects exceeded), in which case status MUST be set to Error.
-			code := statusWriter.status
-			if code < 100 || code >= 500 {
-				span.SetStatus(codes.Error, stage)
-			}
-
-			attrSet := labeler.AttributeSet()
-			attrs := attrSet.ToSlice()
-			if code != 0 {
-				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
-			}
-
-			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
-		}
-		err          error
-		opErrContext = ogenerrors.OperationContext{
-			Name: SmsBroadcastsUpdateOperation,
-			ID:   "SmsBroadcasts_update",
-		}
-	)
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			sctx, ok, err := s.securityBearerAuth(ctx, SmsBroadcastsUpdateOperation, r)
-			if err != nil {
-				err = &ogenerrors.SecurityError{
-					OperationContext: opErrContext,
-					Security:         "BearerAuth",
-					Err:              err,
-				}
-				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:BearerAuth", err)
-				}
-				return
-			}
-			if ok {
-				satisfied[0] |= 1 << 0
-				ctx = sctx
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			err = &ogenerrors.SecurityError{
-				OperationContext: opErrContext,
-				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
-			}
-			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-				defer recordError("Security", err)
-			}
-			return
-		}
-	}
-	params, err := decodeSmsBroadcastsUpdateParams(args, argsEscaped, r)
-	if err != nil {
-		err = &ogenerrors.DecodeParamsError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-			defer recordError("DecodeParams", err)
-		}
-		return
-	}
-
-	var rawBody []byte
-	request, rawBody, close, err := s.decodeSmsBroadcastsUpdateRequest(r)
-	if err != nil {
-		err = &ogenerrors.DecodeRequestError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-			defer recordError("DecodeRequest", err)
-		}
-		return
-	}
-	defer func() {
-		if err := close(); err != nil {
-			recordError("CloseRequest", err)
-		}
-	}()
-
-	var response *SmsBroadcastsGetOKHeaders
-	if m := s.cfg.Middleware; m != nil {
-		mreq := middleware.Request{
-			Context:          ctx,
-			OperationName:    SmsBroadcastsUpdateOperation,
-			OperationSummary: "",
-			OperationID:      "SmsBroadcasts_update",
-			Body:             request,
-			RawBody:          rawBody,
-			Params: middleware.Parameters{
-				{
-					Name: "broadcastId",
-					In:   "path",
-				}: params.BroadcastId,
-				{
-					Name: "If-Match",
-					In:   "header",
-				}: params.IfMatch,
-			},
-			ParamsStruct: params,
-			Raw:          r,
-		}
-
-		type (
-			Request  = *UpdateSmsBroadcastInput
-			Params   = SmsBroadcastsUpdateParams
-			Response = *SmsBroadcastsGetOKHeaders
-		)
-		response, err = middleware.HookMiddleware[
-			Request,
-			Params,
-			Response,
-		](
-			m,
-			mreq,
-			unpackSmsBroadcastsUpdateParams,
-			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SmsBroadcastsUpdate(ctx, request, params)
-				return response, err
-			},
-		)
-	} else {
-		response, err = s.h.SmsBroadcastsUpdate(ctx, request, params)
-	}
-	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
-			if err := encodeErrorResponse(errRes, w, span); err != nil {
-				defer recordError("Internal", err)
-			}
-			return
-		}
-		if errors.Is(err, ht.ErrNotImplemented) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-			return
-		}
-		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
-			defer recordError("Internal", err)
-		}
-		return
-	}
-
-	if err := encodeSmsBroadcastsUpdateResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -29151,7 +29151,7 @@ func (s *Server) handleSuppressionsGetRequest(args [1]string, argsEscaped bool, 
 				{
 					Name: "suppressionId",
 					In:   "path",
-				}: params.SuppressionId,
+				}: params.SuppressionID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -29586,7 +29586,7 @@ func (s *Server) handleTagsApplyRequest(args [1]string, argsEscaped bool, w http
 				{
 					Name: "contactId",
 					In:   "path",
-				}: params.ContactId,
+				}: params.ContactID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -29792,7 +29792,7 @@ func (s *Server) handleTagsDeleteRequest(args [1]string, argsEscaped bool, w htt
 				{
 					Name: "tagId",
 					In:   "path",
-				}: params.TagId,
+				}: params.TagID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -30206,7 +30206,7 @@ func (s *Server) handleTagsListForContactRequest(args [1]string, argsEscaped boo
 				{
 					Name: "contactId",
 					In:   "path",
-				}: params.ContactId,
+				}: params.ContactID,
 				{
 					Name: "cursor",
 					In:   "query",
@@ -30420,11 +30420,11 @@ func (s *Server) handleTagsRemoveRequest(args [2]string, argsEscaped bool, w htt
 				{
 					Name: "contactId",
 					In:   "path",
-				}: params.ContactId,
+				}: params.ContactID,
 				{
 					Name: "tagId",
 					In:   "path",
-				}: params.TagId,
+				}: params.TagID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -30850,7 +30850,7 @@ func (s *Server) handleTelegramBroadcastsGetRequest(args [1]string, argsEscaped 
 				{
 					Name: "broadcastId",
 					In:   "path",
-				}: params.BroadcastId,
+				}: params.BroadcastID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -31073,7 +31073,7 @@ func (s *Server) handleTelegramBroadcastsUpdateRequest(args [1]string, argsEscap
 				{
 					Name: "broadcastId",
 					In:   "path",
-				}: params.BroadcastId,
+				}: params.BroadcastID,
 				{
 					Name: "If-Match",
 					In:   "header",
@@ -31303,7 +31303,7 @@ func (s *Server) handleTelegramStartLinksIssueRequest(args [1]string, argsEscape
 				{
 					Name: "contactId",
 					In:   "path",
-				}: params.ContactId,
+				}: params.ContactID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -31729,7 +31729,7 @@ func (s *Server) handleTemplatesDeleteRequest(args [1]string, argsEscaped bool, 
 				{
 					Name: "templateId",
 					In:   "path",
-				}: params.TemplateId,
+				}: params.TemplateID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -31934,7 +31934,7 @@ func (s *Server) handleTemplatesGetRequest(args [1]string, argsEscaped bool, w h
 				{
 					Name: "templateId",
 					In:   "path",
-				}: params.TemplateId,
+				}: params.TemplateID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -32369,7 +32369,7 @@ func (s *Server) handleTemplatesUpdateRequest(args [1]string, argsEscaped bool, 
 				{
 					Name: "templateId",
 					In:   "path",
-				}: params.TemplateId,
+				}: params.TemplateID,
 				{
 					Name: "If-Match",
 					In:   "header",
@@ -32583,7 +32583,7 @@ func (s *Server) handleTopicsArchiveRequest(args [1]string, argsEscaped bool, w 
 				{
 					Name: "topicId",
 					In:   "path",
-				}: params.TopicId,
+				}: params.TopicID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -33009,7 +33009,7 @@ func (s *Server) handleTopicsGetRequest(args [1]string, argsEscaped bool, w http
 				{
 					Name: "topicId",
 					In:   "path",
-				}: params.TopicId,
+				}: params.TopicID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -33431,7 +33431,7 @@ func (s *Server) handleTopicsUnarchiveRequest(args [1]string, argsEscaped bool, 
 				{
 					Name: "topicId",
 					In:   "path",
-				}: params.TopicId,
+				}: params.TopicID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -33653,7 +33653,7 @@ func (s *Server) handleTopicsUpdateRequest(args [1]string, argsEscaped bool, w h
 				{
 					Name: "topicId",
 					In:   "path",
-				}: params.TopicId,
+				}: params.TopicID,
 				{
 					Name: "If-Match",
 					In:   "header",
@@ -34087,7 +34087,7 @@ func (s *Server) handleTrackingDomainsGetRequest(args [1]string, argsEscaped boo
 				{
 					Name: "trackingDomainId",
 					In:   "path",
-				}: params.TrackingDomainId,
+				}: params.TrackingDomainID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -34485,7 +34485,7 @@ func (s *Server) handleTrackingDomainsRemoveRequest(args [1]string, argsEscaped 
 				{
 					Name: "trackingDomainId",
 					In:   "path",
-				}: params.TrackingDomainId,
+				}: params.TrackingDomainID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -34695,7 +34695,7 @@ func (s *Server) handleTrackingDomainsVerifyRequest(args [1]string, argsEscaped 
 				{
 					Name: "trackingDomainId",
 					In:   "path",
-				}: params.TrackingDomainId,
+				}: params.TrackingDomainID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -35357,7 +35357,7 @@ func (s *Server) handleUnsubscribesGetRequest(args [1]string, argsEscaped bool, 
 				{
 					Name: "unsubscribeId",
 					In:   "path",
-				}: params.UnsubscribeId,
+				}: params.UnsubscribeID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -35773,7 +35773,7 @@ func (s *Server) handleVisitorsDeleteRequest(args [1]string, argsEscaped bool, w
 				{
 					Name: "visitorId",
 					In:   "path",
-				}: params.VisitorId,
+				}: params.VisitorID,
 				{
 					Name: "visitorNamespace",
 					In:   "query",
@@ -36203,7 +36203,7 @@ func (s *Server) handleWebhooksDeleteRequest(args [1]string, argsEscaped bool, w
 				{
 					Name: "webhookId",
 					In:   "path",
-				}: params.WebhookId,
+				}: params.WebhookID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -36408,7 +36408,7 @@ func (s *Server) handleWebhooksGetRequest(args [1]string, argsEscaped bool, w ht
 				{
 					Name: "webhookId",
 					In:   "path",
-				}: params.WebhookId,
+				}: params.WebhookID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -36827,7 +36827,7 @@ func (s *Server) handleWebhooksRegenerateSecretRequest(args [1]string, argsEscap
 				{
 					Name: "webhookId",
 					In:   "path",
-				}: params.WebhookId,
+				}: params.WebhookID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -37053,7 +37053,7 @@ func (s *Server) handleWebhooksTestRequest(args [1]string, argsEscaped bool, w h
 				{
 					Name: "webhookId",
 					In:   "path",
-				}: params.WebhookId,
+				}: params.WebhookID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -37274,7 +37274,7 @@ func (s *Server) handleWebhooksUpdateRequest(args [1]string, argsEscaped bool, w
 				{
 					Name: "webhookId",
 					In:   "path",
-				}: params.WebhookId,
+				}: params.WebhookID,
 				{
 					Name: "If-Match",
 					In:   "header",

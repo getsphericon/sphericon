@@ -23,7 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 )
 
-var acme = testhelper.EID[serviceapi.EntityId](fixtures.AcmeID)
+var acme = testhelper.EID[serviceapi.EntityID](fixtures.AcmeID)
 
 func (h *harness) holdClient(t *testing.T) *serviceapi.Client {
 	t.Helper()
@@ -42,7 +42,7 @@ func (h *harness) trySetHoldFor(t *testing.T, key, reasonCode string, d time.Dur
 	// test writes: the hold set through the service API is what its callers check: its result, the hold list after it, its renewal or refusal
 	return h.holdClient(t).ServiceHoldsSet(t.Context(), &serviceapi.HoldInput{
 		ReasonCode: reasonCode, Message: "Sending is paused for now.", ExpiresAt: serviceapi.Timestamp(h.clock.Now().Add(d)),
-	}, serviceapi.ServiceHoldsSetParams{WorkspaceId: acme, HoldKey: key})
+	}, serviceapi.ServiceHoldsSetParams{WorkspaceID: acme, HoldKey: key})
 }
 
 // setHold is trySetHold for a call that is expected to succeed.
@@ -56,7 +56,7 @@ func (h *harness) setHold(t *testing.T, key string, d time.Duration) *serviceapi
 func (h *harness) clearHold(t *testing.T, key string) bool {
 	t.Helper()
 	// test writes: the hold clear through the service API is what its callers check: whether it changed anything, and the sending, hold list and audit trail after it
-	cleared, err := h.holdClient(t).ServiceHoldsClear(t.Context(), serviceapi.ServiceHoldsClearParams{WorkspaceId: acme, HoldKey: key})
+	cleared, err := h.holdClient(t).ServiceHoldsClear(t.Context(), serviceapi.ServiceHoldsClearParams{WorkspaceID: acme, HoldKey: key})
 	require.NoError(t, err)
 	return cleared.Changed
 }
@@ -67,9 +67,9 @@ func (h *harness) listHolds(t *testing.T) []serviceapi.HoldResource {
 }
 
 // listHoldsOf is listHolds of another Workspace.
-func (h *harness) listHoldsOf(t *testing.T, workspace serviceapi.EntityId) []serviceapi.HoldResource {
+func (h *harness) listHoldsOf(t *testing.T, workspace serviceapi.EntityID) []serviceapi.HoldResource {
 	t.Helper()
-	list, err := h.holdClient(t).ServiceHoldsList(t.Context(), serviceapi.ServiceHoldsListParams{WorkspaceId: workspace})
+	list, err := h.holdClient(t).ServiceHoldsList(t.Context(), serviceapi.ServiceHoldsListParams{WorkspaceID: workspace})
 	require.NoError(t, err)
 	return list.Items
 }
@@ -124,7 +124,7 @@ func TestSettingTheSameHoldTwiceIsHarmlessAndRenewingMovesItsExpiry(t *testing.T
 func TestAHoldPastItsExpiryIsIgnoredAtOnceWithNoCleanup(t *testing.T) {
 	h := newHarness(t)
 	h.clock.Set(h.env.FixturesNow())
-	lapsing := testhelper.EID[serviceapi.EntityId](fixtures.HoldLapsingID)
+	lapsing := testhelper.EID[serviceapi.EntityID](fixtures.HoldLapsingID)
 	send := h.env.ExternalWithToken(t, h.env.ScopedBearerFor(t, fixtures.HoldLapsingID, apitokens.ScopeEmailsSend))
 	_, err := h.trySendVia(t, send, fixtures.TemplateHoldLapsingID, "before@example.com")
 	held := testhelper.ExternalRefusal(t, err, http.StatusBadRequest, "a send is refused with a 4xx")
@@ -193,7 +193,7 @@ func TestTheMaximumExpiryIsConfigurable(t *testing.T) {
 // beside the Staff holds while the Workspace is deleted, and restoring lifts it alone.
 func TestAHoldListReportsThePendingDeletionOfADeletedWorkspace(t *testing.T) {
 	h := newHarness(t)
-	doomedHeld := testhelper.EID[serviceapi.EntityId](fixtures.DoomedHeldID)
+	doomedHeld := testhelper.EID[serviceapi.EntityID](fixtures.DoomedHeldID)
 
 	items := h.listHoldsOf(t, doomedHeld)
 	require.Equal(t, []string{holds.KeyPendingDeletion, fixtures.HoldDoomedHeldReviewKey}, holdKeys(items))
@@ -212,27 +212,27 @@ func TestHoldsOfAnUnknownWorkspaceAreNotFound(t *testing.T) {
 	h := newHarness(t)
 	c := h.holdClient(t)
 
-	_, err := c.ServiceHoldsList(t.Context(), serviceapi.ServiceHoldsListParams{WorkspaceId: testhelper.EID[serviceapi.EntityId](999999)})
+	_, err := c.ServiceHoldsList(t.Context(), serviceapi.ServiceHoldsListParams{WorkspaceID: testhelper.EID[serviceapi.EntityID](999999)})
 	testhelper.ServiceRefusal(t, err, http.StatusNotFound)
 	// test writes: the hold set on an unknown Workspace is the operation under test, refused as not found
 	_, err = c.ServiceHoldsSet(t.Context(), &serviceapi.HoldInput{
 		ReasonCode: "r", Message: "m", ExpiresAt: serviceapi.Timestamp(h.clock.Now().Add(time.Hour)),
-	}, serviceapi.ServiceHoldsSetParams{WorkspaceId: testhelper.EID[serviceapi.EntityId](999999), HoldKey: "k"})
+	}, serviceapi.ServiceHoldsSetParams{WorkspaceID: testhelper.EID[serviceapi.EntityID](999999), HoldKey: "k"})
 	testhelper.ServiceRefusal(t, err, http.StatusNotFound)
 	// test writes: the hold clear on an unknown Workspace is the operation under test, refused as not found
-	_, err = c.ServiceHoldsClear(t.Context(), serviceapi.ServiceHoldsClearParams{WorkspaceId: testhelper.EID[serviceapi.EntityId](999999), HoldKey: "k"})
+	_, err = c.ServiceHoldsClear(t.Context(), serviceapi.ServiceHoldsClearParams{WorkspaceID: testhelper.EID[serviceapi.EntityID](999999), HoldKey: "k"})
 	testhelper.ServiceRefusal(t, err, http.StatusNotFound)
 }
 
 func TestHoldsNeedTheWriteHoldsScope(t *testing.T) {
 	h := newHarness(t)
 
-	_, err := h.env.ServiceClient(t, readOnly).ServiceHoldsList(t.Context(), serviceapi.ServiceHoldsListParams{WorkspaceId: acme})
+	_, err := h.env.ServiceClient(t, readOnly).ServiceHoldsList(t.Context(), serviceapi.ServiceHoldsListParams{WorkspaceID: acme})
 	require.Error(t, err, "a credential without the scope is refused")
 	// test writes: the hold set with a read-only credential is the operation under test, refused for its scope
 	_, err = h.env.ServiceClient(t, readOnly).ServiceHoldsSet(t.Context(), &serviceapi.HoldInput{
 		ReasonCode: "r", Message: "m", ExpiresAt: serviceapi.Timestamp(h.clock.Now().Add(time.Hour)),
-	}, serviceapi.ServiceHoldsSetParams{WorkspaceId: acme, HoldKey: "k"})
+	}, serviceapi.ServiceHoldsSetParams{WorkspaceID: acme, HoldKey: "k"})
 	require.Error(t, err)
 	stored := h.env.Unscoped.Hold.Query().Where(enthold.Key("k")).AllX(t.Context())
 	assert.Empty(t, stored)
@@ -241,7 +241,7 @@ func TestHoldsNeedTheWriteHoldsScope(t *testing.T) {
 func TestHoldEndpointsAreAbsentFromThePublicPort(t *testing.T) {
 	h := newHarness(t)
 
-	_, err := h.env.ServiceClientOnPublicPort(t, primary).ServiceHoldsList(t.Context(), serviceapi.ServiceHoldsListParams{WorkspaceId: acme})
+	_, err := h.env.ServiceClientOnPublicPort(t, primary).ServiceHoldsList(t.Context(), serviceapi.ServiceHoldsListParams{WorkspaceID: acme})
 
 	require.Error(t, err)
 }

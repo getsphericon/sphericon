@@ -17,8 +17,8 @@ func TestSiteEnrollmentTargetsSearchPages(t *testing.T) {
 	ctx := t.Context()
 	c := env.SiteActor(t, fixtures.DuffOwnerDanEmail)
 	params := siteapi.SiteAutomationEnrollmentTargetsListParams{
-		WorkspaceId:        idStr(fixtures.EnrollmentTargetWorkspaceID),
-		SourceAutomationId: siteapi.NewOptEntityId(idStr(fixtures.EnrollmentTargetSourceID)),
+		WorkspaceID:        idStr(fixtures.EnrollmentTargetWorkspaceID),
+		SourceAutomationID: siteapi.NewOptEntityID(idStr(fixtures.EnrollmentTargetSourceID)),
 		Search:             siteapi.NewOptString("TARGET"),
 		PageSize:           siteapi.NewOptInt32(1),
 	}
@@ -37,7 +37,7 @@ func TestSiteEnrollmentTargetsSearchPages(t *testing.T) {
 	}, second.Items)
 
 	// A Rule has no source Automation, so the Step’s source is a valid target too.
-	params.SourceAutomationId = siteapi.OptEntityId{}
+	params.SourceAutomationID = siteapi.OptEntityID{}
 	params.Page = siteapi.NewOptInt32(3)
 	withoutSource, err := c.SiteAutomationEnrollmentTargetsList(ctx, params)
 	require.NoError(t, err)
@@ -55,7 +55,7 @@ func TestSiteEnrollmentTargetsResolveSavedReference(t *testing.T) {
 	for _, tt := range []struct {
 		name      string
 		id        int64
-		workspace siteapi.EntityId
+		workspace siteapi.EntityID
 		reason    siteapi.EnrollmentTargetUnavailableReason
 	}{
 		{"draft date", fixtures.EnrollmentTargetDraftDateID, workspace, ""},
@@ -67,9 +67,9 @@ func TestSiteEnrollmentTargetsResolveSavedReference(t *testing.T) {
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			got, err := c.SiteAutomationEnrollmentTargetsGet(ctx, siteapi.SiteAutomationEnrollmentTargetsGetParams{
-				WorkspaceId:        tt.workspace,
-				TargetId:           idStr(tt.id),
-				SourceAutomationId: siteapi.NewOptEntityId(idStr(fixtures.EnrollmentTargetSourceID)),
+				WorkspaceID:        tt.workspace,
+				TargetID:           idStr(tt.id),
+				SourceAutomationID: siteapi.NewOptEntityID(idStr(fixtures.EnrollmentTargetSourceID)),
 			})
 			require.NoError(t, err)
 			assert.Equal(t, idStr(tt.id), got.ID)
@@ -82,8 +82,8 @@ func TestSiteEnrollmentTargetsResolveSavedReference(t *testing.T) {
 	}
 
 	_, err := c.SiteAutomationEnrollmentTargetsGet(ctx, siteapi.SiteAutomationEnrollmentTargetsGetParams{
-		WorkspaceId: workspace,
-		TargetId:    idStr(fixtures.AutomationDuffArchivedID),
+		WorkspaceID: workspace,
+		TargetID:    idStr(fixtures.AutomationDuffArchivedID),
 	})
 	require.Error(t, err)
 	var problem *siteapi.ProblemDetailsStatusCodeWithHeaders
