@@ -374,6 +374,7 @@ type Converter interface {
 	// A Topic with the Automations and Broadcasts that belong to it; a write's answer lists none.
 	// goverter:autoMap Topic
 	TopicToResource(source topicreading.Listed) siteapi.SiteTopicResource
+	TopicCreated(source *ent.Topic) siteapi.SiteCreatedTopic
 
 	// goverter:map ArchivedAt Archived | topicChoiceArchived
 	TopicToChoice(source *ent.Topic) siteapi.SiteTopicChoice

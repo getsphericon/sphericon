@@ -2225,41 +2225,40 @@ type Handler interface {
 	SiteTopicChoicesList(ctx context.Context, params SiteTopicChoicesListParams) (*SiteTopicChoicesListOK, error)
 	// SiteTopicsArchive implements SiteTopics_archive operation.
 	//
-	// Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused
-	// with 409 while live work uses it.
+	// Archive a Topic. Refused while live work uses it.
 	//
 	// POST /workspaces/{workspaceId}/topics/{topicId}/archive
 	SiteTopicsArchive(ctx context.Context, params SiteTopicsArchiveParams) (*SiteTopicResource, error)
 	// SiteTopicsCreate implements SiteTopics_create operation.
 	//
-	// Create a resource from the site UI.
+	// Create a Topic from its name.
 	//
 	// POST /workspaces/{workspaceId}/topics
-	SiteTopicsCreate(ctx context.Context, req *CreateTopicInput, params SiteTopicsCreateParams) (*SiteTopicResource, error)
+	SiteTopicsCreate(ctx context.Context, req *SiteCreateTopicInput, params SiteTopicsCreateParams) (*SiteCreatedTopic, error)
 	// SiteTopicsGet implements SiteTopics_get operation.
 	//
-	// Get a resource by ID for the site UI.
+	// Get a Topic by ID.
 	//
 	// GET /workspaces/{workspaceId}/topics/{topicId}
 	SiteTopicsGet(ctx context.Context, params SiteTopicsGetParams) (*SiteTopicChoice, error)
 	// SiteTopicsList implements SiteTopics_list operation.
 	//
-	// List resources for the site UI.
+	// List Topics in the Workspace.
 	//
 	// GET /workspaces/{workspaceId}/topics
 	SiteTopicsList(ctx context.Context, params SiteTopicsListParams) (*SiteTopicsListOK, error)
 	// SiteTopicsUnarchive implements SiteTopics_unarchive operation.
 	//
-	// Restore an archived resource.
+	// Restore an archived Topic.
 	//
 	// POST /workspaces/{workspaceId}/topics/{topicId}/unarchive
 	SiteTopicsUnarchive(ctx context.Context, params SiteTopicsUnarchiveParams) (*SiteTopicResource, error)
 	// SiteTopicsUpdate implements SiteTopics_update operation.
 	//
-	// Update a resource from the site UI.
+	// Replace a kept Topic's editable values.
 	//
 	// PUT /workspaces/{workspaceId}/topics/{topicId}
-	SiteTopicsUpdate(ctx context.Context, req *SiteUpdateTopicInput, params SiteTopicsUpdateParams) (*SiteTopicResource, error)
+	SiteTopicsUpdate(ctx context.Context, req *SiteUpdateTopicInput, params SiteTopicsUpdateParams) error
 	// SiteTrackingDomainsList implements SiteTrackingDomains_list operation.
 	//
 	// List the Workspace's Tracking domains: the current one, the replacement, then the retired ones.

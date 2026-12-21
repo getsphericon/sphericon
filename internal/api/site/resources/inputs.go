@@ -616,7 +616,9 @@ type Inputs interface {
 	// goverter:map Condition | segmentConditionIn
 	SegmentPreview(source *siteapi.SitePreviewSegmentInput) (segmentpreview.Input, error)
 
-	TopicCreate(source *siteapi.CreateTopicInput) topics.CreateInput
+	TopicCreate(source *siteapi.SiteCreateTopicInput) topics.CreateInput
+	// goverter:ignore Revision
+	// goverter:map Name | nameSet
 	TopicUpdate(source *siteapi.SiteUpdateTopicInput) topics.UpdateInput
 
 	// A Step of a fork's path as a Step of the root's union: the two unions have the same arms, so

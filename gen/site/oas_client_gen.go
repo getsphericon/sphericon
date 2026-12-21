@@ -2305,41 +2305,40 @@ type Invoker interface {
 	SiteTopicChoicesList(ctx context.Context, params SiteTopicChoicesListParams, options ...RequestOption) (*SiteTopicChoicesListOK, error)
 	// SiteTopicsArchive invokes SiteTopics_archive operation.
 	//
-	// Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused
-	// with 409 while live work uses it.
+	// Archive a Topic. Refused while live work uses it.
 	//
 	// POST /workspaces/{workspaceId}/topics/{topicId}/archive
 	SiteTopicsArchive(ctx context.Context, params SiteTopicsArchiveParams, options ...RequestOption) (*SiteTopicResource, error)
 	// SiteTopicsCreate invokes SiteTopics_create operation.
 	//
-	// Create a resource from the site UI.
+	// Create a Topic from its name.
 	//
 	// POST /workspaces/{workspaceId}/topics
-	SiteTopicsCreate(ctx context.Context, request *CreateTopicInput, params SiteTopicsCreateParams, options ...RequestOption) (*SiteTopicResource, error)
+	SiteTopicsCreate(ctx context.Context, request *SiteCreateTopicInput, params SiteTopicsCreateParams, options ...RequestOption) (*SiteCreatedTopic, error)
 	// SiteTopicsGet invokes SiteTopics_get operation.
 	//
-	// Get a resource by ID for the site UI.
+	// Get a Topic by ID.
 	//
 	// GET /workspaces/{workspaceId}/topics/{topicId}
 	SiteTopicsGet(ctx context.Context, params SiteTopicsGetParams, options ...RequestOption) (*SiteTopicChoice, error)
 	// SiteTopicsList invokes SiteTopics_list operation.
 	//
-	// List resources for the site UI.
+	// List Topics in the Workspace.
 	//
 	// GET /workspaces/{workspaceId}/topics
 	SiteTopicsList(ctx context.Context, params SiteTopicsListParams, options ...RequestOption) (*SiteTopicsListOK, error)
 	// SiteTopicsUnarchive invokes SiteTopics_unarchive operation.
 	//
-	// Restore an archived resource.
+	// Restore an archived Topic.
 	//
 	// POST /workspaces/{workspaceId}/topics/{topicId}/unarchive
 	SiteTopicsUnarchive(ctx context.Context, params SiteTopicsUnarchiveParams, options ...RequestOption) (*SiteTopicResource, error)
 	// SiteTopicsUpdate invokes SiteTopics_update operation.
 	//
-	// Update a resource from the site UI.
+	// Replace a kept Topic's editable values.
 	//
 	// PUT /workspaces/{workspaceId}/topics/{topicId}
-	SiteTopicsUpdate(ctx context.Context, request *SiteUpdateTopicInput, params SiteTopicsUpdateParams, options ...RequestOption) (*SiteTopicResource, error)
+	SiteTopicsUpdate(ctx context.Context, request *SiteUpdateTopicInput, params SiteTopicsUpdateParams, options ...RequestOption) error
 	// SiteTrackingDomainsList invokes SiteTrackingDomains_list operation.
 	//
 	// List the Workspace's Tracking domains: the current one, the replacement, then the retired ones.
@@ -57697,8 +57696,7 @@ func (c *Client) sendSiteTopicChoicesList(ctx context.Context, params SiteTopicC
 
 // SiteTopicsArchive invokes SiteTopics_archive operation.
 //
-// Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused
-// with 409 while live work uses it.
+// Archive a Topic. Refused while live work uses it.
 //
 // POST /workspaces/{workspaceId}/topics/{topicId}/archive
 func (c *Client) SiteTopicsArchive(ctx context.Context, params SiteTopicsArchiveParams, options ...RequestOption) (*SiteTopicResource, error) {
@@ -57881,15 +57879,15 @@ func (c *Client) sendSiteTopicsArchive(ctx context.Context, params SiteTopicsArc
 
 // SiteTopicsCreate invokes SiteTopics_create operation.
 //
-// Create a resource from the site UI.
+// Create a Topic from its name.
 //
 // POST /workspaces/{workspaceId}/topics
-func (c *Client) SiteTopicsCreate(ctx context.Context, request *CreateTopicInput, params SiteTopicsCreateParams, options ...RequestOption) (*SiteTopicResource, error) {
+func (c *Client) SiteTopicsCreate(ctx context.Context, request *SiteCreateTopicInput, params SiteTopicsCreateParams, options ...RequestOption) (*SiteCreatedTopic, error) {
 	res, err := c.sendSiteTopicsCreate(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendSiteTopicsCreate(ctx context.Context, request *CreateTopicInput, params SiteTopicsCreateParams, requestOptions ...RequestOption) (res *SiteTopicResource, err error) {
+func (c *Client) sendSiteTopicsCreate(ctx context.Context, request *SiteCreateTopicInput, params SiteTopicsCreateParams, requestOptions ...RequestOption) (res *SiteCreatedTopic, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteTopics_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -58045,7 +58043,7 @@ func (c *Client) sendSiteTopicsCreate(ctx context.Context, request *CreateTopicI
 
 // SiteTopicsGet invokes SiteTopics_get operation.
 //
-// Get a resource by ID for the site UI.
+// Get a Topic by ID.
 //
 // GET /workspaces/{workspaceId}/topics/{topicId}
 func (c *Client) SiteTopicsGet(ctx context.Context, params SiteTopicsGetParams, options ...RequestOption) (*SiteTopicChoice, error) {
@@ -58227,7 +58225,7 @@ func (c *Client) sendSiteTopicsGet(ctx context.Context, params SiteTopicsGetPara
 
 // SiteTopicsList invokes SiteTopics_list operation.
 //
-// List resources for the site UI.
+// List Topics in the Workspace.
 //
 // GET /workspaces/{workspaceId}/topics
 func (c *Client) SiteTopicsList(ctx context.Context, params SiteTopicsListParams, options ...RequestOption) (*SiteTopicsListOK, error) {
@@ -58460,7 +58458,7 @@ func (c *Client) sendSiteTopicsList(ctx context.Context, params SiteTopicsListPa
 
 // SiteTopicsUnarchive invokes SiteTopics_unarchive operation.
 //
-// Restore an archived resource.
+// Restore an archived Topic.
 //
 // POST /workspaces/{workspaceId}/topics/{topicId}/unarchive
 func (c *Client) SiteTopicsUnarchive(ctx context.Context, params SiteTopicsUnarchiveParams, options ...RequestOption) (*SiteTopicResource, error) {
@@ -58643,15 +58641,15 @@ func (c *Client) sendSiteTopicsUnarchive(ctx context.Context, params SiteTopicsU
 
 // SiteTopicsUpdate invokes SiteTopics_update operation.
 //
-// Update a resource from the site UI.
+// Replace a kept Topic's editable values.
 //
 // PUT /workspaces/{workspaceId}/topics/{topicId}
-func (c *Client) SiteTopicsUpdate(ctx context.Context, request *SiteUpdateTopicInput, params SiteTopicsUpdateParams, options ...RequestOption) (*SiteTopicResource, error) {
-	res, err := c.sendSiteTopicsUpdate(ctx, request, params, options...)
-	return res, err
+func (c *Client) SiteTopicsUpdate(ctx context.Context, request *SiteUpdateTopicInput, params SiteTopicsUpdateParams, options ...RequestOption) error {
+	_, err := c.sendSiteTopicsUpdate(ctx, request, params, options...)
+	return err
 }
 
-func (c *Client) sendSiteTopicsUpdate(ctx context.Context, request *SiteUpdateTopicInput, params SiteTopicsUpdateParams, requestOptions ...RequestOption) (res *SiteTopicResource, err error) {
+func (c *Client) sendSiteTopicsUpdate(ctx context.Context, request *SiteUpdateTopicInput, params SiteTopicsUpdateParams, requestOptions ...RequestOption) (res *SiteTopicsUpdateNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteTopics_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),

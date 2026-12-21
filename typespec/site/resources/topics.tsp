@@ -1,5 +1,3 @@
-import "../../common/cursor-pages.tsp";
-
 using TypeSpec.Http;
 using TypeSpec.Rest;
 using TypeSpec.Rest.Resource;
@@ -7,10 +5,21 @@ using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 
-/** Request body for renaming a topic from the console: the /api body, which a console write never gives a `revision` (ADR 0205) */
-@takesTheRead(SiteTopicResource)
+/** Editable values for creating a Topic in the console. */
+model SiteCreateTopicInput {
+  @minLength(1)
+  name: Name;
+}
+
+/** Replacement editable values for renaming a Topic in the console. */
 model SiteUpdateTopicInput {
-  ...UpdateTopicInput;
+  @minLength(1)
+  name: Name;
+}
+
+/** The ID of the Topic created in the console. */
+model SiteCreatedTopic {
+  id: EntityId;
 }
 
 /** An Automation that belongs to a topic, as the topic's page lists it (ADR 0276) */
@@ -72,13 +81,94 @@ model SiteTopicResource {
 }
 
 @tag("Site Topics")
-interface SiteTopics
-  extends WorkspaceCrudArchivable<
-      SiteTopicResource,
-      CreateTopicInput,
-      SiteUpdateTopicInput,
-      #[],
-      #[],
-      ArchivedFilter & SiteListSearch,
-      SiteTopicChoice
-    > {}
+interface SiteTopics {
+  /** List Topics in the Workspace. */
+  @listsResource(SiteTopicResource)
+  @get
+  @autoRoute
+  @requiresPermissions(#[])
+  list(
+    ...ResourceCollectionParameters<SiteTopicResource>,
+
+    /** Page number (1-based). */
+    @query @minValue(1) page?: int32 = 1,
+
+    /** Page size. */
+    @query
+    @minValue(1)
+    @maxValue(100)
+    pageSize?: int32 = 25,
+
+    /** Lists archived Topics instead of kept Topics when true. */
+    @query archived?: boolean,
+
+    ...SiteListSearch,
+  ):
+    | {
+        /** Topic rows for this page. */
+        items: SiteTopicResource[];
+
+        /** Page number (1-based). */
+        page: int32;
+
+        /** Page size. */
+        pageSize: int32;
+
+        /** Total number of matching Topics. */
+        totalItems: int32;
+
+        /** Total number of pages. */
+        totalPages: int32;
+      }
+    | SiteErrorResponse;
+
+  /** Create a Topic from its name. */
+  @createsResource(SiteTopicResource)
+  @post
+  @autoRoute
+  @requiresPermissions(#[])
+  create(
+    ...ResourceCollectionParameters<SiteTopicResource>,
+    @body body: SiteCreateTopicInput,
+  ):
+    | {
+        @statusCode statusCode: 201;
+        @body body: SiteCreatedTopic;
+      }
+    | SiteErrorResponse;
+
+  /** Resolve the label and availability of a saved Topic. */
+  @readsResource(SiteTopicResource)
+  @get
+  @autoRoute
+  @requiresPermissions(#[])
+  get(...ResourceParameters<SiteTopicResource>):
+    | SiteTopicChoice
+    | SiteErrorResponse;
+
+  /** Replace a kept Topic's editable values. */
+  @updatesResource(SiteTopicResource)
+  @put
+  @autoRoute
+  @requiresPermissions(#[])
+  update(
+    ...ResourceParameters<SiteTopicResource>,
+    @body body: SiteUpdateTopicInput,
+  ): NoContentResponse | SiteErrorResponse;
+
+  /** Archive a Topic. Refused while live work uses it. */
+  @action("archive")
+  @autoRoute
+  @requiresPermissions(#[])
+  archive(...ResourceParameters<SiteTopicResource>):
+    | SiteTopicResource
+    | SiteErrorResponse;
+
+  /** Restore an archived Topic. */
+  @action("unarchive")
+  @autoRoute
+  @requiresPermissions(#[])
+  unarchive(...ResourceParameters<SiteTopicResource>):
+    | SiteTopicResource
+    | SiteErrorResponse;
+}

@@ -55,7 +55,7 @@ func TestSiteDuplicateTopicNamesTheFormField(t *testing.T) {
 	client := env.SiteActorVia(t, fixtures.OwnerJohnEmail, siteCapture(&got))
 
 	// test writes: a second Topic with the fixture's name is refused under name
-	_, err := client.SiteTopicsCreate(t.Context(), &siteapi.CreateTopicInput{Name: fixtures.TopicPromotionsName},
+	_, err := client.SiteTopicsCreate(t.Context(), &siteapi.SiteCreateTopicInput{Name: fixtures.TopicPromotionsName},
 		siteapi.SiteTopicsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, http.StatusConflict, got.status)

@@ -190,6 +190,13 @@ export interface SiteTopicResource {
 }
 
 /**
+ * The ID of the Topic created in the console.
+ */
+export interface SiteCreatedTopic {
+  id: EntityId;
+}
+
+/**
  * What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, a
  * Broadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surrounding
  * spaces are trimmed before the name is stored, and a name that is empty then is refused (400).
@@ -198,33 +205,19 @@ export interface SiteTopicResource {
 export type Name = string;
 
 /**
- * Request body for creating a topic
+ * Editable values for creating a Topic in the console.
  */
-export interface CreateTopicInput {
-  /** The name a person reads when they leave the topic; unique among the workspace's topics that are not archived */
+export interface SiteCreateTopicInput {
+  /** @minLength 1 */
   name: Name;
 }
 
 /**
- * Request body for renaming a topic from the console: the /api body, which a console write never gives a `revision` (ADR 0205)
+ * Replacement editable values for renaming a Topic in the console.
  */
 export interface SiteUpdateTopicInput {
-  /** The name a person reads when they leave the topic; unique among the workspace's topics that are not archived */
-  name?: Name;
-  /** The resource's `id` as read: taken and ignored */
-  id?: unknown;
-  /** The resource's `archivedAt` as read: taken and ignored */
-  archivedAt?: unknown;
-  /** The resource's `automations` as read: taken and ignored */
-  automations?: unknown;
-  /** The resource's `broadcasts` as read: taken and ignored */
-  broadcasts?: unknown;
-  /** The resource's `revision` as read: taken and ignored */
-  revision?: unknown;
-  /** The resource's `createdAt` as read: taken and ignored */
-  createdAt?: unknown;
-  /** The resource's `updatedAt` as read: taken and ignored */
-  updatedAt?: unknown;
+  /** @minLength 1 */
+  name: Name;
 }
 
 /**
@@ -236,11 +229,6 @@ export type PageQueryPageParameter = number;
  * Page size
  */
 export type PageQueryPageSizeParameter = number;
-
-/**
- * true lists the archived resources instead of the kept ones; the default hides them
- */
-export type ArchivedFilterParameter = boolean;
 
 /**
  * Text contained in the name or identifying text of a record
@@ -281,35 +269,32 @@ export type SiteTopicChoicesList200 = {
 
 export type SiteTopicsListParams = {
   /**
-   * Page number (1-based)
+   * Page number (1-based).
    * @minimum 1
    */
-  page?: PageQueryPageParameter;
+  page?: number;
   /**
-   * Page size
+   * Page size.
    * @minimum 1
    * @maximum 100
    */
-  pageSize?: PageQueryPageSizeParameter;
-  /** true lists the archived resources instead of the kept ones; the default hides them */
-  archived?: ArchivedFilterParameter;
+  pageSize?: number;
+  /** Lists archived Topics instead of kept Topics when true. */
+  archived?: boolean;
   /** Text contained in the name or identifying text of a record */
   search?: SiteListSearchParameter;
 };
 
-/**
- * Paginated response
- */
 export type SiteTopicsList200 = {
-  /** List of items */
+  /** Topic rows for this page. */
   items: SiteTopicResource[];
-  /** Page number (1-based) */
+  /** Page number (1-based). */
   page: number;
-  /** Page size */
+  /** Page size. */
   pageSize: number;
-  /** Total number of elements */
+  /** Total number of matching Topics. */
   totalItems: number;
-  /** Total number of pages */
+  /** Total number of pages. */
   totalPages: number;
 };
 

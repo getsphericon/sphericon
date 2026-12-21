@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
+import { userEvent } from 'vitest/browser'
 
 import {
   getSiteTopicsArchiveMockHandler,
@@ -73,7 +74,7 @@ test('creates a topic from its name and refreshes the list', async () => {
     getSiteTopicsCreateMockHandler(async ({ request }) => {
       bodies.push(await request.json())
       listed.push(PROMOTIONS)
-      return PROMOTIONS
+      return { id: PROMOTIONS.id }
     }),
   )
   const { screen } = await renderWithRouter(<TopicsListPage />, LIST_ROUTE)
@@ -85,33 +86,44 @@ test('creates a topic from its name and refreshes the list', async () => {
   await dialog.getByRole('button', { name: 'Save' }).click()
 
   await expect.poll(() => bodies).toEqual([{ name: 'Promotions' }])
-  await expect.element(screen.getByText('Topic created')).toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Promotions' })).toBeVisible()
   await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
+  await expect.element(screen.getByText('Topic created')).not.toBeInTheDocument()
 })
 
-// A name another topic that is not archived has is refused: the modal stays open, the refusal under
-// the name.
-test('a name that is taken is refused under the name field', async () => {
+test('a duplicate name stays in the dialog and can be corrected', async () => {
+  let listed = [PROMOTIONS]
+  const taken = 'a topic named "Promotions" already exists: choose another name'
   worker.use(
-    getSiteTopicsListMockHandler(page([PROMOTIONS])),
-    http.post(getSiteTopicsCreateUrl(WORKSPACE_ID), () =>
-      HttpResponse.json(
-        { fields: { name: 'a topic named "Promotions" already exists: choose another name' } },
-        { status: 409 },
-      ),
+    getSiteTopicsListMockHandler(() => page(listed)),
+    http.post(
+      getSiteTopicsCreateUrl(WORKSPACE_ID),
+      () => HttpResponse.json({ fields: { name: taken } }, { status: 409 }),
+      { once: true },
     ),
+    getSiteTopicsCreateMockHandler(async ({ request }) => {
+      const { name } = await request.json()
+      listed = [...listed, { ...UPDATES, name }]
+      return { id: UPDATES.id }
+    }),
   )
   const { screen } = await renderWithRouter(<TopicsListPage />, LIST_ROUTE)
 
   await screen.getByRole('button', { name: 'Add topic' }).first().click()
   const dialog = screen.getByRole('dialog')
-  await dialog.getByLabelText(/^Name/).fill('Promotions')
-  await dialog.getByRole('button', { name: 'Save' }).click()
+  const name = dialog.getByLabelText(/^Name/)
+  const save = dialog.getByRole('button', { name: 'Save' })
+  await name.fill(PROMOTIONS.name)
+  await save.click()
 
-  await expect
-    .element(dialog.getByText('a topic named "Promotions" already exists: choose another name'))
-    .toBeInTheDocument()
+  await expect.element(dialog.getByText(taken)).toBeVisible()
+  await expect.element(name).toHaveValue(PROMOTIONS.name)
+  await name.fill('Offers')
+  await expect.element(name).not.toHaveAttribute('aria-invalid')
+  await save.click()
+
+  await expect.element(dialog).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Offers' })).toBeVisible()
 })
 
 test('a refusal shows the general and unmatched messages alongside the field error', async () => {
@@ -149,6 +161,24 @@ test('a refusal shows the general and unmatched messages alongside the field err
   await expect.element(name).not.toHaveAttribute('aria-invalid')
 })
 
+test('confirming a dirty dialog close protects the typed name', async () => {
+  worker.use(getSiteTopicsListMockHandler(page([])))
+  const { screen } = await renderWithRouter(<TopicsListPage />, LIST_ROUTE)
+
+  await screen.getByRole('button', { name: 'Add topic' }).first().click()
+  const dialog = screen.getByRole('dialog', { name: 'New topic' })
+  const name = dialog.getByLabelText(/^Name/)
+  await name.fill('Draft topic')
+
+  await userEvent.keyboard('{Escape}')
+  await screen.getByRole('button', { name: 'Keep editing' }).click()
+  await expect.element(name).toHaveValue('Draft topic')
+
+  await userEvent.keyboard('{Escape}')
+  await screen.getByRole('button', { name: 'Leave' }).click()
+  await expect.element(dialog).not.toBeInTheDocument()
+})
+
 test('a pending topic save ignores a second submit', async () => {
   const gate = requestGate()
   const bodies: unknown[] = []
@@ -157,7 +187,7 @@ test('a pending topic save ignores a second submit', async () => {
     getSiteTopicsCreateMockHandler(async ({ request }) => {
       bodies.push(await request.json())
       await gate.hold()
-      return PROMOTIONS
+      return { id: PROMOTIONS.id }
     }),
   )
   const { screen } = await renderWithRouter(<TopicsListPage />, LIST_ROUTE)
@@ -171,6 +201,9 @@ test('a pending topic save ignores a second submit', async () => {
   await gate.received
   try {
     await expect.element(save).toBeDisabled()
+    await expect.element(name).toBeDisabled()
+    await userEvent.keyboard('{Escape}')
+    await expect.element(dialog).toBeVisible()
     // A form can receive a submit even when its controls are disabled.
     name.element().closest('form')?.requestSubmit()
   } finally {
@@ -181,16 +214,18 @@ test('a pending topic save ignores a second submit', async () => {
   expect(bodies).toEqual([{ name: 'Promotions' }])
 })
 
-test('renames a topic', async () => {
+test('renames a topic outside the current search and keeps the page and filter', async () => {
   const bodies: unknown[] = []
+  let listed = [PROMOTIONS]
   worker.use(
-    getSiteTopicsListMockHandler(page([PROMOTIONS])),
+    getSiteTopicsListMockHandler(() => page(listed, 26)),
     getSiteTopicsUpdateMockHandler(async ({ request }) => {
       bodies.push(await request.json())
-      return { ...PROMOTIONS, name: 'Offers', revision: 2 }
+      listed = []
     }),
   )
-  const { screen } = await renderWithRouter(<TopicsListPage />, LIST_ROUTE)
+  const route = withSearch(LIST_ROUTE, { page: '2', search: 'Promotions' })
+  const { screen, router } = await renderWithRouter(<TopicsListPage />, route)
 
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Rename' }).click()
@@ -199,7 +234,10 @@ test('renames a topic', async () => {
   await dialog.getByRole('button', { name: 'Save' }).click()
 
   await expect.poll(() => bodies).toEqual([{ name: 'Offers' }])
-  await expect.element(screen.getByText('Topic updated')).toBeInTheDocument()
+  await expect.element(dialog).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Promotions' })).not.toBeInTheDocument()
+  await expect.element(screen.getByText('Topic updated')).not.toBeInTheDocument()
+  expect(router.state.location.search).toMatchObject({ page: 2, search: 'Promotions' })
 })
 
 test('archiving a topic calls archive and refreshes the list', async () => {

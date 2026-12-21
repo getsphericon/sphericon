@@ -44040,7 +44040,7 @@ type SiteTopicsListParams struct {
 	Page OptInt32 `json:",omitempty,omitzero"`
 	// Page size.
 	PageSize OptInt32 `json:",omitempty,omitzero"`
-	// True lists the archived resources instead of the kept ones; the default hides them.
+	// Lists archived Topics instead of kept Topics when true.
 	Archived OptBool `json:",omitempty,omitzero"`
 	// Text contained in the name or identifying text of a record.
 	Search OptString `json:",omitempty,omitzero"`

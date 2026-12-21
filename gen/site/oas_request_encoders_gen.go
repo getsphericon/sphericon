@@ -1515,7 +1515,7 @@ func encodeSiteTokensUpdateRequest(
 }
 
 func encodeSiteTopicsCreateRequest(
-	req *CreateTopicInput,
+	req *SiteCreateTopicInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

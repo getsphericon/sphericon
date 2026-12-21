@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next'
 // LeaveDialog asks before the person leaves a page that holds changes not saved yet: a link, Back
 // or a closed tab. `message` names what would be lost.
 export function LeaveDialog({ dirty, message }: { dirty: boolean; message: string }) {
-  const { t } = useTranslation()
   const blocker = useBlocker({
     shouldBlockFn: () => dirty,
     enableBeforeUnload: dirty,
@@ -13,17 +12,35 @@ export function LeaveDialog({ dirty, message }: { dirty: boolean; message: strin
   })
 
   return (
-    <Modal
+    <UnsavedChangesDialog
       opened={blocker.status === 'blocked'}
-      onClose={() => blocker.reset?.()}
-      title={t(($) => $.leave.title)}
-    >
+      message={message}
+      onStay={() => blocker.reset?.()}
+      onDiscard={() => blocker.proceed?.()}
+    />
+  )
+}
+
+export function UnsavedChangesDialog({
+  opened,
+  message,
+  onStay,
+  onDiscard,
+}: {
+  opened: boolean
+  message: string
+  onStay: () => void
+  onDiscard: () => void
+}) {
+  const { t } = useTranslation()
+  return (
+    <Modal opened={opened} onClose={onStay} title={t(($) => $.leave.title)}>
       <Text mb="md">{message}</Text>
       <Group justify="flex-end">
-        <Button variant="default" onClick={() => blocker.reset?.()}>
+        <Button variant="default" onClick={onStay} data-autofocus>
           {t(($) => $.leave.stay)}
         </Button>
-        <Button onClick={() => blocker.proceed?.()}>{t(($) => $.leave.discard)}</Button>
+        <Button onClick={onDiscard}>{t(($) => $.leave.discard)}</Button>
       </Group>
     </Modal>
   )

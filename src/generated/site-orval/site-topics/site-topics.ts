@@ -25,8 +25,9 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  CreateTopicInput,
   EntityId,
+  SiteCreateTopicInput,
+  SiteCreatedTopic,
   SiteError,
   SiteTopicChoice,
   SiteTopicChoicesList200,
@@ -226,7 +227,7 @@ export const getSiteTopicsListUrl = (workspaceId: string,
 }
 
 /**
- * List resources for the site UI
+ * List Topics in the Workspace.
  */
 export const siteTopicsList = async (workspaceId: string,
     params?: SiteTopicsListParams, options?: RequestInit): Promise<SiteTopicsList200> => {
@@ -293,7 +294,7 @@ export type SiteTopicsListQueryResult = NonNullable<Awaited<ReturnType<typeof si
 export type SiteTopicsListQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List resources for the site UI */
+/** List Topics in the Workspace. */
 export function useSiteTopicsList<TData = Awaited<ReturnType<typeof siteTopicsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params: undefined |  SiteTopicsListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTopicsList>>, TError, TData>> & Pick<
@@ -305,7 +306,7 @@ export function useSiteTopicsList<TData = Awaited<ReturnType<typeof siteTopicsLi
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicsList>>, TError> }
-/** List resources for the site UI */
+/** List Topics in the Workspace. */
 export function useSiteTopicsList<TData = Awaited<ReturnType<typeof siteTopicsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteTopicsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTopicsList>>, TError, TData>> & Pick<
@@ -317,13 +318,13 @@ export function useSiteTopicsList<TData = Awaited<ReturnType<typeof siteTopicsLi
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicsList>>, TError> }
-/** List resources for the site UI */
+/** List Topics in the Workspace. */
 export function useSiteTopicsList<TData = Awaited<ReturnType<typeof siteTopicsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteTopicsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTopicsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicsList>>, TError> }
-/** List resources for the site UI */
+/** List Topics in the Workspace. */
 export function useSiteTopicsList<TData = Awaited<ReturnType<typeof siteTopicsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteTopicsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTopicsList>>, TError, TData>>, fetch?: RequestInit}
@@ -351,17 +352,17 @@ export const getSiteTopicsCreateUrl = (workspaceId: string,) => {
 }
 
 /**
- * Create a resource from the site UI
+ * Create a Topic from its name.
  */
 export const siteTopicsCreate = async (workspaceId: string,
-    createTopicInput: CreateTopicInput, options?: RequestInit): Promise<SiteTopicResource> => {
+    siteCreateTopicInput: SiteCreateTopicInput, options?: RequestInit): Promise<SiteCreatedTopic> => {
 
   const res = await fetch(getSiteTopicsCreateUrl(workspaceId),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(createTopicInput)
+    body: JSON.stringify(siteCreateTopicInput)
   }
 )
 
@@ -369,7 +370,7 @@ export const siteTopicsCreate = async (workspaceId: string,
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
   if (!res.ok) {
 
-    const err: globalThis.Error & {info?: SiteTopicResource, status?: number} = new globalThis.Error();
+    const err: globalThis.Error & {info?: SiteCreatedTopic, status?: number} = new globalThis.Error();
     err.status = res.status;
     try {
       err.info = body ? JSON.parse(body) : {};
@@ -378,7 +379,7 @@ export const siteTopicsCreate = async (workspaceId: string,
     }
     throw err;
   }
-  const data: SiteTopicResource = body ? JSON.parse(body) : {}
+  const data: SiteCreatedTopic = body ? JSON.parse(body) : {}
   return data
 }
 
@@ -416,11 +417,11 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type SiteTopicsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteTopicsCreate>>>
-    export type SiteTopicsCreateMutationBody = CreateTopicInput
+    export type SiteTopicsCreateMutationBody = SiteCreateTopicInput
     export type SiteTopicsCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteTopicsCreateMutationVariables = {workspaceId: string;data: CreateTopicInput}
+    export type SiteTopicsCreateMutationVariables = {workspaceId: string;data: SiteCreateTopicInput}
 
-    /** Create a resource from the site UI */
+    /** Create a Topic from its name. */
 export const useSiteTopicsCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteTopicsCreate>>, TError,SiteTopicsCreateMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
@@ -441,7 +442,7 @@ export const useSiteTopicsCreate = <TError = globalThis.Error & { info?: SiteErr
 }
 
 /**
- * Get a resource by ID for the site UI
+ * Resolve the label and availability of a saved Topic.
  */
 export const siteTopicsGet = async (workspaceId: string,
     topicId: string, options?: RequestInit): Promise<SiteTopicChoice> => {
@@ -508,7 +509,7 @@ export type SiteTopicsGetQueryResult = NonNullable<Awaited<ReturnType<typeof sit
 export type SiteTopicsGetQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Get a resource by ID for the site UI */
+/** Resolve the label and availability of a saved Topic. */
 export function useSiteTopicsGet<TData = Awaited<ReturnType<typeof siteTopicsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     topicId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTopicsGet>>, TError, TData>> & Pick<
@@ -520,7 +521,7 @@ export function useSiteTopicsGet<TData = Awaited<ReturnType<typeof siteTopicsGet
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicsGet>>, TError> }
-/** Get a resource by ID for the site UI */
+/** Resolve the label and availability of a saved Topic. */
 export function useSiteTopicsGet<TData = Awaited<ReturnType<typeof siteTopicsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     topicId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTopicsGet>>, TError, TData>> & Pick<
@@ -532,13 +533,13 @@ export function useSiteTopicsGet<TData = Awaited<ReturnType<typeof siteTopicsGet
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicsGet>>, TError> }
-/** Get a resource by ID for the site UI */
+/** Resolve the label and availability of a saved Topic. */
 export function useSiteTopicsGet<TData = Awaited<ReturnType<typeof siteTopicsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     topicId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTopicsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicsGet>>, TError> }
-/** Get a resource by ID for the site UI */
+/** Resolve the label and availability of a saved Topic. */
 export function useSiteTopicsGet<TData = Awaited<ReturnType<typeof siteTopicsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     topicId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTopicsGet>>, TError, TData>>, fetch?: RequestInit}
@@ -567,11 +568,11 @@ export const getSiteTopicsUpdateUrl = (workspaceId: string,
 }
 
 /**
- * Update a resource from the site UI
+ * Replace a kept Topic's editable values.
  */
 export const siteTopicsUpdate = async (workspaceId: string,
     topicId: string,
-    siteUpdateTopicInput: SiteUpdateTopicInput, options?: RequestInit): Promise<SiteTopicResource> => {
+    siteUpdateTopicInput: SiteUpdateTopicInput, options?: RequestInit): Promise<void> => {
 
   const res = await fetch(getSiteTopicsUpdateUrl(workspaceId,topicId),
   {
@@ -586,7 +587,7 @@ export const siteTopicsUpdate = async (workspaceId: string,
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
   if (!res.ok) {
 
-    const err: globalThis.Error & {info?: SiteTopicResource, status?: number} = new globalThis.Error();
+    const err: globalThis.Error & {info?: void, status?: number} = new globalThis.Error();
     err.status = res.status;
     try {
       err.info = body ? JSON.parse(body) : {};
@@ -595,7 +596,7 @@ export const siteTopicsUpdate = async (workspaceId: string,
     }
     throw err;
   }
-  const data: SiteTopicResource = body ? JSON.parse(body) : {}
+  const data: void = body ? JSON.parse(body) : undefined
   return data
 }
 
@@ -637,7 +638,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteTopicsUpdateMutationError = globalThis.Error & { info?: SiteError; status?: number }
     export type SiteTopicsUpdateMutationVariables = {workspaceId: string;topicId: string;data: SiteUpdateTopicInput}
 
-    /** Update a resource from the site UI */
+    /** Replace a kept Topic's editable values. */
 export const useSiteTopicsUpdate = <TError = globalThis.Error & { info?: SiteError; status?: number },
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteTopicsUpdate>>, TError,SiteTopicsUpdateMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
@@ -658,7 +659,7 @@ export const useSiteTopicsUpdate = <TError = globalThis.Error & { info?: SiteErr
 }
 
 /**
- * Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it.
+ * Archive a Topic. Refused while live work uses it.
  */
 export const siteTopicsArchive = async (workspaceId: string,
     topicId: string, options?: RequestInit): Promise<SiteTopicResource> => {
@@ -727,7 +728,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteTopicsArchiveMutationError = globalThis.Error & { info?: SiteError; status?: number }
     export type SiteTopicsArchiveMutationVariables = {workspaceId: string;topicId: string}
 
-    /** Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it. */
+    /** Archive a Topic. Refused while live work uses it. */
 export const useSiteTopicsArchive = <TError = globalThis.Error & { info?: SiteError; status?: number },
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteTopicsArchive>>, TError,SiteTopicsArchiveMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
@@ -748,7 +749,7 @@ export const useSiteTopicsArchive = <TError = globalThis.Error & { info?: SiteEr
 }
 
 /**
- * Restore an archived resource
+ * Restore an archived Topic.
  */
 export const siteTopicsUnarchive = async (workspaceId: string,
     topicId: string, options?: RequestInit): Promise<SiteTopicResource> => {
@@ -817,7 +818,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteTopicsUnarchiveMutationError = globalThis.Error & { info?: SiteError; status?: number }
     export type SiteTopicsUnarchiveMutationVariables = {workspaceId: string;topicId: string}
 
-    /** Restore an archived resource */
+    /** Restore an archived Topic. */
 export const useSiteTopicsUnarchive = <TError = globalThis.Error & { info?: SiteError; status?: number },
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteTopicsUnarchive>>, TError,SiteTopicsUnarchiveMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
