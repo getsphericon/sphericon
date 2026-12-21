@@ -3145,6 +3145,133 @@ func decodeBroadcastsCancelParams(args [1]string, argsEscaped bool, r *http.Requ
 	return params, nil
 }
 
+// BroadcastsDeleteSegmentParams is parameters of Broadcasts_deleteSegment operation.
+type BroadcastsDeleteSegmentParams struct {
+	// Unique identifier.
+	BroadcastID EntityID
+	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
+	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
+	// moved since.
+	IfMatch string
+}
+
+func unpackBroadcastsDeleteSegmentParams(packed middleware.Parameters) (params BroadcastsDeleteSegmentParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "broadcastId",
+			In:   "path",
+		}
+		params.BroadcastID = packed[key].(EntityID)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "If-Match",
+			In:   "header",
+		}
+		params.IfMatch = packed[key].(string)
+	}
+	return params
+}
+
+func decodeBroadcastsDeleteSegmentParams(args [1]string, argsEscaped bool, r *http.Request) (params BroadcastsDeleteSegmentParams, _ error) {
+	h := uri.NewHeaderDecoder(r.Header)
+	// Decode path: broadcastId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "broadcastId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotBroadcastIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotBroadcastIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.BroadcastID = EntityID(paramsDotBroadcastIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.BroadcastID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "broadcastId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode header: If-Match.
+	if err := func() error {
+		cfg := uri.HeaderParameterDecodingConfig{
+			Name:    "If-Match",
+			Explode: false,
+		}
+		if err := h.HasParam(cfg); err == nil {
+			if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.IfMatch = c
+				return nil
+			}); err != nil {
+				return err
+			}
+		} else {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "If-Match",
+			In:   "header",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // BroadcastsGetParams is parameters of Broadcasts_get operation.
 type BroadcastsGetParams struct {
 	// Unique identifier.
@@ -3163,6 +3290,87 @@ func unpackBroadcastsGetParams(packed middleware.Parameters) (params BroadcastsG
 }
 
 func decodeBroadcastsGetParams(args [1]string, argsEscaped bool, r *http.Request) (params BroadcastsGetParams, _ error) {
+	// Decode path: broadcastId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "broadcastId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotBroadcastIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotBroadcastIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.BroadcastID = EntityID(paramsDotBroadcastIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.BroadcastID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "broadcastId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// BroadcastsGetSegmentParams is parameters of Broadcasts_getSegment operation.
+type BroadcastsGetSegmentParams struct {
+	// Unique identifier.
+	BroadcastID EntityID
+}
+
+func unpackBroadcastsGetSegmentParams(packed middleware.Parameters) (params BroadcastsGetSegmentParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "broadcastId",
+			In:   "path",
+		}
+		params.BroadcastID = packed[key].(EntityID)
+	}
+	return params
+}
+
+func decodeBroadcastsGetSegmentParams(args [1]string, argsEscaped bool, r *http.Request) (params BroadcastsGetSegmentParams, _ error) {
 	// Decode path: broadcastId.
 	if err := func() error {
 		param := args[0]

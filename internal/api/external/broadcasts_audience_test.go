@@ -296,6 +296,38 @@ func TestExternalBroadcastCreateNamesItsAudience(t *testing.T) {
 	})
 }
 
+// A Broadcast's Segment is a value that can be absent (ADR 0330): GET reads it, PUT sets it and
+// DELETE leaves the audience to be chosen again, which Schedule refuses.
+func TestExternalBroadcastSegmentCanBeReadSetAndCleared(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, audienceScopes...)
+	// test writes: the create over /api is the operation under test: the audience the Broadcast is created with
+	created, err := testhelper.CreateEmailBroadcast(t.Context(), c, &externalapi.CreateEmailBroadcastInput{
+		Name:      "Spring news",
+		Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("Spring")}),
+		SegmentID: externalapi.NewOptEntityID(proSegment),
+	})
+	require.NoError(t, err)
+
+	read, err := c.BroadcastsGetSegment(t.Context(), externalapi.BroadcastsGetSegmentParams{BroadcastID: created.Response.ID})
+	require.NoError(t, err)
+	assert.Equal(t, proSegment, read.Response.Segment.Value.ID)
+
+	// test writes: clearing over /api is the operation under test
+	require.NoError(t, c.BroadcastsDeleteSegment(t.Context(), externalapi.BroadcastsDeleteSegmentParams{
+		IfMatch: testhelper.ETag(int64(read.Response.Revision)), BroadcastID: created.Response.ID,
+	}))
+
+	cleared, err := c.BroadcastsGetSegment(t.Context(), externalapi.BroadcastsGetSegmentParams{BroadcastID: created.Response.ID})
+	require.NoError(t, err)
+	assert.True(t, cleared.Response.Segment.Null)
+
+	staleErr := c.BroadcastsDeleteSegment(t.Context(), externalapi.BroadcastsDeleteSegmentParams{
+		IfMatch: testhelper.ETag(int64(read.Response.Revision)), BroadcastID: created.Response.ID,
+	})
+	testhelper.ExternalRefusal(t, staleErr, http.StatusPreconditionFailed, "a clear on a stale Revision is refused")
+}
+
 // Schedule answers the Recipients the Broadcast would take at that moment (ADR 0149): the figure
 // the preview gives for its audience on its Channel, which leaves a suppressed Contact out.
 func TestExternalScheduleAnswersTheRecipientsAtThatMoment(t *testing.T) {

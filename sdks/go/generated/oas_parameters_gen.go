@@ -174,8 +174,24 @@ type BroadcastsCancelParams struct {
 	BroadcastID EntityID
 }
 
+// BroadcastsDeleteSegmentParams is parameters of Broadcasts_deleteSegment operation.
+type BroadcastsDeleteSegmentParams struct {
+	// Unique identifier.
+	BroadcastID EntityID
+	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
+	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
+	// moved since.
+	IfMatch string
+}
+
 // BroadcastsGetParams is parameters of Broadcasts_get operation.
 type BroadcastsGetParams struct {
+	// Unique identifier.
+	BroadcastID EntityID
+}
+
+// BroadcastsGetSegmentParams is parameters of Broadcasts_getSegment operation.
+type BroadcastsGetSegmentParams struct {
 	// Unique identifier.
 	BroadcastID EntityID
 }

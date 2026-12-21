@@ -16468,6 +16468,15 @@ export type BroadcastsSetSegmentHeaders = {
   'If-Match': IfMatchParameter;
 };
 
+export type BroadcastsDeleteSegmentHeaders = {
+  /**
+   * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
+   * write is made only if the resource is still at it. Required: `428` without it, `412` when the
+   * resource has moved since
+   */
+  'If-Match': IfMatchParameter;
+};
+
 export type BroadcastsUnarchiveHeaders = {
   /**
    * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`

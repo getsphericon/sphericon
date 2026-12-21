@@ -30,13 +30,7 @@ func withdraw(t *testing.T, env *testhelper.TestEnv) {
 func opensOf(t *testing.T, env *testhelper.TestEnv, shop consentShop, address string) []siteapi.SiteEventResource {
 	t.Helper()
 	owner := env.SiteActor(t, shop.owner)
-	res, err := owner.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](shop.workspace),
-		Action:      siteapi.NewOptString(string(systemevent.EmailOpened)),
-		Email:       siteapi.NewOptString(address),
-	})
-	require.NoError(t, err)
-	return res.Items
+	return testhelper.EventsOfAddress(t, owner, shop.workspace, address, string(systemevent.EmailOpened))
 }
 
 // Messages sent under track, then the default turned to dont_track: the message of the Destination

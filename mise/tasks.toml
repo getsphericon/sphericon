@@ -1169,6 +1169,7 @@ description = """vacuum lints the generated OpenAPI documents with its recommend
 run = '''
 #!/usr/bin/env bash
 set -euo pipefail
+# --lookup-timeout: vacuum's default of 500 ms per JSONPath query can run out on a loaded machine, which skips a rule instead of failing it.
 # @sharedRoute lets two operations share one URL (ADR 0330): a URL names one operation per method.
 if grep -rn --include='*.tsp' '@sharedRoute' typespec; then
   echo "check:openapi: @sharedRoute is refused in the TypeSpec contracts (ADR 0330)" >&2
@@ -1176,8 +1177,8 @@ if grep -rn --include='*.tsp' '@sharedRoute' typespec; then
 fi
 docs=$(ls openapi/*.openapi.json | grep -v external)
 vacuum lint --no-banner --silent --no-style --fail-severity error $docs
-vacuum lint --no-banner --silent --no-style --fail-severity error -f vacuum-functions -r vacuum.urls.yaml $docs openapi/external.openapi.json
-vacuum lint --no-banner --silent --no-style --fail-severity error -f vacuum-functions -r vacuum.external.yaml openapi/external.openapi.json
+vacuum lint --no-banner --silent --no-style --lookup-timeout 5000 --fail-severity error -f vacuum-functions -r vacuum.urls.yaml $docs openapi/external.openapi.json
+vacuum lint --no-banner --silent --no-style --lookup-timeout 5000 --fail-severity error -f vacuum-functions -r vacuum.external.yaml openapi/external.openapi.json
 '''
 
 # osv-scanner is given the files git lists (tracked, and untracked but not ignored), not

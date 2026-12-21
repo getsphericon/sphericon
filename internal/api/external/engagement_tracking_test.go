@@ -319,11 +319,7 @@ func TestAnOlderObservationOfTheStandingStateOnlyJoinsTheHistory(t *testing.T) {
 // eventsOfAddress is the Events of Acme that name address, as a member finds them by it.
 func eventsOfAddress(t *testing.T, env *testhelper.TestEnv, address string) []siteapi.SiteEventResource {
 	t.Helper()
-	list, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), Email: siteapi.NewOptString(address),
-	})
-	require.NoError(t, err)
-	return list.Items
+	return testhelper.EventsOfAddress(t, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.AcmeID, address, "")
 }
 
 // The consent of an address recorded before any Contact held it is the Contact's once one does:

@@ -33,3 +33,32 @@ func (env *TestEnv) ActivityEvents(t *testing.T, reader *siteapi.Client, workspa
 	require.NoError(t, err)
 	return list.Items
 }
+
+// EventsOfAddress reads the Events of the Workspace that name address, newest first, of action when
+// it is not empty: a page at a time, since the Events list has no address filter (an address never
+// travels in a URL, ADR 0330).
+func EventsOfAddress(t *testing.T, reader *siteapi.Client, workspaceID int64, address, action string) []siteapi.SiteEventResource {
+	t.Helper()
+	const pageSize = 100
+	var found []siteapi.SiteEventResource
+	for page := int32(1); ; page++ {
+		params := siteapi.SiteEventsListParams{
+			WorkspaceID: EID[siteapi.EntityID](workspaceID),
+			Page:        siteapi.NewOptInt32(page),
+			PageSize:    siteapi.NewOptInt32(pageSize),
+		}
+		if action != "" {
+			params.Action = siteapi.NewOptString(action)
+		}
+		list, err := reader.SiteEventsList(t.Context(), params)
+		require.NoError(t, err)
+		for _, e := range list.Items {
+			if !e.Email.Null && e.Email.Value == address {
+				found = append(found, e)
+			}
+		}
+		if len(list.Items) < pageSize {
+			return found
+		}
+	}
+}

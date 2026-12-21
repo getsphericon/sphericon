@@ -36,11 +36,8 @@ func feedbackBounce(id, destination, statusCode, reason string, hard bool) strin
 // /site shows them.
 func bounceKindsOf(t *testing.T, env *testhelper.TestEnv, address string) []string {
 	t.Helper()
-	page, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), Email: siteapi.NewOptString(address), Action: siteapi.NewOptString(systemevent.EmailBounced),
-	})
-	require.NoError(t, err)
-	return lo.Map(page.Items, func(e siteapi.SiteEventResource, _ int) string {
+	items := testhelper.EventsOfAddress(t, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.AcmeID, address, systemevent.EmailBounced)
+	return lo.Map(items, func(e siteapi.SiteEventResource, _ int) string {
 		var kind string
 		require.NoError(t, json.Unmarshal(e.Properties.Value[systemevent.BounceKindProperty], &kind))
 		return kind

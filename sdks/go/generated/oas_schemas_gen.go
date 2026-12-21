@@ -15559,6 +15559,54 @@ func (s *BroadcastSummaryHeaders) SetResponse(val BroadcastSummary) {
 	s.Response = val
 }
 
+// BroadcastsDeleteSegmentNoContent is response for BroadcastsDeleteSegment operation.
+type BroadcastsDeleteSegmentNoContent struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *BroadcastsDeleteSegmentNoContent) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *BroadcastsDeleteSegmentNoContent) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *BroadcastsDeleteSegmentNoContent) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *BroadcastsDeleteSegmentNoContent) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *BroadcastsDeleteSegmentNoContent) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *BroadcastsDeleteSegmentNoContent) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *BroadcastsDeleteSegmentNoContent) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *BroadcastsDeleteSegmentNoContent) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
 // How an SMS sender's callbacks reach the Integration's hook (ADR 0308).
 // Ref: #/components/schemas/CallbackSetup
 type CallbackSetup string

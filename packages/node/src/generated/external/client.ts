@@ -46,6 +46,7 @@ import type {
   BroadcastSummary,
   BroadcastsArchiveHeaders,
   BroadcastsCancelHeaders,
+  BroadcastsDeleteSegmentHeaders,
   BroadcastsListParams,
   BroadcastsScheduleHeaders,
   BroadcastsSetSegmentHeaders,
@@ -1570,6 +1571,56 @@ export const broadcastsSchedule = async (broadcastId: string,
 
 
 
+export type broadcastsGetSegmentResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type broadcastsGetSegmentResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type broadcastsGetSegmentResponseSuccess = (broadcastsGetSegmentResponse200) & {
+  headers: Headers;
+};
+export type broadcastsGetSegmentResponseError = (broadcastsGetSegmentResponseDefault) & {
+  headers: Headers;
+};
+
+export type broadcastsGetSegmentResponse = (broadcastsGetSegmentResponseSuccess | broadcastsGetSegmentResponseError)
+
+export const getBroadcastsGetSegmentUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/broadcasts/${encodeURIComponent(String(broadcastId))}/segment`
+}
+
+/**
+ * Read the Segment a broadcast goes to: the broadcast's summary, whose `segment` is null while its audience is not chosen. The answer's `ETag` is its Revision
+ */
+export const broadcastsGetSegment = async (broadcastId: string, options?: RequestInit): Promise<broadcastsGetSegmentResponse> => {
+
+  const res = await fetch(getBroadcastsGetSegmentUrl(broadcastId),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: broadcastsGetSegmentResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as broadcastsGetSegmentResponse
+}
+
+
+
 export type broadcastsSetSegmentResponse200 = {
   data: BroadcastSummary
   status: 200
@@ -1618,6 +1669,57 @@ export const broadcastsSetSegment = async (broadcastId: string,
 
   const data: broadcastsSetSegmentResponse['data'] = body ? JSON.parse(body) : {}
   return { data, status: res.status, headers: res.headers } as broadcastsSetSegmentResponse
+}
+
+
+
+export type broadcastsDeleteSegmentResponse204 = {
+  data: void
+  status: 204
+}
+
+export type broadcastsDeleteSegmentResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 204>
+}
+
+export type broadcastsDeleteSegmentResponseSuccess = (broadcastsDeleteSegmentResponse204) & {
+  headers: Headers;
+};
+export type broadcastsDeleteSegmentResponseError = (broadcastsDeleteSegmentResponseDefault) & {
+  headers: Headers;
+};
+
+export type broadcastsDeleteSegmentResponse = (broadcastsDeleteSegmentResponseSuccess | broadcastsDeleteSegmentResponseError)
+
+export const getBroadcastsDeleteSegmentUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/broadcasts/${encodeURIComponent(String(broadcastId))}/segment`
+}
+
+/**
+ * Clear the Segment of a draft broadcast, which leaves its audience to be chosen again: Send and Schedule refuse it with 400 until a Segment is set. Requires `If-Match`. Clearing a cleared Segment changes nothing. An archived broadcast is a 409.
+ */
+export const broadcastsDeleteSegment = async (broadcastId: string,
+    headers: BroadcastsDeleteSegmentHeaders, options?: RequestInit): Promise<broadcastsDeleteSegmentResponse> => {
+
+  const res = await fetch(getBroadcastsDeleteSegmentUrl(broadcastId),
+  {
+    ...options,
+    method: 'DELETE',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: broadcastsDeleteSegmentResponse['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as broadcastsDeleteSegmentResponse
 }
 
 

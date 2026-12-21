@@ -1047,6 +1047,13 @@ func (m *Module) SetSegment(ctx context.Context, s *ent.Scoped, id int64, in Set
 	return m.editDraft(ctx, s, id, editOfDraft(s, id, &in.Revision).SetSegmentID(in.SegmentID))
 }
 
+// ClearSegment leaves a draft's audience to be chosen again (ADR 0202), on the Revision the change
+// was made on: Send and Schedule refuse it until a Segment is set. Clearing a cleared Segment
+// changes nothing but the Revision it is checked against.
+func (m *Module) ClearSegment(ctx context.Context, s *ent.Scoped, id, revision int64) (*ent.Broadcast, error) {
+	return m.editDraft(ctx, s, id, editOfDraft(s, id, &revision).ClearSegmentID())
+}
+
 // archivable is the statuses a Broadcast is archived in: a draft and a finished one. A scheduled
 // or sending Broadcast is work in flight, Live use of itself (ADR 0099).
 var archivable = []sendstate.State{sendstate.Draft, sendstate.Sent, sendstate.Failed, sendstate.Cancelled}

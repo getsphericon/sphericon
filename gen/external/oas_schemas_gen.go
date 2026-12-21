@@ -14749,6 +14749,9 @@ func (s *BroadcastSummaryHeaders) SetResponse(val BroadcastSummary) {
 	s.Response = val
 }
 
+// BroadcastsDeleteSegmentNoContent is response for BroadcastsDeleteSegment operation.
+type BroadcastsDeleteSegmentNoContent struct{}
+
 // How an SMS sender's callbacks reach the Integration's hook (ADR 0308).
 // Ref: #/components/schemas/CallbackSetup
 type CallbackSetup string

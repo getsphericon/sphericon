@@ -143,7 +143,7 @@ func testSystemHistoryKeepsChannelLessFactsAndUncorrelatedObservations(t *testin
 		BounceKind: systemevent.BounceKindHard, ProviderMessageID: "unmatched-provider-message",
 	}))
 
-	items := eventsOfAddress(t, c, email)
+	items := testhelper.EventsOfAddress(t, c, fixtures.AcmeID, email, "")
 	typed := make(map[string]string)
 	for i := range items {
 		item := &items[i]
