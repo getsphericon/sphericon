@@ -14995,7 +14995,7 @@ func (s *Server) handleSiteConnectionsAcknowledgeStoreOrderEventRequest(args [2]
 		err = s.h.SiteConnectionsAcknowledgeStoreOrderEvent(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
+		if errRes, ok := errors.Into[*SiteErrorStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}
@@ -17348,7 +17348,7 @@ func (s *Server) handleSiteConnectionsDiscardStoreOrderEventRequest(args [2]stri
 		err = s.h.SiteConnectionsDiscardStoreOrderEvent(ctx, params)
 	}
 	if err != nil {
-		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
+		if errRes, ok := errors.Into[*SiteErrorStatusCodeWithHeaders](err); ok {
 			if err := encodeErrorResponse(errRes, w, span); err != nil {
 				defer recordError("Internal", err)
 			}

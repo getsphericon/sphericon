@@ -15547,20 +15547,20 @@ func decodeSiteConnectionsAcknowledgeStoreOrderEventResponse(resp *http.Response
 		return &SiteConnectionsAcknowledgeStoreOrderEventNoContent{}, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -15586,7 +15586,7 @@ func decodeSiteConnectionsAcknowledgeStoreOrderEventResponse(resp *http.Response
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -17742,20 +17742,20 @@ func decodeSiteConnectionsDiscardStoreOrderEventResponse(resp *http.Response) (r
 		return &SiteConnectionsDiscardStoreOrderEventNoContent{}, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -17781,7 +17781,7 @@ func decodeSiteConnectionsDiscardStoreOrderEventResponse(resp *http.Response) (r
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)

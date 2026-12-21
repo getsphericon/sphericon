@@ -39,8 +39,115 @@ model ConnectionResource {
   /** Registration or release may require a retry if the provider call was interrupted. */
   orderSubscriptionState: OrderSubscriptionState;
 
-  /** When a verified order most recently conflicted with an accepted financial fact. */
-  lastOrderConflictAt?: Timestamp;
+  /** Provider limit set on the Connection: most messages per second, shared by every Integration through it (ADR 0327); null means none set */
+  maxPerSecond: int32 | null;
+
+  /** Provider limit set on the Connection: most messages per rolling 24 hours, shared by every Integration through it; null means none set */
+  maxPerDay: int32 | null;
+
+  /** The Provider limit as enforced: the lower of the one set and the quota the provider reports, the one set on a tie */
+  providerLimit: ProviderLimitStatus;
+
+  /** What the provider says about this Connection's account (ADR 0327): read once for every Integration through it, never per Integration. */
+  standing: ConnectionStanding;
+}
+
+/** A per-second Provider limit the caller may set */
+@minValue(1)
+@maxValue(10000)
+scalar MaxPerSecond extends int32;
+
+/** Where an effective Provider limit comes from */
+enum ProviderLimitSource {
+  /** Set by the user on the Connection */
+  manual,
+
+  /** Reported by the provider */
+  provider,
+}
+
+/** A reason to look at a Connection's Provider limit. What the provider says about the account (its quota, its standing) is `ConnectionStanding`. */
+enum ProviderLimitWarning {
+  /** No ceiling applies: sends are not paced and the provider may throttle or block them (never set on a Built-in provider, which sends to no account) */
+  unlimited,
+}
+
+/** One effective ceiling: the lowest of the set and the reported value, the set one on a tie */
+model ProviderLimitValue {
+  /** The ceiling in messages; null means this window is not limited */
+  limit: int32 | null;
+
+  /** Where the ceiling comes from; null when there is none */
+  source: ProviderLimitSource | null;
+}
+
+/** The Provider limit as enforced */
+model ProviderLimitStatus {
+  /** Most messages per second */
+  perSecond: ProviderLimitValue;
+
+  /** Most messages per rolling 24 hours */
+  perDay: ProviderLimitValue;
+
+  /** Messages sent through the Connection over the last 24 hours, by every Integration through it: what the provider's own quota counts */
+  sentLast24h: int32;
+
+  /** Reasons to review the limit; empty when there is nothing to flag */
+  warnings: ProviderLimitWarning[];
+}
+
+/** What the provider is doing about an account's sending. */
+enum ProviderEnforcement {
+  /** The provider has the account under review; it still sends. */
+  probation,
+
+  /** The provider has stopped the account's sending until it is resumed. */
+  shutdown,
+}
+
+/** A reason to look at a Connection's account. */
+enum ConnectionStandingWarning {
+  /** The provider's send quota could not be read (no permission, or a compatible service without the call), so only the Provider limit set applies. */
+  providerQuotaUnavailable,
+
+  /** The provider has stopped the account: every Integration through the Connection is held until it sends again. */
+  providerStopped,
+
+  /** The provider has put the account under review (SES enforcement PROBATION); it still sends. */
+  providerProbation,
+
+  /** The account is in the provider's sandbox (SES without production access): it delivers only to verified addresses. */
+  providerSandbox,
+}
+
+/** What the provider says about a Connection's account (ADR 0327). A stopped account or refused credentials hold every Integration through the Connection; the rest are warnings. A save of new credentials clears all of it. */
+model ConnectionStanding {
+  /** The most messages per second the provider reports the account allows; null when it reports none. */
+  reportedMaxPerSecond: int32 | null;
+
+  /** The most messages per rolling 24 hours the provider reports the account allows; null when it reports none. */
+  reportedMaxPerDay: int32 | null;
+
+  /** What the provider last said it is doing about the account's sending; null is nothing. */
+  enforcement: ProviderEnforcement | null;
+
+  /** Whether the provider last said the account is in its sandbox. */
+  sandbox: boolean;
+
+  /** When the quota was last read, successfully or not; null before the first read. */
+  quotaCheckedAt: Timestamp | null;
+
+  /** When the read first failed, in the failing run it is still in; null while reads succeed. A failed read warns and never lifts an earlier stop. */
+  quotaUnavailableSince: Timestamp | null;
+
+  /** When a send found the provider refusing the Connection's credentials; null while none has. */
+  refusedAt: Timestamp | null;
+
+  /** Why the Connection holds every Integration through it, `provider_stopped` or `provider_refused`; null when it holds none. */
+  hold: HoldReason | null;
+
+  /** What is worth flagging about the account; empty when nothing is. */
+  warnings: ConnectionStandingWarning[];
 }
 
 enum OrderSubscriptionState {
@@ -61,11 +168,17 @@ model AuthorizeConnectionInput {
   authorization: ConnectionSettings;
 }
 
-/** Update the Connection's name. Supplied settings are verified for the same Provider account before saving. */
-@example(#{ name: "Production SMS" })
+/** Update the Connection's name and Provider limit. Supplied settings are verified for the same Provider account before saving. */
+@example(#{ name: "Production SMS", maxPerSecond: 10 })
 model UpdateConnectionInput {
   name: Name;
   authorization?: ConnectionSettings;
+
+  /** Provider limit: most messages per second (1 to 10 000) for every Integration through the Connection together; null clears the limit, omit to keep */
+  maxPerSecond?: MaxPerSecond | null;
+
+  /** Provider limit: most messages per rolling 24 hours (1 to 100 000 000) for every Integration through the Connection together; null clears the limit, omit to keep */
+  maxPerDay?: MaxPerDay | null;
 }
 
 /** Where a Connection's live paid order subscription stands. */
@@ -382,6 +495,9 @@ enum StoreOrderEventOutcome {
   conflict,
   invalid,
   failed,
+
+  /** A failed delivery a Member dropped without applying it. */
+  discarded,
 }
 
 /** Safe processing details for a verified store order delivery. */
@@ -390,6 +506,12 @@ model StoreOrderEvent {
   kind: string;
   outcome: StoreOrderEventOutcome;
   receivedAt: Timestamp;
+
+  /** When a Member acknowledged this Conflict; only a conflicting delivery has it. */
+  acknowledgedAt?: Timestamp;
+
+  /** The User id of the Member who acknowledged this Conflict; absent once that User is erased. */
+  acknowledgedBy?: EntityId;
 }
 
 @example(#{
@@ -418,4 +540,23 @@ const exampleConnection: ConnectionResource = #{
   canSetPause: true,
   canDelete: true,
   orderSubscriptionState: OrderSubscriptionState.inactive,
+  maxPerSecond: 10,
+  maxPerDay: null,
+  providerLimit: #{
+    perSecond: #{ limit: 10, source: ProviderLimitSource.manual },
+    perDay: #{ limit: null, source: null },
+    sentLast24h: 0,
+    warnings: #[],
+  },
+  standing: #{
+    reportedMaxPerSecond: null,
+    reportedMaxPerDay: null,
+    enforcement: null,
+    sandbox: false,
+    quotaCheckedAt: null,
+    quotaUnavailableSince: null,
+    refusedAt: null,
+    hold: null,
+    warnings: #[],
+  },
 };

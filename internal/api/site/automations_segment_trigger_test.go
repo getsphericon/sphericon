@@ -173,7 +173,7 @@ func TestSiteAutomationPublishRefusesAnArchivedSegmentItWouldPinAnew(t *testing.
 	_, err = c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: created.Revision},
 		siteapi.SiteAutomationsPublishParams{WorkspaceID: ws, AutomationID: created.ID})
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, []string{"the Segment is archived"}, testhelper.FieldDetails(refused.Errors)["/trigger/segmentId"])
+	assert.Equal(t, "the Segment is archived", map[string]string(refused.Fields)["trigger.segmentId"])
 }
 
 // test writes: publish a draft, archive its Segment, and publish the draft again.
