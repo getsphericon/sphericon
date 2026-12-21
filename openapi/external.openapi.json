@@ -6709,7 +6709,7 @@
     "/contacts/batch": {
       "post": {
         "operationId": "ContactsBatch_upsert",
-        "description": "Upsert up to 1000 contacts by alias keys; a failing item does not affect the others. An item\nthat brings an email address new to the workspace fails when the address's domain cannot\nreceive mail: it does not exist, has no mail exchanger or publishes a null MX. A domain DNS\ndoes not answer for is accepted.",
+        "description": "Upsert up to 1000 contacts by alias keys; a failing item does not affect the others. An item\nthat brings an email address new to the workspace fails when the address's domain cannot\nreceive mail: it does not exist, has no mail exchanger or publishes a null MX. A domain DNS\ndoes not answer for is accepted.\n\nThe Contacts are written as the HTTP API Data source. A Contact this creates is a claim\nwithout consent: it is not a confirmation of a subscription. The consent a customer collected\nis recorded only through `POST /confirmations`.",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -9815,7 +9815,7 @@
     "/events": {
       "post": {
         "operationId": "Events_create",
-        "description": "Record one Event or many, at most 1000. The answer is `200` with a result per Event, in\nrequest order: a failing Event does not affect the others, and each failed one carries its\nerror shaped like a problem. A request that is refused as a whole (a body that is not valid,\nmore than 1000 Events) is a `400` problem. With `backfill: true` the Events are history.",
+        "description": "Record one Event or many, at most 1000. The answer is `200` with a result per Event, in\nrequest order: a failing Event does not affect the others, and each failed one carries its\nerror shaped like a problem. A request that is refused as a whole (a body that is not valid,\nmore than 1000 Events) is a `400` problem. With `backfill: true` the Events are history.\n\nThe Events are written as the HTTP API Data source. A Contact an Event creates is a claim\nwithout consent: it is not a confirmation of a subscription. The consent a customer collected\nis recorded only through `POST /confirmations`.",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"

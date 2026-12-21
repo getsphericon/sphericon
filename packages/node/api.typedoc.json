@@ -208921,7 +208921,15 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Upsert up to 1000 contacts by alias keys; a failing item does not affect the others. An item\nthat brings an email address new to the workspace fails when the address's domain cannot\nreceive mail: it does not exist, has no mail exchanger or publishes a null MX. A domain DNS\ndoes not answer for is accepted."
+								"text": "Upsert up to 1000 contacts by alias keys; a failing item does not affect the others. An item\nthat brings an email address new to the workspace fails when the address's domain cannot\nreceive mail: it does not exist, has no mail exchanger or publishes a null MX. A domain DNS\ndoes not answer for is accepted.\n\nThe Contacts are written as the HTTP API Data source. A Contact this creates is a claim\nwithout consent: it is not a confirmation of a subscription. The consent a customer collected\nis recorded only through "
+							},
+							{
+								"kind": "code",
+								"text": "`POST /confirmations`"
+							},
+							{
+								"kind": "text",
+								"text": "."
 							}
 						]
 					},
@@ -211394,7 +211402,15 @@
 							},
 							{
 								"kind": "text",
-								"text": " the Events are history."
+								"text": " the Events are history.\n\nThe Events are written as the HTTP API Data source. A Contact an Event creates is a claim\nwithout consent: it is not a confirmation of a subscription. The consent a customer collected\nis recorded only through "
+							},
+							{
+								"kind": "code",
+								"text": "`POST /confirmations`"
+							},
+							{
+								"kind": "text",
+								"text": "."
 							}
 						]
 					},

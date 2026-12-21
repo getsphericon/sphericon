@@ -3620,6 +3620,10 @@ export const getContactsBatchUpsertUrl = () => {
  * that brings an email address new to the workspace fails when the address's domain cannot
  * receive mail: it does not exist, has no mail exchanger or publishes a null MX. A domain DNS
  * does not answer for is accepted.
+ *
+ * The Contacts are written as the HTTP API Data source. A Contact this creates is a claim
+ * without consent: it is not a confirmation of a subscription. The consent a customer collected
+ * is recorded only through `POST /confirmations`.
  */
 export const contactsBatchUpsert = async (upsertContactsInput: UpsertContactsInput,
     headers?: ContactsBatchUpsertHeaders, options?: RequestInit): Promise<contactsBatchUpsertResponse> => {
@@ -5184,6 +5188,10 @@ export const getEventsCreateUrl = () => {
  * request order: a failing Event does not affect the others, and each failed one carries its
  * error shaped like a problem. A request that is refused as a whole (a body that is not valid,
  * more than 1000 Events) is a `400` problem. With `backfill: true` the Events are history.
+ *
+ * The Events are written as the HTTP API Data source. A Contact an Event creates is a claim
+ * without consent: it is not a confirmation of a subscription. The consent a customer collected
+ * is recorded only through `POST /confirmations`.
  */
 export const eventsCreate = async (recordEventsInput: RecordEventsInput,
     headers?: EventsCreateHeaders, options?: RequestInit): Promise<eventsCreateResponse> => {

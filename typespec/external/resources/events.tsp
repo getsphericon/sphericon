@@ -115,6 +115,10 @@ namespace Events {
    * request order: a failing Event does not affect the others, and each failed one carries its
    * error shaped like a problem. A request that is refused as a whole (a body that is not valid,
    * more than 1000 Events) is a `400` problem. With `backfill: true` the Events are history.
+   *
+   * The Events are written as the HTTP API Data source. A Contact an Event creates is a claim
+   * without consent: it is not a confirmation of a subscription. The consent a customer collected
+   * is recorded only through `POST /confirmations`.
    */
   @post
   @requiresScopes(#[ApiTokenScope.eventsWrite])
