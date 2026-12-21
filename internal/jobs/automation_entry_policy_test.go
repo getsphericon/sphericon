@@ -53,7 +53,7 @@ func orderAt(t *testing.T, env *testhelper.TestEnv, ws, automationID, contactID 
 // a later Enrollment under `again` skip email, run the Tag Step and send SMS. A third order is within the
 // cooldown of that Enrollment's beginning. Fixtures: JcSms holds Tess with an email and a confirmed phone.
 func TestAContactUnsubscribedFromAnAutomationReentersItUnderAgain(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := testhelper.Setup(t, testhelper.Committed()) // the Steps send through the run fence
 	ctx := t.Context()
 	env.JcSmsTwilio(t)
 	s := env.DB.Scoped(fixtures.JcSmsID)
@@ -106,7 +106,7 @@ func TestAContactUnsubscribedFromAnAutomationReentersItUnderAgain(t *testing.T) 
 // Enrollment moves on through its steps to the end: the opt-out is about messages (ADR 0127). Leo
 // opted out of the Welcome series' own sending source.
 func TestAnOptOutFromTheAutomationSkipsItsSendsAndTheEnrollmentMovesOn(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := testhelper.Setup(t, testhelper.Committed()) // the Steps send through the run fence
 	runID := int64(fixtures.AutomationRunJobsWelcomeLeoID)
 	queueStep(t, env, runID)
 
@@ -124,7 +124,7 @@ func TestAnOptOutFromTheAutomationSkipsItsSendsAndTheEnrollmentMovesOn(t *testin
 // enrolls Uma once more; a click within the cooldown of that Enrollment's beginning, though it
 // ended too, records `cooldown` (ADR 0053, ADR 0127).
 func TestAClickOnTheAutomationsOwnEmailReentersItOncePerCooldownUnderAgain(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := testhelper.Setup(t, testhelper.Committed()) // the Steps send through the run fence
 	onClick := int64(fixtures.AutomationJbOuroborosOnClickAgainID)
 	click := func(at time.Time) *sendingevents.MessageClick {
 		return &sendingevents.MessageClick{

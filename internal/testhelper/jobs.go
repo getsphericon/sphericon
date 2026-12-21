@@ -305,8 +305,12 @@ func (env *TestEnv) ExitEnrollment(ctx context.Context, s *ent.Scoped, automatio
 
 // Steps is the step execution RunNextStep works with: the container's, as production builds it (the
 // run fence, the rule opt-outer, the delivery client and the env's clock), so a step of a run that
-// is no longer active is refused as it is there.
-func (env *TestEnv) Steps() *automations.StepExecution { return Module[*automations.StepExecution](env) }
+// is no longer active is refused as it is there. The fence holds a connection beside the send's
+// own, so a step that sends runs on a `Committed()` env; on a rolled-back one (one connection)
+// only steps that send nothing can run.
+func (env *TestEnv) Steps() *automations.StepExecution {
+	return Module[*automations.StepExecution](env)
+}
 
 // RunNextStep takes the oldest waiting step job of an Enrollment from the queue, works it through
 // mod by its real worker with river's test executor (the application's middleware applied, as

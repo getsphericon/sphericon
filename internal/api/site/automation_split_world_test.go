@@ -85,8 +85,9 @@ func newAcmeSplit(t *testing.T) *acmeSplit {
 func newAcmeSplitOf(t *testing.T, spec splitSpec) *acmeSplit {
 	t.Helper()
 	clock := testhelper.NewClock(time.Now())
+	// Committed: the Steps send through the run fence, which holds a connection beside the send's own.
 	// The report clock advances past the SaaS requirement's grace period in these scenarios.
-	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSelfHosted), testhelper.WithClock(clock.Now))
+	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSelfHosted), testhelper.WithClock(clock.Now), testhelper.Committed())
 	clock.Set(env.FixturesNow())
 	w := &acmeSplit{env: env, clock: clock, owner: env.SiteActor(t, fixtures.OwnerJohnEmail), spec: spec}
 	ws := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)

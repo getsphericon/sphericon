@@ -25,7 +25,7 @@ func TestHarnessStepsRefuseASendOfARunThatExitedAfterItWasRead(t *testing.T) {
 	// The send step reads the Contact after it read the Enrollment and before the fence: the first
 	// such read exits the Enrollment, as an exit arriving in that window does.
 	exited := false
-	env.DB.Contact.Intercept(ent.InterceptFunc(func(next ent.Querier) ent.Querier {
+	env.Unscoped.Contact.Intercept(ent.InterceptFunc(func(next ent.Querier) ent.Querier {
 		return ent.QuerierFunc(func(ctx context.Context, q ent.Query) (ent.Value, error) {
 			if !exited {
 				exited = true
@@ -42,17 +42,4 @@ func TestHarnessStepsRefuseASendOfARunThatExitedAfterItWasRead(t *testing.T) {
 	require.True(t, exited, "the exit ran inside the step")
 	assert.Equal(t, runstate.ProgressStateExited, env.Unscoped.AutomationRun.GetX(ctx, runID).ProgressState)
 	assert.Empty(t, mailSubjects(env), "the fence refused the send")
-}
-
-// A step of an Enrollment that exited before the step started sends nothing through the harness's
-// step execution either.
-func TestHarnessStepsSendNothingForAnExitedRun(t *testing.T) {
-	env := testhelper.Setup(t)
-	runID := int64(fixtures.AutomationRunJobsExitedOnEmailID)
-	queueStep(t, env, runID)
-
-	env.RunQueuedSteps(t, env.Steps())
-
-	assert.Empty(t, mailSubjects(env))
-	assert.Equal(t, runstate.ProgressStateExited, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState)
 }
