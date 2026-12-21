@@ -33,6 +33,7 @@ import type {
   HookStatus,
   SiteCreateIntegrationInput,
   SiteError,
+  SiteIntegrationKeyRotationResponse,
   SiteIntegrationResource,
   SiteSaveIntegrationCredentialsInput,
   SiteUpdateIntegrationInput,
@@ -1242,25 +1243,25 @@ export const useSiteIntegrationsConfigureHook = <TError = globalThis.Error & { i
       > => {
       return useMutation(getSiteIntegrationsConfigureHookMutationOptions(options), queryClient);
     }
-    export const getSiteIntegrationsRegenerateKeyUrl = (workspaceId: string,
+    export const getSiteIntegrationsCreateKeyRotationUrl = (workspaceId: string,
     integrationId: string,) => {
 
 
 
 
-  return `/site/workspaces/${workspaceId}/integrations/${integrationId}/regenerate-key`
+  return `/site/workspaces/${workspaceId}/integrations/${integrationId}/key-rotations`
 }
 
 /**
- * Replace the integration's hook key: the old hook URL stops working at once; a hook URL registered at the Provider follows it (the Provider's refusal is a 400); a deleted integration answers 404. Owners and admins only.
+ * Replace the integration's hook key: the new key takes over at once and the previous hook URL keeps accepting callbacks for 24 hours; a hook URL registered at the Provider follows the new key at once (the Provider's refusal is a 400). Refuses a rotation during an overlap with 409; a deleted integration answers 404. Owners and admins only.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  * @param integrationId Unique identifier
  */
-export const siteIntegrationsRegenerateKey = async (workspaceId: string,
-    integrationId: string, options?: RequestInit): Promise<SiteIntegrationResource> => {
+export const siteIntegrationsCreateKeyRotation = async (workspaceId: string,
+    integrationId: string, options?: RequestInit): Promise<SiteIntegrationKeyRotationResponse> => {
 
-  const res = await fetch(getSiteIntegrationsRegenerateKeyUrl(workspaceId,integrationId),
+  const res = await fetch(getSiteIntegrationsCreateKeyRotationUrl(workspaceId,integrationId),
   {
     ...options,
     method: 'POST'
@@ -1273,7 +1274,7 @@ export const siteIntegrationsRegenerateKey = async (workspaceId: string,
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
   if (!res.ok) {
 
-    const err: globalThis.Error & {info?: SiteIntegrationResource, status?: number} = new globalThis.Error();
+    const err: globalThis.Error & {info?: SiteIntegrationKeyRotationResponse, status?: number} = new globalThis.Error();
     err.status = res.status;
     try {
       err.info = body ? JSON.parse(body) : {};
@@ -1282,7 +1283,7 @@ export const siteIntegrationsRegenerateKey = async (workspaceId: string,
     }
     throw err;
   }
-  const data: SiteIntegrationResource = body ? JSON.parse(body) : {}
+  const data: SiteIntegrationKeyRotationResponse = body ? JSON.parse(body) : {}
   return data
 }
 
@@ -1290,13 +1291,13 @@ export const siteIntegrationsRegenerateKey = async (workspaceId: string,
 
 
 
-export const getSiteIntegrationsRegenerateKeyMutationKey = () => ['siteIntegrationsRegenerateKey'] as const;
+export const getSiteIntegrationsCreateKeyRotationMutationKey = () => ['siteIntegrationsCreateKeyRotation'] as const;
 
-export const getSiteIntegrationsRegenerateKeyMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteIntegrationsRegenerateKey>>, TError,SiteIntegrationsRegenerateKeyMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof siteIntegrationsRegenerateKey>>, TError,SiteIntegrationsRegenerateKeyMutationVariables, TContext> => {
+export const getSiteIntegrationsCreateKeyRotationMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteIntegrationsCreateKeyRotation>>, TError,SiteIntegrationsCreateKeyRotationMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteIntegrationsCreateKeyRotation>>, TError,SiteIntegrationsCreateKeyRotationMutationVariables, TContext> => {
 
-const mutationKey = getSiteIntegrationsRegenerateKeyMutationKey();
+const mutationKey = getSiteIntegrationsCreateKeyRotationMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -1306,10 +1307,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteIntegrationsRegenerateKey>>, SiteIntegrationsRegenerateKeyMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteIntegrationsCreateKeyRotation>>, SiteIntegrationsCreateKeyRotationMutationVariables> = (props) => {
           const {workspaceId,integrationId} = props ?? {};
 
-          return  siteIntegrationsRegenerateKey(workspaceId,integrationId,fetchOptions)
+          return  siteIntegrationsCreateKeyRotation(workspaceId,integrationId,fetchOptions)
         }
 
 
@@ -1319,10 +1320,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type SiteIntegrationsRegenerateKeyMutationResult = NonNullable<Awaited<ReturnType<typeof siteIntegrationsRegenerateKey>>>
+    export type SiteIntegrationsCreateKeyRotationMutationResult = NonNullable<Awaited<ReturnType<typeof siteIntegrationsCreateKeyRotation>>>
 
-    export type SiteIntegrationsRegenerateKeyMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteIntegrationsRegenerateKeyMutationVariables = {
+    export type SiteIntegrationsCreateKeyRotationMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteIntegrationsCreateKeyRotationMutationVariables = {
 /**
    * The Workspace id: its short opaque public address and the route key for nested
    * workspace resources (ADR 0043)
@@ -1331,16 +1332,16 @@ workspaceId: string;
 /** Unique identifier */
 integrationId: string}
 
-    /** Replace the integration's hook key: the old hook URL stops working at once; a hook URL registered at the Provider follows it (the Provider's refusal is a 400); a deleted integration answers 404. Owners and admins only. */
-export const useSiteIntegrationsRegenerateKey = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteIntegrationsRegenerateKey>>, TError,SiteIntegrationsRegenerateKeyMutationVariables, TContext>, fetch?: RequestInit}
+    /** Replace the integration's hook key: the new key takes over at once and the previous hook URL keeps accepting callbacks for 24 hours; a hook URL registered at the Provider follows the new key at once (the Provider's refusal is a 400). Refuses a rotation during an overlap with 409; a deleted integration answers 404. Owners and admins only. */
+export const useSiteIntegrationsCreateKeyRotation = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteIntegrationsCreateKeyRotation>>, TError,SiteIntegrationsCreateKeyRotationMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof siteIntegrationsRegenerateKey>>,
+        Awaited<ReturnType<typeof siteIntegrationsCreateKeyRotation>>,
         TError,
-        SiteIntegrationsRegenerateKeyMutationVariables,
+        SiteIntegrationsCreateKeyRotationMutationVariables,
         TContext
       > => {
-      return useMutation(getSiteIntegrationsRegenerateKeyMutationOptions(options), queryClient);
+      return useMutation(getSiteIntegrationsCreateKeyRotationMutationOptions(options), queryClient);
     }
     export const getSiteIntegrationsTestSendUrl = (workspaceId: string,
     integrationId: string,) => {

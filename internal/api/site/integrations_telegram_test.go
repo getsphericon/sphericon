@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -118,7 +119,7 @@ func TestTelegramRouteUsesTheCurrentConnectionToken(t *testing.T) {
 	}, siteapi.SiteConnectionsUpdateParams{WorkspaceID: workspace, ConnectionID: account.ID})
 	require.NoError(t, err)
 	// test writes: the bot moves to the regenerated hook using the Connection's new token.
-	repointed, err := c.SiteIntegrationsRegenerateKey(ctx, siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceID: workspace, IntegrationID: route.ID})
+	repointed, err := rotateIntegrationKey(ctx, t, c, siteapi.SiteIntegrationsCreateKeyRotationParams{WorkspaceID: workspace, IntegrationID: route.ID})
 	require.NoError(t, err)
 	assert.NotEqual(t, route.HookURL, repointed.HookURL)
 	calls := env.Telegram.Requests()
@@ -198,7 +199,7 @@ func TestSiteTelegramHookTakesTheSecretItRegisteredWithTheWebhook(t *testing.T) 
 	assert.Equal(t, http.StatusOK, post(row.HookURL, secret))
 	assert.Equal(t, http.StatusForbidden, post(row.HookURL, secret+"x"))
 
-	regenerated, err := c.SiteIntegrationsRegenerateKey(t.Context(), siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), IntegrationID: row.ID})
+	regenerated, err := rotateIntegrationKey(t.Context(), t, c, siteapi.SiteIntegrationsCreateKeyRotationParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), IntegrationID: row.ID})
 	require.NoError(t, err)
 	again, ok := env.Telegram.Last(telegramtest.SetWebhook)
 	require.True(t, ok)
@@ -232,6 +233,7 @@ func TestSiteTelegramRefusesWhatTelegramRefuses(t *testing.T) {
 
 	t.Run("a webhook Telegram refuses", func(t *testing.T) {
 		token := env.Telegram.AddBot(acmeBotID+1, "other_bot")
+		clock.Advance(25 * time.Hour) // the overlap of the rotation above is over
 		env.Telegram.FailOnce(telegramtest.SetWebhook, telegramtest.BadWebhook)
 
 		err := create(t, token)
@@ -264,7 +266,7 @@ func TestSiteTelegramDeletedIntegrationTouchesNoBot(t *testing.T) {
 	_, err = updateTelegram(t, c, row.ID, &siteapi.SiteUpdateIntegrationInput{Enabled: siteapi.NewOptBool(true)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
-	_, err = c.SiteIntegrationsRegenerateKey(ctx, siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), IntegrationID: row.ID})
+	_, err = rotateIntegrationKey(ctx, t, c, siteapi.SiteIntegrationsCreateKeyRotationParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), IntegrationID: row.ID})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
 	after := env.Telegram.Requests()
@@ -278,15 +280,16 @@ func TestSiteTelegramWebhookFollowsTheIntegration(t *testing.T) {
 
 func telegramWebhookFollowsTheIntegration(t *testing.T, opts ...testhelper.Option) {
 	t.Helper()
-	env := testhelper.Setup(t, opts...)
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, append(opts, testhelper.WithClock(clock.Now))...)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	row, token := connectedTelegram(t, env, c)
-	path := siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), IntegrationID: row.ID}
+	path := siteapi.SiteIntegrationsCreateKeyRotationParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), IntegrationID: row.ID}
 
 	t.Run("regenerating the key re-registers the webhook", func(t *testing.T) {
 		// test writes: regenerating the key must repoint the bot to the new URL
-		regenerated, err := c.SiteIntegrationsRegenerateKey(ctx, path)
+		regenerated, err := rotateIntegrationKey(ctx, t, c, path)
 		require.NoError(t, err)
 
 		assert.NotEqual(t, row.HookURL, regenerated.HookURL)
@@ -300,7 +303,7 @@ func telegramWebhookFollowsTheIntegration(t *testing.T, opts ...testhelper.Optio
 		env.Telegram.FailOnce(telegramtest.SetWebhook, telegramtest.BadWebhook)
 
 		// test writes: a provider refusal must keep the existing key
-		_, err := c.SiteIntegrationsRegenerateKey(ctx, path)
+		_, err := rotateIntegrationKey(ctx, t, c, path)
 
 		problemOf(t, err)
 	})

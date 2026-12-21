@@ -16,44 +16,47 @@ import (
 
 // Mutation represents an operation that mutates the Integration nodes in the graph.
 type Mutation struct {
-	op                         ent.Op
-	typ                        string
-	created_at                 *time.Time
-	updated_at                 *time.Time
-	discarded_at               *time.Time
-	revision                   *int64
-	addrevision                *int64
-	name                       *string
-	channel                    *channels.Channel
-	config_encrypted           *string
-	inbound_adapter            *inboundadapter.Adapter
-	inbound_settings_encrypted *string
-	ingest_key                 *string
-	enabled                    *bool
-	is_default                 *bool
-	clearedFields              map[string]struct{}
-	workspace                  *int64
-	clearedworkspace           bool
-	connection                 *int64
-	clearedconnection          bool
-	test_send_receipts         map[int64]struct{}
-	removedtest_send_receipts  map[int64]struct{}
-	clearedtest_send_receipts  bool
-	provider_state             *int64
-	clearedprovider_state      bool
-	captured_messages          map[int64]struct{}
-	removedcaptured_messages   map[int64]struct{}
-	clearedcaptured_messages   bool
-	bindings                   map[int64]struct{}
-	removedbindings            map[int64]struct{}
-	clearedbindings            bool
-	start_tokens               map[int64]struct{}
-	removedstart_tokens        map[int64]struct{}
-	clearedstart_tokens        bool
-	envelopes                  map[int64]struct{}
-	removedenvelopes           map[int64]struct{}
-	clearedenvelopes           bool
-	predicates                 []predicate.Integration
+	op                             ent.Op
+	typ                            string
+	created_at                     *time.Time
+	updated_at                     *time.Time
+	discarded_at                   *time.Time
+	revision                       *int64
+	addrevision                    *int64
+	name                           *string
+	channel                        *channels.Channel
+	config_encrypted               *string
+	inbound_adapter                *inboundadapter.Adapter
+	inbound_settings_encrypted     *string
+	ingest_key                     *string
+	previous_ingest_key            *string
+	key_rotated_at                 *time.Time
+	previous_ingest_key_expires_at *time.Time
+	enabled                        *bool
+	is_default                     *bool
+	clearedFields                  map[string]struct{}
+	workspace                      *int64
+	clearedworkspace               bool
+	connection                     *int64
+	clearedconnection              bool
+	test_send_receipts             map[int64]struct{}
+	removedtest_send_receipts      map[int64]struct{}
+	clearedtest_send_receipts      bool
+	provider_state                 *int64
+	clearedprovider_state          bool
+	captured_messages              map[int64]struct{}
+	removedcaptured_messages       map[int64]struct{}
+	clearedcaptured_messages       bool
+	bindings                       map[int64]struct{}
+	removedbindings                map[int64]struct{}
+	clearedbindings                bool
+	start_tokens                   map[int64]struct{}
+	removedstart_tokens            map[int64]struct{}
+	clearedstart_tokens            bool
+	envelopes                      map[int64]struct{}
+	removedenvelopes               map[int64]struct{}
+	clearedenvelopes               bool
+	predicates                     []predicate.Integration
 }
 
 // NewMutation creates a new Mutation for the Integration entity.
@@ -368,6 +371,102 @@ func (m *Mutation) IngestKey() (r string, exists bool) {
 // ResetIngestKey resets all changes to the "ingest_key" field.
 func (m *Mutation) ResetIngestKey() {
 	m.ingest_key = nil
+}
+
+// SetPreviousIngestKey sets the "previous_ingest_key" field.
+func (m *Mutation) SetPreviousIngestKey(s string) {
+	m.previous_ingest_key = &s
+}
+
+// PreviousIngestKey returns the value of the "previous_ingest_key" field in the mutation.
+func (m *Mutation) PreviousIngestKey() (r string, exists bool) {
+	v := m.previous_ingest_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearPreviousIngestKey clears the value of the "previous_ingest_key" field.
+func (m *Mutation) ClearPreviousIngestKey() {
+	m.previous_ingest_key = nil
+	m.clearedFields[FieldPreviousIngestKey] = struct{}{}
+}
+
+// PreviousIngestKeyCleared returns if the "previous_ingest_key" field was cleared in this mutation.
+func (m *Mutation) PreviousIngestKeyCleared() bool {
+	_, ok := m.clearedFields[FieldPreviousIngestKey]
+	return ok
+}
+
+// ResetPreviousIngestKey resets all changes to the "previous_ingest_key" field.
+func (m *Mutation) ResetPreviousIngestKey() {
+	m.previous_ingest_key = nil
+	delete(m.clearedFields, FieldPreviousIngestKey)
+}
+
+// SetKeyRotatedAt sets the "key_rotated_at" field.
+func (m *Mutation) SetKeyRotatedAt(t time.Time) {
+	m.key_rotated_at = &t
+}
+
+// KeyRotatedAt returns the value of the "key_rotated_at" field in the mutation.
+func (m *Mutation) KeyRotatedAt() (r time.Time, exists bool) {
+	v := m.key_rotated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearKeyRotatedAt clears the value of the "key_rotated_at" field.
+func (m *Mutation) ClearKeyRotatedAt() {
+	m.key_rotated_at = nil
+	m.clearedFields[FieldKeyRotatedAt] = struct{}{}
+}
+
+// KeyRotatedAtCleared returns if the "key_rotated_at" field was cleared in this mutation.
+func (m *Mutation) KeyRotatedAtCleared() bool {
+	_, ok := m.clearedFields[FieldKeyRotatedAt]
+	return ok
+}
+
+// ResetKeyRotatedAt resets all changes to the "key_rotated_at" field.
+func (m *Mutation) ResetKeyRotatedAt() {
+	m.key_rotated_at = nil
+	delete(m.clearedFields, FieldKeyRotatedAt)
+}
+
+// SetPreviousIngestKeyExpiresAt sets the "previous_ingest_key_expires_at" field.
+func (m *Mutation) SetPreviousIngestKeyExpiresAt(t time.Time) {
+	m.previous_ingest_key_expires_at = &t
+}
+
+// PreviousIngestKeyExpiresAt returns the value of the "previous_ingest_key_expires_at" field in the mutation.
+func (m *Mutation) PreviousIngestKeyExpiresAt() (r time.Time, exists bool) {
+	v := m.previous_ingest_key_expires_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearPreviousIngestKeyExpiresAt clears the value of the "previous_ingest_key_expires_at" field.
+func (m *Mutation) ClearPreviousIngestKeyExpiresAt() {
+	m.previous_ingest_key_expires_at = nil
+	m.clearedFields[FieldPreviousIngestKeyExpiresAt] = struct{}{}
+}
+
+// PreviousIngestKeyExpiresAtCleared returns if the "previous_ingest_key_expires_at" field was cleared in this mutation.
+func (m *Mutation) PreviousIngestKeyExpiresAtCleared() bool {
+	_, ok := m.clearedFields[FieldPreviousIngestKeyExpiresAt]
+	return ok
+}
+
+// ResetPreviousIngestKeyExpiresAt resets all changes to the "previous_ingest_key_expires_at" field.
+func (m *Mutation) ResetPreviousIngestKeyExpiresAt() {
+	m.previous_ingest_key_expires_at = nil
+	delete(m.clearedFields, FieldPreviousIngestKeyExpiresAt)
 }
 
 // SetEnabled sets the "enabled" field.
@@ -805,7 +904,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 14)
+	fields := make([]string, 0, 17)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -841,6 +940,15 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.ingest_key != nil {
 		fields = append(fields, FieldIngestKey)
+	}
+	if m.previous_ingest_key != nil {
+		fields = append(fields, FieldPreviousIngestKey)
+	}
+	if m.key_rotated_at != nil {
+		fields = append(fields, FieldKeyRotatedAt)
+	}
+	if m.previous_ingest_key_expires_at != nil {
+		fields = append(fields, FieldPreviousIngestKeyExpiresAt)
 	}
 	if m.enabled != nil {
 		fields = append(fields, FieldEnabled)
@@ -880,6 +988,12 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.InboundSettingsEncrypted()
 	case FieldIngestKey:
 		return m.IngestKey()
+	case FieldPreviousIngestKey:
+		return m.PreviousIngestKey()
+	case FieldKeyRotatedAt:
+		return m.KeyRotatedAt()
+	case FieldPreviousIngestKeyExpiresAt:
+		return m.PreviousIngestKeyExpiresAt()
 	case FieldEnabled:
 		return m.Enabled()
 	case FieldIsDefault:
@@ -984,6 +1098,27 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetIngestKey(v)
 		return nil
+	case FieldPreviousIngestKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPreviousIngestKey(v)
+		return nil
+	case FieldKeyRotatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetKeyRotatedAt(v)
+		return nil
+	case FieldPreviousIngestKeyExpiresAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPreviousIngestKeyExpiresAt(v)
+		return nil
 	case FieldEnabled:
 		v, ok := value.(bool)
 		if !ok {
@@ -1055,6 +1190,15 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldInboundSettingsEncrypted) {
 		fields = append(fields, FieldInboundSettingsEncrypted)
 	}
+	if m.FieldCleared(FieldPreviousIngestKey) {
+		fields = append(fields, FieldPreviousIngestKey)
+	}
+	if m.FieldCleared(FieldKeyRotatedAt) {
+		fields = append(fields, FieldKeyRotatedAt)
+	}
+	if m.FieldCleared(FieldPreviousIngestKeyExpiresAt) {
+		fields = append(fields, FieldPreviousIngestKeyExpiresAt)
+	}
 	return fields
 }
 
@@ -1080,6 +1224,15 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldInboundSettingsEncrypted:
 		m.ClearInboundSettingsEncrypted()
+		return nil
+	case FieldPreviousIngestKey:
+		m.ClearPreviousIngestKey()
+		return nil
+	case FieldKeyRotatedAt:
+		m.ClearKeyRotatedAt()
+		return nil
+	case FieldPreviousIngestKeyExpiresAt:
+		m.ClearPreviousIngestKeyExpiresAt()
 		return nil
 	}
 	return fmt.Errorf("unknown Integration nullable field %s", name)
@@ -1124,6 +1277,15 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldIngestKey:
 		m.ResetIngestKey()
+		return nil
+	case FieldPreviousIngestKey:
+		m.ResetPreviousIngestKey()
+		return nil
+	case FieldKeyRotatedAt:
+		m.ResetKeyRotatedAt()
+		return nil
+	case FieldPreviousIngestKeyExpiresAt:
+		m.ResetPreviousIngestKeyExpiresAt()
 		return nil
 	case FieldEnabled:
 		m.ResetEnabled()

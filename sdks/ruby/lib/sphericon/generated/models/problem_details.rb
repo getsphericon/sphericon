@@ -69,6 +69,15 @@ module Sphericon
           @backing_store.set("instance", value)
         end
 
+        # The Key rotation whose overlap refused a new one (a 409, ADR 0344): when it started and until when its previous key is accepted
+        def key_rotation
+          @backing_store.get("keyRotation")
+        end
+
+        def key_rotation=(value)
+          @backing_store.set("keyRotation", value)
+        end
+
         # When the next request of the kind a 429 refused will be accepted; sent only by the Sign-upaddress wait of a verification mail request (ADR 0223)
         def next_request_at
           @backing_store.get("nextRequestAt")
@@ -176,6 +185,7 @@ module Sphericon
             "detail" => ->(n) { @backing_store.set("detail", n.get_string_value) },
             "errors" => ->(n) { @backing_store.set("errors", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::FieldProblem.create_from_discriminator_value(pn) })) },
             "instance" => ->(n) { @backing_store.set("instance", n.get_string_value) },
+            "keyRotation" => ->(n) { @backing_store.set("keyRotation", n.get_object_value(->(pn) { Sphericon::Generated::Models::KeyRotationRefusal.create_from_discriminator_value(pn) })) },
             "nextRequestAt" => ->(n) { @backing_store.set("nextRequestAt", n.get_date_time_value) },
             "retryAfter" => ->(n) { @backing_store.set("retryAfter", n.get_number_value) },
             "servedVersions" => ->(n) { @backing_store.set("servedVersions", n.get_collection_of_enum_values(Sphericon::Generated::Models::ApiVersion)) },
@@ -200,6 +210,7 @@ module Sphericon
           writer.write_string_value("detail", @backing_store.get("detail"))
           writer.write_collection_of_object_values("errors", @backing_store.get("errors"))
           writer.write_string_value("instance", @backing_store.get("instance"))
+          writer.write_object_value("keyRotation", @backing_store.get("keyRotation"))
           writer.write_date_time_value("nextRequestAt", @backing_store.get("nextRequestAt"))
           writer.write_number_value("retryAfter", @backing_store.get("retryAfter"))
           writer.write_collection_of_enum_values("servedVersions", @backing_store.get("servedVersions"))

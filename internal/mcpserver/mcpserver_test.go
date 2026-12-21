@@ -329,14 +329,14 @@ func TestMCPShowsAnSMSContentHoldAndCancelsItButCannotContinueIt(t *testing.T) {
 	assert.Contains(t, cancelled.Text, `"unsent":3`)
 }
 
-// Regenerating an Integration's hook key is hidden from agents: the new URL is a secret an
-// agent should not be handed, and the old one stops working at once.
-func TestMCPRegenerateKeyIsHidden(t *testing.T) {
+// Rotating an Integration's hook key is hidden from agents: the new URL is a secret an
+// agent should not be handed.
+func TestMCPKeyRotationIsHidden(t *testing.T) {
 	env := testhelper.Setup(t)
 	got := listedTools(t, env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeIntegrationsRead)))
 
 	for _, name := range toolNames(got) {
-		assert.NotContains(t, name, "integrations_regenerate")
+		assert.NotContains(t, name, "integration_key_rotations")
 	}
 }
 

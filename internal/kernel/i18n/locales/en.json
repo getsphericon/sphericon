@@ -180,6 +180,7 @@
   "errors.event_source_adapter_unavailable": "Event source adapter unavailable",
   "errors.event_source_key_exists": "This input already has an active Key.",
   "errors.event_source_no_key_to_rotate": "Issue a Key before starting a rotation.",
+  "errors.integration_key_rotation_in_progress": "Wait for the previous hook URL to expire before rotating the key again.",
   "errors.event_source_rotation_in_progress": "Retire the previous Key or wait for it to expire before rotating again.",
   "errors.event_source_input_archived": "This Event source input is archived.",
   "errors.event_source_input_disabled": "This Event source input is disabled.",

@@ -156,10 +156,11 @@ func TestTwilioConnectionClaimsSenderAndAppliesSTOP(t *testing.T) {
 			afterStop := canSendMarketingSMS(t, env, number)
 			assert.False(t, afterStop)
 			// test writes: assert that only the rotated callback URL can resume consent.
-			rotated, err := actor.SiteIntegrationsRegenerateKey(ctx, siteapi.SiteIntegrationsRegenerateKeyParams{
+			rotation, err := actor.SiteIntegrationsCreateKeyRotation(ctx, siteapi.SiteIntegrationsCreateKeyRotationParams{
 				WorkspaceID: workspace, IntegrationID: route.ID,
 			})
 			require.NoError(t, err)
+			rotated := rotation.Integration
 			cfg, ok := rotated.Config.OneOf.GetSiteGenericConfig()
 			require.True(t, ok)
 			assert.Equal(t, siteapi.CallbackSetupRegistered, cfg.CallbackSetup.Or(""))

@@ -21,7 +21,7 @@ import type {
 import {
   getSiteIntegrationsGetSuspenseQueryOptions,
   useSiteIntegrationsUpdate,
-  useSiteIntegrationsRegenerateKey,
+  useSiteIntegrationsCreateKeyRotation,
 } from '../../generated/site-orval/site-integrations/site-integrations.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
@@ -108,7 +108,7 @@ export function InboundForm({
     },
   })
   const regenerateError = t(($) => $.settings.integrations.inbound.regenerateError)
-  const regenerate = useSiteIntegrationsRegenerateKey({
+  const regenerate = useSiteIntegrationsCreateKeyRotation({
     mutation: {
       onSuccess: () =>
         actionFeedback.success(t(($) => $.settings.integrations.inbound.regenerated)),

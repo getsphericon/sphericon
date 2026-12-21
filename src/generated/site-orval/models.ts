@@ -16055,6 +16055,14 @@ export type SiteIntegrationConfig = SiteGenericConfig;
 export type SiteIntegrationConfigInput = SiteGenericConfigInput;
 
 /**
+ * A replacement of an integration's hook key: the new key takes over at once and the previous hook URL keeps accepting callbacks for 24 hours.
+ */
+export interface SiteIntegrationKeyRotation {
+  /** Unique identifier */
+  id: EntityId;
+}
+
+/**
  * An inbound callback adapter a Provider accepts.
  */
 export interface SiteProviderInboundAdapter {
@@ -16110,6 +16118,18 @@ export interface SiteIntegrationResource {
   createdAt: Timestamp;
   /** Last update timestamp */
   updatedAt: Timestamp;
+}
+
+/**
+ * A started Key rotation, with the integration as it stands under the new key.
+ */
+export interface SiteIntegrationKeyRotationResponse {
+  /** When the rotation started */
+  startedAt: Timestamp;
+  /** Until when the previous hook URL keeps accepting callbacks */
+  previousKeyExpiresAt: Timestamp;
+  /** The integration under its new key */
+  integration: SiteIntegrationResource;
 }
 
 /**

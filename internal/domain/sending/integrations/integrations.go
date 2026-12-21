@@ -105,11 +105,13 @@ type Module struct {
 	connections     *connections.Module
 	hooks           providerexec.HookConfigurer
 	appURL          origin.Origin
+	now             func() time.Time
 }
 
-// New builds Integration management with the public origin used for hook URLs.
-func New(bus *events.Bus, cipher *secrets.Cipher, accounts *connections.Module, catalog *providercatalog.Module, hooks providerexec.HookConfigurer, appURL origin.Origin) *Module {
-	return &Module{bus: bus, cipher: cipher, connections: accounts, providerCatalog: catalog, hooks: hooks, appURL: appURL}
+// New builds Integration management with the public origin used for hook URLs; now is the Instance
+// clock a Key rotation's overlap is counted by.
+func New(bus *events.Bus, cipher *secrets.Cipher, accounts *connections.Module, catalog *providercatalog.Module, hooks providerexec.HookConfigurer, appURL origin.Origin, now func() time.Time) *Module {
+	return &Module{bus: bus, cipher: cipher, connections: accounts, providerCatalog: catalog, hooks: hooks, appURL: appURL, now: now}
 }
 
 // Get returns one Integration of the Workspace, with its provider state (ADR 0168). An unknown id

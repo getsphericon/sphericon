@@ -336,6 +336,7 @@ var (
 	ErrorsIntegrationHookUnreachable                      = ID{key: "errors.integration_hook_unreachable"}
 	ErrorsIntegrationIdentifyUnreachable                  = ID{key: "errors.integration_identify_unreachable"}
 	ErrorsIntegrationInvalid                              = ID{key: "errors.integration_invalid"}
+	ErrorsIntegrationKeyRotationInProgress                = ID{key: "errors.integration_key_rotation_in_progress"}
 	ErrorsIntegrationKindMismatch                         = ID{key: "errors.integration_kind_mismatch"}
 	ErrorsIntegrationNotFound                             = ID{key: "errors.integration_not_found"}
 	ErrorsIntegrationProviderLimitRequired                = ID{key: "errors.integration_provider_limit_required"}

@@ -1432,7 +1432,7 @@ func init() {
 	// integration.IngestKeyValidator is a validator for the "ingest_key" field. It is called by the builders before save.
 	integration.IngestKeyValidator = integrationDescIngestKey.Validators[0].(func(string) error)
 	// integrationDescIsDefault is the schema descriptor for is_default field.
-	integrationDescIsDefault := integrationFields[9].Descriptor()
+	integrationDescIsDefault := integrationFields[12].Descriptor()
 	// integration.DefaultIsDefault holds the default value on creation for the is_default field.
 	integration.DefaultIsDefault = integrationDescIsDefault.Default.(bool)
 	integrationproviderstateMixin := schema.IntegrationProviderState{}.Mixin()

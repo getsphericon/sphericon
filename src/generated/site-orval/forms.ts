@@ -9845,6 +9845,13 @@ export const SiteIntegrationConfigInput = SiteGenericConfigInput.describe('An In
 export type SiteIntegrationConfigInput = zod.input<typeof SiteIntegrationConfigInput>;
 export type SiteIntegrationConfigInputOutput = zod.output<typeof SiteIntegrationConfigInput>;
 
+export const SiteIntegrationKeyRotation = zod.object({
+  "id": EntityId.describe('Unique identifier')
+}).describe('A replacement of an integration\'s hook key: the new key takes over at once and the previous hook URL keeps accepting callbacks for 24 hours.');
+
+export type SiteIntegrationKeyRotation = zod.input<typeof SiteIntegrationKeyRotation>;
+export type SiteIntegrationKeyRotationOutput = zod.output<typeof SiteIntegrationKeyRotation>;
+
 export const SiteProviderInboundAdapter = zod.object({
   "name": zod.string(),
   "signingScheme": zod.string(),
@@ -9880,6 +9887,15 @@ export const SiteIntegrationResource = zod.object({
 
 export type SiteIntegrationResource = zod.input<typeof SiteIntegrationResource>;
 export type SiteIntegrationResourceOutput = zod.output<typeof SiteIntegrationResource>;
+
+export const SiteIntegrationKeyRotationResponse = zod.object({
+  "startedAt": Timestamp.describe('When the rotation started'),
+  "previousKeyExpiresAt": Timestamp.describe('Until when the previous hook URL keeps accepting callbacks'),
+  "integration": SiteIntegrationResource.describe('The integration under its new key')
+}).describe('A started Key rotation, with the integration as it stands under the new key.');
+
+export type SiteIntegrationKeyRotationResponse = zod.input<typeof SiteIntegrationKeyRotationResponse>;
+export type SiteIntegrationKeyRotationResponseOutput = zod.output<typeof SiteIntegrationKeyRotationResponse>;
 
 export const SiteInvitationLookupResult = zod.object({
   "workspaceName": zod.string().describe('The workspace the invitee is joining'),
@@ -15945,14 +15961,14 @@ export const SiteIntegrationsConfigureHookResponse = HookStatus
 
 
 /**
- * Replace the integration's hook key: the old hook URL stops working at once; a hook URL registered at the Provider follows it (the Provider's refusal is a 400); a deleted integration answers 404. Owners and admins only.
+ * Replace the integration's hook key: the new key takes over at once and the previous hook URL keeps accepting callbacks for 24 hours; a hook URL registered at the Provider follows the new key at once (the Provider's refusal is a 400). Refuses a rotation during an overlap with 409; a deleted integration answers 404. Owners and admins only.
  */
-export const SiteIntegrationsRegenerateKeyParams = zod.object({
+export const SiteIntegrationsCreateKeyRotationParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
   "integrationId": EntityId.describe('Unique identifier')
 })
 
-export const SiteIntegrationsRegenerateKeyResponse = SiteIntegrationResource
+export const SiteIntegrationsCreateKeyRotationResponse = SiteIntegrationKeyRotationResponse
 
 
 /**

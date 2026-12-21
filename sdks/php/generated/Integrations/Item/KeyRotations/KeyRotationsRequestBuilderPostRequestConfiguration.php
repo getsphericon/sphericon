@@ -1,6 +1,6 @@
 <?php
 
-namespace Sphericon\Generated\Integrations\Item\RegenerateKey;
+namespace Sphericon\Generated\Integrations\Item\KeyRotations;
 
 use Microsoft\Kiota\Abstractions\BaseRequestConfiguration;
 use Microsoft\Kiota\Abstractions\RequestOption;
@@ -8,10 +8,10 @@ use Microsoft\Kiota\Abstractions\RequestOption;
 /**
  * Configuration for the request such as headers, query parameters, and middleware options.
 */
-class RegenerateKeyRequestBuilderPostRequestConfiguration extends BaseRequestConfiguration 
+class KeyRotationsRequestBuilderPostRequestConfiguration extends BaseRequestConfiguration 
 {
     /**
-     * Instantiates a new RegenerateKeyRequestBuilderPostRequestConfiguration and sets the default values.
+     * Instantiates a new KeyRotationsRequestBuilderPostRequestConfiguration and sets the default values.
      * @param array<string, array<string>|string>|null $headers Request headers
      * @param array<RequestOption>|null $options Request options
     */

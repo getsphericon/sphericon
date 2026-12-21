@@ -4022,6 +4022,15 @@ func ScopedEntities() []*ScopedEntity {
 					b.SetInboundSettingsEncrypted(src.InboundSettingsEncrypted)
 				}
 				b.SetIngestKey(src.IngestKey + "-replanted")
+				if src.PreviousIngestKey != nil {
+					b.SetPreviousIngestKey(*src.PreviousIngestKey + "-replanted")
+				}
+				if src.KeyRotatedAt != nil {
+					b.SetKeyRotatedAt(*src.KeyRotatedAt)
+				}
+				if src.PreviousIngestKeyExpiresAt != nil {
+					b.SetPreviousIngestKeyExpiresAt(*src.PreviousIngestKeyExpiresAt)
+				}
 				b.SetEnabled(src.Enabled)
 				b.SetIsDefault(src.IsDefault)
 				switch via {
