@@ -366,14 +366,6 @@ linters:
         linters:
           - revive
         text: '^argument-limit:'
-      - path: ^internal/domain/identity/signup/[^/]+\.go$ # Convert under #3483.
-        linters:
-          - revive
-        text: '^argument-limit:'
-      - path: ^internal/domain/instance/instancestates/[^/]+\.go$ # Convert under #3483.
-        linters:
-          - revive
-        text: '^argument-limit:'
       - path: ^internal/usecase/contacterasure/[^/]+\.go$ # Convert under #3483.
         linters:
           - revive

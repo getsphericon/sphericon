@@ -17,9 +17,9 @@ modules its owner may import is the owner's, with its tests: the Contact intake 
 the row's transaction; the Transactional send is `outboundmessages.Module.SendTransactional`,
 which reads the Template it references, resolves the Contact through `contacts` and sends through
 the module's own `Send`; and the Release check and the Telemetry report of the whole Instance are
-`instancestates.Module`'s (`CheckRelease`, `ReleaseFor`, `TelemetryReport`,
-`SendTelemetryReport`), with their outside parties, the release source and the receiver's client,
-handed in by the wiring as parameters of `instancestates.New`; and the Step execution of an
+`instancestates.Releases`'s (`CheckRelease`, `ReleaseFor`) and `instancestates.Telemetry`'s
+(`TelemetryReport`, `SendTelemetryReport`). The wiring passes the release source to `NewReleases`
+and the receiver's client to `NewTelemetry`. The Step execution of an
 Enrollment is `automations.StepExecution` (`NewStepExecution`, beside the Automation's lifecycle as
 the Broadcast's delivery is `broadcasts.Delivery`), which applies a tag step's Tag through
 `contacts` and sends a send step through the Outbound send. An operation whose subject
@@ -144,7 +144,7 @@ events in the transaction of the change: `identityevents.WorkspaceCreated` (`mem
 `events.UserEmailConfirmed` (`signup`, the proof of an address by a link or a Sign-in provider) and
 `events.UserSignUpStarted` (`users`, in the transaction that creates the Unverified User of a Sign-up). The consumer's job
 (`jobs.InstanceActivityEventArgs`) calls `instanceactivity.UseCase.Record`, which in one transaction holds the
-selection of the Activity Workspace (`instancestates.Module.HoldActivityDestinationIn`) and reads it then, so
+selection of the Activity Workspace (`instancestates.Activity.HoldActivityDestinationIn`) and reads it then, so
 a selection takes effect for the facts handled after it and none selected records nothing, holds the User,
 finds or creates its Internal Contact by the User reference (`contacts.InternalContacts.ResolveIn`) and
 records the Event through the intake Collect uses (`eventrecording.Module.RecordFor`). Its client event id

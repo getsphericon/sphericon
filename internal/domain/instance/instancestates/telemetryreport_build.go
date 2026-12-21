@@ -34,7 +34,7 @@ type TelemetryHost struct {
 // core tables only. It is the one builder, the preview and the daily send both call it. Counts
 // leave it only as orders of magnitude, so an exact number never does, and it reads nothing that
 // names a Workspace or a person.
-func (m *Module) buildReport(ctx context.Context, now time.Time) (telemetryapi.TelemetryReport, error) {
+func (m *Telemetry) buildReport(ctx context.Context, now time.Time) (telemetryapi.TelemetryReport, error) {
 	host := m.host
 	f, err := m.readFigures(ctx, now)
 	if err != nil {

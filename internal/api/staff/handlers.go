@@ -38,12 +38,12 @@ type Surface struct {
 // NewSurface builds the surface over the Staff member module, the Sign-up items and the Instance
 // state with its Telemetry report, or nil while the Staff sign-in is off (no Staff member secret),
 // in which case nothing under /staff is served.
-func NewSurface(m *staffmembers.Module, items *signupitems.Module, inst *instancestates.Module, queue *jobqueue.Queue) *Surface {
+func NewSurface(m *staffmembers.Module, items *signupitems.Module, inst *instancestates.Settings, telemetry *instancestates.Telemetry, activity *instancestates.Activity, queue *jobqueue.Queue) *Surface {
 	if m.Sessions() == nil {
 		return nil
 	}
 	return &Surface{
-		handlers: &Handlers{module: m, sessions: m.Sessions(), items: items, instance: inst, jobs: queue},
+		handlers: &Handlers{module: m, sessions: m.Sessions(), items: items, instance: inst, telemetry: telemetry, activity: activity, jobs: queue},
 		security: &SecurityHandler{sessions: m.Sessions()},
 	}
 }
@@ -57,11 +57,13 @@ func (s *Surface) Server(opts ...staffapi.ServerOption) (http.Handler, error) {
 
 // Handlers implements staffapi.Handler.
 type Handlers struct {
-	module   *staffmembers.Module
-	sessions *staffmembers.Sessions
-	items    *signupitems.Module
-	instance *instancestates.Module
-	jobs     *jobqueue.Queue
+	module    *staffmembers.Module
+	sessions  *staffmembers.Sessions
+	items     *signupitems.Module
+	instance  *instancestates.Settings
+	telemetry *instancestates.Telemetry
+	activity  *instancestates.Activity
+	jobs      *jobqueue.Queue
 }
 
 var _ staffapi.Handler = (*Handlers)(nil)

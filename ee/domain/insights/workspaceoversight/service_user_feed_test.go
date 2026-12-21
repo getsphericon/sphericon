@@ -128,7 +128,7 @@ func TestANewRenamedOrReaddressedUserIsANewEntry(t *testing.T) {
 	_, saved := usersFrom(t, c, "")
 
 	// test writes: the verified sign-up is the change that makes the User a new feed entry
-	created, err := testhelper.Module[*signup.Module](h.env).SignUpVerified(t.Context(), users.NewUser{Name: "Nora New", Email: "nora@new.test", PasswordHash: "!"})
+	created, err := testhelper.Module[*signup.Registration](h.env).SignUpVerified(t.Context(), users.NewUser{Name: "Nora New", Email: "nora@new.test", PasswordHash: "!"})
 	require.NoError(t, err)
 	got, saved := usersFrom(t, c, saved)
 	require.Equal(t, []int64{created.ID}, userIDs(got))
@@ -194,7 +194,7 @@ func TestASignUpThatAcceptsTheMailingsIsOneEntryWithTheConsent(t *testing.T) {
 	require.NoError(t, err)
 
 	// test writes: the sign-up that accepts the mailings is the operation under test: one feed entry with the consent
-	created, err := testhelper.Module[*signup.Module](h.env).
+	created, err := testhelper.Module[*signup.Registration](h.env).
 		SignUpVerified(t.Context(), users.NewUser{Name: "Nora New", Email: "nora@new.test", PasswordHash: "!", Consents: consents})
 	require.NoError(t, err)
 

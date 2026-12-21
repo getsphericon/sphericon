@@ -39,7 +39,7 @@ func (h *Handlers) SiteAuthPendingSignUpGet(ctx context.Context, params siteapi.
 // screen's, creates the User and what comes with it in one transaction and records the login, and
 // the session starts as at the end of a provider sign-in, at the time of that sign-in.
 func (h *Handlers) SiteAuthPendingSignUpAccept(ctx context.Context, req *siteapi.SiteSigninPendingSubmitInput) (*siteapi.SiteAuthPendingSignUpAcceptNoContent, error) {
-	done, err := h.SignUp.CompletePendingSignup(ctx, req.Token, inputs.SignupAnswers(req.SignupItems))
+	done, err := h.PendingSignup.CompletePendingSignup(ctx, req.Token, inputs.SignupAnswers(req.SignupItems))
 	if err != nil {
 		return nil, err
 	}

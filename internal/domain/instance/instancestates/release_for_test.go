@@ -15,10 +15,10 @@ import (
 )
 
 // releaseFound is a Release check that found 0.2.0 while 0.1.0 runs.
-func releaseFound(t *testing.T, env *testhelper.TestEnv) *instancestates.Module {
+func releaseFound(t *testing.T, env *testhelper.TestEnv) *instancestates.Releases {
 	t.Helper()
-	mod := instancestates.New(env.Unscoped, instancestates.Environment{ReleaseCheck: true, Version: "0.1.0"}, time.Now,
-		nil, nil, nil, fixedSource{version: "0.2.0"}, instancestates.TelemetryHost{}, nil, slog.Default())
+	mod := instancestates.NewReleases(env.Unscoped, instancestates.Environment{ReleaseCheck: true, Version: "0.1.0"}, time.Now,
+		fixedSource{version: "0.2.0"}, slog.Default())
 	// test writes: CheckRelease is the operation under test: every caller asserts the release it found and what the module shows of it
 	require.NoError(t, mod.CheckRelease(t.Context()))
 	return mod
@@ -43,8 +43,8 @@ func TestAnOwnerOfAnyWorkspaceIsToldOfANewerRelease(t *testing.T) {
 
 func TestAnOwnerIsToldOfNoReleaseBeforeTheCheckFindsOne(t *testing.T) {
 	env := testhelper.Setup(t)
-	mod := instancestates.New(env.Unscoped, instancestates.Environment{ReleaseCheck: true, Version: "0.1.0"}, time.Now,
-		nil, nil, nil, nil, instancestates.TelemetryHost{}, nil, slog.Default())
+	mod := instancestates.NewReleases(env.Unscoped, instancestates.Environment{ReleaseCheck: true, Version: "0.1.0"}, time.Now,
+		nil, slog.Default())
 
 	release, err := mod.ReleaseFor(t.Context(), fixtures.OwnerJohnID)
 
