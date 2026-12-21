@@ -45,7 +45,7 @@ func proofCookieToken(t *testing.T, setCookie string) string {
 	return cookie.Value
 }
 
-// proveUser proves the User of c with the password or the mailed link in in and answers the client of
+// proveUser proves the User of c with the password or the mailed link that in holds and answers the client of
 // the session reissued with the proof (ADR 0176).
 func proveUser(t *testing.T, env *testhelper.TestEnv, c *siteapi.Client, in *deleteUserInput) (*siteapi.Client, error) {
 	t.Helper()

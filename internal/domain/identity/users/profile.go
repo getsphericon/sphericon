@@ -81,6 +81,15 @@ func (p IdentityProof) FreshForDeletionAt(now time.Time) bool {
 	return p.FreshAt(now) || recentAt(p.ProofAt, now)
 }
 
+// RequireFreshForDeletion refuses with ErrIdentityProofRequired unless the session holds, at now,
+// the fresh proof User deletion asks (FreshForDeletionAt).
+func (p IdentityProof) RequireFreshForDeletion(now time.Time) error {
+	if !p.FreshForDeletionAt(now) {
+		return ErrIdentityProofRequired
+	}
+	return nil
+}
+
 // StandsInFor is whether the proof, at now, stands in for the password of u: u has none and the
 // session's proof is fresh (FreshAt). A User with a password proves it by typing it.
 func (p IdentityProof) StandsInFor(u *ent.User, now time.Time) bool {

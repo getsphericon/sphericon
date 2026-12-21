@@ -32,12 +32,13 @@ func optionalConsents(t *testing.T, site *siteapi.Client) []string {
 
 func setOptionalConsent(t *testing.T, site *siteapi.Client, key, version string, accepted bool) (*siteapi.SiteOptionalConsent, error) {
 	t.Helper()
-	// test writes: giving or withdrawing the consent in account settings is the operation under test: every caller asserts the answer it records or the refusal
 	if accepted {
+		// test writes: giving or withdrawing the consent in account settings is the operation under test: every caller asserts the answer it records or the refusal
 		return site.SiteOptionalConsentsAccept(t.Context(), &siteapi.SiteOptionalConsentAcceptance{
 			Version: siteapi.LegalDocumentLabel(version),
 		}, siteapi.SiteOptionalConsentsAcceptParams{Key: siteapi.SignupItemKey(key)})
 	}
+	// test writes: giving or withdrawing the consent in account settings is the operation under test: every caller asserts the answer it records or the refusal
 	return site.SiteOptionalConsentsWithdraw(t.Context(), &siteapi.SiteOptionalConsentWithdrawal{
 		Version: siteapi.LegalDocumentLabel(version),
 	}, siteapi.SiteOptionalConsentsWithdrawParams{Key: siteapi.SignupItemKey(key)})

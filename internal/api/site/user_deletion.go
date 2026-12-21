@@ -4,7 +4,6 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/internal/api/auth"
-	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 )
@@ -16,8 +15,8 @@ import (
 // session cookie.
 func (h *Handlers) SiteUserDeleteMe(ctx context.Context) (*siteapi.SiteUserDeleteMeNoContent, error) {
 	a := auth.GetSiteAuth(ctx)
-	if !sessionProof(ctx, "").FreshForDeletionAt(h.Clock()) {
-		return nil, users.ErrIdentityProofRequired
+	if err := sessionProof(ctx, "").RequireFreshForDeletion(h.Clock()); err != nil {
+		return nil, err
 	}
 	if err := h.UserDeletion.Delete(ctx, a.User.ID); err != nil {
 		return nil, err
