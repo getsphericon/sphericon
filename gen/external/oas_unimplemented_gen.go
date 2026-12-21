@@ -408,7 +408,7 @@ func (UnimplementedHandler) ConfirmationsGet(ctx context.Context, params Confirm
 // with `POST /destination-lookups`.
 //
 // GET /confirmations
-func (UnimplementedHandler) ConfirmationsList(ctx context.Context, params ConfirmationsListParams) (r *ConfirmationList, _ error) {
+func (UnimplementedHandler) ConfirmationsList(ctx context.Context, params ConfirmationsListParams) (r *ConfirmationPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -706,7 +706,7 @@ func (UnimplementedHandler) ContactsGet(ctx context.Context, params ContactsGetP
 // List resources, a page at a time.
 //
 // GET /contacts
-func (UnimplementedHandler) ContactsList(ctx context.Context, params ContactsListParams) (r *ContactList, _ error) {
+func (UnimplementedHandler) ContactsList(ctx context.Context, params ContactsListParams) (r *ContactPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -731,10 +731,10 @@ func (UnimplementedHandler) CustomFieldsGet(ctx context.Context, params CustomFi
 
 // CustomFieldsList implements CustomFields_list operation.
 //
-// List the workspace's custom field definitions, newest first, a page at a time.
+// List the workspace's custom field definitions, ascending by id, a page at a time.
 //
 // GET /custom-fields
-func (UnimplementedHandler) CustomFieldsList(ctx context.Context, params CustomFieldsListParams) (r *CustomFieldList, _ error) {
+func (UnimplementedHandler) CustomFieldsList(ctx context.Context, params CustomFieldsListParams) (r *CustomFieldPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -893,7 +893,7 @@ func (UnimplementedHandler) EngagementTrackingGrantsCreate(ctx context.Context, 
 // filter: an address is looked up with `POST /destination-lookups`.
 //
 // GET /engagement-tracking-consents
-func (UnimplementedHandler) EngagementTrackingList(ctx context.Context, params EngagementTrackingListParams) (r *EngagementTrackingConsentList, _ error) {
+func (UnimplementedHandler) EngagementTrackingList(ctx context.Context, params EngagementTrackingListParams) (r *EngagementTrackingConsentPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1446,7 +1446,7 @@ func (UnimplementedHandler) SuppressionsGet(ctx context.Context, params Suppress
 // address filter: an address is looked up with `POST /destination-lookups`.
 //
 // GET /suppressions
-func (UnimplementedHandler) SuppressionsList(ctx context.Context, params SuppressionsListParams) (r *SuppressionList, _ error) {
+func (UnimplementedHandler) SuppressionsList(ctx context.Context, params SuppressionsListParams) (r *SuppressionPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1483,7 +1483,7 @@ func (UnimplementedHandler) TagsList(ctx context.Context, params TagsListParams)
 // List the tags a contact has.
 //
 // GET /contacts/{contactId}/tags
-func (UnimplementedHandler) TagsListForContact(ctx context.Context, params TagsListForContactParams) (r *TagList, _ error) {
+func (UnimplementedHandler) TagsListForContact(ctx context.Context, params TagsListForContactParams) (r *ContactTagPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1777,7 +1777,7 @@ func (UnimplementedHandler) UnsubscribesGet(ctx context.Context, params Unsubscr
 // looked up with `POST /destination-lookups`.
 //
 // GET /unsubscribes
-func (UnimplementedHandler) UnsubscribesList(ctx context.Context, params UnsubscribesListParams) (r *UnsubscribeList, _ error) {
+func (UnimplementedHandler) UnsubscribesList(ctx context.Context, params UnsubscribesListParams) (r *UnsubscribePage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

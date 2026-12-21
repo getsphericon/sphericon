@@ -5281,7 +5281,7 @@ func decodeConfirmationsGetResponse(resp *http.Response) (res *ConfirmationResou
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeConfirmationsListResponse(resp *http.Response) (res *ConfirmationList, _ error) {
+func decodeConfirmationsListResponse(resp *http.Response) (res *ConfirmationPage, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -5297,7 +5297,7 @@ func decodeConfirmationsListResponse(resp *http.Response) (res *ConfirmationList
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ConfirmationList
+			var response ConfirmationPage
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -9435,7 +9435,7 @@ func decodeContactsGetResponse(resp *http.Response) (res *ContactsGetOKHeaders, 
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeContactsListResponse(resp *http.Response) (res *ContactList, _ error) {
+func decodeContactsListResponse(resp *http.Response) (res *ContactPage, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -9451,7 +9451,7 @@ func decodeContactsListResponse(resp *http.Response) (res *ContactList, _ error)
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ContactList
+			var response ContactPage
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -9922,7 +9922,7 @@ func decodeCustomFieldsGetResponse(resp *http.Response) (res *CustomFieldResourc
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeCustomFieldsListResponse(resp *http.Response) (res *CustomFieldList, _ error) {
+func decodeCustomFieldsListResponse(resp *http.Response) (res *CustomFieldPage, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -9938,7 +9938,7 @@ func decodeCustomFieldsListResponse(resp *http.Response) (res *CustomFieldList, 
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response CustomFieldList
+			var response CustomFieldPage
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -11927,7 +11927,7 @@ func decodeEngagementTrackingGrantsCreateResponse(resp *http.Response) (res *Rec
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeEngagementTrackingListResponse(resp *http.Response) (res *EngagementTrackingConsentList, _ error) {
+func decodeEngagementTrackingListResponse(resp *http.Response) (res *EngagementTrackingConsentPage, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -11943,7 +11943,7 @@ func decodeEngagementTrackingListResponse(resp *http.Response) (res *EngagementT
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response EngagementTrackingConsentList
+			var response EngagementTrackingConsentPage
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -20326,7 +20326,7 @@ func decodeSuppressionsGetResponse(resp *http.Response) (res *SuppressionResourc
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeSuppressionsListResponse(resp *http.Response) (res *SuppressionList, _ error) {
+func decodeSuppressionsListResponse(resp *http.Response) (res *SuppressionPage, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -20342,7 +20342,7 @@ func decodeSuppressionsListResponse(resp *http.Response) (res *SuppressionList, 
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response SuppressionList
+			var response SuppressionPage
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -20841,7 +20841,7 @@ func decodeTagsListResponse(resp *http.Response) (res *TagPage, _ error) {
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeTagsListForContactResponse(resp *http.Response) (res *TagList, _ error) {
+func decodeTagsListForContactResponse(resp *http.Response) (res *ContactTagPage, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -20857,7 +20857,7 @@ func decodeTagsListForContactResponse(resp *http.Response) (res *TagList, _ erro
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response TagList
+			var response ContactTagPage
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -25276,7 +25276,7 @@ func decodeUnsubscribesGetResponse(resp *http.Response) (res *UnsubscribeResourc
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeUnsubscribesListResponse(resp *http.Response) (res *UnsubscribeList, _ error) {
+func decodeUnsubscribesListResponse(resp *http.Response) (res *UnsubscribePage, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -25292,7 +25292,7 @@ func decodeUnsubscribesListResponse(resp *http.Response) (res *UnsubscribeList, 
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response UnsubscribeList
+			var response UnsubscribePage
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err

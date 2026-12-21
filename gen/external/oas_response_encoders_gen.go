@@ -1002,7 +1002,7 @@ func encodeConfirmationsGetResponse(response *ConfirmationResource, w http.Respo
 	return nil
 }
 
-func encodeConfirmationsListResponse(response *ConfirmationList, w http.ResponseWriter, span trace.Span) error {
+func encodeConfirmationsListResponse(response *ConfirmationPage, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err
@@ -1650,7 +1650,7 @@ func encodeContactsGetResponse(response *ContactsGetOKHeaders, w http.ResponseWr
 	return nil
 }
 
-func encodeContactsListResponse(response *ContactList, w http.ResponseWriter, span trace.Span) error {
+func encodeContactsListResponse(response *ContactPage, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err
@@ -1747,7 +1747,7 @@ func encodeCustomFieldsGetResponse(response *CustomFieldResourceHeaders, w http.
 	return nil
 }
 
-func encodeCustomFieldsListResponse(response *CustomFieldList, w http.ResponseWriter, span trace.Span) error {
+func encodeCustomFieldsListResponse(response *CustomFieldPage, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err
@@ -2109,7 +2109,7 @@ func encodeEngagementTrackingGrantsCreateResponse(response *RecordedEngagementTr
 	return nil
 }
 
-func encodeEngagementTrackingListResponse(response *EngagementTrackingConsentList, w http.ResponseWriter, span trace.Span) error {
+func encodeEngagementTrackingListResponse(response *EngagementTrackingConsentPage, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err
@@ -3649,7 +3649,7 @@ func encodeSuppressionsGetResponse(response *SuppressionResource, w http.Respons
 	return nil
 }
 
-func encodeSuppressionsListResponse(response *SuppressionList, w http.ResponseWriter, span trace.Span) error {
+func encodeSuppressionsListResponse(response *SuppressionPage, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err
@@ -3718,7 +3718,7 @@ func encodeTagsListResponse(response *TagPage, w http.ResponseWriter, span trace
 	return nil
 }
 
-func encodeTagsListForContactResponse(response *TagList, w http.ResponseWriter, span trace.Span) error {
+func encodeTagsListForContactResponse(response *ContactTagPage, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err
@@ -4525,7 +4525,7 @@ func encodeUnsubscribesGetResponse(response *UnsubscribeResource, w http.Respons
 	return nil
 }
 
-func encodeUnsubscribesListResponse(response *UnsubscribeList, w http.ResponseWriter, span trace.Span) error {
+func encodeUnsubscribesListResponse(response *UnsubscribePage, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err

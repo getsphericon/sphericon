@@ -16084,33 +16084,45 @@ func (s *ConditionTruth) UnmarshalText(data []byte) error {
 	}
 }
 
-// A page of Confirmations. Newest first with the id as the tiebreaker (ADR 0222); it counts no total:
-// follow `nextCursor` until it is null.
-// Ref: #/components/schemas/ConfirmationList
-type ConfirmationList struct {
+// A page of Confirmations, newest first by id, with the exact totals of the list (ADR 0342).
+// Ref: #/components/schemas/ConfirmationPage
+type ConfirmationPage struct {
+	// The items of the page, in the order of the list.
 	Items []ConfirmationResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
 }
 
 // GetItems returns the value of Items.
-func (s *ConfirmationList) GetItems() []ConfirmationResource {
+func (s *ConfirmationPage) GetItems() []ConfirmationResource {
 	return s.Items
 }
 
-// GetNextCursor returns the value of NextCursor.
-func (s *ConfirmationList) GetNextCursor() NilString {
-	return s.NextCursor
+// GetTotalItems returns the value of TotalItems.
+func (s *ConfirmationPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *ConfirmationPage) GetTotalPages() int32 {
+	return s.TotalPages
 }
 
 // SetItems sets the value of Items.
-func (s *ConfirmationList) SetItems(val []ConfirmationResource) {
+func (s *ConfirmationPage) SetItems(val []ConfirmationResource) {
 	s.Items = val
 }
 
-// SetNextCursor sets the value of NextCursor.
-func (s *ConfirmationList) SetNextCursor(val NilString) {
-	s.NextCursor = val
+// SetTotalItems sets the value of TotalItems.
+func (s *ConfirmationPage) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *ConfirmationPage) SetTotalPages(val int32) {
+	s.TotalPages = val
 }
 
 // How a Confirmation was obtained, strongest first: a double opt-in (the person clicked the link), a
@@ -19551,33 +19563,45 @@ func (s *ContactExportVisitor) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
 }
 
-// A page of the Workspace's Contacts, newest first with the id as the tiebreaker (ADR 0222). It counts
-// no total: follow `nextCursor` until it is null.
-// Ref: #/components/schemas/ContactList
-type ContactList struct {
+// A page of the Workspace's Contacts, ascending by id, with the exact totals of the list (ADR 0342).
+// Ref: #/components/schemas/ContactPage
+type ContactPage struct {
+	// The items of the page, in the order of the list.
 	Items []ContactResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
 }
 
 // GetItems returns the value of Items.
-func (s *ContactList) GetItems() []ContactResource {
+func (s *ContactPage) GetItems() []ContactResource {
 	return s.Items
 }
 
-// GetNextCursor returns the value of NextCursor.
-func (s *ContactList) GetNextCursor() NilString {
-	return s.NextCursor
+// GetTotalItems returns the value of TotalItems.
+func (s *ContactPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *ContactPage) GetTotalPages() int32 {
+	return s.TotalPages
 }
 
 // SetItems sets the value of Items.
-func (s *ContactList) SetItems(val []ContactResource) {
+func (s *ContactPage) SetItems(val []ContactResource) {
 	s.Items = val
 }
 
-// SetNextCursor sets the value of NextCursor.
-func (s *ContactList) SetNextCursor(val NilString) {
-	s.NextCursor = val
+// SetTotalItems sets the value of TotalItems.
+func (s *ContactPage) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *ContactPage) SetTotalPages(val int32) {
+	s.TotalPages = val
 }
 
 // Contact resource.
@@ -19814,6 +19838,48 @@ func (s *ContactResourceHeaders) SetLocation(val string) {
 // SetResponse sets the value of Response.
 func (s *ContactResourceHeaders) SetResponse(val ContactResource) {
 	s.Response = val
+}
+
+// A page of the Tags a Contact has, ordered by name, with the exact totals of the Contact's Tags (ADR
+// 0342).
+// Ref: #/components/schemas/ContactTagPage
+type ContactTagPage struct {
+	// The items of the page, in the order of the list.
+	Items []TagResource `json:"items"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *ContactTagPage) GetItems() []TagResource {
+	return s.Items
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *ContactTagPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *ContactTagPage) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *ContactTagPage) SetItems(val []TagResource) {
+	s.Items = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *ContactTagPage) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *ContactTagPage) SetTotalPages(val int32) {
+	s.TotalPages = val
 }
 
 // ContactsDeleteNoContent is response for ContactsDelete operation.
@@ -22087,33 +22153,46 @@ func (s *CustomFieldLeafKind) UnmarshalText(data []byte) error {
 	}
 }
 
-// A page of Custom fields. Newest first with the id as the tiebreaker (ADR 0222); it counts no total:
-// follow `nextCursor` until it is null.
-// Ref: #/components/schemas/CustomFieldList
-type CustomFieldList struct {
+// A page of the Workspace's Custom fields, ascending by id, with the exact totals of the catalogue
+// (ADR 0342).
+// Ref: #/components/schemas/CustomFieldPage
+type CustomFieldPage struct {
+	// The items of the page, in the order of the list.
 	Items []CustomFieldResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
 }
 
 // GetItems returns the value of Items.
-func (s *CustomFieldList) GetItems() []CustomFieldResource {
+func (s *CustomFieldPage) GetItems() []CustomFieldResource {
 	return s.Items
 }
 
-// GetNextCursor returns the value of NextCursor.
-func (s *CustomFieldList) GetNextCursor() NilString {
-	return s.NextCursor
+// GetTotalItems returns the value of TotalItems.
+func (s *CustomFieldPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *CustomFieldPage) GetTotalPages() int32 {
+	return s.TotalPages
 }
 
 // SetItems sets the value of Items.
-func (s *CustomFieldList) SetItems(val []CustomFieldResource) {
+func (s *CustomFieldPage) SetItems(val []CustomFieldResource) {
 	s.Items = val
 }
 
-// SetNextCursor sets the value of NextCursor.
-func (s *CustomFieldList) SetNextCursor(val NilString) {
-	s.NextCursor = val
+// SetTotalItems sets the value of TotalItems.
+func (s *CustomFieldPage) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *CustomFieldPage) SetTotalPages(val int32) {
+	s.TotalPages = val
 }
 
 // Custom field definition: a typed, named Contact attribute (ADR 0006).
@@ -25580,33 +25659,46 @@ func (s *EngagementTrackingConsent) SetUpdatedAt(val NilTimestamp) {
 	s.UpdatedAt = val
 }
 
-// A page of Engagement tracking consents. Newest first with the id as the tiebreaker (ADR 0222); it
-// counts no total: follow `nextCursor` until it is null.
-// Ref: #/components/schemas/EngagementTrackingConsentList
-type EngagementTrackingConsentList struct {
+// A page of Engagement tracking consents, newest first by id, with the exact totals of the list (ADR
+// 0342).
+// Ref: #/components/schemas/EngagementTrackingConsentPage
+type EngagementTrackingConsentPage struct {
+	// The items of the page, in the order of the list.
 	Items []EngagementTrackingConsentResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
 }
 
 // GetItems returns the value of Items.
-func (s *EngagementTrackingConsentList) GetItems() []EngagementTrackingConsentResource {
+func (s *EngagementTrackingConsentPage) GetItems() []EngagementTrackingConsentResource {
 	return s.Items
 }
 
-// GetNextCursor returns the value of NextCursor.
-func (s *EngagementTrackingConsentList) GetNextCursor() NilString {
-	return s.NextCursor
+// GetTotalItems returns the value of TotalItems.
+func (s *EngagementTrackingConsentPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *EngagementTrackingConsentPage) GetTotalPages() int32 {
+	return s.TotalPages
 }
 
 // SetItems sets the value of Items.
-func (s *EngagementTrackingConsentList) SetItems(val []EngagementTrackingConsentResource) {
+func (s *EngagementTrackingConsentPage) SetItems(val []EngagementTrackingConsentResource) {
 	s.Items = val
 }
 
-// SetNextCursor sets the value of NextCursor.
-func (s *EngagementTrackingConsentList) SetNextCursor(val NilString) {
-	s.NextCursor = val
+// SetTotalItems sets the value of TotalItems.
+func (s *EngagementTrackingConsentPage) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *EngagementTrackingConsentPage) SetTotalPages(val int32) {
+	s.TotalPages = val
 }
 
 // An Engagement tracking consent as it is recorded (ADR 0120): the row the lookup and the Workspace's
@@ -62940,33 +63032,46 @@ func (s *SuppressionChannel) UnmarshalText(data []byte) error {
 	}
 }
 
-// A page of Suppressions, the ones that stand. Newest first with the id as the tiebreaker (ADR 0222);
-// it counts no total: follow `nextCursor` until it is null.
-// Ref: #/components/schemas/SuppressionList
-type SuppressionList struct {
+// A page of the Suppressions that stand, newest first by id, with the exact totals of the list (ADR
+// 0342).
+// Ref: #/components/schemas/SuppressionPage
+type SuppressionPage struct {
+	// The items of the page, in the order of the list.
 	Items []SuppressionResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
 }
 
 // GetItems returns the value of Items.
-func (s *SuppressionList) GetItems() []SuppressionResource {
+func (s *SuppressionPage) GetItems() []SuppressionResource {
 	return s.Items
 }
 
-// GetNextCursor returns the value of NextCursor.
-func (s *SuppressionList) GetNextCursor() NilString {
-	return s.NextCursor
+// GetTotalItems returns the value of TotalItems.
+func (s *SuppressionPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *SuppressionPage) GetTotalPages() int32 {
+	return s.TotalPages
 }
 
 // SetItems sets the value of Items.
-func (s *SuppressionList) SetItems(val []SuppressionResource) {
+func (s *SuppressionPage) SetItems(val []SuppressionResource) {
 	s.Items = val
 }
 
-// SetNextCursor sets the value of NextCursor.
-func (s *SuppressionList) SetNextCursor(val NilString) {
-	s.NextCursor = val
+// SetTotalItems sets the value of TotalItems.
+func (s *SuppressionPage) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *SuppressionPage) SetTotalPages(val int32) {
+	s.TotalPages = val
 }
 
 // Why a destination is on the suppression (do-not-send) list. An Unsubscribe is not a suppression: it
@@ -63753,35 +63858,6 @@ func (s *TagLeafKind) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
-}
-
-// A page of the Tags a Contact has. Newest first with the id as the tiebreaker (ADR 0222); it counts
-// no total: follow `nextCursor` until it is null.
-// Ref: #/components/schemas/TagList
-type TagList struct {
-	Items []TagResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
-}
-
-// GetItems returns the value of Items.
-func (s *TagList) GetItems() []TagResource {
-	return s.Items
-}
-
-// GetNextCursor returns the value of NextCursor.
-func (s *TagList) GetNextCursor() NilString {
-	return s.NextCursor
-}
-
-// SetItems sets the value of Items.
-func (s *TagList) SetItems(val []TagResource) {
-	s.Items = val
-}
-
-// SetNextCursor sets the value of NextCursor.
-func (s *TagList) SetNextCursor(val NilString) {
-	s.NextCursor = val
 }
 
 // A page of the Workspace's Tags, ordered by name, with the exact totals of the catalogue (ADR 0342).
@@ -66013,33 +66089,45 @@ func (s *TriggerSourceKind) UnmarshalText(data []byte) error {
 	}
 }
 
-// A page of Unsubscribes. Newest first with the id as the tiebreaker (ADR 0222); it counts no total:
-// follow `nextCursor` until it is null.
-// Ref: #/components/schemas/UnsubscribeList
-type UnsubscribeList struct {
+// A page of Unsubscribes, newest first by id, with the exact totals of the list (ADR 0342).
+// Ref: #/components/schemas/UnsubscribePage
+type UnsubscribePage struct {
+	// The items of the page, in the order of the list.
 	Items []UnsubscribeResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
 }
 
 // GetItems returns the value of Items.
-func (s *UnsubscribeList) GetItems() []UnsubscribeResource {
+func (s *UnsubscribePage) GetItems() []UnsubscribeResource {
 	return s.Items
 }
 
-// GetNextCursor returns the value of NextCursor.
-func (s *UnsubscribeList) GetNextCursor() NilString {
-	return s.NextCursor
+// GetTotalItems returns the value of TotalItems.
+func (s *UnsubscribePage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *UnsubscribePage) GetTotalPages() int32 {
+	return s.TotalPages
 }
 
 // SetItems sets the value of Items.
-func (s *UnsubscribeList) SetItems(val []UnsubscribeResource) {
+func (s *UnsubscribePage) SetItems(val []UnsubscribeResource) {
 	s.Items = val
 }
 
-// SetNextCursor sets the value of NextCursor.
-func (s *UnsubscribeList) SetNextCursor(val NilString) {
-	s.NextCursor = val
+// SetTotalItems sets the value of TotalItems.
+func (s *UnsubscribePage) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *UnsubscribePage) SetTotalPages(val int32) {
+	s.TotalPages = val
 }
 
 // A per-sending-source opt-out of marketing.

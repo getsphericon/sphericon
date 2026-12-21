@@ -53,7 +53,7 @@ import type {
   CapturedMessageList,
   CapturedMessageResource,
   CapturedMessagesListParams,
-  ConfirmationList,
+  ConfirmationPage,
   ConfirmationRequestResult,
   ConfirmationRequestsCreateHeaders,
   ConfirmationResource,
@@ -75,8 +75,9 @@ import type {
   ConnectionsRunOrderImportHeaders,
   ContactConsent,
   ContactExportDocument,
-  ContactList,
+  ContactPage,
   ContactResource,
+  ContactTagPage,
   ContactsBatchUpsertHeaders,
   ContactsCreateHeaders,
   ContactsListParams,
@@ -101,7 +102,7 @@ import type {
   CreateTopicInput,
   CreateUnsubscribeInput,
   CreateWebhookInput,
-  CustomFieldList,
+  CustomFieldPage,
   CustomFieldResource,
   CustomFieldUnreadCount,
   CustomFieldsListParams,
@@ -121,7 +122,7 @@ import type {
   EmailBroadcastsUpdateHeaders,
   EmailSchemaResult,
   EmailsSendHeaders,
-  EngagementTrackingConsentList,
+  EngagementTrackingConsentPage,
   EngagementTrackingConsentResource,
   EngagementTrackingGrantsCreateHeaders,
   EngagementTrackingListParams,
@@ -204,11 +205,10 @@ import type {
   SmsBroadcastsTestSendHeaders,
   SmsBroadcastsUpdateHeaders,
   StoreOrderEventHistory,
-  SuppressionList,
+  SuppressionPage,
   SuppressionResource,
   SuppressionsCreateHeaders,
   SuppressionsListParams,
-  TagList,
   TagPage,
   TagResource,
   TagsApplyHeaders,
@@ -242,7 +242,7 @@ import type {
   TrackingDomainsCreateHeaders,
   TrackingDomainsVerifyHeaders,
   UnsubscribeLiftsCreateHeaders,
-  UnsubscribeList,
+  UnsubscribePage,
   UnsubscribeResource,
   UnsubscribesCreateHeaders,
   UnsubscribesListParams,
@@ -2092,7 +2092,7 @@ export const confirmationsCreate = async (createConfirmationInput: CreateConfirm
 
 
 export type confirmationsListResponse200 = {
-  data: ConfirmationList
+  data: ConfirmationPage
   status: 200
 }
 
@@ -3275,7 +3275,7 @@ export const connectionsSenderOptions = async (connectionId: string,
 
 
 export type contactsListResponse200 = {
-  data: ContactList
+  data: ContactPage
   status: 200
 }
 
@@ -3764,7 +3764,7 @@ export const contactDataExportsCreate = async (contactId: string, options?: Requ
 
 
 export type tagsListForContactResponse200 = {
-  data: TagList
+  data: ContactTagPage
   status: 200
 }
 
@@ -3979,7 +3979,7 @@ export const telegramStartLinksIssue = async (contactId: string,
 
 
 export type customFieldsListResponse200 = {
-  data: CustomFieldList
+  data: CustomFieldPage
   status: 200
 }
 
@@ -4013,7 +4013,7 @@ export const getCustomFieldsListUrl = (params?: CustomFieldsListParams,) => {
 }
 
 /**
- * List the workspace's custom field definitions, newest first, a page at a time
+ * List the workspace's custom field definitions, ascending by id, a page at a time
  */
 export const customFieldsList = async (params?: CustomFieldsListParams, options?: RequestInit): Promise<customFieldsListResponse> => {
 
@@ -4630,7 +4630,7 @@ export const emailSchemaGet = async ( options?: RequestInit): Promise<emailSchem
 
 
 export type engagementTrackingListResponse200 = {
-  data: EngagementTrackingConsentList
+  data: EngagementTrackingConsentPage
   status: 200
 }
 
@@ -7550,7 +7550,7 @@ export const suppressionsCreate = async (createSuppressionInput: CreateSuppressi
 
 
 export type suppressionsListResponse200 = {
-  data: SuppressionList
+  data: SuppressionPage
   status: 200
 }
 
@@ -9076,7 +9076,7 @@ export const unsubscribesCreate = async (createUnsubscribeInput: CreateUnsubscri
 
 
 export type unsubscribesListResponse200 = {
-  data: UnsubscribeList
+  data: UnsubscribePage
   status: 200
 }
 

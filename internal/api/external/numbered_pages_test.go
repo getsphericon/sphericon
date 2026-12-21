@@ -70,13 +70,62 @@ func TestExternalListsPageByNumberWithNoRowSkippedOrRepeated(t *testing.T) {
 		}, func(it externalapi.TagResource) externalapi.EntityID { return it.ID },
 			fixtures.SxCursorTagAID, fixtures.SxCursorTagBID, fixtures.SxCursorTagCID)
 	})
+	t.Run("Contacts", func(t *testing.T) {
+		c := sxCursor(t, env, apitokens.ScopeContactsRead)
+		assertPagedByNumber(t, func(page, pageSize int32) (*externalapi.ContactPage, error) {
+			return c.ContactsList(t.Context(), externalapi.ContactsListParams{Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(pageSize)})
+		}, func(it externalapi.ContactResource) externalapi.EntityID { return it.ID },
+			fixtures.SxCursorContactAID, fixtures.SxCursorContactBID, fixtures.SxCursorContactCID)
+	})
+	t.Run("Tags of a Contact", func(t *testing.T) {
+		c := sxCursor(t, env, apitokens.ScopeContactsRead)
+		assertPagedByNumber(t, func(page, pageSize int32) (*externalapi.ContactTagPage, error) {
+			return c.TagsListForContact(t.Context(), externalapi.TagsListForContactParams{ContactID: entityIDString(fixtures.SxCursorContactAID), Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(pageSize)})
+		}, func(it externalapi.TagResource) externalapi.EntityID { return it.ID },
+			fixtures.SxCursorTagAID, fixtures.SxCursorTagBID)
+	})
+	t.Run("Custom fields", func(t *testing.T) {
+		c := sxCursor(t, env, apitokens.ScopeCustomFieldsRead)
+		assertPagedByNumber(t, func(page, pageSize int32) (*externalapi.CustomFieldPage, error) {
+			return c.CustomFieldsList(t.Context(), externalapi.CustomFieldsListParams{Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(pageSize)})
+		}, func(it externalapi.CustomFieldResource) externalapi.EntityID { return it.ID },
+			fixtures.SxCursorFieldAID, fixtures.SxCursorFieldBID)
+	})
+	t.Run("Suppressions", func(t *testing.T) {
+		c := sxCursor(t, env, apitokens.ScopeContactsRead)
+		assertPagedByNumber(t, func(page, pageSize int32) (*externalapi.SuppressionPage, error) {
+			return c.SuppressionsList(t.Context(), externalapi.SuppressionsListParams{Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(pageSize)})
+		}, func(it externalapi.SuppressionResource) externalapi.EntityID { return it.ID },
+			fixtures.SxCursorSuppressionCID, fixtures.SxCursorSuppressionBID, fixtures.SxCursorSuppressionAID)
+	})
+	t.Run("Unsubscribes", func(t *testing.T) {
+		c := sxCursor(t, env, apitokens.ScopeContactsRead)
+		assertPagedByNumber(t, func(page, pageSize int32) (*externalapi.UnsubscribePage, error) {
+			return c.UnsubscribesList(t.Context(), externalapi.UnsubscribesListParams{Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(pageSize)})
+		}, func(it externalapi.UnsubscribeResource) externalapi.EntityID { return it.ID },
+			fixtures.SxCursorUnsubscribeCID, fixtures.SxCursorUnsubscribeBID, fixtures.SxCursorUnsubscribeAID)
+	})
+	t.Run("Confirmations", func(t *testing.T) {
+		c := sxCursor(t, env, apitokens.ScopeContactsRead)
+		assertPagedByNumber(t, func(page, pageSize int32) (*externalapi.ConfirmationPage, error) {
+			return c.ConfirmationsList(t.Context(), externalapi.ConfirmationsListParams{Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(pageSize)})
+		}, func(it externalapi.ConfirmationResource) externalapi.EntityID { return it.ID },
+			fixtures.SxCursorConfirmationCID, fixtures.SxCursorConfirmationBID, fixtures.SxCursorConfirmationAID)
+	})
+	t.Run("Engagement tracking consents", func(t *testing.T) {
+		c := sxCursor(t, env, apitokens.ScopeContactsRead)
+		assertPagedByNumber(t, func(page, pageSize int32) (*externalapi.EngagementTrackingConsentPage, error) {
+			return c.EngagementTrackingList(t.Context(), externalapi.EngagementTrackingListParams{Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(pageSize)})
+		}, func(it externalapi.EngagementTrackingConsentResource) externalapi.EntityID { return it.ID },
+			fixtures.SxCursorTrackingCID, fixtures.SxCursorTrackingBID, fixtures.SxCursorTrackingAID)
+	})
 }
 
 // A page or a page size the contract bounds is refused with a field error, never answered with
 // another page (ADR 0342).
 func TestExternalListsRefuseAPageOutOfBounds(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsRead)
+	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeCustomFieldsRead)
 
 	_, err := c.TagsList(t.Context(), externalapi.TagsListParams{PageSize: externalapi.NewOptInt32(101)})
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
@@ -84,4 +133,42 @@ func TestExternalListsRefuseAPageOutOfBounds(t *testing.T) {
 	_, err = c.TagsList(t.Context(), externalapi.TagsListParams{Page: externalapi.NewOptInt32(0)})
 	refused = testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.NotEmpty(t, refused.Errors, "a field error names the page")
+
+	for name, list := range map[string]func(page, pageSize externalapi.OptInt32) error{
+		"Contacts": func(page, pageSize externalapi.OptInt32) error {
+			_, err := c.ContactsList(t.Context(), externalapi.ContactsListParams{Page: page, PageSize: pageSize})
+			return err
+		},
+		"Tags of a Contact": func(page, pageSize externalapi.OptInt32) error {
+			_, err := c.TagsListForContact(t.Context(), externalapi.TagsListForContactParams{ContactID: entityIDString(fixtures.ContactAliceID), Page: page, PageSize: pageSize})
+			return err
+		},
+		"Custom fields": func(page, pageSize externalapi.OptInt32) error {
+			_, err := c.CustomFieldsList(t.Context(), externalapi.CustomFieldsListParams{Page: page, PageSize: pageSize})
+			return err
+		},
+		"Suppressions": func(page, pageSize externalapi.OptInt32) error {
+			_, err := c.SuppressionsList(t.Context(), externalapi.SuppressionsListParams{Page: page, PageSize: pageSize})
+			return err
+		},
+		"Unsubscribes": func(page, pageSize externalapi.OptInt32) error {
+			_, err := c.UnsubscribesList(t.Context(), externalapi.UnsubscribesListParams{Page: page, PageSize: pageSize})
+			return err
+		},
+		"Confirmations": func(page, pageSize externalapi.OptInt32) error {
+			_, err := c.ConfirmationsList(t.Context(), externalapi.ConfirmationsListParams{Page: page, PageSize: pageSize})
+			return err
+		},
+		"Engagement tracking consents": func(page, pageSize externalapi.OptInt32) error {
+			_, err := c.EngagementTrackingList(t.Context(), externalapi.EngagementTrackingListParams{Page: page, PageSize: pageSize})
+			return err
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			refused := testhelper.ExternalRefusal(t, list(externalapi.OptInt32{}, externalapi.NewOptInt32(101)), http.StatusBadRequest)
+			assert.NotEmpty(t, refused.Errors, "a field error names the page size")
+			refused = testhelper.ExternalRefusal(t, list(externalapi.NewOptInt32(0), externalapi.OptInt32{}), http.StatusBadRequest)
+			assert.NotEmpty(t, refused.Errors, "a field error names the page")
+		})
+	}
 }

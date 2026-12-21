@@ -81,13 +81,6 @@ func TestExternalListsPageByCursorWithNoRowSkippedOrRepeated(t *testing.T) {
 		}, func(it externalapi.CapturedMessageSummary) externalapi.EntityID { return it.ID },
 			fixtures.SxCursorCapturedBID, fixtures.SxCursorCapturedAID)
 	})
-	t.Run("Tags of a Contact", func(t *testing.T) {
-		c := sxCursor(t, env, apitokens.ScopeContactsRead)
-		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.TagList, error) {
-			return c.TagsListForContact(t.Context(), externalapi.TagsListForContactParams{ContactID: entityIDString(fixtures.SxCursorContactAID), Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
-		}, func(it externalapi.TagResource) externalapi.EntityID { return it.ID },
-			fixtures.SxCursorTagBID, fixtures.SxCursorTagAID)
-	})
 	t.Run("Integrations", func(t *testing.T) {
 		c := sxCursor(t, env, apitokens.ScopeIntegrationsRead)
 		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.IntegrationList, error) {
@@ -108,13 +101,6 @@ func TestExternalListsPageByCursorWithNoRowSkippedOrRepeated(t *testing.T) {
 			return c.RuleFiringsList(t.Context(), externalapi.RuleFiringsListParams{RuleID: entityIDString(fixtures.SxCursorRuleAID), Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
 		}, func(it externalapi.RuleFiringResource) externalapi.EntityID { return it.ID },
 			fixtures.SxCursorFiringBID, fixtures.SxCursorFiringAID)
-	})
-	t.Run("Custom fields", func(t *testing.T) {
-		c := sxCursor(t, env, apitokens.ScopeCustomFieldsRead)
-		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.CustomFieldList, error) {
-			return c.CustomFieldsList(t.Context(), externalapi.CustomFieldsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
-		}, func(it externalapi.CustomFieldResource) externalapi.EntityID { return it.ID },
-			fixtures.SxCursorFieldBID, fixtures.SxCursorFieldAID)
 	})
 	t.Run("Segments", func(t *testing.T) {
 		c := sxCursor(t, env, apitokens.ScopeSegmentsRead)

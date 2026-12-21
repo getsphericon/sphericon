@@ -4,7 +4,9 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/internal/api/external/resources"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 
@@ -13,13 +15,14 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 )
 
-func (h *Handlers) ContactsList(ctx context.Context, params externalapi.ContactsListParams) (*externalapi.ContactList, error) {
-	page, err := h.Contacts.Page(ctx, auth.TokenScoped(ctx), inputs.ContactsPage(params))
+func (h *Handlers) ContactsList(ctx context.Context, params externalapi.ContactsListParams) (*externalapi.ContactPage, error) {
+	// The module's one list of Contacts, ascending by id, the one /site reads, with no filter.
+	page, err := h.Contacts.List(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize), contacts.Filter{})
 	if err != nil {
 		return nil, err
 	}
 
-	return mapper.ContactList(page), nil
+	return mapper.ContactPage(page), nil
 }
 
 func (h *Handlers) ContactsCreate(ctx context.Context, req *externalapi.CreateContactInput, _ externalapi.ContactsCreateParams) (*externalapi.ContactResourceHeaders, error) {

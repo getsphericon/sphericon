@@ -34,9 +34,9 @@ model SuppressionResource {
   createdAt: Timestamp;
 }
 
-/** A page of Suppressions, the ones that stand. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null. */
-@example(#{ items: #[EXAMPLE_SUPPRESSION], nextCursor: null })
-model SuppressionList is CursorPage<SuppressionResource>;
+/** A page of the Suppressions that stand, newest first by id, with the exact totals of the list (ADR 0342) */
+@example(#{ items: #[EXAMPLE_SUPPRESSION], totalItems: 1, totalPages: 1 })
+model SuppressionPage is NumberedPage<SuppressionResource>;
 
 /** Request body for suppressing a destination */
 @example(#{ channel: SuppressionChannel.email, destination: "ann@example.com" })
@@ -71,9 +71,9 @@ model UnsubscribeResource {
   createdAt: Timestamp;
 }
 
-/** A page of Unsubscribes. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null. */
-@example(#{ items: #[EXAMPLE_UNSUBSCRIBE], nextCursor: null })
-model UnsubscribeList is CursorPage<UnsubscribeResource>;
+/** A page of Unsubscribes, newest first by id, with the exact totals of the list (ADR 0342) */
+@example(#{ items: #[EXAMPLE_UNSUBSCRIBE], totalItems: 1, totalPages: 1 })
+model UnsubscribePage is NumberedPage<UnsubscribeResource>;
 
 /** Request body for recording an unsubscribe */
 @example(#{
@@ -131,9 +131,9 @@ model ConfirmationResource {
   createdAt: Timestamp;
 }
 
-/** A page of Confirmations. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null. */
-@example(#{ items: #[EXAMPLE_CONFIRMATION], nextCursor: null })
-model ConfirmationList is CursorPage<ConfirmationResource>;
+/** A page of Confirmations, newest first by id, with the exact totals of the list (ADR 0342) */
+@example(#{ items: #[EXAMPLE_CONFIRMATION], totalItems: 1, totalPages: 1 })
+model ConfirmationPage is NumberedPage<ConfirmationResource>;
 
 /** The evidence of consent collected outside sphericon (ADR 0077), with when the person gave it (ADR 0154) */
 model ImportedConsentEvidence {
@@ -194,8 +194,8 @@ namespace Suppressions {
   @autoRoute
   op list(
     ...ResourceCollectionParameters<SuppressionResource>,
-    ...CursorQuery,
-  ): RateLimited<SuppressionList> | ApiProblem;
+    ...NumberedQuery,
+  ): RateLimited<SuppressionPage> | ApiProblem;
 
   /** Read a Suppression that stands by its id, the one a create answered */
   @get
@@ -260,8 +260,8 @@ namespace Unsubscribes {
   @autoRoute
   op list(
     ...ResourceCollectionParameters<UnsubscribeResource>,
-    ...CursorQuery,
-  ): RateLimited<UnsubscribeList> | ApiProblem;
+    ...NumberedQuery,
+  ): RateLimited<UnsubscribePage> | ApiProblem;
 
   /** Read an Unsubscribe by its id, the one a create answered */
   @get
@@ -348,8 +348,8 @@ namespace Confirmations {
   @autoRoute
   op list(
     ...ResourceCollectionParameters<ConfirmationResource>,
-    ...CursorQuery,
-  ): RateLimited<ConfirmationList> | ApiProblem;
+    ...NumberedQuery,
+  ): RateLimited<ConfirmationPage> | ApiProblem;
 
   /** Read a Confirmation by its id, the one a create answered */
   @get
@@ -455,10 +455,10 @@ model EngagementTrackingConsentResource {
   updatedAt: Timestamp;
 }
 
-/** A page of Engagement tracking consents. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null. */
-@example(#{ items: #[EXAMPLE_TRACKING_RESOURCE], nextCursor: null })
-model EngagementTrackingConsentList
-  is CursorPage<EngagementTrackingConsentResource>;
+/** A page of Engagement tracking consents, newest first by id, with the exact totals of the list (ADR 0342) */
+@example(#{ items: #[EXAMPLE_TRACKING_RESOURCE], totalItems: 1, totalPages: 1 })
+model EngagementTrackingConsentPage
+  is NumberedPage<EngagementTrackingConsentResource>;
 
 /** The answer to recording an Engagement tracking consent: what became of the observation and the consent that stands after it, with the id the consent is read by */
 @example(#{
@@ -523,8 +523,8 @@ namespace EngagementTracking {
   @list
   @get
   @requiresScopes(#[ApiTokenScope.contactsRead])
-  op list(...CursorQuery):
-    | RateLimited<EngagementTrackingConsentList>
+  op list(...NumberedQuery):
+    | RateLimited<EngagementTrackingConsentPage>
     | ApiProblem;
 
   /** Read an Engagement tracking consent by its id, the one a create answered */

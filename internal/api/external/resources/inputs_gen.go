@@ -408,12 +408,6 @@ func (c *InputsImpl) ContactUpsert(source external.UpsertContactInput) contacts.
 	contactsUpsertInput.VouchedKeys = theAPIVouches(source)
 	return contactsUpsertInput
 }
-func (c *InputsImpl) ContactsPage(source external.ContactsListParams) contacts.PageInput {
-	var contactsPageInput contacts.PageInput
-	contactsPageInput.Cursor = stringIn(source.Cursor)
-	contactsPageInput.Limit = limitIn(source.Limit)
-	return contactsPageInput
-}
 func (c *InputsImpl) CustomFieldType(source external.CustomFieldType) customfieldtype.Type {
 	var customfieldtypeType customfieldtype.Type
 	switch source {

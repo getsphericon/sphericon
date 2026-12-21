@@ -1151,28 +1151,11 @@ func (f Filter) Where() []predicate.Contact {
 	return out
 }
 
-// List returns one page of the Workspace's Contacts, ascending by id, narrowed by f.
+// List returns one page of the Workspace's Contacts, ascending by id, narrowed by f: the one list /site
+// and /api both read (ADR 0342).
 func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, f Filter) (pagination.Page[*ent.Contact], error) {
 	q := s.Contact().Query().WithTags(func(q *ent.TagQuery) { q.Order(ent.Asc(tag.FieldName)) }).Where(f.Where()...)
 	return pagination.List(ctx, p, q.Order(ent.Asc(contact.FieldID)))
-}
-
-// PageInput names a page of the Workspace's Contacts read newest first: the cursor the page
-// before handed out, empty for the first, and the most Contacts on the page, the contract's
-// default page size when below 1.
-type PageInput struct {
-	Cursor string
-	Limit  int
-}
-
-// Page returns one page of the Workspace's Contacts with their Tags, newest first with the id as
-// the tiebreaker (ADR 0222): a keyset read after the cursor, so a page costs the same however
-// deep it is, and counts no total. A cursor no page handed out is pagination.ErrBadCursor.
-func (m *Module) Page(ctx context.Context, s *ent.Scoped, in PageInput) (pagination.NewestPage[*ent.Contact], error) {
-	return pagination.ReadNewest(ctx,
-		s.Contact().Query().WithTags(func(q *ent.TagQuery) { q.Order(ent.Asc(tag.FieldName)) }),
-		pagination.NewestParams{Cursor: in.Cursor, Limit: in.Limit},
-		func(c *ent.Contact) pagination.Newest { return pagination.NewestOf(c.CreatedAt, c.ID) })
 }
 
 // Listed is a Contact as the console's list shows it: with its State on each Channel (ADR 0213).

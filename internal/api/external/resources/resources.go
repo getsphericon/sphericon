@@ -1402,8 +1402,7 @@ type Converter interface {
 	// page of resources (Page.Map).
 	// A list read newest first (ADR 0222) is the module's pagination.NewestPage, its Next the
 	// nextCursor, null on the last page.
-	// goverter:map Next NextCursor | omitEmpty
-	ContactList(source pagination.NewestPage[*ent.Contact]) *externalapi.ContactList
+	ContactPage(source pagination.Page[*ent.Contact]) *externalapi.ContactPage
 	// goverter:map Next NextCursor | omitEmpty
 	SegmentList(source pagination.NewestPage[*ent.Segment]) (*externalapi.SegmentList, error)
 	// goverter:map Next NextCursor | omitEmpty
@@ -1425,21 +1424,15 @@ type Converter interface {
 	RuleFiringList(source pagination.NewestPage[*ent.RuleFiring]) *externalapi.RuleFiringList
 	// goverter:map Next NextCursor | omitEmpty
 	CapturedMessageList(source pagination.NewestPage[*ent.CapturedMessage]) *externalapi.CapturedMessageList
-	// goverter:map Next NextCursor | omitEmpty
-	TagList(source pagination.NewestPage[*ent.Tag]) *externalapi.TagList
 	// A list read by number (ADR 0342) is the module's pagination.Page, which maps whole: the
 	// items and the totals share their names with the named NumberedPage of the resource.
 	TagPage(source pagination.Page[*ent.Tag]) *externalapi.TagPage
-	// goverter:map Next NextCursor | omitEmpty
-	SuppressionList(source pagination.NewestPage[*ent.Suppression]) *externalapi.SuppressionList
-	// goverter:map Next NextCursor | omitEmpty
-	UnsubscribeList(source pagination.NewestPage[*ent.Unsubscribe]) *externalapi.UnsubscribeList
-	// goverter:map Next NextCursor | omitEmpty
-	ConfirmationList(source pagination.NewestPage[*ent.Confirmation]) *externalapi.ConfirmationList
-	// goverter:map Next NextCursor | omitEmpty
-	EngagementTrackingConsentList(source pagination.NewestPage[*ent.EngagementTrackingConsent]) *externalapi.EngagementTrackingConsentList
-	// goverter:map Next NextCursor | omitEmpty
-	CustomFieldList(source pagination.NewestPage[*ent.CustomField]) *externalapi.CustomFieldList
+	ContactTagPage(source pagination.Page[*ent.Tag]) *externalapi.ContactTagPage
+	SuppressionPage(source pagination.Page[*ent.Suppression]) *externalapi.SuppressionPage
+	UnsubscribePage(source pagination.Page[*ent.Unsubscribe]) *externalapi.UnsubscribePage
+	ConfirmationPage(source pagination.Page[*ent.Confirmation]) *externalapi.ConfirmationPage
+	EngagementTrackingConsentPage(source pagination.Page[*ent.EngagementTrackingConsent]) *externalapi.EngagementTrackingConsentPage
+	CustomFieldPage(source pagination.Page[*ent.CustomField]) *externalapi.CustomFieldPage
 	EventActionList(source pagination.Page[string]) *externalapi.EventActionList
 	// goverter:map Next NextCursor | omitEmpty
 	// goverter:skipCopySameType
