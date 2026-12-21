@@ -563,6 +563,7 @@ type Converter interface {
 
 	AttentionItemsToResources(source []needsattentionreport.Item) []externalapi.AttentionItem
 	AttentionListPage(source pagination.Page[needsattentionreport.Item]) *externalapi.AttentionList
+	// goverter:useEmptyOnNil:slice no
 	// goverter:map Subject Object
 	AttentionItemToResource(source needsattentionreport.Item) externalapi.AttentionItem
 	// The rate behind a deliverability warning and the hard bounces behind a held Broadcast, the facts
@@ -1462,6 +1463,9 @@ type Converter interface {
 	// goverter:map Complained ComplainedCount
 	// goverter:map Unconfirmed UnconfirmedCount
 	MailboxProviderFiguresToResource(source mailboxproviders.Figures) externalapi.MailboxProviderFigures
+	// A report off email answers null, not an empty list (the contract's `mailboxProviders` is `| null`).
+	// goverter:useEmptyOnNil:slice no
+	MailboxProvidersToResources(source []mailboxproviders.Figures) []externalapi.MailboxProviderFigures
 	MailboxProviderRateToResource(source mailboxproviders.Rate) externalapi.RateTriple
 	// goverter:enum:transform value
 	MailboxProviderToResource(source mailboxproviders.Provider) externalapi.MailboxProvider
