@@ -49,6 +49,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	"github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	"github.com/getsphericon/sphericon/internal/usecase/imageupload"
+	"github.com/getsphericon/sphericon/internal/usecase/topicreading"
 	"github.com/getsphericon/sphericon/internal/usecase/userdeletion"
 )
 
@@ -124,6 +125,8 @@ type Deps struct {
 	Analytics *analyticsreport.UseCase
 	// EventLog lists the Event log, each Event with what its row names.
 	EventLog *eventlog.UseCase
+	// TopicReading lists Topics with their Automations and Broadcasts (ADR 0276).
+	TopicReading *topicreading.UseCase
 	// Sessions issues the session cookie on login (ADR 0020). The composition
 	// root (server.New) builds it from the instance secret and SPHERICON_SESSION_TTL.
 	Sessions *auth.Sessions
