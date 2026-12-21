@@ -58,6 +58,8 @@ export const getSiteDataSourcesListUrl = (workspaceId: string,) => {
 
 /**
  * Read the summaries of configured services in the Workspace.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteDataSourcesList = async (workspaceId: string, options?: RequestInit): Promise<SiteDataSourceSummary[]> => {
 
@@ -121,7 +123,11 @@ export type SiteDataSourcesListQueryResult = NonNullable<Awaited<ReturnType<type
 export type SiteDataSourcesListQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Read the summaries of configured services in the Workspace. */
+/**
+ * Read the summaries of configured services in the Workspace.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteDataSourcesList<TData = Awaited<ReturnType<typeof siteDataSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteDataSourcesList>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -132,7 +138,11 @@ export function useSiteDataSourcesList<TData = Awaited<ReturnType<typeof siteDat
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteDataSourcesList>>, TError> }
-/** Read the summaries of configured services in the Workspace. */
+/**
+ * Read the summaries of configured services in the Workspace.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteDataSourcesList<TData = Awaited<ReturnType<typeof siteDataSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteDataSourcesList>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -143,12 +153,20 @@ export function useSiteDataSourcesList<TData = Awaited<ReturnType<typeof siteDat
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteDataSourcesList>>, TError> }
-/** Read the summaries of configured services in the Workspace. */
+/**
+ * Read the summaries of configured services in the Workspace.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteDataSourcesList<TData = Awaited<ReturnType<typeof siteDataSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteDataSourcesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteDataSourcesList>>, TError> }
-/** Read the summaries of configured services in the Workspace. */
+/**
+ * Read the summaries of configured services in the Workspace.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteDataSourcesList<TData = Awaited<ReturnType<typeof siteDataSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteDataSourcesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
@@ -188,22 +206,38 @@ export type SiteDataSourcesListSuspenseQueryResult = NonNullable<Awaited<ReturnT
 export type SiteDataSourcesListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Read the summaries of configured services in the Workspace. */
+/**
+ * Read the summaries of configured services in the Workspace.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteDataSourcesListSuspense<TData = Awaited<ReturnType<typeof siteDataSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteDataSourcesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteDataSourcesList>>, TError> }
-/** Read the summaries of configured services in the Workspace. */
+/**
+ * Read the summaries of configured services in the Workspace.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteDataSourcesListSuspense<TData = Awaited<ReturnType<typeof siteDataSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteDataSourcesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteDataSourcesList>>, TError> }
-/** Read the summaries of configured services in the Workspace. */
+/**
+ * Read the summaries of configured services in the Workspace.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteDataSourcesListSuspense<TData = Awaited<ReturnType<typeof siteDataSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteDataSourcesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteDataSourcesList>>, TError> }
-/** Read the summaries of configured services in the Workspace. */
+/**
+ * Read the summaries of configured services in the Workspace.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteDataSourcesListSuspense<TData = Awaited<ReturnType<typeof siteDataSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteDataSourcesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient

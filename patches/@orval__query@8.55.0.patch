@@ -1,5 +1,5 @@
 diff --git a/dist/index.mjs b/dist/index.mjs
-index d41206034111b872586d911a80f44204576c3548..dd6747c350c71d0d887f30fb969bcf016fee0fe2 100644
+index b036151eb6cb0d3699d59add55bfd560d442b4bd..534b8a5c8f04f65a413f903cc77de89705248f7e 100644
 --- a/dist/index.mjs
 +++ b/dist/index.mjs
 @@ -2200,7 +2200,7 @@ ${hookOptions}

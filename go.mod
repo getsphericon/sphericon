@@ -45,7 +45,7 @@ require (
 	github.com/mjl-/mox v0.0.17
 	github.com/modelcontextprotocol/go-sdk v1.9.1
 	github.com/mokevnin/dbcleaner/v2 v2.0.0
-	github.com/monperrus/crawler-user-agents v1.97.0
+	github.com/monperrus/crawler-user-agents v1.98.0
 	github.com/nicksnyder/go-i18n/v2 v2.7.0
 	github.com/nyaruka/phonenumbers v1.8.1
 	github.com/ogen-go/ogen v1.27.0

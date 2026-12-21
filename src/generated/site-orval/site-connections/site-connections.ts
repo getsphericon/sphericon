@@ -197,6 +197,8 @@ export const useSiteConnectionsPreviewSenderOptions = <TError = globalThis.Error
 
 /**
  * List the Workspace's Connections.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteConnectionsList = async (workspaceId: string, options?: RequestInit): Promise<ConnectionResource[]> => {
 
@@ -260,7 +262,11 @@ export type SiteConnectionsListQueryResult = NonNullable<Awaited<ReturnType<type
 export type SiteConnectionsListQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List the Workspace's Connections. */
+/**
+ * List the Workspace's Connections.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsList<TData = Awaited<ReturnType<typeof siteConnectionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsList>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -271,7 +277,11 @@ export function useSiteConnectionsList<TData = Awaited<ReturnType<typeof siteCon
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsList>>, TError> }
-/** List the Workspace's Connections. */
+/**
+ * List the Workspace's Connections.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsList<TData = Awaited<ReturnType<typeof siteConnectionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsList>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -282,12 +292,20 @@ export function useSiteConnectionsList<TData = Awaited<ReturnType<typeof siteCon
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsList>>, TError> }
-/** List the Workspace's Connections. */
+/**
+ * List the Workspace's Connections.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsList<TData = Awaited<ReturnType<typeof siteConnectionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsList>>, TError> }
-/** List the Workspace's Connections. */
+/**
+ * List the Workspace's Connections.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsList<TData = Awaited<ReturnType<typeof siteConnectionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
@@ -327,22 +345,38 @@ export type SiteConnectionsListSuspenseQueryResult = NonNullable<Awaited<ReturnT
 export type SiteConnectionsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List the Workspace's Connections. */
+/**
+ * List the Workspace's Connections.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsListSuspense<TData = Awaited<ReturnType<typeof siteConnectionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsList>>, TError> }
-/** List the Workspace's Connections. */
+/**
+ * List the Workspace's Connections.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsListSuspense<TData = Awaited<ReturnType<typeof siteConnectionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsList>>, TError> }
-/** List the Workspace's Connections. */
+/**
+ * List the Workspace's Connections.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsListSuspense<TData = Awaited<ReturnType<typeof siteConnectionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsList>>, TError> }
-/** List the Workspace's Connections. */
+/**
+ * List the Workspace's Connections.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsListSuspense<TData = Awaited<ReturnType<typeof siteConnectionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
@@ -370,6 +404,8 @@ export const getSiteConnectionsCreateUrl = (workspaceId: string,) => {
 
 /**
  * Save an account's authorization, with its first sender when the request names one. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save. The account and its sender are saved in one write, together or not at all. An account of a Provider that sends is saved with its first sender, and one that sends nothing (a store, an event source) takes none.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteConnectionsCreate = async (workspaceId: string,
     siteCreateConnectionInput: SiteCreateConnectionInput, options?: RequestInit): Promise<ConnectionResource> => {
@@ -436,7 +472,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteConnectionsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsCreate>>>
     export type SiteConnectionsCreateMutationBody = SiteCreateConnectionInput
     export type SiteConnectionsCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteConnectionsCreateMutationVariables = {workspaceId: string;data: SiteCreateConnectionInput}
+    export type SiteConnectionsCreateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: SiteCreateConnectionInput}
 
     /** Save an account's authorization, with its first sender when the request names one. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save. The account and its sender are saved in one write, together or not at all. An account of a Provider that sends is saved with its first sender, and one that sends nothing (a store, an event source) takes none. */
 export const useSiteConnectionsCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -460,6 +501,8 @@ export const useSiteConnectionsCreate = <TError = globalThis.Error & { info?: Si
 
 /**
  * Read a Connection's metadata.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteConnectionsGet = async (workspaceId: string,
     connectionId: string, options?: RequestInit): Promise<ConnectionDetails> => {
@@ -526,7 +569,11 @@ export type SiteConnectionsGetQueryResult = NonNullable<Awaited<ReturnType<typeo
 export type SiteConnectionsGetQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Read a Connection's metadata. */
+/**
+ * Read a Connection's metadata.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsGet<TData = Awaited<ReturnType<typeof siteConnectionsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGet>>, TError, TData>> & Pick<
@@ -538,7 +585,11 @@ export function useSiteConnectionsGet<TData = Awaited<ReturnType<typeof siteConn
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGet>>, TError> }
-/** Read a Connection's metadata. */
+/**
+ * Read a Connection's metadata.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsGet<TData = Awaited<ReturnType<typeof siteConnectionsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGet>>, TError, TData>> & Pick<
@@ -550,13 +601,21 @@ export function useSiteConnectionsGet<TData = Awaited<ReturnType<typeof siteConn
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGet>>, TError> }
-/** Read a Connection's metadata. */
+/**
+ * Read a Connection's metadata.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsGet<TData = Awaited<ReturnType<typeof siteConnectionsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGet>>, TError> }
-/** Read a Connection's metadata. */
+/**
+ * Read a Connection's metadata.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsGet<TData = Awaited<ReturnType<typeof siteConnectionsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGet>>, TError, TData>>, fetch?: RequestInit}
@@ -598,25 +657,41 @@ export type SiteConnectionsGetSuspenseQueryResult = NonNullable<Awaited<ReturnTy
 export type SiteConnectionsGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Read a Connection's metadata. */
+/**
+ * Read a Connection's metadata.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsGetSuspense<TData = Awaited<ReturnType<typeof siteConnectionsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGet>>, TError> }
-/** Read a Connection's metadata. */
+/**
+ * Read a Connection's metadata.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsGetSuspense<TData = Awaited<ReturnType<typeof siteConnectionsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGet>>, TError> }
-/** Read a Connection's metadata. */
+/**
+ * Read a Connection's metadata.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsGetSuspense<TData = Awaited<ReturnType<typeof siteConnectionsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGet>>, TError> }
-/** Read a Connection's metadata. */
+/**
+ * Read a Connection's metadata.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsGetSuspense<TData = Awaited<ReturnType<typeof siteConnectionsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGet>>, TError, TData>>, fetch?: RequestInit}
@@ -646,6 +721,8 @@ export const getSiteConnectionsUpdateUrl = (workspaceId: string,
 
 /**
  * Update a Connection. New credentials are checked with the Provider like a new account's: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteConnectionsUpdate = async (workspaceId: string,
     connectionId: string,
@@ -713,7 +790,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteConnectionsUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsUpdate>>>
     export type SiteConnectionsUpdateMutationBody = SiteUpdateConnectionInput
     export type SiteConnectionsUpdateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteConnectionsUpdateMutationVariables = {workspaceId: string;connectionId: string;data: SiteUpdateConnectionInput}
+    export type SiteConnectionsUpdateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;connectionId: string;data: SiteUpdateConnectionInput}
 
     /** Update a Connection. New credentials are checked with the Provider like a new account's: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked. */
 export const useSiteConnectionsUpdate = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -737,6 +819,8 @@ export const useSiteConnectionsUpdate = <TError = globalThis.Error & { info?: Si
 
 /**
  * Remove an unused Connection and its authorization.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteConnectionsDelete = async (workspaceId: string,
     connectionId: string, options?: RequestInit): Promise<void> => {
@@ -803,7 +887,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteConnectionsDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsDelete>>>
 
     export type SiteConnectionsDeleteMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteConnectionsDeleteMutationVariables = {workspaceId: string;connectionId: string}
+    export type SiteConnectionsDeleteMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;connectionId: string}
 
     /** Remove an unused Connection and its authorization. */
 export const useSiteConnectionsDelete = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -827,6 +916,8 @@ export const useSiteConnectionsDelete = <TError = globalThis.Error & { info?: Si
 
 /**
  * Revoke the Provider authorization for a Connection after releasing its live subscription.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteConnectionsDeleteAuthorization = async (workspaceId: string,
     connectionId: string, options?: RequestInit): Promise<void> => {
@@ -893,7 +984,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteConnectionsDeleteAuthorizationMutationResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsDeleteAuthorization>>>
 
     export type SiteConnectionsDeleteAuthorizationMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteConnectionsDeleteAuthorizationMutationVariables = {workspaceId: string;connectionId: string}
+    export type SiteConnectionsDeleteAuthorizationMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;connectionId: string}
 
     /** Revoke the Provider authorization for a Connection after releasing its live subscription. */
 export const useSiteConnectionsDeleteAuthorization = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -917,6 +1013,8 @@ export const useSiteConnectionsDeleteAuthorization = <TError = globalThis.Error 
 
 /**
  * Test saved account access without sending a message or changing settings.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteConnectionsCheck = async (workspaceId: string,
     connectionId: string, options?: RequestInit): Promise<ConnectionCheck> => {
@@ -983,7 +1081,11 @@ export type SiteConnectionsCheckQueryResult = NonNullable<Awaited<ReturnType<typ
 export type SiteConnectionsCheckQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Test saved account access without sending a message or changing settings. */
+/**
+ * Test saved account access without sending a message or changing settings.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsCheck<TData = Awaited<ReturnType<typeof siteConnectionsCheck>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsCheck>>, TError, TData>> & Pick<
@@ -995,7 +1097,11 @@ export function useSiteConnectionsCheck<TData = Awaited<ReturnType<typeof siteCo
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsCheck>>, TError> }
-/** Test saved account access without sending a message or changing settings. */
+/**
+ * Test saved account access without sending a message or changing settings.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsCheck<TData = Awaited<ReturnType<typeof siteConnectionsCheck>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsCheck>>, TError, TData>> & Pick<
@@ -1007,13 +1113,21 @@ export function useSiteConnectionsCheck<TData = Awaited<ReturnType<typeof siteCo
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsCheck>>, TError> }
-/** Test saved account access without sending a message or changing settings. */
+/**
+ * Test saved account access without sending a message or changing settings.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsCheck<TData = Awaited<ReturnType<typeof siteConnectionsCheck>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsCheck>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsCheck>>, TError> }
-/** Test saved account access without sending a message or changing settings. */
+/**
+ * Test saved account access without sending a message or changing settings.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsCheck<TData = Awaited<ReturnType<typeof siteConnectionsCheck>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsCheck>>, TError, TData>>, fetch?: RequestInit}
@@ -1055,25 +1169,41 @@ export type SiteConnectionsCheckSuspenseQueryResult = NonNullable<Awaited<Return
 export type SiteConnectionsCheckSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Test saved account access without sending a message or changing settings. */
+/**
+ * Test saved account access without sending a message or changing settings.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsCheckSuspense<TData = Awaited<ReturnType<typeof siteConnectionsCheck>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsCheck>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsCheck>>, TError> }
-/** Test saved account access without sending a message or changing settings. */
+/**
+ * Test saved account access without sending a message or changing settings.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsCheckSuspense<TData = Awaited<ReturnType<typeof siteConnectionsCheck>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsCheck>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsCheck>>, TError> }
-/** Test saved account access without sending a message or changing settings. */
+/**
+ * Test saved account access without sending a message or changing settings.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsCheckSuspense<TData = Awaited<ReturnType<typeof siteConnectionsCheck>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsCheck>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsCheck>>, TError> }
-/** Test saved account access without sending a message or changing settings. */
+/**
+ * Test saved account access without sending a message or changing settings.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsCheckSuspense<TData = Awaited<ReturnType<typeof siteConnectionsCheck>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsCheck>>, TError, TData>>, fetch?: RequestInit}
@@ -1103,6 +1233,8 @@ export const getSiteConnectionsGetCustomerImportUrl = (workspaceId: string,
 
 /**
  * Read the saved import mode and the fields selected for manual import.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteConnectionsGetCustomerImport = async (workspaceId: string,
     connectionId: string, options?: RequestInit): Promise<CustomerImportSettings> => {
@@ -1169,7 +1301,11 @@ export type SiteConnectionsGetCustomerImportQueryResult = NonNullable<Awaited<Re
 export type SiteConnectionsGetCustomerImportQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Read the saved import mode and the fields selected for manual import. */
+/**
+ * Read the saved import mode and the fields selected for manual import.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsGetCustomerImport<TData = Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError, TData>> & Pick<
@@ -1181,7 +1317,11 @@ export function useSiteConnectionsGetCustomerImport<TData = Awaited<ReturnType<t
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError> }
-/** Read the saved import mode and the fields selected for manual import. */
+/**
+ * Read the saved import mode and the fields selected for manual import.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsGetCustomerImport<TData = Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError, TData>> & Pick<
@@ -1193,13 +1333,21 @@ export function useSiteConnectionsGetCustomerImport<TData = Awaited<ReturnType<t
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError> }
-/** Read the saved import mode and the fields selected for manual import. */
+/**
+ * Read the saved import mode and the fields selected for manual import.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsGetCustomerImport<TData = Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError> }
-/** Read the saved import mode and the fields selected for manual import. */
+/**
+ * Read the saved import mode and the fields selected for manual import.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsGetCustomerImport<TData = Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError, TData>>, fetch?: RequestInit}
@@ -1241,25 +1389,41 @@ export type SiteConnectionsGetCustomerImportSuspenseQueryResult = NonNullable<Aw
 export type SiteConnectionsGetCustomerImportSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Read the saved import mode and the fields selected for manual import. */
+/**
+ * Read the saved import mode and the fields selected for manual import.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsGetCustomerImportSuspense<TData = Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError> }
-/** Read the saved import mode and the fields selected for manual import. */
+/**
+ * Read the saved import mode and the fields selected for manual import.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsGetCustomerImportSuspense<TData = Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError> }
-/** Read the saved import mode and the fields selected for manual import. */
+/**
+ * Read the saved import mode and the fields selected for manual import.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsGetCustomerImportSuspense<TData = Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError> }
-/** Read the saved import mode and the fields selected for manual import. */
+/**
+ * Read the saved import mode and the fields selected for manual import.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsGetCustomerImportSuspense<TData = Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError, TData>>, fetch?: RequestInit}
@@ -1289,6 +1453,8 @@ export const getSiteConnectionsUpdateCustomerImportUrl = (workspaceId: string,
 
 /**
  * Save the import mode and the fields selected for manual import. The answer reads back what was saved.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteConnectionsUpdateCustomerImport = async (workspaceId: string,
     connectionId: string,
@@ -1356,7 +1522,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteConnectionsUpdateCustomerImportMutationResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsUpdateCustomerImport>>>
     export type SiteConnectionsUpdateCustomerImportMutationBody = SetCustomerImportInput
     export type SiteConnectionsUpdateCustomerImportMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteConnectionsUpdateCustomerImportMutationVariables = {workspaceId: string;connectionId: string;data: SetCustomerImportInput}
+    export type SiteConnectionsUpdateCustomerImportMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;connectionId: string;data: SetCustomerImportInput}
 
     /** Save the import mode and the fields selected for manual import. The answer reads back what was saved. */
 export const useSiteConnectionsUpdateCustomerImport = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -1380,6 +1551,8 @@ export const useSiteConnectionsUpdateCustomerImport = <TError = globalThis.Error
 
 /**
  * Preview the fields in a page from the connected store.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteConnectionsCreateCustomerImportPreview = async (workspaceId: string,
     connectionId: string,
@@ -1447,7 +1620,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteConnectionsCreateCustomerImportPreviewMutationResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsCreateCustomerImportPreview>>>
     export type SiteConnectionsCreateCustomerImportPreviewMutationBody = CustomerImportPageInput
     export type SiteConnectionsCreateCustomerImportPreviewMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteConnectionsCreateCustomerImportPreviewMutationVariables = {workspaceId: string;connectionId: string;data: CustomerImportPageInput}
+    export type SiteConnectionsCreateCustomerImportPreviewMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;connectionId: string;data: CustomerImportPageInput}
 
     /** Preview the fields in a page from the connected store. */
 export const useSiteConnectionsCreateCustomerImportPreview = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -1471,6 +1649,8 @@ export const useSiteConnectionsCreateCustomerImportPreview = <TError = globalThi
 
 /**
  * Import one page of customers using the saved configuration.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteConnectionsRunCustomerImport = async (workspaceId: string,
     connectionId: string,
@@ -1538,7 +1718,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteConnectionsRunCustomerImportMutationResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsRunCustomerImport>>>
     export type SiteConnectionsRunCustomerImportMutationBody = CustomerImportPageInput
     export type SiteConnectionsRunCustomerImportMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteConnectionsRunCustomerImportMutationVariables = {workspaceId: string;connectionId: string;data: CustomerImportPageInput}
+    export type SiteConnectionsRunCustomerImportMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;connectionId: string;data: CustomerImportPageInput}
 
     /** Import one page of customers using the saved configuration. */
 export const useSiteConnectionsRunCustomerImport = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -1562,6 +1747,8 @@ export const useSiteConnectionsRunCustomerImport = <TError = globalThis.Error & 
 
 /**
  * List affected uses and explain what currently blocks deletion.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteConnectionsDependencies = async (workspaceId: string,
     connectionId: string, options?: RequestInit): Promise<SiteConnectionDependencies> => {
@@ -1628,7 +1815,11 @@ export type SiteConnectionsDependenciesQueryResult = NonNullable<Awaited<ReturnT
 export type SiteConnectionsDependenciesQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List affected uses and explain what currently blocks deletion. */
+/**
+ * List affected uses and explain what currently blocks deletion.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsDependencies<TData = Awaited<ReturnType<typeof siteConnectionsDependencies>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsDependencies>>, TError, TData>> & Pick<
@@ -1640,7 +1831,11 @@ export function useSiteConnectionsDependencies<TData = Awaited<ReturnType<typeof
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsDependencies>>, TError> }
-/** List affected uses and explain what currently blocks deletion. */
+/**
+ * List affected uses and explain what currently blocks deletion.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsDependencies<TData = Awaited<ReturnType<typeof siteConnectionsDependencies>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsDependencies>>, TError, TData>> & Pick<
@@ -1652,13 +1847,21 @@ export function useSiteConnectionsDependencies<TData = Awaited<ReturnType<typeof
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsDependencies>>, TError> }
-/** List affected uses and explain what currently blocks deletion. */
+/**
+ * List affected uses and explain what currently blocks deletion.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsDependencies<TData = Awaited<ReturnType<typeof siteConnectionsDependencies>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsDependencies>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsDependencies>>, TError> }
-/** List affected uses and explain what currently blocks deletion. */
+/**
+ * List affected uses and explain what currently blocks deletion.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsDependencies<TData = Awaited<ReturnType<typeof siteConnectionsDependencies>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsDependencies>>, TError, TData>>, fetch?: RequestInit}
@@ -1700,25 +1903,41 @@ export type SiteConnectionsDependenciesSuspenseQueryResult = NonNullable<Awaited
 export type SiteConnectionsDependenciesSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List affected uses and explain what currently blocks deletion. */
+/**
+ * List affected uses and explain what currently blocks deletion.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsDependenciesSuspense<TData = Awaited<ReturnType<typeof siteConnectionsDependencies>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsDependencies>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsDependencies>>, TError> }
-/** List affected uses and explain what currently blocks deletion. */
+/**
+ * List affected uses and explain what currently blocks deletion.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsDependenciesSuspense<TData = Awaited<ReturnType<typeof siteConnectionsDependencies>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsDependencies>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsDependencies>>, TError> }
-/** List affected uses and explain what currently blocks deletion. */
+/**
+ * List affected uses and explain what currently blocks deletion.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsDependenciesSuspense<TData = Awaited<ReturnType<typeof siteConnectionsDependencies>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsDependencies>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsDependencies>>, TError> }
-/** List affected uses and explain what currently blocks deletion. */
+/**
+ * List affected uses and explain what currently blocks deletion.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsDependenciesSuspense<TData = Awaited<ReturnType<typeof siteConnectionsDependencies>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsDependencies>>, TError, TData>>, fetch?: RequestInit}
@@ -1756,6 +1975,8 @@ export const getSiteConnectionsListStoreOrderEventsUrl = (workspaceId: string,
 
 /**
  * Read a page of verified order deliveries for this Connection, newest first.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteConnectionsListStoreOrderEvents = async (workspaceId: string,
     connectionId: string,
@@ -1834,7 +2055,11 @@ export type SiteConnectionsListStoreOrderEventsQueryResult = NonNullable<Awaited
 export type SiteConnectionsListStoreOrderEventsQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Read a page of verified order deliveries for this Connection, newest first. */
+/**
+ * Read a page of verified order deliveries for this Connection, newest first.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsListStoreOrderEvents<TData = Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string,
@@ -1847,7 +2072,11 @@ export function useSiteConnectionsListStoreOrderEvents<TData = Awaited<ReturnTyp
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError> }
-/** Read a page of verified order deliveries for this Connection, newest first. */
+/**
+ * Read a page of verified order deliveries for this Connection, newest first.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsListStoreOrderEvents<TData = Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string,
@@ -1860,14 +2089,22 @@ export function useSiteConnectionsListStoreOrderEvents<TData = Awaited<ReturnTyp
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError> }
-/** Read a page of verified order deliveries for this Connection, newest first. */
+/**
+ * Read a page of verified order deliveries for this Connection, newest first.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsListStoreOrderEvents<TData = Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string,
     params?: SiteConnectionsListStoreOrderEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError> }
-/** Read a page of verified order deliveries for this Connection, newest first. */
+/**
+ * Read a page of verified order deliveries for this Connection, newest first.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsListStoreOrderEvents<TData = Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string,
@@ -1911,28 +2148,44 @@ export type SiteConnectionsListStoreOrderEventsSuspenseQueryResult = NonNullable
 export type SiteConnectionsListStoreOrderEventsSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Read a page of verified order deliveries for this Connection, newest first. */
+/**
+ * Read a page of verified order deliveries for this Connection, newest first.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsListStoreOrderEventsSuspense<TData = Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string,
     params: undefined |  SiteConnectionsListStoreOrderEventsParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError> }
-/** Read a page of verified order deliveries for this Connection, newest first. */
+/**
+ * Read a page of verified order deliveries for this Connection, newest first.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsListStoreOrderEventsSuspense<TData = Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string,
     params?: SiteConnectionsListStoreOrderEventsParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError> }
-/** Read a page of verified order deliveries for this Connection, newest first. */
+/**
+ * Read a page of verified order deliveries for this Connection, newest first.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsListStoreOrderEventsSuspense<TData = Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string,
     params?: SiteConnectionsListStoreOrderEventsParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError> }
-/** Read a page of verified order deliveries for this Connection, newest first. */
+/**
+ * Read a page of verified order deliveries for this Connection, newest first.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsListStoreOrderEventsSuspense<TData = Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string,
@@ -1976,28 +2229,44 @@ export type SiteConnectionsListStoreOrderEventsSuspenseInfiniteQueryResult = Non
 export type SiteConnectionsListStoreOrderEventsSuspenseInfiniteQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Read a page of verified order deliveries for this Connection, newest first. */
+/**
+ * Read a page of verified order deliveries for this Connection, newest first.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsListStoreOrderEventsSuspenseInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, SiteConnectionsListStoreOrderEventsParams['cursor']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string,
     params: undefined |  SiteConnectionsListStoreOrderEventsParams, options: { query:Partial<UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError, TData, QueryKey, SiteConnectionsListStoreOrderEventsParams['cursor']>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, SiteConnectionsListStoreOrderEventsParams['cursor']>, TError> }
-/** Read a page of verified order deliveries for this Connection, newest first. */
+/**
+ * Read a page of verified order deliveries for this Connection, newest first.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsListStoreOrderEventsSuspenseInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, SiteConnectionsListStoreOrderEventsParams['cursor']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string,
     params?: SiteConnectionsListStoreOrderEventsParams, options?: { query?:Partial<UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError, TData, QueryKey, SiteConnectionsListStoreOrderEventsParams['cursor']>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, SiteConnectionsListStoreOrderEventsParams['cursor']>, TError> }
-/** Read a page of verified order deliveries for this Connection, newest first. */
+/**
+ * Read a page of verified order deliveries for this Connection, newest first.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsListStoreOrderEventsSuspenseInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, SiteConnectionsListStoreOrderEventsParams['cursor']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string,
     params?: SiteConnectionsListStoreOrderEventsParams, options?: { query?:Partial<UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError, TData, QueryKey, SiteConnectionsListStoreOrderEventsParams['cursor']>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, SiteConnectionsListStoreOrderEventsParams['cursor']>, TError> }
-/** Read a page of verified order deliveries for this Connection, newest first. */
+/**
+ * Read a page of verified order deliveries for this Connection, newest first.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsListStoreOrderEventsSuspenseInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, SiteConnectionsListStoreOrderEventsParams['cursor']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string,
@@ -2028,6 +2297,8 @@ export const getSiteConnectionsGetOrderImportUrl = (workspaceId: string,
 
 /**
  * Read the saved progress of this store's historical order import.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteConnectionsGetOrderImport = async (workspaceId: string,
     connectionId: string, options?: RequestInit): Promise<OrderImportProgress> => {
@@ -2094,7 +2365,11 @@ export type SiteConnectionsGetOrderImportQueryResult = NonNullable<Awaited<Retur
 export type SiteConnectionsGetOrderImportQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Read the saved progress of this store's historical order import. */
+/**
+ * Read the saved progress of this store's historical order import.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsGetOrderImport<TData = Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError, TData>> & Pick<
@@ -2106,7 +2381,11 @@ export function useSiteConnectionsGetOrderImport<TData = Awaited<ReturnType<type
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError> }
-/** Read the saved progress of this store's historical order import. */
+/**
+ * Read the saved progress of this store's historical order import.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsGetOrderImport<TData = Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError, TData>> & Pick<
@@ -2118,13 +2397,21 @@ export function useSiteConnectionsGetOrderImport<TData = Awaited<ReturnType<type
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError> }
-/** Read the saved progress of this store's historical order import. */
+/**
+ * Read the saved progress of this store's historical order import.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsGetOrderImport<TData = Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError> }
-/** Read the saved progress of this store's historical order import. */
+/**
+ * Read the saved progress of this store's historical order import.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsGetOrderImport<TData = Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError, TData>>, fetch?: RequestInit}
@@ -2166,25 +2453,41 @@ export type SiteConnectionsGetOrderImportSuspenseQueryResult = NonNullable<Await
 export type SiteConnectionsGetOrderImportSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Read the saved progress of this store's historical order import. */
+/**
+ * Read the saved progress of this store's historical order import.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsGetOrderImportSuspense<TData = Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError> }
-/** Read the saved progress of this store's historical order import. */
+/**
+ * Read the saved progress of this store's historical order import.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsGetOrderImportSuspense<TData = Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError> }
-/** Read the saved progress of this store's historical order import. */
+/**
+ * Read the saved progress of this store's historical order import.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsGetOrderImportSuspense<TData = Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError> }
-/** Read the saved progress of this store's historical order import. */
+/**
+ * Read the saved progress of this store's historical order import.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsGetOrderImportSuspense<TData = Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError, TData>>, fetch?: RequestInit}
@@ -2214,6 +2517,8 @@ export const getSiteConnectionsRunOrderImportUrl = (workspaceId: string,
 
 /**
  * Import the next page of historical orders, resuming at the saved checkpoint.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteConnectionsRunOrderImport = async (workspaceId: string,
     connectionId: string, options?: RequestInit): Promise<OrderImportProgress> => {
@@ -2280,7 +2585,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteConnectionsRunOrderImportMutationResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsRunOrderImport>>>
 
     export type SiteConnectionsRunOrderImportMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteConnectionsRunOrderImportMutationVariables = {workspaceId: string;connectionId: string}
+    export type SiteConnectionsRunOrderImportMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;connectionId: string}
 
     /** Import the next page of historical orders, resuming at the saved checkpoint. */
 export const useSiteConnectionsRunOrderImport = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -2304,6 +2614,8 @@ export const useSiteConnectionsRunOrderImport = <TError = globalThis.Error & { i
 
 /**
  * Read where this Connection's paid order subscription stands.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteConnectionsGetOrderSubscription = async (workspaceId: string,
     connectionId: string, options?: RequestInit): Promise<OrderSubscription> => {
@@ -2370,7 +2682,11 @@ export type SiteConnectionsGetOrderSubscriptionQueryResult = NonNullable<Awaited
 export type SiteConnectionsGetOrderSubscriptionQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Read where this Connection's paid order subscription stands. */
+/**
+ * Read where this Connection's paid order subscription stands.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsGetOrderSubscription<TData = Awaited<ReturnType<typeof siteConnectionsGetOrderSubscription>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetOrderSubscription>>, TError, TData>> & Pick<
@@ -2382,7 +2698,11 @@ export function useSiteConnectionsGetOrderSubscription<TData = Awaited<ReturnTyp
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetOrderSubscription>>, TError> }
-/** Read where this Connection's paid order subscription stands. */
+/**
+ * Read where this Connection's paid order subscription stands.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsGetOrderSubscription<TData = Awaited<ReturnType<typeof siteConnectionsGetOrderSubscription>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetOrderSubscription>>, TError, TData>> & Pick<
@@ -2394,13 +2714,21 @@ export function useSiteConnectionsGetOrderSubscription<TData = Awaited<ReturnTyp
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetOrderSubscription>>, TError> }
-/** Read where this Connection's paid order subscription stands. */
+/**
+ * Read where this Connection's paid order subscription stands.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsGetOrderSubscription<TData = Awaited<ReturnType<typeof siteConnectionsGetOrderSubscription>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetOrderSubscription>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetOrderSubscription>>, TError> }
-/** Read where this Connection's paid order subscription stands. */
+/**
+ * Read where this Connection's paid order subscription stands.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsGetOrderSubscription<TData = Awaited<ReturnType<typeof siteConnectionsGetOrderSubscription>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetOrderSubscription>>, TError, TData>>, fetch?: RequestInit}
@@ -2442,25 +2770,41 @@ export type SiteConnectionsGetOrderSubscriptionSuspenseQueryResult = NonNullable
 export type SiteConnectionsGetOrderSubscriptionSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Read where this Connection's paid order subscription stands. */
+/**
+ * Read where this Connection's paid order subscription stands.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsGetOrderSubscriptionSuspense<TData = Awaited<ReturnType<typeof siteConnectionsGetOrderSubscription>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetOrderSubscription>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetOrderSubscription>>, TError> }
-/** Read where this Connection's paid order subscription stands. */
+/**
+ * Read where this Connection's paid order subscription stands.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsGetOrderSubscriptionSuspense<TData = Awaited<ReturnType<typeof siteConnectionsGetOrderSubscription>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetOrderSubscription>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetOrderSubscription>>, TError> }
-/** Read where this Connection's paid order subscription stands. */
+/**
+ * Read where this Connection's paid order subscription stands.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsGetOrderSubscriptionSuspense<TData = Awaited<ReturnType<typeof siteConnectionsGetOrderSubscription>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetOrderSubscription>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetOrderSubscription>>, TError> }
-/** Read where this Connection's paid order subscription stands. */
+/**
+ * Read where this Connection's paid order subscription stands.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteConnectionsGetOrderSubscriptionSuspense<TData = Awaited<ReturnType<typeof siteConnectionsGetOrderSubscription>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetOrderSubscription>>, TError, TData>>, fetch?: RequestInit}
@@ -2490,6 +2834,8 @@ export const getSiteConnectionsPutOrderSubscriptionUrl = (workspaceId: string,
 
 /**
  * Register this Connection's live paid order subscription with the Provider. Registering an active subscription changes nothing.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteConnectionsPutOrderSubscription = async (workspaceId: string,
     connectionId: string, options?: RequestInit): Promise<OrderSubscription> => {
@@ -2556,7 +2902,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteConnectionsPutOrderSubscriptionMutationResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsPutOrderSubscription>>>
 
     export type SiteConnectionsPutOrderSubscriptionMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteConnectionsPutOrderSubscriptionMutationVariables = {workspaceId: string;connectionId: string}
+    export type SiteConnectionsPutOrderSubscriptionMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;connectionId: string}
 
     /** Register this Connection's live paid order subscription with the Provider. Registering an active subscription changes nothing. */
 export const useSiteConnectionsPutOrderSubscription = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -2580,6 +2931,8 @@ export const useSiteConnectionsPutOrderSubscription = <TError = globalThis.Error
 
 /**
  * Release this Connection's live paid order subscription. Releasing an inactive subscription changes nothing.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteConnectionsDeleteOrderSubscription = async (workspaceId: string,
     connectionId: string, options?: RequestInit): Promise<void> => {
@@ -2646,7 +2999,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteConnectionsDeleteOrderSubscriptionMutationResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsDeleteOrderSubscription>>>
 
     export type SiteConnectionsDeleteOrderSubscriptionMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteConnectionsDeleteOrderSubscriptionMutationVariables = {workspaceId: string;connectionId: string}
+    export type SiteConnectionsDeleteOrderSubscriptionMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;connectionId: string}
 
     /** Release this Connection's live paid order subscription. Releasing an inactive subscription changes nothing. */
 export const useSiteConnectionsDeleteOrderSubscription = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -2670,6 +3028,8 @@ export const useSiteConnectionsDeleteOrderSubscription = <TError = globalThis.Er
 
 /**
  * Suspend every attached use of the Connection. Pausing a paused Connection changes nothing.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteConnectionsPause = async (workspaceId: string,
     connectionId: string, options?: RequestInit): Promise<ConnectionResource> => {
@@ -2736,7 +3096,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteConnectionsPauseMutationResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsPause>>>
 
     export type SiteConnectionsPauseMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteConnectionsPauseMutationVariables = {workspaceId: string;connectionId: string}
+    export type SiteConnectionsPauseMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;connectionId: string}
 
     /** Suspend every attached use of the Connection. Pausing a paused Connection changes nothing. */
 export const useSiteConnectionsPause = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -2760,6 +3125,8 @@ export const useSiteConnectionsPause = <TError = globalThis.Error & { info?: Sit
 
 /**
  * Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes nothing.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteConnectionsResume = async (workspaceId: string,
     connectionId: string, options?: RequestInit): Promise<ConnectionResource> => {
@@ -2826,7 +3193,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteConnectionsResumeMutationResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsResume>>>
 
     export type SiteConnectionsResumeMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteConnectionsResumeMutationVariables = {workspaceId: string;connectionId: string}
+    export type SiteConnectionsResumeMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;connectionId: string}
 
     /** Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes nothing. */
 export const useSiteConnectionsResume = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -2850,6 +3222,8 @@ export const useSiteConnectionsResume = <TError = globalThis.Error & { info?: Si
 
 /**
  * Read the sender choices authorized for this Connection and the selected use settings.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteConnectionsSenderOptions = async (workspaceId: string,
     connectionId: string,
@@ -2917,7 +3291,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteConnectionsSenderOptionsMutationResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsSenderOptions>>>
     export type SiteConnectionsSenderOptionsMutationBody = ConnectionOptionsInput
     export type SiteConnectionsSenderOptionsMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteConnectionsSenderOptionsMutationVariables = {workspaceId: string;connectionId: string;data: ConnectionOptionsInput}
+    export type SiteConnectionsSenderOptionsMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;connectionId: string;data: ConnectionOptionsInput}
 
     /** Read the sender choices authorized for this Connection and the selected use settings. */
 export const useSiteConnectionsSenderOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },

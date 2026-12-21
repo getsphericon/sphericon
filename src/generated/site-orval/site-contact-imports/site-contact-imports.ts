@@ -89,6 +89,8 @@ export const getSiteContactImportsCreateUrl = (workspaceId: string,) => {
  * cells separated by commas, semicolons or tabs, a header row first. It is refused whole when it
  * is not UTF-8, is larger than the Instance's import limit (413), has no header, has more than 200
  * columns or cannot be read as CSV. The answer proposes a mapping from the header.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteContactImportsCreate = async (workspaceId: string,
     siteContactImportsCreateBody: Blob, options?: RequestInit): Promise<SiteContactImport> => {
@@ -155,7 +157,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteContactImportsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteContactImportsCreate>>>
     export type SiteContactImportsCreateMutationBody = Blob
     export type SiteContactImportsCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteContactImportsCreateMutationVariables = {workspaceId: string;data: Blob}
+    export type SiteContactImportsCreateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: Blob}
 
     /**
  * Upload a CSV file of Contacts to import (ADR 0138): UTF-8 (a byte order mark allowed), its

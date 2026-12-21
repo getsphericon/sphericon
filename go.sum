@@ -375,8 +375,8 @@ github.com/mokevnin/dbcleaner/v2 v2.0.0 h1:M3WuXESRvH++H4d/Q+FK7kGm7amCSJmt3T85Q
 github.com/mokevnin/dbcleaner/v2 v2.0.0/go.mod h1:S7EUqqYEtnSG+UeLLrGbGoeCl6oe+wgqhGm77R8/1Sk=
 github.com/molecule-man/go-brrr v1.3.2-0.20261101111244-7f3bd1ff320b h1:nmBjbiedGGlb7TMOlvbY3dQgPc0Zal4sN2stR3PgrSc=
 github.com/molecule-man/go-brrr v1.3.2-0.20261101111244-7f3bd1ff320b/go.mod h1:7ybW6/7gA3oKY45jOfVNjSJDtrr6ea4tzbsTkjmQDC4=
-github.com/monperrus/crawler-user-agents v1.97.0 h1:KjvGiRM0ZaGLceXUGNlAiUlKZxAMgRztNRcHQ6VelRg=
-github.com/monperrus/crawler-user-agents v1.97.0/go.mod h1:GfRyKbsbxSrRxTPYnVi4U/0stQd6BcFCxDy6i6IxQ0M=
+github.com/monperrus/crawler-user-agents v1.98.0 h1:0jPCzhzsJU0Hf/Ralnj/FfaFV/x4lyqIB6ekthMookE=
+github.com/monperrus/crawler-user-agents v1.98.0/go.mod h1:GfRyKbsbxSrRxTPYnVi4U/0stQd6BcFCxDy6i6IxQ0M=
 github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 h1:C3w9PqII01/Oq1c1nUAm88MOHcQC9l5mIlSMApZMrHA=
 github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822/go.mod h1:+n7T8mK8HuQTcFwEeznm/DIxMOiR9yIdICNftLE1DvQ=
 github.com/mymmrac/telego v1.14.0 h1:6wI282H2dXYTgJjESckU29vVDZhpC/kfxuCaeyG9vF8=

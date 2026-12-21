@@ -99,6 +99,8 @@ export const getSiteOnsiteFormsListUrl = (workspaceId: string,
 
 /**
  * List a Workspace's kept or archived On-site forms.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteOnsiteFormsList = async (workspaceId: string,
     params?: SiteOnsiteFormsListParams, options?: RequestInit): Promise<SiteOnsiteFormsList200> => {
@@ -165,7 +167,11 @@ export type SiteOnsiteFormsListQueryResult = NonNullable<Awaited<ReturnType<type
 export type SiteOnsiteFormsListQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List a Workspace's kept or archived On-site forms. */
+/**
+ * List a Workspace's kept or archived On-site forms.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteOnsiteFormsList<TData = Awaited<ReturnType<typeof siteOnsiteFormsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params: undefined |  SiteOnsiteFormsListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormsList>>, TError, TData>> & Pick<
@@ -177,7 +183,11 @@ export function useSiteOnsiteFormsList<TData = Awaited<ReturnType<typeof siteOns
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormsList>>, TError> }
-/** List a Workspace's kept or archived On-site forms. */
+/**
+ * List a Workspace's kept or archived On-site forms.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteOnsiteFormsList<TData = Awaited<ReturnType<typeof siteOnsiteFormsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteOnsiteFormsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormsList>>, TError, TData>> & Pick<
@@ -189,13 +199,21 @@ export function useSiteOnsiteFormsList<TData = Awaited<ReturnType<typeof siteOns
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormsList>>, TError> }
-/** List a Workspace's kept or archived On-site forms. */
+/**
+ * List a Workspace's kept or archived On-site forms.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteOnsiteFormsList<TData = Awaited<ReturnType<typeof siteOnsiteFormsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteOnsiteFormsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormsList>>, TError> }
-/** List a Workspace's kept or archived On-site forms. */
+/**
+ * List a Workspace's kept or archived On-site forms.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteOnsiteFormsList<TData = Awaited<ReturnType<typeof siteOnsiteFormsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteOnsiteFormsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormsList>>, TError, TData>>, fetch?: RequestInit}
@@ -237,25 +255,41 @@ export type SiteOnsiteFormsListSuspenseQueryResult = NonNullable<Awaited<ReturnT
 export type SiteOnsiteFormsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List a Workspace's kept or archived On-site forms. */
+/**
+ * List a Workspace's kept or archived On-site forms.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteOnsiteFormsListSuspense<TData = Awaited<ReturnType<typeof siteOnsiteFormsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params: undefined |  SiteOnsiteFormsListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormsList>>, TError> }
-/** List a Workspace's kept or archived On-site forms. */
+/**
+ * List a Workspace's kept or archived On-site forms.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteOnsiteFormsListSuspense<TData = Awaited<ReturnType<typeof siteOnsiteFormsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteOnsiteFormsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormsList>>, TError> }
-/** List a Workspace's kept or archived On-site forms. */
+/**
+ * List a Workspace's kept or archived On-site forms.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteOnsiteFormsListSuspense<TData = Awaited<ReturnType<typeof siteOnsiteFormsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteOnsiteFormsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormsList>>, TError> }
-/** List a Workspace's kept or archived On-site forms. */
+/**
+ * List a Workspace's kept or archived On-site forms.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteOnsiteFormsListSuspense<TData = Awaited<ReturnType<typeof siteOnsiteFormsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteOnsiteFormsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormsList>>, TError, TData>>, fetch?: RequestInit}
@@ -284,6 +318,8 @@ export const getSiteOnsiteFormsCreateUrl = (workspaceId: string,) => {
 
 /**
  * Create an inactive form with a draft.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteOnsiteFormsCreate = async (workspaceId: string,
     siteOnsiteFormCreateInput: SiteOnsiteFormCreateInput, options?: RequestInit): Promise<SiteOnsiteFormResource> => {
@@ -350,7 +386,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteOnsiteFormsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteOnsiteFormsCreate>>>
     export type SiteOnsiteFormsCreateMutationBody = SiteOnsiteFormCreateInput
     export type SiteOnsiteFormsCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteOnsiteFormsCreateMutationVariables = {workspaceId: string;data: SiteOnsiteFormCreateInput}
+    export type SiteOnsiteFormsCreateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: SiteOnsiteFormCreateInput}
 
     /** Create an inactive form with a draft. */
 export const useSiteOnsiteFormsCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -374,6 +415,8 @@ export const useSiteOnsiteFormsCreate = <TError = globalThis.Error & { info?: Si
 
 /**
  * Read the form's activity and editable definition, including for archived forms.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteOnsiteFormsGet = async (workspaceId: string,
     onsiteFormId: string, options?: RequestInit): Promise<SiteOnsiteFormDetail> => {
@@ -440,7 +483,11 @@ export type SiteOnsiteFormsGetQueryResult = NonNullable<Awaited<ReturnType<typeo
 export type SiteOnsiteFormsGetQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Read the form's activity and editable definition, including for archived forms. */
+/**
+ * Read the form's activity and editable definition, including for archived forms.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteOnsiteFormsGet<TData = Awaited<ReturnType<typeof siteOnsiteFormsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     onsiteFormId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormsGet>>, TError, TData>> & Pick<
@@ -452,7 +499,11 @@ export function useSiteOnsiteFormsGet<TData = Awaited<ReturnType<typeof siteOnsi
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormsGet>>, TError> }
-/** Read the form's activity and editable definition, including for archived forms. */
+/**
+ * Read the form's activity and editable definition, including for archived forms.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteOnsiteFormsGet<TData = Awaited<ReturnType<typeof siteOnsiteFormsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     onsiteFormId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormsGet>>, TError, TData>> & Pick<
@@ -464,13 +515,21 @@ export function useSiteOnsiteFormsGet<TData = Awaited<ReturnType<typeof siteOnsi
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormsGet>>, TError> }
-/** Read the form's activity and editable definition, including for archived forms. */
+/**
+ * Read the form's activity and editable definition, including for archived forms.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteOnsiteFormsGet<TData = Awaited<ReturnType<typeof siteOnsiteFormsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     onsiteFormId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormsGet>>, TError> }
-/** Read the form's activity and editable definition, including for archived forms. */
+/**
+ * Read the form's activity and editable definition, including for archived forms.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteOnsiteFormsGet<TData = Awaited<ReturnType<typeof siteOnsiteFormsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     onsiteFormId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormsGet>>, TError, TData>>, fetch?: RequestInit}
@@ -512,25 +571,41 @@ export type SiteOnsiteFormsGetSuspenseQueryResult = NonNullable<Awaited<ReturnTy
 export type SiteOnsiteFormsGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Read the form's activity and editable definition, including for archived forms. */
+/**
+ * Read the form's activity and editable definition, including for archived forms.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteOnsiteFormsGetSuspense<TData = Awaited<ReturnType<typeof siteOnsiteFormsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     onsiteFormId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormsGet>>, TError> }
-/** Read the form's activity and editable definition, including for archived forms. */
+/**
+ * Read the form's activity and editable definition, including for archived forms.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteOnsiteFormsGetSuspense<TData = Awaited<ReturnType<typeof siteOnsiteFormsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     onsiteFormId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormsGet>>, TError> }
-/** Read the form's activity and editable definition, including for archived forms. */
+/**
+ * Read the form's activity and editable definition, including for archived forms.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteOnsiteFormsGetSuspense<TData = Awaited<ReturnType<typeof siteOnsiteFormsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     onsiteFormId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormsGet>>, TError> }
-/** Read the form's activity and editable definition, including for archived forms. */
+/**
+ * Read the form's activity and editable definition, including for archived forms.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteOnsiteFormsGetSuspense<TData = Awaited<ReturnType<typeof siteOnsiteFormsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     onsiteFormId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormsGet>>, TError, TData>>, fetch?: RequestInit}
@@ -560,6 +635,8 @@ export const getSiteOnsiteFormsUpdateUrl = (workspaceId: string,
 
 /**
  * Save the next draft.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteOnsiteFormsUpdate = async (workspaceId: string,
     onsiteFormId: string,
@@ -627,7 +704,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteOnsiteFormsUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof siteOnsiteFormsUpdate>>>
     export type SiteOnsiteFormsUpdateMutationBody = SiteOnsiteFormInput
     export type SiteOnsiteFormsUpdateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteOnsiteFormsUpdateMutationVariables = {workspaceId: string;onsiteFormId: string;data: SiteOnsiteFormInput}
+    export type SiteOnsiteFormsUpdateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;onsiteFormId: string;data: SiteOnsiteFormInput}
 
     /** Save the next draft. */
 export const useSiteOnsiteFormsUpdate = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -651,6 +733,8 @@ export const useSiteOnsiteFormsUpdate = <TError = globalThis.Error & { info?: Si
 
 /**
  * Archive the form and stop accepting submissions from all versions immediately.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteOnsiteFormsArchive = async (workspaceId: string,
     onsiteFormId: string, options?: RequestInit): Promise<SiteOnsiteFormResource> => {
@@ -717,7 +801,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteOnsiteFormsArchiveMutationResult = NonNullable<Awaited<ReturnType<typeof siteOnsiteFormsArchive>>>
 
     export type SiteOnsiteFormsArchiveMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteOnsiteFormsArchiveMutationVariables = {workspaceId: string;onsiteFormId: string}
+    export type SiteOnsiteFormsArchiveMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;onsiteFormId: string}
 
     /** Archive the form and stop accepting submissions from all versions immediately. */
 export const useSiteOnsiteFormsArchive = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -741,6 +830,8 @@ export const useSiteOnsiteFormsArchive = <TError = globalThis.Error & { info?: S
 
 /**
  * Stop showing the form. Visitors have one hour to finish the version already on screen.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteOnsiteFormsDeactivate = async (workspaceId: string,
     onsiteFormId: string, options?: RequestInit): Promise<SiteOnsiteFormResource> => {
@@ -807,7 +898,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteOnsiteFormsDeactivateMutationResult = NonNullable<Awaited<ReturnType<typeof siteOnsiteFormsDeactivate>>>
 
     export type SiteOnsiteFormsDeactivateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteOnsiteFormsDeactivateMutationVariables = {workspaceId: string;onsiteFormId: string}
+    export type SiteOnsiteFormsDeactivateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;onsiteFormId: string}
 
     /** Stop showing the form. Visitors have one hour to finish the version already on screen. */
 export const useSiteOnsiteFormsDeactivate = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -831,6 +927,8 @@ export const useSiteOnsiteFormsDeactivate = <TError = globalThis.Error & { info?
 
 /**
  * Issue a temporary preview of the saved revision.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteOnsiteFormsPreview = async (workspaceId: string,
     onsiteFormId: string,
@@ -898,7 +996,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteOnsiteFormsPreviewMutationResult = NonNullable<Awaited<ReturnType<typeof siteOnsiteFormsPreview>>>
     export type SiteOnsiteFormsPreviewMutationBody = RevisionInput
     export type SiteOnsiteFormsPreviewMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteOnsiteFormsPreviewMutationVariables = {workspaceId: string;onsiteFormId: string;data: RevisionInput}
+    export type SiteOnsiteFormsPreviewMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;onsiteFormId: string;data: RevisionInput}
 
     /** Issue a temporary preview of the saved revision. */
 export const useSiteOnsiteFormsPreview = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -922,6 +1025,8 @@ export const useSiteOnsiteFormsPreview = <TError = globalThis.Error & { info?: S
 
 /**
  * Make the approved definition live.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteOnsiteFormsPublish = async (workspaceId: string,
     onsiteFormId: string,
@@ -989,7 +1094,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteOnsiteFormsPublishMutationResult = NonNullable<Awaited<ReturnType<typeof siteOnsiteFormsPublish>>>
     export type SiteOnsiteFormsPublishMutationBody = RevisionInput
     export type SiteOnsiteFormsPublishMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteOnsiteFormsPublishMutationVariables = {workspaceId: string;onsiteFormId: string;data: RevisionInput}
+    export type SiteOnsiteFormsPublishMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;onsiteFormId: string;data: RevisionInput}
 
     /** Make the approved definition live. */
 export const useSiteOnsiteFormsPublish = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -1011,6 +1121,10 @@ export const useSiteOnsiteFormsPublish = <TError = globalThis.Error & { info?: S
   return `/site/workspaces/${workspaceId}/onsite-forms/${onsiteFormId}/report`
 }
 
+/**
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export const siteOnsiteFormReportsGet = async (workspaceId: string,
     onsiteFormId: string, options?: RequestInit): Promise<OnsiteFormReport> => {
 
@@ -1076,6 +1190,10 @@ export type SiteOnsiteFormReportsGetQueryResult = NonNullable<Awaited<ReturnType
 export type SiteOnsiteFormReportsGetQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
+/**
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteOnsiteFormReportsGet<TData = Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     onsiteFormId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError, TData>> & Pick<
@@ -1087,6 +1205,10 @@ export function useSiteOnsiteFormReportsGet<TData = Awaited<ReturnType<typeof si
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError> }
+/**
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteOnsiteFormReportsGet<TData = Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     onsiteFormId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError, TData>> & Pick<
@@ -1098,11 +1220,19 @@ export function useSiteOnsiteFormReportsGet<TData = Awaited<ReturnType<typeof si
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError> }
+/**
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteOnsiteFormReportsGet<TData = Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     onsiteFormId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError> }
+/**
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteOnsiteFormReportsGet<TData = Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     onsiteFormId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError, TData>>, fetch?: RequestInit}
@@ -1144,21 +1274,37 @@ export type SiteOnsiteFormReportsGetSuspenseQueryResult = NonNullable<Awaited<Re
 export type SiteOnsiteFormReportsGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
+/**
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteOnsiteFormReportsGetSuspense<TData = Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     onsiteFormId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError> }
+/**
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteOnsiteFormReportsGetSuspense<TData = Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     onsiteFormId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError> }
+/**
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteOnsiteFormReportsGetSuspense<TData = Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     onsiteFormId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError> }
+/**
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteOnsiteFormReportsGetSuspense<TData = Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     onsiteFormId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError, TData>>, fetch?: RequestInit}
@@ -1188,6 +1334,8 @@ export const getSiteOnsiteFormsRevertUrl = (workspaceId: string,
 
 /**
  * Drop the named draft and its approvals while keeping the live version.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteOnsiteFormsRevert = async (workspaceId: string,
     onsiteFormId: string,
@@ -1255,7 +1403,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteOnsiteFormsRevertMutationResult = NonNullable<Awaited<ReturnType<typeof siteOnsiteFormsRevert>>>
     export type SiteOnsiteFormsRevertMutationBody = RevisionInput
     export type SiteOnsiteFormsRevertMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteOnsiteFormsRevertMutationVariables = {workspaceId: string;onsiteFormId: string;data: RevisionInput}
+    export type SiteOnsiteFormsRevertMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;onsiteFormId: string;data: RevisionInput}
 
     /** Drop the named draft and its approvals while keeping the live version. */
 export const useSiteOnsiteFormsRevert = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -1279,6 +1432,8 @@ export const useSiteOnsiteFormsRevert = <TError = globalThis.Error & { info?: Si
 
 /**
  * Review a saved draft or the live version that would be reactivated.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteOnsiteFormsReview = async (workspaceId: string,
     onsiteFormId: string, options?: RequestInit): Promise<SiteOnsiteFormReview> => {
@@ -1345,7 +1500,11 @@ export type SiteOnsiteFormsReviewQueryResult = NonNullable<Awaited<ReturnType<ty
 export type SiteOnsiteFormsReviewQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Review a saved draft or the live version that would be reactivated. */
+/**
+ * Review a saved draft or the live version that would be reactivated.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteOnsiteFormsReview<TData = Awaited<ReturnType<typeof siteOnsiteFormsReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     onsiteFormId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormsReview>>, TError, TData>> & Pick<
@@ -1357,7 +1516,11 @@ export function useSiteOnsiteFormsReview<TData = Awaited<ReturnType<typeof siteO
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormsReview>>, TError> }
-/** Review a saved draft or the live version that would be reactivated. */
+/**
+ * Review a saved draft or the live version that would be reactivated.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteOnsiteFormsReview<TData = Awaited<ReturnType<typeof siteOnsiteFormsReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     onsiteFormId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormsReview>>, TError, TData>> & Pick<
@@ -1369,13 +1532,21 @@ export function useSiteOnsiteFormsReview<TData = Awaited<ReturnType<typeof siteO
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormsReview>>, TError> }
-/** Review a saved draft or the live version that would be reactivated. */
+/**
+ * Review a saved draft or the live version that would be reactivated.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteOnsiteFormsReview<TData = Awaited<ReturnType<typeof siteOnsiteFormsReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     onsiteFormId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormsReview>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormsReview>>, TError> }
-/** Review a saved draft or the live version that would be reactivated. */
+/**
+ * Review a saved draft or the live version that would be reactivated.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteOnsiteFormsReview<TData = Awaited<ReturnType<typeof siteOnsiteFormsReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     onsiteFormId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormsReview>>, TError, TData>>, fetch?: RequestInit}
@@ -1417,25 +1588,41 @@ export type SiteOnsiteFormsReviewSuspenseQueryResult = NonNullable<Awaited<Retur
 export type SiteOnsiteFormsReviewSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Review a saved draft or the live version that would be reactivated. */
+/**
+ * Review a saved draft or the live version that would be reactivated.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteOnsiteFormsReviewSuspense<TData = Awaited<ReturnType<typeof siteOnsiteFormsReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     onsiteFormId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormsReview>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormsReview>>, TError> }
-/** Review a saved draft or the live version that would be reactivated. */
+/**
+ * Review a saved draft or the live version that would be reactivated.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteOnsiteFormsReviewSuspense<TData = Awaited<ReturnType<typeof siteOnsiteFormsReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     onsiteFormId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormsReview>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormsReview>>, TError> }
-/** Review a saved draft or the live version that would be reactivated. */
+/**
+ * Review a saved draft or the live version that would be reactivated.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteOnsiteFormsReviewSuspense<TData = Awaited<ReturnType<typeof siteOnsiteFormsReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     onsiteFormId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormsReview>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormsReview>>, TError> }
-/** Review a saved draft or the live version that would be reactivated. */
+/**
+ * Review a saved draft or the live version that would be reactivated.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteOnsiteFormsReviewSuspense<TData = Awaited<ReturnType<typeof siteOnsiteFormsReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     onsiteFormId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormsReview>>, TError, TData>>, fetch?: RequestInit}
@@ -1465,6 +1652,8 @@ export const getSiteOnsiteFormsUnarchiveUrl = (workspaceId: string,
 
 /**
  * Restore the form as inactive. Previously closed versions remain closed.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteOnsiteFormsUnarchive = async (workspaceId: string,
     onsiteFormId: string, options?: RequestInit): Promise<SiteOnsiteFormResource> => {
@@ -1531,7 +1720,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteOnsiteFormsUnarchiveMutationResult = NonNullable<Awaited<ReturnType<typeof siteOnsiteFormsUnarchive>>>
 
     export type SiteOnsiteFormsUnarchiveMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteOnsiteFormsUnarchiveMutationVariables = {workspaceId: string;onsiteFormId: string}
+    export type SiteOnsiteFormsUnarchiveMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;onsiteFormId: string}
 
     /** Restore the form as inactive. Previously closed versions remain closed. */
 export const useSiteOnsiteFormsUnarchive = <TError = globalThis.Error & { info?: SiteError; status?: number },

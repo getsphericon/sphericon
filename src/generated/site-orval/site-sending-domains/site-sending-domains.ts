@@ -100,6 +100,8 @@ export const getSiteSendingDomainsListUrl = (workspaceId: string,
 
 /**
  * List sending domains for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteSendingDomainsList = async (workspaceId: string,
     params?: SiteSendingDomainsListParams, options?: RequestInit): Promise<SiteSendingDomainsList200> => {
@@ -174,7 +176,11 @@ export type SiteSendingDomainsListInfiniteQueryResult = NonNullable<Awaited<Retu
 export type SiteSendingDomainsListInfiniteQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List sending domains for the site UI */
+/**
+ * List sending domains for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteSendingDomainsListInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteSendingDomainsList>>, SiteSendingDomainsListParams['page']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params: undefined |  SiteSendingDomainsListParams, options: { query:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof siteSendingDomainsList>>, TError, TData, QueryKey, SiteSendingDomainsListParams['page']>> & Pick<
@@ -186,7 +192,11 @@ export function useSiteSendingDomainsListInfinite<TData = InfiniteData<Awaited<R
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteSendingDomainsList>>, SiteSendingDomainsListParams['page']>, TError> }
-/** List sending domains for the site UI */
+/**
+ * List sending domains for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteSendingDomainsListInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteSendingDomainsList>>, SiteSendingDomainsListParams['page']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteSendingDomainsListParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof siteSendingDomainsList>>, TError, TData, QueryKey, SiteSendingDomainsListParams['page']>> & Pick<
@@ -198,13 +208,21 @@ export function useSiteSendingDomainsListInfinite<TData = InfiniteData<Awaited<R
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteSendingDomainsList>>, SiteSendingDomainsListParams['page']>, TError> }
-/** List sending domains for the site UI */
+/**
+ * List sending domains for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteSendingDomainsListInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteSendingDomainsList>>, SiteSendingDomainsListParams['page']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteSendingDomainsListParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof siteSendingDomainsList>>, TError, TData, QueryKey, SiteSendingDomainsListParams['page']>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteSendingDomainsList>>, SiteSendingDomainsListParams['page']>, TError> }
-/** List sending domains for the site UI */
+/**
+ * List sending domains for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteSendingDomainsListInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteSendingDomainsList>>, SiteSendingDomainsListParams['page']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteSendingDomainsListParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof siteSendingDomainsList>>, TError, TData, QueryKey, SiteSendingDomainsListParams['page']>>, fetch?: RequestInit}
@@ -246,7 +264,11 @@ export type SiteSendingDomainsListQueryResult = NonNullable<Awaited<ReturnType<t
 export type SiteSendingDomainsListQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List sending domains for the site UI */
+/**
+ * List sending domains for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteSendingDomainsList<TData = Awaited<ReturnType<typeof siteSendingDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params: undefined |  SiteSendingDomainsListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSendingDomainsList>>, TError, TData>> & Pick<
@@ -258,7 +280,11 @@ export function useSiteSendingDomainsList<TData = Awaited<ReturnType<typeof site
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSendingDomainsList>>, TError> }
-/** List sending domains for the site UI */
+/**
+ * List sending domains for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteSendingDomainsList<TData = Awaited<ReturnType<typeof siteSendingDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteSendingDomainsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSendingDomainsList>>, TError, TData>> & Pick<
@@ -270,13 +296,21 @@ export function useSiteSendingDomainsList<TData = Awaited<ReturnType<typeof site
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSendingDomainsList>>, TError> }
-/** List sending domains for the site UI */
+/**
+ * List sending domains for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteSendingDomainsList<TData = Awaited<ReturnType<typeof siteSendingDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteSendingDomainsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSendingDomainsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSendingDomainsList>>, TError> }
-/** List sending domains for the site UI */
+/**
+ * List sending domains for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteSendingDomainsList<TData = Awaited<ReturnType<typeof siteSendingDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteSendingDomainsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSendingDomainsList>>, TError, TData>>, fetch?: RequestInit}
@@ -318,25 +352,41 @@ export type SiteSendingDomainsListSuspenseQueryResult = NonNullable<Awaited<Retu
 export type SiteSendingDomainsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List sending domains for the site UI */
+/**
+ * List sending domains for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteSendingDomainsListSuspense<TData = Awaited<ReturnType<typeof siteSendingDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params: undefined |  SiteSendingDomainsListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSendingDomainsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSendingDomainsList>>, TError> }
-/** List sending domains for the site UI */
+/**
+ * List sending domains for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteSendingDomainsListSuspense<TData = Awaited<ReturnType<typeof siteSendingDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteSendingDomainsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSendingDomainsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSendingDomainsList>>, TError> }
-/** List sending domains for the site UI */
+/**
+ * List sending domains for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteSendingDomainsListSuspense<TData = Awaited<ReturnType<typeof siteSendingDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteSendingDomainsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSendingDomainsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSendingDomainsList>>, TError> }
-/** List sending domains for the site UI */
+/**
+ * List sending domains for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteSendingDomainsListSuspense<TData = Awaited<ReturnType<typeof siteSendingDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteSendingDomainsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSendingDomainsList>>, TError, TData>>, fetch?: RequestInit}
@@ -365,6 +415,8 @@ export const getSiteSendingDomainsCreateUrl = (workspaceId: string,) => {
 
 /**
  * Add a sending domain; mints the DKIM keypair and returns the DNS records. Owners and admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteSendingDomainsCreate = async (workspaceId: string,
     createSendingDomainInput: CreateSendingDomainInput, options?: RequestInit): Promise<SendingDomainResource> => {
@@ -431,7 +483,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteSendingDomainsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteSendingDomainsCreate>>>
     export type SiteSendingDomainsCreateMutationBody = CreateSendingDomainInput
     export type SiteSendingDomainsCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteSendingDomainsCreateMutationVariables = {workspaceId: string;data: CreateSendingDomainInput}
+    export type SiteSendingDomainsCreateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: CreateSendingDomainInput}
 
     /** Add a sending domain; mints the DKIM keypair and returns the DNS records. Owners and admins only. */
 export const useSiteSendingDomainsCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -455,6 +512,9 @@ export const useSiteSendingDomainsCreate = <TError = globalThis.Error & { info?:
 
 /**
  * Get a sending domain by ID for the site UI, deleted or not
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param sendingDomainId Unique identifier
  */
 export const siteSendingDomainsGet = async (workspaceId: string,
     sendingDomainId: string, options?: RequestInit): Promise<SiteSendingDomainDetail> => {
@@ -521,7 +581,12 @@ export type SiteSendingDomainsGetQueryResult = NonNullable<Awaited<ReturnType<ty
 export type SiteSendingDomainsGetQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Get a sending domain by ID for the site UI, deleted or not */
+/**
+ * Get a sending domain by ID for the site UI, deleted or not
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param sendingDomainId Unique identifier
+ */
 export function useSiteSendingDomainsGet<TData = Awaited<ReturnType<typeof siteSendingDomainsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     sendingDomainId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSendingDomainsGet>>, TError, TData>> & Pick<
@@ -533,7 +598,12 @@ export function useSiteSendingDomainsGet<TData = Awaited<ReturnType<typeof siteS
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSendingDomainsGet>>, TError> }
-/** Get a sending domain by ID for the site UI, deleted or not */
+/**
+ * Get a sending domain by ID for the site UI, deleted or not
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param sendingDomainId Unique identifier
+ */
 export function useSiteSendingDomainsGet<TData = Awaited<ReturnType<typeof siteSendingDomainsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     sendingDomainId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSendingDomainsGet>>, TError, TData>> & Pick<
@@ -545,13 +615,23 @@ export function useSiteSendingDomainsGet<TData = Awaited<ReturnType<typeof siteS
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSendingDomainsGet>>, TError> }
-/** Get a sending domain by ID for the site UI, deleted or not */
+/**
+ * Get a sending domain by ID for the site UI, deleted or not
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param sendingDomainId Unique identifier
+ */
 export function useSiteSendingDomainsGet<TData = Awaited<ReturnType<typeof siteSendingDomainsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     sendingDomainId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSendingDomainsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSendingDomainsGet>>, TError> }
-/** Get a sending domain by ID for the site UI, deleted or not */
+/**
+ * Get a sending domain by ID for the site UI, deleted or not
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param sendingDomainId Unique identifier
+ */
 export function useSiteSendingDomainsGet<TData = Awaited<ReturnType<typeof siteSendingDomainsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     sendingDomainId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSendingDomainsGet>>, TError, TData>>, fetch?: RequestInit}
@@ -593,25 +673,45 @@ export type SiteSendingDomainsGetSuspenseQueryResult = NonNullable<Awaited<Retur
 export type SiteSendingDomainsGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Get a sending domain by ID for the site UI, deleted or not */
+/**
+ * Get a sending domain by ID for the site UI, deleted or not
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param sendingDomainId Unique identifier
+ */
 export function useSiteSendingDomainsGetSuspense<TData = Awaited<ReturnType<typeof siteSendingDomainsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     sendingDomainId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSendingDomainsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSendingDomainsGet>>, TError> }
-/** Get a sending domain by ID for the site UI, deleted or not */
+/**
+ * Get a sending domain by ID for the site UI, deleted or not
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param sendingDomainId Unique identifier
+ */
 export function useSiteSendingDomainsGetSuspense<TData = Awaited<ReturnType<typeof siteSendingDomainsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     sendingDomainId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSendingDomainsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSendingDomainsGet>>, TError> }
-/** Get a sending domain by ID for the site UI, deleted or not */
+/**
+ * Get a sending domain by ID for the site UI, deleted or not
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param sendingDomainId Unique identifier
+ */
 export function useSiteSendingDomainsGetSuspense<TData = Awaited<ReturnType<typeof siteSendingDomainsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     sendingDomainId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSendingDomainsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSendingDomainsGet>>, TError> }
-/** Get a sending domain by ID for the site UI, deleted or not */
+/**
+ * Get a sending domain by ID for the site UI, deleted or not
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param sendingDomainId Unique identifier
+ */
 export function useSiteSendingDomainsGetSuspense<TData = Awaited<ReturnType<typeof siteSendingDomainsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     sendingDomainId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSendingDomainsGet>>, TError, TData>>, fetch?: RequestInit}
@@ -641,6 +741,9 @@ export const getSiteSendingDomainsUpdateUrl = (workspaceId: string,
 
 /**
  * Change a sending domain's default `Reply-To` (`null` clears it, omitted keeps it, ADR 0206). It takes only that field and never touches verification. A deleted domain answers 404. Owners and admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param sendingDomainId Unique identifier
  */
 export const siteSendingDomainsUpdate = async (workspaceId: string,
     sendingDomainId: string,
@@ -708,7 +811,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteSendingDomainsUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof siteSendingDomainsUpdate>>>
     export type SiteSendingDomainsUpdateMutationBody = UpdateSiteSendingDomainInput
     export type SiteSendingDomainsUpdateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteSendingDomainsUpdateMutationVariables = {workspaceId: string;sendingDomainId: string;data: UpdateSiteSendingDomainInput}
+    export type SiteSendingDomainsUpdateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+sendingDomainId: string;data: UpdateSiteSendingDomainInput}
 
     /** Change a sending domain's default `Reply-To` (`null` clears it, omitted keeps it, ADR 0206). It takes only that field and never touches verification. A deleted domain answers 404. Owners and admins only. */
 export const useSiteSendingDomainsUpdate = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -733,6 +843,9 @@ export const useSiteSendingDomainsUpdate = <TError = globalThis.Error & { info?:
 /**
  * Delete a sending domain for good: it leaves the list and is never restored; what it sent keeps its history.
  * Refused with 409 while a scheduled or sending broadcast or an active automation sends from it. Owners and admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param sendingDomainId Unique identifier
  */
 export const siteSendingDomainsDelete = async (workspaceId: string,
     sendingDomainId: string, options?: RequestInit): Promise<void> => {
@@ -799,7 +912,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteSendingDomainsDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof siteSendingDomainsDelete>>>
 
     export type SiteSendingDomainsDeleteMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteSendingDomainsDeleteMutationVariables = {workspaceId: string;sendingDomainId: string}
+    export type SiteSendingDomainsDeleteMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+sendingDomainId: string}
 
     /**
  * Delete a sending domain for good: it leaves the list and is never restored; what it sent keeps its history.
@@ -828,6 +948,9 @@ export const useSiteSendingDomainsDelete = <TError = globalThis.Error & { info?:
  * Re-check the DNS now and answer once the check is done: `verified` and `lastCheckedAt` of
  * the returned domain are the outcome; a deleted domain is never checked again (404). Owners and
  * admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param sendingDomainId Unique identifier
  */
 export const siteSendingDomainsVerify = async (workspaceId: string,
     sendingDomainId: string, options?: RequestInit): Promise<SendingDomainResource> => {
@@ -894,7 +1017,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteSendingDomainsVerifyMutationResult = NonNullable<Awaited<ReturnType<typeof siteSendingDomainsVerify>>>
 
     export type SiteSendingDomainsVerifyMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteSendingDomainsVerifyMutationVariables = {workspaceId: string;sendingDomainId: string}
+    export type SiteSendingDomainsVerifyMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+sendingDomainId: string}
 
     /**
  * Re-check the DNS now and answer once the check is done: `verified` and `lastCheckedAt` of

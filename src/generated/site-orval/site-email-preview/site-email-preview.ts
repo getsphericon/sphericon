@@ -58,6 +58,8 @@ export const getSiteEmailPreviewCreateUrl = (workspaceId: string,) => {
  * save of the same document, style and preview text would store, shown as a marketing send
  * renders it (ADR 0256), the same mail a Test send makes. It writes nothing. An invalid document or style is a 400 with every reason under its path, as a save's.
  * Every Member who may edit a message may preview it.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteEmailPreviewCreate = async (workspaceId: string,
     sitePreviewEmailInput: SitePreviewEmailInput, options?: RequestInit): Promise<SitePreviewEmailResult> => {
@@ -124,7 +126,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteEmailPreviewCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteEmailPreviewCreate>>>
     export type SiteEmailPreviewCreateMutationBody = SitePreviewEmailInput
     export type SiteEmailPreviewCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteEmailPreviewCreateMutationVariables = {workspaceId: string;data: SitePreviewEmailInput}
+    export type SiteEmailPreviewCreateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: SitePreviewEmailInput}
 
     /**
  * Render a message's content on email that is not saved, for its editor's Preview: the body a

@@ -58,6 +58,8 @@ export const getSiteAttentionGetUrl = (workspaceId: string,) => {
 
 /**
  * What needs attention in the Workspace. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteAttentionGet = async (workspaceId: string, options?: RequestInit): Promise<SiteAttentionList> => {
 
@@ -121,7 +123,11 @@ export type SiteAttentionGetQueryResult = NonNullable<Awaited<ReturnType<typeof 
 export type SiteAttentionGetQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** What needs attention in the Workspace. Open to every member. */
+/**
+ * What needs attention in the Workspace. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteAttentionGet<TData = Awaited<ReturnType<typeof siteAttentionGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAttentionGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -132,7 +138,11 @@ export function useSiteAttentionGet<TData = Awaited<ReturnType<typeof siteAttent
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAttentionGet>>, TError> }
-/** What needs attention in the Workspace. Open to every member. */
+/**
+ * What needs attention in the Workspace. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteAttentionGet<TData = Awaited<ReturnType<typeof siteAttentionGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAttentionGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -143,12 +153,20 @@ export function useSiteAttentionGet<TData = Awaited<ReturnType<typeof siteAttent
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAttentionGet>>, TError> }
-/** What needs attention in the Workspace. Open to every member. */
+/**
+ * What needs attention in the Workspace. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteAttentionGet<TData = Awaited<ReturnType<typeof siteAttentionGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAttentionGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAttentionGet>>, TError> }
-/** What needs attention in the Workspace. Open to every member. */
+/**
+ * What needs attention in the Workspace. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteAttentionGet<TData = Awaited<ReturnType<typeof siteAttentionGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAttentionGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
@@ -188,22 +206,38 @@ export type SiteAttentionGetSuspenseQueryResult = NonNullable<Awaited<ReturnType
 export type SiteAttentionGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** What needs attention in the Workspace. Open to every member. */
+/**
+ * What needs attention in the Workspace. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteAttentionGetSuspense<TData = Awaited<ReturnType<typeof siteAttentionGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAttentionGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAttentionGet>>, TError> }
-/** What needs attention in the Workspace. Open to every member. */
+/**
+ * What needs attention in the Workspace. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteAttentionGetSuspense<TData = Awaited<ReturnType<typeof siteAttentionGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAttentionGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAttentionGet>>, TError> }
-/** What needs attention in the Workspace. Open to every member. */
+/**
+ * What needs attention in the Workspace. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteAttentionGetSuspense<TData = Awaited<ReturnType<typeof siteAttentionGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAttentionGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAttentionGet>>, TError> }
-/** What needs attention in the Workspace. Open to every member. */
+/**
+ * What needs attention in the Workspace. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteAttentionGetSuspense<TData = Awaited<ReturnType<typeof siteAttentionGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAttentionGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient

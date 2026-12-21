@@ -675,6 +675,8 @@ export const useSiteWorkspacesCreate = <TError = globalThis.Error & { info?: Sit
  * Delete a Workspace (Owner only). The Workspace is frozen at once and hidden: it answers 404 on
  * its paths and leaves every Member's list; an Owner restores it within 30 days. The name an
  * Owner types to confirm is the console's dialog alone (ADR 0330). Recorded as an Audit entry.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteWorkspacesDelete = async (workspaceId: string, options?: RequestInit): Promise<SiteDeletedWorkspaceResource> => {
 
@@ -740,7 +742,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteWorkspacesDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesDelete>>>
 
     export type SiteWorkspacesDeleteMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteWorkspacesDeleteMutationVariables = {workspaceId: string}
+    export type SiteWorkspacesDeleteMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string}
 
     /**
  * Delete a Workspace (Owner only). The Workspace is frozen at once and hidden: it answers 404 on
@@ -768,6 +775,8 @@ export const useSiteWorkspacesDelete = <TError = globalThis.Error & { info?: Sit
 /**
  * Read one Workspace the caller is a member of, as the list shows it: what its settings pages
  * edit, with its revision (ADR 0119).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteWorkspacesGet = async (workspaceId: string, options?: RequestInit): Promise<SiteWorkspaceResource> => {
 
@@ -834,6 +843,8 @@ export type SiteWorkspacesGetQueryError = globalThis.Error & { info?: SiteError;
 /**
  * Read one Workspace the caller is a member of, as the list shows it: what its settings pages
  * edit, with its revision (ADR 0119).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGet<TData = Awaited<ReturnType<typeof siteWorkspacesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGet>>, TError, TData>> & Pick<
@@ -848,6 +859,8 @@ export function useSiteWorkspacesGet<TData = Awaited<ReturnType<typeof siteWorks
 /**
  * Read one Workspace the caller is a member of, as the list shows it: what its settings pages
  * edit, with its revision (ADR 0119).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGet<TData = Awaited<ReturnType<typeof siteWorkspacesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGet>>, TError, TData>> & Pick<
@@ -862,6 +875,8 @@ export function useSiteWorkspacesGet<TData = Awaited<ReturnType<typeof siteWorks
 /**
  * Read one Workspace the caller is a member of, as the list shows it: what its settings pages
  * edit, with its revision (ADR 0119).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGet<TData = Awaited<ReturnType<typeof siteWorkspacesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGet>>, TError, TData>>, fetch?: RequestInit}
@@ -870,6 +885,8 @@ export function useSiteWorkspacesGet<TData = Awaited<ReturnType<typeof siteWorks
 /**
  * Read one Workspace the caller is a member of, as the list shows it: what its settings pages
  * edit, with its revision (ADR 0119).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGet<TData = Awaited<ReturnType<typeof siteWorkspacesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGet>>, TError, TData>>, fetch?: RequestInit}
@@ -913,6 +930,8 @@ export type SiteWorkspacesGetSuspenseQueryError = globalThis.Error & { info?: Si
 /**
  * Read one Workspace the caller is a member of, as the list shows it: what its settings pages
  * edit, with its revision (ADR 0119).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGet>>, TError, TData>>, fetch?: RequestInit}
@@ -921,6 +940,8 @@ export function useSiteWorkspacesGetSuspense<TData = Awaited<ReturnType<typeof s
 /**
  * Read one Workspace the caller is a member of, as the list shows it: what its settings pages
  * edit, with its revision (ADR 0119).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGet>>, TError, TData>>, fetch?: RequestInit}
@@ -929,6 +950,8 @@ export function useSiteWorkspacesGetSuspense<TData = Awaited<ReturnType<typeof s
 /**
  * Read one Workspace the caller is a member of, as the list shows it: what its settings pages
  * edit, with its revision (ADR 0119).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGet>>, TError, TData>>, fetch?: RequestInit}
@@ -937,6 +960,8 @@ export function useSiteWorkspacesGetSuspense<TData = Awaited<ReturnType<typeof s
 /**
  * Read one Workspace the caller is a member of, as the list shows it: what its settings pages
  * edit, with its revision (ADR 0119).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGet>>, TError, TData>>, fetch?: RequestInit}
@@ -969,6 +994,8 @@ export const getSiteWorkspacesUpdateUrl = (workspaceId: string,) => {
  * which they hold too). The id never changes. A name the zone database does not know is
  * refused with 400. A change of the zone is recorded as an Audit entry and applies to all
  * history at once.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteWorkspacesUpdate = async (workspaceId: string,
     siteUpdateWorkspaceInput: SiteUpdateWorkspaceInput, options?: RequestInit): Promise<SiteWorkspaceUpdateResult> => {
@@ -1035,7 +1062,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteWorkspacesUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesUpdate>>>
     export type SiteWorkspacesUpdateMutationBody = SiteUpdateWorkspaceInput
     export type SiteWorkspacesUpdateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteWorkspacesUpdateMutationVariables = {workspaceId: string;data: SiteUpdateWorkspaceInput}
+    export type SiteWorkspacesUpdateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: SiteUpdateWorkspaceInput}
 
     /**
  * Rename a workspace, change its postal address or its time zone (Owner and Admin only; the
@@ -1065,6 +1097,8 @@ export const useSiteWorkspacesUpdate = <TError = globalThis.Error & { info?: Sit
 /**
  * Mint an Account link token (Owner only): it is calculated and stored nowhere. Answers 404 when
  * the installation has no Account link configured.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteWorkspacesCreateAccountLinkToken = async (workspaceId: string, options?: RequestInit): Promise<SiteAccountLinkResource> => {
 
@@ -1130,7 +1164,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteWorkspacesCreateAccountLinkTokenMutationResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesCreateAccountLinkToken>>>
 
     export type SiteWorkspacesCreateAccountLinkTokenMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteWorkspacesCreateAccountLinkTokenMutationVariables = {workspaceId: string}
+    export type SiteWorkspacesCreateAccountLinkTokenMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string}
 
     /**
  * Mint an Account link token (Owner only): it is calculated and stored nowhere. Answers 404 when
@@ -1157,6 +1196,8 @@ export const useSiteWorkspacesCreateAccountLinkToken = <TError = globalThis.Erro
 /**
  * Read the confirmed opt-in settings (Owner and Admin, ADR 0013): whether it is on and the
  * confirmation email.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteWorkspacesGetConfirmedOptIn = async (workspaceId: string, options?: RequestInit): Promise<SiteConfirmedOptInResource> => {
 
@@ -1223,6 +1264,8 @@ export type SiteWorkspacesGetConfirmedOptInQueryError = globalThis.Error & { inf
 /**
  * Read the confirmed opt-in settings (Owner and Admin, ADR 0013): whether it is on and the
  * confirmation email.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetConfirmedOptIn<TData = Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError, TData>> & Pick<
@@ -1237,6 +1280,8 @@ export function useSiteWorkspacesGetConfirmedOptIn<TData = Awaited<ReturnType<ty
 /**
  * Read the confirmed opt-in settings (Owner and Admin, ADR 0013): whether it is on and the
  * confirmation email.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetConfirmedOptIn<TData = Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError, TData>> & Pick<
@@ -1251,6 +1296,8 @@ export function useSiteWorkspacesGetConfirmedOptIn<TData = Awaited<ReturnType<ty
 /**
  * Read the confirmed opt-in settings (Owner and Admin, ADR 0013): whether it is on and the
  * confirmation email.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetConfirmedOptIn<TData = Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError, TData>>, fetch?: RequestInit}
@@ -1259,6 +1306,8 @@ export function useSiteWorkspacesGetConfirmedOptIn<TData = Awaited<ReturnType<ty
 /**
  * Read the confirmed opt-in settings (Owner and Admin, ADR 0013): whether it is on and the
  * confirmation email.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetConfirmedOptIn<TData = Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError, TData>>, fetch?: RequestInit}
@@ -1302,6 +1351,8 @@ export type SiteWorkspacesGetConfirmedOptInSuspenseQueryError = globalThis.Error
 /**
  * Read the confirmed opt-in settings (Owner and Admin, ADR 0013): whether it is on and the
  * confirmation email.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetConfirmedOptInSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError, TData>>, fetch?: RequestInit}
@@ -1310,6 +1361,8 @@ export function useSiteWorkspacesGetConfirmedOptInSuspense<TData = Awaited<Retur
 /**
  * Read the confirmed opt-in settings (Owner and Admin, ADR 0013): whether it is on and the
  * confirmation email.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetConfirmedOptInSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError, TData>>, fetch?: RequestInit}
@@ -1318,6 +1371,8 @@ export function useSiteWorkspacesGetConfirmedOptInSuspense<TData = Awaited<Retur
 /**
  * Read the confirmed opt-in settings (Owner and Admin, ADR 0013): whether it is on and the
  * confirmation email.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetConfirmedOptInSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError, TData>>, fetch?: RequestInit}
@@ -1326,6 +1381,8 @@ export function useSiteWorkspacesGetConfirmedOptInSuspense<TData = Awaited<Retur
 /**
  * Read the confirmed opt-in settings (Owner and Admin, ADR 0013): whether it is on and the
  * confirmation email.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetConfirmedOptInSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError, TData>>, fetch?: RequestInit}
@@ -1363,6 +1420,8 @@ export const getSiteWorkspacesSetConfirmedOptInUrl = (workspaceId: string,) => {
  * refused with 409 `confirmation_email_required` while the confirmation email is not set up.
  * Turning it on while it is on, or off while it is off, changes nothing. A change is one Audit
  * entry carrying the number of Confirmations it recorded.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteWorkspacesSetConfirmedOptIn = async (workspaceId: string,
     siteSetConfirmedOptInInput: SiteSetConfirmedOptInInput, options?: RequestInit): Promise<SiteConfirmedOptInResource> => {
@@ -1429,7 +1488,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteWorkspacesSetConfirmedOptInMutationResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesSetConfirmedOptIn>>>
     export type SiteWorkspacesSetConfirmedOptInMutationBody = SiteSetConfirmedOptInInput
     export type SiteWorkspacesSetConfirmedOptInMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteWorkspacesSetConfirmedOptInMutationVariables = {workspaceId: string;data: SiteSetConfirmedOptInInput}
+    export type SiteWorkspacesSetConfirmedOptInMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: SiteSetConfirmedOptInInput}
 
     /**
  * Change the confirmed opt-in settings (Owner and Admin, ADR 0013): turn it on or off and set up
@@ -1469,6 +1533,8 @@ export const useSiteWorkspacesSetConfirmedOptIn = <TError = globalThis.Error & {
  * refused with 409 `consent_statement_required`. Stating it again changes nothing, keeps the
  * first record and answers it. The first statement is recorded as an Audit entry. It records no
  * Confirmation and changes no Contact.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteWorkspacesCreateConsentStatement = async (workspaceId: string, options?: RequestInit): Promise<SiteConsentStatement> => {
 
@@ -1534,7 +1600,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteWorkspacesCreateConsentStatementMutationResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesCreateConsentStatement>>>
 
     export type SiteWorkspacesCreateConsentStatementMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteWorkspacesCreateConsentStatementMutationVariables = {workspaceId: string}
+    export type SiteWorkspacesCreateConsentStatementMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string}
 
     /**
  * State that the people the Workspace mails agreed to receive its marketing (Owner and Admin,
@@ -1566,6 +1637,8 @@ export const useSiteWorkspacesCreateConsentStatement = <TError = globalThis.Erro
 /**
  * Read the Workspace's Control group (ADR 0163): whether it is on, its share and when its
  * period began. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteWorkspacesGetControlGroup = async (workspaceId: string, options?: RequestInit): Promise<SiteControlGroupResource> => {
 
@@ -1632,6 +1705,8 @@ export type SiteWorkspacesGetControlGroupQueryError = globalThis.Error & { info?
 /**
  * Read the Workspace's Control group (ADR 0163): whether it is on, its share and when its
  * period began. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetControlGroup<TData = Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError, TData>> & Pick<
@@ -1646,6 +1721,8 @@ export function useSiteWorkspacesGetControlGroup<TData = Awaited<ReturnType<type
 /**
  * Read the Workspace's Control group (ADR 0163): whether it is on, its share and when its
  * period began. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetControlGroup<TData = Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError, TData>> & Pick<
@@ -1660,6 +1737,8 @@ export function useSiteWorkspacesGetControlGroup<TData = Awaited<ReturnType<type
 /**
  * Read the Workspace's Control group (ADR 0163): whether it is on, its share and when its
  * period began. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetControlGroup<TData = Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError, TData>>, fetch?: RequestInit}
@@ -1668,6 +1747,8 @@ export function useSiteWorkspacesGetControlGroup<TData = Awaited<ReturnType<type
 /**
  * Read the Workspace's Control group (ADR 0163): whether it is on, its share and when its
  * period began. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetControlGroup<TData = Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError, TData>>, fetch?: RequestInit}
@@ -1711,6 +1792,8 @@ export type SiteWorkspacesGetControlGroupSuspenseQueryError = globalThis.Error &
 /**
  * Read the Workspace's Control group (ADR 0163): whether it is on, its share and when its
  * period began. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetControlGroupSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError, TData>>, fetch?: RequestInit}
@@ -1719,6 +1802,8 @@ export function useSiteWorkspacesGetControlGroupSuspense<TData = Awaited<ReturnT
 /**
  * Read the Workspace's Control group (ADR 0163): whether it is on, its share and when its
  * period began. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetControlGroupSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError, TData>>, fetch?: RequestInit}
@@ -1727,6 +1812,8 @@ export function useSiteWorkspacesGetControlGroupSuspense<TData = Awaited<ReturnT
 /**
  * Read the Workspace's Control group (ADR 0163): whether it is on, its share and when its
  * period began. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetControlGroupSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError, TData>>, fetch?: RequestInit}
@@ -1735,6 +1822,8 @@ export function useSiteWorkspacesGetControlGroupSuspense<TData = Awaited<ReturnT
 /**
  * Read the Workspace's Control group (ADR 0163): whether it is on, its share and when its
  * period began. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetControlGroupSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError, TData>>, fetch?: RequestInit}
@@ -1768,6 +1857,8 @@ export const getSiteWorkspacesUpdateControlGroupUrl = (workspaceId: string,) => 
  * 400 for a share outside 1 to 20, or for a reset or a share in the change that turns the group off;
  * 409 for a reset or a share of a group that is off and stays off. A change is recorded as an Audit
  * entry; one that changes nothing records none.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteWorkspacesUpdateControlGroup = async (workspaceId: string,
     siteUpdateControlGroupInput: SiteUpdateControlGroupInput, options?: RequestInit): Promise<SiteControlGroupResource> => {
@@ -1834,7 +1925,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteWorkspacesUpdateControlGroupMutationResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesUpdateControlGroup>>>
     export type SiteWorkspacesUpdateControlGroupMutationBody = SiteUpdateControlGroupInput
     export type SiteWorkspacesUpdateControlGroupMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteWorkspacesUpdateControlGroupMutationVariables = {workspaceId: string;data: SiteUpdateControlGroupInput}
+    export type SiteWorkspacesUpdateControlGroupMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: SiteUpdateControlGroupInput}
 
     /**
  * Turn the Control group on or off, change its share or reset it (Owner and Admin only,
@@ -2072,6 +2168,8 @@ export const getSiteWorkspacesGetEngagementTrackingDefaultUrl = (workspaceId: st
 /**
  * Read the Engagement tracking default (ADR 0120): whether a Destination with no Engagement
  * tracking consent recorded is tracked. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteWorkspacesGetEngagementTrackingDefault = async (workspaceId: string, options?: RequestInit): Promise<SiteEngagementTrackingDefaultResource> => {
 
@@ -2138,6 +2236,8 @@ export type SiteWorkspacesGetEngagementTrackingDefaultQueryError = globalThis.Er
 /**
  * Read the Engagement tracking default (ADR 0120): whether a Destination with no Engagement
  * tracking consent recorded is tracked. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetEngagementTrackingDefault<TData = Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError, TData>> & Pick<
@@ -2152,6 +2252,8 @@ export function useSiteWorkspacesGetEngagementTrackingDefault<TData = Awaited<Re
 /**
  * Read the Engagement tracking default (ADR 0120): whether a Destination with no Engagement
  * tracking consent recorded is tracked. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetEngagementTrackingDefault<TData = Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError, TData>> & Pick<
@@ -2166,6 +2268,8 @@ export function useSiteWorkspacesGetEngagementTrackingDefault<TData = Awaited<Re
 /**
  * Read the Engagement tracking default (ADR 0120): whether a Destination with no Engagement
  * tracking consent recorded is tracked. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetEngagementTrackingDefault<TData = Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError, TData>>, fetch?: RequestInit}
@@ -2174,6 +2278,8 @@ export function useSiteWorkspacesGetEngagementTrackingDefault<TData = Awaited<Re
 /**
  * Read the Engagement tracking default (ADR 0120): whether a Destination with no Engagement
  * tracking consent recorded is tracked. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetEngagementTrackingDefault<TData = Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError, TData>>, fetch?: RequestInit}
@@ -2217,6 +2323,8 @@ export type SiteWorkspacesGetEngagementTrackingDefaultSuspenseQueryError = globa
 /**
  * Read the Engagement tracking default (ADR 0120): whether a Destination with no Engagement
  * tracking consent recorded is tracked. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetEngagementTrackingDefaultSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError, TData>>, fetch?: RequestInit}
@@ -2225,6 +2333,8 @@ export function useSiteWorkspacesGetEngagementTrackingDefaultSuspense<TData = Aw
 /**
  * Read the Engagement tracking default (ADR 0120): whether a Destination with no Engagement
  * tracking consent recorded is tracked. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetEngagementTrackingDefaultSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError, TData>>, fetch?: RequestInit}
@@ -2233,6 +2343,8 @@ export function useSiteWorkspacesGetEngagementTrackingDefaultSuspense<TData = Aw
 /**
  * Read the Engagement tracking default (ADR 0120): whether a Destination with no Engagement
  * tracking consent recorded is tracked. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetEngagementTrackingDefaultSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError, TData>>, fetch?: RequestInit}
@@ -2241,6 +2353,8 @@ export function useSiteWorkspacesGetEngagementTrackingDefaultSuspense<TData = Aw
 /**
  * Read the Engagement tracking default (ADR 0120): whether a Destination with no Engagement
  * tracking consent recorded is tracked. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetEngagementTrackingDefaultSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError, TData>>, fetch?: RequestInit}
@@ -2272,6 +2386,8 @@ export const getSiteWorkspacesSetEngagementTrackingDefaultUrl = (workspaceId: st
  * Engagement tracking consent recorded is tracked. Only a person changes it, here: neither `/api`
  * nor MCP does. It decides every message rendered from then on and every open or click recorded
  * from then on. Setting the value it has changes nothing. A change is recorded as an Audit entry.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteWorkspacesSetEngagementTrackingDefault = async (workspaceId: string,
     siteSetEngagementTrackingDefaultInput: SiteSetEngagementTrackingDefaultInput, options?: RequestInit): Promise<SiteEngagementTrackingDefaultResource> => {
@@ -2338,7 +2454,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteWorkspacesSetEngagementTrackingDefaultMutationResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesSetEngagementTrackingDefault>>>
     export type SiteWorkspacesSetEngagementTrackingDefaultMutationBody = SiteSetEngagementTrackingDefaultInput
     export type SiteWorkspacesSetEngagementTrackingDefaultMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteWorkspacesSetEngagementTrackingDefaultMutationVariables = {workspaceId: string;data: SiteSetEngagementTrackingDefaultInput}
+    export type SiteWorkspacesSetEngagementTrackingDefaultMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: SiteSetEngagementTrackingDefaultInput}
 
     /**
  * Set the Engagement tracking default (Owner and Admin, ADR 0120): whether a Destination with no
@@ -2366,6 +2487,8 @@ export const useSiteWorkspacesSetEngagementTrackingDefault = <TError = globalThi
 
 /**
  * Read the Link identity token settings (ADR 0160). Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteWorkspacesGetLinkIdentity = async (workspaceId: string, options?: RequestInit): Promise<SiteLinkIdentityResource> => {
 
@@ -2429,7 +2552,11 @@ export type SiteWorkspacesGetLinkIdentityQueryResult = NonNullable<Awaited<Retur
 export type SiteWorkspacesGetLinkIdentityQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Read the Link identity token settings (ADR 0160). Open to every member. */
+/**
+ * Read the Link identity token settings (ADR 0160). Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteWorkspacesGetLinkIdentity<TData = Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -2440,7 +2567,11 @@ export function useSiteWorkspacesGetLinkIdentity<TData = Awaited<ReturnType<type
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError> }
-/** Read the Link identity token settings (ADR 0160). Open to every member. */
+/**
+ * Read the Link identity token settings (ADR 0160). Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteWorkspacesGetLinkIdentity<TData = Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -2451,12 +2582,20 @@ export function useSiteWorkspacesGetLinkIdentity<TData = Awaited<ReturnType<type
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError> }
-/** Read the Link identity token settings (ADR 0160). Open to every member. */
+/**
+ * Read the Link identity token settings (ADR 0160). Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteWorkspacesGetLinkIdentity<TData = Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError> }
-/** Read the Link identity token settings (ADR 0160). Open to every member. */
+/**
+ * Read the Link identity token settings (ADR 0160). Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteWorkspacesGetLinkIdentity<TData = Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
@@ -2496,22 +2635,38 @@ export type SiteWorkspacesGetLinkIdentitySuspenseQueryResult = NonNullable<Await
 export type SiteWorkspacesGetLinkIdentitySuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Read the Link identity token settings (ADR 0160). Open to every member. */
+/**
+ * Read the Link identity token settings (ADR 0160). Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteWorkspacesGetLinkIdentitySuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError> }
-/** Read the Link identity token settings (ADR 0160). Open to every member. */
+/**
+ * Read the Link identity token settings (ADR 0160). Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteWorkspacesGetLinkIdentitySuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError> }
-/** Read the Link identity token settings (ADR 0160). Open to every member. */
+/**
+ * Read the Link identity token settings (ADR 0160). Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteWorkspacesGetLinkIdentitySuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError> }
-/** Read the Link identity token settings (ADR 0160). Open to every member. */
+/**
+ * Read the Link identity token settings (ADR 0160). Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteWorkspacesGetLinkIdentitySuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
@@ -2541,6 +2696,8 @@ export const getSiteWorkspacesSetLinkIdentityUrl = (workspaceId: string,) => {
  * Set the Link identity token settings (Owner and Admin, ADR 0160): the switch and the
  * hostnames of the Workspace's sites. Only a person changes them, here: neither `/api` nor MCP
  * does. Turning it on with no host is refused with 400. A change is recorded as an Audit entry.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteWorkspacesSetLinkIdentity = async (workspaceId: string,
     siteSetLinkIdentityInput: SiteSetLinkIdentityInput, options?: RequestInit): Promise<SiteLinkIdentityResource> => {
@@ -2607,7 +2764,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteWorkspacesSetLinkIdentityMutationResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesSetLinkIdentity>>>
     export type SiteWorkspacesSetLinkIdentityMutationBody = SiteSetLinkIdentityInput
     export type SiteWorkspacesSetLinkIdentityMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteWorkspacesSetLinkIdentityMutationVariables = {workspaceId: string;data: SiteSetLinkIdentityInput}
+    export type SiteWorkspacesSetLinkIdentityMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: SiteSetLinkIdentityInput}
 
     /**
  * Set the Link identity token settings (Owner and Admin, ADR 0160): the switch and the
@@ -2637,6 +2799,8 @@ export const useSiteWorkspacesSetLinkIdentity = <TError = globalThis.Error & { i
  * Owner involved (Leaving, ADR 0050). 409 when the caller is the only Owner: another
  * Member must become Owner, or the Workspace be deleted, first. Recorded as an Audit
  * entry with the caller as actor.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteWorkspacesDeleteMembership = async (workspaceId: string, options?: RequestInit): Promise<void> => {
 
@@ -2702,7 +2866,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteWorkspacesDeleteMembershipMutationResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesDeleteMembership>>>
 
     export type SiteWorkspacesDeleteMembershipMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteWorkspacesDeleteMembershipMutationVariables = {workspaceId: string}
+    export type SiteWorkspacesDeleteMembershipMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string}
 
     /**
  * Leave a Workspace (any Role): the caller's own Membership is removed at once, with no
@@ -2731,6 +2900,8 @@ export const useSiteWorkspacesDeleteMembership = <TError = globalThis.Error & { 
 /**
  * Read the Workspace's revenue settings: the Reporting currency (null until set) and the
  * Attribution window. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteWorkspacesGetRevenueSettings = async (workspaceId: string, options?: RequestInit): Promise<SiteRevenueSettingsResource> => {
 
@@ -2797,6 +2968,8 @@ export type SiteWorkspacesGetRevenueSettingsQueryError = globalThis.Error & { in
 /**
  * Read the Workspace's revenue settings: the Reporting currency (null until set) and the
  * Attribution window. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetRevenueSettings<TData = Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError, TData>> & Pick<
@@ -2811,6 +2984,8 @@ export function useSiteWorkspacesGetRevenueSettings<TData = Awaited<ReturnType<t
 /**
  * Read the Workspace's revenue settings: the Reporting currency (null until set) and the
  * Attribution window. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetRevenueSettings<TData = Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError, TData>> & Pick<
@@ -2825,6 +3000,8 @@ export function useSiteWorkspacesGetRevenueSettings<TData = Awaited<ReturnType<t
 /**
  * Read the Workspace's revenue settings: the Reporting currency (null until set) and the
  * Attribution window. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetRevenueSettings<TData = Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError, TData>>, fetch?: RequestInit}
@@ -2833,6 +3010,8 @@ export function useSiteWorkspacesGetRevenueSettings<TData = Awaited<ReturnType<t
 /**
  * Read the Workspace's revenue settings: the Reporting currency (null until set) and the
  * Attribution window. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetRevenueSettings<TData = Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError, TData>>, fetch?: RequestInit}
@@ -2876,6 +3055,8 @@ export type SiteWorkspacesGetRevenueSettingsSuspenseQueryError = globalThis.Erro
 /**
  * Read the Workspace's revenue settings: the Reporting currency (null until set) and the
  * Attribution window. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetRevenueSettingsSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError, TData>>, fetch?: RequestInit}
@@ -2884,6 +3065,8 @@ export function useSiteWorkspacesGetRevenueSettingsSuspense<TData = Awaited<Retu
 /**
  * Read the Workspace's revenue settings: the Reporting currency (null until set) and the
  * Attribution window. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetRevenueSettingsSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError, TData>>, fetch?: RequestInit}
@@ -2892,6 +3075,8 @@ export function useSiteWorkspacesGetRevenueSettingsSuspense<TData = Awaited<Retu
 /**
  * Read the Workspace's revenue settings: the Reporting currency (null until set) and the
  * Attribution window. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetRevenueSettingsSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError, TData>>, fetch?: RequestInit}
@@ -2900,6 +3085,8 @@ export function useSiteWorkspacesGetRevenueSettingsSuspense<TData = Awaited<Retu
 /**
  * Read the Workspace's revenue settings: the Reporting currency (null until set) and the
  * Attribution window. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetRevenueSettingsSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError, TData>>, fetch?: RequestInit}
@@ -2930,6 +3117,8 @@ export const getSiteWorkspacesUpdateRevenueSettingsUrl = (workspaceId: string,) 
  * Change the Reporting currency and the Attribution window (Owner and Admin only, Permission
  * `revenue:configure`, ADR 0061). 400 for a currency code that is not in ISO 4217 or a window
  * outside its bounds. Every change is recorded as an Audit entry naming who changed what.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteWorkspacesUpdateRevenueSettings = async (workspaceId: string,
     siteUpdateRevenueSettingsInput: SiteUpdateRevenueSettingsInput, options?: RequestInit): Promise<SiteRevenueSettingsResource> => {
@@ -2996,7 +3185,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteWorkspacesUpdateRevenueSettingsMutationResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesUpdateRevenueSettings>>>
     export type SiteWorkspacesUpdateRevenueSettingsMutationBody = SiteUpdateRevenueSettingsInput
     export type SiteWorkspacesUpdateRevenueSettingsMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteWorkspacesUpdateRevenueSettingsMutationVariables = {workspaceId: string;data: SiteUpdateRevenueSettingsInput}
+    export type SiteWorkspacesUpdateRevenueSettingsMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: SiteUpdateRevenueSettingsInput}
 
     /**
  * Change the Reporting currency and the Attribution window (Owner and Admin only, Permission
@@ -3024,6 +3218,8 @@ export const useSiteWorkspacesUpdateRevenueSettings = <TError = globalThis.Error
 /**
  * Read the Two-factor requirement (ADR 0020): when it was switched on and when arming marketing
  * email locked it. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteWorkspacesGetSecondFactorRequirement = async (workspaceId: string, options?: RequestInit): Promise<SiteSecondFactorRequirementResource> => {
 
@@ -3090,6 +3286,8 @@ export type SiteWorkspacesGetSecondFactorRequirementQueryError = globalThis.Erro
 /**
  * Read the Two-factor requirement (ADR 0020): when it was switched on and when arming marketing
  * email locked it. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetSecondFactorRequirement<TData = Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError, TData>> & Pick<
@@ -3104,6 +3302,8 @@ export function useSiteWorkspacesGetSecondFactorRequirement<TData = Awaited<Retu
 /**
  * Read the Two-factor requirement (ADR 0020): when it was switched on and when arming marketing
  * email locked it. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetSecondFactorRequirement<TData = Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError, TData>> & Pick<
@@ -3118,6 +3318,8 @@ export function useSiteWorkspacesGetSecondFactorRequirement<TData = Awaited<Retu
 /**
  * Read the Two-factor requirement (ADR 0020): when it was switched on and when arming marketing
  * email locked it. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetSecondFactorRequirement<TData = Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError, TData>>, fetch?: RequestInit}
@@ -3126,6 +3328,8 @@ export function useSiteWorkspacesGetSecondFactorRequirement<TData = Awaited<Retu
 /**
  * Read the Two-factor requirement (ADR 0020): when it was switched on and when arming marketing
  * email locked it. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetSecondFactorRequirement<TData = Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError, TData>>, fetch?: RequestInit}
@@ -3169,6 +3373,8 @@ export type SiteWorkspacesGetSecondFactorRequirementSuspenseQueryError = globalT
 /**
  * Read the Two-factor requirement (ADR 0020): when it was switched on and when arming marketing
  * email locked it. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetSecondFactorRequirementSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError, TData>>, fetch?: RequestInit}
@@ -3177,6 +3383,8 @@ export function useSiteWorkspacesGetSecondFactorRequirementSuspense<TData = Awai
 /**
  * Read the Two-factor requirement (ADR 0020): when it was switched on and when arming marketing
  * email locked it. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetSecondFactorRequirementSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError, TData>>, fetch?: RequestInit}
@@ -3185,6 +3393,8 @@ export function useSiteWorkspacesGetSecondFactorRequirementSuspense<TData = Awai
 /**
  * Read the Two-factor requirement (ADR 0020): when it was switched on and when arming marketing
  * email locked it. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetSecondFactorRequirementSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError, TData>>, fetch?: RequestInit}
@@ -3193,6 +3403,8 @@ export function useSiteWorkspacesGetSecondFactorRequirementSuspense<TData = Awai
 /**
  * Read the Two-factor requirement (ADR 0020): when it was switched on and when arming marketing
  * email locked it. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetSecondFactorRequirementSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError, TData>>, fetch?: RequestInit}
@@ -3223,6 +3435,8 @@ export const getSiteWorkspacesRequireSecondFactorUrl = (workspaceId: string,) =>
  * Switch the Two-factor requirement on (owner and admin only): every User with a
  * Membership must then have a Second factor. Switching it on while it is already on keeps
  * the original start, so no one's grace restarts. A change is recorded as an Audit entry.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteWorkspacesRequireSecondFactor = async (workspaceId: string,
     siteRequireSecondFactorInput: SiteRequireSecondFactorInput, options?: RequestInit): Promise<SiteSecondFactorRequirementResource> => {
@@ -3289,7 +3503,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteWorkspacesRequireSecondFactorMutationResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesRequireSecondFactor>>>
     export type SiteWorkspacesRequireSecondFactorMutationBody = SiteRequireSecondFactorInput
     export type SiteWorkspacesRequireSecondFactorMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteWorkspacesRequireSecondFactorMutationVariables = {workspaceId: string;data: SiteRequireSecondFactorInput}
+    export type SiteWorkspacesRequireSecondFactorMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: SiteRequireSecondFactorInput}
 
     /**
  * Switch the Two-factor requirement on (owner and admin only): every User with a
@@ -3319,6 +3538,8 @@ export const useSiteWorkspacesRequireSecondFactor = <TError = globalThis.Error &
  * User withheld by the requirement may still perform in the Workspace, so an Owner or Admin
  * without a Second factor can lift a voluntary requirement (ADR 0020). If arming marketing email
  * locked the requirement, this operation answers 409 (ADR 0281). A change is recorded as an Audit entry.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteWorkspacesLiftSecondFactorRequirement = async (workspaceId: string, options?: RequestInit): Promise<SiteSecondFactorRequirementResource> => {
 
@@ -3384,7 +3605,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteWorkspacesLiftSecondFactorRequirementMutationResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesLiftSecondFactorRequirement>>>
 
     export type SiteWorkspacesLiftSecondFactorRequirementMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteWorkspacesLiftSecondFactorRequirementMutationVariables = {workspaceId: string}
+    export type SiteWorkspacesLiftSecondFactorRequirementMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string}
 
     /**
  * Switch the Two-factor requirement off (owner and admin only). It is the one operation a
@@ -3413,6 +3639,8 @@ export const useSiteWorkspacesLiftSecondFactorRequirement = <TError = globalThis
 /**
  * Read the Workspace's sending rules (ADR 0134, ADR 0137): its Frequency caps and its Sending
  * windows. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteWorkspacesGetSendingRules = async (workspaceId: string, options?: RequestInit): Promise<SiteSendingRulesResource> => {
 
@@ -3479,6 +3707,8 @@ export type SiteWorkspacesGetSendingRulesQueryError = globalThis.Error & { info?
 /**
  * Read the Workspace's sending rules (ADR 0134, ADR 0137): its Frequency caps and its Sending
  * windows. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetSendingRules<TData = Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError, TData>> & Pick<
@@ -3493,6 +3723,8 @@ export function useSiteWorkspacesGetSendingRules<TData = Awaited<ReturnType<type
 /**
  * Read the Workspace's sending rules (ADR 0134, ADR 0137): its Frequency caps and its Sending
  * windows. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetSendingRules<TData = Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError, TData>> & Pick<
@@ -3507,6 +3739,8 @@ export function useSiteWorkspacesGetSendingRules<TData = Awaited<ReturnType<type
 /**
  * Read the Workspace's sending rules (ADR 0134, ADR 0137): its Frequency caps and its Sending
  * windows. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetSendingRules<TData = Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError, TData>>, fetch?: RequestInit}
@@ -3515,6 +3749,8 @@ export function useSiteWorkspacesGetSendingRules<TData = Awaited<ReturnType<type
 /**
  * Read the Workspace's sending rules (ADR 0134, ADR 0137): its Frequency caps and its Sending
  * windows. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetSendingRules<TData = Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError, TData>>, fetch?: RequestInit}
@@ -3558,6 +3794,8 @@ export type SiteWorkspacesGetSendingRulesSuspenseQueryError = globalThis.Error &
 /**
  * Read the Workspace's sending rules (ADR 0134, ADR 0137): its Frequency caps and its Sending
  * windows. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetSendingRulesSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError, TData>>, fetch?: RequestInit}
@@ -3566,6 +3804,8 @@ export function useSiteWorkspacesGetSendingRulesSuspense<TData = Awaited<ReturnT
 /**
  * Read the Workspace's sending rules (ADR 0134, ADR 0137): its Frequency caps and its Sending
  * windows. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetSendingRulesSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError, TData>>, fetch?: RequestInit}
@@ -3574,6 +3814,8 @@ export function useSiteWorkspacesGetSendingRulesSuspense<TData = Awaited<ReturnT
 /**
  * Read the Workspace's sending rules (ADR 0134, ADR 0137): its Frequency caps and its Sending
  * windows. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetSendingRulesSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError, TData>>, fetch?: RequestInit}
@@ -3582,6 +3824,8 @@ export function useSiteWorkspacesGetSendingRulesSuspense<TData = Awaited<ReturnT
 /**
  * Read the Workspace's sending rules (ADR 0134, ADR 0137): its Frequency caps and its Sending
  * windows. Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteWorkspacesGetSendingRulesSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError, TData>>, fetch?: RequestInit}
@@ -3615,6 +3859,8 @@ export const getSiteWorkspacesReplaceSendingRulesUrl = (workspaceId: string,) =>
  * Channel that has none, a country on a Channel other than a phone's, a cap with a maximum and no
  * period or the reverse, or two caps or windows for one Channel and country. A change is recorded as an Audit entry; a replacement that changes
  * nothing records none.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteWorkspacesReplaceSendingRules = async (workspaceId: string,
     siteReplaceSendingRulesInput: SiteReplaceSendingRulesInput, options?: RequestInit): Promise<SiteSendingRulesResource> => {
@@ -3681,7 +3927,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteWorkspacesReplaceSendingRulesMutationResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesReplaceSendingRules>>>
     export type SiteWorkspacesReplaceSendingRulesMutationBody = SiteReplaceSendingRulesInput
     export type SiteWorkspacesReplaceSendingRulesMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteWorkspacesReplaceSendingRulesMutationVariables = {workspaceId: string;data: SiteReplaceSendingRulesInput}
+    export type SiteWorkspacesReplaceSendingRulesMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: SiteReplaceSendingRulesInput}
 
     /**
  * Replace the Workspace's sending rules as a whole (Owner and Admin only): its Frequency caps and
@@ -3711,6 +3962,8 @@ export const useSiteWorkspacesReplaceSendingRules = <TError = globalThis.Error &
 
 /**
  * Read whether the browser tracker requires consent (ADR 0296). Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteWorkspacesGetTrackerConsent = async (workspaceId: string, options?: RequestInit): Promise<SiteTrackerConsentResource> => {
 
@@ -3774,7 +4027,11 @@ export type SiteWorkspacesGetTrackerConsentQueryResult = NonNullable<Awaited<Ret
 export type SiteWorkspacesGetTrackerConsentQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Read whether the browser tracker requires consent (ADR 0296). Open to every member. */
+/**
+ * Read whether the browser tracker requires consent (ADR 0296). Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteWorkspacesGetTrackerConsent<TData = Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -3785,7 +4042,11 @@ export function useSiteWorkspacesGetTrackerConsent<TData = Awaited<ReturnType<ty
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError> }
-/** Read whether the browser tracker requires consent (ADR 0296). Open to every member. */
+/**
+ * Read whether the browser tracker requires consent (ADR 0296). Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteWorkspacesGetTrackerConsent<TData = Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -3796,12 +4057,20 @@ export function useSiteWorkspacesGetTrackerConsent<TData = Awaited<ReturnType<ty
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError> }
-/** Read whether the browser tracker requires consent (ADR 0296). Open to every member. */
+/**
+ * Read whether the browser tracker requires consent (ADR 0296). Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteWorkspacesGetTrackerConsent<TData = Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError> }
-/** Read whether the browser tracker requires consent (ADR 0296). Open to every member. */
+/**
+ * Read whether the browser tracker requires consent (ADR 0296). Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteWorkspacesGetTrackerConsent<TData = Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
@@ -3841,22 +4110,38 @@ export type SiteWorkspacesGetTrackerConsentSuspenseQueryResult = NonNullable<Awa
 export type SiteWorkspacesGetTrackerConsentSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Read whether the browser tracker requires consent (ADR 0296). Open to every member. */
+/**
+ * Read whether the browser tracker requires consent (ADR 0296). Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteWorkspacesGetTrackerConsentSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError> }
-/** Read whether the browser tracker requires consent (ADR 0296). Open to every member. */
+/**
+ * Read whether the browser tracker requires consent (ADR 0296). Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteWorkspacesGetTrackerConsentSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError> }
-/** Read whether the browser tracker requires consent (ADR 0296). Open to every member. */
+/**
+ * Read whether the browser tracker requires consent (ADR 0296). Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteWorkspacesGetTrackerConsentSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError> }
-/** Read whether the browser tracker requires consent (ADR 0296). Open to every member. */
+/**
+ * Read whether the browser tracker requires consent (ADR 0296). Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteWorkspacesGetTrackerConsentSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
@@ -3884,6 +4169,8 @@ export const getSiteWorkspacesSetTrackerConsentUrl = (workspaceId: string,) => {
 
 /**
  * Set whether the browser tracker requires consent (Owner and Admin, ADR 0296).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteWorkspacesSetTrackerConsent = async (workspaceId: string,
     siteSetTrackerConsentInput: SiteSetTrackerConsentInput, options?: RequestInit): Promise<SiteTrackerConsentResource> => {
@@ -3950,7 +4237,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteWorkspacesSetTrackerConsentMutationResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesSetTrackerConsent>>>
     export type SiteWorkspacesSetTrackerConsentMutationBody = SiteSetTrackerConsentInput
     export type SiteWorkspacesSetTrackerConsentMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteWorkspacesSetTrackerConsentMutationVariables = {workspaceId: string;data: SiteSetTrackerConsentInput}
+    export type SiteWorkspacesSetTrackerConsentMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: SiteSetTrackerConsentInput}
 
     /** Set whether the browser tracker requires consent (Owner and Admin, ADR 0296). */
 export const useSiteWorkspacesSetTrackerConsent = <TError = globalThis.Error & { info?: SiteError; status?: number },

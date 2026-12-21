@@ -127,6 +127,8 @@ export const getSiteAutomationsListUrl = (workspaceId: string,
 
 /**
  * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteAutomationsList = async (workspaceId: string,
     params?: SiteAutomationsListParams, options?: RequestInit): Promise<SiteAutomationsList200> => {
@@ -193,7 +195,11 @@ export type SiteAutomationsListQueryResult = NonNullable<Awaited<ReturnType<type
 export type SiteAutomationsListQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List resources for the site UI */
+/**
+ * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteAutomationsList<TData = Awaited<ReturnType<typeof siteAutomationsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params: undefined |  SiteAutomationsListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAutomationsList>>, TError, TData>> & Pick<
@@ -205,7 +211,11 @@ export function useSiteAutomationsList<TData = Awaited<ReturnType<typeof siteAut
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAutomationsList>>, TError> }
-/** List resources for the site UI */
+/**
+ * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteAutomationsList<TData = Awaited<ReturnType<typeof siteAutomationsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteAutomationsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAutomationsList>>, TError, TData>> & Pick<
@@ -217,13 +227,21 @@ export function useSiteAutomationsList<TData = Awaited<ReturnType<typeof siteAut
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAutomationsList>>, TError> }
-/** List resources for the site UI */
+/**
+ * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteAutomationsList<TData = Awaited<ReturnType<typeof siteAutomationsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteAutomationsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAutomationsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAutomationsList>>, TError> }
-/** List resources for the site UI */
+/**
+ * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteAutomationsList<TData = Awaited<ReturnType<typeof siteAutomationsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteAutomationsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAutomationsList>>, TError, TData>>, fetch?: RequestInit}
@@ -265,25 +283,41 @@ export type SiteAutomationsListSuspenseQueryResult = NonNullable<Awaited<ReturnT
 export type SiteAutomationsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List resources for the site UI */
+/**
+ * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteAutomationsListSuspense<TData = Awaited<ReturnType<typeof siteAutomationsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params: undefined |  SiteAutomationsListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAutomationsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAutomationsList>>, TError> }
-/** List resources for the site UI */
+/**
+ * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteAutomationsListSuspense<TData = Awaited<ReturnType<typeof siteAutomationsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteAutomationsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAutomationsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAutomationsList>>, TError> }
-/** List resources for the site UI */
+/**
+ * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteAutomationsListSuspense<TData = Awaited<ReturnType<typeof siteAutomationsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteAutomationsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAutomationsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAutomationsList>>, TError> }
-/** List resources for the site UI */
+/**
+ * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteAutomationsListSuspense<TData = Awaited<ReturnType<typeof siteAutomationsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteAutomationsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAutomationsList>>, TError, TData>>, fetch?: RequestInit}
@@ -312,6 +346,8 @@ export const getSiteAutomationsCreateUrl = (workspaceId: string,) => {
 
 /**
  * Create a resource from the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteAutomationsCreate = async (workspaceId: string,
     createAutomationInput: CreateAutomationInput, options?: RequestInit): Promise<SiteAutomationResource> => {
@@ -378,7 +414,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteAutomationsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteAutomationsCreate>>>
     export type SiteAutomationsCreateMutationBody = CreateAutomationInput
     export type SiteAutomationsCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteAutomationsCreateMutationVariables = {workspaceId: string;data: CreateAutomationInput}
+    export type SiteAutomationsCreateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: CreateAutomationInput}
 
     /** Create a resource from the site UI */
 export const useSiteAutomationsCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -881,6 +922,9 @@ export const getSiteAutomationsGetUrl = (workspaceId: string,
 
 /**
  * Get a resource by ID for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
  */
 export const siteAutomationsGet = async (workspaceId: string,
     automationId: string, options?: RequestInit): Promise<SiteAutomationResource> => {
@@ -947,7 +991,12 @@ export type SiteAutomationsGetQueryResult = NonNullable<Awaited<ReturnType<typeo
 export type SiteAutomationsGetQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Get a resource by ID for the site UI */
+/**
+ * Get a resource by ID for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
+ */
 export function useSiteAutomationsGet<TData = Awaited<ReturnType<typeof siteAutomationsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     automationId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAutomationsGet>>, TError, TData>> & Pick<
@@ -959,7 +1008,12 @@ export function useSiteAutomationsGet<TData = Awaited<ReturnType<typeof siteAuto
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAutomationsGet>>, TError> }
-/** Get a resource by ID for the site UI */
+/**
+ * Get a resource by ID for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
+ */
 export function useSiteAutomationsGet<TData = Awaited<ReturnType<typeof siteAutomationsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     automationId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAutomationsGet>>, TError, TData>> & Pick<
@@ -971,13 +1025,23 @@ export function useSiteAutomationsGet<TData = Awaited<ReturnType<typeof siteAuto
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAutomationsGet>>, TError> }
-/** Get a resource by ID for the site UI */
+/**
+ * Get a resource by ID for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
+ */
 export function useSiteAutomationsGet<TData = Awaited<ReturnType<typeof siteAutomationsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     automationId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAutomationsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAutomationsGet>>, TError> }
-/** Get a resource by ID for the site UI */
+/**
+ * Get a resource by ID for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
+ */
 export function useSiteAutomationsGet<TData = Awaited<ReturnType<typeof siteAutomationsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     automationId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAutomationsGet>>, TError, TData>>, fetch?: RequestInit}
@@ -1019,25 +1083,45 @@ export type SiteAutomationsGetSuspenseQueryResult = NonNullable<Awaited<ReturnTy
 export type SiteAutomationsGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Get a resource by ID for the site UI */
+/**
+ * Get a resource by ID for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
+ */
 export function useSiteAutomationsGetSuspense<TData = Awaited<ReturnType<typeof siteAutomationsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     automationId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAutomationsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAutomationsGet>>, TError> }
-/** Get a resource by ID for the site UI */
+/**
+ * Get a resource by ID for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
+ */
 export function useSiteAutomationsGetSuspense<TData = Awaited<ReturnType<typeof siteAutomationsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     automationId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAutomationsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAutomationsGet>>, TError> }
-/** Get a resource by ID for the site UI */
+/**
+ * Get a resource by ID for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
+ */
 export function useSiteAutomationsGetSuspense<TData = Awaited<ReturnType<typeof siteAutomationsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     automationId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAutomationsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAutomationsGet>>, TError> }
-/** Get a resource by ID for the site UI */
+/**
+ * Get a resource by ID for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
+ */
 export function useSiteAutomationsGetSuspense<TData = Awaited<ReturnType<typeof siteAutomationsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     automationId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAutomationsGet>>, TError, TData>>, fetch?: RequestInit}
@@ -1067,6 +1151,9 @@ export const getSiteAutomationsUpdateUrl = (workspaceId: string,
 
 /**
  * Update an automation: its name, and its definition written to the draft. 409 when the automation is archived.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
  */
 export const siteAutomationsUpdate = async (workspaceId: string,
     automationId: string,
@@ -1134,7 +1221,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteAutomationsUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof siteAutomationsUpdate>>>
     export type SiteAutomationsUpdateMutationBody = SiteUpdateAutomationInput
     export type SiteAutomationsUpdateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteAutomationsUpdateMutationVariables = {workspaceId: string;automationId: string;data: SiteUpdateAutomationInput}
+    export type SiteAutomationsUpdateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+automationId: string;data: SiteUpdateAutomationInput}
 
     /** Update an automation: its name, and its definition written to the draft. 409 when the automation is archived. */
 export const useSiteAutomationsUpdate = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -1160,6 +1254,9 @@ export const useSiteAutomationsUpdate = <TError = globalThis.Error & { info?: Si
  * Archive an automation: it leaves the list, enrolls nobody (an active one is deactivated) and
  * keeps its enrollments. It can be unarchived, inactive. Refused with 409 while it has active
  * enrollments or an active rule enrolls contacts in it (`usedBy` names them).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
  */
 export const siteAutomationsArchive = async (workspaceId: string,
     automationId: string, options?: RequestInit): Promise<SiteAutomationResource> => {
@@ -1226,7 +1323,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteAutomationsArchiveMutationResult = NonNullable<Awaited<ReturnType<typeof siteAutomationsArchive>>>
 
     export type SiteAutomationsArchiveMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteAutomationsArchiveMutationVariables = {workspaceId: string;automationId: string}
+    export type SiteAutomationsArchiveMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+automationId: string}
 
     /**
  * Archive an automation: it leaves the list, enrolls nobody (an active one is deactivated) and
@@ -1254,6 +1358,9 @@ export const useSiteAutomationsArchive = <TError = globalThis.Error & { info?: S
 
 /**
  * Deactivate an automation (ADR 0212): it enrolls nobody new and every active enrollment ends now, `exited`, so no waiting step of theirs sends; a message already claimed goes out. The answer carries `ended`, the enrollments it ended. Takes no body. 409 when it is archived.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
  */
 export const siteAutomationsDeactivate = async (workspaceId: string,
     automationId: string, options?: RequestInit): Promise<SiteAutomationResource> => {
@@ -1320,7 +1427,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteAutomationsDeactivateMutationResult = NonNullable<Awaited<ReturnType<typeof siteAutomationsDeactivate>>>
 
     export type SiteAutomationsDeactivateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteAutomationsDeactivateMutationVariables = {workspaceId: string;automationId: string}
+    export type SiteAutomationsDeactivateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+automationId: string}
 
     /** Deactivate an automation (ADR 0212): it enrolls nobody new and every active enrollment ends now, `exited`, so no waiting step of theirs sends; a message already claimed goes out. The answer carries `ended`, the enrollments it ended. Takes no body. 409 when it is archived. */
 export const useSiteAutomationsDeactivate = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -1352,6 +1466,9 @@ export const useSiteAutomationsDeactivate = <TError = globalThis.Error & { info?
 
 /**
  * List an Automation's Enrollments, newest first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
  */
 export const siteEnrollmentsList = async (workspaceId: string,
     automationId: string,
@@ -1421,7 +1538,12 @@ export type SiteEnrollmentsListQueryResult = NonNullable<Awaited<ReturnType<type
 export type SiteEnrollmentsListQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List an Automation's Enrollments, newest first */
+/**
+ * List an Automation's Enrollments, newest first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
+ */
 export function useSiteEnrollmentsList<TData = Awaited<ReturnType<typeof siteEnrollmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     automationId: string,
@@ -1434,7 +1556,12 @@ export function useSiteEnrollmentsList<TData = Awaited<ReturnType<typeof siteEnr
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEnrollmentsList>>, TError> }
-/** List an Automation's Enrollments, newest first */
+/**
+ * List an Automation's Enrollments, newest first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
+ */
 export function useSiteEnrollmentsList<TData = Awaited<ReturnType<typeof siteEnrollmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     automationId: string,
@@ -1447,14 +1574,24 @@ export function useSiteEnrollmentsList<TData = Awaited<ReturnType<typeof siteEnr
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEnrollmentsList>>, TError> }
-/** List an Automation's Enrollments, newest first */
+/**
+ * List an Automation's Enrollments, newest first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
+ */
 export function useSiteEnrollmentsList<TData = Awaited<ReturnType<typeof siteEnrollmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     automationId: string,
     params?: SiteEnrollmentsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteEnrollmentsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEnrollmentsList>>, TError> }
-/** List an Automation's Enrollments, newest first */
+/**
+ * List an Automation's Enrollments, newest first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
+ */
 export function useSiteEnrollmentsList<TData = Awaited<ReturnType<typeof siteEnrollmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     automationId: string,
@@ -1498,28 +1635,48 @@ export type SiteEnrollmentsListSuspenseQueryResult = NonNullable<Awaited<ReturnT
 export type SiteEnrollmentsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List an Automation's Enrollments, newest first */
+/**
+ * List an Automation's Enrollments, newest first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
+ */
 export function useSiteEnrollmentsListSuspense<TData = Awaited<ReturnType<typeof siteEnrollmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     automationId: string,
     params: undefined |  SiteEnrollmentsListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEnrollmentsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEnrollmentsList>>, TError> }
-/** List an Automation's Enrollments, newest first */
+/**
+ * List an Automation's Enrollments, newest first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
+ */
 export function useSiteEnrollmentsListSuspense<TData = Awaited<ReturnType<typeof siteEnrollmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     automationId: string,
     params?: SiteEnrollmentsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEnrollmentsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEnrollmentsList>>, TError> }
-/** List an Automation's Enrollments, newest first */
+/**
+ * List an Automation's Enrollments, newest first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
+ */
 export function useSiteEnrollmentsListSuspense<TData = Awaited<ReturnType<typeof siteEnrollmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     automationId: string,
     params?: SiteEnrollmentsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEnrollmentsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEnrollmentsList>>, TError> }
-/** List an Automation's Enrollments, newest first */
+/**
+ * List an Automation's Enrollments, newest first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
+ */
 export function useSiteEnrollmentsListSuspense<TData = Awaited<ReturnType<typeof siteEnrollmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     automationId: string,
@@ -1550,6 +1707,9 @@ export const getSiteAutomationPathPreviewsPreviewUrl = (workspaceId: string,
 
 /**
  * Preview one Contact's path through a draft or live Automation without running it.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
  */
 export const siteAutomationPathPreviewsPreview = async (workspaceId: string,
     automationId: string,
@@ -1617,7 +1777,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteAutomationPathPreviewsPreviewMutationResult = NonNullable<Awaited<ReturnType<typeof siteAutomationPathPreviewsPreview>>>
     export type SiteAutomationPathPreviewsPreviewMutationBody = PathPreviewInput
     export type SiteAutomationPathPreviewsPreviewMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteAutomationPathPreviewsPreviewMutationVariables = {workspaceId: string;automationId: string;data: PathPreviewInput}
+    export type SiteAutomationPathPreviewsPreviewMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+automationId: string;data: PathPreviewInput}
 
     /** Preview one Contact's path through a draft or live Automation without running it. */
 export const useSiteAutomationPathPreviewsPreview = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -1652,6 +1819,9 @@ export const useSiteAutomationPathPreviewsPreview = <TError = globalThis.Error &
  * a step has none of its own, so it is its integration's, and the detail names the integration
  * and the From. A step through a test inbox is never refused; a publish that changes nothing is
  * not checked again.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
  */
 export const siteAutomationsPublish = async (workspaceId: string,
     automationId: string,
@@ -1719,7 +1889,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteAutomationsPublishMutationResult = NonNullable<Awaited<ReturnType<typeof siteAutomationsPublish>>>
     export type SiteAutomationsPublishMutationBody = RevisionInput
     export type SiteAutomationsPublishMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteAutomationsPublishMutationVariables = {workspaceId: string;automationId: string;data: RevisionInput}
+    export type SiteAutomationsPublishMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+automationId: string;data: RevisionInput}
 
     /**
  * Publish an automation: the draft becomes live and the automation active, enrolling contacts;
@@ -1768,6 +1945,9 @@ export const useSiteAutomationsPublish = <TError = globalThis.Error & { info?: S
  * from the `email.opened` Events and clicks from the click Events of every Channel
  * (`message.clicked`).
  * The results are read from its enrollments for the chosen period and the one before it.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
  */
 export const siteAutomationReportsGet = async (workspaceId: string,
     automationId: string,
@@ -1843,6 +2023,9 @@ export type SiteAutomationReportsGetQueryError = globalThis.Error & { info?: Sit
  * from the `email.opened` Events and clicks from the click Events of every Channel
  * (`message.clicked`).
  * The results are read from its enrollments for the chosen period and the one before it.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
  */
 export function useSiteAutomationReportsGet<TData = Awaited<ReturnType<typeof siteAutomationReportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1862,6 +2045,9 @@ export function useSiteAutomationReportsGet<TData = Awaited<ReturnType<typeof si
  * from the `email.opened` Events and clicks from the click Events of every Channel
  * (`message.clicked`).
  * The results are read from its enrollments for the chosen period and the one before it.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
  */
 export function useSiteAutomationReportsGet<TData = Awaited<ReturnType<typeof siteAutomationReportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1881,6 +2067,9 @@ export function useSiteAutomationReportsGet<TData = Awaited<ReturnType<typeof si
  * from the `email.opened` Events and clicks from the click Events of every Channel
  * (`message.clicked`).
  * The results are read from its enrollments for the chosen period and the one before it.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
  */
 export function useSiteAutomationReportsGet<TData = Awaited<ReturnType<typeof siteAutomationReportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1894,6 +2083,9 @@ export function useSiteAutomationReportsGet<TData = Awaited<ReturnType<typeof si
  * from the `email.opened` Events and clicks from the click Events of every Channel
  * (`message.clicked`).
  * The results are read from its enrollments for the chosen period and the one before it.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
  */
 export function useSiteAutomationReportsGet<TData = Awaited<ReturnType<typeof siteAutomationReportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1944,6 +2136,9 @@ export type SiteAutomationReportsGetSuspenseQueryError = globalThis.Error & { in
  * from the `email.opened` Events and clicks from the click Events of every Channel
  * (`message.clicked`).
  * The results are read from its enrollments for the chosen period and the one before it.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
  */
 export function useSiteAutomationReportsGetSuspense<TData = Awaited<ReturnType<typeof siteAutomationReportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1957,6 +2152,9 @@ export function useSiteAutomationReportsGetSuspense<TData = Awaited<ReturnType<t
  * from the `email.opened` Events and clicks from the click Events of every Channel
  * (`message.clicked`).
  * The results are read from its enrollments for the chosen period and the one before it.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
  */
 export function useSiteAutomationReportsGetSuspense<TData = Awaited<ReturnType<typeof siteAutomationReportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1970,6 +2168,9 @@ export function useSiteAutomationReportsGetSuspense<TData = Awaited<ReturnType<t
  * from the `email.opened` Events and clicks from the click Events of every Channel
  * (`message.clicked`).
  * The results are read from its enrollments for the chosen period and the one before it.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
  */
 export function useSiteAutomationReportsGetSuspense<TData = Awaited<ReturnType<typeof siteAutomationReportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1983,6 +2184,9 @@ export function useSiteAutomationReportsGetSuspense<TData = Awaited<ReturnType<t
  * from the `email.opened` Events and clicks from the click Events of every Channel
  * (`message.clicked`).
  * The results are read from its enrollments for the chosen period and the one before it.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
  */
 export function useSiteAutomationReportsGetSuspense<TData = Awaited<ReturnType<typeof siteAutomationReportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -2014,6 +2218,9 @@ export const getSiteAutomationsRevertUrl = (workspaceId: string,
 
 /**
  * Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live, or when the automation is archived.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
  */
 export const siteAutomationsRevert = async (workspaceId: string,
     automationId: string, options?: RequestInit): Promise<SiteAutomationResource> => {
@@ -2080,7 +2287,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteAutomationsRevertMutationResult = NonNullable<Awaited<ReturnType<typeof siteAutomationsRevert>>>
 
     export type SiteAutomationsRevertMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteAutomationsRevertMutationVariables = {workspaceId: string;automationId: string}
+    export type SiteAutomationsRevertMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+automationId: string}
 
     /** Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live, or when the automation is archived. */
 export const useSiteAutomationsRevert = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -2107,6 +2321,9 @@ export const useSiteAutomationsRevert = <TError = globalThis.Error & { info?: Si
  * since it was last published, every host its messages reach and the host of every HTTP step URL
  * the draft adds, and the revision that was read on. Publish does not need it read, but it is
  * refused as Publish would refuse the draft, with the same problem and field (ADR 0203).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
  */
 export const siteAutomationsReview = async (workspaceId: string,
     automationId: string, options?: RequestInit): Promise<SiteAutomationDraftReview> => {
@@ -2178,6 +2395,9 @@ export type SiteAutomationsReviewQueryError = globalThis.Error & { info?: SiteEr
  * since it was last published, every host its messages reach and the host of every HTTP step URL
  * the draft adds, and the revision that was read on. Publish does not need it read, but it is
  * refused as Publish would refuse the draft, with the same problem and field (ADR 0203).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
  */
 export function useSiteAutomationsReview<TData = Awaited<ReturnType<typeof siteAutomationsReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -2195,6 +2415,9 @@ export function useSiteAutomationsReview<TData = Awaited<ReturnType<typeof siteA
  * since it was last published, every host its messages reach and the host of every HTTP step URL
  * the draft adds, and the revision that was read on. Publish does not need it read, but it is
  * refused as Publish would refuse the draft, with the same problem and field (ADR 0203).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
  */
 export function useSiteAutomationsReview<TData = Awaited<ReturnType<typeof siteAutomationsReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -2212,6 +2435,9 @@ export function useSiteAutomationsReview<TData = Awaited<ReturnType<typeof siteA
  * since it was last published, every host its messages reach and the host of every HTTP step URL
  * the draft adds, and the revision that was read on. Publish does not need it read, but it is
  * refused as Publish would refuse the draft, with the same problem and field (ADR 0203).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
  */
 export function useSiteAutomationsReview<TData = Awaited<ReturnType<typeof siteAutomationsReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -2223,6 +2449,9 @@ export function useSiteAutomationsReview<TData = Awaited<ReturnType<typeof siteA
  * since it was last published, every host its messages reach and the host of every HTTP step URL
  * the draft adds, and the revision that was read on. Publish does not need it read, but it is
  * refused as Publish would refuse the draft, with the same problem and field (ADR 0203).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
  */
 export function useSiteAutomationsReview<TData = Awaited<ReturnType<typeof siteAutomationsReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -2270,6 +2499,9 @@ export type SiteAutomationsReviewSuspenseQueryError = globalThis.Error & { info?
  * since it was last published, every host its messages reach and the host of every HTTP step URL
  * the draft adds, and the revision that was read on. Publish does not need it read, but it is
  * refused as Publish would refuse the draft, with the same problem and field (ADR 0203).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
  */
 export function useSiteAutomationsReviewSuspense<TData = Awaited<ReturnType<typeof siteAutomationsReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -2281,6 +2513,9 @@ export function useSiteAutomationsReviewSuspense<TData = Awaited<ReturnType<type
  * since it was last published, every host its messages reach and the host of every HTTP step URL
  * the draft adds, and the revision that was read on. Publish does not need it read, but it is
  * refused as Publish would refuse the draft, with the same problem and field (ADR 0203).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
  */
 export function useSiteAutomationsReviewSuspense<TData = Awaited<ReturnType<typeof siteAutomationsReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -2292,6 +2527,9 @@ export function useSiteAutomationsReviewSuspense<TData = Awaited<ReturnType<type
  * since it was last published, every host its messages reach and the host of every HTTP step URL
  * the draft adds, and the revision that was read on. Publish does not need it read, but it is
  * refused as Publish would refuse the draft, with the same problem and field (ADR 0203).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
  */
 export function useSiteAutomationsReviewSuspense<TData = Awaited<ReturnType<typeof siteAutomationsReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -2303,6 +2541,9 @@ export function useSiteAutomationsReviewSuspense<TData = Awaited<ReturnType<type
  * since it was last published, every host its messages reach and the host of every HTTP step URL
  * the draft adds, and the revision that was read on. Publish does not need it read, but it is
  * refused as Publish would refuse the draft, with the same problem and field (ADR 0203).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
  */
 export function useSiteAutomationsReviewSuspense<TData = Awaited<ReturnType<typeof siteAutomationsReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -2342,6 +2583,9 @@ export const getSiteSkippedEntriesListUrl = (workspaceId: string,
 /**
  * List an automation's skipped entries, newest first: the entries its entry checks refused, each
  * with its reason
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
  */
 export const siteSkippedEntriesList = async (workspaceId: string,
     automationId: string,
@@ -2414,6 +2658,9 @@ export type SiteSkippedEntriesListQueryError = globalThis.Error & { info?: SiteE
 /**
  * List an automation's skipped entries, newest first: the entries its entry checks refused, each
  * with its reason
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
  */
 export function useSiteSkippedEntriesList<TData = Awaited<ReturnType<typeof siteSkippedEntriesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -2430,6 +2677,9 @@ export function useSiteSkippedEntriesList<TData = Awaited<ReturnType<typeof site
 /**
  * List an automation's skipped entries, newest first: the entries its entry checks refused, each
  * with its reason
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
  */
 export function useSiteSkippedEntriesList<TData = Awaited<ReturnType<typeof siteSkippedEntriesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -2446,6 +2696,9 @@ export function useSiteSkippedEntriesList<TData = Awaited<ReturnType<typeof site
 /**
  * List an automation's skipped entries, newest first: the entries its entry checks refused, each
  * with its reason
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
  */
 export function useSiteSkippedEntriesList<TData = Awaited<ReturnType<typeof siteSkippedEntriesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -2456,6 +2709,9 @@ export function useSiteSkippedEntriesList<TData = Awaited<ReturnType<typeof site
 /**
  * List an automation's skipped entries, newest first: the entries its entry checks refused, each
  * with its reason
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
  */
 export function useSiteSkippedEntriesList<TData = Awaited<ReturnType<typeof siteSkippedEntriesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -2503,6 +2759,9 @@ export type SiteSkippedEntriesListSuspenseQueryError = globalThis.Error & { info
 /**
  * List an automation's skipped entries, newest first: the entries its entry checks refused, each
  * with its reason
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
  */
 export function useSiteSkippedEntriesListSuspense<TData = Awaited<ReturnType<typeof siteSkippedEntriesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -2513,6 +2772,9 @@ export function useSiteSkippedEntriesListSuspense<TData = Awaited<ReturnType<typ
 /**
  * List an automation's skipped entries, newest first: the entries its entry checks refused, each
  * with its reason
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
  */
 export function useSiteSkippedEntriesListSuspense<TData = Awaited<ReturnType<typeof siteSkippedEntriesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -2523,6 +2785,9 @@ export function useSiteSkippedEntriesListSuspense<TData = Awaited<ReturnType<typ
 /**
  * List an automation's skipped entries, newest first: the entries its entry checks refused, each
  * with its reason
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
  */
 export function useSiteSkippedEntriesListSuspense<TData = Awaited<ReturnType<typeof siteSkippedEntriesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -2533,6 +2798,9 @@ export function useSiteSkippedEntriesListSuspense<TData = Awaited<ReturnType<typ
 /**
  * List an automation's skipped entries, newest first: the entries its entry checks refused, each
  * with its reason
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
  */
 export function useSiteSkippedEntriesListSuspense<TData = Awaited<ReturnType<typeof siteSkippedEntriesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -2564,6 +2832,9 @@ export const getSiteAutomationsUnarchiveUrl = (workspaceId: string,
 
 /**
  * Unarchive an archived automation: it is back in the list, inactive, and only publish makes it enroll again
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param automationId Unique identifier
  */
 export const siteAutomationsUnarchive = async (workspaceId: string,
     automationId: string, options?: RequestInit): Promise<SiteAutomationResource> => {
@@ -2630,7 +2901,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteAutomationsUnarchiveMutationResult = NonNullable<Awaited<ReturnType<typeof siteAutomationsUnarchive>>>
 
     export type SiteAutomationsUnarchiveMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteAutomationsUnarchiveMutationVariables = {workspaceId: string;automationId: string}
+    export type SiteAutomationsUnarchiveMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+automationId: string}
 
     /** Unarchive an archived automation: it is back in the list, inactive, and only publish makes it enroll again */
 export const useSiteAutomationsUnarchive = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -2839,6 +3117,8 @@ export const getSiteAutomationsCreateHttpStepPreviewUrl = (workspaceId: string,)
 
 /**
  * Render an HTTP step's body for a Contact and validate it, calling nothing
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteAutomationsCreateHttpStepPreview = async (workspaceId: string,
     dryRunHttpStepInput: DryRunHttpStepInput, options?: RequestInit): Promise<DryRunHttpStepResult> => {
@@ -2905,7 +3185,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteAutomationsCreateHttpStepPreviewMutationResult = NonNullable<Awaited<ReturnType<typeof siteAutomationsCreateHttpStepPreview>>>
     export type SiteAutomationsCreateHttpStepPreviewMutationBody = DryRunHttpStepInput
     export type SiteAutomationsCreateHttpStepPreviewMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteAutomationsCreateHttpStepPreviewMutationVariables = {workspaceId: string;data: DryRunHttpStepInput}
+    export type SiteAutomationsCreateHttpStepPreviewMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: DryRunHttpStepInput}
 
     /** Render an HTTP step's body for a Contact and validate it, calling nothing */
 export const useSiteAutomationsCreateHttpStepPreview = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -2929,6 +3214,8 @@ export const useSiteAutomationsCreateHttpStepPreview = <TError = globalThis.Erro
 /**
  * Whether a Branch with these Conditions needs an unknown path, as Publish decides it: the editor
  * asks it of the version being edited
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteAutomationsCreateUnknownPathCheck = async (workspaceId: string,
     branchUnknownPathInput: BranchUnknownPathInput, options?: RequestInit): Promise<BranchUnknownPathResult> => {
@@ -2998,6 +3285,8 @@ export type SiteAutomationsCreateUnknownPathCheckQueryError = globalThis.Error &
 /**
  * Whether a Branch with these Conditions needs an unknown path, as Publish decides it: the editor
  * asks it of the version being edited
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteAutomationsCreateUnknownPathCheck<TData = Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -3013,6 +3302,8 @@ export function useSiteAutomationsCreateUnknownPathCheck<TData = Awaited<ReturnT
 /**
  * Whether a Branch with these Conditions needs an unknown path, as Publish decides it: the editor
  * asks it of the version being edited
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteAutomationsCreateUnknownPathCheck<TData = Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -3028,6 +3319,8 @@ export function useSiteAutomationsCreateUnknownPathCheck<TData = Awaited<ReturnT
 /**
  * Whether a Branch with these Conditions needs an unknown path, as Publish decides it: the editor
  * asks it of the version being edited
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteAutomationsCreateUnknownPathCheck<TData = Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -3037,6 +3330,8 @@ export function useSiteAutomationsCreateUnknownPathCheck<TData = Awaited<ReturnT
 /**
  * Whether a Branch with these Conditions needs an unknown path, as Publish decides it: the editor
  * asks it of the version being edited
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteAutomationsCreateUnknownPathCheck<TData = Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -3082,6 +3377,8 @@ export type SiteAutomationsCreateUnknownPathCheckSuspenseQueryError = globalThis
 /**
  * Whether a Branch with these Conditions needs an unknown path, as Publish decides it: the editor
  * asks it of the version being edited
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteAutomationsCreateUnknownPathCheckSuspense<TData = Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -3091,6 +3388,8 @@ export function useSiteAutomationsCreateUnknownPathCheckSuspense<TData = Awaited
 /**
  * Whether a Branch with these Conditions needs an unknown path, as Publish decides it: the editor
  * asks it of the version being edited
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteAutomationsCreateUnknownPathCheckSuspense<TData = Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -3100,6 +3399,8 @@ export function useSiteAutomationsCreateUnknownPathCheckSuspense<TData = Awaited
 /**
  * Whether a Branch with these Conditions needs an unknown path, as Publish decides it: the editor
  * asks it of the version being edited
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteAutomationsCreateUnknownPathCheckSuspense<TData = Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -3109,6 +3410,8 @@ export function useSiteAutomationsCreateUnknownPathCheckSuspense<TData = Awaited
 /**
  * Whether a Branch with these Conditions needs an unknown path, as Publish decides it: the editor
  * asks it of the version being edited
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteAutomationsCreateUnknownPathCheckSuspense<TData = Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,

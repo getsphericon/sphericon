@@ -83,6 +83,8 @@ export const getSiteMembershipsListUrl = (workspaceId: string,) => {
 
 /**
  * List the workspace's members
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteMembershipsList = async (workspaceId: string, options?: RequestInit): Promise<SiteMembershipResource[]> => {
 
@@ -146,7 +148,11 @@ export type SiteMembershipsListQueryResult = NonNullable<Awaited<ReturnType<type
 export type SiteMembershipsListQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List the workspace's members */
+/**
+ * List the workspace's members
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteMembershipsList<TData = Awaited<ReturnType<typeof siteMembershipsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteMembershipsList>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -157,7 +163,11 @@ export function useSiteMembershipsList<TData = Awaited<ReturnType<typeof siteMem
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteMembershipsList>>, TError> }
-/** List the workspace's members */
+/**
+ * List the workspace's members
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteMembershipsList<TData = Awaited<ReturnType<typeof siteMembershipsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteMembershipsList>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -168,12 +178,20 @@ export function useSiteMembershipsList<TData = Awaited<ReturnType<typeof siteMem
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteMembershipsList>>, TError> }
-/** List the workspace's members */
+/**
+ * List the workspace's members
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteMembershipsList<TData = Awaited<ReturnType<typeof siteMembershipsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteMembershipsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteMembershipsList>>, TError> }
-/** List the workspace's members */
+/**
+ * List the workspace's members
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteMembershipsList<TData = Awaited<ReturnType<typeof siteMembershipsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteMembershipsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
@@ -213,22 +231,38 @@ export type SiteMembershipsListSuspenseQueryResult = NonNullable<Awaited<ReturnT
 export type SiteMembershipsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List the workspace's members */
+/**
+ * List the workspace's members
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteMembershipsListSuspense<TData = Awaited<ReturnType<typeof siteMembershipsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteMembershipsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteMembershipsList>>, TError> }
-/** List the workspace's members */
+/**
+ * List the workspace's members
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteMembershipsListSuspense<TData = Awaited<ReturnType<typeof siteMembershipsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteMembershipsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteMembershipsList>>, TError> }
-/** List the workspace's members */
+/**
+ * List the workspace's members
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteMembershipsListSuspense<TData = Awaited<ReturnType<typeof siteMembershipsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteMembershipsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteMembershipsList>>, TError> }
-/** List the workspace's members */
+/**
+ * List the workspace's members
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteMembershipsListSuspense<TData = Awaited<ReturnType<typeof siteMembershipsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteMembershipsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
@@ -257,6 +291,9 @@ export const getSiteMembershipsUpdateUrl = (workspaceId: string,
 
 /**
  * Change a member's role (owner/admin only; owner-only to grant owner)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param membershipId Unique identifier
  */
 export const siteMembershipsUpdate = async (workspaceId: string,
     membershipId: string,
@@ -324,7 +361,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteMembershipsUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof siteMembershipsUpdate>>>
     export type SiteMembershipsUpdateMutationBody = SiteUpdateMembershipInput
     export type SiteMembershipsUpdateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteMembershipsUpdateMutationVariables = {workspaceId: string;membershipId: string;data: SiteUpdateMembershipInput}
+    export type SiteMembershipsUpdateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+membershipId: string;data: SiteUpdateMembershipInput}
 
     /** Change a member's role (owner/admin only; owner-only to grant owner) */
 export const useSiteMembershipsUpdate = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -349,6 +393,9 @@ export const useSiteMembershipsUpdate = <TError = globalThis.Error & { info?: Si
 /**
  * Delete a Deactivated member for good (ADR 0318): the Membership is deleted and the person may join again like
  * anyone. Owner/admin only; owner-only for an owner. 409 when the member is not Deactivated.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param membershipId Unique identifier
  */
 export const siteMembershipsDelete = async (workspaceId: string,
     membershipId: string, options?: RequestInit): Promise<void> => {
@@ -415,7 +462,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteMembershipsDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof siteMembershipsDelete>>>
 
     export type SiteMembershipsDeleteMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteMembershipsDeleteMutationVariables = {workspaceId: string;membershipId: string}
+    export type SiteMembershipsDeleteMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+membershipId: string}
 
     /**
  * Delete a Deactivated member for good (ADR 0318): the Membership is deleted and the person may join again like
@@ -445,6 +499,9 @@ export const useSiteMembershipsDelete = <TError = globalThis.Error & { info?: Si
  * Workspace are revoked, and they stay listed as Deactivated until a Reactivation or Delete for good. Owner/admin
  * only; owner-only for an owner; the last owner cannot be deactivated (409). Takes no body. 409 when the member is
  * already Deactivated.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param membershipId Unique identifier
  */
 export const siteMembershipsDeactivate = async (workspaceId: string,
     membershipId: string, options?: RequestInit): Promise<SiteMembershipResource> => {
@@ -511,7 +568,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteMembershipsDeactivateMutationResult = NonNullable<Awaited<ReturnType<typeof siteMembershipsDeactivate>>>
 
     export type SiteMembershipsDeactivateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteMembershipsDeactivateMutationVariables = {workspaceId: string;membershipId: string}
+    export type SiteMembershipsDeactivateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+membershipId: string}
 
     /**
  * Deactivate a member (ADR 0318): they lose access at once, their Personal tokens and Agent connections in the
@@ -542,6 +606,9 @@ export const useSiteMembershipsDeactivate = <TError = globalThis.Error & { info?
  * Reactivate a Deactivated member with the Role they had (ADR 0318); the tokens and connections revoked at
  * deactivation do not come back. Owner/admin only; owner-only for an owner. Takes no body. 409 when the member is
  * not Deactivated.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param membershipId Unique identifier
  */
 export const siteMembershipsReactivate = async (workspaceId: string,
     membershipId: string, options?: RequestInit): Promise<SiteMembershipResource> => {
@@ -608,7 +675,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteMembershipsReactivateMutationResult = NonNullable<Awaited<ReturnType<typeof siteMembershipsReactivate>>>
 
     export type SiteMembershipsReactivateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteMembershipsReactivateMutationVariables = {workspaceId: string;membershipId: string}
+    export type SiteMembershipsReactivateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+membershipId: string}
 
     /**
  * Reactivate a Deactivated member with the Role they had (ADR 0318); the tokens and connections revoked at
@@ -641,6 +715,9 @@ export const useSiteMembershipsReactivate = <TError = globalThis.Error & { info?
  * untouched. 409 when the member has neither an active or pending Second factor nor a Passkey; 400 when the
  * member is the caller (who disables their own with a password and a code), or belongs to another Workspace where
  * the caller may not reset it (the refusal names no Workspace).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param membershipId Unique identifier
  */
 export const siteMembershipsResetSecondFactor = async (workspaceId: string,
     membershipId: string, options?: RequestInit): Promise<void> => {
@@ -707,7 +784,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteMembershipsResetSecondFactorMutationResult = NonNullable<Awaited<ReturnType<typeof siteMembershipsResetSecondFactor>>>
 
     export type SiteMembershipsResetSecondFactorMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteMembershipsResetSecondFactorMutationVariables = {workspaceId: string;membershipId: string}
+    export type SiteMembershipsResetSecondFactorMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+membershipId: string}
 
     /**
  * Reset the member's Second factor (owner/admin only; owner-only for an owner), which needs the same right in

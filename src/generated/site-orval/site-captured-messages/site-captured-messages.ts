@@ -73,6 +73,8 @@ export const getSiteCapturedMessagesListUrl = (workspaceId: string,
 
 /**
  * List the Captured messages of the workspace, newest first, without their content (read one for it). Every member may read.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteCapturedMessagesList = async (workspaceId: string,
     params?: SiteCapturedMessagesListParams, options?: RequestInit): Promise<SiteCapturedMessagesList200> => {
@@ -139,7 +141,11 @@ export type SiteCapturedMessagesListQueryResult = NonNullable<Awaited<ReturnType
 export type SiteCapturedMessagesListQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List the Captured messages of the workspace, newest first, without their content (read one for it). Every member may read. */
+/**
+ * List the Captured messages of the workspace, newest first, without their content (read one for it). Every member may read.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteCapturedMessagesList<TData = Awaited<ReturnType<typeof siteCapturedMessagesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params: undefined |  SiteCapturedMessagesListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteCapturedMessagesList>>, TError, TData>> & Pick<
@@ -151,7 +157,11 @@ export function useSiteCapturedMessagesList<TData = Awaited<ReturnType<typeof si
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCapturedMessagesList>>, TError> }
-/** List the Captured messages of the workspace, newest first, without their content (read one for it). Every member may read. */
+/**
+ * List the Captured messages of the workspace, newest first, without their content (read one for it). Every member may read.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteCapturedMessagesList<TData = Awaited<ReturnType<typeof siteCapturedMessagesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteCapturedMessagesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteCapturedMessagesList>>, TError, TData>> & Pick<
@@ -163,13 +173,21 @@ export function useSiteCapturedMessagesList<TData = Awaited<ReturnType<typeof si
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCapturedMessagesList>>, TError> }
-/** List the Captured messages of the workspace, newest first, without their content (read one for it). Every member may read. */
+/**
+ * List the Captured messages of the workspace, newest first, without their content (read one for it). Every member may read.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteCapturedMessagesList<TData = Awaited<ReturnType<typeof siteCapturedMessagesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteCapturedMessagesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteCapturedMessagesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCapturedMessagesList>>, TError> }
-/** List the Captured messages of the workspace, newest first, without their content (read one for it). Every member may read. */
+/**
+ * List the Captured messages of the workspace, newest first, without their content (read one for it). Every member may read.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteCapturedMessagesList<TData = Awaited<ReturnType<typeof siteCapturedMessagesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteCapturedMessagesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteCapturedMessagesList>>, TError, TData>>, fetch?: RequestInit}
@@ -211,25 +229,41 @@ export type SiteCapturedMessagesListSuspenseQueryResult = NonNullable<Awaited<Re
 export type SiteCapturedMessagesListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List the Captured messages of the workspace, newest first, without their content (read one for it). Every member may read. */
+/**
+ * List the Captured messages of the workspace, newest first, without their content (read one for it). Every member may read.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteCapturedMessagesListSuspense<TData = Awaited<ReturnType<typeof siteCapturedMessagesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params: undefined |  SiteCapturedMessagesListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCapturedMessagesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCapturedMessagesList>>, TError> }
-/** List the Captured messages of the workspace, newest first, without their content (read one for it). Every member may read. */
+/**
+ * List the Captured messages of the workspace, newest first, without their content (read one for it). Every member may read.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteCapturedMessagesListSuspense<TData = Awaited<ReturnType<typeof siteCapturedMessagesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteCapturedMessagesListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCapturedMessagesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCapturedMessagesList>>, TError> }
-/** List the Captured messages of the workspace, newest first, without their content (read one for it). Every member may read. */
+/**
+ * List the Captured messages of the workspace, newest first, without their content (read one for it). Every member may read.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteCapturedMessagesListSuspense<TData = Awaited<ReturnType<typeof siteCapturedMessagesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteCapturedMessagesListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCapturedMessagesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCapturedMessagesList>>, TError> }
-/** List the Captured messages of the workspace, newest first, without their content (read one for it). Every member may read. */
+/**
+ * List the Captured messages of the workspace, newest first, without their content (read one for it). Every member may read.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteCapturedMessagesListSuspense<TData = Awaited<ReturnType<typeof siteCapturedMessagesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteCapturedMessagesListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCapturedMessagesList>>, TError, TData>>, fetch?: RequestInit}
@@ -347,6 +381,9 @@ export const useSiteCapturedMessagesDeleteAll = <TError = globalThis.Error & { i
 
 /**
  * Read one Captured message in full: headers, HTML, text and links. Every member may read.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param capturedMessageId Unique identifier
  */
 export const siteCapturedMessagesGet = async (workspaceId: string,
     capturedMessageId: string, options?: RequestInit): Promise<SiteCapturedMessageResource> => {
@@ -413,7 +450,12 @@ export type SiteCapturedMessagesGetQueryResult = NonNullable<Awaited<ReturnType<
 export type SiteCapturedMessagesGetQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Read one Captured message in full: headers, HTML, text and links. Every member may read. */
+/**
+ * Read one Captured message in full: headers, HTML, text and links. Every member may read.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param capturedMessageId Unique identifier
+ */
 export function useSiteCapturedMessagesGet<TData = Awaited<ReturnType<typeof siteCapturedMessagesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     capturedMessageId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteCapturedMessagesGet>>, TError, TData>> & Pick<
@@ -425,7 +467,12 @@ export function useSiteCapturedMessagesGet<TData = Awaited<ReturnType<typeof sit
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCapturedMessagesGet>>, TError> }
-/** Read one Captured message in full: headers, HTML, text and links. Every member may read. */
+/**
+ * Read one Captured message in full: headers, HTML, text and links. Every member may read.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param capturedMessageId Unique identifier
+ */
 export function useSiteCapturedMessagesGet<TData = Awaited<ReturnType<typeof siteCapturedMessagesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     capturedMessageId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteCapturedMessagesGet>>, TError, TData>> & Pick<
@@ -437,13 +484,23 @@ export function useSiteCapturedMessagesGet<TData = Awaited<ReturnType<typeof sit
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCapturedMessagesGet>>, TError> }
-/** Read one Captured message in full: headers, HTML, text and links. Every member may read. */
+/**
+ * Read one Captured message in full: headers, HTML, text and links. Every member may read.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param capturedMessageId Unique identifier
+ */
 export function useSiteCapturedMessagesGet<TData = Awaited<ReturnType<typeof siteCapturedMessagesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     capturedMessageId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteCapturedMessagesGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCapturedMessagesGet>>, TError> }
-/** Read one Captured message in full: headers, HTML, text and links. Every member may read. */
+/**
+ * Read one Captured message in full: headers, HTML, text and links. Every member may read.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param capturedMessageId Unique identifier
+ */
 export function useSiteCapturedMessagesGet<TData = Awaited<ReturnType<typeof siteCapturedMessagesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     capturedMessageId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteCapturedMessagesGet>>, TError, TData>>, fetch?: RequestInit}
@@ -485,25 +542,45 @@ export type SiteCapturedMessagesGetSuspenseQueryResult = NonNullable<Awaited<Ret
 export type SiteCapturedMessagesGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Read one Captured message in full: headers, HTML, text and links. Every member may read. */
+/**
+ * Read one Captured message in full: headers, HTML, text and links. Every member may read.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param capturedMessageId Unique identifier
+ */
 export function useSiteCapturedMessagesGetSuspense<TData = Awaited<ReturnType<typeof siteCapturedMessagesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     capturedMessageId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCapturedMessagesGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCapturedMessagesGet>>, TError> }
-/** Read one Captured message in full: headers, HTML, text and links. Every member may read. */
+/**
+ * Read one Captured message in full: headers, HTML, text and links. Every member may read.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param capturedMessageId Unique identifier
+ */
 export function useSiteCapturedMessagesGetSuspense<TData = Awaited<ReturnType<typeof siteCapturedMessagesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     capturedMessageId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCapturedMessagesGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCapturedMessagesGet>>, TError> }
-/** Read one Captured message in full: headers, HTML, text and links. Every member may read. */
+/**
+ * Read one Captured message in full: headers, HTML, text and links. Every member may read.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param capturedMessageId Unique identifier
+ */
 export function useSiteCapturedMessagesGetSuspense<TData = Awaited<ReturnType<typeof siteCapturedMessagesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     capturedMessageId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCapturedMessagesGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCapturedMessagesGet>>, TError> }
-/** Read one Captured message in full: headers, HTML, text and links. Every member may read. */
+/**
+ * Read one Captured message in full: headers, HTML, text and links. Every member may read.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param capturedMessageId Unique identifier
+ */
 export function useSiteCapturedMessagesGetSuspense<TData = Awaited<ReturnType<typeof siteCapturedMessagesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     capturedMessageId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCapturedMessagesGet>>, TError, TData>>, fetch?: RequestInit}
@@ -533,6 +610,9 @@ export const getSiteCapturedMessagesDeleteUrl = (workspaceId: string,
 
 /**
  * Delete one Captured message. Every member may delete.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param capturedMessageId Unique identifier
  */
 export const siteCapturedMessagesDelete = async (workspaceId: string,
     capturedMessageId: string, options?: RequestInit): Promise<void> => {
@@ -599,7 +679,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteCapturedMessagesDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof siteCapturedMessagesDelete>>>
 
     export type SiteCapturedMessagesDeleteMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteCapturedMessagesDeleteMutationVariables = {workspaceId: string;capturedMessageId: string}
+    export type SiteCapturedMessagesDeleteMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+capturedMessageId: string}
 
     /** Delete one Captured message. Every member may delete. */
 export const useSiteCapturedMessagesDelete = <TError = globalThis.Error & { info?: SiteError; status?: number },

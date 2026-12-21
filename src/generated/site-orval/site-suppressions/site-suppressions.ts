@@ -86,6 +86,8 @@ export const getSiteSuppressionsCreateUrl = (workspaceId: string,) => {
 /**
  * Manually suppress an address (reason = manual; idempotent per address). Owners and admins
  * only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteSuppressionsCreate = async (workspaceId: string,
     siteCreateSuppressionInput: SiteCreateSuppressionInput, options?: RequestInit): Promise<SiteSuppressionResource> => {
@@ -152,7 +154,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteSuppressionsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteSuppressionsCreate>>>
     export type SiteSuppressionsCreateMutationBody = SiteCreateSuppressionInput
     export type SiteSuppressionsCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteSuppressionsCreateMutationVariables = {workspaceId: string;data: SiteCreateSuppressionInput}
+    export type SiteSuppressionsCreateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: SiteCreateSuppressionInput}
 
     /**
  * Manually suppress an address (reason = manual; idempotent per address). Owners and admins
@@ -186,6 +193,8 @@ export const useSiteSuppressionsCreate = <TError = globalThis.Error & { info?: S
 
 /**
  * List suppressed addresses (every member)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteSuppressionsList = async (workspaceId: string,
     params?: SiteSuppressionsListParams, options?: RequestInit): Promise<SiteSuppressionsList200> => {
@@ -252,7 +261,11 @@ export type SiteSuppressionsListQueryResult = NonNullable<Awaited<ReturnType<typ
 export type SiteSuppressionsListQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List suppressed addresses (every member) */
+/**
+ * List suppressed addresses (every member)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteSuppressionsList<TData = Awaited<ReturnType<typeof siteSuppressionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params: undefined |  SiteSuppressionsListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSuppressionsList>>, TError, TData>> & Pick<
@@ -264,7 +277,11 @@ export function useSiteSuppressionsList<TData = Awaited<ReturnType<typeof siteSu
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSuppressionsList>>, TError> }
-/** List suppressed addresses (every member) */
+/**
+ * List suppressed addresses (every member)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteSuppressionsList<TData = Awaited<ReturnType<typeof siteSuppressionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteSuppressionsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSuppressionsList>>, TError, TData>> & Pick<
@@ -276,13 +293,21 @@ export function useSiteSuppressionsList<TData = Awaited<ReturnType<typeof siteSu
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSuppressionsList>>, TError> }
-/** List suppressed addresses (every member) */
+/**
+ * List suppressed addresses (every member)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteSuppressionsList<TData = Awaited<ReturnType<typeof siteSuppressionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteSuppressionsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSuppressionsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSuppressionsList>>, TError> }
-/** List suppressed addresses (every member) */
+/**
+ * List suppressed addresses (every member)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteSuppressionsList<TData = Awaited<ReturnType<typeof siteSuppressionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteSuppressionsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSuppressionsList>>, TError, TData>>, fetch?: RequestInit}
@@ -324,25 +349,41 @@ export type SiteSuppressionsListSuspenseQueryResult = NonNullable<Awaited<Return
 export type SiteSuppressionsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List suppressed addresses (every member) */
+/**
+ * List suppressed addresses (every member)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteSuppressionsListSuspense<TData = Awaited<ReturnType<typeof siteSuppressionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params: undefined |  SiteSuppressionsListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSuppressionsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSuppressionsList>>, TError> }
-/** List suppressed addresses (every member) */
+/**
+ * List suppressed addresses (every member)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteSuppressionsListSuspense<TData = Awaited<ReturnType<typeof siteSuppressionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteSuppressionsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSuppressionsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSuppressionsList>>, TError> }
-/** List suppressed addresses (every member) */
+/**
+ * List suppressed addresses (every member)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteSuppressionsListSuspense<TData = Awaited<ReturnType<typeof siteSuppressionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteSuppressionsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSuppressionsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSuppressionsList>>, TError> }
-/** List suppressed addresses (every member) */
+/**
+ * List suppressed addresses (every member)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteSuppressionsListSuspense<TData = Awaited<ReturnType<typeof siteSuppressionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteSuppressionsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSuppressionsList>>, TError, TData>>, fetch?: RequestInit}
@@ -373,6 +414,9 @@ export const getSiteSuppressionsDeleteUrl = (workspaceId: string,
 /**
  * Lift a suppression: the row stays with its lift time and the address can receive mail again.
  * Lifting one that is already lifted is a 404. Owners and admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param suppressionId Unique identifier
  */
 export const siteSuppressionsDelete = async (workspaceId: string,
     suppressionId: string, options?: RequestInit): Promise<void> => {
@@ -439,7 +483,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteSuppressionsDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof siteSuppressionsDelete>>>
 
     export type SiteSuppressionsDeleteMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteSuppressionsDeleteMutationVariables = {workspaceId: string;suppressionId: string}
+    export type SiteSuppressionsDeleteMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+suppressionId: string}
 
     /**
  * Lift a suppression: the row stays with its lift time and the address can receive mail again.

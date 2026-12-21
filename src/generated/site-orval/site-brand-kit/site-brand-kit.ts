@@ -85,6 +85,8 @@ export const getSiteBrandKitGetUrl = (workspaceId: string,) => {
 
 /**
  * Read the Brand kit. Every member may read it.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteBrandKitGet = async (workspaceId: string, options?: RequestInit): Promise<BrandKitResource> => {
 
@@ -148,7 +150,11 @@ export type SiteBrandKitGetQueryResult = NonNullable<Awaited<ReturnType<typeof s
 export type SiteBrandKitGetQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Read the Brand kit. Every member may read it. */
+/**
+ * Read the Brand kit. Every member may read it.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteBrandKitGet<TData = Awaited<ReturnType<typeof siteBrandKitGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteBrandKitGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -159,7 +165,11 @@ export function useSiteBrandKitGet<TData = Awaited<ReturnType<typeof siteBrandKi
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBrandKitGet>>, TError> }
-/** Read the Brand kit. Every member may read it. */
+/**
+ * Read the Brand kit. Every member may read it.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteBrandKitGet<TData = Awaited<ReturnType<typeof siteBrandKitGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteBrandKitGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -170,12 +180,20 @@ export function useSiteBrandKitGet<TData = Awaited<ReturnType<typeof siteBrandKi
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBrandKitGet>>, TError> }
-/** Read the Brand kit. Every member may read it. */
+/**
+ * Read the Brand kit. Every member may read it.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteBrandKitGet<TData = Awaited<ReturnType<typeof siteBrandKitGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteBrandKitGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBrandKitGet>>, TError> }
-/** Read the Brand kit. Every member may read it. */
+/**
+ * Read the Brand kit. Every member may read it.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteBrandKitGet<TData = Awaited<ReturnType<typeof siteBrandKitGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteBrandKitGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
@@ -215,22 +233,38 @@ export type SiteBrandKitGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<
 export type SiteBrandKitGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Read the Brand kit. Every member may read it. */
+/**
+ * Read the Brand kit. Every member may read it.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteBrandKitGetSuspense<TData = Awaited<ReturnType<typeof siteBrandKitGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBrandKitGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBrandKitGet>>, TError> }
-/** Read the Brand kit. Every member may read it. */
+/**
+ * Read the Brand kit. Every member may read it.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteBrandKitGetSuspense<TData = Awaited<ReturnType<typeof siteBrandKitGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBrandKitGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBrandKitGet>>, TError> }
-/** Read the Brand kit. Every member may read it. */
+/**
+ * Read the Brand kit. Every member may read it.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteBrandKitGetSuspense<TData = Awaited<ReturnType<typeof siteBrandKitGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBrandKitGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBrandKitGet>>, TError> }
-/** Read the Brand kit. Every member may read it. */
+/**
+ * Read the Brand kit. Every member may read it.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteBrandKitGetSuspense<TData = Awaited<ReturnType<typeof siteBrandKitGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBrandKitGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
@@ -261,6 +295,8 @@ export const getSiteBrandKitSaveUrl = (workspaceId: string,) => {
  * Templates (a welcome, a receipt, a digest and a one-button message) in its brand; a later
  * save creates none and changes no message already written. A change is recorded as an Audit
  * entry.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteBrandKitSave = async (workspaceId: string,
     siteSaveBrandKitInput: SiteSaveBrandKitInput, options?: RequestInit): Promise<BrandKitResource> => {
@@ -327,7 +363,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteBrandKitSaveMutationResult = NonNullable<Awaited<ReturnType<typeof siteBrandKitSave>>>
     export type SiteBrandKitSaveMutationBody = SiteSaveBrandKitInput
     export type SiteBrandKitSaveMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteBrandKitSaveMutationVariables = {workspaceId: string;data: SiteSaveBrandKitInput}
+    export type SiteBrandKitSaveMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: SiteSaveBrandKitInput}
 
     /**
  * Save the Brand kit (owner and admin only). The first save also creates the starter

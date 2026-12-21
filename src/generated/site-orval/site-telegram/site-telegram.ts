@@ -85,6 +85,9 @@ export const getSiteTelegramListBindingsUrl = (workspaceId: string,
 
 /**
  * List the Telegram chats a contact is reached through
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
  */
 export const siteTelegramListBindings = async (workspaceId: string,
     contactId: string, options?: RequestInit): Promise<SiteBindingResource[]> => {
@@ -151,7 +154,12 @@ export type SiteTelegramListBindingsQueryResult = NonNullable<Awaited<ReturnType
 export type SiteTelegramListBindingsQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List the Telegram chats a contact is reached through */
+/**
+ * List the Telegram chats a contact is reached through
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
 export function useSiteTelegramListBindings<TData = Awaited<ReturnType<typeof siteTelegramListBindings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     contactId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTelegramListBindings>>, TError, TData>> & Pick<
@@ -163,7 +171,12 @@ export function useSiteTelegramListBindings<TData = Awaited<ReturnType<typeof si
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTelegramListBindings>>, TError> }
-/** List the Telegram chats a contact is reached through */
+/**
+ * List the Telegram chats a contact is reached through
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
 export function useSiteTelegramListBindings<TData = Awaited<ReturnType<typeof siteTelegramListBindings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     contactId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTelegramListBindings>>, TError, TData>> & Pick<
@@ -175,13 +188,23 @@ export function useSiteTelegramListBindings<TData = Awaited<ReturnType<typeof si
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTelegramListBindings>>, TError> }
-/** List the Telegram chats a contact is reached through */
+/**
+ * List the Telegram chats a contact is reached through
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
 export function useSiteTelegramListBindings<TData = Awaited<ReturnType<typeof siteTelegramListBindings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     contactId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTelegramListBindings>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTelegramListBindings>>, TError> }
-/** List the Telegram chats a contact is reached through */
+/**
+ * List the Telegram chats a contact is reached through
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
 export function useSiteTelegramListBindings<TData = Awaited<ReturnType<typeof siteTelegramListBindings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     contactId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTelegramListBindings>>, TError, TData>>, fetch?: RequestInit}
@@ -223,25 +246,45 @@ export type SiteTelegramListBindingsSuspenseQueryResult = NonNullable<Awaited<Re
 export type SiteTelegramListBindingsSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List the Telegram chats a contact is reached through */
+/**
+ * List the Telegram chats a contact is reached through
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
 export function useSiteTelegramListBindingsSuspense<TData = Awaited<ReturnType<typeof siteTelegramListBindings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     contactId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTelegramListBindings>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTelegramListBindings>>, TError> }
-/** List the Telegram chats a contact is reached through */
+/**
+ * List the Telegram chats a contact is reached through
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
 export function useSiteTelegramListBindingsSuspense<TData = Awaited<ReturnType<typeof siteTelegramListBindings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     contactId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTelegramListBindings>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTelegramListBindings>>, TError> }
-/** List the Telegram chats a contact is reached through */
+/**
+ * List the Telegram chats a contact is reached through
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
 export function useSiteTelegramListBindingsSuspense<TData = Awaited<ReturnType<typeof siteTelegramListBindings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     contactId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTelegramListBindings>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTelegramListBindings>>, TError> }
-/** List the Telegram chats a contact is reached through */
+/**
+ * List the Telegram chats a contact is reached through
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
 export function useSiteTelegramListBindingsSuspense<TData = Awaited<ReturnType<typeof siteTelegramListBindings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     contactId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTelegramListBindings>>, TError, TData>>, fetch?: RequestInit}
@@ -271,6 +314,9 @@ export const getSiteTelegramCreateStartLinkUrl = (workspaceId: string,
 
 /**
  * Issue a Telegram start link for a contact. Each call issues a new link.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
  */
 export const siteTelegramCreateStartLink = async (workspaceId: string,
     contactId: string,
@@ -338,7 +384,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteTelegramCreateStartLinkMutationResult = NonNullable<Awaited<ReturnType<typeof siteTelegramCreateStartLink>>>
     export type SiteTelegramCreateStartLinkMutationBody = IssueTelegramStartLinkInput
     export type SiteTelegramCreateStartLinkMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteTelegramCreateStartLinkMutationVariables = {workspaceId: string;contactId: string;data: IssueTelegramStartLinkInput}
+    export type SiteTelegramCreateStartLinkMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+contactId: string;data: IssueTelegramStartLinkInput}
 
     /** Issue a Telegram start link for a contact. Each call issues a new link. */
 export const useSiteTelegramCreateStartLink = <TError = globalThis.Error & { info?: SiteError; status?: number },

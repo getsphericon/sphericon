@@ -355,6 +355,8 @@ export const useSitePublicInvitationsAccept = <TError = globalThis.Error & { inf
 
 /**
  * List pending (unaccepted) invitations for the workspace
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteInvitationsList = async (workspaceId: string, options?: RequestInit): Promise<SiteInvitationResource[]> => {
 
@@ -418,7 +420,11 @@ export type SiteInvitationsListQueryResult = NonNullable<Awaited<ReturnType<type
 export type SiteInvitationsListQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List pending (unaccepted) invitations for the workspace */
+/**
+ * List pending (unaccepted) invitations for the workspace
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteInvitationsList<TData = Awaited<ReturnType<typeof siteInvitationsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteInvitationsList>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -429,7 +435,11 @@ export function useSiteInvitationsList<TData = Awaited<ReturnType<typeof siteInv
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteInvitationsList>>, TError> }
-/** List pending (unaccepted) invitations for the workspace */
+/**
+ * List pending (unaccepted) invitations for the workspace
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteInvitationsList<TData = Awaited<ReturnType<typeof siteInvitationsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteInvitationsList>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -440,12 +450,20 @@ export function useSiteInvitationsList<TData = Awaited<ReturnType<typeof siteInv
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteInvitationsList>>, TError> }
-/** List pending (unaccepted) invitations for the workspace */
+/**
+ * List pending (unaccepted) invitations for the workspace
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteInvitationsList<TData = Awaited<ReturnType<typeof siteInvitationsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteInvitationsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteInvitationsList>>, TError> }
-/** List pending (unaccepted) invitations for the workspace */
+/**
+ * List pending (unaccepted) invitations for the workspace
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteInvitationsList<TData = Awaited<ReturnType<typeof siteInvitationsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteInvitationsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
@@ -485,22 +503,38 @@ export type SiteInvitationsListSuspenseQueryResult = NonNullable<Awaited<ReturnT
 export type SiteInvitationsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List pending (unaccepted) invitations for the workspace */
+/**
+ * List pending (unaccepted) invitations for the workspace
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteInvitationsListSuspense<TData = Awaited<ReturnType<typeof siteInvitationsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteInvitationsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteInvitationsList>>, TError> }
-/** List pending (unaccepted) invitations for the workspace */
+/**
+ * List pending (unaccepted) invitations for the workspace
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteInvitationsListSuspense<TData = Awaited<ReturnType<typeof siteInvitationsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteInvitationsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteInvitationsList>>, TError> }
-/** List pending (unaccepted) invitations for the workspace */
+/**
+ * List pending (unaccepted) invitations for the workspace
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteInvitationsListSuspense<TData = Awaited<ReturnType<typeof siteInvitationsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteInvitationsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteInvitationsList>>, TError> }
-/** List pending (unaccepted) invitations for the workspace */
+/**
+ * List pending (unaccepted) invitations for the workspace
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteInvitationsListSuspense<TData = Awaited<ReturnType<typeof siteInvitationsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteInvitationsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
@@ -530,6 +564,8 @@ export const getSiteInvitationsCreateUrl = (workspaceId: string,) => {
  * Invite email addresses with one role; each accept link is returned once. The Workspace may
  * invite a limited number of addresses a day: a request that would pass it is refused whole (409)
  * and says how many remain.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteInvitationsCreate = async (workspaceId: string,
     siteCreateInvitationInput: SiteCreateInvitationInput, options?: RequestInit): Promise<SiteCreateInvitationsResponse> => {
@@ -596,7 +632,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteInvitationsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteInvitationsCreate>>>
     export type SiteInvitationsCreateMutationBody = SiteCreateInvitationInput
     export type SiteInvitationsCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteInvitationsCreateMutationVariables = {workspaceId: string;data: SiteCreateInvitationInput}
+    export type SiteInvitationsCreateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: SiteCreateInvitationInput}
 
     /**
  * Invite email addresses with one role; each accept link is returned once. The Workspace may
@@ -624,6 +665,9 @@ export const useSiteInvitationsCreate = <TError = globalThis.Error & { info?: Si
 
 /**
  * Revoke a pending invitation
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param invitationId Unique identifier
  */
 export const siteInvitationsDelete = async (workspaceId: string,
     invitationId: string, options?: RequestInit): Promise<void> => {
@@ -690,7 +734,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteInvitationsDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof siteInvitationsDelete>>>
 
     export type SiteInvitationsDeleteMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteInvitationsDeleteMutationVariables = {workspaceId: string;invitationId: string}
+    export type SiteInvitationsDeleteMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+invitationId: string}
 
     /** Revoke a pending invitation */
 export const useSiteInvitationsDelete = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -715,6 +766,9 @@ export const useSiteInvitationsDelete = <TError = globalThis.Error & { info?: Si
 /**
  * Renew a pending invitation: a fresh link that ends the old one, mailed best-effort and returned
  * once. It counts against the daily limit as an invite does (409 past it).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param invitationId Unique identifier
  */
 export const siteInvitationsResend = async (workspaceId: string,
     invitationId: string, options?: RequestInit): Promise<SiteIssuedInvitation> => {
@@ -781,7 +835,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteInvitationsResendMutationResult = NonNullable<Awaited<ReturnType<typeof siteInvitationsResend>>>
 
     export type SiteInvitationsResendMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteInvitationsResendMutationVariables = {workspaceId: string;invitationId: string}
+    export type SiteInvitationsResendMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+invitationId: string}
 
     /**
  * Renew a pending invitation: a fresh link that ends the old one, mailed best-effort and returned

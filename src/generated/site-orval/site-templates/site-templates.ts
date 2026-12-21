@@ -102,6 +102,8 @@ export const getSiteTemplatesListUrl = (workspaceId: string,
 
 /**
  * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteTemplatesList = async (workspaceId: string,
     params?: SiteTemplatesListParams, options?: RequestInit): Promise<SiteTemplatesList200> => {
@@ -168,7 +170,11 @@ export type SiteTemplatesListQueryResult = NonNullable<Awaited<ReturnType<typeof
 export type SiteTemplatesListQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List resources for the site UI */
+/**
+ * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTemplatesList<TData = Awaited<ReturnType<typeof siteTemplatesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params: undefined |  SiteTemplatesListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTemplatesList>>, TError, TData>> & Pick<
@@ -180,7 +186,11 @@ export function useSiteTemplatesList<TData = Awaited<ReturnType<typeof siteTempl
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTemplatesList>>, TError> }
-/** List resources for the site UI */
+/**
+ * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTemplatesList<TData = Awaited<ReturnType<typeof siteTemplatesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteTemplatesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTemplatesList>>, TError, TData>> & Pick<
@@ -192,13 +202,21 @@ export function useSiteTemplatesList<TData = Awaited<ReturnType<typeof siteTempl
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTemplatesList>>, TError> }
-/** List resources for the site UI */
+/**
+ * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTemplatesList<TData = Awaited<ReturnType<typeof siteTemplatesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteTemplatesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTemplatesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTemplatesList>>, TError> }
-/** List resources for the site UI */
+/**
+ * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTemplatesList<TData = Awaited<ReturnType<typeof siteTemplatesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteTemplatesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTemplatesList>>, TError, TData>>, fetch?: RequestInit}
@@ -240,25 +258,41 @@ export type SiteTemplatesListSuspenseQueryResult = NonNullable<Awaited<ReturnTyp
 export type SiteTemplatesListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List resources for the site UI */
+/**
+ * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTemplatesListSuspense<TData = Awaited<ReturnType<typeof siteTemplatesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params: undefined |  SiteTemplatesListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTemplatesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTemplatesList>>, TError> }
-/** List resources for the site UI */
+/**
+ * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTemplatesListSuspense<TData = Awaited<ReturnType<typeof siteTemplatesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteTemplatesListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTemplatesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTemplatesList>>, TError> }
-/** List resources for the site UI */
+/**
+ * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTemplatesListSuspense<TData = Awaited<ReturnType<typeof siteTemplatesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteTemplatesListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTemplatesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTemplatesList>>, TError> }
-/** List resources for the site UI */
+/**
+ * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTemplatesListSuspense<TData = Awaited<ReturnType<typeof siteTemplatesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteTemplatesListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTemplatesList>>, TError, TData>>, fetch?: RequestInit}
@@ -287,6 +321,8 @@ export const getSiteTemplatesCreateUrl = (workspaceId: string,) => {
 
 /**
  * Create a resource from the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteTemplatesCreate = async (workspaceId: string,
     siteCreateTemplateInput: SiteCreateTemplateInput, options?: RequestInit): Promise<SiteEmailTemplateResource> => {
@@ -353,7 +389,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteTemplatesCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteTemplatesCreate>>>
     export type SiteTemplatesCreateMutationBody = SiteCreateTemplateInput
     export type SiteTemplatesCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteTemplatesCreateMutationVariables = {workspaceId: string;data: SiteCreateTemplateInput}
+    export type SiteTemplatesCreateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: SiteCreateTemplateInput}
 
     /** Create a resource from the site UI */
 export const useSiteTemplatesCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -377,6 +418,9 @@ export const useSiteTemplatesCreate = <TError = globalThis.Error & { info?: Site
 
 /**
  * Get a resource by ID for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param templateId Unique identifier
  */
 export const siteTemplatesGet = async (workspaceId: string,
     templateId: string, options?: RequestInit): Promise<SiteEmailTemplateResource> => {
@@ -443,7 +487,12 @@ export type SiteTemplatesGetQueryResult = NonNullable<Awaited<ReturnType<typeof 
 export type SiteTemplatesGetQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Get a resource by ID for the site UI */
+/**
+ * Get a resource by ID for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param templateId Unique identifier
+ */
 export function useSiteTemplatesGet<TData = Awaited<ReturnType<typeof siteTemplatesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     templateId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTemplatesGet>>, TError, TData>> & Pick<
@@ -455,7 +504,12 @@ export function useSiteTemplatesGet<TData = Awaited<ReturnType<typeof siteTempla
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTemplatesGet>>, TError> }
-/** Get a resource by ID for the site UI */
+/**
+ * Get a resource by ID for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param templateId Unique identifier
+ */
 export function useSiteTemplatesGet<TData = Awaited<ReturnType<typeof siteTemplatesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     templateId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTemplatesGet>>, TError, TData>> & Pick<
@@ -467,13 +521,23 @@ export function useSiteTemplatesGet<TData = Awaited<ReturnType<typeof siteTempla
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTemplatesGet>>, TError> }
-/** Get a resource by ID for the site UI */
+/**
+ * Get a resource by ID for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param templateId Unique identifier
+ */
 export function useSiteTemplatesGet<TData = Awaited<ReturnType<typeof siteTemplatesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     templateId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTemplatesGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTemplatesGet>>, TError> }
-/** Get a resource by ID for the site UI */
+/**
+ * Get a resource by ID for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param templateId Unique identifier
+ */
 export function useSiteTemplatesGet<TData = Awaited<ReturnType<typeof siteTemplatesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     templateId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTemplatesGet>>, TError, TData>>, fetch?: RequestInit}
@@ -515,25 +579,45 @@ export type SiteTemplatesGetSuspenseQueryResult = NonNullable<Awaited<ReturnType
 export type SiteTemplatesGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Get a resource by ID for the site UI */
+/**
+ * Get a resource by ID for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param templateId Unique identifier
+ */
 export function useSiteTemplatesGetSuspense<TData = Awaited<ReturnType<typeof siteTemplatesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     templateId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTemplatesGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTemplatesGet>>, TError> }
-/** Get a resource by ID for the site UI */
+/**
+ * Get a resource by ID for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param templateId Unique identifier
+ */
 export function useSiteTemplatesGetSuspense<TData = Awaited<ReturnType<typeof siteTemplatesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     templateId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTemplatesGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTemplatesGet>>, TError> }
-/** Get a resource by ID for the site UI */
+/**
+ * Get a resource by ID for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param templateId Unique identifier
+ */
 export function useSiteTemplatesGetSuspense<TData = Awaited<ReturnType<typeof siteTemplatesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     templateId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTemplatesGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTemplatesGet>>, TError> }
-/** Get a resource by ID for the site UI */
+/**
+ * Get a resource by ID for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param templateId Unique identifier
+ */
 export function useSiteTemplatesGetSuspense<TData = Awaited<ReturnType<typeof siteTemplatesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     templateId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTemplatesGet>>, TError, TData>>, fetch?: RequestInit}
@@ -563,6 +647,9 @@ export const getSiteTemplatesUpdateUrl = (workspaceId: string,
 
 /**
  * Update a resource from the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param templateId Unique identifier
  */
 export const siteTemplatesUpdate = async (workspaceId: string,
     templateId: string,
@@ -630,7 +717,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteTemplatesUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof siteTemplatesUpdate>>>
     export type SiteTemplatesUpdateMutationBody = SiteUpdateTemplateInput
     export type SiteTemplatesUpdateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteTemplatesUpdateMutationVariables = {workspaceId: string;templateId: string;data: SiteUpdateTemplateInput}
+    export type SiteTemplatesUpdateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+templateId: string;data: SiteUpdateTemplateInput}
 
     /** Update a resource from the site UI */
 export const useSiteTemplatesUpdate = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -654,6 +748,9 @@ export const useSiteTemplatesUpdate = <TError = globalThis.Error & { info?: Site
 
 /**
  * Delete a resource from the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param templateId Unique identifier
  */
 export const siteTemplatesDelete = async (workspaceId: string,
     templateId: string, options?: RequestInit): Promise<void> => {
@@ -720,7 +817,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteTemplatesDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof siteTemplatesDelete>>>
 
     export type SiteTemplatesDeleteMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteTemplatesDeleteMutationVariables = {workspaceId: string;templateId: string}
+    export type SiteTemplatesDeleteMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+templateId: string}
 
     /** Delete a resource from the site UI */
 export const useSiteTemplatesDelete = <TError = globalThis.Error & { info?: SiteError; status?: number },
