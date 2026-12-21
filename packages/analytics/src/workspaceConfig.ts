@@ -1,7 +1,7 @@
+import { formClient } from './formClient.ts'
 import type { FormDisplayContext } from './formDisplay.ts'
 import { observeFormNavigation } from './formNavigation.ts'
-import { formConfigReadPath } from './generated/forms/paths.gen.ts'
-import type { FormConfig } from './generated/forms/types.gen.ts'
+import type { FormConfig } from './generated/forms/models.ts'
 import type { TrackerConfig } from './index.ts'
 import { loadFormDisplay } from './loadFormDisplay.ts'
 
@@ -23,6 +23,7 @@ export function observeWorkspaceConfig(
   },
 ) {
   const origin = formOrigin(config, scriptOrigin)
+  const client = formClient(origin)
   const display = loadFormDisplay(origin, config.collectKey, context)
   let timer: number | undefined
   let loading = false
@@ -61,22 +62,18 @@ export function observeWorkspaceConfig(
       fail()
     }, POLICY_TIMEOUT_MS)
     try {
-      const url = new URL(formConfigReadPath, origin)
-      url.searchParams.set('key', config.collectKey)
       // The browser revalidates the cached ETag and supplies the cached body on HTTP 304.
-      const response = await fetch(url, {
-        cache,
-        credentials: 'omit',
-        referrerPolicy: 'no-referrer',
-        signal: request.signal,
-      })
+      const response = await client.formConfigRead(
+        { key: config.collectKey },
+        { cache, signal: request.signal },
+      )
       const receivedAt = Date.now()
       // Date accounts for time in the browser's own cache. Age includes time in shared caches.
       const date = Date.parse(response.headers.get('Date') ?? '')
       const age = Number(response.headers.get('Age')) * 1000
       const cacheAge = Math.max(age || 0, receivedAt - date || 0)
       const expiresAt = receivedAt + POLICY_LIFETIME_MS - cacheAge
-      const policy: FormConfig | null = response.ok ? await response.json() : null
+      const policy = response.status === 200 ? response.data : null
       if (request.signal.aborted) {
         return
       }

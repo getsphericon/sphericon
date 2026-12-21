@@ -3,31 +3,23 @@ import { v4 as uuid } from 'uuid'
 import { assign, createActor, createMachine, fromPromise } from 'xstate'
 
 import { CollectEventsMaxItems } from './bounds.gen.ts'
+import { collectClient, submitEvents } from './collectClient.ts'
+import type { CollectClient } from './collectClient.ts'
 import { clearGrantedFormHistory } from './formHistory.ts'
 import { replaceLinkIdentityURL } from './formNavigation.ts'
 import { forcedLiveFormID, takeFormPreview } from './formPreviewLink.ts'
-import { createClient } from './generated/collect/client/index.ts'
-import type { Client } from './generated/collect/client/index.ts'
-import {
-  collectEventsCreate,
-  collectIdentifyCreate,
-  collectLinkIdentitiesCreate,
-  collectTelegramStartLinksCreate,
-} from './generated/collect/sdk.gen.ts'
 import type {
   CollectEventInput,
   CollectIdentifyInput,
   EmailAddress,
   JsonObject,
-} from './generated/collect/types.gen.ts'
+} from './generated/collect/models.ts'
 import { loadFormPreview } from './loadFormDisplay.ts'
 import { formOrigin, observeWorkspaceConfig } from './workspaceConfig.ts'
 
 const FLUSH_DELAY_MS = 200
 // The offline queue is sent whole in one request, so it holds at most what one request may carry.
 const QUEUE_LIMIT = CollectEventsMaxItems
-const RETRY_BASE_MS = 1000
-const RETRY_MAX_MS = 60_000
 
 // SSR guard: the package is imported on the server (Next/Remix/TanStack Start).
 // `typeof window` never throws when undefined, so this is safe at module load,
@@ -76,7 +68,7 @@ interface WorkspaceConsentPolicy {
 }
 
 interface Runtime {
-  client: Client
+  client: CollectClient
   visitorId: string
   requests: AbortController
   queueKey: string
@@ -112,26 +104,6 @@ function findConfigInQueue(commands: QueueCommand[]): TrackerConfig | null {
   }
 
   return null
-}
-
-// The collect client of one tracker. A batch the instance cannot take now (a network failure, a
-// timeout, a 429 or a 5xx) is resent by ky until it is taken: after the wait a Retry-After names,
-// or a doubling backoff. Any other refusal is final.
-function collectClient(config: TrackerConfig): Client {
-  return createClient({
-    baseUrl: `${config.baseUrl}/collect`,
-    auth: config.collectKey,
-    keepalive: true,
-    retry: {
-      limit: Number.MAX_SAFE_INTEGER,
-      methods: ['post'],
-      statusCodes: [429, ...Array.from({ length: 100 }, (_, index) => 500 + index)],
-      retryOnTimeout: true,
-      delay: (attempt) => RETRY_BASE_MS * 2 ** (attempt - 1),
-      backoffLimit: RETRY_MAX_MS,
-    },
-    kyOptions: { throwHttpErrors: true },
-  })
 }
 
 function visitorCookieName(collectKey: string): string {
@@ -217,7 +189,7 @@ type DeliveryEvent =
   | { type: 'flush' }
 
 interface Submission {
-  client: Client
+  client: CollectClient
   events: CollectEventInput[]
 }
 
@@ -297,14 +269,7 @@ const deliveryMachine = createMachine({
 }).provide({
   actors: {
     submitBatch: fromPromise<boolean, Submission>(async ({ input, signal }) => {
-      // Ky owns all retry attempts for this one captured submission.
-      const { response } = await collectEventsCreate({
-        client: input.client,
-        signal,
-        body: { events: input.events },
-      })
-      // Acceptance and a final HTTP refusal both settle the batch.
-      return response !== undefined
+      return submitEvents(input.client, { events: input.events }, signal)
     }),
   },
   actions: {
@@ -715,14 +680,13 @@ function presentLinkIdentityOnInteraction(): void {
     if (!runtime || !token) {
       return
     }
-    void collectLinkIdentitiesCreate({
-      client: runtime.client,
-      signal: runtime.requests.signal,
-      retry: 0,
-      body: { visitorId: runtime.visitorId, token },
-    })
+    void runtime.client
+      .collectLinkIdentitiesCreate(
+        { visitorId: runtime.visitorId, token },
+        { signal: runtime.requests.signal },
+      )
       .then((answer) => {
-        if (answer.response?.ok && !runtime.requests.signal.aborted) {
+        if (!runtime.requests.signal.aborted) {
           configObserver?.refreshAudience()
         }
         return answer
@@ -755,21 +719,21 @@ export async function identify(payload: IdentifyInput): Promise<void> {
   identityToken = payload.identityToken ?? identityToken
 
   // An identify is sent once: a failure is dropped, not retried.
-  const answer = await collectIdentifyCreate({
-    client: runtime.client,
-    signal: runtime.requests.signal,
-    retry: 0,
-    body: {
-      visitorId: runtime.visitorId,
-      email: payload.email ?? null,
-      phone: payload.phone ?? null,
-      subjectId: payload.subjectId ?? null,
-      identityToken: payload.identityToken ?? null,
-      traits: payload.traits ?? null,
-      context: browserContext(),
-    },
-  }).catch(() => undefined)
-  if (answer?.response?.ok && !runtime.requests.signal.aborted) {
+  const answer = await runtime.client
+    .collectIdentifyCreate(
+      {
+        visitorId: runtime.visitorId,
+        email: payload.email ?? null,
+        phone: payload.phone ?? null,
+        subjectId: payload.subjectId ?? null,
+        identityToken: payload.identityToken ?? null,
+        traits: payload.traits ?? null,
+        context: browserContext(),
+      },
+      { signal: runtime.requests.signal },
+    )
+    .catch(() => undefined)
+  if (answer && !runtime.requests.signal.aborted) {
     configObserver?.refreshAudience()
   }
 }
@@ -826,14 +790,12 @@ export async function telegramStartLink(): Promise<string | null> {
   }
 
   try {
-    const { data } = await collectTelegramStartLinksCreate({
-      client: runtime.client,
-      signal: runtime.requests.signal,
-      retry: 0,
-      body: { visitorId: runtime.visitorId, identityToken },
-    })
+    const { data } = await runtime.client.collectTelegramStartLinksCreate(
+      { visitorId: runtime.visitorId, identityToken },
+      { signal: runtime.requests.signal },
+    )
 
-    return runtime.requests.signal.aborted ? null : (data?.url ?? null)
+    return runtime.requests.signal.aborted ? null : data.url || null
   } catch {
     return null
   }

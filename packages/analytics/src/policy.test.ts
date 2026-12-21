@@ -43,6 +43,7 @@ test('refreshes empty Workspace configuration by cache age and recovers on a vis
   await vi.advanceTimersByTimeAsync(19_999)
   const url = new URL('https://forms.example/forms/config?key=ck_refresh')
   const request = {
+    method: 'GET',
     credentials: 'omit',
     referrerPolicy: 'no-referrer',
     signal: expect.any(AbortSignal),

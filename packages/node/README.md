@@ -36,35 +36,31 @@ against, so an instance that upgrades does not change what your server is answer
 ## Call the API
 
 Each operation of the API is one function named after it: `contactsBatchUpsert`, `eventsCreate`,
-`emailsSend`, `segmentsList` and so on. A call returns `{ data, error, response }`; pass
-`throwOnError: true` to get an exception instead of `error`.
+`emailsSend`, `segmentsList` and so on. A successful call returns `{ data, status, headers }`.
+An HTTP refusal throws with the HTTP `status` and RFC 7807 Problem Details in `info`.
 
 ```ts
 import { contactsBatchUpsert, contactsList, eventsCreate } from '@sphericon/node'
 
 await contactsBatchUpsert({
-  body: { contacts: [{ email: 'ada@example.com', subjectId: 'user_42', firstName: 'Ada' }] },
-  throwOnError: true,
+  contacts: [{ email: 'ada@example.com', subjectId: 'user_42', firstName: 'Ada' }],
 })
 
 await eventsCreate({
-  body: {
-    events: [
-      {
-        action: 'Order Completed',
-        subjectId: 'user_42',
-        properties: { order_id: '1001', total: 27.5, currency: 'USD' },
-      },
-    ],
-  },
-  throwOnError: true,
+  events: [
+    {
+      action: 'Order Completed',
+      subjectId: 'user_42',
+      properties: { order_id: '1001', total: 27.5, currency: 'USD' },
+    },
+  ],
 })
 
-const { data, error } = await contactsList({ query: { limit: 50 } })
+const { data } = await contactsList({ limit: 50 })
 ```
 
-An error is an RFC 7807 problem (`status`, `title`, `detail`). The request and response types of
-every operation are exported too, such as `ContactsBatchUpsertData` and `EventsCreateResponses`.
+The request and response types of every operation are exported too, such as `UpsertContactsInput`
+and `eventsCreateResponseSuccess`.
 
 ## Reference
 
@@ -80,4 +76,4 @@ every operation are exported too, such as `ContactsBatchUpsertData` and `EventsC
 ## Working on the package
 
 `src/generated/` is generated from `openapi/external.openapi.json` by `mise run generate`; never
-edit it by hand. `src/index.ts`, with `configure`, is the only hand-written file.
+edit it by hand. `src/transport.ts` supplies the configured URL, token and API version.

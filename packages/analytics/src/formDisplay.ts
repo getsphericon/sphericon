@@ -1,29 +1,27 @@
 import { v4 as uuid } from 'uuid'
 
 import { ResponseEntryReferrerMaxLength, ResponsePageMaxLength } from './bounds.gen.ts'
+import type { CollectClient } from './collectClient.ts'
 import { createFormAudience } from './formAudience.ts'
+import { formClient } from './formClient.ts'
 import { isFormDocument } from './formDocument.ts'
 import { createFormHistory } from './formHistory.ts'
 import type { Visit } from './formHistory.ts'
 import { renderForm } from './formPopup.ts'
 import { forcedLiveFormID } from './formPreviewLink.ts'
-import type { Client } from './generated/collect/client/index.ts'
-import { collectOnsiteFormObservationsCreate } from './generated/collect/sdk.gen.ts'
-import type { OnsiteFormObservationInput } from './generated/collect/types.gen.ts'
-import { formContentReadPath } from './generated/forms/paths.gen.ts'
+import type { OnsiteFormObservationInput } from './generated/collect/models.ts'
 import type {
   FormEntryCampaign,
   FormResponseContext,
   PublishedForm,
-  PublishedFormContent,
   SiteOnsiteFormUrlRule,
-} from './generated/forms/types.gen.ts'
+} from './generated/forms/models.ts'
 
 export type PublicForm = PublishedForm
 
 export interface FormDisplayContext {
   granted: () => boolean
-  tracker: () => { client: Client; visitorId: string; requests: AbortController } | null
+  tracker: () => { client: CollectClient; visitorId: string; requests: AbortController } | null
 }
 
 export interface FormPage {
@@ -154,6 +152,7 @@ function displaySlot(form: PublicForm): FormSlot | null {
 
 // Display forms independently of Tracking domain requests and browser identity.
 export function createFormDisplay(origin: string, key: string, context: FormDisplayContext) {
+  const client = formClient(origin)
   const history = createFormHistory(key, context.granted)
   let forms: PublicForm[] = []
   let page: FormPage
@@ -244,18 +243,16 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
   async function show(selected: PublicForm, slot: FormSlot, preview: boolean): Promise<void> {
     const current = generation
     loading.add(slot)
-    const url = new URL(formContentReadPath, origin)
-    url.search = new URLSearchParams({
-      key,
-      id: selected.id,
-      version: selected.version,
-    }).toString()
     try {
-      const response = await fetch(url, { credentials: 'omit', referrerPolicy: 'no-referrer' })
-      if (!response.ok) {
+      const response = await client.formContentRead({
+        key,
+        id: selected.id,
+        version: selected.version,
+      })
+      if (response.status !== 200) {
         return
       }
-      const published: PublishedFormContent = await response.json()
+      const published = response.data
       if (
         current !== generation ||
         Date.now() >= expiresAt ||
@@ -298,20 +295,21 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
           return
         }
         // Keep the original ID on transport retries and cancel them on consent withdrawal.
-        void collectOnsiteFormObservationsCreate({
-          client: tracker.client,
-          signal: tracker.requests.signal,
-          body: {
-            formId: published.id,
-            versionId: published.version,
-            kind,
-            step,
-            device,
-            clientEventId: uuid(),
-            visitorId: tracker.visitorId,
-            context: getResponseContext(),
-          },
-        }).catch(() => undefined)
+        void tracker.client
+          .collectOnsiteFormObservationsCreate(
+            {
+              formId: published.id,
+              versionId: published.version,
+              kind,
+              step,
+              device,
+              clientEventId: uuid(),
+              visitorId: tracker.visitorId,
+              context: getResponseContext(),
+            },
+            { signal: tracker.requests.signal },
+          )
+          .catch(() => undefined)
       }
       const dialog = renderForm(
         published.content,

@@ -1,27 +1,60 @@
-import { expect, test } from 'vitest'
+import { afterEach, expect, test, vi } from 'vitest'
 
-import { client } from './generated/external/client.gen.ts'
-import { ApiVersion, authMeGet, configure } from './index.ts'
+import { ApiVersion, authMeGet, configure, contactsUpdate } from './index.ts'
 
-test('every call names the API version the SDK was generated against in Sphericon-Version', async () => {
+afterEach(() => vi.unstubAllGlobals())
+
+test('every call names the configured token and the API version the SDK was generated against', async () => {
   const seen: Request[] = []
-  client.setConfig({
-    fetch: async (input: URL | RequestInfo, init?: RequestInit) => {
-      const request = new Request(input, init)
-      seen.push(request)
-      await request.text()
-      return new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } })
-    },
+  vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
+    seen.push(new Request(input, init))
+    return Promise.resolve(Response.json({}))
   })
   configure({ baseUrl: 'https://api.example.test', token: 'secret' })
 
   await authMeGet()
 
-  const versions = Object.values(ApiVersion)
   expect(
     seen.map((request) => ({
+      url: request.url,
       version: request.headers.get('Sphericon-Version'),
       authorization: request.headers.get('Authorization'),
     })),
-  ).toEqual([{ version: versions[versions.length - 1], authorization: 'Bearer secret' }])
+  ).toEqual([
+    {
+      url: 'https://api.example.test/me',
+      version: Object.values(ApiVersion).at(-1),
+      authorization: 'Bearer secret',
+    },
+  ])
+})
+
+test('conditional writes send If-Match and preserve the returned ETag', async () => {
+  configure({ baseUrl: 'https://api.example.test', token: 'secret' })
+  vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
+    const request = new Request(input, init)
+    expect(request.headers.get('If-Match')).toBe('"2"')
+    expect(request.headers.get('Content-Type')).toBe('application/merge-patch+json')
+    expect(await request.json()).toEqual({ firstName: 'Ada' })
+    return Response.json({}, { headers: { ETag: '"3"' } })
+  })
+
+  const response = await contactsUpdate('1', { firstName: 'Ada' }, { 'If-Match': '"2"' })
+
+  expect(response.headers.get('ETag')).toBe('"3"')
+})
+
+test('HTTP refusals expose the status and parsed Problem Details', async () => {
+  configure({ baseUrl: 'https://api.example.test', token: 'secret' })
+  const problem = { status: 401, title: 'Unauthorized' }
+  vi.stubGlobal('fetch', async () =>
+    Promise.resolve(
+      Response.json(problem, {
+        status: 401,
+        headers: { 'Content-Type': 'application/problem+json' },
+      }),
+    ),
+  )
+
+  await expect(authMeGet()).rejects.toMatchObject({ status: 401, info: problem })
 })

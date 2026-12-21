@@ -71,7 +71,7 @@ export function documentErrors(t: TFunction, document: FormDocument): Refusal[] 
   for (const [type, rule] of Object.entries(onsiteFormRules.blocks)) {
     if ('required' in rule && !controls.has(type)) {
       issues.push({
-        path: `content.root.props.${FormStep.CAPTURE}`,
+        path: `content.root.props.${FormStep.capture}`,
         message:
           type === 'Email'
             ? t(($) => $.onsiteForms.missingEmail)
@@ -81,7 +81,7 @@ export function documentErrors(t: TFunction, document: FormDocument): Refusal[] 
   }
   if (document.root.props.success.length === 0) {
     issues.push({
-      path: `content.root.props.${FormStep.SUCCESS}`,
+      path: `content.root.props.${FormStep.success}`,
       message: t(($) => $.onsiteForms.missingSuccess),
     })
   }

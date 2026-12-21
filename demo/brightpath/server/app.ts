@@ -16,26 +16,20 @@ export function createApp() {
       return c.json({ error: 'Unknown course' }, 400)
     }
 
-    await contactsBatchUpsert({
-      body: { contacts: [{ email, subjectId }] },
-      throwOnError: true,
-    })
+    await contactsBatchUpsert({ contacts: [{ email, subjectId }] })
     await eventsCreate({
-      body: {
-        events: [
-          {
-            action: 'purchase',
-            email,
-            subjectId,
-            properties: {
-              amount: totalPrice(bought),
-              currency: 'USD',
-              courses,
-            },
+      events: [
+        {
+          action: 'purchase',
+          email,
+          subjectId,
+          properties: {
+            amount: totalPrice(bought),
+            currency: 'USD',
+            courses,
           },
-        ],
-      },
-      throwOnError: true,
+        },
+      ],
     })
 
     return c.json({ enrolled: courses })

@@ -1,13 +1,10 @@
+import { formClient } from './formClient.ts'
 import type { FormStep } from './formDocument.ts'
-import { formChallengeCreatePath, formSubmissionCreatePath } from './generated/forms/paths.gen.ts'
 import type {
-  FormChallenge,
-  FormSubmission as FormSubmissionResult,
   FormResponseContext,
   FormSubmitInput,
-  ProblemDetails,
   SiteOnsiteFormDevice,
-} from './generated/forms/types.gen.ts'
+} from './generated/forms/models.ts'
 
 interface LiveFormSubmission {
   origin: string
@@ -29,22 +26,18 @@ export class FormClosedError extends Error {}
 // The server refused the email as typed; the message says why, for the visitor to fix it.
 export class FormEmailRefusedError extends Error {}
 
-const requestOptions = { credentials: 'omit', referrerPolicy: 'no-referrer' } as const
-
 export async function submitForm(
   { origin, key, id, version, device, getVisitorId, getResponseContext }: LiveFormSubmission,
   submissionId: string,
   { answers, reviewedEmail }: { answers: FormData; reviewedEmail: string | undefined },
 ): Promise<{ suggestedEmail: string } | undefined> {
-  const challengeURL = new URL(formChallengeCreatePath, origin)
-  challengeURL.search = new URLSearchParams({ key, id, version, submissionId }).toString()
-  const challengeResponse = await fetch(challengeURL, requestOptions)
-  if (!challengeResponse.ok) {
+  const client = formClient(origin)
+  const challenge = await client.formChallengeCreate({ key, id, version, submissionId })
+  if (challenge.status !== 200) {
     throw new Error('Form challenge refused')
   }
-  const challenge: FormChallenge = await challengeResponse.json()
   const { solveChallenge } = await import('altcha-lib/v1')
-  const { algorithm, salt, challenge: hash, signature, maxNumber } = challenge
+  const { algorithm, salt, challenge: hash, signature, maxNumber } = challenge.data
   const solution = await solveChallenge(hash, salt, algorithm, maxNumber).promise
   if (!solution) {
     throw new Error('Form challenge could not be solved')
@@ -68,18 +61,12 @@ export async function submitForm(
     ...(reviewedEmail === email && { reviewedEmail }),
     ...(typeof firstName === 'string' && { firstName }),
   }
-  const response = await fetch(new URL(formSubmissionCreatePath, origin), {
-    ...requestOptions,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  })
+  const response = await client.formSubmissionCreate(body)
   if (response.status === 410) {
     throw new FormClosedError('This form is no longer accepting submissions.')
   }
   if (response.status === 400) {
-    const problem: ProblemDetails = await response.json()
-    const refusal = problem.errors?.find((error) => error.pointer === '/email')
+    const refusal = response.data.errors?.find((error) => error.pointer === '/email')
     if (refusal) {
       throw new FormEmailRefusedError(refusal.detail)
     }
@@ -87,6 +74,6 @@ export async function submitForm(
   if (response.status !== 200) {
     throw new Error('Form submission refused')
   }
-  const { outcome, suggestedEmail }: FormSubmissionResult = await response.json()
+  const { outcome, suggestedEmail } = response.data
   return outcome === 'emailSuggestion' && suggestedEmail ? { suggestedEmail } : undefined
 }

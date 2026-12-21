@@ -129,7 +129,7 @@ function DraftEditor({
     ],
     [t],
   )
-  const [step, setStep] = useState<FormStep>(FormStep.CAPTURE)
+  const [step, setStep] = useState<FormStep>(FormStep.capture)
   const defaults = { name: form.name, definition: { ...definition, content: document } }
   const [saved, setSaved] = useState({ definition: defaults.definition, revision: form.revision })
   const draft = useAppForm({
@@ -218,7 +218,7 @@ function DraftEditor({
                       aria-label={t(($) => $.onsiteForms.step)}
                       value={step}
                       onChange={(value) =>
-                        setStep(value === FormStep.SUCCESS ? FormStep.SUCCESS : FormStep.CAPTURE)
+                        setStep(value === FormStep.success ? FormStep.success : FormStep.capture)
                       }
                       data={Object.values(FormStep).map((value) => ({
                         value,

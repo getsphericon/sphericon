@@ -54,7 +54,7 @@ export function FormPublication({
       }
       const step = stepLabel(
         t,
-        location[1] === FormStep.SUCCESS ? FormStep.SUCCESS : FormStep.CAPTURE,
+        location[1] === FormStep.success ? FormStep.success : FormStep.capture,
       )
       const index = location[2]
       return [

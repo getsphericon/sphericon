@@ -1,6 +1,6 @@
 import { FormBlockUrlMaxLength } from './formBlockBounds.gen.ts'
 
-export { OnsiteFormObservationStep as FormStep } from './generated/collect/types.gen.ts'
+export { OnsiteFormObservationStep as FormStep } from './generated/collect/models.ts'
 
 interface Leaf<Type extends string, Props> {
   type: Type

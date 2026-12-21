@@ -3,7 +3,7 @@ import { h, render } from 'preact'
 import type { FormDocument } from './formBlocks.tsx'
 import type { FormSubmission } from './formSubmit.ts'
 import { FormView } from './formView.tsx'
-import type { SiteOnsiteFormFormat } from './generated/forms/types.gen.ts'
+import type { SiteOnsiteFormFormat } from './generated/forms/models.ts'
 
 const sheets = new WeakMap<Document, CSSStyleSheet>()
 

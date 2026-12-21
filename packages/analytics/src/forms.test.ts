@@ -6,7 +6,7 @@ import { inTurn } from '../../../src/test/answers.ts'
 import { worker } from '../../../src/test/worker.ts'
 import { renderForm } from './formPopup.ts'
 import { formChallenge, formTestDocument } from './formTestDocument.ts'
-import type { FormSubmitInput } from './generated/forms/types.gen.ts'
+import type { FormSubmitInput } from './generated/forms/models.ts'
 import { initTracking, track } from './index.ts'
 
 test('loads the published popup with tracking denied and keeps its answers when a refresh replaces it', async () => {

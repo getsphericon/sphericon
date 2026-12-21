@@ -15,7 +15,8 @@ let received: Received[]
 beforeEach(() => {
   received = []
   configure({ baseUrl: 'https://api.test', token: 'demo-token' })
-  vi.stubGlobal('fetch', async (request: Request) => {
+  vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
+    const request = new Request(input, init)
     received.push({
       path: new URL(request.url).pathname,
       authorization: request.headers.get('authorization'),
