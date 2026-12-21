@@ -101,6 +101,11 @@ func ConflictAcknowledgedBy(v int64) predicate.StoreOrderEvent {
 	return predicate.StoreOrderEvent(sql.FieldEQ(FieldConflictAcknowledgedBy, v))
 }
 
+// SettledAt applies equality check predicate on the "settled_at" field. It's identical to SettledAtEQ.
+func SettledAt(v time.Time) predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldEQ(FieldSettledAt, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.StoreOrderEvent {
 	return predicate.StoreOrderEvent(sql.FieldEQ(FieldCreatedAt, v))
@@ -519,6 +524,56 @@ func ConflictAcknowledgedByIsNil() predicate.StoreOrderEvent {
 // ConflictAcknowledgedByNotNil applies the NotNil predicate on the "conflict_acknowledged_by" field.
 func ConflictAcknowledgedByNotNil() predicate.StoreOrderEvent {
 	return predicate.StoreOrderEvent(sql.FieldNotNull(FieldConflictAcknowledgedBy))
+}
+
+// SettledAtEQ applies the EQ predicate on the "settled_at" field.
+func SettledAtEQ(v time.Time) predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldEQ(FieldSettledAt, v))
+}
+
+// SettledAtNEQ applies the NEQ predicate on the "settled_at" field.
+func SettledAtNEQ(v time.Time) predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldNEQ(FieldSettledAt, v))
+}
+
+// SettledAtIn applies the In predicate on the "settled_at" field.
+func SettledAtIn(vs ...time.Time) predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldIn(FieldSettledAt, vs...))
+}
+
+// SettledAtNotIn applies the NotIn predicate on the "settled_at" field.
+func SettledAtNotIn(vs ...time.Time) predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldNotIn(FieldSettledAt, vs...))
+}
+
+// SettledAtGT applies the GT predicate on the "settled_at" field.
+func SettledAtGT(v time.Time) predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldGT(FieldSettledAt, v))
+}
+
+// SettledAtGTE applies the GTE predicate on the "settled_at" field.
+func SettledAtGTE(v time.Time) predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldGTE(FieldSettledAt, v))
+}
+
+// SettledAtLT applies the LT predicate on the "settled_at" field.
+func SettledAtLT(v time.Time) predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldLT(FieldSettledAt, v))
+}
+
+// SettledAtLTE applies the LTE predicate on the "settled_at" field.
+func SettledAtLTE(v time.Time) predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldLTE(FieldSettledAt, v))
+}
+
+// SettledAtIsNil applies the IsNil predicate on the "settled_at" field.
+func SettledAtIsNil() predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldIsNull(FieldSettledAt))
+}
+
+// SettledAtNotNil applies the NotNil predicate on the "settled_at" field.
+func SettledAtNotNil() predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldNotNull(FieldSettledAt))
 }
 
 // HasWorkspace applies the HasEdge predicate on the "workspace" edge.

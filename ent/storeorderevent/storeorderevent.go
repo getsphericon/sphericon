@@ -36,6 +36,8 @@ const (
 	FieldConflictAcknowledgedAt = "conflict_acknowledged_at"
 	// FieldConflictAcknowledgedBy holds the string denoting the conflict_acknowledged_by field in the database.
 	FieldConflictAcknowledgedBy = "conflict_acknowledged_by"
+	// FieldSettledAt holds the string denoting the settled_at field in the database.
+	FieldSettledAt = "settled_at"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
 	// EdgeConnection holds the string denoting the connection edge name in mutations.
@@ -80,6 +82,7 @@ var Columns = []string{
 	FieldProcessingState,
 	FieldConflictAcknowledgedAt,
 	FieldConflictAcknowledgedBy,
+	FieldSettledAt,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -162,6 +165,11 @@ func ByConflictAcknowledgedAt(opts ...sql.OrderTermOption) OrderOption {
 // ByConflictAcknowledgedBy orders the results by the conflict_acknowledged_by field.
 func ByConflictAcknowledgedBy(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldConflictAcknowledgedBy, opts...).ToFunc()
+}
+
+// BySettledAt orders the results by the settled_at field.
+func BySettledAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSettledAt, opts...).ToFunc()
 }
 
 // ByWorkspaceField orders the results by workspace field.

@@ -24,6 +24,7 @@ type Mutation struct {
 	customer_email_hash          *string
 	processing_state             *storeorderprocessing.State
 	conflict_acknowledged_at     *time.Time
+	settled_at                   *time.Time
 	clearedFields                map[string]struct{}
 	workspace                    *int64
 	clearedworkspace             bool
@@ -290,6 +291,38 @@ func (m *Mutation) ResetConflictAcknowledgedBy() {
 	delete(m.clearedFields, FieldConflictAcknowledgedBy)
 }
 
+// SetSettledAt sets the "settled_at" field.
+func (m *Mutation) SetSettledAt(t time.Time) {
+	m.settled_at = &t
+}
+
+// SettledAt returns the value of the "settled_at" field in the mutation.
+func (m *Mutation) SettledAt() (r time.Time, exists bool) {
+	v := m.settled_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearSettledAt clears the value of the "settled_at" field.
+func (m *Mutation) ClearSettledAt() {
+	m.settled_at = nil
+	m.clearedFields[FieldSettledAt] = struct{}{}
+}
+
+// SettledAtCleared returns if the "settled_at" field was cleared in this mutation.
+func (m *Mutation) SettledAtCleared() bool {
+	_, ok := m.clearedFields[FieldSettledAt]
+	return ok
+}
+
+// ResetSettledAt resets all changes to the "settled_at" field.
+func (m *Mutation) ResetSettledAt() {
+	m.settled_at = nil
+	delete(m.clearedFields, FieldSettledAt)
+}
+
 // ClearWorkspace clears the "workspace" edge to the Workspace entity.
 func (m *Mutation) ClearWorkspace() {
 	m.clearedworkspace = true
@@ -418,7 +451,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 10)
+	fields := make([]string, 0, 11)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -449,6 +482,9 @@ func (m *Mutation) Fields() []string {
 	if m.conflict_acknowledger != nil {
 		fields = append(fields, FieldConflictAcknowledgedBy)
 	}
+	if m.settled_at != nil {
+		fields = append(fields, FieldSettledAt)
+	}
 	return fields
 }
 
@@ -477,6 +513,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.ConflictAcknowledgedAt()
 	case FieldConflictAcknowledgedBy:
 		return m.ConflictAcknowledgedBy()
+	case FieldSettledAt:
+		return m.SettledAt()
 	}
 	return nil, false
 }
@@ -563,6 +601,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetConflictAcknowledgedBy(v)
 		return nil
+	case FieldSettledAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSettledAt(v)
+		return nil
 	}
 	return fmt.Errorf("unknown StoreOrderEvent field %s", name)
 }
@@ -608,6 +653,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldConflictAcknowledgedBy) {
 		fields = append(fields, FieldConflictAcknowledgedBy)
 	}
+	if m.FieldCleared(FieldSettledAt) {
+		fields = append(fields, FieldSettledAt)
+	}
 	return fields
 }
 
@@ -633,6 +681,9 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldConflictAcknowledgedBy:
 		m.ClearConflictAcknowledgedBy()
+		return nil
+	case FieldSettledAt:
+		m.ClearSettledAt()
 		return nil
 	}
 	return fmt.Errorf("unknown StoreOrderEvent nullable field %s", name)
@@ -671,6 +722,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldConflictAcknowledgedBy:
 		m.ResetConflictAcknowledgedBy()
+		return nil
+	case FieldSettledAt:
+		m.ResetSettledAt()
 		return nil
 	}
 	return fmt.Errorf("unknown StoreOrderEvent field %s", name)
