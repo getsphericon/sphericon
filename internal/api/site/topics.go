@@ -26,12 +26,12 @@ func (h *Handlers) SiteTopicsCreate(ctx context.Context, req *siteapi.CreateTopi
 	return new(mapper.TopicToResource(topicreading.Listed{Topic: t})), nil
 }
 
-func (h *Handlers) SiteTopicsGet(ctx context.Context, params siteapi.SiteTopicsGetParams) (*siteapi.SiteTopicResource, error) {
-	t, err := h.TopicReading.Get(ctx, workspaceScope(ctx), resources.EntityKey(params.TopicID))
+func (h *Handlers) SiteTopicsGet(ctx context.Context, params siteapi.SiteTopicsGetParams) (*siteapi.SiteTopicChoice, error) {
+	t, err := h.Topics.Get(ctx, workspaceScope(ctx), resources.EntityKey(params.TopicID))
 	if err != nil {
 		return nil, err
 	}
-	return new(mapper.TopicToResource(t)), nil
+	return new(mapper.TopicToChoice(t)), nil
 }
 
 func (h *Handlers) SiteTopicsUpdate(ctx context.Context, req *siteapi.SiteUpdateTopicInput, params siteapi.SiteTopicsUpdateParams) (*siteapi.SiteTopicResource, error) {

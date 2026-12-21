@@ -43,6 +43,9 @@
       "name": "Site Tags"
     },
     {
+      "name": "Site Topics"
+    },
+    {
       "name": "Site Telegram"
     },
     {
@@ -158,9 +161,6 @@
     },
     {
       "name": "Site Legal Documents"
-    },
-    {
-      "name": "Site Topics"
     },
     {
       "name": "Site Templates"
@@ -23107,6 +23107,122 @@
         "x-required-permissions": ["tokens:manage"]
       }
     },
+    "/workspaces/{workspaceId}/topic-options": {
+      "get": {
+        "operationId": "SiteTopicChoices_list",
+        "description": "Search kept Topics, including archived Topics when recording or filtering historical opt-outs.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/PageQuery.page"
+          },
+          {
+            "$ref": "#/components/parameters/PageQuery.pageSize"
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "explode": false
+          },
+          {
+            "name": "includeArchived",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "explode": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["items", "page", "pageSize", "totalItems", "totalPages"],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SiteTopicChoice"
+                      },
+                      "description": "List of items"
+                    },
+                    "page": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Page number (1-based)"
+                    },
+                    "pageSize": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Page size"
+                    },
+                    "totalItems": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Total number of elements"
+                    },
+                    "totalPages": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Total number of pages"
+                    }
+                  },
+                  "description": "Paginated response"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Topics"],
+        "x-required-permissions": []
+      }
+    },
     "/workspaces/{workspaceId}/topics": {
       "get": {
         "operationId": "SiteTopics_list",
@@ -23288,7 +23404,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SiteTopicResource"
+                  "$ref": "#/components/schemas/SiteTopicChoice"
                 }
               }
             }
@@ -56287,6 +56403,22 @@
           }
         },
         "description": "A Broadcast that belongs to a topic, as the topic's page lists it (ADR 0276)"
+      },
+      "SiteTopicChoice": {
+        "type": "object",
+        "required": ["id", "name", "archived"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "name": {
+            "type": "string"
+          },
+          "archived": {
+            "type": "boolean"
+          }
+        },
+        "description": "A Topic label and its current availability, without its related senders."
       },
       "SiteTopicResource": {
         "type": "object",

@@ -313,6 +313,7 @@ const (
 	SiteTokensDeleteOperation                            OperationName = "SiteTokensDelete"
 	SiteTokensListOperation                              OperationName = "SiteTokensList"
 	SiteTokensUpdateOperation                            OperationName = "SiteTokensUpdate"
+	SiteTopicChoicesListOperation                        OperationName = "SiteTopicChoicesList"
 	SiteTopicsArchiveOperation                           OperationName = "SiteTopicsArchive"
 	SiteTopicsCreateOperation                            OperationName = "SiteTopicsCreate"
 	SiteTopicsGetOperation                               OperationName = "SiteTopicsGet"

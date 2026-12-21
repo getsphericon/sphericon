@@ -1,7 +1,7 @@
 import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
-import { getSiteTopicsListMockHandler } from '../../generated/site-orval/site-topics/site-topics.msw.ts'
+import { getSiteTopicsGetMockHandler } from '../../generated/site-orval/site-topics/site-topics.msw.ts'
 import {
   handleSiteContactImportsGet,
   handleSiteContactImportsPreview,
@@ -12,7 +12,7 @@ import {
 import type { ContactImportMappingInput, Permission } from '../../generated/site/types.gen.ts'
 import { Route as importPageRoute } from '../../routes/workspaces/$workspaceId/contacts/imports/$importId.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { contactImport, page, testId, TIMESTAMPS, workspace } from '../../test/payloads.ts'
+import { contactImport, page, testId, workspace } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
@@ -126,19 +126,7 @@ test('changing the Channel keeps compatible refusals and requires a replacement 
   })
   const sent: ContactImportMappingInput[] = []
   worker.use(
-    getSiteTopicsListMockHandler(
-      page([
-        {
-          id: topicId,
-          name: 'Promotions',
-          archivedAt: null,
-          automations: [],
-          broadcasts: [],
-          revision: 1,
-          ...TIMESTAMPS,
-        },
-      ]),
-    ),
+    getSiteTopicsGetMockHandler({ id: topicId, name: 'Promotions', archived: false }),
     handleSiteContactImportsSaveMapping(
       recording(sent, () =>
         HttpResponse.json({ ...uploaded, progressState: 'ready', mapping: sent.at(-1) }),

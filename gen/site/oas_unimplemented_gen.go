@@ -3143,6 +3143,15 @@ func (UnimplementedHandler) SiteTokensUpdate(ctx context.Context, req *SiteUpdat
 	return r, ht.ErrNotImplemented
 }
 
+// SiteTopicChoicesList implements SiteTopicChoices_list operation.
+//
+// Search kept Topics, including archived Topics when recording or filtering historical opt-outs.
+//
+// GET /workspaces/{workspaceId}/topic-options
+func (UnimplementedHandler) SiteTopicChoicesList(ctx context.Context, params SiteTopicChoicesListParams) (r *SiteTopicChoicesListOK, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteTopicsArchive implements SiteTopics_archive operation.
 //
 // Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused
@@ -3167,7 +3176,7 @@ func (UnimplementedHandler) SiteTopicsCreate(ctx context.Context, req *CreateTop
 // Get a resource by ID for the site UI.
 //
 // GET /workspaces/{workspaceId}/topics/{topicId}
-func (UnimplementedHandler) SiteTopicsGet(ctx context.Context, params SiteTopicsGetParams) (r *SiteTopicResource, _ error) {
+func (UnimplementedHandler) SiteTopicsGet(ctx context.Context, params SiteTopicsGetParams) (r *SiteTopicChoice, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

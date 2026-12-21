@@ -8040,6 +8040,27 @@ func (c *ConverterImpl) TopicBroadcasts(source []*ent.Broadcast) []site.SiteTopi
 	}
 	return siteapiSiteTopicBroadcastList
 }
+func (c *ConverterImpl) TopicChoicesListPage(source pagination.Page[*ent.Topic]) *site.SiteTopicChoicesListOK {
+	var siteapiSiteTopicChoicesListOK site.SiteTopicChoicesListOK
+	siteapiSiteTopicChoicesListOK.Items = make([]site.SiteTopicChoice, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		siteapiSiteTopicChoicesListOK.Items[i] = c.TopicToChoice(source.Items[i])
+	}
+	siteapiSiteTopicChoicesListOK.Page = count(source.Page)
+	siteapiSiteTopicChoicesListOK.PageSize = count(source.PageSize)
+	siteapiSiteTopicChoicesListOK.TotalItems = count(source.TotalItems)
+	siteapiSiteTopicChoicesListOK.TotalPages = count(source.TotalPages)
+	return &siteapiSiteTopicChoicesListOK
+}
+func (c *ConverterImpl) TopicToChoice(source *ent.Topic) site.SiteTopicChoice {
+	var siteapiSiteTopicChoice site.SiteTopicChoice
+	if source != nil {
+		siteapiSiteTopicChoice.ID = EntityID((*source).ID)
+		siteapiSiteTopicChoice.Name = (*source).Name
+		siteapiSiteTopicChoice.Archived = topicChoiceArchived((*source).ArchivedAt)
+	}
+	return siteapiSiteTopicChoice
+}
 func (c *ConverterImpl) TopicToResource(source topicreading.Listed) site.SiteTopicResource {
 	var siteapiSiteTopicResource site.SiteTopicResource
 	var pInt64 *int64

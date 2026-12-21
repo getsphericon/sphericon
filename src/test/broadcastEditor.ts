@@ -1,4 +1,4 @@
-import { getSiteTopicsListMockHandler } from '../generated/site-orval/site-topics/site-topics.msw.ts'
+import { getSiteTopicChoicesListMockHandler } from '../generated/site-orval/site-topics/site-topics.msw.ts'
 import {
   handleSiteSendingWindowForecastsCreate,
   handleSiteBroadcastsReview,
@@ -38,7 +38,7 @@ export function broadcastReads() {
     handleSiteSegmentsList({ body: page([EVERYONE]) }),
     handleSiteSegmentsGet({ body: EVERYONE }),
     handleSiteSegmentsPreview({ body: { count: 0, recipients: 0, unknownEngagement: 0 } }),
-    getSiteTopicsListMockHandler(page([])),
+    getSiteTopicChoicesListMockHandler(page([])),
     handleSiteSendingWindowForecastsCreate({ body: { held: 0, schedule: null } }),
     handleSiteBroadcastsReview({
       body: {

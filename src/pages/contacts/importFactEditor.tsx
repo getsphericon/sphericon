@@ -14,7 +14,6 @@ import {
   zContactImportRefusal,
   zContactImportRefusalChannel,
 } from '../../generated/site/zod.gen.ts'
-import { useTopicOptions } from '../../hooks/useTopicOptions.ts'
 import { takesNarrowSource } from '../../utils/optOutChannels.ts'
 import { consentChannels, keepsBroadcasts, timesFacts } from './importFacts.ts'
 import { blankMapping, columnHeading } from './importMapping.ts'
@@ -61,12 +60,6 @@ export const FactColumnFields = withForm({
   props: factProps,
   render: function Render({ form, at, column, name, header, canSuppress, workspaceId }) {
     const { t } = useTranslation()
-    // The Topics are read once a value of the column records an opt-out of one: the kept ones, as an
-    // archived Topic is not offered (ADR 0276).
-    const topics = useTopicOptions(
-      workspaceId,
-      column.kind === 'refusal' && column.values.some((v) => v.refusal === 'unsubscribeTopic'),
-    )
     const kinds = useSelector(form.store, (state) => state.values.columns.map((c) => c.kind))
     const columns = header.map((_, i) => ({
       value: String(i),
@@ -200,17 +193,15 @@ export const FactColumnFields = withForm({
               {column.values[i]?.refusal === 'unsubscribeTopic' ? (
                 <form.AppField name={`columns[${at}].values[${i}].topicId`}>
                   {(field) => (
-                    <field.SelectField
+                    <field.TopicSelectField
                       flex={1}
-                      searchable
+                      workspaceId={workspaceId}
                       label={i === 0 ? t(($) => $.contactImports.facts.topic) : undefined}
                       aria-label={t(($) => $.contactImports.facts.topicOf, {
                         column: name,
                         at: i + 1,
                       })}
                       placeholder={t(($) => $.contactImports.facts.chooseTopic)}
-                      data={topics}
-                      allowDeselect={false}
                     />
                   )}
                 </form.AppField>

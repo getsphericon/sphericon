@@ -15,7 +15,82 @@
  */
 export type EntityId = string;
 
+/**
+ * A Topic label and its current availability, without its related senders.
+ */
+export interface SiteTopicChoice {
+  id: EntityId;
+  name: string;
+  archived: boolean;
+}
+
+/**
+ * Messages by form field name, including bracket indexes such as `entries[0].name`.
+ */
+export type SiteErrorFields = {[key: string]: string};
+
+/**
+ * A distinction a console workflow needs in addition to the HTTP status and message.
+ */
+export type SiteErrorCode = typeof SiteErrorCode[keyof typeof SiteErrorCode];
+
+
+export const SiteErrorCode = {
+  invalid_reference: 'invalid_reference',
+  second_factor_required: 'second_factor_required',
+  email_verification_required: 'email_verification_required',
+  migrations_pending: 'migrations_pending',
+  postal_address_required: 'postal_address_required',
+  consent_statement_required: 'consent_statement_required',
+  local_time_passed: 'local_time_passed',
+  unverified_from: 'unverified_from',
+} as const;
+
 export type Timestamp = string;
+
+export type SiteErrorUsedByKind = typeof SiteErrorUsedByKind[keyof typeof SiteErrorUsedByKind];
+
+
+export const SiteErrorUsedByKind = {
+  broadcast: 'broadcast',
+  automation: 'automation',
+  segment: 'segment',
+  segmentErasure: 'segmentErasure',
+  rule: 'rule',
+  enrollment: 'enrollment',
+  onsiteForm: 'onsiteForm',
+} as const;
+
+export interface SiteErrorUsedBy {
+  kind: SiteErrorUsedByKind;
+  id: EntityId;
+  name: string;
+  count?: number;
+}
+
+export interface SiteErrorWorkspace {
+  id: EntityId;
+  name: string;
+}
+
+/**
+ * The console's validation result. The HTTP response supplies the status.
+ */
+export interface SiteError {
+  /** Messages by form field name, including bracket indexes such as `entries[0].name`. */
+  fields: SiteErrorFields;
+  /** A general refusal the console can show to the user. */
+  form?: string;
+  code?: SiteErrorCode;
+  /** The wait displayed on a rate-limited form. */
+  retryAfter?: number;
+  /** The next time a verification email can be requested. */
+  nextRequestAt?: Timestamp;
+  /** Live work the user must change before removing a resource. */
+  usedBy?: SiteErrorUsedBy[];
+  /** Workspaces the user needs to hand over before deleting their account. */
+  workspaces?: SiteErrorWorkspace[];
+}
 
 /**
  * Whether an automation acts: active enrolls Contacts, inactive enrolls nobody. Which version is live is
@@ -115,72 +190,6 @@ export interface SiteTopicResource {
 }
 
 /**
- * Messages by form field name, including bracket indexes such as `entries[0].name`.
- */
-export type SiteErrorFields = {[key: string]: string};
-
-/**
- * A distinction a console workflow needs in addition to the HTTP status and message.
- */
-export type SiteErrorCode = typeof SiteErrorCode[keyof typeof SiteErrorCode];
-
-
-export const SiteErrorCode = {
-  invalid_reference: 'invalid_reference',
-  second_factor_required: 'second_factor_required',
-  email_verification_required: 'email_verification_required',
-  migrations_pending: 'migrations_pending',
-  postal_address_required: 'postal_address_required',
-  consent_statement_required: 'consent_statement_required',
-  local_time_passed: 'local_time_passed',
-  unverified_from: 'unverified_from',
-} as const;
-
-export type SiteErrorUsedByKind = typeof SiteErrorUsedByKind[keyof typeof SiteErrorUsedByKind];
-
-
-export const SiteErrorUsedByKind = {
-  broadcast: 'broadcast',
-  automation: 'automation',
-  segment: 'segment',
-  segmentErasure: 'segmentErasure',
-  rule: 'rule',
-  enrollment: 'enrollment',
-  onsiteForm: 'onsiteForm',
-} as const;
-
-export interface SiteErrorUsedBy {
-  kind: SiteErrorUsedByKind;
-  id: EntityId;
-  name: string;
-  count?: number;
-}
-
-export interface SiteErrorWorkspace {
-  id: EntityId;
-  name: string;
-}
-
-/**
- * The console's validation result. The HTTP response supplies the status.
- */
-export interface SiteError {
-  /** Messages by form field name, including bracket indexes such as `entries[0].name`. */
-  fields: SiteErrorFields;
-  /** A general refusal the console can show to the user. */
-  form?: string;
-  code?: SiteErrorCode;
-  /** The wait displayed on a rate-limited form. */
-  retryAfter?: number;
-  /** The next time a verification email can be requested. */
-  nextRequestAt?: Timestamp;
-  /** Live work the user must change before removing a resource. */
-  usedBy?: SiteErrorUsedBy[];
-  /** Workspaces the user needs to hand over before deleting their account. */
-  workspaces?: SiteErrorWorkspace[];
-}
-
-/**
  * What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, a
  * Broadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surrounding
  * spaces are trimmed before the name is stored, and a name that is empty then is refused (400).
@@ -237,6 +246,38 @@ export type ArchivedFilterParameter = boolean;
  * Text contained in the name or identifying text of a record
  */
 export type SiteListSearchParameter = string;
+
+export type SiteTopicChoicesListParams = {
+  /**
+   * Page number (1-based)
+   * @minimum 1
+   */
+  page?: PageQueryPageParameter;
+  /**
+   * Page size
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: PageQueryPageSizeParameter;
+  search?: string;
+  includeArchived?: boolean;
+};
+
+/**
+ * Paginated response
+ */
+export type SiteTopicChoicesList200 = {
+  /** List of items */
+  items: SiteTopicChoice[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
+};
 
 export type SiteTopicsListParams = {
   /**

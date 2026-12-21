@@ -2217,6 +2217,12 @@ type Handler interface {
 	//
 	// PUT /workspaces/{workspaceId}/tokens/{tokenId}
 	SiteTokensUpdate(ctx context.Context, req *SiteUpdateTokenInput, params SiteTokensUpdateParams) (*SiteAPITokenResource, error)
+	// SiteTopicChoicesList implements SiteTopicChoices_list operation.
+	//
+	// Search kept Topics, including archived Topics when recording or filtering historical opt-outs.
+	//
+	// GET /workspaces/{workspaceId}/topic-options
+	SiteTopicChoicesList(ctx context.Context, params SiteTopicChoicesListParams) (*SiteTopicChoicesListOK, error)
 	// SiteTopicsArchive implements SiteTopics_archive operation.
 	//
 	// Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused
@@ -2235,7 +2241,7 @@ type Handler interface {
 	// Get a resource by ID for the site UI.
 	//
 	// GET /workspaces/{workspaceId}/topics/{topicId}
-	SiteTopicsGet(ctx context.Context, params SiteTopicsGetParams) (*SiteTopicResource, error)
+	SiteTopicsGet(ctx context.Context, params SiteTopicsGetParams) (*SiteTopicChoice, error)
 	// SiteTopicsList implements SiteTopics_list operation.
 	//
 	// List resources for the site UI.

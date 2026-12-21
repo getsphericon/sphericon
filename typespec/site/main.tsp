@@ -74,6 +74,7 @@ import "./resources/contact-csv-export.tsp";
 import "./list-search.tsp";
 import "./resources/tags.tsp";
 import "./resources/topics.tsp";
+import "./resources/topic-choices.tsp";
 import "./resources/telegram.tsp";
 import "./resources/auth.tsp";
 import "./resources/workspaces.tsp";

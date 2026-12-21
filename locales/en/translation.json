@@ -2434,7 +2434,7 @@
     "optOutConfirmTopic": "This address gets no more email about {{name}}. Only the person can undo an opt-out.",
     "optOutError": "Could not record the opt-out",
     "optOutRecorded": "Opt-out recorded",
-    "optOutTopics": "Topics",
+    "optOutPickTopic": "Choose a topic",
     "recordOptOut": "Record opt-out",
     "searchNameOrEmail": "Search by name or email",
     "searchPlaceholder": "Search by email",
@@ -5259,6 +5259,21 @@
     "toggleLabel": "Toggle color scheme"
   },
   "topics": {
+    "choices": {
+      "archived": "This topic is archived. Choose a kept topic.",
+      "clear": "Clear topic",
+      "empty": "No matching topics",
+      "fieldLabel": "Topic",
+      "removeFilter": "Remove {{name}} from the filter",
+      "unavailableFilter": "Unavailable topic",
+      "label": "Topic choices",
+      "loading": "Loading topics",
+      "lookupFailed": "Could not check the selected topic",
+      "missing": "The selected topic is unavailable. Choose another topic.",
+      "next": "Next topics",
+      "previous": "Previous topics",
+      "retry": "Retry loading topics"
+    },
     "addTopic": "Add topic",
     "automations": "Automations",
     "broadcasts": "Broadcasts",

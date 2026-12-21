@@ -25,6 +25,7 @@ import {
   TextareaField,
   TextField,
   TimeField,
+  TopicSelectField,
 } from './fields.tsx'
 import { fieldContext, formContext } from './formContext.ts'
 import { SchemaField } from './SchemaField.tsx'
@@ -54,6 +55,7 @@ const {
     RadioGroupField,
     SegmentedControlField,
     SelectField,
+    TopicSelectField,
     AutocompleteField,
     SelectOfField,
     SchemaField,

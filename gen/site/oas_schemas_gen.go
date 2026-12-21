@@ -92831,6 +92831,108 @@ func (s *SiteTopicBroadcast) SetSendState(val BroadcastSendState) {
 	s.SendState = val
 }
 
+// A Topic label and its current availability, without its related senders.
+// Ref: #/components/schemas/SiteTopicChoice
+type SiteTopicChoice struct {
+	ID       EntityID `json:"id"`
+	Name     string   `json:"name"`
+	Archived bool     `json:"archived"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteTopicChoice) GetID() EntityID {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SiteTopicChoice) GetName() string {
+	return s.Name
+}
+
+// GetArchived returns the value of Archived.
+func (s *SiteTopicChoice) GetArchived() bool {
+	return s.Archived
+}
+
+// SetID sets the value of ID.
+func (s *SiteTopicChoice) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteTopicChoice) SetName(val string) {
+	s.Name = val
+}
+
+// SetArchived sets the value of Archived.
+func (s *SiteTopicChoice) SetArchived(val bool) {
+	s.Archived = val
+}
+
+// Paginated response.
+type SiteTopicChoicesListOK struct {
+	// List of items.
+	Items []SiteTopicChoice `json:"items"`
+	// Page number (1-based).
+	Page int32 `json:"page"`
+	// Page size.
+	PageSize int32 `json:"pageSize"`
+	// Total number of elements.
+	TotalItems int32 `json:"totalItems"`
+	// Total number of pages.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *SiteTopicChoicesListOK) GetItems() []SiteTopicChoice {
+	return s.Items
+}
+
+// GetPage returns the value of Page.
+func (s *SiteTopicChoicesListOK) GetPage() int32 {
+	return s.Page
+}
+
+// GetPageSize returns the value of PageSize.
+func (s *SiteTopicChoicesListOK) GetPageSize() int32 {
+	return s.PageSize
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *SiteTopicChoicesListOK) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *SiteTopicChoicesListOK) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *SiteTopicChoicesListOK) SetItems(val []SiteTopicChoice) {
+	s.Items = val
+}
+
+// SetPage sets the value of Page.
+func (s *SiteTopicChoicesListOK) SetPage(val int32) {
+	s.Page = val
+}
+
+// SetPageSize sets the value of PageSize.
+func (s *SiteTopicChoicesListOK) SetPageSize(val int32) {
+	s.PageSize = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *SiteTopicChoicesListOK) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *SiteTopicChoicesListOK) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
 // Topic resource used by the site UI (ADR 0276).
 // Ref: #/components/schemas/SiteTopicResource
 type SiteTopicResource struct {

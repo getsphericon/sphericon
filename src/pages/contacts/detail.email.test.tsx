@@ -1,7 +1,7 @@
 import { HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 
-import { getSiteTopicsListMockHandler } from '../../generated/site-orval/site-topics/site-topics.msw.ts'
+import { getSiteTopicChoicesListMockHandler } from '../../generated/site-orval/site-topics/site-topics.msw.ts'
 import {
   handleSiteAutomationsList,
   handleSiteConfirmationRequestsCreate,
@@ -10,6 +10,7 @@ import {
   handleSiteContactsGet,
 } from '../../generated/site/msw.gen.ts'
 import type { ChannelConsent, StandingOptOut } from '../../generated/site/types.gen.ts'
+import { answerOf } from '../../test/answers.ts'
 import { ADA, renderChannels, serveContactChannels } from '../../test/contactChannels.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
@@ -392,25 +393,20 @@ test('Record opt-out offers each scope, asks first, and the new row appears in t
 test('an opt-out of a Topic is recorded as one, named by the Topic, and leaves the address able to receive', async () => {
   const { bodies } = recordingOptOut(optOut({ kind: 'topic', topicId: TOPIC_ID }))
   worker.use(
-    getSiteTopicsListMockHandler(
-      page([
-        {
-          id: TOPIC_ID,
-          name: 'Promotions',
-          archivedAt: null,
-          automations: [],
-          broadcasts: [],
-          revision: 1,
-          ...TIMESTAMPS,
-        },
-      ]),
+    getSiteTopicChoicesListMockHandler(({ request }) =>
+      answerOf(
+        new Map([['true', page([{ id: TOPIC_ID, name: 'Promotions', archived: true }])]]),
+        new URL(request.url).searchParams.get('includeArchived'),
+      ),
     ),
   )
 
   const { screen } = await renderChannels()
 
   await screen.getByRole('button', { name: 'Record opt-out' }).click()
-  await screen.getByRole('menuitem', { name: 'Promotions' }).click()
+  await screen.getByRole('menuitem', { name: 'Choose a topic' }).click()
+  await screen.getByRole('combobox', { name: 'Topic' }).click()
+  await screen.getByRole('option', { name: 'Promotions (archived)' }).click()
   await screen.getByRole('dialog').getByRole('button', { name: 'Record opt-out' }).click()
 
   await expect

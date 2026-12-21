@@ -3,16 +3,17 @@ import {
   Group,
   Menu,
   Modal,
+  Pill,
   Stack,
   ThemeIcon,
   Tooltip,
   VisuallyHidden,
 } from '@mantine/core'
-import { DataGrid, selectFilterFn } from '@mantine/data-grid'
+import { DataGrid, selectFilterFn, useDataGridContext } from '@mantine/data-grid'
 import type { DataGridColumnDef } from '@mantine/data-grid'
 import { useDisclosure } from '@mantine/hooks'
 import { IconEye, IconPencil, IconUpload } from '@tabler/icons-react'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -25,6 +26,8 @@ import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableToolbarAction } from '../../components/TableRefresh.tsx'
+import { TopicSelect } from '../../components/TopicSelect.tsx'
+import { getSiteTopicsGetQueryOptions } from '../../generated/site-orval/site-topics/site-topics.ts'
 import { siteContactsListQueryKey } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   ChannelState,
@@ -32,7 +35,6 @@ import type {
   SiteContactListItem,
 } from '../../generated/site/types.gen.ts'
 import { zChannelState, zChannelStateChannel } from '../../generated/site/zod.gen.ts'
-import { useTopicOptions } from '../../hooks/useTopicOptions.ts'
 import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/edit.tsx'
 import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
@@ -89,24 +91,58 @@ function channelStateColumn(
   return { accessorKey: `${channel}State`, header, filterFn: selectFilterFn }
 }
 
-// LeftTopicFilter filters the list by the Topics an email address has left (ADR 0276). The Topics are
-// read when the filter opens, and the ones already picked stay offered.
+// The selected filter values come from the URL and resolve independently of the picker search.
 function LeftTopicFilter({ workspaceId, picked }: { workspaceId: string; picked: string[] }) {
-  const [opened, setOpened] = useState(false)
-  const topics = useTopicOptions(workspaceId, opened || picked.length > 0)
+  const { t } = useTranslation()
+  const { table } = useDataGridContext()
+  const column = table.getColumn('leftTopic')
+  const selected = useQueries({
+    queries: picked.map((id) => getSiteTopicsGetQueryOptions(workspaceId, id)),
+  })
+  const labels = selected.map(({ data }) => {
+    if (!data) {
+      return t(($) => $.topics.choices.unavailableFilter)
+    }
+    return data.archived ? t(($) => $.conditions.archivedSender, { name: data.name }) : data.name
+  })
+  const label = t(($) => $.contacts.leftTopicFilter)
   return (
-    <DataGrid.SelectFilter
-      column="leftTopic"
-      searchable
-      data={topics}
-      popoverProps={{
-        onChange: (next) => {
-          if (next) {
-            setOpened(true)
-          }
-        },
-      }}
-    />
+    <DataGrid.FilterChip
+      label={label}
+      value={labels.length > 0 ? labels.join(', ') : undefined}
+      onClear={() => column?.setFilterValue(undefined)}
+    >
+      <Stack gap="xs" miw={220}>
+        <Group gap="xs">
+          {picked.map((id, index) => (
+            <Pill
+              key={id}
+              withRemoveButton
+              removeButtonProps={{
+                'aria-label': t(($) => $.topics.choices.removeFilter, {
+                  name: labels[index] ?? label,
+                }),
+              }}
+              onRemove={() => column?.setFilterValue(picked.filter((value) => value !== id))}
+            >
+              {labels[index]}
+            </Pill>
+          ))}
+        </Group>
+        <TopicSelect
+          workspaceId={workspaceId}
+          includeArchived
+          excludedIds={picked}
+          value={null}
+          aria-label={label}
+          onChange={(topic) => {
+            if (topic) {
+              column?.setFilterValue([...picked, topic.id])
+            }
+          }}
+        />
+      </Stack>
+    </DataGrid.FilterChip>
   )
 }
 

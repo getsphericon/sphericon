@@ -79,5 +79,6 @@ interface SiteTopics
       SiteUpdateTopicInput,
       #[],
       #[],
-      ArchivedFilter & SiteListSearch
+      ArchivedFilter & SiteListSearch,
+      SiteTopicChoice
     > {}

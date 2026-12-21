@@ -25,17 +25,21 @@ import {
 } from '../models.ts';
 import type {
   CreateTopicInput,
+  SiteTopicChoice,
+  SiteTopicChoicesList200,
   SiteTopicResource,
   SiteTopicsList200,
   SiteUpdateTopicInput
 } from '../models.ts';
 
 
+export const getSiteTopicChoicesListResponseMock = (overrideResponse: Partial<Extract<SiteTopicChoicesList200, object>> = {}): SiteTopicChoicesList200 => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), archived: faker.datatype.boolean()})), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
+
 export const getSiteTopicsListResponseMock = (overrideResponse: Partial<Extract<SiteTopicsList200, object>> = {}): SiteTopicsList200 => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), archivedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), automations: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), activityState: faker.helpers.arrayElement(Object.values(AutomationActivityState))})), broadcasts: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), channel: faker.helpers.arrayElement(Object.values(BroadcastChannel)), sendState: faker.helpers.arrayElement(Object.values(BroadcastSendState))})), revision: faker.number.int({min: 1}), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'})), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
 
 export const getSiteTopicsCreateResponseMock = (overrideResponse: Partial<Extract<SiteTopicResource, object>> = {}): SiteTopicResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), archivedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), automations: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), activityState: faker.helpers.arrayElement(Object.values(AutomationActivityState))})), broadcasts: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), channel: faker.helpers.arrayElement(Object.values(BroadcastChannel)), sendState: faker.helpers.arrayElement(Object.values(BroadcastSendState))})), revision: faker.number.int({min: 1}), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
 
-export const getSiteTopicsGetResponseMock = (overrideResponse: Partial<Extract<SiteTopicResource, object>> = {}): SiteTopicResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), archivedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), automations: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), activityState: faker.helpers.arrayElement(Object.values(AutomationActivityState))})), broadcasts: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), channel: faker.helpers.arrayElement(Object.values(BroadcastChannel)), sendState: faker.helpers.arrayElement(Object.values(BroadcastSendState))})), revision: faker.number.int({min: 1}), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
+export const getSiteTopicsGetResponseMock = (overrideResponse: Partial<Extract<SiteTopicChoice, object>> = {}): SiteTopicChoice => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), archived: faker.datatype.boolean(), ...overrideResponse})
 
 export const getSiteTopicsUpdateResponseMock = (overrideResponse: Partial<Extract<SiteTopicResource, object>> = {}): SiteTopicResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), archivedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), automations: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), activityState: faker.helpers.arrayElement(Object.values(AutomationActivityState))})), broadcasts: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), channel: faker.helpers.arrayElement(Object.values(BroadcastChannel)), sendState: faker.helpers.arrayElement(Object.values(BroadcastSendState))})), revision: faker.number.int({min: 1}), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
 
@@ -43,6 +47,18 @@ export const getSiteTopicsArchiveResponseMock = (overrideResponse: Partial<Extra
 
 export const getSiteTopicsUnarchiveResponseMock = (overrideResponse: Partial<Extract<SiteTopicResource, object>> = {}): SiteTopicResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), archivedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), automations: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), activityState: faker.helpers.arrayElement(Object.values(AutomationActivityState))})), broadcasts: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), channel: faker.helpers.arrayElement(Object.values(BroadcastChannel)), sendState: faker.helpers.arrayElement(Object.values(BroadcastSendState))})), revision: faker.number.int({min: 1}), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
 
+
+export const getSiteTopicChoicesListMockHandler = (overrideResponse?: SiteTopicChoicesList200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteTopicChoicesList200> | SiteTopicChoicesList200), options?: RequestHandlerOptions) => {
+  return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/topic-options', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSiteTopicChoicesListResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
 
 export const getSiteTopicsListMockHandler = (overrideResponse?: SiteTopicsList200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteTopicsList200> | SiteTopicsList200), options?: RequestHandlerOptions) => {
   return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/topics', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
@@ -68,7 +84,7 @@ export const getSiteTopicsCreateMockHandler = (overrideResponse?: SiteTopicResou
   }, options)
 }
 
-export const getSiteTopicsGetMockHandler = (overrideResponse?: SiteTopicResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; topicId: string }>>[0]) => Promise<SiteTopicResource> | SiteTopicResource), options?: RequestHandlerOptions) => {
+export const getSiteTopicsGetMockHandler = (overrideResponse?: SiteTopicChoice | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; topicId: string }>>[0]) => Promise<SiteTopicChoice> | SiteTopicChoice), options?: RequestHandlerOptions) => {
   return http.get<{ workspaceId: string; topicId: string }>('*/site/workspaces/:workspaceId/topics/:topicId', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; topicId: string }>>[0]) => {
 
 
@@ -116,6 +132,7 @@ export const getSiteTopicsUnarchiveMockHandler = (overrideResponse?: SiteTopicRe
   }, options)
 }
 export const getSiteTopicsMock = () => [
+  getSiteTopicChoicesListMockHandler(),
   getSiteTopicsListMockHandler(),
   getSiteTopicsCreateMockHandler(),
   getSiteTopicsGetMockHandler(),

@@ -1,4 +1,4 @@
-import { Button, Menu } from '@mantine/core'
+import { Button, Menu, Modal } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconBan, IconChevronDown } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
@@ -6,6 +6,7 @@ import type { ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { headerControl } from '../../components/headerControl.ts'
+import { TopicSelect } from '../../components/TopicSelect.tsx'
 import {
   siteAutomationsListOptions,
   siteContactOptOutsCreateMutation,
@@ -19,7 +20,6 @@ import type {
 import { zSiteAutomationsListQuery } from '../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
-import { useTopicOptions } from '../../hooks/useTopicOptions.ts'
 import { maxPageSize } from '../../utils/bounds.ts'
 
 interface Props {
@@ -35,8 +35,7 @@ const banIcon = <IconBan size={14} aria-hidden />
 // route (a call, a reply), after a confirmation that says only the person can undo it (ADR 0121):
 // nothing here lifts one. On email it offers a scope: all Broadcasts, everything, or one of the
 // Workspace's unarchived Automations that send email, those the list keeps with `sendsEmail`, or
-// one of its kept Topics; a
-// scope already left is not offered. SMS and Telegram take an opt-out of everything alone. The
+// one of its Topics, including archived ones. A scope already left is not offered. SMS and Telegram take an opt-out of everything alone. The
 // control is given its section's entry of the Contact's consent read and is absent while the
 // Contact has no Destination on the Channel now (an entry of history only) or has opted out of
 // everything there.
@@ -103,6 +102,7 @@ function EmailScopes({
 }) {
   const { t } = useTranslation()
   const [opened, { open, close }] = useDisclosure(false)
+  const [topicOpen, { open: openTopics, close: closeTopics }] = useDisclosure(false)
   const automations = useQuery({
     ...siteAutomationsListOptions({
       path: { workspaceId },
@@ -110,91 +110,91 @@ function EmailScopes({
     }),
     enabled: opened,
   })
-  // Every kept Topic of the Workspace: an archived one is no longer offered, though the API takes it.
-  const topics = useTopicOptions(workspaceId, opened)
-  const offeredTopics = topics.filter(
-    ({ value }) => !stands(optOuts, { kind: 'topic', topicId: value }),
+  const excludedTopics = optOuts.flatMap(({ sendingSource }) =>
+    sendingSource.kind === 'topic' && sendingSource.topicId ? [sendingSource.topicId] : [],
   )
   const offered = (automations.data?.items ?? []).filter(
     (a) => !stands(optOuts, { kind: 'automation', automationId: a.id }),
   )
   return (
-    <Menu position="bottom-end" opened={opened} onOpen={open} onClose={close}>
-      <Menu.Target>
-        <Button
-          {...headerControl}
-          leftSection={banIcon}
-          rightSection={<IconChevronDown size={14} aria-hidden />}
-          loading={pending}
-        >
-          {t(($) => $.contacts.recordOptOut)}
-        </Button>
-      </Menu.Target>
-      <Menu.Dropdown>
-        <Menu.ScrollArea mah={320}>
-          {stands(optOuts, { kind: 'broadcasts' }) ? null : (
+    <>
+      <Menu position="bottom-end" opened={opened} onOpen={open} onClose={close}>
+        <Menu.Target>
+          <Button
+            {...headerControl}
+            leftSection={banIcon}
+            rightSection={<IconChevronDown size={14} aria-hidden />}
+            loading={pending}
+          >
+            {t(($) => $.contacts.recordOptOut)}
+          </Button>
+        </Menu.Target>
+        <Menu.Dropdown>
+          <Menu.ScrollArea mah={320}>
+            {stands(optOuts, { kind: 'broadcasts' }) ? null : (
+              <Menu.Item
+                onClick={() =>
+                  onPick(
+                    { kind: 'broadcasts' },
+                    t(($) => $.contacts.optOutConfirmBroadcasts),
+                  )
+                }
+              >
+                {t(($) => $.contacts.sendingSourceBroadcasts)}
+              </Menu.Item>
+            )}
             <Menu.Item
               onClick={() =>
                 onPick(
-                  { kind: 'broadcasts' },
-                  t(($) => $.contacts.optOutConfirmBroadcasts),
+                  { kind: 'everything' },
+                  t(($) => $.contacts.optOutConfirmEverything),
                 )
               }
             >
-              {t(($) => $.contacts.sendingSourceBroadcasts)}
+              {t(($) => $.contacts.sendingSourceEverything)}
             </Menu.Item>
-          )}
-          <Menu.Item
-            onClick={() =>
+            <Menu.Item onClick={openTopics}>{t(($) => $.contacts.optOutPickTopic)}</Menu.Item>
+            {offered.length > 0 ? (
+              <>
+                <Menu.Divider />
+                <Menu.Label>{t(($) => $.contacts.optOutAutomations)}</Menu.Label>
+              </>
+            ) : null}
+            {offered.map((a) => (
+              <Menu.Item
+                key={a.id}
+                onClick={() =>
+                  onPick(
+                    { kind: 'automation', automationId: a.id },
+                    t(($) => $.contacts.optOutConfirmAutomation, { name: a.name }),
+                  )
+                }
+              >
+                {a.name}
+              </Menu.Item>
+            ))}
+          </Menu.ScrollArea>
+        </Menu.Dropdown>
+      </Menu>
+      <Modal opened={topicOpen} onClose={closeTopics} title={t(($) => $.contacts.optOutPickTopic)}>
+        <TopicSelect
+          workspaceId={workspaceId}
+          includeArchived
+          excludedIds={excludedTopics}
+          value={null}
+          label={t(($) => $.topics.choices.fieldLabel)}
+          onChange={(topic) => {
+            if (topic) {
+              closeTopics()
               onPick(
-                { kind: 'everything' },
-                t(($) => $.contacts.optOutConfirmEverything),
+                { kind: 'topic', topicId: topic.id },
+                t(($) => $.contacts.optOutConfirmTopic, { name: topic.name }),
               )
             }
-          >
-            {t(($) => $.contacts.sendingSourceEverything)}
-          </Menu.Item>
-          {offeredTopics.length > 0 ? (
-            <>
-              <Menu.Divider />
-              <Menu.Label>{t(($) => $.contacts.optOutTopics)}</Menu.Label>
-            </>
-          ) : null}
-          {offeredTopics.map(({ value, label }) => (
-            <Menu.Item
-              key={value}
-              onClick={() =>
-                onPick(
-                  { kind: 'topic', topicId: value },
-                  t(($) => $.contacts.optOutConfirmTopic, { name: label }),
-                )
-              }
-            >
-              {label}
-            </Menu.Item>
-          ))}
-          {offered.length > 0 ? (
-            <>
-              <Menu.Divider />
-              <Menu.Label>{t(($) => $.contacts.optOutAutomations)}</Menu.Label>
-            </>
-          ) : null}
-          {offered.map((a) => (
-            <Menu.Item
-              key={a.id}
-              onClick={() =>
-                onPick(
-                  { kind: 'automation', automationId: a.id },
-                  t(($) => $.contacts.optOutConfirmAutomation, { name: a.name }),
-                )
-              }
-            >
-              {a.name}
-            </Menu.Item>
-          ))}
-        </Menu.ScrollArea>
-      </Menu.Dropdown>
-    </Menu>
+          }}
+        />
+      </Modal>
+    </>
   )
 }
 
