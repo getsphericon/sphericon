@@ -377,10 +377,6 @@ type Request struct {
 	// Waited is how the send has waited at its place before this attempt, which its Outbound
 	// message keeps once decided (ADR 0178); the zero value for a send that has not waited.
 	Waited Waited
-
-	// checkSendingWindow is what the Sending window said of the send at this attempt, which its message keeps
-	// (how many zones judged it, windowZones). Only Send sets it, once it has read the window.
-	window sendpolicy.Judgement
 }
 
 // Kind is the surface that asked for the send: its Ref's.
@@ -535,7 +531,8 @@ func (call *send) run(ctx context.Context, s *ent.Scoped) (Result, error) {
 		return Result{}, err
 	}
 	if len(eligible) == 0 {
-		return call.skipUnclaimed(ctx, s, skip)
+		attempt := call.attempt(sendpolicy.Judgement{})
+		return attempt.skipUnclaimed(ctx, s, skip)
 	}
 
 	// The Sending window follows Send-eligibility and precedes the Frequency cap.
@@ -543,10 +540,10 @@ func (call *send) run(ctx context.Context, s *ent.Scoped) (Result, error) {
 	if err != nil {
 		return Result{}, err
 	}
-	call.req.window = window
+	attempt := call.attempt(window)
 	if stop != nil {
 		if stop.Outcome == Skipped {
-			return call.skipUnclaimed(ctx, s, stop.SkippedReason)
+			return attempt.skipUnclaimed(ctx, s, stop.SkippedReason)
 		}
 		return *stop, nil
 	}
@@ -555,7 +552,7 @@ func (call *send) run(ctx context.Context, s *ent.Scoped) (Result, error) {
 	// cap holds, a target over its cap is dropped and a new claim is written to the rest with its
 	// count; with none left, the send is Skipped, or an Automation's deferred until a place frees
 	// (claimNew, overCap).
-	c, replay, err := call.claim(ctx, s, eligible)
+	c, replay, err := attempt.claim(ctx, s, eligible)
 	if err != nil {
 		return Result{}, err
 	}
@@ -702,8 +699,8 @@ func renderedSubject(rendered any) string {
 	return ""
 }
 
-// window reads the Sending window for req (judgeWindow) and keeps what it said on req, for its
-// message. It is read on every attempt, a claim left behind included, so no text goes out at night.
+// checkSendingWindow returns the judgement to record on the message. It checks every attempt,
+// including a claim left behind, so no text goes out at night.
 // Outside the window the send waits for it to open in every zone the recipient may be in: the
 // Result is a Deferral until then, which writes nothing and leaves any row under the key to the
 // attempt that sends. With no moment of the week open in all of them the Result is a Skipped,

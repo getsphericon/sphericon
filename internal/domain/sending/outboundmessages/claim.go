@@ -57,6 +57,18 @@ func (m *Module) find(ctx context.Context, s *ent.Scoped, key string) (*ent.Outb
 	return msg, err
 }
 
+// claimAttempt keeps the window decision for this attempt. A new row and a takeover
+// record the same judgement, even when the send ends before delivery.
+type claimAttempt struct {
+	*send
+
+	zones zonejudgment.Judgment
+}
+
+func (call *send) attempt(window sendpolicy.Judgement) claimAttempt {
+	return claimAttempt{send: call, zones: windowZones(window)}
+}
+
 // claimed is a claim Send goes on with: the claimed message and the targets it goes to.
 type claimed struct {
 	msg     *ent.OutboundMessage
@@ -70,7 +82,7 @@ type claimed struct {
 // its lease has expired, and otherwise reported as ErrInProgress. A claim taken over counts nothing
 // new and is not capped again: its rows have held its places since it was written (ADR 0178), and it
 // goes only to those of targets it holds a place at (placedTargets).
-func (call *send) claim(ctx context.Context, s *ent.Scoped, targets []target) (claimed, *Result, error) {
+func (call *claimAttempt) claim(ctx context.Context, s *ent.Scoped, targets []target) (claimed, *Result, error) {
 	existing := call.existing
 	if existing == nil {
 		n, err := call.claimNew(ctx, s, targets)
@@ -86,7 +98,7 @@ func (call *send) claim(ctx context.Context, s *ent.Scoped, targets []target) (c
 		r := replayResult(existing)
 		return claimed{}, &r, nil
 	}
-	msg, replay, err := call.m.adopt(ctx, s, call.req, existing)
+	msg, replay, err := call.adopt(ctx, s, existing)
 	if err != nil || replay != nil {
 		return claimed{}, replay, err
 	}
@@ -151,7 +163,7 @@ type newRow struct {
 // cannot both take a Destination's last place; a Deferral writes no row. A message that does not
 // count (sendpolicy.Kind.Counts) takes no lock, is not capped and writes no count row. The source's stop
 // is asked once the transaction commits (decidedNew), so a stop committed meanwhile finds the row.
-func (call *send) claimNew(ctx context.Context, s *ent.Scoped, targets []target) (newRow, error) {
+func (call *claimAttempt) claimNew(ctx context.Context, s *ent.Scoped, targets []target) (newRow, error) {
 	policy := call.req.policy()
 	in := frequencycap.Claim{Channel: call.req.Channel()}
 	if policy.Counts {
@@ -192,7 +204,7 @@ func (call *send) claimNew(ctx context.Context, s *ent.Scoped, targets []target)
 // Frequency cap (overCap): a Skipped is written under req.Key as a decided row; a Deferral writes
 // none, unless another attempt wrote a row under the key since Send's replay check, which is judged
 // as one found up front.
-func (call *send) decideOverCap(ctx context.Context, s *ent.Scoped, sts frequencycap.Standings, targets []target) (newRow, error) {
+func (call *claimAttempt) decideOverCap(ctx context.Context, s *ent.Scoped, sts frequencycap.Standings, targets []target) (newRow, error) {
 	over, err := overCap(call.req, sts, targets, call.m.now())
 	if err != nil {
 		return newRow{}, err
@@ -231,7 +243,7 @@ func destinationsOf(targets []target) []string {
 // the transaction that holds their locks: it takes the scope that stands for them, so no claim is
 // written without them. An insert that loses the key writes no row: holder is judged as one found up
 // front.
-func (call *send) writeClaim(ctx context.Context, l *ent.DestinationLocked, in frequencycap.CountInput) (int64, *ent.OutboundMessage, error) {
+func (call *claimAttempt) writeClaim(ctx context.Context, l *ent.DestinationLocked, in frequencycap.CountInput) (int64, *ent.OutboundMessage, error) {
 	ls := l.Scope()
 	id, holder, err := call.m.insert(ctx, ls, call.req, call.newMessage(ls))
 	if err != nil || holder != nil || len(in.Destinations) == 0 {
@@ -246,7 +258,7 @@ func (call *send) writeClaim(ctx context.Context, l *ent.DestinationLocked, in f
 // key (existing, or one an insert loses to) is adopted first, or reported in progress, and then
 // Skipped; an insert that loses the key to a decided row replays that row; and the source's stop is
 // asked once the row is written (Request.Stopped), so a stopped source gains no Skipped row.
-func (call *send) skipUnclaimed(ctx context.Context, s *ent.Scoped, reason skipreason.Reason) (Result, error) {
+func (call *claimAttempt) skipUnclaimed(ctx context.Context, s *ent.Scoped, reason skipreason.Reason) (Result, error) {
 	existing := call.existing
 	if existing == nil {
 		var holder *ent.OutboundMessage
@@ -266,7 +278,7 @@ func (call *send) skipUnclaimed(ctx context.Context, s *ent.Scoped, reason skipr
 	if existing.DeliveryState != deliverystate.Pending {
 		return replayResult(existing), nil
 	}
-	msg, replay, err := call.m.adopt(ctx, s, call.req, existing)
+	msg, replay, err := call.adopt(ctx, s, existing)
 	if err != nil || replay != nil {
 		return lo.FromPtr(replay), err
 	}
@@ -311,14 +323,14 @@ func (m *Module) decidedSkipped(ctx context.Context, s *ent.Scoped, req Request,
 }
 
 // skippedMessage is the new Outbound message of req decided Skipped with reason before any claim.
-func (call *send) skippedMessage(s *ent.Scoped, reason skipreason.Reason) *ent.OutboundMessageScopedCreate {
+func (call *claimAttempt) skippedMessage(s *ent.Scoped, reason skipreason.Reason) *ent.OutboundMessageScopedCreate {
 	return call.newMessage(s).SetDeliveryState(deliverystate.Skipped).SetSkippedReason(reason)
 }
 
 // newMessage is the new Outbound message of req under its key, as a claim and a Skipped decided
 // before the claim both write it: dest is the Request's own Destination ("" for none), g what the
 // holds resolved.
-func (call *send) newMessage(s *ent.Scoped) *ent.OutboundMessageScopedCreate {
+func (call *claimAttempt) newMessage(s *ent.Scoped) *ent.OutboundMessageScopedCreate {
 	create := s.OutboundMessage().Create().
 		SetIdempotencyKey(call.req.Key).
 		SetChannel(call.req.Channel()).
@@ -339,7 +351,7 @@ func (call *send) newMessage(s *ent.Scoped) *ent.OutboundMessageScopedCreate {
 	}
 	stampRef(create, call.req.Ref)
 	call.req.Waited.stamp(create)
-	create.SetWindowZones(windowZones(call.req.window))
+	create.SetWindowZones(call.zones)
 	return create
 }
 
@@ -379,7 +391,8 @@ func (m *Module) referenced(ctx context.Context, s *ent.Scoped, req Request) err
 
 // adopt takes over a pending claim another attempt left (takeOver), unless it was left behind
 // after the source stopped (withdrawLeftBehind): that one is withdrawn.
-func (m *Module) adopt(ctx context.Context, s *ent.Scoped, req Request, existing *ent.OutboundMessage) (*ent.OutboundMessage, *Result, error) {
+func (call *claimAttempt) adopt(ctx context.Context, s *ent.Scoped, existing *ent.OutboundMessage) (*ent.OutboundMessage, *Result, error) {
+	m, req := call.m, call.req
 	withdrawn, err := m.withdrawLeftBehind(ctx, s, req.Stopped, existing)
 	if err != nil || withdrawn {
 		return nil, withdrawnResult(withdrawn), err
@@ -389,7 +402,7 @@ func (m *Module) adopt(ctx context.Context, s *ent.Scoped, req Request, existing
 		res, err := m.takeUnconfirmed(ctx, s, existing)
 		return nil, &res, err
 	}
-	msg, err := m.takeOver(ctx, s, req, existing)
+	msg, err := call.takeOver(ctx, s, existing)
 	return msg, nil, err
 }
 
@@ -569,7 +582,8 @@ func withdrawnResult(withdrawn bool) *Result {
 // one we read, so of several racing retries exactly one wins; everyone else, and
 // any retry that finds a live claim, gets ErrInProgress. The claim takes the wait of req, the
 // attempt that now holds it.
-func (m *Module) takeOver(ctx context.Context, s *ent.Scoped, req Request, existing *ent.OutboundMessage) (*ent.OutboundMessage, error) {
+func (call *claimAttempt) takeOver(ctx context.Context, s *ent.Scoped, existing *ent.OutboundMessage) (*ent.OutboundMessage, error) {
+	m, req := call.m, call.req
 	if m.leaseLive(existing) {
 		return nil, ErrInProgress
 	}
@@ -583,7 +597,7 @@ func (m *Module) takeOver(ctx context.Context, s *ent.Scoped, req Request, exist
 		return move(ctx, ts, existing, fence, triggerTakeOver, func(u *ent.OutboundMessageScopedUpdate) {
 			u.AddAttempt(1).SetLeaseEndsAt(m.leaseEnd())
 			req.Waited.restamp(u)
-			u.SetWindowZones(windowZones(req.window))
+			u.SetWindowZones(call.zones)
 			restampSource(u, req.Ref)
 		})
 	}
