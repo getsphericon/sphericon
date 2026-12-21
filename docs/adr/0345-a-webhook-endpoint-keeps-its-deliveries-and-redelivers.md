@@ -1,7 +1,6 @@
 ---
 status: accepted
-build: none
-terms: [Webhook delivery, Redelivery]
+build: [3516]
 ---
 
 # A Webhook endpoint keeps its deliveries and redelivers them
