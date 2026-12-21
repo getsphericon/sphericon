@@ -17,7 +17,7 @@ import (
 
 // IntegrationsList returns the Workspace's sending-provider Integrations with the Send
 // rate limit as enforced and the last 24 hours of usage.
-func (h *Handlers) IntegrationsList(ctx context.Context, params externalapi.IntegrationsListParams) (*externalapi.IntegrationList, error) {
+func (h *Handlers) IntegrationsList(ctx context.Context, params externalapi.IntegrationsListParams) (externalapi.IntegrationsListRes, error) {
 	page, err := h.Integrations.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit))
 	if err != nil {
 		return nil, err
@@ -26,7 +26,7 @@ func (h *Handlers) IntegrationsList(ctx context.Context, params externalapi.Inte
 }
 
 // IntegrationsCreate stores a new Integration; credentials are sealed and never returned.
-func (h *Handlers) IntegrationsCreate(ctx context.Context, req *externalapi.CreateIntegrationInput, _ externalapi.IntegrationsCreateParams) (*externalapi.IntegrationResourceHeaders, error) {
+func (h *Handlers) IntegrationsCreate(ctx context.Context, req *externalapi.CreateIntegrationInput, _ externalapi.IntegrationsCreateParams) (externalapi.IntegrationsCreateRes, error) {
 	in, err := inputs.IntegrationCreate(req)
 	if err != nil {
 		return nil, err
@@ -44,7 +44,7 @@ func (h *Handlers) IntegrationsCreate(ctx context.Context, req *externalapi.Crea
 }
 
 // IntegrationsGet returns one Integration with secrets redacted.
-func (h *Handlers) IntegrationsGet(ctx context.Context, params externalapi.IntegrationsGetParams) (*externalapi.IntegrationsGetOKHeaders, error) {
+func (h *Handlers) IntegrationsGet(ctx context.Context, params externalapi.IntegrationsGetParams) (externalapi.IntegrationsGetRes, error) {
 	v, err := h.Integrations.View(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.IntegrationID))
 	if err != nil {
 		return nil, err
@@ -59,7 +59,7 @@ func (h *Handlers) IntegrationsGet(ctx context.Context, params externalapi.Integ
 
 // IntegrationsUpdate edits an Integration. Omitting config keeps the stored one; a supplied
 // config replaces it and names the Connection that holds the credentials.
-func (h *Handlers) IntegrationsUpdate(ctx context.Context, req *externalapi.UpdateIntegrationInput, params externalapi.IntegrationsUpdateParams) (*externalapi.IntegrationsGetOKHeaders, error) {
+func (h *Handlers) IntegrationsUpdate(ctx context.Context, req *externalapi.UpdateIntegrationInput, params externalapi.IntegrationsUpdateParams) (externalapi.IntegrationsUpdateRes, error) {
 	in, err := inputs.IntegrationUpdate(req, params.IfMatch)
 	if err != nil {
 		return nil, err
@@ -78,7 +78,7 @@ func (h *Handlers) IntegrationsUpdate(ctx context.Context, req *externalapi.Upda
 
 // IntegrationsRegenerateKey gives the Integration a new hook key: the old hook URL stops
 // working at once. Hidden from MCP, because it breaks a working URL and needs a person.
-func (h *Handlers) IntegrationsRegenerateKey(ctx context.Context, params externalapi.IntegrationsRegenerateKeyParams) (*externalapi.IntegrationsGetOKHeaders, error) {
+func (h *Handlers) IntegrationsRegenerateKey(ctx context.Context, params externalapi.IntegrationsRegenerateKeyParams) (externalapi.IntegrationsRegenerateKeyRes, error) {
 	v, err := h.Integrations.RegenerateKey(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.IntegrationID))
 	if err != nil {
 		return nil, err
@@ -93,6 +93,9 @@ func (h *Handlers) IntegrationsRegenerateKey(ctx context.Context, params externa
 
 // IntegrationsDelete deletes an Integration for good (ADR 0049): it leaves the list and gives up
 // the default, unless live work uses it (409).
-func (h *Handlers) IntegrationsDelete(ctx context.Context, params externalapi.IntegrationsDeleteParams) error {
-	return h.IntegrationDeletion.Delete(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.IntegrationID))
+func (h *Handlers) IntegrationsDelete(ctx context.Context, params externalapi.IntegrationsDeleteParams) (externalapi.IntegrationsDeleteRes, error) {
+	if err := h.IntegrationDeletion.Delete(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.IntegrationID)); err != nil {
+		return nil, err
+	}
+	return &externalapi.IntegrationsDeleteNoContent{}, nil
 }

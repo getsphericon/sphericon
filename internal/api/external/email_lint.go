@@ -10,7 +10,7 @@ import (
 // EmailLintReportsCreate lints a message without saving it (ADR 0040): its document rendered in Go with its
 // style and preview text, the Brand kit's style when it names none (ADR 0218), then the one lint of
 // the save paths and the send planner. What cannot render is an error; everything else is a warning. It needs only the right to read Templates, as it stores nothing.
-func (h *Handlers) EmailLintReportsCreate(ctx context.Context, req *externalapi.LintEmailInput) (*externalapi.LintEmailResult, error) {
+func (h *Handlers) EmailLintReportsCreate(ctx context.Context, req *externalapi.LintEmailInput) (externalapi.EmailLintReportsCreateRes, error) {
 	report, err := h.Templates.Lint(ctx, auth.TokenScoped(ctx), inputs.EmailLint(req))
 	if err != nil {
 		return nil, err

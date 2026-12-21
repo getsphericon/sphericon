@@ -12,7 +12,7 @@ import (
 
 // EventsCreate records each Event independently and answers a result per Event: a failed one
 // carries the problem it alone would have been answered with.
-func (h *Handlers) EventsCreate(ctx context.Context, req *externalapi.RecordEventsInput, _ externalapi.EventsCreateParams) (*externalapi.RecordEventsResult, error) {
+func (h *Handlers) EventsCreate(ctx context.Context, req *externalapi.RecordEventsInput, _ externalapi.EventsCreateParams) (externalapi.EventsCreateRes, error) {
 	batch, err := inputs.Events(req.Events, req.Backfill.Or(false))
 	if err != nil {
 		return nil, err
@@ -26,7 +26,7 @@ func (h *Handlers) EventsCreate(ctx context.Context, req *externalapi.RecordEven
 	return new(mapper.EventsRecordedToResult(recorded, ctx)), nil
 }
 
-func (h *Handlers) EventActionsList(ctx context.Context) (*externalapi.EventActionList, error) {
+func (h *Handlers) EventActionsList(ctx context.Context) (externalapi.EventActionsListRes, error) {
 	actions, err := eventlogpage.DistinctActions(ctx, auth.TokenScoped(ctx))
 	if err != nil {
 		return nil, err

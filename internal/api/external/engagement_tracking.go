@@ -13,13 +13,13 @@ import (
 
 // EngagementTrackingGrantsCreate records a grant of Engagement tracking the customer collected, as
 // imported (ADR 0120). A grant is refused over a standing refusal; nothing here lifts one (ADR 0121).
-func (h *Handlers) EngagementTrackingGrantsCreate(ctx context.Context, req *externalapi.RecordEngagementTrackingInput, _ externalapi.EngagementTrackingGrantsCreateParams) (*externalapi.RecordedEngagementTrackingConsentHeaders, error) {
+func (h *Handlers) EngagementTrackingGrantsCreate(ctx context.Context, req *externalapi.RecordEngagementTrackingInput, _ externalapi.EngagementTrackingGrantsCreateParams) (externalapi.EngagementTrackingGrantsCreateRes, error) {
 	return h.recordTracking(ctx, req, engagementtracking.Granted)
 }
 
 // EngagementTrackingRefusalsCreate records a refusal of Engagement tracking the customer collected,
 // as imported (ADR 0120). A refusal applies from anyone (ADR 0121).
-func (h *Handlers) EngagementTrackingRefusalsCreate(ctx context.Context, req *externalapi.RecordEngagementTrackingInput, _ externalapi.EngagementTrackingRefusalsCreateParams) (*externalapi.RecordedEngagementTrackingConsentHeaders, error) {
+func (h *Handlers) EngagementTrackingRefusalsCreate(ctx context.Context, req *externalapi.RecordEngagementTrackingInput, _ externalapi.EngagementTrackingRefusalsCreateParams) (externalapi.EngagementTrackingRefusalsCreateRes, error) {
 	return h.recordTracking(ctx, req, engagementtracking.Denied)
 }
 
@@ -36,7 +36,7 @@ func (h *Handlers) recordTracking(ctx context.Context, req *externalapi.RecordEn
 }
 
 // EngagementTrackingList lists the Engagement tracking consents that are recorded, a page at a time.
-func (h *Handlers) EngagementTrackingList(ctx context.Context, params externalapi.EngagementTrackingListParams) (*externalapi.EngagementTrackingConsentPage, error) {
+func (h *Handlers) EngagementTrackingList(ctx context.Context, params externalapi.EngagementTrackingListParams) (externalapi.EngagementTrackingListRes, error) {
 	page, err := h.Tracking.List(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize))
 	if err != nil {
 		return nil, err
@@ -45,7 +45,7 @@ func (h *Handlers) EngagementTrackingList(ctx context.Context, params externalap
 }
 
 // EngagementTrackingGet reads a recorded Engagement tracking consent by its id.
-func (h *Handlers) EngagementTrackingGet(ctx context.Context, params externalapi.EngagementTrackingGetParams) (*externalapi.EngagementTrackingConsentResource, error) {
+func (h *Handlers) EngagementTrackingGet(ctx context.Context, params externalapi.EngagementTrackingGetParams) (externalapi.EngagementTrackingGetRes, error) {
 	row, err := h.Tracking.Read(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.EngagementTrackingConsentID))
 	if err != nil {
 		return nil, err

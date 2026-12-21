@@ -16,7 +16,7 @@ import (
 // can set `verified`: only the live DKIM check does.
 
 // SendingDomainsList returns the Workspace's Sending domains with the DNS records to publish.
-func (h *Handlers) SendingDomainsList(ctx context.Context, params externalapi.SendingDomainsListParams) (*externalapi.SendingDomainList, error) {
+func (h *Handlers) SendingDomainsList(ctx context.Context, params externalapi.SendingDomainsListParams) (externalapi.SendingDomainsListRes, error) {
 	s := auth.TokenScoped(ctx)
 	page, err := h.SendingDomains.Page(ctx, s, pagination.NewestParamsOf(params.Cursor, params.Limit), "")
 	if err != nil {
@@ -26,7 +26,7 @@ func (h *Handlers) SendingDomainsList(ctx context.Context, params externalapi.Se
 }
 
 // SendingDomainsCreate adds a Sending domain; the DKIM keypair is minted and sealed.
-func (h *Handlers) SendingDomainsCreate(ctx context.Context, req *externalapi.CreateSendingDomainInput, _ externalapi.SendingDomainsCreateParams) (*externalapi.SendingDomainResourceHeaders, error) {
+func (h *Handlers) SendingDomainsCreate(ctx context.Context, req *externalapi.CreateSendingDomainInput, _ externalapi.SendingDomainsCreateParams) (externalapi.SendingDomainsCreateRes, error) {
 	s := auth.TokenScoped(ctx)
 	row, err := h.SendingDomains.Create(ctx, s, inputs.SendingDomainCreate(req))
 	if err != nil {
@@ -37,7 +37,7 @@ func (h *Handlers) SendingDomainsCreate(ctx context.Context, req *externalapi.Cr
 }
 
 // SendingDomainsGet returns one Sending domain.
-func (h *Handlers) SendingDomainsGet(ctx context.Context, params externalapi.SendingDomainsGetParams) (*externalapi.SendingDomainResource, error) {
+func (h *Handlers) SendingDomainsGet(ctx context.Context, params externalapi.SendingDomainsGetParams) (externalapi.SendingDomainsGetRes, error) {
 	s := auth.TokenScoped(ctx)
 	id := resources.EntityKey(params.SendingDomainID)
 	row, err := h.SendingDomains.Get(ctx, s, id)
@@ -49,7 +49,7 @@ func (h *Handlers) SendingDomainsGet(ctx context.Context, params externalapi.Sen
 }
 
 // SendingDomainsUpdate changes the DKIM selector, which unverifies the domain.
-func (h *Handlers) SendingDomainsUpdate(ctx context.Context, req *externalapi.UpdateSendingDomainInput, params externalapi.SendingDomainsUpdateParams) (*externalapi.SendingDomainResource, error) {
+func (h *Handlers) SendingDomainsUpdate(ctx context.Context, req *externalapi.UpdateSendingDomainInput, params externalapi.SendingDomainsUpdateParams) (externalapi.SendingDomainsUpdateRes, error) {
 	s := auth.TokenScoped(ctx)
 	id := resources.EntityKey(params.SendingDomainID)
 	row, err := h.SendingDomains.Update(ctx, s, id, inputs.SendingDomainUpdate(req))
@@ -62,13 +62,16 @@ func (h *Handlers) SendingDomainsUpdate(ctx context.Context, req *externalapi.Up
 
 // SendingDomainsDelete deletes a Sending domain for good (ADR 0049): it leaves the list. Live
 // sends from it refuse it with 409.
-func (h *Handlers) SendingDomainsDelete(ctx context.Context, params externalapi.SendingDomainsDeleteParams) error {
-	return h.SendingDomainDeletion.Delete(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.SendingDomainID))
+func (h *Handlers) SendingDomainsDelete(ctx context.Context, params externalapi.SendingDomainsDeleteParams) (externalapi.SendingDomainsDeleteRes, error) {
+	if err := h.SendingDomainDeletion.Delete(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.SendingDomainID)); err != nil {
+		return nil, err
+	}
+	return &externalapi.SendingDomainsDeleteNoContent{}, nil
 }
 
 // SendingDomainsVerify runs the live DNS check and returns the domain as the check left it
 // (`verified`, `lastCheckedAt`, the envelopes).
-func (h *Handlers) SendingDomainsVerify(ctx context.Context, params externalapi.SendingDomainsVerifyParams) (*externalapi.SendingDomainResource, error) {
+func (h *Handlers) SendingDomainsVerify(ctx context.Context, params externalapi.SendingDomainsVerifyParams) (externalapi.SendingDomainsVerifyRes, error) {
 	id := resources.EntityKey(params.SendingDomainID)
 	s := auth.TokenScoped(ctx)
 	row, err := h.SendingDomains.Verify(ctx, s, id)

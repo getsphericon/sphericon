@@ -14,7 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
-func (h *Handlers) AutomationsList(ctx context.Context, params externalapi.AutomationsListParams) (*externalapi.AutomationPage, error) {
+func (h *Handlers) AutomationsList(ctx context.Context, params externalapi.AutomationsListParams) (externalapi.AutomationsListRes, error) {
 	// The module's one list, the one /site's Automations list reads, in its default order (ADR 0342).
 	listed, err := h.Automations.List(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize), inputs.AutomationsListFilter(params))
 	if err != nil {
@@ -28,7 +28,7 @@ func (h *Handlers) AutomationsList(ctx context.Context, params externalapi.Autom
 }
 
 // AutomationsCreate always stores an inactive Automation: publishing is the send-class operation.
-func (h *Handlers) AutomationsCreate(ctx context.Context, req *externalapi.CreateAutomationInput, _ externalapi.AutomationsCreateParams) (*externalapi.AutomationResourceHeaders, error) {
+func (h *Handlers) AutomationsCreate(ctx context.Context, req *externalapi.CreateAutomationInput, _ externalapi.AutomationsCreateParams) (externalapi.AutomationsCreateRes, error) {
 	in, err := inputs.AutomationCreate(req)
 	if err != nil {
 		return nil, err
@@ -44,7 +44,7 @@ func (h *Handlers) AutomationsCreate(ctx context.Context, req *externalapi.Creat
 	return answered(mapper.AutomationCreated(a))
 }
 
-func (h *Handlers) AutomationsGet(ctx context.Context, params externalapi.AutomationsGetParams) (*externalapi.AutomationsGetOKHeaders, error) {
+func (h *Handlers) AutomationsGet(ctx context.Context, params externalapi.AutomationsGetParams) (externalapi.AutomationsGetRes, error) {
 	id := resources.EntityKey(params.AutomationID)
 	a, err := h.Automations.Get(ctx, auth.TokenScoped(ctx), id)
 	if err != nil {
@@ -53,7 +53,7 @@ func (h *Handlers) AutomationsGet(ctx context.Context, params externalapi.Automa
 	return answered(mapper.AutomationETagged(a))
 }
 
-func (h *Handlers) AutomationsUpdate(ctx context.Context, req *externalapi.UpdateAutomationInput, params externalapi.AutomationsUpdateParams) (*externalapi.AutomationsGetOKHeaders, error) {
+func (h *Handlers) AutomationsUpdate(ctx context.Context, req *externalapi.UpdateAutomationInput, params externalapi.AutomationsUpdateParams) (externalapi.AutomationsUpdateRes, error) {
 	id := resources.EntityKey(params.AutomationID)
 	in, err := inputs.AutomationUpdate(req, params.IfMatch)
 	if err != nil {
@@ -72,7 +72,7 @@ func (h *Handlers) AutomationsUpdate(ctx context.Context, req *externalapi.Updat
 
 // AutomationsArchive archives an automation (ADR 0100); Live use (active enrollments, an active
 // rule) refuses it with 409.
-func (h *Handlers) AutomationsArchive(ctx context.Context, params externalapi.AutomationsArchiveParams) (*externalapi.AutomationsGetOKHeaders, error) {
+func (h *Handlers) AutomationsArchive(ctx context.Context, params externalapi.AutomationsArchiveParams) (externalapi.AutomationsArchiveRes, error) {
 	ws := auth.TokenScoped(ctx)
 	id := resources.EntityKey(params.AutomationID)
 	a, err := h.Automations.Archive(ctx, ws, id)
@@ -83,7 +83,7 @@ func (h *Handlers) AutomationsArchive(ctx context.Context, params externalapi.Au
 }
 
 // AutomationsUnarchive brings an archived automation back, inactive.
-func (h *Handlers) AutomationsUnarchive(ctx context.Context, params externalapi.AutomationsUnarchiveParams) (*externalapi.AutomationsGetOKHeaders, error) {
+func (h *Handlers) AutomationsUnarchive(ctx context.Context, params externalapi.AutomationsUnarchiveParams) (externalapi.AutomationsUnarchiveRes, error) {
 	ws := auth.TokenScoped(ctx)
 	id := resources.EntityKey(params.AutomationID)
 	a, err := h.Automations.Unarchive(ctx, ws, id)
@@ -95,7 +95,7 @@ func (h *Handlers) AutomationsUnarchive(ctx context.Context, params externalapi.
 
 // AutomationsPublish needs automations:publish, which authoring scopes never imply (ADR 0016,
 // ADR 0065). Over MCP, it additionally needs mcp:send (the send effect).
-func (h *Handlers) AutomationsPublish(ctx context.Context, params externalapi.AutomationsPublishParams) (*externalapi.AutomationsGetOKHeaders, error) {
+func (h *Handlers) AutomationsPublish(ctx context.Context, params externalapi.AutomationsPublishParams) (externalapi.AutomationsPublishRes, error) {
 	revision, err := response.RevisionOf(params.IfMatch)
 	if err != nil {
 		return nil, err
@@ -110,7 +110,7 @@ func (h *Handlers) AutomationsPublish(ctx context.Context, params externalapi.Au
 
 // AutomationsDeactivate ends the active Enrollments and stops new ones (ADR 0212); the answer
 // carries how many it ended. It only narrows reach, so it is authoring: automations:write.
-func (h *Handlers) AutomationsDeactivate(ctx context.Context, params externalapi.AutomationsDeactivateParams) (*externalapi.AutomationsGetOKHeaders, error) {
+func (h *Handlers) AutomationsDeactivate(ctx context.Context, params externalapi.AutomationsDeactivateParams) (externalapi.AutomationsDeactivateRes, error) {
 	id := resources.EntityKey(params.AutomationID)
 	off, err := h.Automations.Deactivate(ctx, auth.TokenScoped(ctx), id)
 	if err != nil {
@@ -121,7 +121,7 @@ func (h *Handlers) AutomationsDeactivate(ctx context.Context, params externalapi
 
 // AutomationsReport reads the engagement of the Automation's emails and its results over the
 // period the request names; the contract's default fills it in when the request names none.
-func (h *Handlers) AutomationsReport(ctx context.Context, params externalapi.AutomationsReportParams) (*externalapi.AutomationReport, error) {
+func (h *Handlers) AutomationsReport(ctx context.Context, params externalapi.AutomationsReportParams) (externalapi.AutomationsReportRes, error) {
 	report, err := h.AutomationReports.ReportOf(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.AutomationID), inputs.AutomationReportInput(params))
 	if err != nil {
 		return nil, err
@@ -132,7 +132,7 @@ func (h *Handlers) AutomationsReport(ctx context.Context, params externalapi.Aut
 
 // AutomationsRevert drops the draft and changes nothing that sends, so it is authoring:
 // automations:write.
-func (h *Handlers) AutomationsRevert(ctx context.Context, params externalapi.AutomationsRevertParams) (*externalapi.AutomationsGetOKHeaders, error) {
+func (h *Handlers) AutomationsRevert(ctx context.Context, params externalapi.AutomationsRevertParams) (externalapi.AutomationsRevertRes, error) {
 	revision, err := response.RevisionOf(params.IfMatch)
 	if err != nil {
 		return nil, err
@@ -148,7 +148,7 @@ func (h *Handlers) AutomationsRevert(ctx context.Context, params externalapi.Aut
 // its draft since it was last published and the hosts the version would reach. An authoring read,
 // never send-class.
 // It is refused as Publish would refuse the draft (ADR 0203).
-func (h *Handlers) AutomationsReview(ctx context.Context, params externalapi.AutomationsReviewParams) (*externalapi.AutomationDraftReview, error) {
+func (h *Handlers) AutomationsReview(ctx context.Context, params externalapi.AutomationsReviewParams) (externalapi.AutomationsReviewRes, error) {
 	r, err := h.Automations.Review(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.AutomationID))
 	if err != nil {
 		return nil, err

@@ -18,7 +18,7 @@ func webhookResource(e webhookendpoints.Endpoint) (externalapi.WebhookResource, 
 	return mapper.WebhookToResource(e.WebhookEndpoint)
 }
 
-func (h *Handlers) WebhooksList(ctx context.Context, params externalapi.WebhooksListParams) (*externalapi.WebhookList, error) {
+func (h *Handlers) WebhooksList(ctx context.Context, params externalapi.WebhooksListParams) (externalapi.WebhooksListRes, error) {
 	page, err := h.Webhooks.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit), "")
 	if err != nil {
 		return nil, err
@@ -30,7 +30,7 @@ func (h *Handlers) WebhooksList(ctx context.Context, params externalapi.Webhooks
 	return mapper.WebhookList(listed), nil
 }
 
-func (h *Handlers) WebhooksCreate(ctx context.Context, req *externalapi.CreateWebhookInput, _ externalapi.WebhooksCreateParams) (*externalapi.WebhookResourceHeaders, error) {
+func (h *Handlers) WebhooksCreate(ctx context.Context, req *externalapi.CreateWebhookInput, _ externalapi.WebhooksCreateParams) (externalapi.WebhooksCreateRes, error) {
 	// The signing secret is generated server-side and kept sealed; it is shown
 	// only in the app, never through /api.
 	in := inputs.WebhookCreate(req)
@@ -47,7 +47,7 @@ func (h *Handlers) WebhooksCreate(ctx context.Context, req *externalapi.CreateWe
 	return &created, nil
 }
 
-func (h *Handlers) WebhooksGet(ctx context.Context, params externalapi.WebhooksGetParams) (*externalapi.WebhooksGetOKHeaders, error) {
+func (h *Handlers) WebhooksGet(ctx context.Context, params externalapi.WebhooksGetParams) (externalapi.WebhooksGetRes, error) {
 	id := resources.EntityKey(params.WebhookID)
 
 	e, err := h.Webhooks.Get(ctx, auth.TokenScoped(ctx), id)
@@ -62,7 +62,7 @@ func (h *Handlers) WebhooksGet(ctx context.Context, params externalapi.WebhooksG
 	return &read, nil
 }
 
-func (h *Handlers) WebhooksUpdate(ctx context.Context, req *externalapi.UpdateWebhookInput, params externalapi.WebhooksUpdateParams) (*externalapi.WebhooksGetOKHeaders, error) {
+func (h *Handlers) WebhooksUpdate(ctx context.Context, req *externalapi.UpdateWebhookInput, params externalapi.WebhooksUpdateParams) (externalapi.WebhooksUpdateRes, error) {
 	id := resources.EntityKey(params.WebhookID)
 
 	in, err := inputs.WebhookUpdate(req, params.IfMatch)
@@ -82,14 +82,14 @@ func (h *Handlers) WebhooksUpdate(ctx context.Context, req *externalapi.UpdateWe
 	return &read, nil
 }
 
-func (h *Handlers) WebhooksDelete(ctx context.Context, params externalapi.WebhooksDeleteParams) error {
+func (h *Handlers) WebhooksDelete(ctx context.Context, params externalapi.WebhooksDeleteParams) (externalapi.WebhooksDeleteRes, error) {
 	id := resources.EntityKey(params.WebhookID)
 
 	err := h.Webhooks.Delete(ctx, auth.TokenScoped(ctx), id)
 	if err != nil {
-		return err
+		return nil, err
 	}
-	return nil
+	return &externalapi.WebhooksDeleteNoContent{}, nil
 }
 
 func requireSuppressionSubscription(ctx context.Context) error {

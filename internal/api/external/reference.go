@@ -12,7 +12,7 @@ import (
 )
 
 // CustomFieldsList returns one page of the Workspace's Custom fields, ascending by id (ADR 0342).
-func (h *Handlers) CustomFieldsList(ctx context.Context, params externalapi.CustomFieldsListParams) (*externalapi.CustomFieldPage, error) {
+func (h *Handlers) CustomFieldsList(ctx context.Context, params externalapi.CustomFieldsListParams) (externalapi.CustomFieldsListRes, error) {
 	page, err := h.Contacts.CustomFieldsList(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize))
 	if err != nil {
 		return nil, err
@@ -21,7 +21,7 @@ func (h *Handlers) CustomFieldsList(ctx context.Context, params externalapi.Cust
 }
 
 // CustomFieldsGet reads a Custom field: its Revision is the ETag a later update names.
-func (h *Handlers) CustomFieldsGet(ctx context.Context, params externalapi.CustomFieldsGetParams) (*externalapi.CustomFieldResourceHeaders, error) {
+func (h *Handlers) CustomFieldsGet(ctx context.Context, params externalapi.CustomFieldsGetParams) (externalapi.CustomFieldsGetRes, error) {
 	field, err := h.Contacts.CustomField(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.CustomFieldID))
 	if err != nil {
 		return nil, err
@@ -32,7 +32,7 @@ func (h *Handlers) CustomFieldsGet(ctx context.Context, params externalapi.Custo
 
 // CustomFieldsUpdate renames a Custom field or changes its type through the Custom field retyping
 // use case.
-func (h *Handlers) CustomFieldsUpdate(ctx context.Context, req *externalapi.UpdateCustomFieldInput, params externalapi.CustomFieldsUpdateParams) (*externalapi.CustomFieldResourceHeaders, error) {
+func (h *Handlers) CustomFieldsUpdate(ctx context.Context, req *externalapi.UpdateCustomFieldInput, params externalapi.CustomFieldsUpdateParams) (externalapi.CustomFieldsUpdateRes, error) {
 	in, err := inputs.CustomFieldUpdate(req, params.IfMatch)
 	if err != nil {
 		return nil, err
@@ -47,7 +47,7 @@ func (h *Handlers) CustomFieldsUpdate(ctx context.Context, req *externalapi.Upda
 
 // CustomFieldsUnreadCount counts the Contacts whose stored value for a Custom field a candidate type
 // does not read, to check a retype before it is made (ADR 0247).
-func (h *Handlers) CustomFieldsUnreadCount(ctx context.Context, params externalapi.CustomFieldsUnreadCountParams) (*externalapi.CustomFieldUnreadCount, error) {
+func (h *Handlers) CustomFieldsUnreadCount(ctx context.Context, params externalapi.CustomFieldsUnreadCountParams) (externalapi.CustomFieldsUnreadCountRes, error) {
 	count, err := h.Contacts.UnreadCount(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.CustomFieldID), inputs.CustomFieldType(params.Type))
 	if err != nil {
 		return nil, err
@@ -57,7 +57,7 @@ func (h *Handlers) CustomFieldsUnreadCount(ctx context.Context, params externala
 
 // SendingDomainRatesList returns the (numerator, denominator, rate) triples of ADR 0011
 // for every Sending domain, over the trailing window, all in one response (ADR 0222).
-func (h *Handlers) SendingDomainRatesList(ctx context.Context, params externalapi.SendingDomainRatesListParams) (*externalapi.SendingDomainRatesList, error) {
+func (h *Handlers) SendingDomainRatesList(ctx context.Context, params externalapi.SendingDomainRatesListParams) (externalapi.SendingDomainRatesListRes, error) {
 	days := params.WindowDays.Value
 
 	rates, err := h.Reputation.TrailingRates(ctx, auth.TokenScoped(ctx), int(days))
