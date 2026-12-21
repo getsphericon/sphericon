@@ -23,12 +23,16 @@ func (h *Handlers) SiteOptionalConsentsList(ctx context.Context) (*siteapi.SiteO
 
 // SiteOptionalConsentsAccept gives one of the authenticated User's optional consents.
 func (h *Handlers) SiteOptionalConsentsAccept(ctx context.Context, req *siteapi.SiteOptionalConsentAcceptance, params siteapi.SiteOptionalConsentsAcceptParams) (*siteapi.SiteOptionalConsent, error) {
-	return h.setOptionalConsent(ctx, consentrecords.SetOptionalConsentInput{Key: string(params.Key), Version: string(req.Version), Accepted: true})
+	in := inputs.OptionalConsentAcceptance(req)
+	in.Key, in.Accepted = string(params.Key), true
+	return h.setOptionalConsent(ctx, in)
 }
 
 // SiteOptionalConsentsWithdraw withdraws one of the authenticated User's optional consents.
 func (h *Handlers) SiteOptionalConsentsWithdraw(ctx context.Context, req *siteapi.SiteOptionalConsentWithdrawal, params siteapi.SiteOptionalConsentsWithdrawParams) (*siteapi.SiteOptionalConsent, error) {
-	return h.setOptionalConsent(ctx, consentrecords.SetOptionalConsentInput{Key: string(params.Key), Version: string(req.Version)})
+	in := inputs.OptionalConsentWithdrawal(req)
+	in.Key = string(params.Key)
+	return h.setOptionalConsent(ctx, in)
 }
 
 func (h *Handlers) setOptionalConsent(ctx context.Context, in consentrecords.SetOptionalConsentInput) (*siteapi.SiteOptionalConsent, error) {

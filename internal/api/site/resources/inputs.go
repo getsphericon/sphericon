@@ -24,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joinlinks"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
@@ -335,6 +336,13 @@ type Inputs interface {
 	// goverter:map Style | styleIn
 	// goverter:map PreviewText | previewTextIn
 	EmailPreview(source *siteapi.SitePreviewEmailInput) brandkits.PreviewInput
+
+	// An optional consent's change (ADR 0062): the consent is the path's and whether it is given
+	// is the operation's, a give or a withdrawal, which the handler assigns.
+	// goverter:ignore Key Accepted
+	OptionalConsentAcceptance(source *siteapi.SiteOptionalConsentAcceptance) consentrecords.SetOptionalConsentInput
+	// goverter:ignore Key Accepted
+	OptionalConsentWithdrawal(source *siteapi.SiteOptionalConsentWithdrawal) consentrecords.SetOptionalConsentInput
 
 	// The app records SMS consent as given now: it states no time.
 	// goverter:ignore OccurredAt
