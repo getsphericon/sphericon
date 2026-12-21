@@ -1451,8 +1451,8 @@ refuses naming them.
 _Avoid_: Dependency check, in-use check
 
 **Provider**:
-An external service or protocol available in the catalog. A Provider can offer several Capabilities
-and appear in several Categories. SMTP is a Provider in the same sense as Amazon SES.
+A service or protocol available in the catalog, supplied externally or by the app itself.
+A Provider can offer several Capabilities and appear in several Categories.
 
 **Built-in provider**:
 A Provider the app supplies itself, used with no Connection: nothing to authorize, no account to add.
@@ -1473,8 +1473,8 @@ _Avoid_: Integration (for an account)
 A Connection provisioned by the operator. The operator controls which changes a Workspace can make.
 
 **Capability**:
-A function a Provider offers, such as SMS sending or importing orders. The account's permissions
-determine availability. The Workspace chooses what to activate.
+A function a Provider offers, such as SMS sending or importing orders. For a Connection, the
+Workspace chooses which of the Capabilities available to the authorized account to activate.
 
 **Data sync**:
 An import of external records into a Workspace that can continue from saved progress and reconcile
