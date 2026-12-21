@@ -654,6 +654,14 @@ type FiringPreviewsCreateParams struct {
 	RuleID EntityID
 }
 
+// IntegrationKeyRotationsCreateParams is parameters of IntegrationKeyRotations_create operation.
+type IntegrationKeyRotationsCreateParams struct {
+	// Unique identifier.
+	IntegrationID EntityID
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+}
+
 // IntegrationsCreateParams is parameters of Integrations_create operation.
 type IntegrationsCreateParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
@@ -678,14 +686,6 @@ type IntegrationsListParams struct {
 	Cursor OptString `json:",omitempty,omitzero"`
 	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
 	Limit OptInt32 `json:",omitempty,omitzero"`
-}
-
-// IntegrationsRegenerateKeyParams is parameters of Integrations_regenerateKey operation.
-type IntegrationsRegenerateKeyParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
-	IdempotencyKey OptString `json:",omitempty,omitzero"`
-	// Unique identifier.
-	IntegrationID EntityID
 }
 
 // IntegrationsUpdateParams is parameters of Integrations_update operation.

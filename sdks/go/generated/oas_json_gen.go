@@ -58575,6 +58575,130 @@ func (s *IntegrationConfigSum) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
+func (s *IntegrationKeyRotation) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *IntegrationKeyRotation) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("startedAt")
+		s.StartedAt.Encode(e)
+	}
+	{
+		e.FieldStart("previousKeyExpiresAt")
+		s.PreviousKeyExpiresAt.Encode(e)
+	}
+	{
+		e.FieldStart("integration")
+		s.Integration.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfIntegrationKeyRotation = [3]string{
+	0: "startedAt",
+	1: "previousKeyExpiresAt",
+	2: "integration",
+}
+
+// Decode decodes IntegrationKeyRotation from json.
+func (s *IntegrationKeyRotation) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode IntegrationKeyRotation to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "startedAt":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.StartedAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"startedAt\"")
+			}
+		case "previousKeyExpiresAt":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.PreviousKeyExpiresAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"previousKeyExpiresAt\"")
+			}
+		case "integration":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.Integration.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"integration\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode IntegrationKeyRotation")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfIntegrationKeyRotation) {
+					name = jsonFieldsNameOfIntegrationKeyRotation[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *IntegrationKeyRotation) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *IntegrationKeyRotation) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s *IntegrationList) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -59499,6 +59623,115 @@ func (s *KeptResponse) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *KeptResponse) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *KeyRotationRefusal) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *KeyRotationRefusal) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("startedAt")
+		s.StartedAt.Encode(e)
+	}
+	{
+		e.FieldStart("previousKeyExpiresAt")
+		s.PreviousKeyExpiresAt.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfKeyRotationRefusal = [2]string{
+	0: "startedAt",
+	1: "previousKeyExpiresAt",
+}
+
+// Decode decodes KeyRotationRefusal from json.
+func (s *KeyRotationRefusal) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode KeyRotationRefusal to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "startedAt":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.StartedAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"startedAt\"")
+			}
+		case "previousKeyExpiresAt":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.PreviousKeyExpiresAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"previousKeyExpiresAt\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode KeyRotationRefusal")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfKeyRotationRefusal) {
+					name = jsonFieldsNameOfKeyRotationRefusal[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *KeyRotationRefusal) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *KeyRotationRefusal) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -70457,6 +70690,46 @@ func (s *OptJSONObject) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes KeyRotationRefusal as json.
+func (o OptKeyRotationRefusal) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes KeyRotationRefusal from json.
+func (o *OptKeyRotationRefusal) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptKeyRotationRefusal to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptKeyRotationRefusal) MarshalJSON() ([]byte, error) {
+	if !s.Set {
+		return []byte("null"), nil
+	}
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptKeyRotationRefusal) UnmarshalJSON(data []byte) error {
+	if string(data) == "null" {
+		*s = OptKeyRotationRefusal{}
+		return nil
+	}
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes LineFilter as json.
 func (o OptLineFilter) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -79616,6 +79889,12 @@ func (s *ProblemDetails) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if s.KeyRotation.Set {
+			e.FieldStart("keyRotation")
+			s.KeyRotation.Encode(e)
+		}
+	}
+	{
 		if s.ServedVersions != nil {
 			e.FieldStart("servedVersions")
 			e.ArrStart()
@@ -79627,7 +79906,7 @@ func (s *ProblemDetails) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfProblemDetails = [14]string{
+var jsonFieldsNameOfProblemDetails = [15]string{
 	0:  "code",
 	1:  "type",
 	2:  "title",
@@ -79641,7 +79920,8 @@ var jsonFieldsNameOfProblemDetails = [14]string{
 	10: "debug",
 	11: "usedBy",
 	12: "workspaces",
-	13: "servedVersions",
+	13: "keyRotation",
+	14: "servedVersions",
 }
 
 // Decode decodes ProblemDetails from json.
@@ -79803,6 +80083,16 @@ func (s *ProblemDetails) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"workspaces\"")
+			}
+		case "keyRotation":
+			if err := func() error {
+				s.KeyRotation.Reset()
+				if err := s.KeyRotation.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"keyRotation\"")
 			}
 		case "servedVersions":
 			if err := func() error {

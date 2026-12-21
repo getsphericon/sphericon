@@ -1004,6 +1004,20 @@ func (UnimplementedHandler) InitialTokensCreate(ctx context.Context, req *Create
 	return r, ht.ErrNotImplemented
 }
 
+// IntegrationKeyRotationsCreate implements IntegrationKeyRotations_create operation.
+//
+// Replace the Integration's hook key. The new key takes over at once; the previous hook URL keeps
+// accepting callbacks for 24 hours, so the new one can be pasted into the provider meanwhile. A hook
+// URL registered at the Provider follows the new key at once (the Provider's refusal is a 400). A
+// rotation during an overlap is refused with 409, whose body names when that rotation started and
+// until when its previous key works; a deleted integration answers 404. Needs a person: hidden from
+// MCP.
+//
+// POST /integrations/{integrationId}/key-rotations
+func (UnimplementedHandler) IntegrationKeyRotationsCreate(ctx context.Context, params IntegrationKeyRotationsCreateParams) (r *IntegrationKeyRotation, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // IntegrationsCreate implements Integrations_create operation.
 //
 // Create an integration.
@@ -1040,17 +1054,6 @@ func (UnimplementedHandler) IntegrationsGet(ctx context.Context, params Integrat
 //
 // GET /integrations
 func (UnimplementedHandler) IntegrationsList(ctx context.Context, params IntegrationsListParams) (r *IntegrationList, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// IntegrationsRegenerateKey implements Integrations_regenerateKey operation.
-//
-// Replace the Integration's hook key: the old hook URL stops working at once and the new one must be
-// pasted into the provider; a hook URL registered at the Provider follows it (the Provider's refusal
-// is a 400); a deleted integration answers 404. Needs a person: hidden from MCP.
-//
-// POST /integrations/{integrationId}/regenerate-key
-func (UnimplementedHandler) IntegrationsRegenerateKey(ctx context.Context, params IntegrationsRegenerateKeyParams) (r *IntegrationsGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

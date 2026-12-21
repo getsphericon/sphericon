@@ -46,6 +46,12 @@ type Integration struct {
 	InboundSettingsEncrypted string `json:"-"`
 	// IngestKey holds the value of the "ingest_key" field.
 	IngestKey string `json:"ingest_key,omitempty"`
+	// PreviousIngestKey holds the value of the "previous_ingest_key" field.
+	PreviousIngestKey *string `json:"previous_ingest_key,omitempty"`
+	// KeyRotatedAt holds the value of the "key_rotated_at" field.
+	KeyRotatedAt *time.Time `json:"key_rotated_at,omitempty"`
+	// PreviousIngestKeyExpiresAt holds the value of the "previous_ingest_key_expires_at" field.
+	PreviousIngestKeyExpiresAt *time.Time `json:"previous_ingest_key_expires_at,omitempty"`
 	// Enabled holds the value of the "enabled" field.
 	Enabled bool `json:"enabled,omitempty"`
 	// IsDefault holds the value of the "is_default" field.
@@ -166,9 +172,9 @@ func (*Integration) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case integration.FieldID, integration.FieldWorkspaceID, integration.FieldRevision, integration.FieldConnectionID:
 			values[i] = new(sql.NullInt64)
-		case integration.FieldName, integration.FieldChannel, integration.FieldConfigEncrypted, integration.FieldInboundAdapter, integration.FieldInboundSettingsEncrypted, integration.FieldIngestKey:
+		case integration.FieldName, integration.FieldChannel, integration.FieldConfigEncrypted, integration.FieldInboundAdapter, integration.FieldInboundSettingsEncrypted, integration.FieldIngestKey, integration.FieldPreviousIngestKey:
 			values[i] = new(sql.NullString)
-		case integration.FieldCreatedAt, integration.FieldUpdatedAt, integration.FieldDiscardedAt:
+		case integration.FieldCreatedAt, integration.FieldUpdatedAt, integration.FieldDiscardedAt, integration.FieldKeyRotatedAt, integration.FieldPreviousIngestKeyExpiresAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -265,6 +271,27 @@ func (_m *Integration) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field ingest_key", values[i])
 			} else if value.Valid {
 				_m.IngestKey = value.String
+			}
+		case integration.FieldPreviousIngestKey:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field previous_ingest_key", values[i])
+			} else if value.Valid {
+				_m.PreviousIngestKey = new(string)
+				*_m.PreviousIngestKey = value.String
+			}
+		case integration.FieldKeyRotatedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field key_rotated_at", values[i])
+			} else if value.Valid {
+				_m.KeyRotatedAt = new(time.Time)
+				*_m.KeyRotatedAt = value.Time
+			}
+		case integration.FieldPreviousIngestKeyExpiresAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field previous_ingest_key_expires_at", values[i])
+			} else if value.Valid {
+				_m.PreviousIngestKeyExpiresAt = new(time.Time)
+				*_m.PreviousIngestKeyExpiresAt = value.Time
 			}
 		case integration.FieldEnabled:
 			if value, ok := values[i].(*sql.NullBool); !ok {
@@ -393,6 +420,21 @@ func (_m *Integration) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("ingest_key=")
 	builder.WriteString(_m.IngestKey)
+	builder.WriteString(", ")
+	if v := _m.PreviousIngestKey; v != nil {
+		builder.WriteString("previous_ingest_key=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.KeyRotatedAt; v != nil {
+		builder.WriteString("key_rotated_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.PreviousIngestKeyExpiresAt; v != nil {
+		builder.WriteString("previous_ingest_key_expires_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
 	builder.WriteString(", ")
 	builder.WriteString("enabled=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Enabled))

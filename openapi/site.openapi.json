@@ -15701,25 +15701,25 @@
         "x-required-permissions": ["integrations:manage"]
       }
     },
-    "/workspaces/{workspaceId}/integrations/{integrationId}/regenerate-key": {
+    "/workspaces/{workspaceId}/integrations/{integrationId}/key-rotations": {
       "post": {
-        "operationId": "SiteIntegrations_regenerateKey",
-        "description": "Replace the integration's hook key: the old hook URL stops working at once; a hook URL registered at the Provider follows it (the Provider's refusal is a 400); a deleted integration answers 404. Owners and admins only.",
+        "operationId": "SiteIntegrations_createKeyRotation",
+        "description": "Replace the integration's hook key: the new key takes over at once and the previous hook URL keeps accepting callbacks for 24 hours; a hook URL registered at the Provider follows the new key at once (the Provider's refusal is a 400). Refuses a rotation during an overlap with 409; a deleted integration answers 404. Owners and admins only.",
         "parameters": [
           {
-            "$ref": "#/components/parameters/SiteIntegrationResourceKey.workspaceId"
+            "$ref": "#/components/parameters/SiteIntegrationKeyRotationParentKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteIntegrationResourceKey.integrationId"
+            "$ref": "#/components/parameters/SiteIntegrationKeyRotationParentKey.integrationId"
           }
         ],
         "responses": {
-          "200": {
-            "description": "The request has succeeded.",
+          "201": {
+            "description": "The request has succeeded and a new resource has been created as a result.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SiteIntegrationResource"
+                  "$ref": "#/components/schemas/SiteIntegrationKeyRotationResponse"
                 }
               }
             }
@@ -25501,6 +25501,24 @@
         }
       },
       "SiteEventSourceResourceKey.workspaceId": {
+        "name": "workspaceId",
+        "in": "path",
+        "required": true,
+        "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
+      "SiteIntegrationKeyRotationParentKey.integrationId": {
+        "name": "integrationId",
+        "in": "path",
+        "required": true,
+        "description": "Unique identifier",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
+      "SiteIntegrationKeyRotationParentKey.workspaceId": {
         "name": "workspaceId",
         "in": "path",
         "required": true,
@@ -51202,6 +51220,36 @@
           }
         },
         "description": "An Integration's config as the console writes it, discriminated by `kind`"
+      },
+      "SiteIntegrationKeyRotation": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Unique identifier"
+          }
+        },
+        "description": "A replacement of an integration's hook key: the new key takes over at once and the previous hook URL keeps accepting callbacks for 24 hours."
+      },
+      "SiteIntegrationKeyRotationResponse": {
+        "type": "object",
+        "required": ["startedAt", "previousKeyExpiresAt", "integration"],
+        "properties": {
+          "startedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the rotation started"
+          },
+          "previousKeyExpiresAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Until when the previous hook URL keeps accepting callbacks"
+          },
+          "integration": {
+            "$ref": "#/components/schemas/SiteIntegrationResource",
+            "description": "The integration under its new key"
+          }
+        },
+        "description": "A started Key rotation, with the integration as it stands under the new key."
       },
       "SiteIntegrationResource": {
         "type": "object",

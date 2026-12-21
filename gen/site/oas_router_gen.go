@@ -7207,9 +7207,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 														return
 													}
 
-												case 'r': // Prefix: "regenerate-key"
+												case 'k': // Prefix: "key-rotations"
 
-													if l := len("regenerate-key"); len(elem) >= l && elem[0:l] == "regenerate-key" {
+													if l := len("key-rotations"); len(elem) >= l && elem[0:l] == "key-rotations" {
 														elem = elem[l:]
 													} else {
 														break
@@ -7219,7 +7219,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 														// Leaf node.
 														switch r.Method {
 														case "POST":
-															s.handleSiteIntegrationsRegenerateKeyRequest([2]string{
+															s.handleSiteIntegrationsCreateKeyRotationRequest([2]string{
 																args[0],
 																args[1],
 															}, elemIsEscaped, w, r)
@@ -17540,9 +17540,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 														}
 													}
 
-												case 'r': // Prefix: "regenerate-key"
+												case 'k': // Prefix: "key-rotations"
 
-													if l := len("regenerate-key"); len(elem) >= l && elem[0:l] == "regenerate-key" {
+													if l := len("key-rotations"); len(elem) >= l && elem[0:l] == "key-rotations" {
 														elem = elem[l:]
 													} else {
 														break
@@ -17552,11 +17552,11 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 														// Leaf node.
 														switch method {
 														case "POST":
-															r.name = SiteIntegrationsRegenerateKeyOperation
+															r.name = SiteIntegrationsCreateKeyRotationOperation
 															r.summary = ""
-															r.operationID = "SiteIntegrations_regenerateKey"
+															r.operationID = "SiteIntegrations_createKeyRotation"
 															r.operationGroup = ""
-															r.pathPattern = "/workspaces/{workspaceId}/integrations/{integrationId}/regenerate-key"
+															r.pathPattern = "/workspaces/{workspaceId}/integrations/{integrationId}/key-rotations"
 															r.args = args
 															r.count = 2
 															return r, true

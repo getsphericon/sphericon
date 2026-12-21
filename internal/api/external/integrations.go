@@ -76,10 +76,11 @@ func (h *Handlers) IntegrationsUpdate(ctx context.Context, req *externalapi.Upda
 	return &read, nil
 }
 
-// IntegrationsRegenerateKey gives the Integration a new hook key: the old hook URL stops
-// working at once. Hidden from MCP, because it breaks a working URL and needs a person.
-func (h *Handlers) IntegrationsRegenerateKey(ctx context.Context, params externalapi.IntegrationsRegenerateKeyParams) (*externalapi.IntegrationsGetOKHeaders, error) {
-	v, err := h.Integrations.RegenerateKey(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.IntegrationID))
+// IntegrationKeyRotationsCreate rotates the Integration's hook key (ADR 0344): the new key takes over
+// at once and the previous hook URL keeps accepting callbacks for 24 hours. Hidden from MCP, because
+// it moves a working URL and needs a person.
+func (h *Handlers) IntegrationKeyRotationsCreate(ctx context.Context, params externalapi.IntegrationKeyRotationsCreateParams) (*externalapi.IntegrationKeyRotation, error) {
+	v, rotation, err := h.Integrations.RotateKey(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.IntegrationID))
 	if err != nil {
 		return nil, err
 	}
@@ -87,8 +88,11 @@ func (h *Handlers) IntegrationsRegenerateKey(ctx context.Context, params externa
 	if err != nil {
 		return nil, err
 	}
-	read := mapper.IntegrationETagged(res)
-	return &read, nil
+	return &externalapi.IntegrationKeyRotation{
+		StartedAt:            externalapi.Timestamp(rotation.StartedAt),
+		PreviousKeyExpiresAt: externalapi.Timestamp(rotation.PreviousKeyExpiresAt),
+		Integration:          res,
+	}, nil
 }
 
 // IntegrationsDelete deletes an Integration for good (ADR 0049): it leaves the list and gives up

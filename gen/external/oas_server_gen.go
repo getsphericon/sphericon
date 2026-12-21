@@ -723,6 +723,17 @@ type Handler interface {
 	//
 	// POST /initial-tokens
 	InitialTokensCreate(ctx context.Context, req *CreateAPITokenInput) (*CreateAPITokenResponseHeaders, error)
+	// IntegrationKeyRotationsCreate implements IntegrationKeyRotations_create operation.
+	//
+	// Replace the Integration's hook key. The new key takes over at once; the previous hook URL keeps
+	// accepting callbacks for 24 hours, so the new one can be pasted into the provider meanwhile. A hook
+	// URL registered at the Provider follows the new key at once (the Provider's refusal is a 400). A
+	// rotation during an overlap is refused with 409, whose body names when that rotation started and
+	// until when its previous key works; a deleted integration answers 404. Needs a person: hidden from
+	// MCP.
+	//
+	// POST /integrations/{integrationId}/key-rotations
+	IntegrationKeyRotationsCreate(ctx context.Context, params IntegrationKeyRotationsCreateParams) (*IntegrationKeyRotation, error)
 	// IntegrationsCreate implements Integrations_create operation.
 	//
 	// Create an integration.
@@ -750,14 +761,6 @@ type Handler interface {
 	//
 	// GET /integrations
 	IntegrationsList(ctx context.Context, params IntegrationsListParams) (*IntegrationList, error)
-	// IntegrationsRegenerateKey implements Integrations_regenerateKey operation.
-	//
-	// Replace the Integration's hook key: the old hook URL stops working at once and the new one must be
-	// pasted into the provider; a hook URL registered at the Provider follows it (the Provider's refusal
-	// is a 400); a deleted integration answers 404. Needs a person: hidden from MCP.
-	//
-	// POST /integrations/{integrationId}/regenerate-key
-	IntegrationsRegenerateKey(ctx context.Context, params IntegrationsRegenerateKeyParams) (*IntegrationsGetOKHeaders, error)
 	// IntegrationsUpdate implements Integrations_update operation.
 	//
 	// Update an integration; a deleted one is read-only and answers 404.

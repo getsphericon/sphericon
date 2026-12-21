@@ -8,7 +8,7 @@ import com.microsoft.kiota.RequestInformation;
 import com.microsoft.kiota.RequestOption;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
-import com.sphericon.generated.integrations.item.regeneratekey.RegenerateKeyRequestBuilder;
+import com.sphericon.generated.integrations.item.keyrotations.KeyRotationsRequestBuilder;
 import com.sphericon.generated.models.IntegrationResource;
 import com.sphericon.generated.models.ProblemDetails;
 import com.sphericon.generated.models.UpdateIntegrationInput;
@@ -22,12 +22,12 @@ import java.util.Objects;
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class WithIntegrationItemRequestBuilder extends BaseRequestBuilder {
     /**
-     * The regenerateKey property
-     * @return a {@link RegenerateKeyRequestBuilder}
+     * The keyRotations property
+     * @return a {@link KeyRotationsRequestBuilder}
      */
     @jakarta.annotation.Nonnull
-    public RegenerateKeyRequestBuilder regenerateKey() {
-        return new RegenerateKeyRequestBuilder(pathParameters, requestAdapter);
+    public KeyRotationsRequestBuilder keyRotations() {
+        return new KeyRotationsRequestBuilder(pathParameters, requestAdapter);
     }
     /**
      * Instantiates a new {@link WithIntegrationItemRequestBuilder} and sets the default values.

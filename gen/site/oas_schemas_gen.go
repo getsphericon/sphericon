@@ -81036,6 +81036,47 @@ func NewSiteGenericConfigSiteIntegrationConfigSum(v SiteGenericConfig) SiteInteg
 	return s
 }
 
+// A started Key rotation, with the integration as it stands under the new key.
+// Ref: #/components/schemas/SiteIntegrationKeyRotationResponse
+type SiteIntegrationKeyRotationResponse struct {
+	// When the rotation started.
+	StartedAt Timestamp `json:"startedAt"`
+	// Until when the previous hook URL keeps accepting callbacks.
+	PreviousKeyExpiresAt Timestamp `json:"previousKeyExpiresAt"`
+	// The integration under its new key.
+	Integration SiteIntegrationResource `json:"integration"`
+}
+
+// GetStartedAt returns the value of StartedAt.
+func (s *SiteIntegrationKeyRotationResponse) GetStartedAt() Timestamp {
+	return s.StartedAt
+}
+
+// GetPreviousKeyExpiresAt returns the value of PreviousKeyExpiresAt.
+func (s *SiteIntegrationKeyRotationResponse) GetPreviousKeyExpiresAt() Timestamp {
+	return s.PreviousKeyExpiresAt
+}
+
+// GetIntegration returns the value of Integration.
+func (s *SiteIntegrationKeyRotationResponse) GetIntegration() SiteIntegrationResource {
+	return s.Integration
+}
+
+// SetStartedAt sets the value of StartedAt.
+func (s *SiteIntegrationKeyRotationResponse) SetStartedAt(val Timestamp) {
+	s.StartedAt = val
+}
+
+// SetPreviousKeyExpiresAt sets the value of PreviousKeyExpiresAt.
+func (s *SiteIntegrationKeyRotationResponse) SetPreviousKeyExpiresAt(val Timestamp) {
+	s.PreviousKeyExpiresAt = val
+}
+
+// SetIntegration sets the value of Integration.
+func (s *SiteIntegrationKeyRotationResponse) SetIntegration(val SiteIntegrationResource) {
+	s.Integration = val
+}
+
 // A workspace sending-provider integration.
 // Ref: #/components/schemas/SiteIntegrationResource
 type SiteIntegrationResource struct {

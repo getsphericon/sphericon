@@ -2992,6 +2992,9 @@ var (
 		{Name: "inbound_adapter", Type: field.TypeString, Nullable: true},
 		{Name: "inbound_settings_encrypted", Type: field.TypeString, Nullable: true},
 		{Name: "ingest_key", Type: field.TypeString, Unique: true},
+		{Name: "previous_ingest_key", Type: field.TypeString, Unique: true, Nullable: true},
+		{Name: "key_rotated_at", Type: field.TypeTime, Nullable: true},
+		{Name: "previous_ingest_key_expires_at", Type: field.TypeTime, Nullable: true},
 		{Name: "enabled", Type: field.TypeBool},
 		{Name: "is_default", Type: field.TypeBool, Default: false},
 		{Name: "connection_id", Type: field.TypeInt64, Nullable: true},
@@ -3005,13 +3008,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "integrations_connections_integrations",
-				Columns:    []*schema.Column{IntegrationsColumns[13]},
+				Columns:    []*schema.Column{IntegrationsColumns[16]},
 				RefColumns: []*schema.Column{ConnectionsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "integrations_workspaces_integrations",
-				Columns:    []*schema.Column{IntegrationsColumns[14]},
+				Columns:    []*schema.Column{IntegrationsColumns[17]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -3020,17 +3023,17 @@ var (
 			{
 				Name:    "integration_workspace_id_connection_id",
 				Unique:  false,
-				Columns: []*schema.Column{IntegrationsColumns[14], IntegrationsColumns[13]},
+				Columns: []*schema.Column{IntegrationsColumns[17], IntegrationsColumns[16]},
 			},
 			{
 				Name:    "integration_workspace_id_created_at_id",
 				Unique:  false,
-				Columns: []*schema.Column{IntegrationsColumns[14], IntegrationsColumns[1], IntegrationsColumns[0]},
+				Columns: []*schema.Column{IntegrationsColumns[17], IntegrationsColumns[1], IntegrationsColumns[0]},
 			},
 			{
 				Name:    "integration_workspace_id_channel",
 				Unique:  true,
-				Columns: []*schema.Column{IntegrationsColumns[14], IntegrationsColumns[6]},
+				Columns: []*schema.Column{IntegrationsColumns[17], IntegrationsColumns[6]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "is_default AND discarded_at IS NULL",
 				},

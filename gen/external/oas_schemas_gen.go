@@ -32224,6 +32224,47 @@ func NewGenericConfigIntegrationConfigSum(v GenericConfig) IntegrationConfigSum 
 	return s
 }
 
+// A started Key rotation, with the Integration as it stands under the new key.
+// Ref: #/components/schemas/IntegrationKeyRotation
+type IntegrationKeyRotation struct {
+	// When the rotation started.
+	StartedAt Timestamp `json:"startedAt"`
+	// Until when the previous hook URL keeps accepting callbacks.
+	PreviousKeyExpiresAt Timestamp `json:"previousKeyExpiresAt"`
+	// The Integration under its new key: its `hookUrl` is the one to paste into the provider.
+	Integration IntegrationResource `json:"integration"`
+}
+
+// GetStartedAt returns the value of StartedAt.
+func (s *IntegrationKeyRotation) GetStartedAt() Timestamp {
+	return s.StartedAt
+}
+
+// GetPreviousKeyExpiresAt returns the value of PreviousKeyExpiresAt.
+func (s *IntegrationKeyRotation) GetPreviousKeyExpiresAt() Timestamp {
+	return s.PreviousKeyExpiresAt
+}
+
+// GetIntegration returns the value of Integration.
+func (s *IntegrationKeyRotation) GetIntegration() IntegrationResource {
+	return s.Integration
+}
+
+// SetStartedAt sets the value of StartedAt.
+func (s *IntegrationKeyRotation) SetStartedAt(val Timestamp) {
+	s.StartedAt = val
+}
+
+// SetPreviousKeyExpiresAt sets the value of PreviousKeyExpiresAt.
+func (s *IntegrationKeyRotation) SetPreviousKeyExpiresAt(val Timestamp) {
+	s.PreviousKeyExpiresAt = val
+}
+
+// SetIntegration sets the value of Integration.
+func (s *IntegrationKeyRotation) SetIntegration(val IntegrationResource) {
+	s.Integration = val
+}
+
 // A page of the Workspace's Integrations. Newest first with the id as the tiebreaker (ADR 0222); it
 // counts no total: follow `nextCursor` until it is null.
 // Ref: #/components/schemas/IntegrationList
@@ -32670,6 +32711,35 @@ func (s *KeptResponse) SetBody(val OptJSONObject) {
 // SetDropped sets the value of Dropped.
 func (s *KeptResponse) SetDropped(val OptHTTPBodyDropped) {
 	s.Dropped = val
+}
+
+// A Key rotation still in its overlap: what a refused second rotation names.
+// Ref: #/components/schemas/KeyRotationRefusal
+type KeyRotationRefusal struct {
+	// When the rotation started.
+	StartedAt Timestamp `json:"startedAt"`
+	// Until when its previous key is accepted.
+	PreviousKeyExpiresAt Timestamp `json:"previousKeyExpiresAt"`
+}
+
+// GetStartedAt returns the value of StartedAt.
+func (s *KeyRotationRefusal) GetStartedAt() Timestamp {
+	return s.StartedAt
+}
+
+// GetPreviousKeyExpiresAt returns the value of PreviousKeyExpiresAt.
+func (s *KeyRotationRefusal) GetPreviousKeyExpiresAt() Timestamp {
+	return s.PreviousKeyExpiresAt
+}
+
+// SetStartedAt sets the value of StartedAt.
+func (s *KeyRotationRefusal) SetStartedAt(val Timestamp) {
+	s.StartedAt = val
+}
+
+// SetPreviousKeyExpiresAt sets the value of PreviousKeyExpiresAt.
+func (s *KeyRotationRefusal) SetPreviousKeyExpiresAt(val Timestamp) {
+	s.PreviousKeyExpiresAt = val
 }
 
 // The answer of a lift of an opt-out (ADR 0270).
@@ -42850,6 +42920,71 @@ func (o OptJSONObject) Ptr() *JSONObject {
 	return &v
 }
 
+// NewOptKeyRotationRefusal returns new OptKeyRotationRefusal with value set to v.
+func NewOptKeyRotationRefusal(v KeyRotationRefusal) OptKeyRotationRefusal {
+	return OptKeyRotationRefusal{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptKeyRotationRefusal is optional KeyRotationRefusal.
+type OptKeyRotationRefusal struct {
+	Value KeyRotationRefusal
+	Set   bool
+}
+
+// IsSet returns true if OptKeyRotationRefusal was set.
+func (o OptKeyRotationRefusal) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptKeyRotationRefusal) Reset() {
+	var v KeyRotationRefusal
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptKeyRotationRefusal) SetTo(v KeyRotationRefusal) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptKeyRotationRefusal) Get() (v KeyRotationRefusal, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptKeyRotationRefusal) Or(d KeyRotationRefusal) KeyRotationRefusal {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptKeyRotationRefusalFromPtr returns new OptKeyRotationRefusal with value set to *v.
+//
+// A nil v is not set.
+func NewOptKeyRotationRefusalFromPtr(v *KeyRotationRefusal) OptKeyRotationRefusal {
+	if v == nil {
+		return OptKeyRotationRefusal{}
+	}
+	return NewOptKeyRotationRefusal(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptKeyRotationRefusal) Ptr() *KeyRotationRefusal {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptLineFilter returns new OptLineFilter with value set to v.
 func NewOptLineFilter(v LineFilter) OptLineFilter {
 	return OptLineFilter{
@@ -50652,6 +50787,9 @@ type ProblemDetails struct {
 	// A refused User deletion (ADR 0050): the live Workspaces the User is the only Owner of, each handed
 	// over or deleted first; empty when the refusal is another rule's.
 	Workspaces []SoleOwnedWorkspace `json:"workspaces"`
+	// The Key rotation whose overlap refused a new one (a 409, ADR 0344): when it started and until when
+	// its previous key is accepted.
+	KeyRotation OptKeyRotationRefusal `json:"keyRotation"`
 	// The versions of the API this instance serves, oldest first, sent only by `unknown_api_version` (ADR
 	// 0222): what the client can name in `Sphericon-Version` instead.
 	ServedVersions []APIVersion `json:"servedVersions"`
@@ -50722,6 +50860,11 @@ func (s *ProblemDetails) GetWorkspaces() []SoleOwnedWorkspace {
 	return s.Workspaces
 }
 
+// GetKeyRotation returns the value of KeyRotation.
+func (s *ProblemDetails) GetKeyRotation() OptKeyRotationRefusal {
+	return s.KeyRotation
+}
+
 // GetServedVersions returns the value of ServedVersions.
 func (s *ProblemDetails) GetServedVersions() []APIVersion {
 	return s.ServedVersions
@@ -50790,6 +50933,11 @@ func (s *ProblemDetails) SetUsedBy(val []UsedBy) {
 // SetWorkspaces sets the value of Workspaces.
 func (s *ProblemDetails) SetWorkspaces(val []SoleOwnedWorkspace) {
 	s.Workspaces = val
+}
+
+// SetKeyRotation sets the value of KeyRotation.
+func (s *ProblemDetails) SetKeyRotation(val OptKeyRotationRefusal) {
+	s.KeyRotation = val
 }
 
 // SetServedVersions sets the value of ServedVersions.

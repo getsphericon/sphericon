@@ -146,11 +146,12 @@ import type {
   EventImportProgress,
   EventImportSettings,
   EventsCreateHeaders,
+  IntegrationKeyRotation,
+  IntegrationKeyRotationsCreateHeaders,
   IntegrationList,
   IntegrationResource,
   IntegrationsCreateHeaders,
   IntegrationsListParams,
-  IntegrationsRegenerateKeyHeaders,
   IntegrationsUpdateHeaders,
   IssueTelegramStartLinkInput,
   LiftUnsubscribeResult,
@@ -5623,40 +5624,40 @@ export const integrationsDelete = async (integrationId: string, options?: Reques
 
 
 
-export type integrationsRegenerateKeyResponse200 = {
-  data: IntegrationResource
-  status: 200
+export type integrationKeyRotationsCreateResponse201 = {
+  data: IntegrationKeyRotation
+  status: 201
 }
 
-export type integrationsRegenerateKeyResponseDefault = {
+export type integrationKeyRotationsCreateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 201>
 }
 
-export type integrationsRegenerateKeyResponseSuccess = (integrationsRegenerateKeyResponse200) & {
+export type integrationKeyRotationsCreateResponseSuccess = (integrationKeyRotationsCreateResponse201) & {
   headers: Headers;
 };
-export type integrationsRegenerateKeyResponseError = (integrationsRegenerateKeyResponseDefault) & {
+export type integrationKeyRotationsCreateResponseError = (integrationKeyRotationsCreateResponseDefault) & {
   headers: Headers;
 };
 
-export type integrationsRegenerateKeyResponse = (integrationsRegenerateKeyResponseSuccess | integrationsRegenerateKeyResponseError)
+export type integrationKeyRotationsCreateResponse = (integrationKeyRotationsCreateResponseSuccess | integrationKeyRotationsCreateResponseError)
 
-export const getIntegrationsRegenerateKeyUrl = (integrationId: string,) => {
-
-
+export const getIntegrationKeyRotationsCreateUrl = (integrationId: string,) => {
 
 
-  return `${externalConfig.baseUrl}/integrations/${encodeURIComponent(String(integrationId))}/regenerate-key`
+
+
+  return `${externalConfig.baseUrl}/integrations/${encodeURIComponent(String(integrationId))}/key-rotations`
 }
 
 /**
- * Replace the Integration's hook key: the old hook URL stops working at once and the new one must be pasted into the provider; a hook URL registered at the Provider follows it (the Provider's refusal is a 400); a deleted integration answers 404. Needs a person: hidden from MCP.
+ * Replace the Integration's hook key. The new key takes over at once; the previous hook URL keeps accepting callbacks for 24 hours, so the new one can be pasted into the provider meanwhile. A hook URL registered at the Provider follows the new key at once (the Provider's refusal is a 400). A rotation during an overlap is refused with 409, whose body names when that rotation started and until when its previous key works; a deleted integration answers 404. Needs a person: hidden from MCP.
  */
-export const integrationsRegenerateKey = async (integrationId: string,
-    headers?: IntegrationsRegenerateKeyHeaders, options?: RequestInit): Promise<integrationsRegenerateKeyResponse> => {
+export const integrationKeyRotationsCreate = async (integrationId: string,
+    headers?: IntegrationKeyRotationsCreateHeaders, options?: RequestInit): Promise<integrationKeyRotationsCreateResponse> => {
 
-  const res = await fetch(getIntegrationsRegenerateKeyUrl(integrationId),
+  const res = await fetch(getIntegrationKeyRotationsCreateUrl(integrationId),
   {
     ...options,
     method: 'POST',
@@ -5668,8 +5669,8 @@ export const integrationsRegenerateKey = async (integrationId: string,
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: integrationsRegenerateKeyResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as integrationsRegenerateKeyResponse
+  const data: integrationKeyRotationsCreateResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as integrationKeyRotationsCreateResponse
 }
 
 

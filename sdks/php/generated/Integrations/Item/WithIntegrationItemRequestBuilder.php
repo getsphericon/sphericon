@@ -8,7 +8,7 @@ use Microsoft\Kiota\Abstractions\BaseRequestBuilder;
 use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
-use Sphericon\Generated\Integrations\Item\RegenerateKey\RegenerateKeyRequestBuilder;
+use Sphericon\Generated\Integrations\Item\KeyRotations\KeyRotationsRequestBuilder;
 use Sphericon\Generated\Models\IntegrationResource;
 use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\UpdateIntegrationInput;
@@ -19,10 +19,10 @@ use Sphericon\Generated\Models\UpdateIntegrationInput;
 class WithIntegrationItemRequestBuilder extends BaseRequestBuilder 
 {
     /**
-     * The regenerateKey property
+     * The keyRotations property
     */
-    public function regenerateKey(): RegenerateKeyRequestBuilder {
-        return new RegenerateKeyRequestBuilder($this->pathParameters, $this->requestAdapter);
+    public function keyRotations(): KeyRotationsRequestBuilder {
+        return new KeyRotationsRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**

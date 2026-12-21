@@ -257,16 +257,16 @@ var (
 	rn115AllowedHeaders = map[string]string{
 		"POST": "Content-Type,X-Bootstrap-Token",
 	}
-	rn117AllowedHeaders = map[string]string{
+	rn120AllowedHeaders = map[string]string{
 		"GET":  "Authorization",
 		"POST": "Authorization,Content-Type,Idempotency-Key",
 	}
-	rn119AllowedHeaders = map[string]string{
+	rn118AllowedHeaders = map[string]string{
 		"DELETE": "Authorization",
 		"GET":    "Authorization",
 		"PATCH":  "Authorization,Content-Type,If-Match",
 	}
-	rn120AllowedHeaders = map[string]string{
+	rn119AllowedHeaders = map[string]string{
 		"POST": "Authorization,Idempotency-Key",
 	}
 	rn121AllowedHeaders = map[string]string{
@@ -3109,7 +3109,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						default:
 							s.notAllowed(w, r, notAllowedParams{
 								allowedMethods: "GET,POST",
-								allowedHeaders: rn117AllowedHeaders,
+								allowedHeaders: rn120AllowedHeaders,
 								acceptPost:     "application/json",
 								acceptPatch:    "",
 							})
@@ -3152,7 +3152,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "DELETE,GET,PATCH",
-									allowedHeaders: rn119AllowedHeaders,
+									allowedHeaders: rn118AllowedHeaders,
 									acceptPost:     "",
 									acceptPatch:    "application/merge-patch+json",
 								})
@@ -3161,9 +3161,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							return
 						}
 						switch elem[0] {
-						case '/': // Prefix: "/regenerate-key"
+						case '/': // Prefix: "/key-rotations"
 
-							if l := len("/regenerate-key"); len(elem) >= l && elem[0:l] == "/regenerate-key" {
+							if l := len("/key-rotations"); len(elem) >= l && elem[0:l] == "/key-rotations" {
 								elem = elem[l:]
 							} else {
 								break
@@ -3173,13 +3173,13 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								// Leaf node.
 								switch r.Method {
 								case "POST":
-									s.handleIntegrationsRegenerateKeyRequest([1]string{
+									s.handleIntegrationKeyRotationsCreateRequest([1]string{
 										args[0],
 									}, elemIsEscaped, w, r)
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "POST",
-										allowedHeaders: rn120AllowedHeaders,
+										allowedHeaders: rn119AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -7974,9 +7974,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							}
 						}
 						switch elem[0] {
-						case '/': // Prefix: "/regenerate-key"
+						case '/': // Prefix: "/key-rotations"
 
-							if l := len("/regenerate-key"); len(elem) >= l && elem[0:l] == "/regenerate-key" {
+							if l := len("/key-rotations"); len(elem) >= l && elem[0:l] == "/key-rotations" {
 								elem = elem[l:]
 							} else {
 								break
@@ -7986,11 +7986,11 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								// Leaf node.
 								switch method {
 								case "POST":
-									r.name = IntegrationsRegenerateKeyOperation
+									r.name = IntegrationKeyRotationsCreateOperation
 									r.summary = ""
-									r.operationID = "Integrations_regenerateKey"
+									r.operationID = "IntegrationKeyRotations_create"
 									r.operationGroup = ""
-									r.pathPattern = "/integrations/{integrationId}/regenerate-key"
+									r.pathPattern = "/integrations/{integrationId}/key-rotations"
 									r.args = args
 									r.count = 1
 									return r, true

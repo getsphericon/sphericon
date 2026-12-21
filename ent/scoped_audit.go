@@ -743,21 +743,25 @@ var auditSensitiveIntegration = map[string]bool{
 	"config_encrypted":           true,
 	"inbound_settings_encrypted": true,
 	"ingest_key":                 true,
+	"previous_ingest_key":        true,
 }
 
 // auditFields maps every audited field of the Integration to its value.
 func (e *Integration) auditFields() map[string]any {
 	return map[string]any{
-		"discarded_at":               derefAudit(e.DiscardedAt),
-		"name":                       e.Name,
-		"channel":                    e.Channel,
-		"config_encrypted":           e.ConfigEncrypted,
-		"connection_id":              derefAudit(e.ConnectionID),
-		"inbound_adapter":            derefAudit(e.InboundAdapter),
-		"inbound_settings_encrypted": e.InboundSettingsEncrypted,
-		"ingest_key":                 e.IngestKey,
-		"enabled":                    e.Enabled,
-		"is_default":                 e.IsDefault,
+		"discarded_at":                   derefAudit(e.DiscardedAt),
+		"name":                           e.Name,
+		"channel":                        e.Channel,
+		"config_encrypted":               e.ConfigEncrypted,
+		"connection_id":                  derefAudit(e.ConnectionID),
+		"inbound_adapter":                derefAudit(e.InboundAdapter),
+		"inbound_settings_encrypted":     e.InboundSettingsEncrypted,
+		"ingest_key":                     e.IngestKey,
+		"previous_ingest_key":            derefAudit(e.PreviousIngestKey),
+		"key_rotated_at":                 derefAudit(e.KeyRotatedAt),
+		"previous_ingest_key_expires_at": derefAudit(e.PreviousIngestKeyExpiresAt),
+		"enabled":                        e.Enabled,
+		"is_default":                     e.IsDefault,
 	}
 }
 

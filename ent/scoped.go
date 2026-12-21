@@ -56020,6 +56020,60 @@ func (x *IntegrationScopedCreate) SetIngestKey(v string) *IntegrationScopedCreat
 
 const RoleOf_IntegrationScopedCreate_SetIngestKey = RoleStep
 
+// SetPreviousIngestKey sets the "previous_ingest_key" field.
+func (x *IntegrationScopedCreate) SetPreviousIngestKey(v string) *IntegrationScopedCreate {
+	x.set = append(x.set, func(b *IntegrationCreate) { b.SetPreviousIngestKey(v) })
+	return x
+}
+
+const RoleOf_IntegrationScopedCreate_SetPreviousIngestKey = RoleStep
+
+// SetNillablePreviousIngestKey sets the "previous_ingest_key" field if the given value is not nil.
+func (x *IntegrationScopedCreate) SetNillablePreviousIngestKey(v *string) *IntegrationScopedCreate {
+	if v != nil {
+		x.SetPreviousIngestKey(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationScopedCreate_SetNillablePreviousIngestKey = RoleStep
+
+// SetKeyRotatedAt sets the "key_rotated_at" field.
+func (x *IntegrationScopedCreate) SetKeyRotatedAt(v time.Time) *IntegrationScopedCreate {
+	x.set = append(x.set, func(b *IntegrationCreate) { b.SetKeyRotatedAt(v) })
+	return x
+}
+
+const RoleOf_IntegrationScopedCreate_SetKeyRotatedAt = RoleStep
+
+// SetNillableKeyRotatedAt sets the "key_rotated_at" field if the given value is not nil.
+func (x *IntegrationScopedCreate) SetNillableKeyRotatedAt(v *time.Time) *IntegrationScopedCreate {
+	if v != nil {
+		x.SetKeyRotatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationScopedCreate_SetNillableKeyRotatedAt = RoleStep
+
+// SetPreviousIngestKeyExpiresAt sets the "previous_ingest_key_expires_at" field.
+func (x *IntegrationScopedCreate) SetPreviousIngestKeyExpiresAt(v time.Time) *IntegrationScopedCreate {
+	x.set = append(x.set, func(b *IntegrationCreate) { b.SetPreviousIngestKeyExpiresAt(v) })
+	return x
+}
+
+const RoleOf_IntegrationScopedCreate_SetPreviousIngestKeyExpiresAt = RoleStep
+
+// SetNillablePreviousIngestKeyExpiresAt sets the "previous_ingest_key_expires_at" field if the given value is not nil.
+func (x *IntegrationScopedCreate) SetNillablePreviousIngestKeyExpiresAt(v *time.Time) *IntegrationScopedCreate {
+	if v != nil {
+		x.SetPreviousIngestKeyExpiresAt(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationScopedCreate_SetNillablePreviousIngestKeyExpiresAt = RoleStep
+
 // SetEnabled sets the "enabled" field.
 func (x *IntegrationScopedCreate) SetEnabled(v bool) *IntegrationScopedCreate {
 	x.set = append(x.set, func(b *IntegrationCreate) { b.SetEnabled(v) })
@@ -56552,6 +56606,84 @@ func (x *IntegrationScopedUpdateOne) SetNillableIngestKey(v *string) *Integratio
 }
 
 const RoleOf_IntegrationScopedUpdateOne_SetNillableIngestKey = RoleStep
+
+// SetPreviousIngestKey sets the "previous_ingest_key" field.
+func (x *IntegrationScopedUpdateOne) SetPreviousIngestKey(v string) *IntegrationScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.SetPreviousIngestKey(v) })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdateOne_SetPreviousIngestKey = RoleStep
+
+// SetNillablePreviousIngestKey sets the "previous_ingest_key" field if the given value is not nil.
+func (x *IntegrationScopedUpdateOne) SetNillablePreviousIngestKey(v *string) *IntegrationScopedUpdateOne {
+	if v != nil {
+		x.SetPreviousIngestKey(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdateOne_SetNillablePreviousIngestKey = RoleStep
+
+// ClearPreviousIngestKey clears the value of the "previous_ingest_key" field.
+func (x *IntegrationScopedUpdateOne) ClearPreviousIngestKey() *IntegrationScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.ClearPreviousIngestKey() })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdateOne_ClearPreviousIngestKey = RoleStep
+
+// SetKeyRotatedAt sets the "key_rotated_at" field.
+func (x *IntegrationScopedUpdateOne) SetKeyRotatedAt(v time.Time) *IntegrationScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.SetKeyRotatedAt(v) })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdateOne_SetKeyRotatedAt = RoleStep
+
+// SetNillableKeyRotatedAt sets the "key_rotated_at" field if the given value is not nil.
+func (x *IntegrationScopedUpdateOne) SetNillableKeyRotatedAt(v *time.Time) *IntegrationScopedUpdateOne {
+	if v != nil {
+		x.SetKeyRotatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdateOne_SetNillableKeyRotatedAt = RoleStep
+
+// ClearKeyRotatedAt clears the value of the "key_rotated_at" field.
+func (x *IntegrationScopedUpdateOne) ClearKeyRotatedAt() *IntegrationScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.ClearKeyRotatedAt() })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdateOne_ClearKeyRotatedAt = RoleStep
+
+// SetPreviousIngestKeyExpiresAt sets the "previous_ingest_key_expires_at" field.
+func (x *IntegrationScopedUpdateOne) SetPreviousIngestKeyExpiresAt(v time.Time) *IntegrationScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.SetPreviousIngestKeyExpiresAt(v) })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdateOne_SetPreviousIngestKeyExpiresAt = RoleStep
+
+// SetNillablePreviousIngestKeyExpiresAt sets the "previous_ingest_key_expires_at" field if the given value is not nil.
+func (x *IntegrationScopedUpdateOne) SetNillablePreviousIngestKeyExpiresAt(v *time.Time) *IntegrationScopedUpdateOne {
+	if v != nil {
+		x.SetPreviousIngestKeyExpiresAt(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdateOne_SetNillablePreviousIngestKeyExpiresAt = RoleStep
+
+// ClearPreviousIngestKeyExpiresAt clears the value of the "previous_ingest_key_expires_at" field.
+func (x *IntegrationScopedUpdateOne) ClearPreviousIngestKeyExpiresAt() *IntegrationScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.ClearPreviousIngestKeyExpiresAt() })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdateOne_ClearPreviousIngestKeyExpiresAt = RoleStep
 
 // SetEnabled sets the "enabled" field.
 func (x *IntegrationScopedUpdateOne) SetEnabled(v bool) *IntegrationScopedUpdateOne {
@@ -57101,6 +57233,84 @@ func (x *IntegrationScopedUpdate) SetNillableIngestKey(v *string) *IntegrationSc
 }
 
 const RoleOf_IntegrationScopedUpdate_SetNillableIngestKey = RoleStep
+
+// SetPreviousIngestKey sets the "previous_ingest_key" field.
+func (x *IntegrationScopedUpdate) SetPreviousIngestKey(v string) *IntegrationScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationUpdate) { b.SetPreviousIngestKey(v) })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdate_SetPreviousIngestKey = RoleStep
+
+// SetNillablePreviousIngestKey sets the "previous_ingest_key" field if the given value is not nil.
+func (x *IntegrationScopedUpdate) SetNillablePreviousIngestKey(v *string) *IntegrationScopedUpdate {
+	if v != nil {
+		x.SetPreviousIngestKey(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdate_SetNillablePreviousIngestKey = RoleStep
+
+// ClearPreviousIngestKey clears the value of the "previous_ingest_key" field.
+func (x *IntegrationScopedUpdate) ClearPreviousIngestKey() *IntegrationScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationUpdate) { b.ClearPreviousIngestKey() })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdate_ClearPreviousIngestKey = RoleStep
+
+// SetKeyRotatedAt sets the "key_rotated_at" field.
+func (x *IntegrationScopedUpdate) SetKeyRotatedAt(v time.Time) *IntegrationScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationUpdate) { b.SetKeyRotatedAt(v) })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdate_SetKeyRotatedAt = RoleStep
+
+// SetNillableKeyRotatedAt sets the "key_rotated_at" field if the given value is not nil.
+func (x *IntegrationScopedUpdate) SetNillableKeyRotatedAt(v *time.Time) *IntegrationScopedUpdate {
+	if v != nil {
+		x.SetKeyRotatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdate_SetNillableKeyRotatedAt = RoleStep
+
+// ClearKeyRotatedAt clears the value of the "key_rotated_at" field.
+func (x *IntegrationScopedUpdate) ClearKeyRotatedAt() *IntegrationScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationUpdate) { b.ClearKeyRotatedAt() })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdate_ClearKeyRotatedAt = RoleStep
+
+// SetPreviousIngestKeyExpiresAt sets the "previous_ingest_key_expires_at" field.
+func (x *IntegrationScopedUpdate) SetPreviousIngestKeyExpiresAt(v time.Time) *IntegrationScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationUpdate) { b.SetPreviousIngestKeyExpiresAt(v) })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdate_SetPreviousIngestKeyExpiresAt = RoleStep
+
+// SetNillablePreviousIngestKeyExpiresAt sets the "previous_ingest_key_expires_at" field if the given value is not nil.
+func (x *IntegrationScopedUpdate) SetNillablePreviousIngestKeyExpiresAt(v *time.Time) *IntegrationScopedUpdate {
+	if v != nil {
+		x.SetPreviousIngestKeyExpiresAt(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdate_SetNillablePreviousIngestKeyExpiresAt = RoleStep
+
+// ClearPreviousIngestKeyExpiresAt clears the value of the "previous_ingest_key_expires_at" field.
+func (x *IntegrationScopedUpdate) ClearPreviousIngestKeyExpiresAt() *IntegrationScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationUpdate) { b.ClearPreviousIngestKeyExpiresAt() })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdate_ClearPreviousIngestKeyExpiresAt = RoleStep
 
 // SetEnabled sets the "enabled" field.
 func (x *IntegrationScopedUpdate) SetEnabled(v bool) *IntegrationScopedUpdate {

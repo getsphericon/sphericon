@@ -186,6 +186,66 @@ func (_u *IntegrationUpdate) SetNillableIngestKey(v *string) *IntegrationUpdate 
 	return _u
 }
 
+// SetPreviousIngestKey sets the "previous_ingest_key" field.
+func (_u *IntegrationUpdate) SetPreviousIngestKey(v string) *IntegrationUpdate {
+	_u.mutation.SetPreviousIngestKey(v)
+	return _u
+}
+
+// SetNillablePreviousIngestKey sets the "previous_ingest_key" field if the given value is not nil.
+func (_u *IntegrationUpdate) SetNillablePreviousIngestKey(v *string) *IntegrationUpdate {
+	if v != nil {
+		_u.SetPreviousIngestKey(*v)
+	}
+	return _u
+}
+
+// ClearPreviousIngestKey clears the value of the "previous_ingest_key" field.
+func (_u *IntegrationUpdate) ClearPreviousIngestKey() *IntegrationUpdate {
+	_u.mutation.ClearPreviousIngestKey()
+	return _u
+}
+
+// SetKeyRotatedAt sets the "key_rotated_at" field.
+func (_u *IntegrationUpdate) SetKeyRotatedAt(v time.Time) *IntegrationUpdate {
+	_u.mutation.SetKeyRotatedAt(v)
+	return _u
+}
+
+// SetNillableKeyRotatedAt sets the "key_rotated_at" field if the given value is not nil.
+func (_u *IntegrationUpdate) SetNillableKeyRotatedAt(v *time.Time) *IntegrationUpdate {
+	if v != nil {
+		_u.SetKeyRotatedAt(*v)
+	}
+	return _u
+}
+
+// ClearKeyRotatedAt clears the value of the "key_rotated_at" field.
+func (_u *IntegrationUpdate) ClearKeyRotatedAt() *IntegrationUpdate {
+	_u.mutation.ClearKeyRotatedAt()
+	return _u
+}
+
+// SetPreviousIngestKeyExpiresAt sets the "previous_ingest_key_expires_at" field.
+func (_u *IntegrationUpdate) SetPreviousIngestKeyExpiresAt(v time.Time) *IntegrationUpdate {
+	_u.mutation.SetPreviousIngestKeyExpiresAt(v)
+	return _u
+}
+
+// SetNillablePreviousIngestKeyExpiresAt sets the "previous_ingest_key_expires_at" field if the given value is not nil.
+func (_u *IntegrationUpdate) SetNillablePreviousIngestKeyExpiresAt(v *time.Time) *IntegrationUpdate {
+	if v != nil {
+		_u.SetPreviousIngestKeyExpiresAt(*v)
+	}
+	return _u
+}
+
+// ClearPreviousIngestKeyExpiresAt clears the value of the "previous_ingest_key_expires_at" field.
+func (_u *IntegrationUpdate) ClearPreviousIngestKeyExpiresAt() *IntegrationUpdate {
+	_u.mutation.ClearPreviousIngestKeyExpiresAt()
+	return _u
+}
+
 // SetEnabled sets the "enabled" field.
 func (_u *IntegrationUpdate) SetEnabled(v bool) *IntegrationUpdate {
 	_u.mutation.SetEnabled(v)
@@ -547,6 +607,24 @@ func (_u *IntegrationUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	}
 	if value, ok := _u.mutation.IngestKey(); ok {
 		_spec.SetField(integration.FieldIngestKey, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.PreviousIngestKey(); ok {
+		_spec.SetField(integration.FieldPreviousIngestKey, field.TypeString, value)
+	}
+	if _u.mutation.PreviousIngestKeyCleared() {
+		_spec.ClearField(integration.FieldPreviousIngestKey, field.TypeString)
+	}
+	if value, ok := _u.mutation.KeyRotatedAt(); ok {
+		_spec.SetField(integration.FieldKeyRotatedAt, field.TypeTime, value)
+	}
+	if _u.mutation.KeyRotatedAtCleared() {
+		_spec.ClearField(integration.FieldKeyRotatedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.PreviousIngestKeyExpiresAt(); ok {
+		_spec.SetField(integration.FieldPreviousIngestKeyExpiresAt, field.TypeTime, value)
+	}
+	if _u.mutation.PreviousIngestKeyExpiresAtCleared() {
+		_spec.ClearField(integration.FieldPreviousIngestKeyExpiresAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Enabled(); ok {
 		_spec.SetField(integration.FieldEnabled, field.TypeBool, value)
@@ -1008,6 +1086,66 @@ func (_u *IntegrationUpdateOne) SetNillableIngestKey(v *string) *IntegrationUpda
 	return _u
 }
 
+// SetPreviousIngestKey sets the "previous_ingest_key" field.
+func (_u *IntegrationUpdateOne) SetPreviousIngestKey(v string) *IntegrationUpdateOne {
+	_u.mutation.SetPreviousIngestKey(v)
+	return _u
+}
+
+// SetNillablePreviousIngestKey sets the "previous_ingest_key" field if the given value is not nil.
+func (_u *IntegrationUpdateOne) SetNillablePreviousIngestKey(v *string) *IntegrationUpdateOne {
+	if v != nil {
+		_u.SetPreviousIngestKey(*v)
+	}
+	return _u
+}
+
+// ClearPreviousIngestKey clears the value of the "previous_ingest_key" field.
+func (_u *IntegrationUpdateOne) ClearPreviousIngestKey() *IntegrationUpdateOne {
+	_u.mutation.ClearPreviousIngestKey()
+	return _u
+}
+
+// SetKeyRotatedAt sets the "key_rotated_at" field.
+func (_u *IntegrationUpdateOne) SetKeyRotatedAt(v time.Time) *IntegrationUpdateOne {
+	_u.mutation.SetKeyRotatedAt(v)
+	return _u
+}
+
+// SetNillableKeyRotatedAt sets the "key_rotated_at" field if the given value is not nil.
+func (_u *IntegrationUpdateOne) SetNillableKeyRotatedAt(v *time.Time) *IntegrationUpdateOne {
+	if v != nil {
+		_u.SetKeyRotatedAt(*v)
+	}
+	return _u
+}
+
+// ClearKeyRotatedAt clears the value of the "key_rotated_at" field.
+func (_u *IntegrationUpdateOne) ClearKeyRotatedAt() *IntegrationUpdateOne {
+	_u.mutation.ClearKeyRotatedAt()
+	return _u
+}
+
+// SetPreviousIngestKeyExpiresAt sets the "previous_ingest_key_expires_at" field.
+func (_u *IntegrationUpdateOne) SetPreviousIngestKeyExpiresAt(v time.Time) *IntegrationUpdateOne {
+	_u.mutation.SetPreviousIngestKeyExpiresAt(v)
+	return _u
+}
+
+// SetNillablePreviousIngestKeyExpiresAt sets the "previous_ingest_key_expires_at" field if the given value is not nil.
+func (_u *IntegrationUpdateOne) SetNillablePreviousIngestKeyExpiresAt(v *time.Time) *IntegrationUpdateOne {
+	if v != nil {
+		_u.SetPreviousIngestKeyExpiresAt(*v)
+	}
+	return _u
+}
+
+// ClearPreviousIngestKeyExpiresAt clears the value of the "previous_ingest_key_expires_at" field.
+func (_u *IntegrationUpdateOne) ClearPreviousIngestKeyExpiresAt() *IntegrationUpdateOne {
+	_u.mutation.ClearPreviousIngestKeyExpiresAt()
+	return _u
+}
+
 // SetEnabled sets the "enabled" field.
 func (_u *IntegrationUpdateOne) SetEnabled(v bool) *IntegrationUpdateOne {
 	_u.mutation.SetEnabled(v)
@@ -1399,6 +1537,24 @@ func (_u *IntegrationUpdateOne) sqlSave(ctx context.Context) (_node *Integration
 	}
 	if value, ok := _u.mutation.IngestKey(); ok {
 		_spec.SetField(integration.FieldIngestKey, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.PreviousIngestKey(); ok {
+		_spec.SetField(integration.FieldPreviousIngestKey, field.TypeString, value)
+	}
+	if _u.mutation.PreviousIngestKeyCleared() {
+		_spec.ClearField(integration.FieldPreviousIngestKey, field.TypeString)
+	}
+	if value, ok := _u.mutation.KeyRotatedAt(); ok {
+		_spec.SetField(integration.FieldKeyRotatedAt, field.TypeTime, value)
+	}
+	if _u.mutation.KeyRotatedAtCleared() {
+		_spec.ClearField(integration.FieldKeyRotatedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.PreviousIngestKeyExpiresAt(); ok {
+		_spec.SetField(integration.FieldPreviousIngestKeyExpiresAt, field.TypeTime, value)
+	}
+	if _u.mutation.PreviousIngestKeyExpiresAtCleared() {
+		_spec.ClearField(integration.FieldPreviousIngestKeyExpiresAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Enabled(); ok {
 		_spec.SetField(integration.FieldEnabled, field.TypeBool, value)

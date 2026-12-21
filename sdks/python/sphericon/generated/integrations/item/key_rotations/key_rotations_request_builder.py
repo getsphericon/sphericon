@@ -14,27 +14,27 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 from warnings import warn
 
 if TYPE_CHECKING:
-    from ....models.integration_resource import IntegrationResource
+    from ....models.integration_key_rotation import IntegrationKeyRotation
     from ....models.problem_details import ProblemDetails
 
-class RegenerateKeyRequestBuilder(BaseRequestBuilder):
+class KeyRotationsRequestBuilder(BaseRequestBuilder):
     """
-    Builds and executes requests for operations under /integrations/{integrationId}/regenerate-key
+    Builds and executes requests for operations under /integrations/{integrationId}/key-rotations
     """
     def __init__(self,request_adapter: RequestAdapter, path_parameters: Union[str, dict[str, Any]]) -> None:
         """
-        Instantiates a new RegenerateKeyRequestBuilder and sets the default values.
+        Instantiates a new KeyRotationsRequestBuilder and sets the default values.
         param path_parameters: The raw url or the url-template parameters for the request.
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/integrations/{integrationId}/regenerate-key", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/integrations/{integrationId}/key-rotations", path_parameters)
     
-    async def post(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[IntegrationResource]:
+    async def post(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[IntegrationKeyRotation]:
         """
-        Replace the Integration's hook key: the old hook URL stops working at once and the new one must be pasted into the provider; a hook URL registered at the Provider follows it (the Provider's refusal is a 400); a deleted integration answers 404. Needs a person: hidden from MCP.
+        Replace the Integration's hook key. The new key takes over at once; the previous hook URL keeps accepting callbacks for 24 hours, so the new one can be pasted into the provider meanwhile. A hook URL registered at the Provider follows the new key at once (the Provider's refusal is a 400). A rotation during an overlap is refused with 409, whose body names when that rotation started and until when its previous key works; a deleted integration answers 404. Needs a person: hidden from MCP.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: Optional[IntegrationResource]
+        Returns: Optional[IntegrationKeyRotation]
         """
         request_info = self.to_post_request_information(
             request_configuration
@@ -46,13 +46,13 @@ class RegenerateKeyRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        from ....models.integration_resource import IntegrationResource
+        from ....models.integration_key_rotation import IntegrationKeyRotation
 
-        return await self.request_adapter.send_async(request_info, IntegrationResource, error_mapping)
+        return await self.request_adapter.send_async(request_info, IntegrationKeyRotation, error_mapping)
     
     def to_post_request_information(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Replace the Integration's hook key: the old hook URL stops working at once and the new one must be pasted into the provider; a hook URL registered at the Provider follows it (the Provider's refusal is a 400); a deleted integration answers 404. Needs a person: hidden from MCP.
+        Replace the Integration's hook key. The new key takes over at once; the previous hook URL keeps accepting callbacks for 24 hours, so the new one can be pasted into the provider meanwhile. A hook URL registered at the Provider follows the new key at once (the Provider's refusal is a 400). A rotation during an overlap is refused with 409, whose body names when that rotation started and until when its previous key works; a deleted integration answers 404. Needs a person: hidden from MCP.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
@@ -61,18 +61,18 @@ class RegenerateKeyRequestBuilder(BaseRequestBuilder):
         request_info.headers.try_add("Accept", "application/json")
         return request_info
     
-    def with_url(self,raw_url: str) -> RegenerateKeyRequestBuilder:
+    def with_url(self,raw_url: str) -> KeyRotationsRequestBuilder:
         """
         Returns a request builder with the provided arbitrary URL. Using this method means any other path or query parameters are ignored.
         param raw_url: The raw URL to use for the request builder.
-        Returns: RegenerateKeyRequestBuilder
+        Returns: KeyRotationsRequestBuilder
         """
         if raw_url is None:
             raise TypeError("raw_url cannot be null.")
-        return RegenerateKeyRequestBuilder(self.request_adapter, raw_url)
+        return KeyRotationsRequestBuilder(self.request_adapter, raw_url)
     
     @dataclass
-    class RegenerateKeyRequestBuilderPostRequestConfiguration(RequestConfiguration[QueryParameters]):
+    class KeyRotationsRequestBuilderPostRequestConfiguration(RequestConfiguration[QueryParameters]):
         """
         Configuration for the request such as headers, query parameters, and middleware options.
         """
