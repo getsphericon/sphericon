@@ -72,71 +72,62 @@ func (h *Handlers) clearSegmentOn(ctx context.Context, ch channels.Channel, id e
 	return err
 }
 
-func (h *Handlers) EmailBroadcastsReview(ctx context.Context, params externalapi.EmailBroadcastsReviewParams) (externalapi.EmailBroadcastsReviewRes, error) {
+func (h *Handlers) EmailBroadcastsReview(ctx context.Context, params externalapi.EmailBroadcastsReviewParams) (*externalapi.BroadcastReview, error) {
 	return h.reviewOn(ctx, channels.Email, params.BroadcastID)
 }
 
-func (h *Handlers) EmailBroadcastsReport(ctx context.Context, params externalapi.EmailBroadcastsReportParams) (externalapi.EmailBroadcastsReportRes, error) {
+func (h *Handlers) EmailBroadcastsReport(ctx context.Context, params externalapi.EmailBroadcastsReportParams) (*externalapi.BroadcastReport, error) {
 	return h.reportOn(ctx, channels.Email, params.BroadcastID)
 }
 
-func (h *Handlers) EmailBroadcastsGetSegment(ctx context.Context, params externalapi.EmailBroadcastsGetSegmentParams) (externalapi.EmailBroadcastsGetSegmentRes, error) {
+func (h *Handlers) EmailBroadcastsGetSegment(ctx context.Context, params externalapi.EmailBroadcastsGetSegmentParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return h.getSegmentOn(ctx, channels.Email, params.BroadcastID)
 }
 
-func (h *Handlers) EmailBroadcastsSetSegment(ctx context.Context, req *externalapi.SetBroadcastSegmentInput, params externalapi.EmailBroadcastsSetSegmentParams) (externalapi.EmailBroadcastsSetSegmentRes, error) {
+func (h *Handlers) EmailBroadcastsSetSegment(ctx context.Context, req *externalapi.SetBroadcastSegmentInput, params externalapi.EmailBroadcastsSetSegmentParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return h.setSegmentOn(ctx, channels.Email, req, params.BroadcastID, params.IfMatch)
 }
 
-func (h *Handlers) EmailBroadcastsDeleteSegment(ctx context.Context, params externalapi.EmailBroadcastsDeleteSegmentParams) (externalapi.EmailBroadcastsDeleteSegmentRes, error) {
-	if err := h.clearSegmentOn(ctx, channels.Email, params.BroadcastID, params.IfMatch); err != nil {
-		return nil, err
-	}
-	return &externalapi.EmailBroadcastsDeleteSegmentNoContent{}, nil
+func (h *Handlers) EmailBroadcastsDeleteSegment(ctx context.Context, params externalapi.EmailBroadcastsDeleteSegmentParams) error {
+	return h.clearSegmentOn(ctx, channels.Email, params.BroadcastID, params.IfMatch)
 }
 
-func (h *Handlers) SMSBroadcastsReview(ctx context.Context, params externalapi.SMSBroadcastsReviewParams) (externalapi.SMSBroadcastsReviewRes, error) {
+func (h *Handlers) SMSBroadcastsReview(ctx context.Context, params externalapi.SMSBroadcastsReviewParams) (*externalapi.BroadcastReview, error) {
 	return h.reviewOn(ctx, channels.SMS, params.BroadcastID)
 }
 
-func (h *Handlers) SMSBroadcastsReport(ctx context.Context, params externalapi.SMSBroadcastsReportParams) (externalapi.SMSBroadcastsReportRes, error) {
+func (h *Handlers) SMSBroadcastsReport(ctx context.Context, params externalapi.SMSBroadcastsReportParams) (*externalapi.BroadcastReport, error) {
 	return h.reportOn(ctx, channels.SMS, params.BroadcastID)
 }
 
-func (h *Handlers) SMSBroadcastsGetSegment(ctx context.Context, params externalapi.SMSBroadcastsGetSegmentParams) (externalapi.SMSBroadcastsGetSegmentRes, error) {
+func (h *Handlers) SMSBroadcastsGetSegment(ctx context.Context, params externalapi.SMSBroadcastsGetSegmentParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return h.getSegmentOn(ctx, channels.SMS, params.BroadcastID)
 }
 
-func (h *Handlers) SMSBroadcastsSetSegment(ctx context.Context, req *externalapi.SetBroadcastSegmentInput, params externalapi.SMSBroadcastsSetSegmentParams) (externalapi.SMSBroadcastsSetSegmentRes, error) {
+func (h *Handlers) SMSBroadcastsSetSegment(ctx context.Context, req *externalapi.SetBroadcastSegmentInput, params externalapi.SMSBroadcastsSetSegmentParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return h.setSegmentOn(ctx, channels.SMS, req, params.BroadcastID, params.IfMatch)
 }
 
-func (h *Handlers) SMSBroadcastsDeleteSegment(ctx context.Context, params externalapi.SMSBroadcastsDeleteSegmentParams) (externalapi.SMSBroadcastsDeleteSegmentRes, error) {
-	if err := h.clearSegmentOn(ctx, channels.SMS, params.BroadcastID, params.IfMatch); err != nil {
-		return nil, err
-	}
-	return &externalapi.SMSBroadcastsDeleteSegmentNoContent{}, nil
+func (h *Handlers) SMSBroadcastsDeleteSegment(ctx context.Context, params externalapi.SMSBroadcastsDeleteSegmentParams) error {
+	return h.clearSegmentOn(ctx, channels.SMS, params.BroadcastID, params.IfMatch)
 }
 
-func (h *Handlers) TelegramBroadcastsReview(ctx context.Context, params externalapi.TelegramBroadcastsReviewParams) (externalapi.TelegramBroadcastsReviewRes, error) {
+func (h *Handlers) TelegramBroadcastsReview(ctx context.Context, params externalapi.TelegramBroadcastsReviewParams) (*externalapi.BroadcastReview, error) {
 	return h.reviewOn(ctx, channels.Telegram, params.BroadcastID)
 }
 
-func (h *Handlers) TelegramBroadcastsReport(ctx context.Context, params externalapi.TelegramBroadcastsReportParams) (externalapi.TelegramBroadcastsReportRes, error) {
+func (h *Handlers) TelegramBroadcastsReport(ctx context.Context, params externalapi.TelegramBroadcastsReportParams) (*externalapi.BroadcastReport, error) {
 	return h.reportOn(ctx, channels.Telegram, params.BroadcastID)
 }
 
-func (h *Handlers) TelegramBroadcastsGetSegment(ctx context.Context, params externalapi.TelegramBroadcastsGetSegmentParams) (externalapi.TelegramBroadcastsGetSegmentRes, error) {
+func (h *Handlers) TelegramBroadcastsGetSegment(ctx context.Context, params externalapi.TelegramBroadcastsGetSegmentParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return h.getSegmentOn(ctx, channels.Telegram, params.BroadcastID)
 }
 
-func (h *Handlers) TelegramBroadcastsSetSegment(ctx context.Context, req *externalapi.SetBroadcastSegmentInput, params externalapi.TelegramBroadcastsSetSegmentParams) (externalapi.TelegramBroadcastsSetSegmentRes, error) {
+func (h *Handlers) TelegramBroadcastsSetSegment(ctx context.Context, req *externalapi.SetBroadcastSegmentInput, params externalapi.TelegramBroadcastsSetSegmentParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return h.setSegmentOn(ctx, channels.Telegram, req, params.BroadcastID, params.IfMatch)
 }
 
-func (h *Handlers) TelegramBroadcastsDeleteSegment(ctx context.Context, params externalapi.TelegramBroadcastsDeleteSegmentParams) (externalapi.TelegramBroadcastsDeleteSegmentRes, error) {
-	if err := h.clearSegmentOn(ctx, channels.Telegram, params.BroadcastID, params.IfMatch); err != nil {
-		return nil, err
-	}
-	return &externalapi.TelegramBroadcastsDeleteSegmentNoContent{}, nil
+func (h *Handlers) TelegramBroadcastsDeleteSegment(ctx context.Context, params externalapi.TelegramBroadcastsDeleteSegmentParams) error {
+	return h.clearSegmentOn(ctx, channels.Telegram, params.BroadcastID, params.IfMatch)
 }
