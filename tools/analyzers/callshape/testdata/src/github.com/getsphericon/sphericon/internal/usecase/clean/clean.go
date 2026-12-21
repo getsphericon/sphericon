@@ -27,3 +27,15 @@ type Result struct {
 	ID    int64
 	Codes []string
 }
+
+type Recorder struct{}
+
+func NewRecorder() *Recorder { return &Recorder{} }
+
+func (*Recorder) Record(context.Context, *ent.Scoped, string) error { return nil }
+
+type Reader struct{}
+
+func NewReader() *Reader { return &Reader{} }
+
+func (Reader) Read(context.Context, *ent.Scoped) (Result, error) { return Result{}, nil }

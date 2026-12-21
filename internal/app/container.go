@@ -119,6 +119,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/engagement"
+	"github.com/getsphericon/sphericon/internal/domain/sending/preferenceactions"
 	"github.com/getsphericon/sphericon/internal/domain/sending/preferencerequests"
 	"github.com/getsphericon/sphericon/internal/domain/sending/privaterelayranges"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
@@ -1165,6 +1166,10 @@ var sendingPackage = do.Package(
 		return confirmationrequests.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*throttle.Attempts](i),
 			do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
+	do.Lazy(func(i do.Injector) (*preferenceactions.Module, error) {
+		return preferenceactions.New(do.MustInvoke[*integrations.Module](i), do.MustInvoke[*engagementtracking.Module](i),
+			do.MustInvoke[*preferencerequests.Module](i), do.MustInvoke[*confirmationrequests.Module](i), do.MustInvoke[*confirmations.Module](i), do.MustInvoke[*outboundmessages.Module](i)), nil
+	}),
 	do.Lazy(func(i do.Injector) (*providercatalog.Module, error) {
 		catalog := providercatalog.New(do.MustInvoke[providerexec.Executor](i))
 		cfg := do.MustInvoke[*config.Config](i)
@@ -1457,10 +1462,7 @@ var usecasePackage = do.Package(
 	do.Lazy(func(i do.Injector) (*unsubscriberecording.UseCase, error) {
 		return unsubscriberecording.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*automations.Module](i),
 			do.MustInvoke[*unsubscribes.Module](i), do.MustInvoke[*channelstop.Module](i), do.MustInvoke[*contactconsent.Module](i), do.MustInvoke[*topics.Module](i),
-			do.MustInvoke[*engagementtracking.Module](i),
-			do.MustInvoke[*contacts.Module](i), do.MustInvoke[*integrations.Module](i), do.MustInvoke[*preferencerequests.Module](i),
-			do.MustInvoke[*confirmations.Module](i), do.MustInvoke[*confirmationrequests.Module](i),
-			do.MustInvoke[*messagetoken.Tracker](i), do.MustInvoke[*workspaces.Module](i), do.MustInvoke[Clock](i)), nil
+			do.MustInvoke[*preferenceactions.Module](i), do.MustInvoke[*messagetoken.Tracker](i), do.MustInvoke[*workspaces.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*marketingarmingupgrade.UseCase, error) {
 		cfg := do.MustInvoke[*config.Config](i)
