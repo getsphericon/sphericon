@@ -108,7 +108,7 @@ test('without workspace:update the rules show and offer no change', async () => 
   const { screen } = await renderWithRouter(<SendingRulesSection workspace={workspace([])} />)
 
   await expect
-    .element(screen.getByText('SMS: Monday 8:00 AM–8:00 PM, Sunday 6:00 PM–12:00 AM'))
+    .element(screen.getByText('SMS: Monday 8:00 AM–8:00 PM and Sunday 6:00 PM–12:00 AM'))
     .toBeInTheDocument()
   await expect
     .element(screen.getByRole('button', { name: 'Edit frequency caps' }))
@@ -162,7 +162,9 @@ test('a window reads its days as runs of the same hours', async () => {
   await expect.element(screen.getByText('SMS: Every day around the clock')).toBeInTheDocument()
   await expect
     .element(
-      screen.getByText('SMS in Germany: Monday–Friday 8:00 AM–8:00 PM, Saturday 10:00 AM–6:00 PM'),
+      screen.getByText(
+        'SMS in Germany: Monday–Friday 8:00 AM–8:00 PM and Saturday 10:00 AM–6:00 PM',
+      ),
     )
     .toBeInTheDocument()
 })

@@ -125,7 +125,7 @@ function LinkIdentitySetting({ workspace }: { workspace: SiteWorkspaceResource }
   const { data } = useSuspenseQuery(
     getSiteWorkspacesGetLinkIdentitySuspenseQueryOptions(workspace.id),
   )
-  const hosts = data.linkIdentityHosts.join(', ')
+  const hosts = data.linkIdentityHosts
 
   return (
     <DataList labelWidth="max-content">

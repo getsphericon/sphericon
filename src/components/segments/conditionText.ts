@@ -21,6 +21,7 @@ import type {
   SegmentCondition,
   SegmentConditionNode,
 } from '../../generated/site-orval/models.ts'
+import { formatList } from '../../utils/list.ts'
 import { eventSubject } from './conditionSubjects.ts'
 
 // What conditionText writes with: the catalog, the words of an Event action (useEventActionLabel)
@@ -222,7 +223,10 @@ export function conditionText(words: ConditionWords, condition: SegmentCondition
             : t(($) => $.segments.conditionText.doesNotHaveTag, { name: entry.name })
         break
       case 'channelState': {
-        const states = entry.states.map((state) => t(($) => $.channelStates[state])).join(', ')
+        const states = formatList(
+          entry.states.map((state) => t(($) => $.channelStates[state])),
+          'disjunction',
+        )
         text = `${t(($) => $.conditions.channelStateFields[entry.channel])} ${t(($) => $.conditions.channelStateOperators[entry.operator])} ${states}`
         break
       }

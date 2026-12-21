@@ -18,6 +18,10 @@ export const numberFormat = builtOnce(
   (locale, options: Intl.NumberFormatOptions) => new Intl.NumberFormat(locale, options),
 )
 
+export const listFormat = builtOnce(
+  (locale, options: Intl.ListFormatOptions) => new Intl.ListFormat(locale, options),
+)
+
 export const durationFormat = builtOnce(
   (locale, options: Intl.DurationFormatOptions) => new Intl.DurationFormat(locale, options),
 )

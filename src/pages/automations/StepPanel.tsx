@@ -205,7 +205,7 @@ export function StepPanel({
           >
             {t(($) => $.automations.awaitedWarning.panel, {
               count: unpassed.length,
-              names: unpassed.join(', '),
+              names: unpassed,
             })}
           </Alert>
         )}

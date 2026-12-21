@@ -80,7 +80,7 @@ test('lists one row per Provider, a made-up one and a Built-in one', async () =>
   const screen = await renderList(manager)
 
   const row = screen.getByRole('row', { name: /Fixture Sender/ })
-  await expect.element(row.getByText('Email, SMS')).toBeVisible()
+  await expect.element(row.getByText('Email and SMS')).toBeVisible()
   await expect.element(row.getByText('1 paused')).toBeVisible()
   await expect.element(row.getByText('1 needs attention')).toBeVisible()
   expect(linkTarget(row.getByRole('link', { name: 'Fixture Sender' }).element())).toEqual({
@@ -111,7 +111,7 @@ test('a sender the server does not flag adds no attention, whatever else it says
   const screen = await renderList(manager)
 
   const row = screen.getByRole('row', { name: /Fixture Sender/ })
-  await expect.element(row.getByText('Email, SMS')).toBeVisible()
+  await expect.element(row.getByText('Email and SMS')).toBeVisible()
   await expect.element(row.getByText('needs attention')).not.toBeInTheDocument()
 })
 

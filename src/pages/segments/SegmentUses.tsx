@@ -11,7 +11,6 @@ import {
   getSiteSegmentUsesListSuspenseQueryOptions,
   getSiteSegmentUsesListQueryOptions,
 } from '../../generated/site-orval/site-segments/site-segments.ts'
-import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as automationReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
 import { Route as onsiteFormRoute } from '../../routes/workspaces/$workspaceId/onsite-forms/$onsiteFormId/index.tsx'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
@@ -105,7 +104,6 @@ export function SegmentSaveNotice({
   version: number
 }) {
   const { t } = useTranslation()
-  const { locale } = useFormat()
   // A failed read only hides the notice: the save is not blocked by it.
   const { data } = useQuery(getSiteSegmentUsesListQueryOptions(workspaceId, segmentId))
   const pinned = (data?.items ?? []).filter((use) => use.segmentVersion === version)
@@ -129,7 +127,7 @@ export function SegmentSaveNotice({
       {t(($) => $.segments.uses.notice, {
         count: pinned.length,
         version,
-        uses: new Intl.ListFormat(locale).format(uses),
+        uses,
       })}
     </Alert>
   )
