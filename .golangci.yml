@@ -374,9 +374,6 @@ linters:
         linters:
           - revive
         text: '^argument-limit:'
-        linters:
-          - revive
-        text: '^argument-limit:'
       - path: ^internal/domain/sending/integrations/[^/]+\.go$ # Convert under #3483.
         linters:
           - revive
