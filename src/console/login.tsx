@@ -11,7 +11,6 @@ import {
   Title,
 } from '@mantine/core'
 import { IconArrowLeft, IconShieldLock } from '@tabler/icons-react'
-import { useMutation } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -26,16 +25,19 @@ import { SaveForm } from '../forms/SaveForm.tsx'
 import { submitForm } from '../forms/submitForm.ts'
 import { useAppForm } from '../forms/useAppForm.ts'
 import {
-  staffSessionCreateMutation,
-  staffSessionSecondFactorCreateMutation,
-} from '../generated/staff/@tanstack/react-query.gen.ts'
+  StaffLoginInput as zStaffLoginInput,
+  StaffSecondFactorInput as zStaffSecondFactorInput,
+} from '../generated/staff-orval/forms.ts'
 import type {
   StaffEnrolment,
   StaffLoginInput,
   StaffLoginResult,
-} from '../generated/staff/types.gen.ts'
-import { zStaffLoginInput, zStaffSecondFactorInput } from '../generated/staff/zod.gen.ts'
-import { useResourceMutation } from '../hooks/useResourceMutation.ts'
+} from '../generated/staff-orval/models.ts'
+import {
+  useStaffSessionCreate,
+  useStaffSessionSecondFactorCreate,
+} from '../generated/staff-orval/staffmember-auth/staffmember-auth.ts'
+import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { Route as consoleHomeRoute } from '../routes/console/_authed/index.tsx'
 
 // What the password step granted: a code to enter, plus the secret to add to an
@@ -47,6 +49,8 @@ interface CodeStep {
 }
 
 export function ConsoleLoginPage() {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
 
   const form = useAppForm({
@@ -59,28 +63,31 @@ export function ConsoleLoginPage() {
   })
   const [step, setStep] = useState<CodeStep | null>(null)
   const [expired, setExpired] = useState(false)
-  const loginMutation = useResourceMutation({
-    mutation: staffSessionCreateMutation(),
-    form,
-    errorTitle: t(($) => $.console.login.errorTitle),
-    handleError: () => {
-      form.setFieldValue('password', '', { dontValidate: true })
-      return false
-    },
-    onDone: (result: StaffLoginResult) => {
-      form.setFieldValue('password', '', { dontValidate: true })
-      setExpired(false)
-      setStep({
-        challenge: result.challenge,
-        enrolment: result.enrolment,
-        expiresAt: performance.now() + result.challengeLifetimeSeconds * 1000,
-      })
+  const loginMutation = useStaffSessionCreate({
+    mutation: {
+      onSuccess: (result: StaffLoginResult) => {
+        form.setFieldValue('password', '', { dontValidate: true })
+        setExpired(false)
+        setStep({
+          challenge: result.challenge,
+          enrolment: result.enrolment,
+          expiresAt: performance.now() + result.challengeLifetimeSeconds * 1000,
+        })
+      },
+      onError: (error) => {
+        form.setFieldValue('password', '', { dontValidate: true })
+        actionFeedback.error(
+          error,
+          t(($) => $.console.login.errorTitle),
+          form,
+        )
+      },
     },
   })
 
   // The form's submit and its mutation name each other: a function declaration is hoisted.
   async function logIn(body: StaffLoginInput) {
-    await loginMutation.mutateAsync({ body })
+    await loginMutation.mutateAsync({ data: body })
   }
 
   if (step) {
@@ -159,11 +166,12 @@ function StaffCodeStep({
     },
   })
 
-  const secondStepMutation = useMutation({
-    ...staffSessionSecondFactorCreateMutation(),
-    onSuccess: async () => navigate({ to: consoleHomeRoute.to }),
-    onError: () => {
-      codeForm.setFieldValue('code', '', { dontValidate: true })
+  const secondStepMutation = useStaffSessionSecondFactorCreate({
+    mutation: {
+      onSuccess: async () => navigate({ to: consoleHomeRoute.to }),
+      onError: () => {
+        codeForm.setFieldValue('code', '', { dontValidate: true })
+      },
     },
   })
 
@@ -177,7 +185,7 @@ function StaffCodeStep({
 
   async function verify(code: string) {
     if (!secondStepMutation.isPending && /^\d{6}$/.test(code)) {
-      await secondStepMutation.mutateAsync({ body: { challenge: step.challenge, code } })
+      await secondStepMutation.mutateAsync({ data: { challenge: step.challenge, code } })
     }
   }
 

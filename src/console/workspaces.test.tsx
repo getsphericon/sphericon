@@ -1,13 +1,17 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
-import { StaffPermission } from '../generated/staff/types.gen.ts'
+import { StaffPermission } from '../generated/staff-orval/models.ts'
+import type {
+  StaffWorkspaceResource,
+  StaffSuspendInput,
+} from '../generated/staffee-orval/models.ts'
+import { getStaffWorkspacesListMockHandler } from '../generated/staffee-orval/staffmember-workspaces/staffmember-workspaces.msw.ts'
 import {
-  handleStaffWorkspacesList,
-  handleStaffWorkspacesSuspend,
-} from '../generated/staffee/msw.gen.ts'
-import type { StaffWorkspaceResource } from '../generated/staffee/types.gen.ts'
+  getStaffWorkspacesListUrl,
+  getStaffWorkspacesSuspendUrl,
+} from '../generated/staffee-orval/staffmember-workspaces/staffmember-workspaces.ts'
 import { Route as consoleWorkspaceRoute } from '../routes/console/_authed/_enterprise/workspaces.$workspaceId.tsx'
 import { Route as consoleWorkspacesRoute } from '../routes/console/_authed/_enterprise/workspaces.index.tsx'
 import { expectAccessible } from '../test/expectAccessible.ts'
@@ -22,7 +26,7 @@ import { ConsoleWorkspacesPage } from './workspaces.tsx'
 const HOME = routeMount(consoleWorkspacesRoute)
 
 beforeEach(() => {
-  worker.use(signedInStaff([StaffPermission.WORKSPACES_READ]))
+  worker.use(signedInStaff([StaffPermission.workspacesread]))
 })
 
 function workspace(over: Partial<StaffWorkspaceResource> = {}): StaffWorkspaceResource {
@@ -42,8 +46,8 @@ function workspace(over: Partial<StaffWorkspaceResource> = {}): StaffWorkspaceRe
 
 test('lists workspaces with their suspension state', async () => {
   worker.use(
-    handleStaffWorkspacesList({
-      body: page([
+    getStaffWorkspacesListMockHandler(
+      page([
         workspace(),
         workspace({
           id: '5',
@@ -55,7 +59,7 @@ test('lists workspaces with their suspension state', async () => {
           },
         }),
       ]),
-    }),
+    ),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacesPage />, HOME)
 
@@ -69,7 +73,7 @@ test('lists workspaces with their suspension state', async () => {
 test('searching sends the text to the API as id or name', async () => {
   const searches: (string | null)[] = []
   worker.use(
-    handleStaffWorkspacesList(({ request }) => {
+    http.get(getStaffWorkspacesListUrl(), ({ request }) => {
       searches.push(new URL(request.url).searchParams.get('search'))
       return HttpResponse.json(page([workspace()]))
     }),
@@ -83,12 +87,12 @@ test('searching sends the text to the API as id or name', async () => {
 
 test('a warned and an exempt workspace say so next to their state', async () => {
   worker.use(
-    handleStaffWorkspacesList({
-      body: page([
+    getStaffWorkspacesListMockHandler(
+      page([
         workspace({ id: '2', name: 'Globex', warned: true }),
         workspace({ id: '8', name: 'Kramerica', exempt: true }),
       ]),
-    }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<ConsoleWorkspacesPage />, HOME)
@@ -105,7 +109,7 @@ test('a warned and an exempt workspace say so next to their state', async () => 
 test('choosing a review state sends it to the API', async () => {
   const reviews: (string | null)[] = []
   worker.use(
-    handleStaffWorkspacesList(({ request }) => {
+    http.get(getStaffWorkspacesListUrl(), ({ request }) => {
       reviews.push(new URL(request.url).searchParams.get('review'))
       return HttpResponse.json(page([workspace()]))
     }),
@@ -120,8 +124,8 @@ test('choosing a review state sends it to the API', async () => {
 
 test('a listed workspace names each reason and when it last happened', async () => {
   worker.use(
-    handleStaffWorkspacesList({
-      body: page([
+    getStaffWorkspacesListMockHandler(
+      page([
         workspace({
           id: '2',
           name: 'Globex',
@@ -132,7 +136,7 @@ test('a listed workspace names each reason and when it last happened', async () 
         }),
         workspace({ id: '3', name: 'Initech' }),
       ]),
-    }),
+    ),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacesPage />, HOME)
 
@@ -149,7 +153,7 @@ test('a listed workspace names each reason and when it last happened', async () 
 test('choosing a reason filter sends it to the API', async () => {
   const reviews: (string | null)[] = []
   worker.use(
-    handleStaffWorkspacesList(({ request }) => {
+    http.get(getStaffWorkspacesListUrl(), ({ request }) => {
       reviews.push(new URL(request.url).searchParams.get('review'))
       return HttpResponse.json(page([workspace()]))
     }),
@@ -163,7 +167,7 @@ test('choosing a reason filter sends it to the API', async () => {
 })
 
 test('opening a row navigates to the workspace', async () => {
-  worker.use(handleStaffWorkspacesList({ body: page([workspace({ id: 'Seven007' })]) }))
+  worker.use(getStaffWorkspacesListMockHandler(page([workspace({ id: 'Seven007' })])))
   const { screen, router } = await renderWithRouter(<ConsoleWorkspacesPage />, HOME)
 
   await screen.getByText('Seven007', { exact: true }).click()
@@ -184,12 +188,15 @@ test('the row menu suspends the selected workspace after confirmation', async ()
   const suspended: unknown[] = []
   worker.use(
     signedInStaff(),
-    handleStaffWorkspacesList(() => HttpResponse.json(page([workspace(), record]))),
-    handleStaffWorkspacesSuspend(async ({ params, request }) => {
-      suspended.push({ id: params.workspaceId, body: await request.json() })
-      record = { ...selected, suspension }
-      return HttpResponse.json({ changed: true })
-    }),
+    http.get(getStaffWorkspacesListUrl(), () => HttpResponse.json(page([workspace(), record]))),
+    http.post<{ workspaceId: string }, StaffSuspendInput>(
+      getStaffWorkspacesSuspendUrl(':workspaceId'),
+      async ({ params, request }) => {
+        suspended.push({ id: params.workspaceId, body: await request.json() })
+        record = { ...selected, suspension }
+        return HttpResponse.json({ changed: true })
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacesPage />, HOME)
   const row = screen.getByRole('row', { name: /Hooli/ })
@@ -217,9 +224,9 @@ test('the row menu suspends the selected workspace after confirmation', async ()
 
 test('the row menu offers only the actions granted for the current Workspace state', async () => {
   worker.use(
-    signedInStaff([StaffPermission.WORKSPACES_READ, StaffPermission.WORKSPACE_SENDING_SUSPEND]),
-    handleStaffWorkspacesList({
-      body: page([
+    signedInStaff([StaffPermission.workspacesread, StaffPermission.workspace_sendingsuspend]),
+    getStaffWorkspacesListMockHandler(
+      page([
         workspace(),
         workspace({
           id: '5',
@@ -232,7 +239,7 @@ test('the row menu offers only the actions granted for the current Workspace sta
           },
         }),
       ]),
-    }),
+    ),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacesPage />, HOME)
   const acme = screen.getByRole('row', { name: /Acme/ })
@@ -260,7 +267,7 @@ test('the row menu offers only the actions granted for the current Workspace sta
 })
 
 test('a failed load shows the error', async () => {
-  worker.use(handleStaffWorkspacesList(() => problem(500, { detail: 'boom' })))
+  worker.use(http.get(getStaffWorkspacesListUrl(), () => problem(500, { detail: 'boom' })))
   const { screen } = await renderWithRouter(<ConsoleWorkspacesPage />, HOME)
 
   await expect.element(screen.getByText('boom')).toBeInTheDocument()

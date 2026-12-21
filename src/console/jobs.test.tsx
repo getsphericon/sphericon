@@ -1,18 +1,22 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 import { page } from 'vitest/browser'
 
-import { staffJobsListInfiniteOptions } from '../generated/staff/@tanstack/react-query.gen.ts'
+import { StaffJobState, StaffPermission } from '../generated/staff-orval/models.ts'
+import type { StaffJob } from '../generated/staff-orval/models.ts'
+import { getStaffMeGetUrl } from '../generated/staff-orval/staff-member/staff-member.ts'
+import { getStaffInstanceGetLicenseMockHandler } from '../generated/staff-orval/staffmember-instance/staffmember-instance.msw.ts'
 import {
-  handleStaffJobsCancel,
-  handleStaffJobsGet,
-  handleStaffJobsList,
-  handleStaffJobsRetry,
-  handleStaffInstanceGetLicense,
-  handleStaffMeGet,
-} from '../generated/staff/msw.gen.ts'
-import type { StaffJob } from '../generated/staff/types.gen.ts'
-import { StaffJobState, StaffPermission } from '../generated/staff/types.gen.ts'
+  getStaffJobsListMockHandler,
+  getStaffJobsGetMockHandler,
+} from '../generated/staff-orval/staffmember-jobs/staffmember-jobs.msw.ts'
+import {
+  getStaffJobsGetUrl,
+  getStaffJobsRetryUrl,
+  getStaffJobsCancelUrl,
+  getStaffJobsListUrl,
+  getStaffJobsListInfiniteQueryKey,
+} from '../generated/staff-orval/staffmember-jobs/staffmember-jobs.ts'
 import { Route } from '../routes/console/_authed/jobs.tsx'
 import { answerOf } from '../test/answers.ts'
 import { expectAccessible } from '../test/expectAccessible.ts'
@@ -30,7 +34,7 @@ const job: StaffJob = {
   id: testId(741),
   kind: 'release_check',
   queue: 'default',
-  state: StaffJobState.DISCARDED,
+  state: StaffJobState.discarded,
   attempt: 3,
   maxAttempts: 3,
   scheduledAt: '2026-12-09T00:00:00Z',
@@ -39,7 +43,7 @@ const job: StaffJob = {
 async function openJob(permissions: StaffPermission[]) {
   worker.use(
     signedInStaff(permissions),
-    handleStaffJobsList({ body: { items: [job], nextCursor: null } }),
+    getStaffJobsListMockHandler({ items: [job], nextCursor: null }),
   )
   const { screen } = await renderWithRouter(<ConsoleJobsPage />, routeMount(Route))
   await screen.getByRole('button', { name: job.id }).click()
@@ -47,8 +51,8 @@ async function openJob(permissions: StaffPermission[]) {
 }
 
 test('a job reader can inspect a job without its action controls', async () => {
-  worker.use(handleStaffJobsGet({ body: job }))
-  const detail = await openJob([StaffPermission.JOBS_READ])
+  worker.use(getStaffJobsGetMockHandler(job))
+  const detail = await openJob([StaffPermission.jobsread])
   await expect.element(detail.getByText(job.kind)).toBeInTheDocument()
   await expectAccessible()
   await expect.element(detail.getByRole('button', { name: 'Retry job' })).not.toBeInTheDocument()
@@ -58,13 +62,15 @@ test('a job reader can inspect a job without its action controls', async () => {
 test('a Staff member with retry receives the new job state after retrying', async () => {
   let state = job.state
   worker.use(
-    handleStaffJobsGet(() => HttpResponse.json({ ...job, state })),
-    handleStaffJobsRetry(() => {
-      state = StaffJobState.AVAILABLE
+    http.get<{ jobId: string }>(getStaffJobsGetUrl(':jobId'), () =>
+      HttpResponse.json({ ...job, state }),
+    ),
+    http.post<{ jobId: string }>(getStaffJobsRetryUrl(':jobId'), () => {
+      state = StaffJobState.available
       return new HttpResponse(null, { status: 204 })
     }),
   )
-  const detail = await openJob([StaffPermission.JOBS_READ, StaffPermission.JOBS_RETRY])
+  const detail = await openJob([StaffPermission.jobsread, StaffPermission.jobsretry])
   await detail.getByRole('button', { name: 'Retry job' }).click()
   await expect.element(detail.getByText('available')).toBeInTheDocument()
   await expect.element(detail.getByRole('button', { name: 'Cancel job' })).not.toBeInTheDocument()
@@ -73,13 +79,13 @@ test('a Staff member with retry receives the new job state after retrying', asyn
 test('a Staff member confirms a job cancellation before it is requested', async () => {
   const cancellations: string[] = []
   worker.use(
-    handleStaffJobsGet({ body: { ...job, state: StaffJobState.RUNNING } }),
-    handleStaffJobsCancel(({ request }) => {
+    getStaffJobsGetMockHandler({ ...job, state: StaffJobState.running }),
+    http.post<{ jobId: string }>(getStaffJobsCancelUrl(':jobId'), ({ request }) => {
       cancellations.push(requestTarget(request))
       return new HttpResponse(null, { status: 204 })
     }),
   )
-  const detail = await openJob([StaffPermission.JOBS_READ, StaffPermission.JOBS_CANCEL])
+  const detail = await openJob([StaffPermission.jobsread, StaffPermission.jobscancel])
   await detail.getByRole('button', { name: 'Cancel job' }).click()
   const confirmation = page.getByRole('dialog', { name: `Cancel job ${job.id}?` })
   const confirm = confirmation.getByRole('button', { name: 'Cancel job' })
@@ -92,9 +98,9 @@ test('a Staff member confirms a job cancellation before it is requested', async 
 test('the job list loads its second page with Load more and a click on a row opens its job', async () => {
   const nextJob = { ...job, id: testId(742), kind: 'telemetry_report' }
   worker.use(
-    signedInStaff([StaffPermission.JOBS_READ]),
-    handleStaffInstanceGetLicense({ body: staffLicense() }),
-    handleStaffJobsList(({ request }) => {
+    signedInStaff([StaffPermission.jobsread]),
+    getStaffInstanceGetLicenseMockHandler(staffLicense()),
+    http.get(getStaffJobsListUrl(), ({ request }) => {
       const cursor = new URL(request.url).searchParams.get('cursor')
       const pages = new Map([
         ['', { items: [job], nextCursor: 'next' }],
@@ -102,7 +108,7 @@ test('the job list loads its second page with Load more and a click on a row ope
       ])
       return HttpResponse.json(answerOf(pages, cursor))
     }),
-    handleStaffJobsGet(({ params }) =>
+    http.get<{ jobId: string }>(getStaffJobsGetUrl(':jobId'), ({ params }) =>
       HttpResponse.json(
         answerOf(
           new Map([
@@ -127,26 +133,24 @@ test('the job list loads its second page with Load more and a click on a row ope
 })
 
 // Each answer is built per request: a Response body is read once.
-const signedIn = () => HttpResponse.json(staffMe([StaffPermission.JOBS_READ]))
+const signedIn = () => HttpResponse.json(staffMe([StaffPermission.jobsread]))
 const jobsPage = () => HttpResponse.json({ items: [job], nextCursor: null })
 
 test('a Staff console whose session became invalid leads to the login on the next read', async () => {
   let session = signedIn
   let jobs = jobsPage
   worker.use(
-    handleStaffMeGet(() => session()),
-    handleStaffInstanceGetLicense({ body: staffLicense() }),
-    handleStaffJobsList(() => jobs()),
+    http.get(getStaffMeGetUrl(), () => session()),
+    getStaffInstanceGetLicenseMockHandler(staffLicense()),
+    http.get(getStaffJobsListUrl(), () => jobs()),
   )
   const { screen, router } = await renderApp('/console/jobs')
   await expect.element(screen.getByRole('button', { name: job.id })).toBeVisible()
   session = () => problem(401)
-  jobs = () => problem(401)
+  jobs = () => new HttpResponse('Unauthorized', { status: 401 })
   await readAgain()
   await expect.element(screen.getByRole('heading', { name: 'Staff sign in' })).toBeVisible()
   await expect
-    .poll(() =>
-      router.options.context.queryClient.getQueryData(staffJobsListInfiniteOptions().queryKey),
-    )
+    .poll(() => router.options.context.queryClient.getQueryData(getStaffJobsListInfiniteQueryKey()))
     .toBeUndefined()
 })

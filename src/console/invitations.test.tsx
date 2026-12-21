@@ -1,20 +1,31 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
+import type { PathParams } from 'msw'
 import { expect, test } from 'vitest'
 import { page } from 'vitest/browser'
 
+import { StaffPermission } from '../generated/staff-orval/models.ts'
+import type {
+  StaffInvitationInput,
+  StaffInvitationLinkInput,
+  StaffActivationStartInput,
+  StaffActivationConfirmInput,
+  StaffLoginInput,
+  StaffSecondFactorInput,
+} from '../generated/staff-orval/models.ts'
 import {
-  handleStaffActivationConfirmationCreate,
-  handleStaffActivationLookupCreate,
-  handleStaffActivationCreate,
-  handleStaffSessionCreate,
-  handleStaffSessionDelete,
-  handleStaffSessionSecondFactorCreate,
-  handleStaffInstanceGetLicense,
-  handleStaffInvitationsCreate,
-  handleStaffInvitationsList,
-  handleStaffMeGet,
-} from '../generated/staff/msw.gen.ts'
-import { StaffPermission } from '../generated/staff/types.gen.ts'
+  getStaffInvitationsListUrl,
+  getStaffInvitationsCreateUrl,
+} from '../generated/staff-orval/staff-invitations/staff-invitations.ts'
+import { getStaffMeGetUrl } from '../generated/staff-orval/staff-member/staff-member.ts'
+import {
+  getStaffActivationLookupCreateUrl,
+  getStaffActivationCreateUrl,
+  getStaffActivationConfirmationCreateUrl,
+  getStaffSessionDeleteUrl,
+  getStaffSessionCreateUrl,
+  getStaffSessionSecondFactorCreateUrl,
+} from '../generated/staff-orval/staffmember-auth/staffmember-auth.ts'
+import { getStaffInstanceGetLicenseMockHandler } from '../generated/staff-orval/staffmember-instance/staffmember-instance.msw.ts'
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { staffLicense, staffMe, testId, TIMESTAMPS } from '../test/payloads.ts'
 import { staffProblem as problem } from '../test/problem.ts'
@@ -23,7 +34,7 @@ import { renderApp } from '../test/renderWithRouter.tsx'
 import { worker } from '../test/worker.ts'
 
 const inviter = staffMe(
-  [StaffPermission.STAFF_INVITATIONS_READ, StaffPermission.STAFF_INVITATIONS_CREATE],
+  [StaffPermission.staff_invitationsread, StaffPermission.staff_invitationscreate],
   { email: 'staff-owner@example.com' },
 )
 const invitee = { id: testId(2), email: 'new-staff@example.com', permissions: [] }
@@ -50,42 +61,58 @@ function staffInvitationJourney() {
   const activationUrl = new URL(`/console/activate#${token}`, window.location.origin).href
 
   worker.use(
-    handleStaffMeGet(() => (staff ? HttpResponse.json(staff) : problem(401))),
-    handleStaffInstanceGetLicense({ body: staffLicense() }),
-    handleStaffInvitationsList(() => HttpResponse.json({ items: pending ? [invitation] : [] })),
-    handleStaffInvitationsCreate(async ({ request }) => {
-      issued.push(await request.json())
-      pending = true
-      return HttpResponse.json({ invitation, delivery: 'copy', activationUrl }, { status: 201 })
-    }),
-    handleStaffActivationLookupCreate(recording(inspected, { email: invitee.email })),
-    handleStaffActivationCreate(
+    http.get(getStaffMeGetUrl(), () => (staff ? HttpResponse.json(staff) : problem(401))),
+    getStaffInstanceGetLicenseMockHandler(staffLicense()),
+    http.get(getStaffInvitationsListUrl(), () =>
+      HttpResponse.json({ items: pending ? [invitation] : [] }),
+    ),
+    http.post<PathParams, StaffInvitationInput>(
+      getStaffInvitationsCreateUrl(),
+      async ({ request }) => {
+        issued.push(await request.json())
+        pending = true
+        return HttpResponse.json({ invitation, delivery: 'copy', activationUrl }, { status: 201 })
+      },
+    ),
+    http.post<PathParams, StaffInvitationLinkInput>(
+      getStaffActivationLookupCreateUrl(),
+      recording(inspected, { email: invitee.email }),
+    ),
+    http.post<PathParams, StaffActivationStartInput>(
+      getStaffActivationCreateUrl(),
       recording(started, {
         challenge: 'activate-staff',
         enrolment: { secret, uri: `otpauth://totp/Sphericon?secret=${secret}` },
       }),
     ),
-    handleStaffActivationConfirmationCreate(async ({ request }) => {
-      activated.push(await request.json())
-      staff = invitee
-      return HttpResponse.json(invitee)
-    }),
-    handleStaffSessionDelete(() => {
+    http.post<PathParams, StaffActivationConfirmInput>(
+      getStaffActivationConfirmationCreateUrl(),
+      async ({ request }) => {
+        activated.push(await request.json())
+        staff = invitee
+        return HttpResponse.json(invitee)
+      },
+    ),
+    http.delete(getStaffSessionDeleteUrl(), () => {
       staff = undefined
       return new HttpResponse(null, { status: 204 })
     }),
-    handleStaffSessionCreate(
+    http.post<PathParams, StaffLoginInput>(
+      getStaffSessionCreateUrl(),
       recording(signedIn, {
         outcome: 'challenge',
         challenge: 'staff-sign-in',
         challengeLifetimeSeconds: 300,
       }),
     ),
-    handleStaffSessionSecondFactorCreate(async ({ request }) => {
-      verified.push(await request.json())
-      staff = invitee
-      return HttpResponse.json(invitee)
-    }),
+    http.post<PathParams, StaffSecondFactorInput>(
+      getStaffSessionSecondFactorCreateUrl(),
+      async ({ request }) => {
+        verified.push(await request.json())
+        staff = invitee
+        return HttpResponse.json(invitee)
+      },
+    ),
   )
 
   return { issued, inspected, started, activated, signedIn, verified }

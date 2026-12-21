@@ -1,9 +1,12 @@
 import { EmptyState } from '@mantine/core'
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
-import { staffInstanceListAuditEntriesInfiniteOptions } from '../generated/staff/@tanstack/react-query.gen.ts'
-import { handleStaffInstanceListAuditEntries } from '../generated/staff/msw.gen.ts'
+import { getStaffInstanceListAuditEntriesMockHandler } from '../generated/staff-orval/staffmember-instance/staffmember-instance.msw.ts'
+import {
+  getStaffInstanceListAuditEntriesUrl,
+  getStaffInstanceListAuditEntriesInfiniteQueryOptions,
+} from '../generated/staff-orval/staffmember-instance/staffmember-instance.ts'
 import { answerOf } from '../test/answers.ts'
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { testId } from '../test/payloads.ts'
@@ -24,7 +27,7 @@ function entry(n: number) {
 function Table() {
   return (
     <CursorTable
-      options={staffInstanceListAuditEntriesInfiniteOptions({ query: { limit: 1 } })}
+      options={getStaffInstanceListAuditEntriesInfiniteQueryOptions({ limit: 1 })}
       loadMoreLabel="More entries"
       loadErrorTitle="Could not load"
       rowClick="none"
@@ -41,7 +44,7 @@ test('loads each next page beneath the rows shown until the last one', async () 
     ['a', () => HttpResponse.json({ items: [entry(2)] })],
   ])
   worker.use(
-    handleStaffInstanceListAuditEntries(({ request }) =>
+    http.get(getStaffInstanceListAuditEntriesUrl(), ({ request }) =>
       answerOf(pages, new URL(request.url).searchParams.get('cursor'))(),
     ),
   )
@@ -56,7 +59,7 @@ test('loads each next page beneath the rows shown until the last one', async () 
 })
 
 test('says so when the list is empty', async () => {
-  worker.use(handleStaffInstanceListAuditEntries({ body: { items: [], nextCursor: null } }))
+  worker.use(getStaffInstanceListAuditEntriesMockHandler({ items: [], nextCursor: null }))
   const screen = await renderWithProviders(<Table />)
 
   await expect.element(screen.getByText('Nothing here')).toBeInTheDocument()

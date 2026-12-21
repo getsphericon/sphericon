@@ -31,8 +31,6 @@ import type {
   SiteTransactionalEmailsListData,
 } from '../generated/site/types.gen.ts'
 import { zSiteTagsListQuery } from '../generated/site/zod.gen.ts'
-import { staffWorkspacesListOptions } from '../generated/staffee/@tanstack/react-query.gen.ts'
-import type { StaffWorkspacesListData } from '../generated/staffee/types.gen.ts'
 import { maxPageSize } from './bounds.ts'
 
 // The list queries of the paged lists, each built from its route's search: the route's loader
@@ -286,17 +284,6 @@ export const webhooksListQuery = (workspaceId: string, search: TextSearch) =>
   siteWebhooksListOptions({
     path: { workspaceId },
     query: { ...paging(search), ...searched(search) },
-  })
-
-export const staffWorkspacesListQuery = (
-  search: TextSearch & Filters<Pick<Query<StaffWorkspacesListData>, 'review'>>,
-) =>
-  staffWorkspacesListOptions({
-    query: {
-      ...paging(search, 25),
-      ...searched(search),
-      ...(search.review && { review: search.review }),
-    },
   })
 
 // The activity feed of the Workspace: the action, Broadcast and Automation it is filtered by, in the

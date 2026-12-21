@@ -7,10 +7,10 @@ import { useTranslation } from 'react-i18next'
 import { DataTable } from '../components/DataTable.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
 import { RowActionsMenu } from '../components/RowActionsMenu.tsx'
-import { staffWorkspacesClearHoldMutation } from '../generated/staffee/@tanstack/react-query.gen.ts'
-import type { StaffHold } from '../generated/staffee/types.gen.ts'
+import type { StaffHold } from '../generated/staffee-orval/models.ts'
+import { useStaffWorkspacesClearHold } from '../generated/staffee-orval/staffmember-workspaces/staffmember-workspaces.ts'
 import { useConfirmation } from '../hooks/useConfirmation.tsx'
-import { useResourceMutation } from '../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { formatDateTime } from './format.ts'
 import { HoldForm } from './HoldForm.tsx'
 import { useChangeNotice } from './useChangeNotice.ts'
@@ -27,6 +27,8 @@ export function HoldsCard({
   holds: StaffHold[]
   refreshQueryKey: QueryKey
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const [selected, setSelected] = useState<StaffHold | null>(null)
   const ask = useConfirmation()
@@ -35,10 +37,15 @@ export function HoldsCard({
     t(($) => $.console.workspace.holds.cleared),
     t(($) => $.console.workspace.holds.unchanged),
   )
-  const clearing = useResourceMutation({
-    mutation: staffWorkspacesClearHoldMutation(),
-    errorTitle: t(($) => $.console.workspace.holds.clearError),
-    onDone: cleared,
+  const clearing = useStaffWorkspacesClearHold({
+    mutation: {
+      onSuccess: cleared,
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.console.workspace.holds.clearError),
+        ),
+    },
   })
 
   function edit(hold: StaffHold | null) {
@@ -51,7 +58,7 @@ export function HoldsCard({
       title: t(($) => $.console.workspace.holds.clear),
       description: t(($) => $.console.workspace.holds.clearDescription, { key }),
       confirmLabel: t(($) => $.console.workspace.holds.clear),
-      onConfirm: () => clearing.mutate({ path: { workspaceId, holdKey: key } }),
+      onConfirm: () => clearing.mutate({ workspaceId, holdKey: key }),
     })
   }
 

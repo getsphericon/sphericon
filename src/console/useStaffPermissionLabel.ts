@@ -1,7 +1,7 @@
 import { camelCase } from 'es-toolkit'
 import { useTranslation } from 'react-i18next'
 
-import type { StaffPermission } from '../generated/staff/types.gen.ts'
+import type { StaffPermission } from '../generated/staff-orval/models.ts'
 import type { CodeKey } from '../utils/codeKey.ts'
 
 export function useStaffPermissionLabel() {

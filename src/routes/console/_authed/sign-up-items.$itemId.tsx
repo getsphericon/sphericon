@@ -9,12 +9,11 @@ export const Route = createFileRoute('/console/_authed/sign-up-items/$itemId')({
   // page, which shows it inline. The Staff client is imported here, as in the console's guard, so
   // it stays out of the app's entry chunk.
   loader: async ({ context, params }) => {
-    const { staffSignupItemsGetOptions, staffSignupItemsListVersionsOptions } =
-      await import('../../../generated/staff/@tanstack/react-query.gen.ts')
-    const path = { signupItemId: params.itemId }
+    const { getStaffSignupItemsGetQueryOptions, getStaffSignupItemsListVersionsQueryOptions } =
+      await import('../../../generated/staff-orval/staffmember-signup-items/staffmember-signup-items.ts')
     await Promise.all([
-      preload(context.queryClient, staffSignupItemsGetOptions({ path })),
-      preload(context.queryClient, staffSignupItemsListVersionsOptions({ path })),
+      preload(context.queryClient, getStaffSignupItemsGetQueryOptions(params.itemId)),
+      preload(context.queryClient, getStaffSignupItemsListVersionsQueryOptions(params.itemId)),
     ])
   },
   head: (context) =>

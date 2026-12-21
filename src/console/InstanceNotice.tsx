@@ -3,12 +3,12 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { ButtonLink } from '../components/RouterLink.tsx'
+import { StaffPermission } from '../generated/staff-orval/models.ts'
 import {
-  staffInstanceAcknowledgeNoticeMutation,
-  staffInstanceGetStateOptions,
-} from '../generated/staff/@tanstack/react-query.gen.ts'
-import { StaffPermission } from '../generated/staff/types.gen.ts'
-import { useResourceMutation } from '../hooks/useResourceMutation.ts'
+  getStaffInstanceGetStateQueryOptions,
+  useStaffInstanceAcknowledgeNotice,
+} from '../generated/staff-orval/staffmember-instance/staffmember-instance.ts'
+import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { Route as consoleInstanceRoute } from '../routes/console/_authed/instance.tsx'
 import { TelemetryReportActions } from './TelemetryReportActions.tsx'
 import { useStaffAccess } from './useStaffAccess.ts'
@@ -18,20 +18,27 @@ import { useStaffAccess } from './useStaffAccess.ts'
 // on every page of the console until acknowledged, and not at all while the environment keeps the
 // report off (the saas Mode, SPHERICON_DO_NOT_TRACK): nothing is sent, so there is nothing to tell.
 export function InstanceNotice() {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const can = useStaffAccess()
   const state = useQuery({
-    ...staffInstanceGetStateOptions(),
-    enabled: can(StaffPermission.INSTANCE_SETTINGS_READ),
+    ...getStaffInstanceGetStateQueryOptions(),
+    enabled: can(StaffPermission.instance_settingsread),
     retry: false,
   })
-  const acknowledge = useResourceMutation({
-    mutation: staffInstanceAcknowledgeNoticeMutation(),
-    errorTitle: t(($) => $.console.instance.notice.errorTitle),
+  const acknowledge = useStaffInstanceAcknowledgeNotice({
+    mutation: {
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.console.instance.notice.errorTitle),
+        ),
+    },
   })
   const data = state.data
 
-  if (!can(StaffPermission.INSTANCE_SETTINGS_READ) || !data || data.noticeAcknowledged) {
+  if (!can(StaffPermission.instance_settingsread) || !data || data.noticeAcknowledged) {
     return null
   }
   if (data.telemetry.locked && !data.telemetry.enabled) {
@@ -52,8 +59,8 @@ export function InstanceNotice() {
           <ButtonLink to={consoleInstanceRoute.to} variant="light">
             {t(($) => $.console.instance.notice.settings)}
           </ButtonLink>
-          {can(StaffPermission.INSTANCE_SETTINGS_WRITE) && (
-            <Button loading={acknowledge.isPending} onClick={() => acknowledge.mutate({})}>
+          {can(StaffPermission.instance_settingswrite) && (
+            <Button loading={acknowledge.isPending} onClick={() => acknowledge.mutate()}>
               {t(($) => $.console.instance.notice.acknowledge)}
             </Button>
           )}

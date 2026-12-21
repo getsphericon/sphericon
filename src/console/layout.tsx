@@ -14,9 +14,9 @@ import { useTranslation } from 'react-i18next'
 
 import { MenuItemLink, NavLinkLink } from '../components/RouterLink.tsx'
 import { STAFF_JOBS_URL } from '../generated/serverPages.ts'
-import { staffSessionDeleteMutation } from '../generated/staff/@tanstack/react-query.gen.ts'
-import { StaffPermission } from '../generated/staff/types.gen.ts'
-import { useResourceMutation } from '../hooks/useResourceMutation.ts'
+import { StaffPermission } from '../generated/staff-orval/models.ts'
+import { useStaffSessionDelete } from '../generated/staff-orval/staffmember-auth/staffmember-auth.ts'
+import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { DashboardShell } from '../layouts/DashboardShell.tsx'
 import { Route as consoleWorkspacesRoute } from '../routes/console/_authed/_enterprise/workspaces.index.tsx'
 import { Route as consoleAccountRoute } from '../routes/console/_authed/account.tsx'
@@ -37,7 +37,7 @@ function ConsoleNavbar() {
   const { t } = useTranslation()
   const { enterprise } = useRouteContext({ from: consoleAuthedRoute.id })
   const can = useStaffAccess()
-  const showWorkspaces = enterprise && can(StaffPermission.WORKSPACES_READ)
+  const showWorkspaces = enterprise && can(StaffPermission.workspacesread)
 
   return (
     <Stack gap={0}>
@@ -49,32 +49,32 @@ function ConsoleNavbar() {
           activeOptions={{ exact: true }}
         />
       )}
-      {(can(StaffPermission.SIGNUP_ITEMS_READ) || can(StaffPermission.SIGNUP_ITEMS_WRITE)) && (
+      {(can(StaffPermission.signup_itemsread) || can(StaffPermission.signup_itemswrite)) && (
         <NavLinkLink
           to={consoleSignupItemsRoute.to}
           label={t(($) => $.console.nav.signupItems)}
           leftSection={<resourceIcons.signupItem size={18} />}
         />
       )}
-      {(can(StaffPermission.INSTANCE_SETTINGS_READ) ||
-        can(StaffPermission.INSTANCE_SETTINGS_WRITE) ||
-        can(StaffPermission.INSTANCE_AUDIT_LOG_READ) ||
-        can(StaffPermission.INSTANCE_ACTIVITY_DESTINATION_WRITE)) && (
+      {(can(StaffPermission.instance_settingsread) ||
+        can(StaffPermission.instance_settingswrite) ||
+        can(StaffPermission.instance_audit_logread) ||
+        can(StaffPermission.instance_activity_destinationwrite)) && (
         <NavLinkLink
           to={consoleInstanceRoute.to}
           label={t(($) => $.console.nav.instance)}
           leftSection={<IconServer size={18} />}
         />
       )}
-      {(can(StaffPermission.STAFF_INVITATIONS_READ) ||
-        can(StaffPermission.STAFF_INVITATIONS_CREATE)) && (
+      {(can(StaffPermission.staff_invitationsread) ||
+        can(StaffPermission.staff_invitationscreate)) && (
         <NavLinkLink
           to={consoleInvitationsRoute.to}
           label={t(($) => $.console.invitations.title)}
           leftSection={<IconMailPlus size={18} />}
         />
       )}
-      {can(StaffPermission.STAFF_MEMBERS_READ) && (
+      {can(StaffPermission.staff_membersread) && (
         <NavLinkLink
           to={consoleMembersRoute.to}
           label={t(($) => $.console.members.title)}
@@ -93,12 +93,19 @@ function ConsoleNavbar() {
 }
 
 function StaffMenu() {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const { staff } = useRouteContext({ from: consoleAuthedRoute.id })
 
-  const logoutMutation = useResourceMutation({
-    mutation: staffSessionDeleteMutation(),
-    errorTitle: t(($) => $.console.menu.logoutErrorTitle),
+  const logoutMutation = useStaffSessionDelete({
+    mutation: {
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.console.menu.logoutErrorTitle),
+        ),
+    },
   })
 
   return (
@@ -118,7 +125,7 @@ function StaffMenu() {
         <MenuItemLink to={consoleAccountRoute.to} leftSection={<IconSettings size={16} />}>
           {t(($) => $.console.account.title)}
         </MenuItemLink>
-        <Menu.Item leftSection={<IconLogout size={16} />} onClick={() => logoutMutation.mutate({})}>
+        <Menu.Item leftSection={<IconLogout size={16} />} onClick={() => logoutMutation.mutate()}>
           {t(($) => $.console.menu.logout)}
         </Menu.Item>
       </Menu.Dropdown>
@@ -130,17 +137,17 @@ function ConsoleJobsLink() {
   const { t } = useTranslation()
   const can = useStaffAccess()
 
-  if (!can(StaffPermission.JOBS_READ)) {
+  if (!can(StaffPermission.jobsread)) {
     return null
   }
 
   const label = t(($) => $.console.nav.jobs)
   const icon = <IconStack2 size={18} />
   const riverAccess =
-    can(StaffPermission.JOBS_RETRY) &&
-    can(StaffPermission.JOBS_CANCEL) &&
-    can(StaffPermission.JOBS_DELETE) &&
-    can(StaffPermission.QUEUES_WRITE)
+    can(StaffPermission.jobsretry) &&
+    can(StaffPermission.jobscancel) &&
+    can(StaffPermission.jobsdelete) &&
+    can(StaffPermission.queueswrite)
 
   return riverAccess ? (
     <NavLink href={STAFF_JOBS_URL} label={label} leftSection={icon} />

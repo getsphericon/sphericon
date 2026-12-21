@@ -4,14 +4,14 @@ import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { StatCard } from '../components/StatCard.tsx'
-import { staffInstanceGetEmailFiguresOptions } from '../generated/staff/@tanstack/react-query.gen.ts'
+import { getStaffInstanceGetEmailFiguresQueryOptions } from '../generated/staff-orval/staffmember-instance/staffmember-instance.ts'
 
 // The email messages of the last 30 days, exact and read-only: those a provider accepted and those
 // that ended Unconfirmed, each a figure of its own. The Telemetry report sends no Unconfirmed
 // count (ADR 0032), so this is the only place it shows.
 export function EmailFiguresCard() {
   const { t } = useTranslation()
-  const figures = useSuspenseQuery(staffInstanceGetEmailFiguresOptions()).data
+  const figures = useSuspenseQuery(getStaffInstanceGetEmailFiguresQueryOptions()).data
   const titleId = useId()
 
   return (

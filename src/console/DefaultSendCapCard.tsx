@@ -1,11 +1,11 @@
 import { Alert, Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
+import type { StaffDefaultSendCap } from '../generated/staff-orval/models.ts'
 import {
-  staffInstanceClearDefaultSendCapMutation,
-  staffInstanceSetDefaultSendCapMutation,
-} from '../generated/staff/@tanstack/react-query.gen.ts'
-import type { StaffDefaultSendCap } from '../generated/staff/types.gen.ts'
+  getStaffInstanceClearDefaultSendCapMutationOptions,
+  getStaffInstanceSetDefaultSendCapMutationOptions,
+} from '../generated/staff-orval/staffmember-instance/staffmember-instance.ts'
 import { SendCapCard } from './SendCapCard.tsx'
 
 // The warning the Instance page shows while no default Send cap is set: every new Workspace then
@@ -58,10 +58,10 @@ export function DefaultSendCapCard({
         unchanged: t(($) => $.console.instance.defaultSendCap.unchanged),
         error: t(($) => $.console.instance.defaultSendCap.error),
       }}
-      save={staffInstanceSetDefaultSendCapMutation()}
-      saveVariables={(body) => ({ body })}
-      clear={staffInstanceClearDefaultSendCapMutation()}
-      clearVariables={{}}
+      save={getStaffInstanceSetDefaultSendCapMutationOptions()}
+      saveVariables={(data) => ({ data })}
+      clear={getStaffInstanceClearDefaultSendCapMutationOptions()}
+      clearVariables={undefined}
     />
   )
 }

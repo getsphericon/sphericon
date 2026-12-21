@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { CodeBlock } from '../components/CodeBlock.tsx'
-import { staffInstancePreviewTelemetryReportOptions } from '../generated/staff/@tanstack/react-query.gen.ts'
+import { getStaffInstancePreviewTelemetryReportQueryOptions } from '../generated/staff-orval/staffmember-instance/staffmember-instance.ts'
 
 // TelemetryReportActions lets a Staff member read what the Instance sends: a link to the schema
 // page (the Instance state names it, so it is right for every deployment) and a preview of the
@@ -14,7 +14,7 @@ export function TelemetryReportActions({ schemaUrl }: { schemaUrl: string }) {
   const { t } = useTranslation()
   const [opened, { open, close }] = useDisclosure(false)
   const report = useQuery({
-    ...staffInstancePreviewTelemetryReportOptions(),
+    ...getStaffInstancePreviewTelemetryReportQueryOptions(),
     enabled: opened,
     retry: false,
   })

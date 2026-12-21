@@ -1,10 +1,10 @@
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
 import { z } from 'zod'
 
-import { zStaffWorkspaceReview } from '../../../../generated/staffee/zod.gen.ts'
+import { staffWorkspacesListQuery } from '../../../../console/workspacesQuery.ts'
+import { StaffWorkspaceReview as zStaffWorkspaceReview } from '../../../../generated/staffee-orval/forms.ts'
 import { i18n } from '../../../../i18n.ts'
 import { listTextSearch, pagedSearch, PAGED_DEFAULTS } from '../../../../searchSchemas.ts'
-import { staffWorkspacesListQuery } from '../../../../utils/listQueries.ts'
 import { pageHead } from '../../../../utils/pageHead.ts'
 import { preload } from '../../../../utils/preload.ts'
 

@@ -1,20 +1,29 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 
-import { handleStaffInstanceGetLicense } from '../generated/staff/msw.gen.ts'
-import { StaffLicenseFeature, StaffPermission } from '../generated/staff/types.gen.ts'
+import { StaffLicenseFeature, StaffPermission } from '../generated/staff-orval/models.ts'
+import { getStaffInstanceGetLicenseMockHandler } from '../generated/staff-orval/staffmember-instance/staffmember-instance.msw.ts'
+import type {
+  StaffWorkspaceDetailResource,
+  StaffSuspendInput,
+  StaffSendCapInput,
+} from '../generated/staffee-orval/models.ts'
 import {
-  handleStaffWorkspaceAuditList,
-  handleStaffWorkspacesClearSendCap,
-  handleStaffWorkspacesExempt,
-  handleStaffWorkspacesGet,
-  handleStaffWorkspacesList,
-  handleStaffWorkspacesSetSendCap,
-  handleStaffWorkspacesSuspend,
-  handleStaffWorkspacesUnexempt,
-  handleStaffWorkspacesUnsuspend,
-} from '../generated/staffee/msw.gen.ts'
-import type { StaffWorkspaceDetailResource } from '../generated/staffee/types.gen.ts'
+  getStaffWorkspacesListMockHandler,
+  getStaffWorkspacesGetMockHandler,
+  getStaffWorkspaceAuditListMockHandler,
+  getStaffWorkspacesUnsuspendMockHandler,
+} from '../generated/staffee-orval/staffmember-workspaces/staffmember-workspaces.msw.ts'
+import {
+  getStaffWorkspaceAuditListUrl,
+  getStaffWorkspacesGetUrl,
+  getStaffWorkspacesSuspendUrl,
+  getStaffWorkspacesUnsuspendUrl,
+  getStaffWorkspacesSetSendCapUrl,
+  getStaffWorkspacesClearSendCapUrl,
+  getStaffWorkspacesExemptUrl,
+  getStaffWorkspacesUnexemptUrl,
+} from '../generated/staffee-orval/staffmember-workspaces/staffmember-workspaces.ts'
 import { Route as consoleWorkspaceRoute } from '../routes/console/_authed/_enterprise/workspaces.$workspaceId.tsx'
 import { answerOf } from '../test/answers.ts'
 import { expectAccessible } from '../test/expectAccessible.ts'
@@ -82,14 +91,10 @@ beforeEach(() => {
 
 test('a Workspace viewer sees oversight metadata without privileged controls', async () => {
   worker.use(
-    signedInStaff([StaffPermission.WORKSPACES_READ]),
-    handleStaffInstanceGetLicense({
-      body: staffLicense({ features: [StaffLicenseFeature.STAFF] }),
-    }),
-    handleStaffWorkspacesList({ body: page([]) }),
-    handleStaffWorkspacesGet({
-      body: { ...HOOLI, sendCap: { perDay: null, sentLast24h: 3 } },
-    }),
+    signedInStaff([StaffPermission.workspacesread]),
+    getStaffInstanceGetLicenseMockHandler(staffLicense({ features: [StaffLicenseFeature.staff] })),
+    getStaffWorkspacesListMockHandler(page([])),
+    getStaffWorkspacesGetMockHandler({ ...HOOLI, sendCap: { perDay: null, sentLast24h: 3 } }),
   )
 
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
@@ -148,9 +153,10 @@ test('lists the audit log with a staff member shown as Sphericon staff, and load
     ],
   ])
   worker.use(
-    handleStaffWorkspacesGet({ body: HOOLI }),
-    handleStaffWorkspaceAuditList(({ request }) =>
-      answerOf(pages, new URL(request.url).searchParams.get('cursor'))(),
+    getStaffWorkspacesGetMockHandler(HOOLI),
+    http.get<{ workspaceId: string }>(
+      getStaffWorkspaceAuditListUrl(':workspaceId'),
+      ({ request }) => answerOf(pages, new URL(request.url).searchParams.get('cursor'))(),
     ),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
@@ -168,25 +174,23 @@ test('lists the audit log with a staff member shown as Sphericon staff, and load
 
 test('a hold change in the audit log names the credential', async () => {
   worker.use(
-    handleStaffWorkspacesGet({ body: HOOLI }),
-    handleStaffWorkspaceAuditList({
-      body: {
-        nextCursor: null,
-        items: [
-          {
-            diff: null,
-            requestId: null,
-            ip: null,
-            userAgent: null,
-            credential: null,
-            id: testId(3),
-            occurredAt: '2026-02-01T00:00:00Z',
-            actor: { kind: 'service', id: testId(4), name: 'hold-service' },
-            action: 'hold.create',
-            target: { id: null, type: 'hold', name: 'review' },
-          },
-        ],
-      },
+    getStaffWorkspacesGetMockHandler(HOOLI),
+    getStaffWorkspaceAuditListMockHandler({
+      nextCursor: null,
+      items: [
+        {
+          diff: null,
+          requestId: null,
+          ip: null,
+          userAgent: null,
+          credential: null,
+          id: testId(3),
+          occurredAt: '2026-02-01T00:00:00Z',
+          actor: { kind: 'service', id: testId(4), name: 'hold-service' },
+          action: 'hold.create',
+          target: { id: null, type: 'hold', name: 'review' },
+        },
+      ],
     }),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
@@ -197,49 +201,47 @@ test('a hold change in the audit log names the credential', async () => {
 
 test('the audit log names a system actor and an API token by its name or its id', async () => {
   worker.use(
-    handleStaffWorkspacesGet({ body: HOOLI }),
-    handleStaffWorkspaceAuditList({
-      body: {
-        nextCursor: null,
-        items: [
-          {
-            diff: null,
-            requestId: null,
-            ip: null,
-            userAgent: null,
-            credential: null,
-            id: testId(5),
-            occurredAt: '2026-02-01T00:00:00Z',
-            actor: { id: null, name: null, kind: 'system' },
-            action: 'workspace.suspend',
-            target: { name: null, type: 'workspace', id: testId(1) },
-          },
-          {
-            diff: null,
-            requestId: null,
-            ip: null,
-            userAgent: null,
-            credential: null,
-            id: testId(4),
-            occurredAt: '2026-02-01T00:00:00Z',
-            actor: { name: null, kind: 'api_token', id: testId(7) },
-            action: 'tag.create',
-            target: { id: null, type: 'tag', name: 'vip' },
-          },
-          {
-            diff: null,
-            requestId: null,
-            ip: null,
-            userAgent: null,
-            credential: null,
-            id: testId(3),
-            occurredAt: '2026-02-01T00:00:00Z',
-            actor: { kind: 'api_token', id: testId(8), name: 'Zapier' },
-            action: 'tag.delete',
-            target: { id: null, name: null, type: 'tag' },
-          },
-        ],
-      },
+    getStaffWorkspacesGetMockHandler(HOOLI),
+    getStaffWorkspaceAuditListMockHandler({
+      nextCursor: null,
+      items: [
+        {
+          diff: null,
+          requestId: null,
+          ip: null,
+          userAgent: null,
+          credential: null,
+          id: testId(5),
+          occurredAt: '2026-02-01T00:00:00Z',
+          actor: { id: null, name: null, kind: 'system' },
+          action: 'workspace.suspend',
+          target: { name: null, type: 'workspace', id: testId(1) },
+        },
+        {
+          diff: null,
+          requestId: null,
+          ip: null,
+          userAgent: null,
+          credential: null,
+          id: testId(4),
+          occurredAt: '2026-02-01T00:00:00Z',
+          actor: { name: null, kind: 'api_token', id: testId(7) },
+          action: 'tag.create',
+          target: { id: null, type: 'tag', name: 'vip' },
+        },
+        {
+          diff: null,
+          requestId: null,
+          ip: null,
+          userAgent: null,
+          credential: null,
+          id: testId(3),
+          occurredAt: '2026-02-01T00:00:00Z',
+          actor: { kind: 'api_token', id: testId(8), name: 'Zapier' },
+          action: 'tag.delete',
+          target: { id: null, name: null, type: 'tag' },
+        },
+      ],
     }),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
@@ -256,49 +258,47 @@ test('the audit log names a system actor and an API token by its name or its id'
 // its client's self-declared name and host, a Personal token by its name.
 test('the audit log names the Agent connection or Personal token a User acted with', async () => {
   worker.use(
-    handleStaffWorkspacesGet({ body: HOOLI }),
-    handleStaffWorkspaceAuditList({
-      body: {
-        nextCursor: null,
-        items: [
-          {
-            diff: null,
-            requestId: null,
-            ip: null,
-            userAgent: null,
-            id: testId(6),
-            occurredAt: '2026-02-01T00:00:00Z',
-            actor: { kind: 'user', id: testId(9), name: 'Lena Park' },
-            credential: {
-              kind: 'agent_connection',
-              tokenId: testId(10),
-              tokenName: 'Example Agent',
-              clientName: 'Example Agent',
-              clientHost: 'agent.example',
-            },
-            action: 'tag.create',
-            target: { id: null, type: 'tag', name: 'vip' },
+    getStaffWorkspacesGetMockHandler(HOOLI),
+    getStaffWorkspaceAuditListMockHandler({
+      nextCursor: null,
+      items: [
+        {
+          diff: null,
+          requestId: null,
+          ip: null,
+          userAgent: null,
+          id: testId(6),
+          occurredAt: '2026-02-01T00:00:00Z',
+          actor: { kind: 'user', id: testId(9), name: 'Lena Park' },
+          credential: {
+            kind: 'agent_connection',
+            tokenId: testId(10),
+            tokenName: 'Example Agent',
+            clientName: 'Example Agent',
+            clientHost: 'agent.example',
           },
-          {
-            diff: null,
-            requestId: null,
-            ip: null,
-            userAgent: null,
-            id: testId(5),
-            occurredAt: '2026-02-01T00:00:00Z',
-            actor: { kind: 'user', id: testId(9), name: 'Lena Park' },
-            credential: {
-              kind: 'personal_token',
-              tokenId: testId(11),
-              tokenName: 'deploy script',
-              clientName: null,
-              clientHost: null,
-            },
-            action: 'tag.delete',
-            target: { id: null, type: 'tag', name: 'vip' },
+          action: 'tag.create',
+          target: { id: null, type: 'tag', name: 'vip' },
+        },
+        {
+          diff: null,
+          requestId: null,
+          ip: null,
+          userAgent: null,
+          id: testId(5),
+          occurredAt: '2026-02-01T00:00:00Z',
+          actor: { kind: 'user', id: testId(9), name: 'Lena Park' },
+          credential: {
+            kind: 'personal_token',
+            tokenId: testId(11),
+            tokenName: 'deploy script',
+            clientName: null,
+            clientHost: null,
           },
-        ],
-      },
+          action: 'tag.delete',
+          target: { id: null, type: 'tag', name: 'vip' },
+        },
+      ],
     }),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
@@ -311,11 +311,14 @@ test('the audit log names the Agent connection or Personal token a User acted wi
 test('an empty audit log says so when its tab is opened', async () => {
   const requests: string[] = []
   worker.use(
-    handleStaffWorkspacesGet({ body: HOOLI }),
-    handleStaffWorkspaceAuditList(({ params }) => {
-      requests.push(params.workspaceId)
-      return HttpResponse.json({ nextCursor: null, items: [] })
-    }),
+    getStaffWorkspacesGetMockHandler(HOOLI),
+    http.get<{ workspaceId: string }>(
+      getStaffWorkspaceAuditListUrl(':workspaceId'),
+      ({ params }) => {
+        requests.push(params.workspaceId)
+        return HttpResponse.json({ nextCursor: null, items: [] })
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
   await expect.element(screen.getByRole('tabpanel', { name: 'Overview' })).toBeVisible()
@@ -327,7 +330,7 @@ test('an empty audit log says so when its tab is opened', async () => {
 })
 
 test('shows the metadata and who suspended the workspace, and why', async () => {
-  worker.use(handleStaffWorkspacesGet({ body: HOOLI }))
+  worker.use(getStaffWorkspacesGetMockHandler(HOOLI))
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
 
   await expect.element(screen.getByRole('heading', { name: 'Hooli' })).toBeInTheDocument()
@@ -337,7 +340,7 @@ test('shows the metadata and who suspended the workspace, and why', async () => 
 })
 
 test('a workspace that is not suspended says so', async () => {
-  worker.use(handleStaffWorkspacesGet({ body: { ...HOOLI, suspension: null } }))
+  worker.use(getStaffWorkspacesGetMockHandler({ ...HOOLI, suspension: null }))
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
 
   await expect.element(screen.getByText('Sending is not suspended')).toBeInTheDocument()
@@ -345,11 +348,9 @@ test('a workspace that is not suspended says so', async () => {
 
 test('a non-staff actor shows its kind, not an id', async () => {
   worker.use(
-    handleStaffWorkspacesGet({
-      body: {
-        ...HOOLI,
-        suspension: { at: '2026-02-01T00:00:00Z', actor: { id: null, kind: 'cli' }, reason: null },
-      },
+    getStaffWorkspacesGetMockHandler({
+      ...HOOLI,
+      suspension: { at: '2026-02-01T00:00:00Z', actor: { id: null, kind: 'cli' }, reason: null },
     }),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
@@ -359,7 +360,11 @@ test('a non-staff actor shows its kind, not an id', async () => {
 })
 
 test('an unknown workspace shows the error', async () => {
-  worker.use(handleStaffWorkspacesGet(() => problem(404, { detail: 'workspace not found' })))
+  worker.use(
+    http.get<{ workspaceId: string }>(getStaffWorkspacesGetUrl(':workspaceId'), () =>
+      problem(404, { detail: 'workspace not found' }),
+    ),
+  )
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
 
   await expect.element(screen.getByText('workspace not found')).toBeInTheDocument()
@@ -367,16 +372,14 @@ test('an unknown workspace shows the error', async () => {
 
 test('shows the send volume and the rates with their counts per sending domain', async () => {
   worker.use(
-    handleStaffWorkspacesGet({
-      body: {
-        ...HOOLI,
-        deliverability: {
-          windowHours: 24,
-          volumeFloor: 1000,
-          complaintFloor: 1000,
-          sendVolume: 1308,
-          domains: [ABOVE_FLOOR],
-        },
+    getStaffWorkspacesGetMockHandler({
+      ...HOOLI,
+      deliverability: {
+        windowHours: 24,
+        volumeFloor: 1000,
+        complaintFloor: 1000,
+        sendVolume: 1308,
+        domains: [ABOVE_FLOOR],
       },
     }),
   )
@@ -394,16 +397,14 @@ test('shows the send volume and the rates with their counts per sending domain',
 
 test('a rate below its floor shows the notice and its counts, never a percentage', async () => {
   worker.use(
-    handleStaffWorkspacesGet({
-      body: {
-        ...HOOLI,
-        deliverability: {
-          windowHours: 24,
-          volumeFloor: 1000,
-          complaintFloor: 1000,
-          sendVolume: 8,
-          domains: [BELOW_FLOOR],
-        },
+    getStaffWorkspacesGetMockHandler({
+      ...HOOLI,
+      deliverability: {
+        windowHours: 24,
+        volumeFloor: 1000,
+        complaintFloor: 1000,
+        sendVolume: 8,
+        domains: [BELOW_FLOOR],
       },
     }),
   )
@@ -426,7 +427,7 @@ test('a rate below its floor shows the notice and its counts, never a percentage
 })
 
 test('a workspace with no sending domains says so', async () => {
-  worker.use(handleStaffWorkspacesGet({ body: HOOLI }))
+  worker.use(getStaffWorkspacesGetMockHandler(HOOLI))
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
   await screen.getByRole('tab', { name: 'Sending' }).click()
 
@@ -436,11 +437,14 @@ test('a workspace with no sending domains says so', async () => {
 test('suspending needs a reason, and sends it only after the confirm button', async () => {
   const suspended: unknown[] = []
   worker.use(
-    handleStaffWorkspacesGet({ body: { ...HOOLI, suspension: null } }),
-    handleStaffWorkspacesSuspend(async ({ request, params }) => {
-      suspended.push({ id: params.workspaceId, body: await request.json() })
-      return HttpResponse.json({ changed: true })
-    }),
+    getStaffWorkspacesGetMockHandler({ ...HOOLI, suspension: null }),
+    http.post<{ workspaceId: string }, StaffSuspendInput>(
+      getStaffWorkspacesSuspendUrl(':workspaceId'),
+      async ({ request, params }) => {
+        suspended.push({ id: params.workspaceId, body: await request.json() })
+        return HttpResponse.json({ changed: true })
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
 
@@ -461,11 +465,14 @@ test('suspending needs a reason, and sends it only after the confirm button', as
 test('lifting a suspension asks for confirmation first', async () => {
   const lifted: string[] = []
   worker.use(
-    handleStaffWorkspacesGet({ body: HOOLI }),
-    handleStaffWorkspacesUnsuspend(({ params }) => {
-      lifted.push(params.workspaceId)
-      return HttpResponse.json({ changed: true })
-    }),
+    getStaffWorkspacesGetMockHandler(HOOLI),
+    http.post<{ workspaceId: string }>(
+      getStaffWorkspacesUnsuspendUrl(':workspaceId'),
+      ({ params }) => {
+        lifted.push(params.workspaceId)
+        return HttpResponse.json({ changed: true })
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
 
@@ -483,8 +490,8 @@ test('lifting a suspension asks for confirmation first', async () => {
 
 test('a no-op says nothing changed', async () => {
   worker.use(
-    handleStaffWorkspacesGet({ body: HOOLI }),
-    handleStaffWorkspacesUnsuspend({ body: { changed: false } }),
+    getStaffWorkspacesGetMockHandler(HOOLI),
+    getStaffWorkspacesUnsuspendMockHandler({ changed: false }),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
 
@@ -499,11 +506,14 @@ test('a no-op says nothing changed', async () => {
 test('shows that a workspace has no Send cap and sets one', async () => {
   const set: unknown[] = []
   worker.use(
-    handleStaffWorkspacesGet({ body: { ...HOOLI, sendCap: { perDay: null, sentLast24h: 3 } } }),
-    handleStaffWorkspacesSetSendCap(async ({ request, params }) => {
-      set.push({ id: params.workspaceId, body: await request.json() })
-      return HttpResponse.json({ changed: true })
-    }),
+    getStaffWorkspacesGetMockHandler({ ...HOOLI, sendCap: { perDay: null, sentLast24h: 3 } }),
+    http.put<{ workspaceId: string }, StaffSendCapInput>(
+      getStaffWorkspacesSetSendCapUrl(':workspaceId'),
+      async ({ request, params }) => {
+        set.push({ id: params.workspaceId, body: await request.json() })
+        return HttpResponse.json({ changed: true })
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
   await screen.getByRole('tab', { name: 'Sending' }).click()
@@ -525,8 +535,11 @@ test('shows that a workspace has no Send cap and sets one', async () => {
 test('a Send cap outside the bounds is refused before anything is sent', async () => {
   const set: unknown[] = []
   worker.use(
-    handleStaffWorkspacesGet({ body: { ...HOOLI, sendCap: { perDay: null, sentLast24h: 3 } } }),
-    handleStaffWorkspacesSetSendCap(recording(set, { changed: true })),
+    getStaffWorkspacesGetMockHandler({ ...HOOLI, sendCap: { perDay: null, sentLast24h: 3 } }),
+    http.put<{ workspaceId: string }, StaffSendCapInput>(
+      getStaffWorkspacesSetSendCapUrl(':workspaceId'),
+      recording(set, { changed: true }),
+    ),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
   await screen.getByRole('tab', { name: 'Sending' }).click()
@@ -549,11 +562,14 @@ test('a Send cap outside the bounds is refused before anything is sent', async (
 test('shows a workspace Send cap and removes it only after the confirm button', async () => {
   const cleared: string[] = []
   worker.use(
-    handleStaffWorkspacesGet({ body: { ...HOOLI, sendCap: { perDay: 5000, sentLast24h: 1200 } } }),
-    handleStaffWorkspacesClearSendCap(({ params }) => {
-      cleared.push(params.workspaceId)
-      return HttpResponse.json({ changed: true })
-    }),
+    getStaffWorkspacesGetMockHandler({ ...HOOLI, sendCap: { perDay: 5000, sentLast24h: 1200 } }),
+    http.delete<{ workspaceId: string }>(
+      getStaffWorkspacesClearSendCapUrl(':workspaceId'),
+      ({ params }) => {
+        cleared.push(params.workspaceId)
+        return HttpResponse.json({ changed: true })
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
   await screen.getByRole('tab', { name: 'Sending' }).click()
@@ -575,7 +591,7 @@ test('shows a workspace Send cap and removes it only after the confirm button', 
 })
 
 test('an instance without Send caps shows no Send cap', async () => {
-  worker.use(handleStaffWorkspacesGet({ body: HOOLI }))
+  worker.use(getStaffWorkspacesGetMockHandler(HOOLI))
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
   await screen.getByRole('tab', { name: 'Sending' }).click()
 
@@ -586,33 +602,31 @@ test('an instance without Send caps shows no Send cap', async () => {
 
 test('lists active hold details and offers actions for the current Staff memberâ€™s hold', async () => {
   worker.use(
-    handleStaffWorkspacesGet({
-      body: {
-        ...HOOLI,
-        holds: [
-          {
-            actionUrl: null,
-            id: testId(1),
-            key: 'k1',
-            reasonCode: 'review',
-            message: 'Sending is paused for now.',
-            createdAt: '2026-03-01T00:00:00Z',
-            expiresAt: '2026-03-08T00:00:00Z',
-            setBy: 'ops@example.com',
-            setByCurrentStaff: true,
-          },
-          {
-            actionUrl: null,
-            id: testId(2),
-            key: 'k2',
-            reasonCode: 'quota_reached',
-            message: 'Quota reached.',
-            createdAt: '2026-03-01T00:00:00Z',
-            expiresAt: '2026-03-08T00:00:00Z',
-            setBy: 'service-b',
-          },
-        ],
-      },
+    getStaffWorkspacesGetMockHandler({
+      ...HOOLI,
+      holds: [
+        {
+          actionUrl: null,
+          id: testId(1),
+          key: 'k1',
+          reasonCode: 'review',
+          message: 'Sending is paused for now.',
+          createdAt: '2026-03-01T00:00:00Z',
+          expiresAt: '2026-03-08T00:00:00Z',
+          setBy: 'ops@example.com',
+          setByCurrentStaff: true,
+        },
+        {
+          actionUrl: null,
+          id: testId(2),
+          key: 'k2',
+          reasonCode: 'quota_reached',
+          message: 'Quota reached.',
+          createdAt: '2026-03-01T00:00:00Z',
+          expiresAt: '2026-03-08T00:00:00Z',
+          setBy: 'service-b',
+        },
+      ],
     }),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
@@ -636,7 +650,7 @@ test('lists active hold details and offers actions for the current Staff memberâ
 })
 
 test('a workspace without holds says so', async () => {
-  worker.use(handleStaffWorkspacesGet({ body: HOOLI }))
+  worker.use(getStaffWorkspacesGetMockHandler(HOOLI))
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
   await screen.getByRole('tab', { name: 'Abuse & holds' }).click()
 
@@ -645,24 +659,22 @@ test('a workspace without holds says so', async () => {
 
 test('shows the warning the detector computes now and when the owners were last told', async () => {
   worker.use(
-    handleStaffWorkspacesGet({
-      body: {
-        ...HOOLI,
-        suspension: null,
-        warned: true,
-        abuse: {
-          freezeNotifiedAt: null,
-          exempt: false,
-          warning: {
-            domain: 'mail.hooli.test',
-            metric: 'complaint',
-            rate: 0.0015,
-            count: 3,
-            total: 2000,
-          },
-          clearedAt: '2026-02-02T00:00:00Z',
-          warningNotifiedAt: '2026-02-03T00:00:00Z',
+    getStaffWorkspacesGetMockHandler({
+      ...HOOLI,
+      suspension: null,
+      warned: true,
+      abuse: {
+        freezeNotifiedAt: null,
+        exempt: false,
+        warning: {
+          domain: 'mail.hooli.test',
+          metric: 'complaint',
+          rate: 0.0015,
+          count: 3,
+          total: 2000,
         },
+        clearedAt: '2026-02-02T00:00:00Z',
+        warningNotifiedAt: '2026-02-03T00:00:00Z',
       },
     }),
   )
@@ -680,11 +692,14 @@ test('shows the warning the detector computes now and when the owners were last 
 test('exempting asks for confirmation first, then calls the API', async () => {
   const exempted: string[] = []
   worker.use(
-    handleStaffWorkspacesGet({ body: HOOLI }),
-    handleStaffWorkspacesExempt(({ params }) => {
-      exempted.push(params.workspaceId)
-      return HttpResponse.json({ changed: true })
-    }),
+    getStaffWorkspacesGetMockHandler(HOOLI),
+    http.post<{ workspaceId: string }>(
+      getStaffWorkspacesExemptUrl(':workspaceId'),
+      ({ params }) => {
+        exempted.push(params.workspaceId)
+        return HttpResponse.json({ changed: true })
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
   await screen.getByRole('tab', { name: 'Abuse & holds' }).click()
@@ -704,23 +719,24 @@ test('exempting asks for confirmation first, then calls the API', async () => {
 test('an exempt workspace offers to police it again', async () => {
   const policed: string[] = []
   worker.use(
-    handleStaffWorkspacesGet({
-      body: {
-        ...HOOLI,
+    getStaffWorkspacesGetMockHandler({
+      ...HOOLI,
+      exempt: true,
+      abuse: {
+        clearedAt: null,
+        warningNotifiedAt: null,
+        freezeNotifiedAt: null,
+        warning: null,
         exempt: true,
-        abuse: {
-          clearedAt: null,
-          warningNotifiedAt: null,
-          freezeNotifiedAt: null,
-          warning: null,
-          exempt: true,
-        },
       },
     }),
-    handleStaffWorkspacesUnexempt(({ params }) => {
-      policed.push(params.workspaceId)
-      return HttpResponse.json({ changed: true })
-    }),
+    http.post<{ workspaceId: string }>(
+      getStaffWorkspacesUnexemptUrl(':workspaceId'),
+      ({ params }) => {
+        policed.push(params.workspaceId)
+        return HttpResponse.json({ changed: true })
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
   await screen.getByRole('tab', { name: 'Abuse & holds' }).click()

@@ -3,11 +3,12 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { AuditAction } from '../generated/site/types.gen.ts'
-import type { InstanceAuditAction } from '../generated/staff/types.gen.ts'
+import type { InstanceAuditAction } from '../generated/staff-orval/models.ts'
+import type { AuditAction as StaffAuditAction } from '../generated/staffee-orval/models.ts'
 import type { CodeKey } from '../utils/codeKey.ts'
 
 // An action of a Workspace's Audit log or of the Instance audit log, as the contract declares it.
-type AnyAuditAction = AuditAction | InstanceAuditAction
+type AnyAuditAction = AuditAction | StaffAuditAction | InstanceAuditAction
 
 type AuditActionKey = CodeKey<AnyAuditAction>
 
