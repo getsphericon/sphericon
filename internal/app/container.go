@@ -1563,9 +1563,10 @@ var usecasePackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*marketingarmingupgrade.UseCase, error) {
 		cfg := do.MustInvoke[*config.Config](i)
+		evidence := marketingarmingupgrade.NewArmingEvidence(do.MustInvoke[*automations.Module](i),
+			do.MustInvoke[*broadcasts.Module](i), do.MustInvoke[*ee.Edition](i).Audit)
 		return marketingarmingupgrade.New(cfg.Mode, do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i),
-			do.MustInvoke[*workspaces.Module](i), do.MustInvoke[*automations.Module](i),
-			do.MustInvoke[*broadcasts.Module](i), do.MustInvoke[*ee.Edition](i).Audit), nil
+			do.MustInvoke[*workspaces.Module](i), evidence), nil
 	}),
 	do.Lazy(func(i do.Injector) (*deliverabilitywarning.UseCase, error) {
 		return deliverabilitywarning.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*reputation.Module](i), do.MustInvoke[*workspaces.Module](i)), nil
