@@ -6,12 +6,15 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
+	"github.com/getsphericon/sphericon/internal/domain/insights/linkclick"
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
@@ -65,12 +68,15 @@ func (v View) DetailFigures() DetailFigures {
 // cost queries the row alone does not, so only a surface whose contract shows them calls Views, and
 // one that shows the row calls the Module.
 type Views struct {
-	m *Module
+	m        *Module
+	clicks   *linkclick.Module
+	revenues *orders.Revenues
+	split    *mailboxproviders.Split
 }
 
-// NewViews builds the views over the operations of m.
-func NewViews(m *Module) *Views {
-	return &Views{m: m}
+// NewViews builds the views and reports over the Broadcast operations and their reporting data.
+func NewViews(m *Module, clicks *linkclick.Module, revenues *orders.Revenues) *Views {
+	return &Views{m: m, clicks: clicks, revenues: revenues, split: mailboxproviders.NewSplit()}
 }
 
 // Get returns the view of one Broadcast of the Workspace with its figures, as a list shows it: what
@@ -127,11 +133,11 @@ func (v *Views) read(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (View
 	if err != nil {
 		return View{}, err
 	}
-	view.Earned, err = v.m.earned(ctx, s, b.ID, view.Stats)
+	view.Earned, err = v.earned(ctx, s, b.ID, view.Stats)
 	if err != nil {
 		return View{}, err
 	}
-	view.MailboxProviders, err = v.m.mailboxProviders(ctx, s, b)
+	view.MailboxProviders, err = v.mailboxProviders(ctx, s, b)
 	if err != nil {
 		return View{}, err
 	}
@@ -149,7 +155,7 @@ func (v *Views) draft(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (Vie
 		return View{}, err
 	}
 	view.Segment = named[lo.FromPtr(b.SegmentID)]
-	view.Earned, err = v.m.earnedNothing(ctx, s, b.ID)
+	view.Earned, err = v.earnedNothing(ctx, s, b.ID)
 	if err != nil {
 		return View{}, err
 	}
@@ -361,4 +367,52 @@ func (m *Module) segmentRefs(ctx context.Context, s *ent.Scoped, bs ...*ent.Broa
 		return nil, err
 	}
 	return lo.MapValues(found, func(ref segments.Ref, _ int64) *segments.Ref { return &ref }), nil
+}
+
+// Report is a Broadcast's delivery report: its status, why it is held and its Figures, the Stats
+// as its Channel reports them. The rates are ratios in [0,1] where a zero denominator yields 0.
+type Report struct {
+	MachineOpens
+	Figures
+	Earned
+	// Due is how a Local-time schedule spread the sending (ADR 0157).
+	Due
+
+	SendState  sendstate.State
+	HoldReason *holdreason.Reason
+	// MailboxProviders is the messages sent, split by the Mailbox provider of their recipient
+	// domain (ADR 0185); nil off email (mailboxProviders).
+	MailboxProviders []mailboxproviders.Figures
+}
+
+// Report reads the Broadcast's delivery figures (see Stats).
+func (v *Views) Report(ctx context.Context, s *ent.Scoped, id int64) (Report, error) {
+	b, err := v.m.Get(ctx, s, id)
+	if err != nil {
+		return Report{}, err
+	}
+	figures, err := v.m.StatsFor(ctx, s, b)
+	if err != nil {
+		return Report{}, err
+	}
+	machine, err := v.m.machineOpens(ctx, s, b)
+	if err != nil {
+		return Report{}, err
+	}
+	providers, err := v.mailboxProviders(ctx, s, b)
+	if err != nil {
+		return Report{}, err
+	}
+	earned, err := v.earned(ctx, s, id, figures[id])
+	if err != nil {
+		return Report{}, err
+	}
+	due, err := v.m.dueOf(ctx, s, b, v.m.now())
+	if err != nil {
+		return Report{}, err
+	}
+	return Report{
+		MachineOpens: machine, SendState: b.SendState, HoldReason: b.HoldReason, Figures: figures[id].Figures(), Earned: earned,
+		MailboxProviders: providers, Due: due,
+	}, nil
 }

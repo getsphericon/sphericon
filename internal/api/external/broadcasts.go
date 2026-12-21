@@ -232,7 +232,7 @@ func (h *Handlers) BroadcastsReview(ctx context.Context, params externalapi.Broa
 
 func (h *Handlers) BroadcastsReport(ctx context.Context, params externalapi.BroadcastsReportParams) (*externalapi.BroadcastReport, error) {
 	id := resources.EntityKey(params.BroadcastID)
-	r, err := h.Broadcasts.Report(ctx, auth.TokenScoped(ctx), id)
+	r, err := h.BroadcastViews.Report(ctx, auth.TokenScoped(ctx), id)
 	if err != nil {
 		return nil, err
 	}
