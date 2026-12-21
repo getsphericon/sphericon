@@ -22,7 +22,7 @@ namespace Sphericon.Generated.Connections.Item.OrderEvents
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public OrderEventsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/connections/{connectionId}/order-events{?before}", pathParameters)
+        public OrderEventsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/connections/{connectionId}/order-events{?cursor,limit}", pathParameters)
         {
         }
         /// <summary>
@@ -30,7 +30,7 @@ namespace Sphericon.Generated.Connections.Item.OrderEvents
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public OrderEventsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/connections/{connectionId}/order-events{?before}", rawUrl)
+        public OrderEventsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/connections/{connectionId}/order-events{?cursor,limit}", rawUrl)
         {
         }
         /// <summary>
@@ -90,16 +90,19 @@ namespace Sphericon.Generated.Connections.Item.OrderEvents
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class OrderEventsRequestBuilderGetQueryParameters 
         {
-            /// <summary>The cursor from the previous page, omitted for the first page.</summary>
+            /// <summary>The `nextCursor` of the page before, opaque; absent for the first page</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            [QueryParameter("before")]
-            public string? Before { get; set; }
+            [QueryParameter("cursor")]
+            public string? Cursor { get; set; }
 #nullable restore
 #else
-            [QueryParameter("before")]
-            public string Before { get; set; }
+            [QueryParameter("cursor")]
+            public string Cursor { get; set; }
 #endif
+            /// <summary>Most items on the page: 25 when absent, at most 100; a larger limit is refused</summary>
+            [QueryParameter("limit")]
+            public int? Limit { get; set; }
         }
         /// <summary>
         /// Configuration for the request such as headers, query parameters, and middleware options.

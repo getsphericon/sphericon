@@ -48,6 +48,10 @@ const readPost = { query: { useQuery: true, useMutation: false, useSuspenseQuery
 const infinite = (parameter: string) => ({
   query: { useQuery: true, useInfinite: true, useInfiniteQueryParam: parameter },
 })
+// A list CursorTable pages: suspense infinite options, read from the empty cursor.
+const cursorTable = {
+  query: { useSuspenseInfiniteQuery: true, useInfiniteQueryParam: 'cursor' },
+}
 const download = { fetch: { includeHttpResponseReturnType: true } }
 const project = { tsconfig: './tsconfig.json', packageJson: './package.json' }
 
@@ -105,14 +109,15 @@ export default defineConfig({
   ...packages,
   ...browserClient('site', {
     SiteSendingWindowForecasts_create: readPost,
+    SitePrivacyLookups_create: readPost,
     SiteAutomations_createUnknownPathCheck: readPost,
     SiteConnections_check: readPost,
     SiteAutomationEnrollmentTargets_list: infinite('page'),
     SiteSegments_list: infinite('page'),
     SiteSendingDomains_list: infinite('page'),
-    SiteSegmentContacts_list: infinite('cursor'),
-    SiteAudit_list: infinite('cursor'),
-    SiteConnections_listStoreOrderEvents: infinite('before'),
+    SiteSegmentContacts_list: cursorTable,
+    SiteAudit_list: cursorTable,
+    SiteConnections_listStoreOrderEvents: cursorTable,
     SiteContactDataExports_create: download,
     SitePrivacyDataExports_create: download,
   }),
@@ -120,12 +125,10 @@ export default defineConfig({
     StaffActivation_lookupCreate: {
       query: { useQuery: true, useMutation: false, useSuspenseQuery: true },
     },
-    StaffJobs_list: { query: { useInfinite: true, useInfiniteQueryParam: 'cursor' } },
-    StaffInstance_listAuditEntries: {
-      query: { useInfinite: true, useInfiniteQueryParam: 'cursor' },
-    },
+    StaffJobs_list: cursorTable,
+    StaffInstance_listAuditEntries: cursorTable,
   }),
   ...browserClient('staffee', {
-    StaffWorkspaceAudit_list: { query: { useInfinite: true, useInfiniteQueryParam: 'cursor' } },
+    StaffWorkspaceAudit_list: cursorTable,
   }),
 })

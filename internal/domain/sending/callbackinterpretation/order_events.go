@@ -25,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
@@ -77,29 +78,52 @@ func (m *OrderHooks) accept(ctx context.Context, row *ent.Connection, eventID st
 	})
 }
 
-type StoreOrderEventHistory struct {
-	Items      []*ent.StoreOrderEvent
-	NextBefore int64
+// HistoryInput is the page of a Connection's order deliveries a list reads: after the cursor a
+// page handed out (pagination.IDCursor, empty for the newest), of at most Limit deliveries (the
+// contract's default page size when below 1).
+type HistoryInput struct {
+	ConnectionID int64
+	Cursor       string
+	Limit        int
 }
 
-// EventHistory reads a page of delivery metadata for the scoped Connection.
-func (m *OrderHooks) EventHistory(ctx context.Context, s *ent.Scoped, id, before int64) (StoreOrderEventHistory, error) {
-	if _, err := m.connections.OrderImport(ctx, s, id); err != nil {
+// StoreOrderEventHistory is a page of a Connection's order deliveries, newest first, and the cursor
+// of the page after it, empty on the last.
+type StoreOrderEventHistory struct {
+	Items []*ent.StoreOrderEvent
+	Next  string
+}
+
+// EventHistory reads a page of delivery metadata for the scoped Connection. A cursor no page handed
+// out is pagination.ErrBadCursor.
+func (m *OrderHooks) EventHistory(ctx context.Context, s *ent.Scoped, in HistoryInput) (StoreOrderEventHistory, error) {
+	before, ok := pagination.ParseIDCursor(in.Cursor)
+	if !ok {
+		return StoreOrderEventHistory{}, pagination.ErrBadCursor
+	}
+	if _, err := m.connections.OrderImport(ctx, s, in.ConnectionID); err != nil {
 		return StoreOrderEventHistory{}, err
 	}
-	const pageSize = 50
-	query := s.StoreOrderEvent().Query().Where(storeorderevent.ConnectionID(id))
+	limit := in.Limit
+	if limit < 1 {
+		limit = pagination.DefaultPageSize
+	}
+	query := s.StoreOrderEvent().Query().Where(storeorderevent.ConnectionID(in.ConnectionID))
 	if before > 0 {
 		query.Where(storeorderevent.IDLT(before))
 	}
-	page := StoreOrderEventHistory{Items: []*ent.StoreOrderEvent{}}
-	err := query.Order(ent.Desc(storeorderevent.FieldID)).Limit(pageSize+1).
-		Select(storeorderevent.FieldID, storeorderevent.FieldProcessingState, storeorderevent.FieldCreatedAt, storeorderevent.FieldConflictAcknowledgedAt, storeorderevent.FieldConflictAcknowledgedBy).Scan(ctx, &page.Items)
-	if len(page.Items) > pageSize {
-		page.Items = page.Items[:pageSize]
-		page.NextBefore = page.Items[pageSize-1].ID
+	var rows []*ent.StoreOrderEvent
+	err := query.Order(ent.Desc(storeorderevent.FieldID)).Limit(limit+1).
+		Select(storeorderevent.FieldID, storeorderevent.FieldProcessingState, storeorderevent.FieldCreatedAt, storeorderevent.FieldConflictAcknowledgedAt, storeorderevent.FieldConflictAcknowledgedBy).Scan(ctx, &rows)
+	if err != nil {
+		return StoreOrderEventHistory{}, err
 	}
-	return page, err
+	page := pagination.ByID(rows, limit, func(e *ent.StoreOrderEvent) int64 { return e.ID })
+	history := StoreOrderEventHistory{Items: page.Items}
+	if page.Next > 0 {
+		history.Next = pagination.IDCursor(page.Next)
+	}
+	return history, nil
 }
 
 func (m *OrderHooks) RetryEvent(ctx context.Context, s *ent.Scoped, eventID int64) error {

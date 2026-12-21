@@ -50,7 +50,7 @@ import type {
   SiteAuditRetention,
 } from '../../generated/site-orval/models.ts'
 import {
-  getSiteAuditListInfiniteQueryOptions,
+  getSiteAuditListSuspenseInfiniteQueryOptions,
   getSiteAuditFacetsSuspenseQueryOptions,
   getSiteAuditExportSuspenseQueryOptions,
   getSiteAuditGetRetentionSuspenseQueryOptions,
@@ -247,7 +247,7 @@ function auditEntriesOptions(
   filter: AuditFilter,
   timeZone: string | undefined,
 ) {
-  return getSiteAuditListInfiniteQueryOptions(workspaceId, {
+  return getSiteAuditListSuspenseInfiniteQueryOptions(workspaceId, {
     ...auditQuery(filter, timeZone),
     limit: PAGE_SIZE,
   })

@@ -358,8 +358,10 @@ type ConnectionsListParams struct {
 type ConnectionsListStoreOrderEventsParams struct {
 	// The Connection ID.
 	ConnectionID EntityID
-	// The cursor from the previous page, omitted for the first page.
-	Before OptEntityID `json:",omitempty,omitzero"`
+	// The `nextCursor` of the page before, opaque; absent for the first page.
+	Cursor OptString `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
+	Limit OptInt32 `json:",omitempty,omitzero"`
 }
 
 // ConnectionsPauseParams is parameters of Connections_pause operation.

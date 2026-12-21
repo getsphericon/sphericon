@@ -100958,10 +100958,14 @@ func (s *StoreOrderEvent) SetAcknowledgedBy(val OptEntityID) {
 	s.AcknowledgedBy = val
 }
 
+// A page of a list read by cursor that ends: `nextCursor` is null on the last page. Its fields carry
+// TypeSpec's paging decorators, so an operation marked `@list` that answers it and spreads
+// `CursorQuery` is one an SDK generator can page through.
 // Ref: #/components/schemas/StoreOrderEventHistory
 type StoreOrderEventHistory struct {
-	Items      []StoreOrderEvent `json:"items"`
-	NextBefore OptEntityID       `json:"nextBefore"`
+	Items []StoreOrderEvent `json:"items"`
+	// Pass as `cursor` for the next page; null on the last page.
+	NextCursor NilString `json:"nextCursor"`
 }
 
 // GetItems returns the value of Items.
@@ -100969,9 +100973,9 @@ func (s *StoreOrderEventHistory) GetItems() []StoreOrderEvent {
 	return s.Items
 }
 
-// GetNextBefore returns the value of NextBefore.
-func (s *StoreOrderEventHistory) GetNextBefore() OptEntityID {
-	return s.NextBefore
+// GetNextCursor returns the value of NextCursor.
+func (s *StoreOrderEventHistory) GetNextCursor() NilString {
+	return s.NextCursor
 }
 
 // SetItems sets the value of Items.
@@ -100979,9 +100983,9 @@ func (s *StoreOrderEventHistory) SetItems(val []StoreOrderEvent) {
 	s.Items = val
 }
 
-// SetNextBefore sets the value of NextBefore.
-func (s *StoreOrderEventHistory) SetNextBefore(val OptEntityID) {
-	s.NextBefore = val
+// SetNextCursor sets the value of NextCursor.
+func (s *StoreOrderEventHistory) SetNextCursor(val NilString) {
+	s.NextCursor = val
 }
 
 // Outcome of one verified store order delivery.

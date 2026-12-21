@@ -1591,7 +1591,7 @@ type Converter interface {
 	// goverter:map Next NextCursor | omitEmpty
 	AuditEntryList(source auditlog.Page) siteapi.AuditEntryList
 	// A page of a Connection's order event history: its cursor is absent on the last page.
-	// goverter:map NextBefore NextBefore | nextBefore
+	// goverter:map Next NextCursor | omitEmpty
 	StoreOrderEventHistoryToResource(source callbackinterpretation.StoreOrderEventHistory) siteapi.StoreOrderEventHistory
 
 	SetupChecklistToResource(source setupchecklist.Checklist) siteapi.SiteSetupProgress
@@ -2188,11 +2188,6 @@ func optStepID(v *automationstep.ID) siteapi.OptStepID {
 // nilStepID is the Step id an Automation message names, null for another kind of message.
 func nilStepID(v *automationstep.ID) siteapi.NilStepID {
 	return siteapi.NewNilStepIDFromPtr((*siteapi.StepID)(v))
-}
-
-// nextBefore is the id to read the next page before, absent on the last page.
-func nextBefore(key int64) siteapi.OptEntityID {
-	return convert.OptID[siteapi.OptEntityID, siteapi.EntityID](key)
 }
 
 // optEntityID is an id absent when there is none.

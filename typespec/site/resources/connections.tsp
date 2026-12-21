@@ -464,7 +464,7 @@ namespace SiteConnections {
   @requiresPermissions(#[Permission.integrationsManage])
   op listStoreOrderEvents(
     ...ResourceParameters<ConnectionResource>,
-    @query before?: EntityId,
+    ...CursorQuery,
   ): StoreOrderEventHistory | SiteErrorResponse;
 
   /** Requeue a store order delivery that exhausted its processing retries. An order delivery has its own id, so it is addressed on its own: its list stays under the Connection. */

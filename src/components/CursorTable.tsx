@@ -1,10 +1,9 @@
 import { useSuspenseInfiniteQuery } from '@tanstack/react-query'
-import type { QueryFunction, SkipToken } from '@tanstack/react-query'
+import type { QueryFunction } from '@tanstack/react-query'
 import { functionalUpdate } from '@tanstack/react-table'
 import type { RowData } from '@tanstack/react-table'
 import type { ComponentProps } from 'react'
 
-import { suspenseInfinite } from '../utils/suspenseInfinite.ts'
 import { DataTable } from './DataTable.tsx'
 import { LoadMore } from './LoadMore.tsx'
 import { useTableSearch } from './useTableSearch.tsx'
@@ -20,10 +19,10 @@ type CursorTableProps<T extends RowData, TKey extends readonly unknown[]> = Omit
   ComponentProps<typeof DataTable<T>>,
   'data' | 'refreshQueryKey'
 > & {
-  // The generated `…InfiniteOptions` of the list.
+  // The generated `…SuspenseInfiniteQueryOptions` of the list.
   options: {
     queryKey: TKey
-    queryFn?: QueryFunction<CursorPage<T>, TKey, string> | SkipToken
+    queryFn?: QueryFunction<CursorPage<T>, TKey, string | undefined> | undefined
   }
   refetchInterval?: (rows: T[]) => number | false
   loadMoreLabel: string
@@ -49,9 +48,8 @@ export function CursorTable<T extends RowData, TKey extends readonly unknown[]>(
   ...props
 }: CursorTableProps<T, TKey>) {
   const text = useTableSearch(serverSearch?.term, (next) => serverSearch?.onChange(next))
-  const listOptions = suspenseInfinite(options)
   const query = useSuspenseInfiniteQuery({
-    ...listOptions,
+    ...options,
     // The empty cursor is the list's start.
     initialPageParam: '',
     getNextPageParam: (page) => page.nextCursor ?? undefined,
@@ -65,7 +63,7 @@ export function CursorTable<T extends RowData, TKey extends readonly unknown[]>(
       <DataTable<T>
         {...props}
         data={rows}
-        refreshQueryKey={listOptions.queryKey}
+        refreshQueryKey={options.queryKey}
         {...(serverSearch && {
           options: {
             manualFiltering: true,

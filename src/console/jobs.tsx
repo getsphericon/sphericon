@@ -13,7 +13,7 @@ import { StaffJobState, StaffPermission } from '../generated/staff-orval/models.
 import type { StaffJob, StaffJobQueue } from '../generated/staff-orval/models.ts'
 import {
   getStaffJobsGetSuspenseQueryOptions,
-  getStaffJobsListInfiniteQueryOptions,
+  getStaffJobsListSuspenseInfiniteQueryOptions,
   getStaffJobsListQueuesSuspenseQueryOptions,
   useStaffJobsRetry,
   useStaffJobsCancel,
@@ -120,7 +120,7 @@ function JobList() {
   return (
     <Stack>
       <CursorTable
-        options={getStaffJobsListInfiniteQueryOptions()}
+        options={getStaffJobsListSuspenseInfiniteQueryOptions()}
         loadMoreLabel={t(($) => $.console.jobs.loadMore)}
         loadErrorTitle={t(($) => $.console.jobs.loadError)}
         getRowId={(job) => job.id}

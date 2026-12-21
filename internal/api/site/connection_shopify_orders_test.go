@@ -240,12 +240,23 @@ func assertStoreOrderHistory(t *testing.T, owner, other *siteapi.Client, history
 	require.NoError(t, err)
 	require.Equal(t, []siteapi.StoreOrderEventOutcome{siteapi.StoreOrderEventOutcomeConflict, siteapi.StoreOrderEventOutcomeApplied}, storeOrderOutcomes(history))
 	assert.Equal(t, "order.paid", history.Items[0].Kind)
-	olderParams := historyParams
-	olderParams.Before = siteapi.NewOptEntityID(history.Items[0].ID)
+	assert.True(t, history.NextCursor.Null, "every delivery fits the first page")
+	firstParams := historyParams
+	firstParams.Limit = siteapi.NewOptInt32(1)
+	first, err := owner.SiteConnectionsListStoreOrderEvents(ctx, firstParams)
+	require.NoError(t, err)
+	assert.Equal(t, []siteapi.EntityID{history.Items[0].ID}, storeOrderEventIDs(first))
+	require.False(t, first.NextCursor.Null, "a page that leaves a delivery out hands out its cursor")
+	olderParams := firstParams
+	olderParams.Cursor = siteapi.NewOptString(first.NextCursor.Value)
 	older, err := owner.SiteConnectionsListStoreOrderEvents(ctx, olderParams)
 	require.NoError(t, err)
-	assert.Equal(t, []siteapi.EntityID{history.Items[1].ID}, lo.Map(older.Items,
-		func(item siteapi.StoreOrderEvent, _ int) siteapi.EntityID { return item.ID }))
+	assert.Equal(t, []siteapi.EntityID{history.Items[1].ID}, storeOrderEventIDs(older))
+	assert.True(t, older.NextCursor.Null, "the last page hands out no cursor")
+	badParams := historyParams
+	badParams.Cursor = siteapi.NewOptString("not a cursor")
+	_, err = owner.SiteConnectionsListStoreOrderEvents(ctx, badParams)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	_, err = other.SiteConnectionsListStoreOrderEvents(ctx, siteapi.SiteConnectionsListStoreOrderEventsParams{
 		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), ConnectionID: historyParams.ConnectionID,
 	})
@@ -254,6 +265,10 @@ func assertStoreOrderHistory(t *testing.T, owner, other *siteapi.Client, history
 	require.NoError(t, err)
 	assert.NotContains(t, string(encoded), fixtures.ContactCappedDanEmail)
 	assert.NotContains(t, string(encoded), shopifyFixtureSecret)
+}
+
+func storeOrderEventIDs(history *siteapi.StoreOrderEventHistory) []siteapi.EntityID {
+	return lo.Map(history.Items, func(item siteapi.StoreOrderEvent, _ int) siteapi.EntityID { return item.ID })
 }
 
 func storeOrderOutcomes(history *siteapi.StoreOrderEventHistory) []siteapi.StoreOrderEventOutcome {

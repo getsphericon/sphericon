@@ -12342,8 +12342,8 @@ export type StoreOrderEventOutput = zod.output<typeof StoreOrderEvent>;
 
 export const StoreOrderEventHistory = zod.object({
   "items": zod.array(StoreOrderEvent),
-  "nextBefore": EntityId.exactOptional()
-});
+  "nextCursor": zod.union([zod.string(),zod.null()]).describe('Pass as `cursor` for the next page; null on the last page')
+}).describe('A page of a list read by cursor that ends: `nextCursor` is null on the last page. Its\nfields carry TypeSpec\'s paging decorators, so an operation marked `@list` that answers it and\nspreads `CursorQuery` is one an SDK generator can page through.');
 
 export type StoreOrderEventHistory = zod.input<typeof StoreOrderEventHistory>;
 export type StoreOrderEventHistoryOutput = zod.output<typeof StoreOrderEventHistory>;
@@ -14483,8 +14483,15 @@ export const SiteConnectionsListStoreOrderEventsParams = zod.object({
   "connectionId": EntityId
 })
 
+export const siteConnectionsListStoreOrderEventsQueryLimitDefault = 25;
+export const siteConnectionsListStoreOrderEventsQueryLimitMin = 1;
+export const siteConnectionsListStoreOrderEventsQueryLimitMax = 100;
+
+
+
 export const SiteConnectionsListStoreOrderEventsQueryParams = zod.object({
-  "before": EntityId.exactOptional()
+  "cursor": zod.string().exactOptional().describe('The `nextCursor` of the page before, opaque; absent for the first page'),
+  "limit": zod.int().min(siteConnectionsListStoreOrderEventsQueryLimitMin).max(siteConnectionsListStoreOrderEventsQueryLimitMax).default(siteConnectionsListStoreOrderEventsQueryLimitDefault).describe('Most items on the page: 25 when absent, at most 100; a larger limit is refused')
 })
 
 export const SiteConnectionsListStoreOrderEventsResponse = StoreOrderEventHistory

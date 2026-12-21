@@ -18572,9 +18572,13 @@ func (s *Server) handleSiteConnectionsListStoreOrderEventsRequest(args [2]string
 					In:   "path",
 				}: params.ConnectionID,
 				{
-					Name: "before",
+					Name: "cursor",
 					In:   "query",
-				}: params.Before,
+				}: params.Cursor,
+				{
+					Name: "limit",
+					In:   "query",
+				}: params.Limit,
 			},
 			ParamsStruct: params,
 			Raw:          r,

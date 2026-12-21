@@ -235,15 +235,14 @@ namespace Connections {
   ): RateLimited<OrderImportProgress> | ApiProblem;
 
   /** Read a page of verified order deliveries for this Connection, newest first. */
+  @list
   @get
   @action("order-events")
   @autoRoute
   @requiresScopes(#[ApiTokenScope.integrationsWrite])
   op listStoreOrderEvents(
     ...ResourceParameters<ConnectionResource>,
-
-    /** The cursor from the previous page, omitted for the first page. */
-    @query before?: EntityId,
+    ...CursorQuery,
   ): RateLimited<StoreOrderEventHistory> | ApiProblem;
 
   /** Requeue a store order delivery that exhausted its processing retries. */

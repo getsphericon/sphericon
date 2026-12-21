@@ -9,7 +9,7 @@ import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../components/Skeletons.tsx'
 import type { StaffAuditEntryResource } from '../generated/staffee-orval/models.ts'
 import { AuditAction } from '../generated/staffee-orval/models.ts'
-import { getStaffWorkspaceAuditListInfiniteQueryOptions } from '../generated/staffee-orval/staffmember-workspaces/staffmember-workspaces.ts'
+import { getStaffWorkspaceAuditListSuspenseInfiniteQueryOptions } from '../generated/staffee-orval/staffmember-workspaces/staffmember-workspaces.ts'
 import { AuditActionFilter } from './AuditActionFilter.tsx'
 import { formatDateTime } from './format.ts'
 
@@ -49,7 +49,7 @@ function AuditRows({
 
   return (
     <CursorTable
-      options={getStaffWorkspaceAuditListInfiniteQueryOptions(workspaceId, params)}
+      options={getStaffWorkspaceAuditListSuspenseInfiniteQueryOptions(workspaceId, params)}
       loadMoreLabel={t(($) => $.console.workspace.auditLog.loadMore)}
       loadErrorTitle={t(($) => $.console.workspace.auditLog.loadError)}
       rowClick="none"

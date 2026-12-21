@@ -7,9 +7,13 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
     from .store_order_event import StoreOrderEvent
+    from .store_order_event_history_next_cursor import StoreOrderEventHistory_nextCursor
 
 @dataclass
 class StoreOrderEventHistory(AdditionalDataHolder, BackedModel, Parsable):
+    """
+    A page of a list read by cursor that ends: `nextCursor` is null on the last page. Itsfields carry TypeSpec's paging decorators, so an operation marked `@list` that answers it andspreads `CursorQuery` is one an SDK generator can page through.
+    """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
@@ -17,8 +21,8 @@ class StoreOrderEventHistory(AdditionalDataHolder, BackedModel, Parsable):
     additional_data: dict[str, Any] = field(default_factory=dict)
     # The items property
     items: Optional[list[StoreOrderEvent]] = None
-    # A primary key, written as a decimal string so JavaScript never rounds it. The patternsays what a key is: positive and written without leading zeros, and eighteen digits is themost it reaches, so every id the schema admits fits a 64-bit integer. A malformed id isrefused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a validid without trying it.
-    next_before: Optional[str] = None
+    # Pass as `cursor` for the next page; null on the last page
+    next_cursor: Optional[StoreOrderEventHistory_nextCursor] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> StoreOrderEventHistory:
@@ -37,12 +41,14 @@ class StoreOrderEventHistory(AdditionalDataHolder, BackedModel, Parsable):
         Returns: dict[str, Callable[[ParseNode], None]]
         """
         from .store_order_event import StoreOrderEvent
+        from .store_order_event_history_next_cursor import StoreOrderEventHistory_nextCursor
 
         from .store_order_event import StoreOrderEvent
+        from .store_order_event_history_next_cursor import StoreOrderEventHistory_nextCursor
 
         fields: dict[str, Callable[[Any], None]] = {
             "items": lambda n : setattr(self, 'items', n.get_collection_of_object_values(StoreOrderEvent)),
-            "nextBefore": lambda n : setattr(self, 'next_before', n.get_str_value()),
+            "nextCursor": lambda n : setattr(self, 'next_cursor', n.get_object_value(StoreOrderEventHistory_nextCursor)),
         }
         return fields
     
@@ -55,7 +61,7 @@ class StoreOrderEventHistory(AdditionalDataHolder, BackedModel, Parsable):
         if writer is None:
             raise TypeError("writer cannot be null.")
         writer.write_collection_of_object_values("items", self.items)
-        writer.write_str_value("nextBefore", self.next_before)
+        writer.write_object_value("nextCursor", self.next_cursor)
         writer.write_additional_data_value(self.additional_data)
     
 

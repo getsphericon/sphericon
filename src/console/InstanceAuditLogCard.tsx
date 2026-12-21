@@ -8,7 +8,7 @@ import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../components/Skeletons.tsx'
 import { InstanceAuditAction } from '../generated/staff-orval/models.ts'
 import type { StaffInstanceAuditEntryResource } from '../generated/staff-orval/models.ts'
-import { getStaffInstanceListAuditEntriesInfiniteQueryOptions } from '../generated/staff-orval/staffmember-instance/staffmember-instance.ts'
+import { getStaffInstanceListAuditEntriesSuspenseInfiniteQueryOptions } from '../generated/staff-orval/staffmember-instance/staffmember-instance.ts'
 import { AuditActionFilter } from './AuditActionFilter.tsx'
 import { formatDateTime } from './format.ts'
 
@@ -58,7 +58,7 @@ function AuditRows({
 
   return (
     <CursorTable
-      options={getStaffInstanceListAuditEntriesInfiniteQueryOptions(params)}
+      options={getStaffInstanceListAuditEntriesSuspenseInfiniteQueryOptions(params)}
       loadMoreLabel={t(($) => $.console.instance.auditLog.loadMore)}
       loadErrorTitle={t(($) => $.console.instance.auditLog.loadError)}
       rowClick="none"

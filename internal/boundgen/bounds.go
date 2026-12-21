@@ -529,6 +529,7 @@ var TransportOnly = []TransportBound{
 	{Spec: external, Operation: "Enrollments_list", Parameter: limit, Doc: "is the size of a page of the Enrollments of an Automation a read returns."},
 	{Spec: external, Operation: "EventActions_list", Parameter: limit, Doc: "is the size of a page of the event actions a read returns."},
 	{Spec: external, Operation: "Connections_list", Parameter: limit, Doc: "is the size of a page of the Connections a read returns."},
+	{Spec: external, Operation: "Connections_listStoreOrderEvents", Parameter: limit, Doc: "is the size of a page of a Connection's order deliveries a read returns."},
 	{Spec: external, Operation: "Integrations_list", Parameter: limit, Doc: "is the size of a page of the Integrations a read returns."},
 	{Spec: external, Operation: "RuleFirings_list", Parameter: limit, Doc: "is the size of a page of the Firings of a Rule a read returns."},
 	{Spec: external, Operation: "Rules_list", Parameter: limit, Doc: "is the size of a page of the Rules a read returns."},
@@ -544,6 +545,7 @@ var TransportOnly = []TransportBound{
 	{Spec: external, Operation: "SendingDomainRates_list", Parameter: "windowDays", Doc: "is how many days of a Sending domain's rates a read returns."},
 	{Spec: site, Operation: "SiteAudit_list", Parameter: limit, Doc: "is the size of a page of the Audit log a read returns."},
 	{Spec: site, Operation: "SiteSegmentContacts_list", Parameter: limit, Doc: "is the size of a page of a Segment's Contacts a read returns."},
+	{Spec: site, Operation: "SiteConnections_listStoreOrderEvents", Parameter: limit, Doc: "is the size of a page of a Connection's order deliveries a read returns."},
 	{
 		Spec: site, Schema: "PersonalTokenLifetimeDays",
 		Doc: "is how many days a Personal token lasts, a number the module turns into its expiry and never stores.",

@@ -7,15 +7,14 @@
  */
 import {
   queryOptions as queryOptionsBuilder,
-  useInfiniteQuery,
   useMutation,
   useQuery,
+  useSuspenseInfiniteQuery,
   useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
-  DefinedUseInfiniteQueryResult,
   DefinedUseQueryResult,
   InfiniteData,
   MutationFunction,
@@ -23,12 +22,12 @@ import type {
   QueryFunction,
   QueryKey,
   UndefinedInitialDataOptions,
-  UseInfiniteQueryOptions,
-  UseInfiniteQueryResult,
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
+  UseSuspenseInfiniteQueryOptions,
+  UseSuspenseInfiniteQueryResult,
   UseSuspenseQueryOptions,
   UseSuspenseQueryResult
 } from '@tanstack/react-query';
@@ -135,14 +134,6 @@ export const siteAuditList = async (workspaceId: string,
 
 
 
-export const getSiteAuditListInfiniteQueryKey = (workspaceId: string,
-    params?: SiteAuditListParams,) => {
-    const queryKey = [
-    'infinite', `/site/workspaces/${workspaceId}/audit-entries`, ...(params ? [params] : [])
-    ] as const;
-    return queryKey as DataTag<typeof queryKey, InfiniteData<Awaited<ReturnType<typeof siteAuditList>>, SiteAuditListParams['cursor']>, globalThis.Error & { info?: SiteError; status?: number }>;
-    }
-
 export const getSiteAuditListQueryKey = (workspaceId: string,
     params?: SiteAuditListParams,) => {
     const queryKey = [
@@ -151,77 +142,13 @@ export const getSiteAuditListQueryKey = (workspaceId: string,
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteAuditList>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
 
-
-export const getSiteAuditListInfiniteQueryOptions = <TData = InfiniteData<Awaited<ReturnType<typeof siteAuditList>>, SiteAuditListParams['cursor']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
-    params?: SiteAuditListParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof siteAuditList>>, TError, TData, QueryKey, SiteAuditListParams['cursor']>>, fetch?: RequestInit}
-) => {
-
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getSiteAuditListInfiniteQueryKey(workspaceId,params);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteAuditList>>, QueryKey, SiteAuditListParams['cursor']> = ({ signal, pageParam }) => siteAuditList(workspaceId,{...params, ...(pageParam != null ? { 'cursor': pageParam } : {})}, { ...(signal ? { signal } : {}), ...fetchOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined, ...queryOptions} as UseInfiniteQueryOptions<Awaited<ReturnType<typeof siteAuditList>>, TError, TData, QueryKey, SiteAuditListParams['cursor']> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteAuditList>>, SiteAuditListParams['cursor']>, TError> }
-}
-
-export type SiteAuditListInfiniteQueryResult = NonNullable<Awaited<ReturnType<typeof siteAuditList>>>
-export type SiteAuditListInfiniteQueryError = globalThis.Error & { info?: SiteError; status?: number }
-
-
-/** List the workspace's Audit log, newest first (Enterprise; owner and admin only) */
-export function useSiteAuditListInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteAuditList>>, SiteAuditListParams['cursor']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: string,
-    params: undefined |  SiteAuditListParams, options: { query:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof siteAuditList>>, TError, TData, QueryKey, SiteAuditListParams['cursor']>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof siteAuditList>>,
-          TError,
-          Awaited<ReturnType<typeof siteAuditList>>, QueryKey
-        > , 'initialData'
-      >, fetch?: RequestInit}
- , queryClient?: QueryClient
-  ):  DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteAuditList>>, SiteAuditListParams['cursor']>, TError> }
-/** List the workspace's Audit log, newest first (Enterprise; owner and admin only) */
-export function useSiteAuditListInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteAuditList>>, SiteAuditListParams['cursor']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: string,
-    params?: SiteAuditListParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof siteAuditList>>, TError, TData, QueryKey, SiteAuditListParams['cursor']>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof siteAuditList>>,
-          TError,
-          Awaited<ReturnType<typeof siteAuditList>>, QueryKey
-        > , 'initialData'
-      >, fetch?: RequestInit}
- , queryClient?: QueryClient
-  ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteAuditList>>, SiteAuditListParams['cursor']>, TError> }
-/** List the workspace's Audit log, newest first (Enterprise; owner and admin only) */
-export function useSiteAuditListInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteAuditList>>, SiteAuditListParams['cursor']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: string,
-    params?: SiteAuditListParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof siteAuditList>>, TError, TData, QueryKey, SiteAuditListParams['cursor']>>, fetch?: RequestInit}
- , queryClient?: QueryClient
-  ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteAuditList>>, SiteAuditListParams['cursor']>, TError> }
-/** List the workspace's Audit log, newest first (Enterprise; owner and admin only) */
-export function useSiteAuditListInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteAuditList>>, SiteAuditListParams['cursor']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: string,
-    params?: SiteAuditListParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof siteAuditList>>, TError, TData, QueryKey, SiteAuditListParams['cursor']>>, fetch?: RequestInit}
- , queryClient?: QueryClient
- ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteAuditList>>, SiteAuditListParams['cursor']>, TError> } {
-
-  const queryOptions = getSiteAuditListInfiniteQueryOptions(workspaceId,params,options)
-
-  const query = useInfiniteQuery(queryOptions, queryClient) as  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteAuditList>>, SiteAuditListParams['cursor']>, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
+export const getSiteAuditListInfiniteQueryKey = (workspaceId: string,
+    params?: SiteAuditListParams,) => {
+    const queryKey = [
+    'infinite', `/site/workspaces/${workspaceId}/audit-entries`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, InfiniteData<Awaited<ReturnType<typeof siteAuditList>>, SiteAuditListParams['cursor']>, globalThis.Error & { info?: SiteError; status?: number }>;
+    }
 
 
 export const getSiteAuditListQueryOptions = <TData = Awaited<ReturnType<typeof siteAuditList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
@@ -347,6 +274,66 @@ export function useSiteAuditListSuspense<TData = Awaited<ReturnType<typeof siteA
   const queryOptions = getSiteAuditListSuspenseQueryOptions(workspaceId,params,options)
 
   const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuditList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteAuditListSuspenseInfiniteQueryOptions = <TData = InfiniteData<Awaited<ReturnType<typeof siteAuditList>>, SiteAuditListParams['cursor']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    params?: SiteAuditListParams, options?: { query?:Partial<UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof siteAuditList>>, TError, TData, QueryKey, SiteAuditListParams['cursor']>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteAuditListInfiniteQueryKey(workspaceId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteAuditList>>, QueryKey, SiteAuditListParams['cursor']> = ({ signal, pageParam }) => siteAuditList(workspaceId,{...params, ...(pageParam != null ? { 'cursor': pageParam } : {})}, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof siteAuditList>>, TError, TData, QueryKey, SiteAuditListParams['cursor']> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteAuditList>>, SiteAuditListParams['cursor']>, TError> }
+}
+
+export type SiteAuditListSuspenseInfiniteQueryResult = NonNullable<Awaited<ReturnType<typeof siteAuditList>>>
+export type SiteAuditListSuspenseInfiniteQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** List the workspace's Audit log, newest first (Enterprise; owner and admin only) */
+export function useSiteAuditListSuspenseInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteAuditList>>, SiteAuditListParams['cursor']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params: undefined |  SiteAuditListParams, options: { query:Partial<UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof siteAuditList>>, TError, TData, QueryKey, SiteAuditListParams['cursor']>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteAuditList>>, SiteAuditListParams['cursor']>, TError> }
+/** List the workspace's Audit log, newest first (Enterprise; owner and admin only) */
+export function useSiteAuditListSuspenseInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteAuditList>>, SiteAuditListParams['cursor']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteAuditListParams, options?: { query?:Partial<UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof siteAuditList>>, TError, TData, QueryKey, SiteAuditListParams['cursor']>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteAuditList>>, SiteAuditListParams['cursor']>, TError> }
+/** List the workspace's Audit log, newest first (Enterprise; owner and admin only) */
+export function useSiteAuditListSuspenseInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteAuditList>>, SiteAuditListParams['cursor']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteAuditListParams, options?: { query?:Partial<UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof siteAuditList>>, TError, TData, QueryKey, SiteAuditListParams['cursor']>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteAuditList>>, SiteAuditListParams['cursor']>, TError> }
+/** List the workspace's Audit log, newest first (Enterprise; owner and admin only) */
+export function useSiteAuditListSuspenseInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteAuditList>>, SiteAuditListParams['cursor']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteAuditListParams, options?: { query?:Partial<UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof siteAuditList>>, TError, TData, QueryKey, SiteAuditListParams['cursor']>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteAuditList>>, SiteAuditListParams['cursor']>, TError> } {
+
+  const queryOptions = getSiteAuditListSuspenseInfiniteQueryOptions(workspaceId,params,options)
+
+  const query = useSuspenseInfiniteQuery(queryOptions, queryClient) as  UseSuspenseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteAuditList>>, SiteAuditListParams['cursor']>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

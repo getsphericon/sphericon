@@ -550,7 +550,7 @@ type Converter interface {
 	// goverter:context usage
 	ConnectionList(source pagination.NewestPage[*ent.Connection], usage map[int64]int) externalapi.ConnectionList
 	// A page of a Connection's order event history: its cursor is absent on the last page.
-	// goverter:map NextBefore NextBefore | nextBefore
+	// goverter:map Next NextCursor | omitEmpty
 	StoreOrderEventHistoryToResource(source callbackinterpretation.StoreOrderEventHistory) externalapi.StoreOrderEventHistory
 	// A Confirmation request's status as the contract words its outcome.
 	// goverter:enum:map Accepted ConfirmationRequestOutcomeSent
@@ -1880,11 +1880,6 @@ func optStepID(v *automationstep.ID) externalapi.OptStepID {
 // nilStepID is the Step id an Automation message names, null for another kind of message.
 func nilStepID(v *automationstep.ID) externalapi.NilStepID {
 	return externalapi.NewNilStepIDFromPtr((*externalapi.StepID)(v))
-}
-
-// nextBefore is the id to read the next page before, absent on the last page.
-func nextBefore(key int64) externalapi.OptEntityID {
-	return convert.OptID[externalapi.OptEntityID, externalapi.EntityID](key)
 }
 
 // optEntityID is an id absent when there is none.

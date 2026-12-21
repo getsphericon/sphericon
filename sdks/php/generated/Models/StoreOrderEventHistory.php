@@ -11,6 +11,9 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 use Microsoft\Kiota\Abstractions\Types\TypeUtils;
 
+/**
+ * A page of a list read by cursor that ends: `nextCursor` is null on the last page. Itsfields carry TypeSpec's paging decorators, so an operation marked `@list` that answers it andspreads `CursorQuery` is one an SDK generator can page through.
+*/
 class StoreOrderEventHistory implements AdditionalDataHolder, BackedModel, Parsable 
 {
     /**
@@ -64,7 +67,7 @@ class StoreOrderEventHistory implements AdditionalDataHolder, BackedModel, Parsa
         $o = $this;
         return  [
             'items' => fn(ParseNode $n) => $o->setItems($n->getCollectionOfObjectValues([StoreOrderEvent::class, 'createFromDiscriminatorValue'])),
-            'nextBefore' => fn(ParseNode $n) => $o->setNextBefore($n->getStringValue()),
+            'nextCursor' => fn(ParseNode $n) => $o->setNextCursor($n->getObjectValue([StoreOrderEventHistory_nextCursor::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
@@ -83,15 +86,15 @@ class StoreOrderEventHistory implements AdditionalDataHolder, BackedModel, Parsa
     }
 
     /**
-     * Gets the nextBefore property value. A primary key, written as a decimal string so JavaScript never rounds it. The patternsays what a key is: positive and written without leading zeros, and eighteen digits is themost it reaches, so every id the schema admits fits a 64-bit integer. A malformed id isrefused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a validid without trying it.
-     * @return string|null
+     * Gets the nextCursor property value. Pass as `cursor` for the next page; null on the last page
+     * @return StoreOrderEventHistory_nextCursor|null
     */
-    public function getNextBefore(): ?string {
-        $val = $this->getBackingStore()->get('nextBefore');
-        if (is_null($val) || is_string($val)) {
+    public function getNextCursor(): ?StoreOrderEventHistory_nextCursor {
+        $val = $this->getBackingStore()->get('nextCursor');
+        if (is_null($val) || $val instanceof StoreOrderEventHistory_nextCursor) {
             return $val;
         }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'nextBefore'");
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'nextCursor'");
     }
 
     /**
@@ -100,7 +103,7 @@ class StoreOrderEventHistory implements AdditionalDataHolder, BackedModel, Parsa
     */
     public function serialize(SerializationWriter $writer): void {
         $writer->writeCollectionOfObjectValues('items', $this->getItems());
-        $writer->writeStringValue('nextBefore', $this->getNextBefore());
+        $writer->writeObjectValue('nextCursor', $this->getNextCursor());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -129,11 +132,11 @@ class StoreOrderEventHistory implements AdditionalDataHolder, BackedModel, Parsa
     }
 
     /**
-     * Sets the nextBefore property value. A primary key, written as a decimal string so JavaScript never rounds it. The patternsays what a key is: positive and written without leading zeros, and eighteen digits is themost it reaches, so every id the schema admits fits a 64-bit integer. A malformed id isrefused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a validid without trying it.
-     * @param string|null $value Value to set for the nextBefore property.
+     * Sets the nextCursor property value. Pass as `cursor` for the next page; null on the last page
+     * @param StoreOrderEventHistory_nextCursor|null $value Value to set for the nextCursor property.
     */
-    public function setNextBefore(?string $value): void {
-        $this->getBackingStore()->set('nextBefore', $value);
+    public function setNextCursor(?StoreOrderEventHistory_nextCursor $value): void {
+        $this->getBackingStore()->set('nextCursor', $value);
     }
 
 }

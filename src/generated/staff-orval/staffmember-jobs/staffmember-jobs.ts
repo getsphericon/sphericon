@@ -7,15 +7,14 @@
  */
 import {
   queryOptions as queryOptionsBuilder,
-  useInfiniteQuery,
   useMutation,
   useQuery,
+  useSuspenseInfiniteQuery,
   useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
-  DefinedUseInfiniteQueryResult,
   DefinedUseQueryResult,
   InfiniteData,
   MutationFunction,
@@ -23,12 +22,12 @@ import type {
   QueryFunction,
   QueryKey,
   UndefinedInitialDataOptions,
-  UseInfiniteQueryOptions,
-  UseInfiniteQueryResult,
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
+  UseSuspenseInfiniteQueryOptions,
+  UseSuspenseInfiniteQueryResult,
   UseSuspenseQueryOptions,
   UseSuspenseQueryResult
 } from '@tanstack/react-query';
@@ -111,13 +110,6 @@ export const staffJobsList = async (params?: StaffJobsListParams, options?: Requ
 
 
 
-export const getStaffJobsListInfiniteQueryKey = (params?: StaffJobsListParams,) => {
-    const queryKey = [
-    'infinite', `/staff/job-queue/jobs`, ...(params ? [params] : [])
-    ] as const;
-    return queryKey as DataTag<typeof queryKey, InfiniteData<Awaited<ReturnType<typeof staffJobsList>>, StaffJobsListParams['cursor']>, globalThis.Error & { info?: ProblemDetails; status?: number }>;
-    }
-
 export const getStaffJobsListQueryKey = (params?: StaffJobsListParams,) => {
     const queryKey = [
     `/staff/job-queue/jobs`, ...(params ? [params] : [])
@@ -125,72 +117,12 @@ export const getStaffJobsListQueryKey = (params?: StaffJobsListParams,) => {
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof staffJobsList>>, globalThis.Error & { info?: ProblemDetails; status?: number }>;
     }
 
-
-export const getStaffJobsListInfiniteQueryOptions = <TData = InfiniteData<Awaited<ReturnType<typeof staffJobsList>>, StaffJobsListParams['cursor']>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(params?: StaffJobsListParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof staffJobsList>>, TError, TData, QueryKey, StaffJobsListParams['cursor']>>, fetch?: RequestInit}
-) => {
-
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getStaffJobsListInfiniteQueryKey(params);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof staffJobsList>>, QueryKey, StaffJobsListParams['cursor']> = ({ signal, pageParam }) => staffJobsList({...params, ...(pageParam != null ? { 'cursor': pageParam } : {})}, { ...(signal ? { signal } : {}), ...fetchOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseInfiniteQueryOptions<Awaited<ReturnType<typeof staffJobsList>>, TError, TData, QueryKey, StaffJobsListParams['cursor']> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof staffJobsList>>, StaffJobsListParams['cursor']>, TError> }
-}
-
-export type StaffJobsListInfiniteQueryResult = NonNullable<Awaited<ReturnType<typeof staffJobsList>>>
-export type StaffJobsListInfiniteQueryError = globalThis.Error & { info?: ProblemDetails; status?: number }
-
-
-/** List jobs in the Instance queue, newest first. */
-export function useStaffJobsListInfinite<TData = InfiniteData<Awaited<ReturnType<typeof staffJobsList>>, StaffJobsListParams['cursor']>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
- params: undefined |  StaffJobsListParams, options: { query:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof staffJobsList>>, TError, TData, QueryKey, StaffJobsListParams['cursor']>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof staffJobsList>>,
-          TError,
-          Awaited<ReturnType<typeof staffJobsList>>, QueryKey
-        > , 'initialData'
-      >, fetch?: RequestInit}
- , queryClient?: QueryClient
-  ):  DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof staffJobsList>>, StaffJobsListParams['cursor']>, TError> }
-/** List jobs in the Instance queue, newest first. */
-export function useStaffJobsListInfinite<TData = InfiniteData<Awaited<ReturnType<typeof staffJobsList>>, StaffJobsListParams['cursor']>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
- params?: StaffJobsListParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof staffJobsList>>, TError, TData, QueryKey, StaffJobsListParams['cursor']>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof staffJobsList>>,
-          TError,
-          Awaited<ReturnType<typeof staffJobsList>>, QueryKey
-        > , 'initialData'
-      >, fetch?: RequestInit}
- , queryClient?: QueryClient
-  ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof staffJobsList>>, StaffJobsListParams['cursor']>, TError> }
-/** List jobs in the Instance queue, newest first. */
-export function useStaffJobsListInfinite<TData = InfiniteData<Awaited<ReturnType<typeof staffJobsList>>, StaffJobsListParams['cursor']>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
- params?: StaffJobsListParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof staffJobsList>>, TError, TData, QueryKey, StaffJobsListParams['cursor']>>, fetch?: RequestInit}
- , queryClient?: QueryClient
-  ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof staffJobsList>>, StaffJobsListParams['cursor']>, TError> }
-/** List jobs in the Instance queue, newest first. */
-export function useStaffJobsListInfinite<TData = InfiniteData<Awaited<ReturnType<typeof staffJobsList>>, StaffJobsListParams['cursor']>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
- params?: StaffJobsListParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof staffJobsList>>, TError, TData, QueryKey, StaffJobsListParams['cursor']>>, fetch?: RequestInit}
- , queryClient?: QueryClient
- ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof staffJobsList>>, StaffJobsListParams['cursor']>, TError> } {
-
-  const queryOptions = getStaffJobsListInfiniteQueryOptions(params,options)
-
-  const query = useInfiniteQuery(queryOptions, queryClient) as  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof staffJobsList>>, StaffJobsListParams['cursor']>, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
+export const getStaffJobsListInfiniteQueryKey = (params?: StaffJobsListParams,) => {
+    const queryKey = [
+    'infinite', `/staff/job-queue/jobs`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, InfiniteData<Awaited<ReturnType<typeof staffJobsList>>, StaffJobsListParams['cursor']>, globalThis.Error & { info?: ProblemDetails; status?: number }>;
+    }
 
 
 export const getStaffJobsListQueryOptions = <TData = Awaited<ReturnType<typeof staffJobsList>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(params?: StaffJobsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffJobsList>>, TError, TData>>, fetch?: RequestInit}
@@ -306,6 +238,61 @@ export function useStaffJobsListSuspense<TData = Awaited<ReturnType<typeof staff
   const queryOptions = getStaffJobsListSuspenseQueryOptions(params,options)
 
   const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffJobsList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getStaffJobsListSuspenseInfiniteQueryOptions = <TData = InfiniteData<Awaited<ReturnType<typeof staffJobsList>>, StaffJobsListParams['cursor']>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(params?: StaffJobsListParams, options?: { query?:Partial<UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof staffJobsList>>, TError, TData, QueryKey, StaffJobsListParams['cursor']>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStaffJobsListInfiniteQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof staffJobsList>>, QueryKey, StaffJobsListParams['cursor']> = ({ signal, pageParam }) => staffJobsList({...params, ...(pageParam != null ? { 'cursor': pageParam } : {})}, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof staffJobsList>>, TError, TData, QueryKey, StaffJobsListParams['cursor']> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof staffJobsList>>, StaffJobsListParams['cursor']>, TError> }
+}
+
+export type StaffJobsListSuspenseInfiniteQueryResult = NonNullable<Awaited<ReturnType<typeof staffJobsList>>>
+export type StaffJobsListSuspenseInfiniteQueryError = globalThis.Error & { info?: ProblemDetails; status?: number }
+
+
+/** List jobs in the Instance queue, newest first. */
+export function useStaffJobsListSuspenseInfinite<TData = InfiniteData<Awaited<ReturnType<typeof staffJobsList>>, StaffJobsListParams['cursor']>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ params: undefined |  StaffJobsListParams, options: { query:Partial<UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof staffJobsList>>, TError, TData, QueryKey, StaffJobsListParams['cursor']>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof staffJobsList>>, StaffJobsListParams['cursor']>, TError> }
+/** List jobs in the Instance queue, newest first. */
+export function useStaffJobsListSuspenseInfinite<TData = InfiniteData<Awaited<ReturnType<typeof staffJobsList>>, StaffJobsListParams['cursor']>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ params?: StaffJobsListParams, options?: { query?:Partial<UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof staffJobsList>>, TError, TData, QueryKey, StaffJobsListParams['cursor']>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof staffJobsList>>, StaffJobsListParams['cursor']>, TError> }
+/** List jobs in the Instance queue, newest first. */
+export function useStaffJobsListSuspenseInfinite<TData = InfiniteData<Awaited<ReturnType<typeof staffJobsList>>, StaffJobsListParams['cursor']>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ params?: StaffJobsListParams, options?: { query?:Partial<UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof staffJobsList>>, TError, TData, QueryKey, StaffJobsListParams['cursor']>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof staffJobsList>>, StaffJobsListParams['cursor']>, TError> }
+/** List jobs in the Instance queue, newest first. */
+export function useStaffJobsListSuspenseInfinite<TData = InfiniteData<Awaited<ReturnType<typeof staffJobsList>>, StaffJobsListParams['cursor']>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ params?: StaffJobsListParams, options?: { query?:Partial<UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof staffJobsList>>, TError, TData, QueryKey, StaffJobsListParams['cursor']>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof staffJobsList>>, StaffJobsListParams['cursor']>, TError> } {
+
+  const queryOptions = getStaffJobsListSuspenseInfiniteQueryOptions(params,options)
+
+  const query = useSuspenseInfiniteQuery(queryOptions, queryClient) as  UseSuspenseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof staffJobsList>>, StaffJobsListParams['cursor']>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

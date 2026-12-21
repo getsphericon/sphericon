@@ -184,11 +184,7 @@ func (h *Handlers) ConnectionsRunOrderImport(ctx context.Context, params externa
 }
 
 func (h *Handlers) ConnectionsListStoreOrderEvents(ctx context.Context, params externalapi.ConnectionsListStoreOrderEventsParams) (*externalapi.StoreOrderEventHistory, error) {
-	var before int64
-	if id, ok := params.Before.Get(); ok {
-		before = resources.EntityKey(id)
-	}
-	page, err := h.OrderHooks.EventHistory(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID), before)
+	page, err := h.OrderHooks.EventHistory(ctx, auth.TokenScoped(ctx), inputs.StoreOrderEventHistory(params))
 	if err != nil {
 		return nil, err
 	}

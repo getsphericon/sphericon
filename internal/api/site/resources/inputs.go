@@ -42,6 +42,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -510,6 +511,10 @@ type Inputs interface {
 	// goverter:map Cursor | stringIn
 	// goverter:map Limit | limitIn
 	SegmentContactsPage(source siteapi.SiteSegmentContactsListParams) segments.PageInput
+	// The page of a Connection's order deliveries a list reads after its cursor (ADR 0222).
+	// goverter:map Cursor | stringIn
+	// goverter:map Limit | limitIn
+	StoreOrderEventHistory(source siteapi.SiteConnectionsListStoreOrderEventsParams) callbackinterpretation.HistoryInput
 	// The Contacts a CSV export takes and its columns (ADR 0138). The filter is the request's query,
 	// the Contacts list's own (ContactsExportFilter), and the session the request's, which the
 	// handler assigns.

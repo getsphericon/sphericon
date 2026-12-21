@@ -26,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -271,6 +272,10 @@ type Inputs interface {
 	SkippedEntriesFilter(source externalapi.SkippedEntriesListParams) automations.SkippedEntriesFilter
 	// A page of the Contact list, read newest first after its cursor (ADR 0222).
 	ContactsPage(source externalapi.ContactsListParams) contacts.PageInput
+	// The page of a Connection's order deliveries a list reads after its cursor (ADR 0222).
+	// goverter:map Cursor | stringIn
+	// goverter:map Limit | limitIn
+	StoreOrderEventHistory(source externalapi.ConnectionsListStoreOrderEventsParams) callbackinterpretation.HistoryInput
 
 	// goverter:map EventTypes | webhookEventTypesIn
 	// goverter:ignore AuthorizeSuppressions Guard

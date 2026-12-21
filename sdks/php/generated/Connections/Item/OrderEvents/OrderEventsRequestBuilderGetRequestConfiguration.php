@@ -28,11 +28,12 @@ class OrderEventsRequestBuilderGetRequestConfiguration extends BaseRequestConfig
 
     /**
      * Instantiates a new OrderEventsRequestBuilderGetQueryParameters.
-     * @param string|null $before The cursor from the previous page, omitted for the first page.
+     * @param string|null $cursor The `nextCursor` of the page before, opaque; absent for the first page
+     * @param int|null $limit Most items on the page: 25 when absent, at most 100; a larger limit is refused
      * @return OrderEventsRequestBuilderGetQueryParameters
     */
-    public static function createQueryParameters(?string $before = null): OrderEventsRequestBuilderGetQueryParameters {
-        return new OrderEventsRequestBuilderGetQueryParameters($before);
+    public static function createQueryParameters(?string $cursor = null, ?int $limit = null): OrderEventsRequestBuilderGetQueryParameters {
+        return new OrderEventsRequestBuilderGetQueryParameters($cursor, $limit);
     }
 
 }

@@ -110,9 +110,9 @@ A paged list's page is its route's `page` search param: the route validates `pag
 `archivableSearch` for a list with an Archived chip (`src/searchSchemas.ts`). The page hands
 `PagedTable` its list query and a `withPage` navigation.
 
-A cursor-paged list is `CursorTable` (`src/components/CursorTable.tsx`): the generated infinite
-options of the list, read by a suspense infinite query from the empty cursor, the pages' rows one
-after another and Load more beneath them. It names no list; the screen gives it the columns, the
+A cursor-paged list is `CursorTable` (`src/components/CursorTable.tsx`): the generated suspense
+infinite options of the list (`cursorTable` in `orval.config.ts`), read from the empty cursor, the
+pages' rows one after another and Load more beneath them. It names no list; the screen gives it the columns, the
 empty state and the toolbar filter, and a QueryBoundary holds the first page. A filter that is
 local state changes the options in `startTransition`; one in the route's search is a navigation,
 which the router does in a transition, so the rows shown stay until the filtered ones are in.
