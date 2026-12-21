@@ -1,0 +1,3 @@
+model Contact {
+  email: string;
+}
