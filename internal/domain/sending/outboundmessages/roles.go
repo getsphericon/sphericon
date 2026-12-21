@@ -83,8 +83,8 @@ type Recipients struct {
 }
 
 // NewRecipients builds the recipient checks and address resolution.
-func NewRecipients(contacts *contacts.Module, chats *bindings.Chats, consents *engagementtracking.Module) *Recipients {
-	return &Recipients{eligibility: eligibility.New(), contacts: contacts, chats: chats, consents: consents}
+func NewRecipients(people *contacts.Module, chats *bindings.Chats, consents *engagementtracking.Module) *Recipients {
+	return &Recipients{eligibility: eligibility.New(), contacts: people, chats: chats, consents: consents}
 }
 
 // TestDelivery delivers test emails and manages their provider receipts.
@@ -98,8 +98,8 @@ type TestDelivery struct {
 
 // NewTestDelivery builds test delivery. A nil system disables fallback to the System sender,
 // a nil budget leaves that sender uncapped, and a nil echoes omits the provider's echo header.
-func NewTestDelivery(system messaging.EmailSender, budget TestSendBudget, echoes Echoes, users *users.Module, now func() time.Time) *TestDelivery {
-	return &TestDelivery{system: system, testBudget: budget, echoes: echoes, users: users, testNow: now}
+func NewTestDelivery(system messaging.EmailSender, budget TestSendBudget, echoes Echoes, accounts *users.Module, now func() time.Time) *TestDelivery {
+	return &TestDelivery{system: system, testBudget: budget, echoes: echoes, users: accounts, testNow: now}
 }
 
 // WorkspacePolicy governs Workspace holds and whether marketing email may be armed.
@@ -111,9 +111,9 @@ type WorkspacePolicy struct {
 }
 
 // NewWorkspacePolicy builds the Workspace checks that apply to Outbound send.
-func NewWorkspacePolicy(holds *holds.Holds, workspaces *workspaces.Module, consentAsked workspaces.ConsentAsked, lockTwoFactorOnMarketingArming bool) *WorkspacePolicy {
+func NewWorkspacePolicy(restrictions *holds.Holds, spaces *workspaces.Module, consentAsked workspaces.ConsentAsked, lockTwoFactorOnMarketingArming bool) *WorkspacePolicy {
 	return &WorkspacePolicy{
-		holds: holds, workspaces: workspaces, consentAsked: consentAsked,
+		holds: restrictions, workspaces: spaces, consentAsked: consentAsked,
 		lockTwoFactorOnMarketingArming: lockTwoFactorOnMarketingArming,
 	}
 }

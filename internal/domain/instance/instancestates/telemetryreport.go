@@ -41,6 +41,27 @@ func reportDue(row *ent.InstanceState, now time.Time) bool {
 	return last.Before(slot) && now.Sub(*last) >= reportInterval/2
 }
 
+// Telemetry builds the Instance's Telemetry report and sends it when due.
+type Telemetry struct {
+	ent      *ent.Unscoped
+	env      Environment
+	now      func() time.Time
+	host     TelemetryHost
+	receiver *telemetryapi.Client
+	log      *slog.Logger
+}
+
+// NewTelemetry builds the preview and sender. A nil receiver allows previews without sending.
+func NewTelemetry(unscoped *ent.Unscoped, env Environment, now func() time.Time, host TelemetryHost, receiver *telemetryapi.Client, log *slog.Logger) *Telemetry {
+	if now == nil {
+		panic("instancestates: the module needs the Instance clock")
+	}
+	if log == nil {
+		panic("instancestates: the module needs a logger")
+	}
+	return &Telemetry{ent: unscoped, env: env, now: now, host: host, receiver: receiver, log: log}
+}
+
 // TelemetryReport is the Telemetry report as the Instance would send it now, whether or not
 // sending is on: the same builder the daily send uses, which a Staff member sees as a preview.
 func (m *Telemetry) TelemetryReport(ctx context.Context) (telemetryapi.TelemetryReport, error) {
@@ -79,27 +100,6 @@ func (m *Telemetry) SendTelemetryReport(ctx context.Context) error {
 		return nil
 	}
 	return m.markReportSent(ctx, now)
-}
-
-// Telemetry builds the Instance's Telemetry report and sends it when due.
-type Telemetry struct {
-	ent      *ent.Unscoped
-	env      Environment
-	now      func() time.Time
-	host     TelemetryHost
-	receiver *telemetryapi.Client
-	log      *slog.Logger
-}
-
-// NewTelemetry builds the preview and sender. A nil receiver allows previews without sending.
-func NewTelemetry(unscoped *ent.Unscoped, env Environment, now func() time.Time, host TelemetryHost, receiver *telemetryapi.Client, log *slog.Logger) *Telemetry {
-	if now == nil {
-		panic("instancestates: the module needs the Instance clock")
-	}
-	if log == nil {
-		panic("instancestates: the module needs a logger")
-	}
-	return &Telemetry{ent: unscoped, env: env, now: now, host: host, receiver: receiver, log: log}
 }
 
 // markReportSent stores when the last Telemetry report went out.

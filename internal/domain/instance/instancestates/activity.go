@@ -23,6 +23,18 @@ var _ = db.Declare(db.Fault("instance_state_workspaces_activity_workspace", "the
 
 var errActivityWorkspaceNotFound = validation.NotFound("instance: activity destination is not a live workspace", i18n.ErrorsWorkspaceNotFound)
 
+// Activity owns the Instance activity destination.
+type Activity struct {
+	ent   *ent.Unscoped
+	now   func() time.Time
+	audit *instanceauditentries.Log
+}
+
+// NewActivity builds the Instance activity destination operations.
+func NewActivity(unscoped *ent.Unscoped, now func() time.Time, audit *instanceauditentries.Log) *Activity {
+	return &Activity{ent: unscoped, now: now, audit: audit}
+}
+
 // ClearActivityDestinationOfIn clears the selection when it is the Workspace id, which a deletion
 // of it holds against a concurrent selection of the same Workspace, and records the change in the
 // Instance audit log with no Staff member: the Instance made it (ADR 0231). Collection stops;
@@ -133,16 +145,4 @@ func (m *Activity) setActivityDestinationIn(ctx context.Context, tx *ent.Client,
 		Action:        instanceauditentries.ActionActivityDestinationChange,
 		Diff:          map[string]any{instancestate.FieldActivityWorkspaceID: diff},
 	})
-}
-
-// Activity owns the Instance activity destination.
-type Activity struct {
-	ent   *ent.Unscoped
-	now   func() time.Time
-	audit *instanceauditentries.Log
-}
-
-// NewActivity builds the Instance activity destination operations.
-func NewActivity(unscoped *ent.Unscoped, now func() time.Time, audit *instanceauditentries.Log) *Activity {
-	return &Activity{ent: unscoped, now: now, audit: audit}
 }
