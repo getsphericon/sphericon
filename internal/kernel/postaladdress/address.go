@@ -1,9 +1,10 @@
 package postaladdress
 
 import (
-	"regexp"
 	"slices"
 	"strings"
+
+	"github.com/bojanz/address"
 
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -60,15 +61,17 @@ func Normalize(a Address) (Address, error) {
 	return a, validation.Fields(refusals...)
 }
 
-// HasPostalCodeWarning reports whether a saved address falls outside its country's usual pattern.
+// HasPostalCodeWarning reports whether a saved address falls outside its country's usual pattern,
+// matched as the address library matches it, without regard to case.
 func (a *Address) HasPostalCodeWarning() bool {
-	if a.PostalCode == "" {
+	if !address.CheckCountryCode(a.Country) {
 		return false
 	}
-	format, err := FormatFor(a.Country)
-	if err != nil || format.PostalCodePattern == nil {
+	format := address.GetFormat(a.Country)
+	// A country with no pattern has nothing to warn of; CheckPostalCode would match the code
+	// against an empty pattern and refuse it.
+	if format.PostalCodePattern == "" {
 		return false
 	}
-	matches, err := regexp.MatchString(*format.PostalCodePattern, a.PostalCode)
-	return err == nil && !matches
+	return !format.CheckPostalCode(a.PostalCode)
 }
