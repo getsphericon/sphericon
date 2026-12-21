@@ -12,10 +12,8 @@ import (
 
 func TestDependenciesIdentifyForeignSymbolsAndIgnoreLocalOrGeneratedUses(t *testing.T) {
 	repo := fstest.MapFS{
-		"ee/api/README.md":                        {},
-		"internal/mcpserver/README.md":            {},
-		"internal/server/formresources/README.md": {},
-		"internal/server/forms.go":                {Data: []byte("package server")},
+		"ee/api/README.md":             {},
+		"internal/mcpserver/README.md": {},
 		"internal/api/site/topic.go": {Data: []byte(`package site
 			import (
 				other "github.com/getsphericon/sphericon/gen/external"

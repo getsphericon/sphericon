@@ -42,6 +42,7 @@ var handlers = []string{
 	"internal/api/site",
 	"internal/api/external",
 	"internal/api/collect",
+	"internal/api/forms",
 	"internal/api/staff",
 	"internal/api/oauth",
 	"internal/api/tracking",

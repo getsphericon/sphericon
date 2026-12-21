@@ -7,6 +7,7 @@ import (
 	"fmt"
 	ent "github.com/getsphericon/sphericon/ent"
 	staff "github.com/getsphericon/sphericon/gen/staff"
+	response "github.com/getsphericon/sphericon/internal/api/problem/response"
 	liveuse "github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	validation "github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -105,13 +106,54 @@ func (c *ConverterImpl) Code(source validation.Code) staff.ProblemCode {
 	}
 	return staffapiProblemCode
 }
-func (c *ConverterImpl) SoleOwnedWorkspaces(source []*ent.Workspace) []staff.SoleOwnedWorkspace {
-	var staffapiSoleOwnedWorkspaceList []staff.SoleOwnedWorkspace
-	staffapiSoleOwnedWorkspaceList = make([]staff.SoleOwnedWorkspace, len(source))
-	for i := 0; i < len(source); i++ {
-		staffapiSoleOwnedWorkspaceList[i] = c.pEntWorkspaceToStaffapiSoleOwnedWorkspace(source[i])
+func (c *ConverterImpl) Debug(source response.Diagnostics) staff.ProblemDebug {
+	var staffapiProblemDebug staff.ProblemDebug
+	staffapiProblemDebug.Error = source.Error
+	staffapiProblemDebug.Stack = optNonEmpty(source.Stack)
+	staffapiProblemDebug.RequestID = optNonEmpty(source.RequestID)
+	staffapiProblemDebug.Method = source.Method
+	staffapiProblemDebug.Path = source.Path
+	return staffapiProblemDebug
+}
+func (c *ConverterImpl) Field(source response.FieldFailure) staff.FieldProblem {
+	var staffapiFieldProblem staff.FieldProblem
+	staffapiFieldProblem.Pointer = pointer(source.Path)
+	staffapiFieldProblem.Code = c.Code(source.Code)
+	staffapiFieldProblem.Detail = source.Detail
+	return staffapiFieldProblem
+}
+func (c *ConverterImpl) Problem(source response.Failure) staff.ProblemDetails {
+	var staffapiProblemDetails staff.ProblemDetails
+	staffapiProblemDetails.Code = c.Code(source.Code)
+	staffapiProblemDetails.Type = noURI()
+	staffapiProblemDetails.Title = title(source.Status)
+	staffapiProblemDetails.Status = optNonZero(source.Status)
+	staffapiProblemDetails.Detail = staff.NewOptStringFromPtr(source.Detail)
+	staffapiProblemDetails.Instance = noURI()
+	if source.Fields != nil {
+		staffapiProblemDetails.Errors = make([]staff.FieldProblem, len(source.Fields))
+		for i := 0; i < len(source.Fields); i++ {
+			staffapiProblemDetails.Errors[i] = c.Field(source.Fields[i])
+		}
 	}
-	return staffapiSoleOwnedWorkspaceList
+	staffapiProblemDetails.RetryAfter = staff.NewOptInt32FromPtr(source.RetryAfter)
+	staffapiProblemDetails.NextRequestAt = optTimestamp(source.NextRequestAt)
+	staffapiProblemDetails.Via = optNonEmpty(source.Via)
+	staffapiProblemDetails.Debug = optDebug(c, source.Debug)
+	if source.UsedBy != nil {
+		staffapiProblemDetails.UsedBy = make([]staff.UsedBy, len(source.UsedBy))
+		for j := 0; j < len(source.UsedBy); j++ {
+			staffapiProblemDetails.UsedBy[j] = c.liveuseUserToStaffapiUsedBy(source.UsedBy[j])
+		}
+	}
+	if source.Workspaces != nil {
+		staffapiProblemDetails.Workspaces = make([]staff.SoleOwnedWorkspace, len(source.Workspaces))
+		for k := 0; k < len(source.Workspaces); k++ {
+			staffapiProblemDetails.Workspaces[k] = c.pEntWorkspaceToStaffapiSoleOwnedWorkspace(source.Workspaces[k])
+		}
+	}
+	staffapiProblemDetails.ServedVersions = noVersions()
+	return staffapiProblemDetails
 }
 func (c *ConverterImpl) UsedByKind(source liveuse.Kind) staff.UsedByKind {
 	var staffapiUsedByKind staff.UsedByKind
@@ -134,6 +176,14 @@ func (c *ConverterImpl) UsedByKind(source liveuse.Kind) staff.UsedByKind {
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return staffapiUsedByKind
+}
+func (c *ConverterImpl) liveuseUserToStaffapiUsedBy(source liveuse.User) staff.UsedBy {
+	var staffapiUsedBy staff.UsedBy
+	staffapiUsedBy.Kind = c.UsedByKind(source.Kind)
+	staffapiUsedBy.ID = entityID(source.ID)
+	staffapiUsedBy.Name = source.Name
+	staffapiUsedBy.Count = optNonZero(source.Count)
+	return staffapiUsedBy
 }
 func (c *ConverterImpl) pEntWorkspaceToStaffapiSoleOwnedWorkspace(source *ent.Workspace) staff.SoleOwnedWorkspace {
 	var staffapiSoleOwnedWorkspace staff.SoleOwnedWorkspace

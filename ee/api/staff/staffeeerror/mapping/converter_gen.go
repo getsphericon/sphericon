@@ -7,6 +7,7 @@ import (
 	"fmt"
 	ent "github.com/getsphericon/sphericon/ent"
 	staffee "github.com/getsphericon/sphericon/gen/staffee"
+	response "github.com/getsphericon/sphericon/internal/api/problem/response"
 	liveuse "github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	validation "github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -105,13 +106,54 @@ func (c *ConverterImpl) Code(source validation.Code) staffee.ProblemCode {
 	}
 	return staffeeapiProblemCode
 }
-func (c *ConverterImpl) SoleOwnedWorkspaces(source []*ent.Workspace) []staffee.SoleOwnedWorkspace {
-	var staffeeapiSoleOwnedWorkspaceList []staffee.SoleOwnedWorkspace
-	staffeeapiSoleOwnedWorkspaceList = make([]staffee.SoleOwnedWorkspace, len(source))
-	for i := 0; i < len(source); i++ {
-		staffeeapiSoleOwnedWorkspaceList[i] = c.pEntWorkspaceToStaffeeapiSoleOwnedWorkspace(source[i])
+func (c *ConverterImpl) Debug(source response.Diagnostics) staffee.ProblemDebug {
+	var staffeeapiProblemDebug staffee.ProblemDebug
+	staffeeapiProblemDebug.Error = source.Error
+	staffeeapiProblemDebug.Stack = optNonEmpty(source.Stack)
+	staffeeapiProblemDebug.RequestID = optNonEmpty(source.RequestID)
+	staffeeapiProblemDebug.Method = source.Method
+	staffeeapiProblemDebug.Path = source.Path
+	return staffeeapiProblemDebug
+}
+func (c *ConverterImpl) Field(source response.FieldFailure) staffee.FieldProblem {
+	var staffeeapiFieldProblem staffee.FieldProblem
+	staffeeapiFieldProblem.Pointer = pointer(source.Path)
+	staffeeapiFieldProblem.Code = c.Code(source.Code)
+	staffeeapiFieldProblem.Detail = source.Detail
+	return staffeeapiFieldProblem
+}
+func (c *ConverterImpl) Problem(source response.Failure) staffee.ProblemDetails {
+	var staffeeapiProblemDetails staffee.ProblemDetails
+	staffeeapiProblemDetails.Code = c.Code(source.Code)
+	staffeeapiProblemDetails.Type = noURI()
+	staffeeapiProblemDetails.Title = title(source.Status)
+	staffeeapiProblemDetails.Status = optNonZero(source.Status)
+	staffeeapiProblemDetails.Detail = staffee.NewOptStringFromPtr(source.Detail)
+	staffeeapiProblemDetails.Instance = noURI()
+	if source.Fields != nil {
+		staffeeapiProblemDetails.Errors = make([]staffee.FieldProblem, len(source.Fields))
+		for i := 0; i < len(source.Fields); i++ {
+			staffeeapiProblemDetails.Errors[i] = c.Field(source.Fields[i])
+		}
 	}
-	return staffeeapiSoleOwnedWorkspaceList
+	staffeeapiProblemDetails.RetryAfter = staffee.NewOptInt32FromPtr(source.RetryAfter)
+	staffeeapiProblemDetails.NextRequestAt = optTimestamp(source.NextRequestAt)
+	staffeeapiProblemDetails.Via = optNonEmpty(source.Via)
+	staffeeapiProblemDetails.Debug = optDebug(c, source.Debug)
+	if source.UsedBy != nil {
+		staffeeapiProblemDetails.UsedBy = make([]staffee.UsedBy, len(source.UsedBy))
+		for j := 0; j < len(source.UsedBy); j++ {
+			staffeeapiProblemDetails.UsedBy[j] = c.liveuseUserToStaffeeapiUsedBy(source.UsedBy[j])
+		}
+	}
+	if source.Workspaces != nil {
+		staffeeapiProblemDetails.Workspaces = make([]staffee.SoleOwnedWorkspace, len(source.Workspaces))
+		for k := 0; k < len(source.Workspaces); k++ {
+			staffeeapiProblemDetails.Workspaces[k] = c.pEntWorkspaceToStaffeeapiSoleOwnedWorkspace(source.Workspaces[k])
+		}
+	}
+	staffeeapiProblemDetails.ServedVersions = noVersions()
+	return staffeeapiProblemDetails
 }
 func (c *ConverterImpl) UsedByKind(source liveuse.Kind) staffee.UsedByKind {
 	var staffeeapiUsedByKind staffee.UsedByKind
@@ -134,6 +176,14 @@ func (c *ConverterImpl) UsedByKind(source liveuse.Kind) staffee.UsedByKind {
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return staffeeapiUsedByKind
+}
+func (c *ConverterImpl) liveuseUserToStaffeeapiUsedBy(source liveuse.User) staffee.UsedBy {
+	var staffeeapiUsedBy staffee.UsedBy
+	staffeeapiUsedBy.Kind = c.UsedByKind(source.Kind)
+	staffeeapiUsedBy.ID = entityID(source.ID)
+	staffeeapiUsedBy.Name = source.Name
+	staffeeapiUsedBy.Count = optNonZero(source.Count)
+	return staffeeapiUsedBy
 }
 func (c *ConverterImpl) pEntWorkspaceToStaffeeapiSoleOwnedWorkspace(source *ent.Workspace) staffee.SoleOwnedWorkspace {
 	var staffeeapiSoleOwnedWorkspace staffee.SoleOwnedWorkspace
