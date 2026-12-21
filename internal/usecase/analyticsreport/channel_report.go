@@ -201,26 +201,18 @@ func channelCounts[R sharedRow](ctx context.Context, s *ent.Scoped, chs []channe
 	return rows, err
 }
 
-// channelReport assembles a Channel's report from one read of its rows over both periods: period
-// builds a period's figures from its rows (at says which period it is), point a day of the series
-// from the day's rows. Each report calls it and adds only its own figures.
+// channelReport assembles a Channel's report from the rows for both periods. period builds each
+// period's figures, with at selecting the corresponding counts from other queries. point builds
+// one day of the current period's series.
 func channelReport[R sharedRow, P, T any](
-	ctx context.Context, s *ent.Scoped, ch channels.Channel, days reportday.Window, own []ownCount,
-	period func(w reportday.Window, rows []R, at side) (P, error),
+	days reportday.Window, rows []R,
+	period func(w reportday.Window, rows []R, at side) P,
 	point func(day string, rows []R) T,
-) (cur, prev P, series []T, err error) {
-	rows, err := channelCounts[R](ctx, s, []channels.Channel{ch}, both(days), own...)
-	if err != nil {
-		return cur, prev, nil, err
-	}
+) (P, P, []T) {
 	split := splitByDay(days, rows, func(r R) string { return r.shared().Day })
-	if cur, err = period(days, split.Current, current); err != nil {
-		return cur, prev, nil, err
-	}
-	if prev, err = period(days.Previous(), split.Previous, previous); err != nil {
-		return cur, prev, nil, err
-	}
-	return cur, prev, dailySeries(days, split.Current, point), nil
+	cur := period(days, split.Current, current)
+	prev := period(days.Previous(), split.Previous, previous)
+	return cur, prev, dailySeries(days, split.Current, point)
 }
 
 // sends is the shared figures of a Channel's rows: every message sent, by surface, and the cohort.
